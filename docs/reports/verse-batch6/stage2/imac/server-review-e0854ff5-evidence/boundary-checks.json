@@ -1,0 +1,377 @@
+{
+  "source": "e0854ff535a69717833ab50153142b5e11b187fe",
+  "base": "000327ca7723fc848729078531b5e8db14fc0867",
+  "legalDiff": [
+    {
+      "path": "/sourceBindings/backend-logic/verseArch/resources/verseResourceController.js",
+      "before": "d68b2245eca4bd4db0384773195e96f2528a4643efa50b64a45de75b0be09953",
+      "after": "d49e3e5d2963ce89fcafc28d0f40da933729c886ddebc8c4c66e18cb01513b0a"
+    },
+    {
+      "path": "/sourceBindings/backend-logic/verseArch/resources/verseResourceModel.js",
+      "before": "abd8dc92193ae198bf4ad6a91bf5da6a5e9f36df5423d4bce3009b39d3832679",
+      "after": "09fb0feb4aee8605dba32870f5433b30bd2499185ce2ee53eea76b59ed64901e"
+    },
+    {
+      "path": "/sourceBindings/backend-logic/verseArch/resources/verseResourceService.js",
+      "before": "fe46f30f800171ddab6299949819a228a816a64e9e2b853cd0de0217057d8136",
+      "after": "aa1d174420dc37b4dca13f079166281d0361aed1adbd7de6ed8dd5c92999db62"
+    }
+  ],
+  "activationAllowed": false,
+  "frozenDelta": {
+    "backend-logic/tests/commandPanelFreeze/frozen/command-inventory.json": [
+      {
+        "path": "/commands/197/confirmationToday/actions",
+        "before": null,
+        "after": [
+          "RESOURCE_ARCHIVE",
+          "RESOURCE_DELETE",
+          "RESOURCE_DETACH"
+        ]
+      },
+      {
+        "path": "/commands/197/confirmationToday/mechanism",
+        "before": "none",
+        "after": "confirmDestructive"
+      },
+      {
+        "path": "/commands/197/destinationComponents",
+        "before": [],
+        "after": [
+          {
+            "component": "CommandPanelResourcesSection",
+            "source": "blocks/features/commandPanelResourcesSection.jsx"
+          }
+        ]
+      },
+      {
+        "path": "/commands/197/destinationHttp",
+        "before": [],
+        "after": [
+          {
+            "method": "VIA-CLIENT",
+            "url": "verseResourcesClient.archiveResource"
+          },
+          {
+            "method": "VIA-CLIENT",
+            "url": "verseResourcesClient.attachDeclaredScope"
+          },
+          {
+            "method": "VIA-CLIENT",
+            "url": "verseResourcesClient.createResource"
+          },
+          {
+            "method": "VIA-CLIENT",
+            "url": "verseResourcesClient.deleteResource"
+          },
+          {
+            "method": "VIA-CLIENT",
+            "url": "verseResourcesClient.detachLink"
+          },
+          {
+            "method": "VIA-CLIENT",
+            "url": "verseResourcesClient.getResource"
+          },
+          {
+            "method": "VIA-CLIENT",
+            "url": "verseResourcesClient.getResourceAccess"
+          },
+          {
+            "method": "VIA-CLIENT",
+            "url": "verseResourcesClient.listLinks"
+          },
+          {
+            "method": "VIA-CLIENT",
+            "url": "verseResourcesClient.listResources"
+          },
+          {
+            "method": "VIA-CLIENT",
+            "url": "verseResourcesClient.updateResource"
+          },
+          {
+            "method": "VIA-CLIENT",
+            "url": "verseResourcesClient.uploadResource"
+          }
+        ]
+      },
+      {
+        "path": "/commands/197/destinationShapes",
+        "before": [
+          "runtime-dispatch"
+        ],
+        "after": [
+          "embedded"
+        ]
+      },
+      {
+        "path": "/commands/197/destinationSheets",
+        "before": [],
+        "after": [
+          "commandPanel"
+        ]
+      },
+      {
+        "path": "/commands/197/embeddedSection",
+        "before": null,
+        "after": "resources"
+      },
+      {
+        "path": "/commands/197/handlerBodyHash",
+        "before": "bb5bb9d4c31f40d9",
+        "after": "edfb6d6c3198855c"
+      },
+      {
+        "path": "/commands/197/intent",
+        "before": "SHOWCASE_RUNTIME_ACTION",
+        "after": "OPEN_COMMAND_PANEL"
+      },
+      {
+        "path": "/commands/197/outcomeVisibleAtDestination/busyState",
+        "before": false,
+        "after": true
+      },
+      {
+        "path": "/commands/197/outcomeVisibleAtDestination/inlineError",
+        "before": false,
+        "after": true
+      },
+      {
+        "path": "/commands/197/payloadShape/action",
+        "before": "string",
+        "after": null
+      },
+      {
+        "path": "/commands/197/payloadShape/initialSection",
+        "before": null,
+        "after": "string"
+      },
+      {
+        "path": "/commands/197/payloadShape/recipe",
+        "before": "string",
+        "after": null
+      },
+      {
+        "path": "/commands/197/payloadShape/resourceAction",
+        "before": null,
+        "after": "string"
+      },
+      {
+        "path": "/commands/197/payloadShape/source",
+        "before": "string",
+        "after": null
+      },
+      {
+        "path": "/commands/197/terminalAuthority/enforces",
+        "before": "window CustomEvent with no listener count, acknowledgement or rejection; vanishes when the wall is unmounted",
+        "after": "none \u2014 reopens the panel on an embedded section; the section's own API calls carry the authority"
+      },
+      {
+        "path": "/commands/197/terminalAuthority/service",
+        "before": "showcaseRuntimeService (on the later submit, not on dispatch)",
+        "after": "client-only"
+      }
+    ],
+    "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json": [
+      {
+        "path": "/embedded/resources/http/viaImportedHelper",
+        "before": [
+          "buildResourceReportPayload",
+          "can",
+          "commandOutcome",
+          "confirmDestructive",
+          "fileStorageNotice",
+          "placementLabel",
+          "resolveAttachmentScopeTargets",
+          "resolveVerseActor",
+          "resourceAccessMode",
+          "resourceErrorInfo",
+          "useCallback",
+          "useEffect",
+          "useMemo",
+          "useRef",
+          "useState",
+          "useVerse"
+        ],
+        "after": [
+          "buildResourceReportPayload",
+          "can",
+          "commandOutcome",
+          "confirmDestructive",
+          "fileStorageNotice",
+          "notifyResourceChanged",
+          "placementLabel",
+          "resolveAttachmentScopeTargets",
+          "resolveVerseActor",
+          "resourceAccessMode",
+          "resourceChangeMatches",
+          "resourceErrorInfo",
+          "resourceRemovalMessage",
+          "useCallback",
+          "useCommandOperation",
+          "useCommandPageBack",
+          "useEffect",
+          "useMemo",
+          "useRef",
+          "useState",
+          "useVerse"
+        ]
+      },
+      {
+        "path": "/sheets/commandPanel/http/direct",
+        "before": [
+          {
+            "method": "DELETE",
+            "url": "/verses/:x/channels/:x/grants/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/:x/analytics"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/:x/grants/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/restricted"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/design/visuals"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/invites"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/members"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/moderation/reports"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/moderation/reports/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/rooms"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/accessRequests/:x"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/moderation/reports/:x"
+          },
+          {
+            "method": "POST",
+            "url": "/rora/main/verses/leave"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/archive"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/design/visuals"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/operational-telemetry/command-results"
+          }
+        ],
+        "after": [
+          {
+            "method": "DELETE",
+            "url": "/verses/:x/channels/:x/grants/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/:x/analytics"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/:x/grants/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/restricted"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/design/visuals"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/invites"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/members"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/moderation/reports"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/moderation/reports/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/rooms"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/archived"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/accessRequests/:x"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/design/visuals/position"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/moderation/reports/:x"
+          },
+          {
+            "method": "POST",
+            "url": "/rora/main/verses/leave"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/archive"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/design/visuals"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/operational-telemetry/command-results"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/restore"
+          }
+        ]
+      }
+    ]
+  },
+  "snapshotOriginalFilesChecked": 4465,
+  "snapshotMismatches": [],
+  "archiveTransforms": [
+    {
+      "path": "rora-frontend/android/gradlew.bat",
+      "reason": "git archive EOL conversion; LF-normalized bytes equal"
+    }
+  ]
+}

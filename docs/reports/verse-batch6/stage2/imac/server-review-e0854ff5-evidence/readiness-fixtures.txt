@@ -1,0 +1,95 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server review e0854ff5/backend-logic
+
+[15:52:18.250] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[15:52:18.505] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 66
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 66
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 66
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 45
+    mime: [
+      "application/pdf"
+    ]
+    outcome: "admitted"
+    held: true
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 66
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[07:00:00.000] WARN: channel messages count failed
+    service: "rora-backend"
+    verseId: 61
+    channelId: 31
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[07:00:00.000] WARN: countTable failed
+    service: "rora-backend"
+    table: "verse_channel_pins"
+    verseId: 61
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+
+ Test Files  2 passed (2)
+      Tests  123 passed (123)
+   Start at  15:52:17
+   Duration  2.10s (transform 1.52s, setup 0ms, import 3.31s, tests 277ms, environment 0ms)
+

@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const e=path.dirname(fileURLToPath(import.meta.url));
+const root=path.resolve(e,'../../../../../..');
+const s=path.join(root,'.b6-builds/server review e0854ff5');
+const lifecycle=fs.readFileSync(path.join(s,'rora-frontend/src/commands/pages/CommandVerseLifecyclePage.jsx'),'utf8');
+const contract=fs.readFileSync(path.join(s,'backend-logic/tests/commandPanelPhase6.contract.mjs'),'utf8');
+const predicate=contract.slice(contract.indexOf('  const ownerGatedLifecycle ='),contract.indexOf('  const archiveInAudience'));
+const check=new Function(predicate+'return ownerGatedLifecycle;')();
+const gate='if (!actor?.isCanonicalOwner) return null;';
+const publishedSecond=lifecycle.replace(gate,'').replace(/(\n\s*\};\n)(\s*return <div)/,'$1  if (!actor?.isCanonicalOwner) return null;\n$2').replace('if (!actor?.isCanonicalOwner) return null;\n  return <div','return <div');
+const moved=lifecycle.replace(gate,'')+'\n'+gate;
+const cases={original:lifecycle,removed:lifecycle.replace(gate,''),movedAfterRender:moved,readOpened:lifecycle.replace('actor?.isCanonicalOwner === true && open','open'),publishedSecond};
+const results=Object.fromEntries(Object.entries(cases).map(([k,v])=>[k,{accepted:check(v),gate:v.indexOf(gate),render:v.indexOf('return <div')}]));
+fs.writeFileSync(path.join(e,'phase6-negatives.json'),JSON.stringify(results,null,2)+'\n');
+if(!results.original.accepted||Object.entries(results).some(([k,v])=>k!=='original'&&v.accepted))process.exitCode=1;
+process.stdout.write(JSON.stringify(results,null,2)+'\n');

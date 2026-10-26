@@ -1,0 +1,27 @@
+{
+  "original": {
+    "accepted": true,
+    "gate": 1244,
+    "render": 3624
+  },
+  "removed": {
+    "accepted": false,
+    "gate": -1,
+    "render": 3582
+  },
+  "movedAfterRender": {
+    "accepted": false,
+    "gate": 5091,
+    "render": 3582
+  },
+  "readOpened": {
+    "accepted": false,
+    "gate": 1208,
+    "render": 3588
+  },
+  "publishedSecond": {
+    "accepted": false,
+    "gate": -1,
+    "render": 3582
+  }
+}

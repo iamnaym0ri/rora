@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server review e0854ff5/backend-logic
+
+{"case":"partial","first":{"ok":true,"resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"text","title":"Pinned rules","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"clean","metadata":{"body":"Rules."},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"effectiveVisibility":"members","viewerCanManage":true},"permissions":{"canManage":true},"links":[],"changedScopes":[],"outcome":{"state":"partially_applied","reason":"CHANNEL_SCOPE_NOT_FOUND","message":"channel scope not found in this verse","applied":["resource_created"],"notApplied":["requested_placement_attached"]}},"replay":{"ok":true,"replayed":true,"resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"text","title":"Pinned rules","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"clean","metadata":{"body":"Rules."},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"effectiveVisibility":"members","viewerCanManage":true},"permissions":{"canManage":true},"links":[],"changedScopes":[],"outcome":{"state":"completed","applied":["resource_created"],"notApplied":[]}},"read":{"ok":true,"operation":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed","resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"text","title":"Pinned rules","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"clean","metadata":{"body":"Rules."},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"effectiveVisibility":"members","viewerCanManage":true}}}}
+[07:00:00.000] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+{"case":"admission-failure","firstStatus":503,"first":{"error":"The file was stored but could not be queued for checking. Please retry.","code":"MEDIA_ADMISSION_UNAVAILABLE"},"replay":{"ok":true,"replayed":true,"resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"image","title":"Held image","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"pending","metadata":{"mediaAdmission":{"state":"pending","since":"2026-10-25T12:00:00.000Z"}},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"storage":{"bucket":null,"objectKey":null,"publicUrl":null,"accessMode":"private","isPrivate":true,"mimeType":"image/png","sizeBytes":66,"originalFilename":"held.png","publicSafe":false},"effectiveVisibility":"members","viewerCanManage":true},"permissions":{"canManage":true},"links":[],"changedScopes":[],"outcome":{"state":"completed","applied":["resource_created"],"notApplied":[]}},"read":{"ok":true,"operation":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed","resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"image","title":"Held image","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"pending","metadata":{"mediaAdmission":{"state":"pending","since":"2026-10-25T12:00:00.000Z"}},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"storage":{"bucket":null,"objectKey":null,"publicUrl":null,"accessMode":"private","isPrivate":true,"mimeType":"image/png","sizeBytes":66,"originalFilename":"held.png","publicSafe":false},"effectiveVisibility":"members","viewerCanManage":true}}},"classification":"confirmed","uploads":1,"admissionCalls":1}
+ ❯ tests/imacResourceReplay.test.mjs (3 tests | 2 failed) 97ms
+     × SR-RESOPS-01 partial placement stays partial on identical replay 53ms
+     × SR-RESOPS-02 a held upload with admission unavailable never replays as confirmed 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/imacResourceReplay.test.mjs > Independent replay receipt boundaries > SR-RESOPS-01 partial placement stays partial on identical replay
+AssertionError: expected 'completed' to be 'partially_applied' // Object.is equality
+
+Expected: "partially_applied"
+Received: "completed"
+
+ ❯ tests/imacResourceReplay.test.mjs:250:38
+    248|    expect(second.body.resource.id).toBe(first.body.resource.id);
+    249|    expect(second.body.links).toHaveLength(0);
+    250|    expect(second.body.outcome.state).toBe("partially_applied");
+       |                                      ^
+    251|  });
+    252|  test("SR-RESOPS-02 a held upload with admission unavailable never rep…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/imacResourceReplay.test.mjs > Independent replay receipt boundaries > SR-RESOPS-02 a held upload with admission unavailable never replays as confirmed
+AssertionError: expected 'confirmed' not to be 'confirmed' // Object.is equality
+ ❯ tests/imacResourceReplay.test.mjs:268:54
+    266|      expect(second.body.resource.moderationStatus).toBe("pending");
+    267|      expect(mocks.uploads).toBe(1);
+    268|      expect(classify(second.status,second.body)).not.toBe("confirmed");
+       |                                                      ^
+    269|    } finally {service.__deps.admitResourceMedia=prior;}
+    270|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  15:53:07
+   Duration  1.77s (transform 879ms, setup 0ms, import 1.44s, tests 97ms, environment 0ms)
+
