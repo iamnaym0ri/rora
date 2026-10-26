@@ -18376,15 +18376,19 @@ export async function getVerseDesignVisuals(req, res) {
       logger.warn({ err, verseId, traceId, context: "getVerseDesignVisuals" }, "Pending design images could not be read");
     }
 
+    // VERSE-B6S2 turn 14: the stored image values are canonical (storage-origin)
+    // URLs, so they are projected to the approved media path like every other
+    // Verse read; unprojected, the panel's live-image previews named the private
+    // storage origin.
     return res.json({
       ok: true,
-      showcase: {
+      showcase: projectMediaDeep({
         heroImageUrl: showcase.heroImageUrl || null,
         backgroundImageUrl: showcase.backgroundImageUrl || null,
         browseAnimationUrl: showcase.browseAnimationUrl || null,
         heroImagePosition: showcase.heroImagePosition || null,
         backgroundImagePosition: showcase.backgroundImagePosition || null,
-      },
+      }),
       pending,
       traceId,
     });
@@ -18522,8 +18526,9 @@ export function planVerseDesignVisualPosition({ slotKey, imagePosition, expected
   if (!liveUrl) {
     return { ok: false, status: 409, code: "VISUAL_SLOT_EMPTY", error: "There is no image in this slot to position yet" };
   }
-  if (expectedUrl !== undefined && expectedUrl !== null && String(expectedUrl) !== liveUrl) {
-    return { ok: false, status: 409, code: "VISUAL_SLOT_CHANGED", error: "This image changed. Reload the design images and position it again", currentUrl: liveUrl };
+  // The GET answers the projected form of the live image; compare canonically.
+  if (expectedUrl !== undefined && expectedUrl !== null && (canonicalizeMediaUrl(String(expectedUrl)) || String(expectedUrl)) !== liveUrl) {
+    return { ok: false, status: 409, code: "VISUAL_SLOT_CHANGED", error: "This image changed. Reload the design images and position it again", currentUrl: projectMediaUrl(liveUrl) };
   }
   const position = normalizeVerseDesignImagePosition(match[0]);
   return {
