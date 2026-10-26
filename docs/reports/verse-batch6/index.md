@@ -121,6 +121,8 @@ Order of operations:
 
 ## iMac
 
+- **26Oct server #821 ee289ddc: changes required.** SR-CE9-01 log fix reviewed (original1/1, supplied focused153/153). SR-EE2-01..04: resolve-only authority widens, overlapping report decisions overwrite winners (inherited), capped grant absence falsely confirms withdrawal, held-resource replay still writes. Five current negative assertions retained. Migration#2 wording withdrawn; no product/phone/production changes. [Review](stage2/imac/server-review-ee289ddc.md), [evidence](stage2/imac/server-review-ee289ddc-evidence/). Earlier scoped passes carry; CP02 phone blocker #826 remains separate.
+
 - **26Oct CP02 increment1 #819:** [4c74528c checkpoint](stage2/imac/cp02-4c74528c-review.md), [evidence](stage2/imac/cp02-4c74528c-evidence/). Two signed builds ready,58/58; blocked on actual XCTest passcode prompt before any install/input. New CP02-IOS-01 uncertain-result edit/revert resend reproduced in isolated browser; Android finding. No round-parity/design-gate pass.
 
 26Oct2026UTC **server fb33769f delta reviewed; changes required only for carried SR-CE9-01.** SR-D55-01 now refuses before writes (original late races2/2 pass, base2/2fail; five extra refusal checks). Exact3-entry freeze reconciled9603/9603 for86a; execution remains145/149 with four failures, Phase8408/408; revised assertion negatives/outcomes12/12. O16count clarification closed. [Review](stage2/imac/server-review-fb33769f.md), [evidence](stage2/imac/server-review-fb33769f-evidence/). MAIN UI TOUCHED:none; no phone/production work.

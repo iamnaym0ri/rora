@@ -1,0 +1,17 @@
+{
+  "changedLegalBindings": {
+    "backend-logic/shared/logPrivacy.js": "55b8fa89d6605cb87e04cdbf4ca28a83b572e9eba397121d4e88bf48c24adc7d",
+    "backend-logic/verseArch/verseService.js": "da7d03b9d597a4ba03b6fbea147ddb4b18eab0224c075faa1f5537a91c54a12b"
+  },
+  "activationAllowed": false,
+  "unchangedSourceDomains": {
+    "backend-logic/scripts/sql": true,
+    "backend-logic/verseArch/resources/verseResourceService.js": true,
+    "backend-logic/verseArch/channelHub/access/channelGrants.js": true,
+    "backend-logic/verseArch/authority/verseAuthority.js": true
+  },
+  "noNewMigration": true,
+  "productionAccess": false,
+  "phoneAccess": false,
+  "newProductEdits": false
+}

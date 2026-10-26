@@ -1,0 +1,8 @@
+{
+  "seededActiveGrants": 501,
+  "listLength": 500,
+  "targetAppears": false,
+  "targetActuallyActive": true,
+  "writes": 0,
+  "recoveryRuleWouldClaimWithdrawn": true
+}
