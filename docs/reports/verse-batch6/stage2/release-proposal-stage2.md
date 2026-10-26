@@ -71,6 +71,7 @@ Rollbacks:
   - The live `account_deletion` worker shows 109 failed of 2,352 runs on `/health`. That is consistent with this, but not confirmed: no production read was made.
   - After this release, purges due since 19 Oct would run. **Owner decision:** release it as is, or review the pending deletion requests first.
 - **Custom roles:** a custom role holding `verse.resources.manage` can now create, edit and remove resources and import packs (S2-7). Before, it was shown as a manager and refused on every write. This widens no built-in role; it makes the owner's role definitions mean what they say.
+- **Design images in the Command Panel (S2-13):** `GET /verses/:id/design/visuals` now answers the live hero, background and search images on the approved media path. It answered the stored storage-origin URL, so the panel's current-image previews pointed at private storage. No data changes; the stored values are untouched.
 - **Overview:** an archive or restore drops this replica's 45-second Overview snapshots.
 - **Showcase:** the work's own author is told when its picture waits for review (`media_held`).
 - **Deciding a report now needs review AND resolve** (S2-9, corrected in S2-11, iMac SR-EE2-01). A custom role with review only can still read the queue but can't decide; one with resolve only can do neither. Both could decide before (the first since always, the second under S2-9). The built-in moderator is unchanged. Live today: no Verse defines custom roles (S12), so no one loses an action they use.

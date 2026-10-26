@@ -683,6 +683,8 @@ Source: `server/verse-b6-s2`. Audit and evidence: `docs/reports/verse-batch6/sta
 
 The position is normalised to one decimal (`"30.0% 72.3%"`). Class **I**: a resend with the same body is safe. A pending upload's own position still applies at its release; a position-only save never touches the URL fields.
 
+**URL form (S2-13, turn 14).** `GET …/design/visuals` answers `showcase.heroImageUrl`, `backgroundImageUrl` and `browseAnimationUrl` on the approved media path (projected, like every Verse read). Until now it answered the stored canonical storage-origin URL, which a phone can't load. `expectedUrl` is compared in canonical form, so either form of the live image matches, and `409 VISUAL_SLOT_CHANGED`'s `currentUrl` is projected. The client needs no change: it renders what the GET answers and sends no `expectedUrl` today.
+
 ### C6-S2-RNOTES Reader notes are screened
 
 `PUT /verses/:id/reader/notes` screens each new or changed note before writing. A refusal is `422 {ok:false, code:"content_refused", error, details:{noteId}}`: definite, and nothing on the board changed. Unchanged notes are not re-screened. The notes half of "Edit archive identity" can now refuse definitively. Show it as a refusal of that note, not as "could not be confirmed" (finding S2-CF-02).
@@ -991,6 +993,8 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-13 | 2026-10-26 | `74f50e47` (`server/verse-b6-s2`) | Revision 2 turn 14: C6-S2-POS's URL form. `GET …/design/visuals` projects the live image URLs to the approved media path (it answered the storage origin); `expectedUrl` compared canonically; the 409's `currentUrl` projected. Found by the design-02 upload/admission proof |
+| S2-12 | 2026-10-26 | `e02f653f` (`server/verse-b6-s2`) | Revision 2 turn 13: C6-S2-DECL, the prepared CP-07 declaration patch (O13 Showcase controls, Showcase moderation, LG-C-recipe-05 `autoFocus`), checked 11/11, not applied |
 | S2-11 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 12 (iMac #832 SR-EE2-01..04): C6-S2-GOV-REPORTS (deciding needs review and resolve; compare-and-set decisions; replay only of the same person's identical decision, otherwise 409 REVISION_CONFLICT with the report; replay apart from the target effect; no rewrite of a withdrawn held resource); C6-S2-GOV-ACCESS (the exact grant read, `channel_grants_complete`). 4 fixtures |
 | S2-10 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 10: C6-S2-GOV-ROLES. The analytics summaries are gated on `verse.analytics.view` (CP04-AUTH-ANALYTICS-01, coordinator decision under O15), with a before/after matrix: no built-in role changes. Fixture `analytics.refused.permission` |
 | S2-9 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 8 (android #812 R1–R4, iMac #813 SR-CE9-01, directive #127):
