@@ -2,11 +2,15 @@
 
 ## 1 RESUME HERE
 
-26 Oct 2026, **imac-review-server / imac-mvpi85d8-g9nkf**, input #877 `e3a125c3-e734-4c75-a702-dc198ffcd8ce`, coordinator includes held#866. Branch **ios/verse-b6-s2**, report parent **d755443f6d7c02d1fa145371a399319cab5e1246**; publication HEAD is in relay handoff. **REVIEW-PASS / server-review on174f0b6a3b2d4ec0e696ac98736472eac7d8b261**, cumulative delta fromad8a093d. Reports/evidence/context/index only; no product edits. Five inherited untracked groups preserved; no authored uncommitted after publication.
+26 Oct 2026, **imac-review-server / imac-mvpkwt56-y6gy8**, input #883 `1b8e3b64-33b6-4ac7-a44e-040c8643bcfa`. Branch **ios/verse-b6-s2**, report parent **bd0762130e2ec5d84a013fdc98782512285ef6f9**; publication HEAD in relay handoff. **REVIEW-PASS on 7f8e1121d28490f77ad441bb15dcae9ee9153d5c**, delta174f0b6a. Deskonly; reports/evidence/context/index. No product/build/install/phone/production action; five inherited untracked groups preserved; authored work committed/pushed.
 
-**NEW SERVER:** CP03-FREEZE03 exact one semantic path;9603/9603 onclientbe8ec9bf. SR-S214-01 typed pre#4missingRPC503 reviewed (exact fixture→unavailable, uncoded→uncertain). SR-AD8-TEST01 reviewed:62/62PG inChicago+UTC; calendar30days. RC-REC01/S216final-onlyattribution contract reviewed; #873ninephysicalcasescarry. CP04-DECL01/S217Reader+Showcaseinvites,Showcasemoderation+memberreport;17declarations/11preparedpatch/120governance/17setup/7authoritypasses. Independent11probes: actualpure refresh candidate35Reader/8Showcase/0Hubpaths equals fresh, refuses stale stamps; no refresh entrypoint/DBrun. ChannelHubbyteequal/chatunchanged. Current combined operations gate FAIL retained:4Reader+6Showcaseunsupplied controls/surfaces expected untilAndroidadds IDs. Placeholdervalidatorpasses≠workingcommands. First independentharnessfailure wronglyexpectedallcontrolcodes; rawscript/logretained; corrected11/11. No newblockingfinding. Migrations1–4UNAPPLIED;#4beforeAPI; optionalrefreshownerdecisionatrelease. Report/E `docs/reports/verse-batch6/stage2/imac/server-review-174f0b6a.md`, sibling`server-review-174f0b6a-evidence/`. 7inputhashes+kit123exact. No broadhistoricrerun; supplied2764/2770sixfailurescarry.
+**RESULTS:** combinedaa9client+7f8backend; sevenhashes+kit123exact. Freeze9813/9813,operations18/18,isolation17,scanner12/12,independent13/13. Runtime/legal/SQLunchanged; priorproofscarry. Execution146/150fourinherited,Phase6 38/39CP04-ROLES-COPY01. Phase4officialabortstoredBytes;diagnostic17PASS+1FAIL,notitsmisleading17/17footer. InitialSupabasedependencyfailure retained; reusedexistingdeps,noinstall.
 
-**OWNER RECONNECT THIS TURN:** userrequestedphone; then“pass entered”. WDAready/nativeProfileAX/screenshot,onefreshlabelFeedtap→JoinedFeed(loadingcapture). No install/build/settings/socialwrite/accountswitch; no freshjournal/assetsaudit. StoppedWDA+ownedforwards,lockreleased. Sanitizedreceipt innewE;livecapturesuntracked/private. This provesconnectiononly,notCPphysicalreview. Lastinstalledbuild/preservationbelowhistorical.
+**SR-FREEZE04-MIX-01 nonblocking:**164paths supplied93intended+71scanner; all71paths on earlierbe8client,only70valuesmatch. sheets.commandPanel.http.direct has14routes on be8/16on aa9:GETinvites/rooms through newModerationReportsPage→existingcreateControlRecovery. Precise93intended+70scanner-only+1mixed/0unclassified. Strictvaluefailure retained. Classifiededits reproduceJSONincloldlines;3snapshotsunchanged. Serverannotatesnextincrement; nofreezevalue/clientchange.
+
+**OPEN:** AndroidCP04rolecopy/reloadfix; serverSR-ROLES-CAS01stalePUTunheldroleloss sourceconfirmed/nonblocking butdispositionneeded; SR-TEST-INH01remains. RC-CC6ownerIdfixedinprototype; actualreportrecoveryseparatelypassesownerId. Per-settingtable+phoneproofpendingfamilyround. Report/E `docs/reports/verse-batch6/stage2/imac/server-review-7f8e1121.md`, sibling`server-review-7f8e1121-evidence/`;scratch`.b6-builds/server-review-7f8e1121`.
+
+**RELEASE#134:**D1–D6checked:1→2→3→4beforeAPI,#3noteerase+DEL02/no prereview;refreshplan+applyafterAPI;invitesexpire/logfix;E1operator;works3485–3487owner. AllUNAPPLIED;CP10written/directgrantrequired. Optionalrefreshsupersededbyownerdecision. Noowneractionnow. NoP2/D/O.
 
 **PHONE FINAL 08:40Z:** latest ordinary cc688ebc installed in place, ZIP **5891d5746a22c2a034a6c1a705d9d2042b3057f5f4e606696529719bf784c741**. All **152/152 installed assets exact**, fixture marker absent. Shared tree **e829b63acea4706007b9f7870387cd2aa84dddee** equals A16#869 (APK962dbcac). Native tree **3c19c1672ae73f92c270ef583e5d9100c39490c8** unchanged/equal client. Account28 authenticated,3drafts+3failedactions/0mutations; all6rows, whole journal **eaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070**, durable/push exact. No TTL prune. Feed, keyboard/dialogs closed; WDA/owned forwards OFF, lock released. Ordinary navigation used existing entry POST (may record entry activity); no real social/moderation/settings/resource writes or production DB/operator access.
 
@@ -16,7 +20,7 @@
 
 **Retained cp02 harness limits:** initial fixture omittedVITE_MOBILE_BUNDLED=1; corrected build passedactualedges. All initialcapturesretained. Transientnotificationguardrefusedinput;nevernotificationtap. Fixture97/98servedfiles:extensionlesswebsiteAASAreturnsfixtureindex; all executableJS/CSSexact. Ordinaryexcludeswebsitefile152/152. CSS200%≠OSDynamicType. Full detailsincp02report. No ownerblocker.
 
-**NEXT:** DESIGN GATE PASSED 26Oct16:29Z (owner “everything is good, lets finish”). Android CP04 family on server174f0b6a triggers next adapt-round; supply invite/report IDs and staffqueue, manifest+capability gates, CP03-FREEZE04. No phonebuild for server review. CP04–07 authorized by gate; final candidate/release later. New input only; neverpoll/selfloop.
+**NEXT:** DESIGN GATE passed26Oct16:29Z. Await validatedAndroidCP04client-round on7f8 withper-settingtable/copyfix/installedA16receipt; then separateiPhoneadapt. No buildfordeskreview. No polling/selfloops. Prior174fpass#880 report/E`server-review-174f0b6a` carries:9603freeze,typed503,calendarPG62/62bothzones,decl17/governance120/refreshpure35Reader8Showcase0Hub. ThenmissingIDs nowsuppliedaa9/18operations. LastownerreconnectFeed/WDAoff;nofreshaudit.
 
 **Prior server pass #860 (carried unchanged):** exact ad8a093df89cf2b45cce5ee623f1af63f8e9460d delta d3a9 reviewed atc1e2e76a. SR-EE2-02 atomicreport/history11/11 +my2triggerinterleavings2/2(base0/2); absentmigration4->503/no writes; INVOKER/service_role. EE2-03 unknown42P01/PGRST205/08006 and recipeState availability10checks. t14URLprojection reviewed; designupload30,creation6,curator6,resources53,focused142. Panel61/62ChicagoDST→UTC62/62; rawSR-AD8-TEST-01 nonblocking. Report/E `server-review-ad8a093d`. This turn independently reviewed through174f0b6a; the below older proofs carry unchanged. Migrations1–4 UNAPPLIED, #4beforeAPI; W2live receiptgate, O16spent, E1/E2/S3operator steps remain.
 
@@ -25,7 +29,7 @@
 
 ## 2 READ FIRST
 
-- Current174serverreport/E above; cc688report/E, install/preservation receipts, `retained-failures.json`. Previous33f64105report/E carries unchanged tests. Serverad8report separate.
+- Current7f8serverreport/E above; prior174report/E; cc688report/E, install/preservation receipts, `retained-failures.json`. Previous33f64105report/E carries unchanged tests. Serverad8report separate.
 - Thiscontext,currentdispatch, `/Users/josh/.local/state/rora-relay/briefs/VERSE-B6S2-r2.md`§0–3/directives. IgnoreimportedMAIN-B4checkpoint.
 - `docs/reports/verse-batch6/index.md` iMac; `docs/reports/verse-batch6/imac/native-frame-contract.md`,native-origin-report.md,contracts.md C6-NATIVE-01.
 - Prior9-layout catchup `stage2/imac/catchup-28178.md`@499622c1; parity#800 on01b9/a650986c. Carry source-equal physical evidence with its limits.
@@ -46,6 +50,8 @@ ReviewPG: Dockerabsent, embedded18.4 available. Loader overrides onlydisposableP
 Keyboardcontract anchoredsheetstays, field/actionfloat. EarlierReader/Showcase/GIF bottom500<=508,Hub447;outer0 in80catchupcaptures carry unchanged. No newnative dependency. Reviewhandoffsource=exactclient; nativefixrequiresios-sourcefirst. Onehandoffthenstop.
 
 ## 4 TURN LOG
+
+-26Oct #8837f8PASS:9813freeze/18operations/12scanner/13probes;SR-FREEZE04-MIX01nonblocking;inherited/copyredsretained;#134checked;deskonly.
 
 -26Oct #877cumulativead8..174serverPASS:typed503,freezeonepath,calendarPG,CP04decl+refreshpureproof;unsuppliedclientgateFAILretained. Ownerreconnectpassentered,Feed/WDAoff.
 

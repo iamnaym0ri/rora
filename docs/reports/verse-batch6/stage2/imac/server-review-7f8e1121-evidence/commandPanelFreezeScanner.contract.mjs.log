@@ -1,0 +1,13 @@
+PASS P1 a base constant and a conditional segment resolve to the real routes (GET members; POST …/moderate and …/notes)
+PASS P2 a URL passed as an identifier resolves through its constant (GET/PUT /verses/:x/roles)
+PASS P3 the in-page review steps are a confirmation (reviewStep: setConfirm, setRemoving)
+PASS P4 a catch block that sets a visible notice, and an in-place task state, are inline errors
+PASS P4 the in-place task state alone counts
+PASS P5 an optional emitIntent call with single quotes is an emission
+PASS P5 the original double-quoted form still counts
+PASS N1 a destructive submit with no review step (only setConfirm(false)) is still mechanism none
+PASS N2 a catch that only logs (a success notice elsewhere) is still inlineError false
+PASS N3 a URL identifier with no constant is not invented
+PASS N4 an unrelated call with a type field is not an intent emission
+PASS N5 a lowercase type value is not an intent
+Command freeze scanner contract: 12 passed, 0 failed

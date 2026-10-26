@@ -1,0 +1,480 @@
+PASS the shared read boundary returns Phase 3 envelopes by identity
+PASS a transport failure remains unavailable and cannot become numeric zero
+PASS all seven recipes declare the migrated operational-control volume
+PASS Verse Home, Verse Logs, Recipe Controls, and Setup are compiler-declared embedded sections
+PASS stored manifests normalize Phase 4 embedded sections without a recipe branch
+PASS metric grids select only complete rows
+PASS metric breakdowns exist only for dimensions declared by the recipe contract
+PASS rendering primitives preserve zero, unavailable, not-applicable, and no-history states
+PASS every reason the payload can carry is mapped to one of the four tones
+PASS the freeze classifier follows the shared read route and visible states
+PASS Insights and stats no longer call legacy analytics or moderation summaries
+PASS member history reuses the audit stream and historical roster reads are owner opt-in
+PASS historical roster opt-in returns status while the default remains active-only
+PASS owner notes are bounded, non-empty, and strict
+PASS H14 exposes partial placement while retaining the primary resource
+[13:22:14.143] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /storedBytes: cleanupComplete \? "deleted" : "cleanup_retry_required"/. Input:
+
+'import {\n' +
+  '  admitResourceMedia,\n' +
+  '  effectiveResourceModerationStatus,\n' +
+  '  isResourcePendingAdmission,\n' +
+  '  pendingResourceMarker,\n' +
+  '  RESOURCE_HELD_STATUS,\n' +
+  '  RESOURCE_SUBJECT,\n' +
+  '  WITHDRAWN_MARKER_STATE,\n' +
+  '} from "./resourceMediaAdmission.js";\n' +
+  'import { latestAdmissions } from "../../roraArch/models/mediaAdmissionModel.js";\n' +
+  'import { ownerAdmissionView } from "../../shared/mediaAdmission.js";\n' +
+  "import { requireMediaPurgeCheckpoint, runMediaRemovalTask } from '../../mediaArch/mediaInvalidation.js';\n" +
+  '// VERSE RESOURCES — R1 Service (backend, orchestration)\n' +
+  '// Owner: business logic for the verse resource core — load verse context,\n' +
+  '// resolve membership/role, validate through the type registry + schemas,\n' +
+  '// enforce the central permission evaluator (incl. narrow-only link access and\n' +
+  '// the cross-verse fence), perform verse-scoped model writes, and emit owner\n' +
+  '// audit events as NON-FATAL side effects.\n' +
+  '//\n' +
+  '// Storage stance (R6): file storage privacy is driven by visibility. A `public`\n' +
+  '// file lives in the world-readable rora-media bucket and keeps a permanent\n' +
+  '// public URL; a `members`/`owner_only` file lives in the PRIVATE\n' +
+  '// rora-resource-private bucket, stores NO public URL, and is opened only through\n' +
+  '// a short-lived signed URL minted by the access endpoint AFTER a\n' +
+  '// canViewResource permission check (see getResourceAccess). Legacy/pre-R6 file\n' +
+  '// rows are all `public` and remain openable through their stored public URL.\n' +
+  '\n' +
+  'import crypto from "node:crypto";\n' +
+  '\n' +
+  'import { supabase } from "../../shared/db.js";\n' +
+  'import { logger } from "../../shared/logger.js";\n' +
+  'import {\n' +
+  '  uploadResourceObject,\n' +
+  '  createResourceSignedUrl,\n' +
+  '  deleteResourceObject,\n' +
+  '  resolveAccessModeForVisibility,\n' +
+  '  normalizeAccessMode,\n' +
+  '  RESOURCE_SIGNED_URL_TTL_SECONDS,\n' +
+  '} from "../../shared/resourceStorage.js";\n' +
+  'import { roraApiUrl } from "../../mediaArch/mediaReference.js";\n' +
+  'import { projectMediaUrl, projectStorageObject } from "../../mediaArch/mediaProjection.js";\n' +
+  'import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";\n' +
+  'import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";\n' +
+  '// PHASE 5b — content lifecycle observation. Best-effort and never awaited into\n' +
+  '// a failure: a telemetry write must never break a resource operation.\n' +
+  'import {\n' +
+  '  CONTENT_CHANGE,\n' +
+  '  CONTENT_KIND,\n' +
+  '  observeContentChange,\n' +
+  '} from "../operationalTelemetry/contentEventEmitter.js";\n' +
+  'import * as model from "./verseResourceModel.js";\n' +
+  'import { readImageIntrinsics } from "./imageIntrinsics.js";\n' +
+  'import {\n' +
+  '  getResourceTypeDef,\n' +
+  '  isKnownResourceType,\n' +
+  '  isMimeAllowedForType,\n' +
+  '  isPublicSafeOnly,\n' +
+  '  validateResourceTypeContent,\n' +
+  '  RESOURCE_MAX_SIZE_BYTES,\n' +
+  '} from "./resourceTypeRegistry.js";\n' +
+  'import {\n' +
+  '  normalizeContext,\n' +
+  '  canManageResource,\n' +
+  '  canCreateResource,\n' +
+  '  canAttachResource,\n' +
+  '  canDetachResource,\n' +
+  '  canViewResource,\n' +
+  '  computeEffectiveAccess,\n' +
+  '  applyResourceVisibilityFilter,\n' +
+  '} from "./verseResourcePermissions.js";\n' +
+  'import {\n' +
+  '  validateCreate,\n' +
+  '  validateUpdate,\n' +
+  '  validateLink,\n' +
+  '  validateListFilters,\n' +
+  '  RESOURCE_SCOPE_TYPES,\n' +
+  '  scopeRequiresId,\n' +
+  '} from "./verseResourceSchemas.js";\n' +
+  'import {\n' +
+  '  decodeResourceListCursor,\n' +
+  '  encodeResourceListCursor,\n' +
+  '  resourceListCursorFingerprint,\n' +
+  '} from "./verseResourcePagination.js";\n' +
+  '\n' +
+  'const RESOURCE_BUCKET = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";\n' +
+  '\n' +
+  'export const RESOURCE_EVENTS = Object.freeze({\n' +
+  '  CREATED: "resource_created",\n' +
+  '  UPDATED: "resource_updated",\n' +
+  '  ARCHIVED: "resource_archived",\n' +
+  '  DELETED: "resource_deleted",\n' +
+  '  LINKED: "resource_linked",\n' +
+  '  UNLINKED: "resource_unlinked",\n' +
+  '  MODERATED: "resource_moderated",\n' +
+  '});\n' +
+  '\n' +
+  '// Overridable dependency seam. Production uses the shared recipe-instance\n' +
+  '// resolver + owner-audit writer (both read/write through the real supabase\n' +
+  '// client); contract tests override them so the service stays deterministic and\n' +
+  '// network-free, and can assert audit emission.\n' +
+  'export const __deps = {\n' +
+  '  resolveRecipeInstance: getActiveRecipeInstanceForVerse,\n' +
+  '  recordAudit: recordOwnerAuditEvent,\n' +
+  '  // PHASE 5b — the content emitter, on the same seam, so a contract test can\n' +
+  '  // force it to throw and prove the resource operation still completes.\n' +
+  '  observeContentChange,\n' +
+  '  // Storage seam (R6). Production uses the real Supabase-backed helpers; the\n' +
+  '  // contract tests override these so private upload + signed-URL minting can be\n' +
+  '  // asserted (and the "no signed URL without a permission check" invariant\n' +
+  '  // proven) with zero network.\n' +
+  '  uploadResourceObject,\n' +
+  '  createResourceSignedUrl,\n' +
+  '  deleteResourceObject,\n' +
+  '  // Media admission seam: contract tests observe the admission without a\n' +
+  '  // database (resourceMediaAdmission.js).\n' +
+  '  admitResourceMedia,\n' +
+  '};\n' +
+  '\n' +
+  '// ─── Managed image intake adapters ──────────────────────────────────────────\n' +
+  '//\n' +
+  '// One staged→bound→discard lifecycle, parameterised by the recipe authority that\n' +
+  '// owns the bytes. Channel Hub / Reader profile media was the first caller and\n' +
+  '// keeps byte-identical behaviour (same authority string, same slot vocabulary,\n' +
+  '// same deterministic intake id namespace). Showcase Wall reuses the SAME\n' +
+  "// machinery for a Work's main image instead of growing a second Resource Core:\n" +
+  '// the only per-authority differences are the slot→rendition vocabulary, the\n' +
+  '// storage folder and the default row title.\n' +
+  'const MANAGED_IMAGE_ADAPTERS = Object.freeze({\n' +
+  '  "channel_hub.profile": Object.freeze({\n' +
+  '    slots: Object.freeze({ avatar: "avatar.sq", banner: "banner.wide" }),\n' +
+  '    folder: "profile",\n' +
+  '    slotField: "profileSlot",\n' +
+  '    title: (slot) => (slot === "avatar" ? "Profile avatar" : "Profile banner"),\n' +
+  '  }),\n' +
+  '  // gallery_showcase.showcase_wall main Work media. The Resource is created\n' +
+  "  // PRIVATE and Verse-scoped; the Work's own visibility is what the Showcase\n" +
+  '  // media gate enforces at read time, so changing a Work between Public and\n' +
+  '  // Private never has to move bytes between buckets.\n' +
+  '  "gallery_showcase.work": Object.freeze({\n' +
+  '    slots: Object.freeze({ main: "work.main" }),\n' +
+  '    folder: "showcase",\n' +
+  '    slotField: "showcaseSlot",\n' +
+  '    title: () => "Showcase work image",\n' +
+  '  }),\n' +
+  '});\n' +
+  '\n' +
+  'const PROFILE_AUTHORITY = "channel_hub.profile";\n' +
+  'export const SHOWCASE_WORK_IMAGE_AUTHORITY = "gallery_showcase.work";\n' +
+  'export const SHOWCASE_WORK_IMAGE_RENDITION = "work.main";\n' +
+  '\n' +
+  '// VERSE-B6S2 CP-03 (LG-ALL-res-13, S25): Resource rows a feature owns. Each is\n' +
+  "// created by that feature's own intake (createProfileImageResource for member\n" +
+  '// profiles and Showcase works, the creation visuals in translationRoutes) and\n' +
+  "// is referenced by that feature's own state: a profile, a Work's\n" +
+  "// coverResourceId, the Verse design's hero, background or search image. The\n" +
+  '// generic library is not their management surface. It lists them nowhere and\n' +
+  '// refuses to edit, archive, delete or attach them, so "Remove from library" can\n' +
+  '// no longer purge bytes a profile, a Work or the Verse design still shows. Each\n' +
+  '// feature keeps its own replace and discard path. Detach stays open: it only\n' +
+  '// removes a placement and is the undo of an attach made before this guard.\n' +
+  '// The value is the public `managedBy` name the client can show.\n' +
+  'export const MANAGED_RESOURCE_AUTHORITIES = Object.freeze({\n' +
+  '  "channel_hub.profile": "profile_image",\n' +
+  '  "gallery_showcase.work": "showcase_work_image",\n' +
+  '  "verse_creation_visual": "design_visual",\n' +
+  '});\n' +
+  '\n' +
+  'const MANAGED_RESOURCE_REFUSALS = Object.freeze({\n' +
+  `  profile_image: "This image is a member's profile picture. It can only be changed from that profile.",\n` +
+  '  showcase_work_image: "This image belongs to a Showcase work. Change it from the work.",\n' +
+  '  design_visual: "This image is part of the Verse design. Change it under Design.",\n' +
+  '});\n' +
+  '\n' +
+  '/** The managing authority of a Resource row, or null for an ordinary library row. */\n' +
+  'export function managedResourceAuthority(row) {\n' +
+  '  const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : null;\n' +
+  '  const authority = metadata ? String(metadata.authority || "") : "";\n' +
+  '  return Object.prototype.hasOwnProperty.call(MANAGED_RESOURCE_AUTHORITIES, authority) ? authority : null;\n' +
+  '}\n' +
+  '\n' +
+  'function refuseManagedResource(row) {\n' +
+  '  const managedBy = MANAGED_RESOURCE_AUTHORITIES[managedResourceAuthority(row)];\n' +
+  '  return fail("RESOURCE_MANAGED_ELSEWHERE", MANAGED_RESOURCE_REFUSALS[managedBy], 409, { managedBy });\n' +
+  '}\n' +
+  '\n' +
+  '// A Showcase work image is readable only through the Work media gate\n' +
+  "// (resolveDelegatedImage*), which decides on the WORK's visibility: a Private\n" +
+  "// Work's image must be refused even to an active member. The Resource row is a\n" +
+  '// members row, so the generic detail, access and byte routes (and the\n' +
+  '// `renditions/work.main` route that delegates to them) would serve it to any\n' +
+  '// member who had its id. They answer 404 instead, as for a missing row.\n' +
+  'function workGatedResource(row) {\n' +
+  '  return managedResourceAuthority(row) === SHOWCASE_WORK_IMAGE_AUTHORITY;\n' +
+  '}\n' +
+  '\n' +
+  '// Server-owned metadata keys: the managed-image markers above, the media\n' +
+  '// admission marker and the removal bookkeeping. A generic create or edit can\n' +
+  "// neither set nor remove them, so a library row can't pose as a managed image\n" +
+  "// and an edit can't strip a held file's admission marker.\n" +
+  'export const RESERVED_RESOURCE_METADATA_KEYS = Object.freeze([\n' +
+  '  "authority", "mediaAdmission", "bindingStatus", "profileSlot", "showcaseSlot",\n' +
+  '  "visualSlot", "cleanupStatus", "bytesDisposition",\n' +
+  ']);\n' +
+  '\n' +
+  '/** The first reserved key a caller-supplied metadata value carries, or null. Accepts the multipart JSON string form. */\n' +
+  'export function findReservedResourceMetadataKey(raw) {\n' +
+  '  let metadata = raw;\n' +
+  '  if (typeof metadata === "string") {\n' +
+  '    try { metadata = JSON.parse(metadata); } catch { return null; }\n' +
+  '  }\n' +
+  '  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return null;\n' +
+  '  return RESERVED_RESOURCE_METADATA_KEYS.find((key) => Object.prototype.hasOwnProperty.call(metadata, key)) || null;\n' +
+  '}\n' +
+  '\n' +
+  '/** Every rendition key any managed-image adapter can emit. */\n' +
+  'const MANAGED_RENDITION_KEYS = new Set(\n' +
+  '  Object.values(MANAGED_IMAGE_ADAPTERS).flatMap((adapter) => Object.values(adapter.slots)),\n' +
+  ');\n' +
+  '\n' +
+  'function managedAdapter(authority) {\n' +
+  '  return MA'... 86956 more characters
+
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-7f8e1121/combined/backend-logic/tests/commandPanelPhase4.contract.mjs:428:10
+    at check (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-7f8e1121/combined/backend-logic/tests/commandPanelPhase4.contract.mjs:30:3)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-7f8e1121/combined/backend-logic/tests/commandPanelPhase4.contract.mjs:425:1 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'import {\n' +
+    '  admitResourceMedia,\n' +
+    '  effectiveResourceModerationStatus,\n' +
+    '  isResourcePendingAdmission,\n' +
+    '  pendingResourceMarker,\n' +
+    '  RESOURCE_HELD_STATUS,\n' +
+    '  RESOURCE_SUBJECT,\n' +
+    '  WITHDRAWN_MARKER_STATE,\n' +
+    '} from "./resourceMediaAdmission.js";\n' +
+    'import { latestAdmissions } from "../../roraArch/models/mediaAdmissionModel.js";\n' +
+    'import { ownerAdmissionView } from "../../shared/mediaAdmission.js";\n' +
+    "import { requireMediaPurgeCheckpoint, runMediaRemovalTask } from '../../mediaArch/mediaInvalidation.js';\n" +
+    '// VERSE RESOURCES — R1 Service (backend, orchestration)\n' +
+    '// Owner: business logic for the verse resource core — load verse context,\n' +
+    '// resolve membership/role, validate through the type registry + schemas,\n' +
+    '// enforce the central permission evaluator (incl. narrow-only link access and\n' +
+    '// the cross-verse fence), perform verse-scoped model writes, and emit owner\n' +
+    '// audit events as NON-FATAL side effects.\n' +
+    '//\n' +
+    '// Storage stance (R6): file storage privacy is driven by visibility. A `public`\n' +
+    '// file lives in the world-readable rora-media bucket and keeps a permanent\n' +
+    '// public URL; a `members`/`owner_only` file lives in the PRIVATE\n' +
+    '// rora-resource-private bucket, stores NO public URL, and is opened only through\n' +
+    '// a short-lived signed URL minted by the access endpoint AFTER a\n' +
+    '// canViewResource permission check (see getResourceAccess). Legacy/pre-R6 file\n' +
+    '// rows are all `public` and remain openable through their stored public URL.\n' +
+    '\n' +
+    'import crypto from "node:crypto";\n' +
+    '\n' +
+    'import { supabase } from "../../shared/db.js";\n' +
+    'import { logger } from "../../shared/logger.js";\n' +
+    'import {\n' +
+    '  uploadResourceObject,\n' +
+    '  createResourceSignedUrl,\n' +
+    '  deleteResourceObject,\n' +
+    '  resolveAccessModeForVisibility,\n' +
+    '  normalizeAccessMode,\n' +
+    '  RESOURCE_SIGNED_URL_TTL_SECONDS,\n' +
+    '} from "../../shared/resourceStorage.js";\n' +
+    'import { roraApiUrl } from "../../mediaArch/mediaReference.js";\n' +
+    'import { projectMediaUrl, projectStorageObject } from "../../mediaArch/mediaProjection.js";\n' +
+    'import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";\n' +
+    'import { getActiveRecipeInstanceForVerse } from "../services/recipeInstanceService.js";\n' +
+    '// PHASE 5b — content lifecycle observation. Best-effort and never awaited into\n' +
+    '// a failure: a telemetry write must never break a resource operation.\n' +
+    'import {\n' +
+    '  CONTENT_CHANGE,\n' +
+    '  CONTENT_KIND,\n' +
+    '  observeContentChange,\n' +
+    '} from "../operationalTelemetry/contentEventEmitter.js";\n' +
+    'import * as model from "./verseResourceModel.js";\n' +
+    'import { readImageIntrinsics } from "./imageIntrinsics.js";\n' +
+    'import {\n' +
+    '  getResourceTypeDef,\n' +
+    '  isKnownResourceType,\n' +
+    '  isMimeAllowedForType,\n' +
+    '  isPublicSafeOnly,\n' +
+    '  validateResourceTypeContent,\n' +
+    '  RESOURCE_MAX_SIZE_BYTES,\n' +
+    '} from "./resourceTypeRegistry.js";\n' +
+    'import {\n' +
+    '  normalizeContext,\n' +
+    '  canManageResource,\n' +
+    '  canCreateResource,\n' +
+    '  canAttachResource,\n' +
+    '  canDetachResource,\n' +
+    '  canViewResource,\n' +
+    '  computeEffectiveAccess,\n' +
+    '  applyResourceVisibilityFilter,\n' +
+    '} from "./verseResourcePermissions.js";\n' +
+    'import {\n' +
+    '  validateCreate,\n' +
+    '  validateUpdate,\n' +
+    '  validateLink,\n' +
+    '  validateListFilters,\n' +
+    '  RESOURCE_SCOPE_TYPES,\n' +
+    '  scopeRequiresId,\n' +
+    '} from "./verseResourceSchemas.js";\n' +
+    'import {\n' +
+    '  decodeResourceListCursor,\n' +
+    '  encodeResourceListCursor,\n' +
+    '  resourceListCursorFingerprint,\n' +
+    '} from "./verseResourcePagination.js";\n' +
+    '\n' +
+    'const RESOURCE_BUCKET = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";\n' +
+    '\n' +
+    'export const RESOURCE_EVENTS = Object.freeze({\n' +
+    '  CREATED: "resource_created",\n' +
+    '  UPDATED: "resource_updated",\n' +
+    '  ARCHIVED: "resource_archived",\n' +
+    '  DELETED: "resource_deleted",\n' +
+    '  LINKED: "resource_linked",\n' +
+    '  UNLINKED: "resource_unlinked",\n' +
+    '  MODERATED: "resource_moderated",\n' +
+    '});\n' +
+    '\n' +
+    '// Overridable dependency seam. Production uses the shared recipe-instance\n' +
+    '// resolver + owner-audit writer (both read/write through the real supabase\n' +
+    '// client); contract tests override them so the service stays deterministic and\n' +
+    '// network-free, and can assert audit emission.\n' +
+    'export const __deps = {\n' +
+    '  resolveRecipeInstance: getActiveRecipeInstanceForVerse,\n' +
+    '  recordAudit: recordOwnerAuditEvent,\n' +
+    '  // PHASE 5b — the content emitter, on the same seam, so a contract test can\n' +
+    '  // force it to throw and prove the resource operation still completes.\n' +
+    '  observeContentChange,\n' +
+    '  // Storage seam (R6). Production uses the real Supabase-backed helpers; the\n' +
+    '  // contract tests override these so private upload + signed-URL minting can be\n' +
+    '  // asserted (and the "no signed URL without a permission check" invariant\n' +
+    '  // proven) with zero network.\n' +
+    '  uploadResourceObject,\n' +
+    '  createResourceSignedUrl,\n' +
+    '  deleteResourceObject,\n' +
+    '  // Media admission seam: contract tests observe the admission without a\n' +
+    '  // database (resourceMediaAdmission.js).\n' +
+    '  admitResourceMedia,\n' +
+    '};\n' +
+    '\n' +
+    '// ─── Managed image intake adapters ──────────────────────────────────────────\n' +
+    '//\n' +
+    '// One staged→bound→discard lifecycle, parameterised by the recipe authority that\n' +
+    '// owns the bytes. Channel Hub / Reader profile media was the first caller and\n' +
+    '// keeps byte-identical behaviour (same authority string, same slot vocabulary,\n' +
+    '// same deterministic intake id namespace). Showcase Wall reuses the SAME\n' +
+    "// machinery for a Work's main image instead of growing a second Resource Core:\n" +
+    '// the only per-authority differences are the slot→rendition vocabulary, the\n' +
+    '// storage folder and the default row title.\n' +
+    'const MANAGED_IMAGE_ADAPTERS = Object.freeze({\n' +
+    '  "channel_hub.profile": Object.freeze({\n' +
+    '    slots: Object.freeze({ avatar: "avatar.sq", banner: "banner.wide" }),\n' +
+    '    folder: "profile",\n' +
+    '    slotField: "profileSlot",\n' +
+    '    title: (slot) => (slot === "avatar" ? "Profile avatar" : "Profile banner"),\n' +
+    '  }),\n' +
+    '  // gallery_showcase.showcase_wall main Work media. The Resource is created\n' +
+    "  // PRIVATE and Verse-scoped; the Work's own visibility is what the Showcase\n" +
+    '  // media gate enforces at read time, so changing a Work between Public and\n' +
+    '  // Private never has to move bytes between buckets.\n' +
+    '  "gallery_showcase.work": Object.freeze({\n' +
+    '    slots: Object.freeze({ main: "work.main" }),\n' +
+    '    folder: "showcase",\n' +
+    '    slotField: "showcaseSlot",\n' +
+    '    title: () => "Showcase work image",\n' +
+    '  }),\n' +
+    '});\n' +
+    '\n' +
+    'const PROFILE_AUTHORITY = "channel_hub.profile";\n' +
+    'export const SHOWCASE_WORK_IMAGE_AUTHORITY = "gallery_showcase.work";\n' +
+    'export const SHOWCASE_WORK_IMAGE_RENDITION = "work.main";\n' +
+    '\n' +
+    '// VERSE-B6S2 CP-03 (LG-ALL-res-13, S25): Resource rows a feature owns. Each is\n' +
+    "// created by that feature's own intake (createProfileImageResource for member\n" +
+    '// profiles and Showcase works, the creation visuals in translationRoutes) and\n' +
+    "// is referenced by that feature's own state: a profile, a Work's\n" +
+    "// coverResourceId, the Verse design's hero, background or search image. The\n" +
+    '// generic library is not their management surface. It lists them nowhere and\n' +
+    '// refuses to edit, archive, delete or attach them, so "Remove from library" can\n' +
+    '// no longer purge bytes a profile, a Work or the Verse design still shows. Each\n' +
+    '// feature keeps its own replace and discard path. Detach stays open: it only\n' +
+    '// removes a placement and is the undo of an attach made before this guard.\n' +
+    '// The value is the public `managedBy` name the client can show.\n' +
+    'export const MANAGED_RESOURCE_AUTHORITIES = Object.freeze({\n' +
+    '  "channel_hub.profile": "profile_image",\n' +
+    '  "gallery_showcase.work": "showcase_work_image",\n' +
+    '  "verse_creation_visual": "design_visual",\n' +
+    '});\n' +
+    '\n' +
+    'const MANAGED_RESOURCE_REFUSALS = Object.freeze({\n' +
+    `  profile_image: "This image is a member's profile picture. It can only be changed from that profile.",\n` +
+    '  showcase_work_image: "This image belongs to a Showcase work. Change it from the work.",\n' +
+    '  design_visual: "This image is part of the Verse design. Change it under Design.",\n' +
+    '});\n' +
+    '\n' +
+    '/** The managing authority of a Resource row, or null for an ordinary library row. */\n' +
+    'export function managedResourceAuthority(row) {\n' +
+    '  const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : null;\n' +
+    '  const authority = metadata ? String(metadata.authority || "") : "";\n' +
+    '  return Object.prototype.hasOwnProperty.call(MANAGED_RESOURCE_AUTHORITIES, authority) ? authority : null;\n' +
+    '}\n' +
+    '\n' +
+    'function refuseManagedResource(row) {\n' +
+    '  const managedBy = MANAGED_RESOURCE_AUTHORITIES[managedResourceAuthority(row)];\n' +
+    '  return fail("RESOURCE_MANAGED_ELSEWHERE", MANAGED_RESOURCE_REFUSALS[managedBy], 409, { managedBy });\n' +
+    '}\n' +
+    '\n' +
+    '// A Showcase work image is readable only through the Work media gate\n' +
+    "// (resolveDelegatedImage*), which decides on the WORK's visibility: a Private\n" +
+    "// Work's image must be refused even to an active member. The Resource row is a\n" +
+    '// members row, so the generic detail, access and byte routes (and the\n' +
+    '// `renditions/work.main` route that delegates to them) would serve it to any\n' +
+    '// member who had its id. They answer 404 instead, as for a missing row.\n' +
+    'function workGatedResource(row) {\n' +
+    '  return managedResourceAuthority(row) === SHOWCASE_WORK_IMAGE_AUTHORITY;\n' +
+    '}\n' +
+    '\n' +
+    '// Server-owned metadata keys: the managed-image markers above, the media\n' +
+    '// admission marker and the removal bookkeeping. A generic create or edit can\n' +
+    "// neither set nor remove them, so a library row can't pose as a managed image\n" +
+    "// and an edit can't strip a held file's admission marker.\n" +
+    'export const RESERVED_RESOURCE_METADATA_KEYS = Object.freeze([\n' +
+    '  "authority", "mediaAdmission", "bindingStatus", "profileSlot", "showcaseSlot",\n' +
+    '  "visualSlot", "cleanupStatus", "bytesDisposition",\n' +
+    ']);\n' +
+    '\n' +
+    '/** The first reserved key a caller-supplied metadata value carries, or null. Accepts the multipart JSON string form. */\n' +
+    'export function findReservedResourceMetadataKey(raw) {\n' +
+    '  let metadata = raw;\n' +
+    '  if (typeof metadata === "string") {\n' +
+    '    try { metadata = JSON.parse(metadata); } catch { return null; }\n' +
+    '  }\n' +
+    '  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return null;\n' +
+    '  return RESERVED_RESOURCE_METADATA_KEYS.find((key) => Object.prototype.hasOwnProperty.call(metadata, key)) || null;\n' +
+    '}\n' +
+    '\n' +
+    '/** Every rendition key any managed-image adapter can emit. */\n' +
+    'const MANAGED_RENDITION_KEYS = new Set(\n' +
+    '  Object.values(MANAGED_IMAGE_ADAPTERS).flatMap((adapter) => Object.values(adapter.slots)),\n' +
+    ');\n' +
+    '\n' +
+    'function managedAdapter(authority) {\n' +
+    '  return MA'... 86956 more characters,
+  expected: /storedBytes: cleanupComplete \? "deleted" : "cleanup_retry_required"/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.23.3

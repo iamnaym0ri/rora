@@ -1,0 +1,165 @@
+{
+  "base": "174f0b6a3b2d4ec0e696ac98736472eac7d8b261",
+  "reviewed": "7f8e1121d28490f77ad441bb15dcae9ee9153d5c",
+  "classification": {
+    "intended": 93,
+    "scanner": 71
+  },
+  "semantic_paths": 164,
+  "unclassified": 0,
+  "exact_reconcile_reproduces_new_json_including_line_metadata": true,
+  "new_scanner_on_be8ec9bf": 71,
+  "baseline_delta_paths_equal_scanner_subset": true,
+  "baseline_delta_values_equal_scanner_subset": false,
+  "scanner_values_with_cp04_additions": {
+    "destination-behaviour.json/sheets/commandPanel/http/direct": {
+      "baseline_scanner_value": [
+        {
+          "method": "DELETE",
+          "url": "/verses/:x/channels/:x/grants/:x"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/channels/:x/analytics"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/channels/:x/grants/:x"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/channels/restricted"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/design/visuals"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/members"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/moderation/reports"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/moderation/reports/:x"
+        },
+        {
+          "method": "PATCH",
+          "url": "/verses/:x/accessRequests/:x"
+        },
+        {
+          "method": "PATCH",
+          "url": "/verses/:x/moderation/reports/:x"
+        },
+        {
+          "method": "POST",
+          "url": "/rora/main/verses/leave"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/archive"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/design/visuals"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/operational-telemetry/command-results"
+        }
+      ],
+      "cp04_value": [
+        {
+          "method": "DELETE",
+          "url": "/verses/:x/channels/:x/grants/:x"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/channels/:x/analytics"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/channels/:x/grants/:x"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/channels/restricted"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/design/visuals"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/invites"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/members"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/moderation/reports"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/moderation/reports/:x"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/:x/rooms"
+        },
+        {
+          "method": "PATCH",
+          "url": "/verses/:x/accessRequests/:x"
+        },
+        {
+          "method": "PATCH",
+          "url": "/verses/:x/moderation/reports/:x"
+        },
+        {
+          "method": "POST",
+          "url": "/rora/main/verses/leave"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/archive"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/design/visuals"
+        },
+        {
+          "method": "POST",
+          "url": "/verses/:x/operational-telemetry/command-results"
+        }
+      ]
+    }
+  },
+  "independent_classification": {
+    "intended": 93,
+    "scanner_only": 70,
+    "mixed_scanner_and_intended": 1,
+    "unclassified": 0
+  },
+  "aa9a7b8a_combined_semantic_difference_from_new_frozen": 0,
+  "unchanged_snapshot_files": [
+    "dynamic-templates.json",
+    "intent-surface.json",
+    "matrix-summary.json"
+  ],
+  "command_count": [
+    202,
+    207
+  ],
+  "added_commands": [
+    "reader/access:invite-links",
+    "reader/comms:invite",
+    "showcase_wall/access:invite-links",
+    "showcase_wall/comms:invite",
+    "showcase_wall/showcase:report-wall"
+  ]
+}

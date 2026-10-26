@@ -1,0 +1,72 @@
+[
+  {
+    "test": "commandPanelFreezeScanner.contract.mjs",
+    "exit": 0,
+    "tail": [
+      "PASS N2 a catch that only logs (a success notice elsewhere) is still inlineError false",
+      "PASS N3 a URL identifier with no constant is not invented",
+      "PASS N4 an unrelated call with a type field is not an intent emission",
+      "PASS N5 a lowercase type value is not an intent",
+      "Command freeze scanner contract: 12 passed, 0 failed"
+    ]
+  },
+  {
+    "test": "commandPanelOperationsIsolation.mjs",
+    "exit": 0,
+    "tail": [
+      "Command Panel operations isolation \u2014 17 files clean; resources are contract-driven and member accounts are recipe-neutral",
+      "Sheet elimination census \u2014 13 registered, 8 removed, 0 still to move (none), 10 retained for the Verse runtime"
+    ]
+  },
+  {
+    "test": "commandPanelOperationsContract.mjs",
+    "exit": 0,
+    "tail": [
+      "PASS retired recipes remain covered by the same supply gate",
+      "PASS the frozen role-gated capability worklist is empty",
+      "PASS schema rejects an unsafe declared attachment endpoint",
+      "PASS declared attachment transports preserve both live routes",
+      "Command Panel operations contract \u2014 18/18 checks passed"
+    ]
+  },
+  {
+    "test": "commandPanelFreeze.contract.mjs",
+    "exit": 0,
+    "tail": [
+      "Command Panel freeze (Phase 0a) \u2014 9813/9813 passed"
+    ]
+  },
+  {
+    "test": "commandPanelExecution.contract.mjs",
+    "exit": 1,
+    "tail": [
+      "\u2717 [registry] APPROVE_ACCESS_REQUEST and DENY_ACCESS_REQUEST no longer share an arm",
+      "\u2717 [executor] attention states do not auto-dismiss",
+      "\u2717 [defects] H09: Deny survives",
+      "\u2717 [defects] H09: the intent refuses locally instead of sending a doomed request",
+      "Command Panel execution contract (Phase 0) \u2014 146/150 passed"
+    ]
+  },
+  {
+    "test": "commandPanelPhase4.contract.mjs",
+    "exit": 1,
+    "tail": [
+      "    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {",
+      "  code: 'ERR_MODULE_NOT_FOUND'",
+      "}",
+      "",
+      "Node.js v22.23.3"
+    ]
+  },
+  {
+    "test": "commandPanelPhase6.contract.mjs",
+    "exit": 1,
+    "tail": [
+      "+   'over_limit'",
+      "+ ]",
+      "- []",
+      "",
+      ""
+    ]
+  }
+]

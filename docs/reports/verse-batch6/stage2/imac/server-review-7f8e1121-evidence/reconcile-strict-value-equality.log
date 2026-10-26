@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/server-review-7f8e1121-evidence/reconcile-strict-value-equality.py", line 87, in <module>
+    assert not mixed, 'scanner-only values differ between be8ec9bf and aa9a7b8a: ' + str(list(mixed))
+AssertionError: scanner-only values differ between be8ec9bf and aa9a7b8a: [('destination-behaviour.json', 'sheets', 'commandPanel', 'http', 'direct')]
