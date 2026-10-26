@@ -2,31 +2,30 @@
 
 ## 1 RESUME HERE
 
-26 Oct2026 **imac-adapt-round / imac-mvpt8g8i-ahw1r**, input#927 `535c35a8-0abc-46c5-97e7-5908a0a49a62`. Branch **ios/verse-b6-s2**, report parent **18dc5ffdbc7c4f5ea509a3394946bf05a489e0fd**; publicationHEAD in relay. **BLOCKED before build/install: CP05-IOS-AUTH-01, XCTest passcode/Enable UI Automation prompt confirmed by native DVT capture. No round-parity verdict.** Only own reports/evidence/context/index + expressly requested iOS column. Five inherited untracked groups preserved.
+26 Oct2026 **imac-adapt-round / imac-mvpt8g8i-ahw1r, retries a2/a3**, validated rebind#932 `a80d52b4-97b4-4bdb-874d-1d68ce0db4d2` (same source#927). Branch **ios/verse-b6-s2**, checkpoint parent **fefb644396bf90cb92b9cea6529b624ef99e2414**; publication HEAD is in relay. **BLOCKED only on CP05-IOS-OWNER-USE-01: owner started using another app during fresh pre-ordinary-install inspection. Fixture remains installed. Ordinary build is complete but NOT installed. No final round-parity verdict yet.** No product/native/shared-client edits. Five inherited untracked groups preserved.
 
-**OWNER ACTION:** authorize XCTest on iPhone, leave it available; run `relay admin request VERSE-B6S2 2 iphone-observation imac "XCTest passcode entered; iPhone available for CP-05 review."` Never send passcode. If prompt disappeared after cleanup, report that via same command so next authorized turn can present it. Existing WDA started once under imac-managed; native capture confirmed prompt; no touch/typing/build/install. Start process stopped and owned8100/9100 forwards off; locknull. First DVT --tunnel failed(no tunneld), --userspace capture succeeded; no daemon restarted. Fresh preservation NOT yet taken.
+**OWNER ACTION:** return iPhone to Rora, leave unlocked/idle; run `relay admin request VERSE-B6S2 2 iphone-observation imac "iPhone idle on Rora; safe to restore ordinary CP-05 build in place."` Owner-use stop comes from brief Phones rule. Do not activate over owner use. Prior passcode blocker CP05-IOS-AUTH-01 was resolved in a2; preserve its raw evidence.
 
-**PREPARED:** exact fetched client **755fc0508d7913c6d3e18ad94a4e54aab6281685**, delta **3c2f91942895f242e59778b71b66d96ba0c0dd0d**. Sharedtree **e3f87d826bcf133fe7b98a287a37cdc6cf80a64d**; native **3c19c1672ae73f92c270ef583e5d9100c39490c8** equals current iOS. Serverca65adb0/S223. Sixinputhashes+kit123/123match. Exactarchive `.b6-builds/cp05-round-755fc050`, dependencieslinked frompriorreview; no build. Artifact scratch `.b6-builds/cp05-755fc050-artifacts`. Readround/table/fixtures/CP04correctiondiff/recoveryhelper/durablehook; preliminaryonly,notcomplete source review. All53originaltablecellsretained, independentiOScolumn pending; integritycheckpassed.
+**NEXT (only missing part):** inspect actual installed app, remote/source and preservation freshly. If still fixture, call check_go ios-build/ios-install with state_verified and install existing `.b6-builds/cp05-755fc050-artifacts/ordinary.app` in place. ZIPsha **5888683640539917183880857304250ea64b0724458db2785cf5dc2b42bf150c**, source755fc050, native3c19. Do NOT rebuild or reinstall anything already confirmed. Then verify152assets via `verify-assets.py ordinary`, real account/session/journal/push through `preserve.py`, short read-only smoke and Feed. Stop WDA, release lock, write final `ios-install-receipt.json`, update report/table/context, commit/push; one changes-required round-parity on755fc050 with P2/P3 fixes riding increment4. CP05 proof gaps remain explicit. Existing script `preserve.py` requires Feed/BODY/no dialog; read-only /me only. Never print cookies/tokens. Current report uses checkpoint, not nonexistent final receipt.
 
-**READ/RESUME:** `docs/reports/verse-batch6/stage2/imac/cp05-755fc050-review.md`, siblingevidence includingreadiness-receipt/prompt/cleanup/hash/53rowchecks; `stage2/android/cp05-setting-proof-table.md`. Afterownerobservation completewholechunk: freshpreservation/check_go; buildfixture+ordinary exacttree; physicalCP04IOS01/02,resources>50/search/detail/editor/managed/review/lifecycle, S223samekey/statusfirst/admission/partial/refused/draft(noautoresend),appearance/addons/VerseArchiveRestoreLeave/packs/ShowcaseAddmaterial,200%fieldSavekeyboard/Back. Final54f37cf7 stored-upload draft handler needsnativeproof (A16didnotobserve). Update53rows/namedgaps; restoreordinarylatestround andFeed; cleanup;oneverdict. P2/P3rideincrement4. NativeUIeditonlyifmeasured; neverclientedit. No build/install go requested yet because authorization blocked first.
+**EXACT SOURCE:** client **755fc0508d7913c6d3e18ad94a4e54aab6281685**, delta **3c2f91942895f242e59778b71b66d96ba0c0dd0d**. Shared **e3f87d826bcf133fe7b98a287a37cdc6cf80a64d**, native **3c19c1672ae73f92c270ef583e5d9100c39490c8** equals iOS branch; backend/contracts ca65adb0/S223. Separate snapshot `.b6-builds/cp05-round-755fc050`. Input6hashes/kit123/123 checked. Native product patch unnecessary.
 
-**LAST PHONE (#907, NOT REINSPECTED):** ordinary3c2f9194 ZIP21f2f0dc9c023391280e325faff97e5f29ea5b64160858b7c74708322bedbbcf installedinplace;152assets/nofixture;signer1c64f49f. Account28;3draft+3failed/0mutations,6row+journal eaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070. Currenttaskdidnotreplaceapporwriteaccount;freshaccount/session/draft/owner-idlecheckstillrequired. CannotclaimFeedrestoredbehindOSprompt.
+**COMPLETED a2, RECOVERED a3:** two Xcode builds succeeded. FixtureZIP **3399567e8ee18dc3cabcd4e6b78b8a285733e3c4c1fbff8c70af1ab43b9f6030**, installed in place; native145taps/31typing/53scroll actions/91captures (counts include raw failure attempts, not pass count). Scoped CP04 corrections, resource create/edit/attach/archive/Restore/remove, paging/search, S223 same-key/status-first File/draft/partial/refused/no-resend, appearance position/dirty sheet, add-ons Moderation, packs, Verse lifecycle/Leave,200%CSS keyboard. 119focused+3draftconsumer tests passed; ordinary18ops/9813freeze/17isolation/bundleguard0. Keep source-equality passes; do not rerun this chunk. Full report/evidence and53-row iOS column completed. Server#937 contractpass carried/P3CLIENT05+TABLE02 for increment4.
 
-**CLIENT CARRY (#907):** CP04-IOS-01 role400/ROLE_IN_USE409/revision409notice offscreenafterSave(normalbottom-314;Hub200also);draft/CAScorrect. Current755sourceputsnoticebesideaction/nearestscroll;physicalrecheckpending. CP04-IOS-02 finalizedRemove/Restoreofferedunsupportednoteanddiscardedit;755hidesfield/action-onlypreservesdraft;physicalrecheckpending. CP04-IOS-PROOF-01 remaining40rowintake/hostBack/accessphone/pagination/assignment/customtierlinks. Prior171inputs/67outer0captures/24offlinechecks30+15tests carry scoped. Reports/evidence preserve raw failures.
+**FINDINGS for next Android family:** CP05-IOS-01 P2 canonicalLG-ALL-res-01/UX-ALL-resources-01/02: quiet first-page refresh while page2 detail open loses loaded range/Back anchor. CP05-IOS-02 P3 UX-ALL-RCPT-01/resources03: Open saved upload receipt ('Remove it here') leaks into Continue draft with no Remove control. Both reproduced; not fixed, rideincrement4. CP04-IOS-01/02 and CP05-RESOPS-CLIENT01..04 propose reviewed/installed FIXTUREscope only. CP05-IOS-PROOF-01: fixture lacks CP05 edgeBack/full recipe host/Addmaterial entry, all add-on sections/tiers, native selectors/picker, some lost-response/unchanged DesignStudio/Readerpaths; table names all gaps. CP04 proofgap stays. No Main UI changes/owner acceptance/full family certification.
 
-**SERVER CARRY #924 ca65adb0 PASS:** source deltae085 includes7a50a15b/freezedaf34a5d. RESOPS03currentcreate/readgatesdenyrevokedprivateaccess;01partial/unknownplacement+linksnull;02storedheld503/actualstoredbytesrequeue/admissionstates;PHASE602fixed. PG74+4/independentHTTP9/fixtures152;freeze9813ops18isolation17scanner24Phase639. #5amendedforward7d5509f1/rollbackae7d5436 three nullablecolsinclplacement;provenunapplied. server-review-ca65adb0.md/evidence fullproof. Client4RESOPSfixesnowsupplied755butnotyetindependentlyphysicallyreviewed. SR-TEST-INH-01/SR-ORPHAN-VIS-01 latestprogress#926 iscontextonly;don'treviewuntilvalidatedsource. No prodDB/env/deploy/migration. Previousrawfailuresneverrelabeled.
+**NATIVE EVIDENCE LIMIT:** CP05fixture omits useSwipeBack; visibleBack observed, fullappedge not certified. CP04fixture edge passes. Debugbar200%overflows allocated44pt; Inspector fixture-only height repair disclosed/rawfailure retained, no productCSS change.200% is CSSstress not OSDynamicType. Setup navigation/File injection is I, subsequent native input P2. Never claim isolated adapter persistence is backendDB proof.
 
-**Standing:** ownerdesigngatepassed;CP04/05/0607eachroundrequiresper-settingchains. Finalcandidatepostdatesfinalserver/ios. Afterreleaseownerreviewsstandby,noagentbatchclosure. Androidsoleclientwriter/MainfrozenQ5Q10Q12Q13. No secrets/admin/docs/parking2.md. No subagents/polling/selfloop. Onehandoffthenstop. CoordinatorownsMmilestones/done. No productorphoneproofadvancedthisblockedturn.
+**CURRENT PHONE:** fresh a3 devicectl matched fixture install URL FBD29D71.../fixture-bundled.app. First capture fixture/foreground; next guard found another active app, Rora state2 => stopped without input/activate/build/install. No check_go requested in a3. WDA27892/owned8100+9100 forwards stopped, locknull. Do NOT claim Feed restored. Fresh read-only WebKitcopy22:50:39Z proves realoriginaccount28 journal **eaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070**,3draft+3failed/0mutations,6exactrows+durable+push unchanged from prefixture. Live session /me verified only BEFORE fixture; finalordinaryverify awaits. Signer **1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0**. Private screenshots/SQLite outsidegit, sanitized receipt published.
+
+**SERVER:** ca65adb0pass#924 carries: RESOPSprivacy/partial/held corrected; PG74+4/HTTP9/fixtures152/freeze9813. Migration#5forward7d5509f1 rollbackae7d5436 provenUNAPPLIED. No prodDB/env/deploy. New511c70a0#934 is separate queued server-review; NOT reviewed here. No agentbatchclosure; owner reviews afterrelease/standby.
 
 **Untracked preserved:** `.b6-builds/`; `docs/reports/main-batch5/ios/device-readiness-20261020.md`; `docs/reports/verse-batch6/imac/device-reconnect-20261021T050619Z.md`, `20261022T013205Z.md`, `20261022T031549Z.md`.
 
 ## 2 READ FIRST
 
-- CurrentCP05checkpoint/evidence/53-rowtableabove FIRST; validated755round+brief/directives; priorCP04report for carriedproof.
-
-- Currentca65adb0serverreport/E, thene085findings and000327capass andCP04report/E/tableabove; prior8952serverandcc688clientreportsforcarriedproofs.
-- Thiscontext,currentdispatch, `/Users/josh/.local/state/rora-relay/briefs/VERSE-B6S2-r2.md`§0–3/directives. IgnoreimportedMAIN-B4checkpoint.
-- `docs/reports/verse-batch6/index.md` iMac; native-frame-contract.md/native-origin-report.md,contracts.mdC6-NATIVE-01.
+- `docs/reports/verse-batch6/stage2/imac/cp05-755fc050-review.md`, sibling `cp05-755fc050-evidence/ios-install-checkpoint.json`, `retry-a3-current-state.json`, `preservation-real-origin-before-ordinary.json`; `stage2/android/cp05-setting-proof-table.md`.
+- Current dispatch/brief `/Users/josh/.local/state/rora-relay/briefs/VERSE-B6S2-r2.md`; `docs/reports/verse-batch6/index.md` iMac. Prior CP04report for equalitycarry; ca65serverreview for contractcarry.
 - `/Users/josh/rora-relay-b6-context/docs/INJECTION-TEMPLATE.md`; `/Users/josh/.codex/skills/rora-iphone/SKILL.md`; `/Users/josh/.local/share/rora-ios-device/README.md`.
 
 ## 3 KNOW-HOW
@@ -43,19 +42,13 @@ ReviewPG: Dockerabsent, embedded18.4 available. Working dependencies from .b6-bu
 
 Keyboardcontract anchoredsheetstays, field/actionfloat. EarlierReader/Showcase/GIF bottom500<=508,Hub447;outer0 in80catchupcaptures carry unchanged. No newnative dependency. Reviewhandoffsource=exactclient; nativefixrequiresios-sourcefirst. Onehandoffthenstop.
 
+
 ## 4 TURN LOG
 
--26Oct #927755CP05blockedXCTestprompt;6hash/kit123/nativeequal/53rowiOSpendingchecks;no build/install/touch/freshpreservation. WDAoff/locknull;ownercommandinresume.
-
--26Oct #921ca65PASS:RESOPS01/02/03+PHASE602 resolved;PG74+4/HTTP9/fixtures152;freeze2names9813. No phone/product/prod;CP05client4gaps+IOS01/02next.
-
--26Oct #913e085CHANGES:RESOPS01partial/02heldfalseconfirmed/03revokedprivacy;HTTP1/4. Migration65+5/fixtures123/freeze9813/Phase639pass. Deskonly;allenginesoff.
-
--26Oct #905000327caPASS cumulative8952;WIN02/ledgerreviewed;packs59/readiness94+15/PG83+5/resource55/design31;negative54/87/81retained. No phone/product;CP05roundnextwithIOS01/02.
-
--26Oct #8993c2fCP04changesrequiredIOS01offscreenroles,IOS02discardedcontentnote;40rowiOScolumn. Nativeforms/confirmations/CAS/report/Back/130200passes;ordinary21f2installedsame6rows. See report for exactreceipt/cleanup.
--26Oct #8948952changesrequiredWIN02,ledger;CASPG22+64(base62)/HTTP129;freeze9813LF/CRLF;deskonly.
--26Oct #8837f8PASS;164pathfreeze,13probes;MIX01annotationneeded;inherited/copyredsretained;deskonly.
--26Oct #877174PASS;decl/503/calendar;clientgateunsuppliedretained.
--26Oct #869cc688physicalPASS;200focus/Back/receiptconsumers;ordinary5891/all6rows;WDAoff.
--Prior25–26Oct reports/index/git retain full history; do not repeat unchanged proofs.
+-26Oct #932755CP05a2/a3: recovered fullfixturephysical pass+2findings/53rows. Ordinarybuilt588868/notinstalled; owner-useCP05-IOS-OWNER-USE-01 stopsrestoration. Freshjournal6rows preserved; WDAoff/locknull. No finalroundverdict. Resumeonlymissingordinaryinstall/smoke.
+-26Oct #927755CP05a1 blockedXCTestprompt;6hash/kit123/nativeequal/53rowpending. Prerequisite resolvedina2;rawreceipts retained.
+-26Oct #921ca65PASS:RESOPS01/02/03+PHASE602;PG74+4/HTTP9/fixtures152/freeze9813.
+-26Oct #913e085CHANGES:RESOPSprivacy/held/partial;HTTP1/4;rawfailsretained.
+-26Oct #905000327PASS cumulative8952;packs59/readiness109/PG88/resource55/design31.
+-26Oct #8993c2fCP04CHANGES:IOS01offscreenroles/02discardednote;ordinary21f2installed;6rowpreserved.
+-Prior reports/index/git retain full history; never repeat unchanged proofs.

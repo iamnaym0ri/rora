@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "admission-failed",
+    "posts": 2,
+    "sameIdBodyFile": true,
+    "fileHash": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+    "pendingOperations": 0
+  },
+  {
+    "variant": "admission-state",
+    "posts": 2,
+    "sameIdBodyFile": true,
+    "fileHash": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+    "pendingOperations": 0
+  },
+  {
+    "variant": "admission-retry-failed",
+    "posts": 2,
+    "sameIdBodyFile": true,
+    "fileHash": "2640059609118b695c139804676372eca75c30d30e5906775902d13e44f5356c",
+    "pendingOperations": 1
+  }
+]

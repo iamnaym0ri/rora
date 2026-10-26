@@ -1,0 +1,18 @@
+PASS 400 notice within fixture scroller
+PASS 400 retained onePUT
+{"capture": "role-refused-continued-typing-100", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 20, "y": 261, "width": 374, "height": 46, "top": 261, "right": 394, "bottom": 307, "left": 20}, "outline": "2px solid rgb(48, 43, 36)", "boxShadow": "none"}}
+PASS 400 continuous typing focus
+{"capture": "role-in-use-typing-100", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 20, "y": 261, "width": 374, "height": 46, "top": 261, "right": 394, "bottom": 307, "left": 20}, "outline": "2px solid rgb(48, 46, 42)", "boxShadow": "none"}}
+{"capture": "role-in-use-settled-100", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS notice automatically visible role-in-use
+PASS draft and one PUT role-in-use
+{"capture": "role-in-use-continued-typing-100", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 20, "y": 261, "width": 374, "height": 46, "top": 261, "right": 394, "bottom": 307, "left": 20}, "outline": "2px solid rgb(48, 46, 42)", "boxShadow": "none"}}
+PASS continuous typing focus role-in-use
+{"capture": "revision-conflict-typing-200", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 20, "y": 328.1875, "width": 374, "height": 70, "top": 328.1875, "right": 394, "bottom": 398.1875, "left": 20}, "outline": "2px solid rgb(240, 245, 244)", "boxShadow": "none"}}
+{"capture": "revision-conflict-settled-200", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp05-755fc050-evidence/physical-cp04-resume.py", line 16, in <module>
+    check('notice automatically visible '+variant,"return [...document.querySelectorAll('.cp-task-page p[role=status]')].some(e=>e.innerText&&e.getBoundingClientRect().top>=100&&e.getBoundingClientRect().bottom<=innerHeight+1);")
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp05-755fc050-evidence/cp05flow.py", line 13, in check
+    value=read(condition);log({'assertion':name,'value':value});assert value,name;print('PASS '+name,flush=True)
+AssertionError: notice automatically visible revision-conflict

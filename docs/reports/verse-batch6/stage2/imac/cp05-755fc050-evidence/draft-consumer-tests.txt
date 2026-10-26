@@ -1,0 +1,65 @@
+TAP version 13
+# Subtest: long publication retains exact draft/payload once and outlives draft expiry
+ok 1 - long publication retains exact draft/payload once and outlives draft expiry
+  ---
+  duration_ms: 6.680092
+  type: 'test'
+  ...
+# Subtest: legacy drafts and nonmatching captions are retained without conversion
+ok 2 - legacy drafts and nonmatching captions are retained without conversion
+  ---
+  duration_ms: 0.261159
+  type: 'test'
+  ...
+# Design Studio DS-R3 — draft store, presets, scope and reset
+#   ✓ a valid edit becomes exactly one validated operation
+#   ✓ an out-of-bounds value emits no operation at all
+#   ✓ a wrong-kind value emits no operation
+#   ✓ a malformed colour emits no operation
+#   ✓ editing the same coordinate twice keeps one operation
+#   ✓ an operation at a refused scope is rejected
+#   ✓ a foreign target is refused by the fixture authority during resolution
+#   ✓ narrow edits never widen: an entity value is invisible at the surface target
+#   ✓ layers stack base → verse → surface → group → entity
+#   ✓ the resolver reports the scope each effective value actually came from
+#   ✓ switching target is non-destructive
+#   ✓ reset is deletion and reveals the next authoritative layer
+#   ✓ reset with nothing local is a no-op
+#   ✓ section reset clears that section's local work only
+#   ✓ selecting a preset expands into ordinary validated verse-scope operations
+#   ✓ preset expansion is atomic — a refused scope yields zero operations
+#   ✓ an unknown or ineligible preset key yields zero operations
+#   ✓ switching presets leaves no stale expansion coordinate
+#   ✓ modifying one preset value shows preset-modified and marks only that row
+#   ✓ resetting a deviating value restores the preset layer, not the recipe base
+#   ✓ the canonical base is a reference, not an eleventh preset
+#   ✓ a granular edit with no preset reads as a custom draft
+#   ✓ every one of the ten frozen presets expands cleanly
+#   ✓ undo and redo walk the draft without wraparound
+#   ✓ a preset selection is a single history entry
+#   ✓ a slider gesture coalesces instead of flooding history
+#   ✓ history stays bounded
+#   ✓ a whole-field gradient counterexample fails even when both endpoints pass
+#   ✓ a passing contrast pair reports no diagnostic
+#   ✓ issue aggregation separates failures from unverifiable compositions
+#   ✓ a clean draft reports no issues across every section
+#   ✓ cross-surface contrast reads the other surface through the resolver
+#   ✓ per-section change counts ignore a clean preset expansion
+#   ✓ the minimal recipe edits through the identical store
+#   ✓ nothing in the store persists, fetches or holds a timer
+# 35 passed, 0 failed
+# Subtest: src/designStudio/__tests__/designStudioDraftStore.contract.mjs
+ok 2 - src/designStudio/__tests__/designStudioDraftStore.contract.mjs
+  ---
+  duration_ms: 305.099452
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 321.305775

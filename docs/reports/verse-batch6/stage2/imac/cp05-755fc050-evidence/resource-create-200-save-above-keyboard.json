@@ -1,0 +1,256 @@
+{
+  "at": "2026-10-26T22:36:27.329Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=hub",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 508,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "TEXTAREA",
+    "rect": {
+      "x": 20,
+      "y": -77.8125,
+      "width": 374,
+      "height": 247.1875,
+      "top": -77.8125,
+      "right": 394,
+      "bottom": 169.375,
+      "left": 20
+    },
+    "outline": "2px solid rgb(240, 245, 244)",
+    "boxShadow": "none"
+  },
+  "body": "CP-05 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nAdd text note\nTitle\nBody\nVisibility\nAttach to Verse library\nCreate resource",
+  "statuses": [],
+  "controls": [
+    {
+      "label": null,
+      "text": "resources",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 58,
+        "width": 139.453125,
+        "height": 40,
+        "top": 58,
+        "right": 139.453125,
+        "bottom": 98,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "appearance",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 139.453125,
+        "y": 58,
+        "width": 158.546875,
+        "height": 40,
+        "top": 58,
+        "right": 298,
+        "bottom": 98,
+        "left": 139.453125
+      }
+    },
+    {
+      "label": null,
+      "text": "lifecycle",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 98,
+        "width": 123.015625,
+        "height": 40,
+        "top": 98,
+        "right": 123.015625,
+        "bottom": 138,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "services",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 123.015625,
+        "y": 98,
+        "width": 124.984375,
+        "height": 40,
+        "top": 98,
+        "right": 248,
+        "bottom": 138,
+        "left": 123.015625
+      }
+    },
+    {
+      "label": null,
+      "text": "member",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 248,
+        "y": 98,
+        "width": 125.3125,
+        "height": 40,
+        "top": 98,
+        "right": 373.3125,
+        "bottom": 138,
+        "left": 248
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -383.40625,
+        "width": 44,
+        "height": 44,
+        "top": -383.40625,
+        "right": 64,
+        "bottom": -339.40625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "Phone notes",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -250.8125,
+        "width": 374,
+        "height": 70,
+        "top": -250.8125,
+        "right": 394,
+        "bottom": -180.8125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "A synthetic note retained across the task.",
+      "value": "A synthetic note retained across the task.",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -77.8125,
+        "width": 374,
+        "height": 247.1875,
+        "top": -77.8125,
+        "right": 394,
+        "bottom": 169.375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 348.046875,
+        "width": 24,
+        "height": 24,
+        "top": 348.046875,
+        "right": 44,
+        "bottom": 372.046875,
+        "left": 20
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 421.71875,
+        "width": 44,
+        "height": 44,
+        "top": 421.71875,
+        "right": 64,
+        "bottom": 465.71875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Create resource",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 76,
+        "y": 408.71875,
+        "width": 243.40625,
+        "height": 70,
+        "top": 408.71875,
+        "right": 319.40625,
+        "bottom": 478.71875,
+        "left": 76
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 395,
+        "top": 113,
+        "right": 414,
+        "bottom": 508,
+        "left": 0
+      },
+      "scrollTop": 597,
+      "scrollHeight": 999,
+      "clientHeight": 395
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    }
+  ],
+  "operations": []
+}

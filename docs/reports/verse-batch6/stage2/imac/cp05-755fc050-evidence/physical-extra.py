@@ -1,0 +1,14 @@
+from cp05flow import *
+scenario('recipe=reader')
+log({'syntheticManagedSetup':read("window.__CP05_FIXTURE__.data.resources[0].managedBy='design.hero';return true;")})
+tap(selector('input[aria-label="Search resources"]'));type_text('Field guide 1');dismiss();snapshot('managed-excluded-list');check('managed row absent from refreshed list',"return !document.querySelector('button[data-resource-id=\"1\"]');");receipts('managed-excluded')
+scenario('recipe=reader')
+log({'syntheticManagedAfterList':read("window.__CP05_FIXTURE__.data.resources[0].managedBy='design.hero';return true;")})
+tap(selector('button[data-resource-id="1"]'));snapshot('managed-detail-refused');receipts('managed-detail');check('managed detail hides edit',"return !document.querySelector('[data-role=resource-edit-open]');");back()
+scenario('variant=narrow');tap(selector('button[data-resource-id="1"]'));tap(label('Edit resource'));tap(selector('[data-role=resource-edit-form] input'));type_text(' retained');dismiss();tap(label('Save resource'));snapshot('visibility-refused');receipts('visibility-refused');check('refusal retains edited field',"return document.querySelector('[data-role=resource-edit-form] input').value.endsWith(' retained')&&window.__CP05_FIXTURE__.data.resources[0].title==='Field guide 1';")
+for tier in ['member','visitor','resourceManager']:
+ scenario('tier='+tier);snapshot('resources-tier-'+tier);receipts('resources-tier-'+tier)
+for variant in ['pending','denied','unavailable','empty']:
+ scenario('variant='+variant);snapshot('resources-state-'+variant)
+scenario('page=lifecycle&variant=unknown-verse-restore');tap(row('Danger zone'));tap(row('Fixture community'));snapshot('verse-restore-lost');tap(text('Check saved status'));snapshot('verse-restore-unconfirmed');check('absence not a success',"return document.body.innerText.includes('This list does not confirm the change.')&&window.__CP05_FIXTURE__.requests.filter(r=>r.method==='post').length===1;");tap(text('Retry same change'));snapshot('verse-restore-retried');receipts('verse-restore-retried');check('restore explicit repeat settled',"return window.__CP05_FIXTURE__.requests.filter(r=>r.method==='post').length===2&&window.__CP05_FIXTURE__.operations().length===0;")
+scenario('page=member&tier=member&variant=unknown-leave');tap(text('Leave this Verse'));tap(text('Yes, do it'));snapshot('leave-lost');check('leave pending no autoresend',"return window.__CP05_FIXTURE__.operations().length===1&&window.__CP05_FIXTURE__.requests.filter(r=>r.method==='post').length===1;");tap(text('Retry leaving'));snapshot('leave-retry-settled');receipts('leave-retry-settled');check('leave repeated same body',"const p=window.__CP05_FIXTURE__;const a=p.requests.filter(r=>r.method==='post');return a.length===2&&JSON.stringify(a[0].body)===JSON.stringify(a[1].body)&&p.operations().length===0&&document.body.innerText.includes('already left');")

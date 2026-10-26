@@ -1,65 +1,91 @@
-# CP-05 iPhone review checkpoint — XCTest authorization required
+# CP-05 iPhone delta review — 755fc050
 
-26 October 2026. **BLOCKED before build/install; no round-parity verdict.** Task `imac-adapt-round`, execution `imac-mvpt8g8i-ahw1r`, client message #927 / `535c35a8-0abc-46c5-97e7-5908a0a49a62`. CP-04 corrections, CP-05 family, B6-2.04 and CP-09 proof intake.
+26 October 2026. **Blocked at ordinary-build restoration: CP05-IOS-OWNER-USE-01.** The completed fixture review found CP05-IOS-01 (P2) and CP05-IOS-02 (P3), to ride in increment 4 per coordinator directive. No final round-parity verdict is published yet. CP04-IOS-01/02 corrections pass the scoped native recheck. This is a review of the exact client round, not release approval, all-setting certification or owner acceptance. No product/native/shared-client files changed by iMac.
 
-## Exact input and completed preparation
+Task `imac-adapt-round`, execution `imac-mvpt8g8i-ahw1r`, owner retries a2/a3; current validated rebind #932 / `a80d52b4-97b4-4bdb-874d-1d68ce0db4d2` (same client as #927). Packages CP-03/04/05/09 and B6-2.04. The previous attempt's XCTest prerequisite (#930) is resolved: fresh native readiness on retry succeeded. Its prompt, failure and no-install receipt remain in git/evidence; it is not counted as a pass.
 
-- Fetched remote `android/verse-b6-s2`; reviewed input is exactly **755fc0508d7913c6d3e18ad94a4e54aab6281685**, family base **3c2f91942895f242e59778b71b66d96ba0c0dd0d** (#907 prior iPhone review).
-- Shared tree **e3f87d826bcf133fe7b98a287a37cdc6cf80a64d**. Native tree **3c19c1672ae73f92c270ef583e5d9100c39490c8** equals this iOS branch's native tree; no native merge or fix is currently required by source composition.
-- All six supplied artifact SHA256 values match. The design kit matches all **123/123** pinned manifest entries. Input hash receipt and exact changed-file inventory are in the evidence directory. These are C/intake checks, not behavioral passes.
-- Prepared an exact client archive under the managed worktree at `.b6-builds/cp05-round-755fc050`; dependencies refer to the existing local review installation. No dependency installation or compilation occurred.
-- Read the supplied round, all53 proof rows, current fixtures, CP04 role/report correction diff, S2-23 recovery helper and durable-draft change. This is preliminary source inspection, not completion of the full independent source review. The role notice moves beside the action and uses nearest scrolling without an explicit focus call; finalized content actions omit the unsupported note control and retain the earlier note. Both physical findings remain unclosed until native recheck.
-- Added the expressly requested independent iOS column to `stage2/android/cp05-setting-proof-table.md`. All53 rows explicitly record pending iPhone proof; all original Android cells are retained. The final54f37cf7 stored-upload draft handler is named separately because Android did not physically observe it. A53-row integrity check confirms no original evidence cell was replaced.
+## Exact composition and proof levels
 
-## CP05-IOS-AUTH-01 — owner prerequisite
+- Client **755fc0508d7913c6d3e18ad94a4e54aab6281685**, delta from **3c2f91942895f242e59778b71b66d96ba0c0dd0d**, final product54f37cf7. Shared tree **e3f87d826bcf133fe7b98a287a37cdc6cf80a64d** matches Android's supplied tree.
+- Native tree **3c19c1672ae73f92c270ef583e5d9100c39490c8** equals current `ios/verse-b6-s2`; no native patch needed. Backend/contracts equal **ca65adb0097007a05613f67f26c7d18d42aa09a6**, S2-23. The prior server review carries; no backend/production read or migration was performed here. Migration #5 remains unapplied and release-gated.
+- Six supplied artifact hashes and design kit **123/123** match. Independent source review covers the21 changed shared files and affected resource, draft, position, lifecycle and result consumers. Source equality carries unchanged CP04/native passes at their original scope.
+- **P2/P (installed):** real iPhone11 touch, typing, internal scroll, keyboard dismissal and screenshots, using actual product components on the isolated fixture origin. **I/F:** synthetic in-memory adapter/setup and executable tests. **C/S:** source/composition/build/asset checks. **D:** attributed prior disposable-DB evidence, not rerun in this turn. **O:** no new owner acceptance.
+- Fixture account999072 (CP05),999071 (CP04), origin `capacitor://b6-reader-fixture.local`. Setup query navigation and injected data are not native navigation or backend persistence proof. Native inputs and fresh target/hit checks are logged in `native-events.jsonl`.
 
-**Observed:** the connected iPhone11 shows **“Enter iPhone Passcode for ‘XCTest’ / Enable UI Automation.”** The existing signed WebDriverAgent was started once with `test-without-building` under `imac-managed`. It did not become usable. A read-only native DVT screenshot confirms the OS authorization prompt. No native tap, typing, app navigation, build or install followed.
+All evidence names below are in [cp05-755fc050-evidence](cp05-755fc050-evidence/). The [53-row setting table](../android/cp05-setting-proof-table.md) retains every original Android cell and adds scoped iOS results/gaps. No source trace is called WORKS.
 
-Evidence: `cp05-755fc050-evidence/xctest-authorization-prompt.png`, SHA256 **02a40b2c51f808cb627d9e2bc725f67707043fe44becf8e6b41dda14b036f32f**, and `readiness-receipt.json`. This is **C/native readiness evidence**, not P2 product behavior, simulation or an account-preservation receipt.
+## Findings for Android, bundled into increment 4
 
-The [rora-iphone skill](/Users/josh/.codex/skills/rora-iphone/SKILL.md) says: **“If the phone is locked or shows an OS passcode/trust prompt, stop and request that one owner prerequisite.”** The coordinator's task note also expressly requires raising this blocker. The agent cannot authorize the prompt or ask for the passcode in chat.
+### CP05-IOS-01 — P2, pagination lost on quiet refresh
 
-**Exact owner action:** on the iPhone, enter the passcode on the XCTest / Enable UI Automation prompt, leave the phone available for the CP-05 review, then run:
+Canonical rows **LG-ALL-res-01, UX-ALL-resources-01/02**; proposed **reproduced**, not fixed. On this installed fixture, native Load more expanded the active library beyond50 rows. Opening id61 (“Beyond fifty”) issued its detail/links reads. A quiet refresh then issued another first-page GET with no cursor while detail remained open. Back returned to only50 rows; id61 and its prior list position were lost.
 
-```sh
-relay admin request VERSE-B6S2 2 iphone-observation imac "XCTest passcode entered; iPhone available for CP-05 review."
-```
+Source: `rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx:254` (`loadResources`), line272 replaces the loaded range when no cursor is supplied; line298 refreshes when not creating/editing/busy but ignores an open detail. `closePage` at line390 restores a pixel offset into an already shortened list. Expected: refresh must preserve the loaded range/anchor or safely refresh it without losing the detail return target.
 
-If the prompt is no longer displayed after automation cleanup, report that observation through the same request so the authorized next turn can present it again. Never put the passcode in the relay message.
+Evidence: `resource-beyond-fifty-detail.{png,json}`, `resource-page2-visible-back.{png,json}`, `resource-page2-refresh-loss-receipts.json`; original failed assertions in `physical-resources.txt` and `physical-resources-resume.txt`. Search for “buried” independently found item62, so search past50 works; that does not repair the page-retention failure. Android should fix and prove refresh while a later-page detail is open, then Back, in the next family round.
 
-## Preservation and cleanup
+### CP05-IOS-02 — P3, saved-upload receipt leaks into a new draft
 
-- No Rora build/install was attempted, so no `check_go` build/install action was needed or claimed. The existing WDA start used a prebuilt runner; no build command was run.
-- The existing ordinary CP04 installation has not been replaced. Its last receipt is client3c2f9194 / ZIP **21f2f0dc9c023391280e325faff97e5f29ea5b64160858b7c74708322bedbbcf**, account28, three drafts plus three failed actions and no pending mutation. Those are **prior** observations, not fresh certification this turn. Fresh account, session, signing, drafts/failed actions, pending work and owner-idle checks are still required before an install.
-- Stopped this turn's own pending WDA start and both owned USB forwards. Final exclusive lock holder is null. No shared daemon restart. The authorization prompt was not dismissed by an input. No claim that the screen was returned to Feed while OS authorization was unavailable.
-- No real account/business/social action, settings or networking change, uninstall, clearing, logout or account switch. No product/native/shared-client edit, production/database/environment access or deploy. The five inherited untracked groups are preserved.
-- Retained tooling limits: the first DVT attempt selected a nonexistent tunneld and failed before capture; the successful read-only userspace DVT capture supplied the proof. No daemon was started to work around that failure. No failed readiness attempt is labeled PASS.
+Canonical **UX-ALL-RCPT-01 / UX-ALL-resources-03**, proposed **reproduced**, batch with increment4. After status confirms a held upload with its File no longer held, “Open saved upload” correctly keeps the text durably and opens the existing item. Back → “Continue saved resource draft” opens an editable upload form with no File. That form still says **“Remove it here if you no longer want it”**, referring to the previous item's detail, but provides no remove control there.
 
-## Resume the complete authorized chunk
+Evidence: `stored-no-file-open.{png,json}`, `stored-no-file-draft.{png,json}`, `stored-no-file-open-receipts.json`. Source `commandPanelResourcesSection.jsx:490`, draft continuation at1069 and unconditional operation notice at1079. Clear or scope the previous receipt when starting/continuing another task. The original upload is still held; this is misleading task context, not a new upload, lost draft or false backend success.
 
-After the owner's authorization observation, re-read this checkpoint and the current context; verify the exact same client input or a newly validated successor. Obtain fresh preservation and `check_go` before builds/installs. Reuse the exact archive; leave the iPhone on the ordinary latest-round build after isolated fixture review.
+## Native results
 
-1. Recheck CP04-IOS-01 role400/409 notice beside Save, automatic visibility, continuous typing focus, retained revision/draft and200% field/action visibility; CP04-IOS-02 finalized Remove/Restore without unsupported note and with prior decision intact.
-2. Resources list→detail→editor/create; search/paging beyond50, filters, managed exclusion, held/refused states, placement, archive/restore/remove consequences and fresh reads.
-3. S2-23 held upload: initial committed503, distinct admission states, status-first same-key/body/File retry, no auto-resend, partial/unknown placement, refused403 durable settlement, reopened draft and the final lost-File stored-upload handler.
-4. Appearance pending/refused, per-section add-ons, Danger zone Archive/Restore, member Leave, compatible packs and Showcase Add a material. Keep source/fixture/disposable-DB/installed proof separate; record unprovided harness destinations as gaps.
-5. Native keyboard/NR-1, internal scroll, Back/edge/re-entry, overlays and200% text on touched pages; CSS stress is not OS Dynamic Type. Complete the iOS table and consolidated delta findings; P2/P3 ride increment4 as directed. No real-account writes.
+**CP04-IOS-01:** Reader400 and Showcase ROLE_IN_USE409 at100%; Hub revision409 at200% CSS text stress. The refusal is automatically revealed beside Save, one PUT only, draft/revision retained. No explicit focus transfer by the new notice effect; continued native typing stays INPUT. Field bottoms307pt normal and384.19pt at200% are above keyboard top508pt. Evidence `role-*-settled/continued-typing-*`, `revision-conflict-*`, receipts and `physical-cp04-host-corrected.txt`. The fixture's debug-bar overflow correction and raw failure are disclosed below.
 
-## Status and evidence limits
+**CP04-IOS-02:** finalized Remove and Restore have no unsupported note textarea; confirmation explains that the previous decision/note stays. Each native confirm sends only `resolution_action`; previous synthetic note remains. Report detail/queue Back, including native edge Back in the CP04 fixture, works. Evidence `final-remove-*`, `final-restore-*`, `final-report-edge-back.*`. Propose both CP04 findings **reviewed / installed (fixture scope)**, not owner-accepted or full CP04 proof closure.
 
-- **Implemented:** supplied Android source only; no new implementation by iMac.
-- **Independently reviewed:** input/native composition/kit/53-row inventory verified; behavioral source review and physical round verdict incomplete.
-- **Installed and observed:** no new CP05 iPhone build, installation or P2 product proof. Previous exact-source CP04 passes keep their original scope.
-- **Owner accepted:** none this turn; no acceptance inferred from the earlier design gate.
-- **Unverified/blocked:** all new CP05 iPhone paths, CP04-IOS-01/02 rechecks and the broader CP09 gaps. The sole owner prerequisite is XCTest UI Automation authorization. M24/M28 and all other milestone completion stay with the coordinator; no state is set done.
+**Resources:** list→detail→editor and create; search beyond50; native title edit, exact fixture read and clean Back;200% Hub text creation with title/body and submit reachable above keyboard using the internal scroller, outer WebView scroll0. Native attach/detach, Archive/Restore/Remove confirmations and receipts retain distinct consequences. Fresh synthetic reads and changed-scope notifications recorded. Evidence `resource-*`, `physical-resources-final.txt`; paging defect above stays open.
 
-Proposed register handling: CP05-IOS-AUTH-01 reported as a device prerequisite, not a product defect. Do not advance CP04-IOS-01/02 or CP05-RESOPS-CLIENT-01..04 to iPhone reviewed/installed. All canonical LG/UX rows retain their supplied source/fixture/DB/Android state with the new iOS pending column. CP04-IOS-PROOF-01 and full53-row CP05 phone gaps remain open. Existing server ca65adb0 pass carries separately; dependencies remain unapplied/unreleased.
+**S2-23 recovery:** both initial stored/held503 codes, not_queued→queued, repeated admission failure, decided and withdrawn were exercised. Every retry is explicit and status-first; the same UUID/body/File object and SHA256 are retained. Repeated503 keeps the operation. Decided/withdrawn do not requeue. No-File status→Open saved upload settles only after durable text, reads the existing item, and the final54f37cf7 handler's draft reopens with its original text. Partial and unknown placement have different receipts.403 settlement keeps text across fixture reload before releasing the operation;404 remains unconfirmed and does not resend. Evidence `physical-recovery.txt`, `native-recovery-summary.json`, `admission-*`, `stored-no-file-*`, `partial-read-*`, `placement-unknown-*`, `refused-*`, `missing-access-*`. Propose CP05-RESOPS-CLIENT-01..04 **reviewed / installed for these paths**. These do not certify real server persistence or media release.
 
-MAIN UI TOUCHED: **none**. VERSE DIRECTION: **none advanced this turn**; D1/D3/D4/D12 physical checks await authorization.
+**Appearance/add-ons/lifecycle/packs:** pending/refused image states are distinct from live images. Hero position changed through native slider, dirty Back showed the Verse sheet, Keep editing retained the change, Save was followed by a fresh read and clean Back. The supplied Moderation add-on section supports native consent/attach/pause/resume. Danger zone Archive cancel issues no POST; confirm/Restore re-read the archived list, and Back/re-entry works. Leave already-left has an accurate receipt and explicit Return. Incompatible packs are withheld; compatible preview/import refreshes the shelf and returns through nested Back. Evidence `physical-family.txt`, `appearance-*`, `addon-*`, `verse-*`, `leave-*`, `pack-*`. Remaining specific paths are in the table rather than inferred from these passes.
 
-Skills-used: Impeccable **08d5b470**, `SKILL`, `operate`, `adapt.native`/`ios`, `layout`, `typeset`, `harden`, `audit.native`, text only and123/123 verified. The guidance keeps native keyboard/Back/text proof distinct from fixtures and source; artifact is the pending53-row iOS inventory and concrete resume checklist. No launcher, installer or hooks. The rora-iphone OS-prompt rule changed execution to an owner blocker before any device mutation; native DVT capture and cleanup receipts validate that boundary.
+## Proof gaps and fixture limits — CP05-IOS-PROOF-01
 
-CONTEXT FILE: `/Users/josh/Projects/rora-main-b4/docs/batch6/agent-context/imac.md` at this checkpoint's publication commit (full hash in relay).
+This finding stays **reported / unverified**, with Android to supply missing host paths in its next substantive fixture increment and coordinator to schedule CP09 coverage. It is not an owner blocker.
+
+- CP05's supplied fixture omits the real `useSwipeBack` hook; native edge Back is a no-op there. CP04's fixture includes the hook and its changed report path passes. Visible Back works in CP05. No claim that full-app CP05 edge Back is either passed or broken. Full recipe entry/exit, Showcase “Add a material” and Reader “Add a reference” intent destinations are source/test reviewed, but their wall/provider→panel chain is not mounted by this fixture. Add-ons are mounted only for Moderation; every section and all custom tiers are not physically certified.
+- The debug bar overlaps the OS status area and its200% text expanded beyond its allocated44pt, putting the bottom14pt outside the screen. Raw `raw-fixture-overflow-revision-conflict-settled-200.*` is retained. Fixing only that fixture bar's height/overflow through Inspector made its allocated host geometry correct; no product CSS changed. Large-text role/resource checks then passed. This is **CSS text stress on physical iOS**, not OS Dynamic Type or blanket full-shell safe-area certification. Confirmation targets in this incomplete fixture measure26.5pt high; do not advance the global44pt target audit from these captures.
+- The PNG File was provisioned as synthetic setup, including NativeFileInput's generation capture; the iOS file picker was not exercised. Subsequent Upload/Check/Retry are native. Additional decided/withdrawn/no-File responses use the published S2-23 packet through the existing in-memory adapter, with explicit fixture setup receipts. No real upload or held-media release occurred.
+- Partial/unknown settlement packets name a static resource missing from the fixture's list data. The precise result is observed, followed by unavailable detail; this is not a successful fresh-item-read proof. Ordinary backend/DB correctness remains attributed to serverca65.
+- Link/file external opening, all native filter selectors, every image slot upload, Design Studio legacy/V1/V2, Reader favourites/notes editor paths, old unkeyed recovery, lost resource mutation/visual paths and full9-layout/tier population are not newly physically certified. Exact-source carry applies where unchanged; source/fixture coverage is separate. Existing CP04-IOS-PROOF-01 remains scoped and open.
+
+## Validation and preservation
+
+Independent focused Node tests: **119/119** (`cp-v1`, `cp04-family`, `cp05-family`, `cp05-recovery`, `cp05-s2-23`); affected durable-draft consumer tests **3/3**. Ordinary build operations **18/18**, freeze **9813/9813**, isolation **17**, private-data bundle guard **0 findings**; both Xcode builds succeeded. Evidence `focused-tests.txt`, `draft-consumer-tests.txt`, `ordinary-build-checks.txt`. Published Android tests remain attributed, not counted as reruns.
+
+Raw failures are retained: initial over-strict role notice margin assertion; fixture200% debug-bar overflow; CP05 edge hook omission; true page-retention failure; one malformed Inspector selector evaluation after search. The search was freshly inspected and the action was not replayed. Fixture asset verification has the known extensionless AASA SPA fallback (106/107, every executable asset matches). Initial bundle-host metadata assertion used the generic Capacitor config rather than SceneDelegate's `RoraWebViewHost`; corrected before install. No baseline failure is renamed PASS.
+
+Build/install checkpoint details are in `ios-install-checkpoint.json`: built but **not installed** ordinary ZIP **5888683640539917183880857304250ea64b0724458db2785cf5dc2b42bf150c**; fixture ZIP **3399567e8ee18dc3cabcd4e6b78b8a285733e3c4c1fbff8c70af1ab43b9f6030**. Signing entitlement SHA256 **1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0**. The fixture install and asset readback occurred in a2. Fresh a3 read-only WebKit copy confirms the real-origin account28 journal remains exactly unchanged: three drafts, three failed actions, zero pending mutations; durable journal and push hashes match. A final ordinary-build session/API check and asset readback remain outstanding. Automation cleanup is in `retry-a3-current-state.json`. No uninstall, data clearing, logout/account switch, network setting, real social/business write or production change.
+
+## Retry-a3 owner-use boundary — CP05-IOS-OWNER-USE-01
+
+At retry start both remote refs matched the known state: iOS fefb6443 and Android755fc050. No second handoff existed for this execution beyond #930 (the original passcode blocker) and #931/#940 runner starts. Fresh native screenshot and devicectl confirmed the existing fixture installation from a2, with no ordinary-install receipt. No build or installation was repeated.
+
+The subsequent foreground guard observed **another app active and Rora backgrounded (state2)** while preparing the ordinary restoration. The check stopped before input, `check_go`, activation or install. This is evidence of owner use, not a product failure. The fixture remains installed; do not claim the phone was returned to Feed. WDA and its two owned USB forwards were stopped under `imac-managed`; lock is null. The active-app identity is in the receipt; its screenshot stays private outside git.
+
+**Owner action:** return the iPhone to Rora, leave it unlocked and idle for the in-place ordinary build restoration, then run:
+
+`relay admin request VERSE-B6S2 2 iphone-observation imac "iPhone idle on Rora; safe to restore ordinary CP-05 build in place."`
+
+Next authorized turn: inspect state and preservation again, call check_go with verified state, install the existing ordinary ZIP/app only if still absent, verify assets/session/journal, short read-only smoke and Feed, stop automation, then publish the round verdict. Do not repeat completed fixture tests or rebuild unchanged artifacts.
+
+Server #937 independently passed this round's contract check. Carry its P3 CP05-RESOPS-CLIENT-05 and CP05-TABLE-02 into increment4; the five original Android attribution cells remain untouched here. CP05-IOS-PROOF-01 names the additional device gaps. Source511c70a0 is a separate queued server-review input, not reviewed by this task.
+
+## Proposed register state and handoff
+
+- CP04-IOS-01/02: propose reviewed / installed (fixture scope) for the corrections above; final round-parity handoff awaits restoration. CP05-IOS-AUTH-01: resolved device prerequisite. No new native source.
+- CP05-RESOPS-CLIENT-01..04: reviewed and installed only for named fixture paths. Per-setting canonical LG/UX rows advance only the links in the iOS column; no whole-row installed/owner-accepted shortcut.
+- CP05-IOS-01/02: reproduced, Android owns fixes in increment4. CP05-IOS-PROOF-01 and prior CP04 proof gap remain open; CP09 assembles and closes missing links. No release, M24/M28 or milestone completion asserted by iMac.
+- Implemented: supplied client. Independently reviewed: source, focused tests and scoped physical paths. Installed/observed: isolated fixture artifact/native evidence only; ordinary artifact is built and awaits installation. Owner accepted: none. Unverified: explicit table/gaps above.
+
+MAIN UI TOUCHED: **none**. VERSE DIRECTION: D1/D3/D4/D12 scoped scheme, nested Back, NR-1/internal scroll and confirmations advanced; full-shell/edge/44pt coverage remains explicitly limited.
+
+Skills-used: Impeccable **08d5b470**, `operate`, `adapt.native`/`ios`, `layout`, `typeset`, `harden`, `audit.native` plus SKILL, text only,123/123 manifest verified. These changed validation to retained-focus errors, native keyboard/internal scroll,200% text and truthful uncertain/partial states; artifacts are paired screenshots/geometry, native events and the53-row proof table. The rora-iphone skill governs exclusive `imac-managed` locking, fresh target checks, prompt stop and final automation cleanup. No launcher/hooks or native UI edit.
+
+CONTEXT FILE: `/Users/josh/Projects/rora-main-b4/docs/batch6/agent-context/imac.md` at the report publication commit named by the relay.
 
 /Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp05-755fc050-review.md
 /Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp05-755fc050-evidence/

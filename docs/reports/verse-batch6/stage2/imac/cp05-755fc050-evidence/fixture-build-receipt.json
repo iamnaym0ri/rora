@@ -1,0 +1,54 @@
+{
+  "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "zipSha256": "3399567e8ee18dc3cabcd4e6b78b8a285733e3c4c1fbff8c70af1ab43b9f6030",
+  "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0",
+  "host": "b6-reader-fixture.local",
+  "config": {
+    "appId": "com.rorasocial.app",
+    "appName": "Rora",
+    "webDir": "dist-mobile",
+    "zoomEnabled": false,
+    "server": {
+      "hostname": "localhost",
+      "androidScheme": "https",
+      "iosScheme": "capacitor",
+      "cleartext": false
+    },
+    "android": {
+      "allowMixedContent": false
+    },
+    "ios": {
+      "contentInset": "never"
+    },
+    "plugins": {
+      "CapacitorCookies": {
+        "enabled": false
+      },
+      "CapacitorHttp": {
+        "enabled": false
+      },
+      "PushNotifications": {
+        "presentationOptions": [
+          "badge",
+          "sound",
+          "banner",
+          "list"
+        ]
+      },
+      "SystemBars": {
+        "insetsHandling": "disable"
+      }
+    },
+    "packageClassList": [
+      "AppPlugin",
+      "CAPBrowserPlugin",
+      "CAPCameraPlugin",
+      "FilesystemPlugin",
+      "PushNotificationsPlugin",
+      "SharePlugin"
+    ]
+  },
+  "assets": 107,
+  "hostNote": "SceneDelegate uses RoraWebViewHost; initial assertion that generic cap config hostname should match was incorrect; no device install preceded correction."
+}

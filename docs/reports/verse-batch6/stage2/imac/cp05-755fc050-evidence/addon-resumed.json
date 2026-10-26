@@ -1,0 +1,248 @@
+{
+  "at": "2026-10-26T22:42:58.764Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&page=services&recipe=showcase",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "CP-05 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nAdd-ons\nOptional tools for this Verse. Each tool explains what it reads before you switch it on.\nModeration pipeline \u00b7 active \u00b7 owner-managed\nHelps staff review concerns.\nThis hasn\u2019t reported anything yet.\nNo results yet.\nPauseDetach\nPausing stops it reading this Verse and keeps what it has produced. Detaching removes its access and reading position; results already produced stay with this Verse.\nModeration pipeline is now active.\nAvailable to switch on\nModeration pipeline \u2014 Helps staff review concerns. (owner-managed)\nAttach",
+  "statuses": [
+    {
+      "text": "Moderation pipeline is now active.",
+      "rect": {
+        "x": 36,
+        "y": 823.6875,
+        "width": 342,
+        "height": 33,
+        "top": 823.6875,
+        "right": 378,
+        "bottom": 856.6875,
+        "left": 36
+      }
+    }
+  ],
+  "controls": [
+    {
+      "label": null,
+      "text": "resources",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 44,
+        "width": 75.796875,
+        "height": 20,
+        "top": 44,
+        "right": 75.796875,
+        "bottom": 64,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "appearance",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 75.796875,
+        "y": 44,
+        "width": 85.625,
+        "height": 20,
+        "top": 44,
+        "right": 161.421875,
+        "bottom": 64,
+        "left": 75.796875
+      }
+    },
+    {
+      "label": null,
+      "text": "lifecycle",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 161.421875,
+        "y": 44,
+        "width": 67.25,
+        "height": 20,
+        "top": 44,
+        "right": 228.671875,
+        "bottom": 64,
+        "left": 161.421875
+      }
+    },
+    {
+      "label": null,
+      "text": "services",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 228.671875,
+        "y": 44,
+        "width": 67.6875,
+        "height": 20,
+        "top": 44,
+        "right": 296.359375,
+        "bottom": 64,
+        "left": 228.671875
+      }
+    },
+    {
+      "label": null,
+      "text": "member",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 296.359375,
+        "y": 44,
+        "width": 67.046875,
+        "height": 20,
+        "top": 44,
+        "right": 363.40625,
+        "bottom": 64,
+        "left": 296.359375
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Pause",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 52,
+        "y": 631.734375,
+        "width": 55.625,
+        "height": 20,
+        "top": 631.734375,
+        "right": 107.625,
+        "bottom": 651.734375,
+        "left": 52
+      }
+    },
+    {
+      "label": null,
+      "text": "Detach",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 107.625,
+        "y": 631.734375,
+        "width": 61.359375,
+        "height": 20,
+        "top": 631.734375,
+        "right": 168.984375,
+        "bottom": 651.734375,
+        "left": 107.625
+      }
+    },
+    {
+      "label": null,
+      "text": "Attach",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 46,
+        "y": 961.078125,
+        "width": 58.171875,
+        "height": 20,
+        "top": 961.078125,
+        "right": 104.171875,
+        "bottom": 981.078125,
+        "left": 46
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 783,
+        "top": 113,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 932,
+      "clientHeight": 783
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/verses/71/services",
+      "body": {}
+    },
+    {
+      "method": "post",
+      "url": "/verses/71/services/moderation_pipeline/attach",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/services",
+      "body": {}
+    },
+    {
+      "method": "post",
+      "url": "/verses/71/services/moderation_pipeline/pause",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/services",
+      "body": {}
+    },
+    {
+      "method": "post",
+      "url": "/verses/71/services/moderation_pipeline/resume",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/services",
+      "body": {}
+    }
+  ],
+  "operations": []
+}

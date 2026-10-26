@@ -1,0 +1,1771 @@
+{
+  "requests": [
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50,
+        "cursor": "50"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources/61",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources/61/links",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "q": "b",
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "q": "bu",
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "q": "bur",
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "q": "buri",
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "q": "burie",
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "q": "buried",
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources/62",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources/62/links",
+      "body": {}
+    },
+    {
+      "method": "patch",
+      "url": "/verses/71/resources/62",
+      "body": {
+        "title": "Field guide 62 updated",
+        "description": "buried search phrase",
+        "visibility": "members"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "q": "buried",
+        "status": "active",
+        "limit": 50
+      }
+    }
+  ],
+  "data": {
+    "resources": [
+      {
+        "id": "1",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 1",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "2",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 2",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "3",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 3",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "4",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 4",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "archived",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "5",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 5",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "6",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 6",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "7",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 7",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "8",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 8",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "9",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 9",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "10",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 10",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "11",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 11",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "12",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 12",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "13",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 13",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "14",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 14",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "15",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 15",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "16",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 16",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "17",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 17",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "18",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 18",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "19",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 19",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "20",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 20",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "21",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 21",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "22",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 22",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "23",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 23",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "24",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 24",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "25",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 25",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "26",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 26",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "27",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 27",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "28",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 28",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "29",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 29",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "30",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 30",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "31",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 31",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "32",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 32",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "33",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 33",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "34",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 34",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "35",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 35",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "36",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 36",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "37",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 37",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "38",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 38",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "39",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 39",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "40",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 40",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "41",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 41",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "42",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 42",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "43",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 43",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "44",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 44",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "45",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 45",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "46",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 46",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "47",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 47",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "48",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 48",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "49",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 49",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "50",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 50",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "51",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 51",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "52",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 52",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "53",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 53",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "54",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 54",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "55",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 55",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "56",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 56",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "57",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 57",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "58",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 58",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "59",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 59",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "60",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 60",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "61",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Beyond fifty",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "62",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 62 updated",
+        "description": "buried search phrase",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "63",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 63",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "64",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 64",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      },
+      {
+        "id": "65",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Field guide 65",
+        "description": "A useful reference for this community.",
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Hello and welcome."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-25T12:00:00.000Z",
+        "updatedAt": "2026-10-25T12:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      }
+    ],
+    "links": {
+      "61": [],
+      "62": []
+    },
+    "pending": [],
+    "archived": [],
+    "imported": false,
+    "visuals": {
+      "ok": true,
+      "showcase": {
+        "heroImageUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E",
+        "backgroundImageUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E",
+        "browseAnimationUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E",
+        "heroImagePosition": "50.0% 50.0%",
+        "backgroundImagePosition": "50.0% 50.0%"
+      },
+      "pending": {
+        "hero": null,
+        "background": null,
+        "search": null
+      },
+      "traceId": "<trace id>"
+    },
+    "services": {
+      "ok": true,
+      "outletSchemaVersion": 1,
+      "state": "ok",
+      "reason": null,
+      "attached": [],
+      "available": [
+        {
+          "serviceKey": "moderation_pipeline",
+          "label": "Moderation pipeline",
+          "panelSection": "moderation",
+          "ownerManaged": true,
+          "summary": "Helps staff review concerns.",
+          "classLabels": []
+        }
+      ],
+      "tapsReadable": true,
+      "resultsReadable": true,
+      "offer": {
+        "scope": "declared_sections",
+        "withheld": [
+          {
+            "serviceKey": "analytics_insights",
+            "panelSection": "analytics",
+            "reason": "section_not_in_this_verse"
+          }
+        ]
+      }
+    }
+  },
+  "events": [
+    {
+      "changedScopes": []
+    }
+  ],
+  "operations": []
+}

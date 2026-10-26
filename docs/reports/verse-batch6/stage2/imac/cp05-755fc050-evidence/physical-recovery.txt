@@ -1,0 +1,37 @@
+{"capture": "admission-failed-first", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS admission-failed retained journal
+{"capture": "admission-failed-read", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+{"capture": "admission-failed-retry", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS admission-failed status first
+PASS queued honest receipt
+{"capture": "admission-state-first", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS admission-state retained journal
+{"capture": "admission-state-read", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+{"capture": "admission-state-retry", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS admission-state status first
+PASS queued honest receipt
+{"capture": "admission-retry-failed-first", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS admission-retry-failed retained journal
+{"capture": "admission-retry-failed-read", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+{"capture": "admission-retry-failed-retry", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS admission-retry-failed status first
+PASS failed retry retains same operation
+{"capture": "admission-decided", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 198.703125, "width": 318, "height": 28.59375, "top": 198.703125, "right": 394, "bottom": 227.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+PASS decided never requeues
+{"capture": "admission-withdrawn", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 198.703125, "width": 318, "height": 28.59375, "top": 198.703125, "right": 394, "bottom": 227.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+PASS withdrawn never requeues
+{"capture": "stored-no-file-read", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+{"capture": "stored-no-file-open", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 262.703125, "width": 318, "height": 28.59375, "top": 262.703125, "right": 394, "bottom": 291.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+PASS stored upload opened no resend
+{"capture": "stored-no-file-draft", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 198.703125, "width": 318, "height": 28.59375, "top": 198.703125, "right": 394, "bottom": 227.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+PASS stored text retained final handler
+{"capture": "partial-read-settled", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 198.703125, "width": 318, "height": 28.59375, "top": 198.703125, "right": 394, "bottom": 227.296875, "left": 76}, "outline": "3px none rgb(240, 245, 244)", "boxShadow": "none"}}
+PASS partial-read no resend
+{"capture": "placement-unknown-settled", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 198.703125, "width": 318, "height": 28.59375, "top": 198.703125, "right": 394, "bottom": 227.296875, "left": 76}, "outline": "3px none rgb(240, 245, 244)", "boxShadow": "none"}}
+PASS placement-unknown no resend
+{"capture": "refused-read-settled", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS refused-read no resend
+{"capture": "refused-draft-reopened", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 198.703125, "width": 318, "height": 28.59375, "top": 198.703125, "right": 394, "bottom": 227.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+PASS 403 durable text reload
+{"capture": "missing-access-settled", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS missing-access no resend
