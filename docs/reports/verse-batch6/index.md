@@ -93,7 +93,24 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - The desk check of the CP-05 adapters passes, with one finding for android: CP05-RECOVERY-CLIENT-01 (P2).
   - Vitest 2884/2890.
   - Report `stage2/server/cp-r2-turn26.md`; evidence `stage2/evidence/s2-r2-turn26-tests.txt`.
-- **Next:** the iMac's server-review of this source; android's CP-05 round-contract (with CP05-RECOVERY-CLIENT-01); then CP-06/07; assembly after every input is reviewed.
+- **Revision 2, turn 27** (2026-10-26, server-address-review on iMac #916, changes-required on `e0854ff5`; **server-progress, no source**, per the coordinator, because android builds CP-05 on `e0854ff5`). Code `7a50a15b`, **S2-23**:
+  - **SR-RESOPS-03:** the settlement read requires current create authority plus the ordinary read's gate; anyone else gets `403 FORBIDDEN`, with no oracle.
+  - **SR-RESOPS-01:** replay and read rebuild the placement result. It is `partially_applied` when not attached, and `links:null` + `unknown[]` when the list is unreadable.
+  - **SR-RESOPS-02:** a held upload's check is re-queued from the exact stored bytes on replay, with no second upload and nothing released. Otherwise the answer is a typed 503 with `details.held`, and the read reports `admission:{state}`.
+  - **CP05-PHASE6-02:** the control is fixed.
+  - **Migration #5** is amended before any application: `7d5509f1…`, rollback `ae7d5436…`.
+  - **Tests:** I-PG P12 74/74, twice (8 of 9 P12 checks fail on the old code); HTTP 17/17 (14 fail on `e0854ff5`); fixtures 29/29 with 6 new; vitest 2913/2919.
+  - Report `stage2/server/cp-r2-turn27.md`; evidence `stage2/evidence/s2-r2-turn27-tests.txt`.
+- **Revision 2, turn 28** (2026-10-26, **server-source** answering android #918, client `890ddcbc`):
+  - CP03-FREEZE-06 is accepted: one helper comparison (`recoverResourceAddition`, `useDurableDraft`), both traced. Freeze **9813/9813** (`daf34a5d`).
+  - S2-23 (turn 27, `7a50a15b`) is published with its exact client contract.
+  - Desk check of android's recovery: no resend on a refused read; replay partial and pending are named; unknown codes read "can't confirm". Findings for android: CP05-RESOPS-CLIENT-01/-02 (P1: the first 503 reads "Not saved" and releases the journal; a held upload whose check isn't queued reads "Awaiting review"), -03 (P2: the read drops `outcome`), -04 (P3: a 403 read leaves the journal pending).
+  - Report `stage2/server/cp-r2-turn28.md`; evidence `stage2/evidence/s2-r2-turn28-tests.txt`, plus the probe.
+- **Next:**
+  1. Android's CP-05 round with CP05-RESOPS-CLIENT-01..04, then my CP-05 round-contract.
+  2. The iMac reviews S2-23 (`7a50a15b` vs `e0854ff5`).
+  3. CP-06/07.
+  4. Assembly, after every input is reviewed.
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).

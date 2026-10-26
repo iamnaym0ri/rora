@@ -29,7 +29,7 @@ const mocks = vi.hoisted(() => {
   // CP05-RECOVERY-01: the keyed request fingerprint needs a verifier key.
   process.env.RORA_VERIFIER_KEY_ACTIVE = "fixtures";
   process.env.RORA_VERIFIER_KEY_FIXTURES = Buffer.alloc(32, 21).toString("base64");
-  return { memory: null, uuid: 0, uploads: 0 };
+  return { memory: null, uuid: 0, uploads: 0, stored: new Map(), admitPlan: [] };
 });
 
 const { createMemoryTables } = await import("./helpers/memoryTables.mjs");
@@ -57,6 +57,7 @@ vi.mock("../mediaArch/mediaInvalidation.js", async (importOriginal) => ({
 const service = await import("../verseArch/resources/verseResourceService.js");
 const { default: resourceRoutes } = await import("../verseArch/resources/verseResourceRoutes.js");
 const analytics = await import("../verseArch/services/verseAnalyticsService.js");
+const realAdmit = service.__deps.admitResourceMedia;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const contractDir = path.join(here, "..", "..", "shared", "contracts", "verseCommandPanel", "v1");
@@ -126,15 +127,23 @@ beforeEach(() => {
   service.__deps.observeContentChange = () => {};
   service.__deps.deleteResourceObject = async () => ({ ok: true, disposition: "removed" });
   mocks.uploads = 0;
-  service.__deps.uploadResourceObject = async ({ file, accessMode }) => (mocks.uploads += 1, {
+  mocks.stored = new Map();
+  mocks.admitPlan = [];
+  service.__deps.uploadResourceObject = async ({ file, accessMode }) => (mocks.uploads += 1, mocks.stored.set(`verse/61/resources/${file.originalname}`, Buffer.from(file.buffer)), {
     storage_bucket: accessMode === "private" ? "rora-resource-private" : "rora-media",
     storage_object_key: `verse/61/resources/${file.originalname}`,
     storage_public_url: null, storage_access_mode: accessMode, mime_type: file.mimetype, size_bytes: file.size,
     original_filename: file.originalname,
   });
+  // SR-RESOPS-02: the stored bytes read back, and an admission that can be made to fail.
+  service.__deps.readResourceObject = async ({ objectKey }) => mocks.stored.get(objectKey);
+  service.__deps.admitResourceMedia = async (args) => {
+    if (mocks.admitPlan.shift() === "throw") throw new Error("synthetic admission unavailable");
+    return realAdmit(args);
+  };
 });
 
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => { vi.useRealTimers(); service.__deps.admitResourceMedia = realAdmit; });
 
 // C6-S2-RS, executable.
 function classify(status, body) {
@@ -216,6 +225,47 @@ const CASES = [
     async () => {
       await request(app).delete(`/verses/${VERSE}/resources/${PUBFILE}`).set("x-test-user", OWNER);
       return request(app).delete(`/verses/${VERSE}/resources/${PUBFILE}`).set("x-test-user", OWNER);
+    }],
+  // iMac #916 (turn 27): the whole command settles truthfully.
+  ["resources.create.replayed-partial", "C6-S2-RES-OPS", "partial", "SR-RESOPS-01: the same key and payload again after the requested placement failed: still partially_applied (the item is saved; it isn't placed where you asked); nothing attached again.",
+    async () => {
+      const send = () => request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
+        .send({ resource_type: "text", title: "Pinned rules", metadata: { body: "Rules." }, scope_type: "channel", scope_id: "999" });
+      await send();
+      return send();
+    }],
+  ["resources.operation.committed-partial", "C6-S2-RES-OPS", "confirmed", "SR-RESOPS-01: the settlement read of that create: committed, with the same partially_applied outcome (the read itself succeeded).",
+    async () => {
+      await request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
+        .send({ resource_type: "text", title: "Pinned rules", metadata: { body: "Rules." }, scope_type: "channel", scope_id: "999" });
+      return request(app).get(`/verses/${VERSE}/resources/operations/${OP_KEY}`).set("x-test-user", OWNER);
+    }],
+  ["resources.create.admission-unavailable", "C6-S2-RES-OPS", "unavailable", "SR-RESOPS-02: the file was stored but its check couldn't be queued: 503 with details (stored and held). With the key, resending the same upload re-queues the check.",
+    () => {
+      mocks.admitPlan = ["throw"];
+      return request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
+        .field("resource_type", "image").field("title", "Moodboard").field("visibility", "members").attach("file", PNG, { filename: "mood.png", contentType: "image/png" });
+    }],
+  ["resources.create.replayed-requeued", "C6-S2-RES-OPS", "pending_review", "SR-RESOPS-02: the same upload resent: the check is queued from the stored file (no second upload), so it is awaiting its check.",
+    async () => {
+      mocks.admitPlan = ["throw"];
+      const send = () => request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
+        .field("resource_type", "image").field("title", "Moodboard").field("visibility", "members").attach("file", PNG, { filename: "mood.png", contentType: "image/png" });
+      await send();
+      return send();
+    }],
+  ["resources.operation.not-queued", "C6-S2-RES-OPS", "confirmed", "SR-RESOPS-02: the settlement read of a stored, held upload whose check isn't queued: committed, admission not_queued, outcome partially_applied. Resend the same upload to queue it, or remove it.",
+    async () => {
+      mocks.admitPlan = ["throw"];
+      await request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
+        .field("resource_type", "image").field("title", "Moodboard").field("visibility", "members").attach("file", PNG, { filename: "mood.png", contentType: "image/png" });
+      return request(app).get(`/verses/${VERSE}/resources/operations/${OP_KEY}`).set("x-test-user", OWNER);
+    }],
+  ["resources.operation.refused-permission", "C6-S2-RES-OPS", "refused_permission", "SR-RESOPS-03: someone who can't create resources here now (a member, or a creator who left or was demoted) reads an operation: the create route's own 403, whether or not it committed; nothing is disclosed.",
+    async () => {
+      await request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
+        .send({ resource_type: "text", title: "Opening hours", visibility: "members", metadata: { body: "Saturdays 10-4." } });
+      return request(app).get(`/verses/${VERSE}/resources/operations/${OP_KEY}`).set("x-test-user", MEMBER);
     }],
   // CP-05 readiness (turn 23): archive is reversible; restore is PATCH {status:"active"}.
   ["resources.archive.confirmed", "C6-S2-RES-LIFE", "confirmed", "Archive a library row: it leaves the shelves and lists, and can be restored.",

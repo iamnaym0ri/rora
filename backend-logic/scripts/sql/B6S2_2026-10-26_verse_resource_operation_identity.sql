@@ -17,9 +17,14 @@
 --   concurrent sends of the same operation commit once.
 --
 -- WHAT CHANGES (additive)
---   1. verse_resources gains two nullable columns: client_operation_id (uuid)
---      and client_request_hash (text, a keyed fingerprint of the request, as
---      B5's receipts store it; never the payload itself).
+--   1. verse_resources gains three nullable columns: client_operation_id
+--      (uuid); client_request_hash (text, a keyed fingerprint of the request, as
+--      B5's receipts store it; never the payload itself); and
+--      client_requested_placement (jsonb, {scopeType, scopeId} of the placement
+--      the keyed create asked for, or NULL). With it, a replay and the
+--      settlement read can say whether that placement is attached, so a create
+--      whose placement failed never settles as a full success (iMac SR-RESOPS-01,
+--      #916; amended before any application).
 --   2. A partial UNIQUE index on (verse_id, created_by_user_id,
 --      client_operation_id) WHERE client_operation_id IS NOT NULL.
 --
@@ -34,11 +39,11 @@
 -- COMPATIBILITY: an API without this migration answers a keyed create
 --   `503 reliable_operation_unavailable` before any write (the lookup finds no
 --   column); unkeyed creates are unchanged. Release order: before the API.
--- VERIFY (owner-run, read-only): the two columns exist and are nullable; the
+-- VERIFY (owner-run, read-only): the three columns exist and are nullable; the
 --   unique partial index exists with the WHERE clause; service_role can SELECT
 --   the columns (D-066 runtime read); RLS on verse_resources unchanged.
 -- ROLLBACK: B6S2_2026-10-26_verse_resource_operation_identity.rollback.sql
---   drops the index and the two columns (the operation keys are lost; resources
+--   drops the index and the three columns (the operation keys are lost; resources
 --   are untouched). Roll the API back first: the new API needs the columns for
 --   keyed creates.
 -- SENSITIVITY: low (additive columns and an index on an existing table; no
@@ -49,7 +54,8 @@ SET LOCAL lock_timeout = '5s';
 
 ALTER TABLE public.verse_resources
   ADD COLUMN IF NOT EXISTS client_operation_id uuid,
-  ADD COLUMN IF NOT EXISTS client_request_hash text;
+  ADD COLUMN IF NOT EXISTS client_request_hash text,
+  ADD COLUMN IF NOT EXISTS client_requested_placement jsonb;
 
 CREATE UNIQUE INDEX IF NOT EXISTS verse_resources_client_operation_key
   ON public.verse_resources (verse_id, created_by_user_id, client_operation_id)

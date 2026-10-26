@@ -1,10 +1,13 @@
-# CP-05 contract map: resources, media, appearance, lifecycle (server, 26 Oct 2026; published in turn 25, updated in turn 26)
+# CP-05 contract map: resources, media, appearance, lifecycle (server, 26 Oct 2026; published in turn 25, updated in turns 26 to 28)
 
 For android's client increment 3 (brief §3 CP-05). It covers every CP-05 register row that depends on the server: its contract, routes, fixtures, proof and state.
 - Contracts are in `docs/reports/verse-batch6/contracts.md`.
 - Fixtures are in `shared/contracts/verseCommandPanel/v1/fixtures/`. Each is a real handler's wire answer, and its `resultState` is checked against C6-S2-RS for every file (`verseB6S2Cp05Readiness`).
 - Proof kinds: **I** (route or service over an in-memory double), **I-PG** (real handlers and models on a disposable postgres:17), **C** (code read).
-- **Published:** the turn-26 server-source on `server/verse-b6-s2`. Its contracts and fixtures are those at code commit **`961b472f`** (S2-20, S2-21, S2-22); the source commit itself adds only documents. Rebase the CP-05 round on it. It supersedes the turn-25 source (`000327ca`, contracts at `471d20c6`), which android's `6992502c` uses.
+- **Published:** the turn-26 server-source `e0854ff5` (contracts at `961b472f`, S2-20 to S2-22); android builds CP-05 on it.
+- **Turn 27** (iMac #916) adds S2-23 at code commit **`7a50a15b`**. **Turn 28 publishes it** in the server-source answering CP03-FREEZE-06, together with the freeze reconciled with android `890ddcbc` (`daf34a5d`). Build the rest of the CP-05 round on that source.
+- **Desk check of `890ddcbc` against S2-23:** findings CP05-RESOPS-CLIENT-01..04 (`cp-r2-turn28.md` §3).
+- **What android should expect:** `resources.operation.committed` gains `links`, `changedScopes` and `outcome`, and there are 6 new fixtures.
 
 ## Server dependencies by register row
 
@@ -26,7 +29,7 @@ For android's client increment 3 (brief §3 CP-05). It covers every CP-05 regist
 | LG-S-res-12 (Showcase "Add a material") | client navigation only; the Materials shelf is `verse`/null | C6-S2-RES-SCOPES | as res-03 | none | none | client |
 | **LG-ALL-SVC-01** (add-ons; O1) · UX-ALL-SVC-01 | offered only where the panel hosts them | **C6-S2-SVC-OFFER** (new) | `GET /verses/:id/services`; `POST …/:serviceKey/attach` (+ `pause`, `resume`, `detach` unchanged) | `services.list.showcase`, `services.attach.not-offered` (new) | I `verseB6S2Cp05Readiness`; I-PG `serviceBindingOutletPgProof` 17/17 | **prepared this turn** (server change: section-aware offer and attach gate) |
 | **LG-ALL-LIFE-01** (archive / restore Verse; O6) · LG-ALL-AUD-04 (leave) · UX-ALL-LIFE-01/02 | the Danger zone with Restore; Leave with its window | **C6-S2-LIFE** | `POST /verses/:id/archive`, `POST /verses/:id/restore`, `GET /verses/archived`, `POST /rora/main/verses/leave` | `lifecycle.archive.confirmed`, `.archive.refused-permission`, `.archived.list`, `.restore.confirmed`, `.restore.unchanged`, `.leave.confirmed`, `.leave.refused-owner`, `.leave.already-left` (`code:"VERSE_ALREADY_LEFT"`, S2-21), all from postgres:17 | I-PG panel-writes L1–L7, A1–A9, LF 83/83 | **contracted, with fixtures** (routes unchanged; the Leave-again code is new) |
-| **CP05-RECOVERY-01** (a lost answer on create, upload, remove, visual upload, Restore or Leave) | the read that settles each one; a key only where no read can | **C6-S2-RES-OPS** (S2-22) | `POST …/resources` + `Idempotency-Key`; `GET …/resources/operations/:operationId`; the other writes settle with their existing reads (table in the contract) | `resources.create.replayed`, `.create.idempotency-conflict`, `.create.legacy-key`, `resources.operation.committed`, `.operation.not-found`, `resources.delete.replayed` | I-PG resource integrity **P11** (65/65); fixtures 23/23 | **server source-fixed** (migration #5 written and proven, not applied); client: CP05-RECOVERY-CLIENT-01 |
+| **CP05-RECOVERY-01** (a lost answer on create, upload, remove, visual upload, Restore or Leave) | the read that settles each one; a key only where no read can | **C6-S2-RES-OPS** (S2-22) | `POST …/resources` + `Idempotency-Key`; `GET …/resources/operations/:operationId`; the other writes settle with their existing reads (table in the contract) | `resources.create.replayed`, `.create.idempotency-conflict`, `.create.legacy-key`, `resources.operation.committed`, `.operation.not-found`, `resources.delete.replayed` | I-PG resource integrity **P11 + P12** (74/74); fixtures 29/29; `verseB6S2ResourceOpsRecovery` 17/17 | **server source-fixed**: S2-22, and S2-23 for the iMac #916 boundaries. Migration #5 is written, amended and proven, not applied. Client: CP05-RECOVERY-CLIENT-01 |
 | LG-ALL-LIFE-02 (Exit + unsaved guard) | none | none | none | none | none | client |
 | C6-S2-RFAV / C6-S2-RNOTES (S2-R-FAV, S2-R-NOTES; adopted once) | curator favourites saveable; screened notes | C6-S2-RFAV, C6-S2-RNOTES | `PUT …/reader/curator/favourites`, `PATCH …/reader/curator/me`; `PUT …/reader/notes` (`422 content_refused`) | none | I-PG Reader curator 6/6; I | done |
 
@@ -61,6 +64,13 @@ For android's client increment 3 (brief §3 CP-05). It covers every CP-05 regist
    - **remove and archive:** settle with the detail read; a resend is a replay;
    - **Restore** (the lifecycle page's `check()` settles only archive): settle with `GET /verses/archived` or resend; a repeat is `changed:false`;
    - **Leave's uncertain branch** must not block: resend the same body. `VERSE_ALREADY_LEFT` means it was left.
+   - **S2-23 (iMac #916):**
+     - settle from the replay's or the read's `outcome`: `partially_applied` with `notApplied:["requested_placement_attached"]` means saved but not placed (offer Place again), and `unknown[]` with `links:null` means check again;
+     - a `403 FORBIDDEN` from the read means stop;
+     - `503 MEDIA_ADMISSION_UNAVAILABLE` with `details.held` means stored and held: resend the same upload later, or remove it;
+     - `admission:{state:"not_queued"}` on the read means the same;
+     - `503 MEDIA_ADMISSION_STATE_UNAVAILABLE` means read again later;
+     - `outcome.recovered:["media_check_queued"]` with `pending:true` means it is awaiting its check.
 
 ## Desk check of the CP-05 adapters (turn 26, client `6992502c`, product `727e5d6c`)
 

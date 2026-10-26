@@ -1,0 +1,85 @@
+[
+  {
+    "label": "SR-RESOPS-03 read refused (403 FORBIDDEN)",
+    "recovery": "throws (HTTP 403)",
+    "recoveryMessage": null,
+    "shown": {
+      "outcomeState": "refused_permission",
+      "message": "owner, cohost, or mod role required to create resources"
+    },
+    "resent": 0
+  },
+  {
+    "label": "SR-RESOPS-03 read refused, explicit retry tap",
+    "recovery": "throws (HTTP 403)",
+    "recoveryMessage": null,
+    "shown": {
+      "outcomeState": "refused_permission",
+      "message": "owner, cohost, or mod role required to create resources"
+    },
+    "resent": 0
+  },
+  {
+    "label": "SR-RESOPS-01 read: committed, placement not attached",
+    "recovery": "settled",
+    "recoveryMessage": "The saved addition is confirmed.",
+    "shown": {
+      "outcomeState": "confirmed",
+      "message": "Saved in the library."
+    },
+    "resent": 0
+  },
+  {
+    "label": "SR-RESOPS-02 read: held, check not queued (bytes still held on the page)",
+    "recovery": "settled",
+    "recoveryMessage": "The upload was received. Its review state is shown in the library.",
+    "shown": {
+      "outcomeState": "pending_review",
+      "message": "Uploaded. Awaiting review before others can see it."
+    },
+    "resent": 0
+  },
+  {
+    "label": "SR-RESOPS-02 first create 503 MEDIA_ADMISSION_UNAVAILABLE {committed, held}",
+    "shown": {
+      "outcomeState": "unavailable",
+      "message": "Not saved. Try again."
+    },
+    "writeSettlesJournal": true
+  },
+  {
+    "label": "SR-RESOPS-02 replay re-queued (pending:true)",
+    "shown": {
+      "outcomeState": "pending_review",
+      "message": "Uploaded. Being checked before others can see it."
+    }
+  },
+  {
+    "label": "SR-RESOPS-01 replay partial",
+    "shown": {
+      "outcomeState": "partial",
+      "message": "Saved in the library. Placement not attached."
+    }
+  },
+  {
+    "label": "SR-RESOPS-01 placement unknown (links:null, unknown[])",
+    "shown": {
+      "outcomeState": "partial",
+      "message": "Saved in the library. A dependent change did not finish."
+    }
+  },
+  {
+    "label": "SR-RESOPS-02 503 MEDIA_ADMISSION_STATE_UNAVAILABLE",
+    "shown": {
+      "outcomeState": "unavailable",
+      "message": "Not saved. Try again."
+    }
+  },
+  {
+    "label": "unknown 500 code",
+    "shown": {
+      "outcomeState": "uncertain",
+      "message": "We couldn’t confirm this change. Keep your input and check its status before trying again."
+    }
+  }
+]

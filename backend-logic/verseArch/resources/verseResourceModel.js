@@ -237,7 +237,7 @@ export async function getResourceByOperation({ verseId, userId, operationId }, d
   if (vid == null || uid == null || !operationId) return null;
   const { data, error } = await db
     .from("verse_resources")
-    .select(`${RESOURCE_COLS}, client_request_hash`)
+    .select(`${RESOURCE_COLS}, client_request_hash, client_requested_placement`)
     .eq("verse_id", vid)
     .eq("created_by_user_id", uid)
     .eq("client_operation_id", String(operationId))

@@ -558,9 +558,16 @@ await test("[tier] recipe opt-out cannot suppress the audience shell or Exit", (
   assert.ok(archiveInAudience || archiveInOwnerPage, "Archive is neither in the audience file nor in an owner-gated lifecycle page");
   if (lifecycle) {
     // A true absence still fails: no gate, or a gate after the render, or a read open to everyone.
-    assert.equal(ownerGatedLifecycle(lifecycle.replace("if (!actor?.isCanonicalOwner) return null;", "")), false);
-    assert.equal(ownerGatedLifecycle(lifecycle.replace("if (!actor?.isCanonicalOwner) return null;", "").replace(/(\n\s*\};\n)(\s*return <div)/, "$1  if (!actor?.isCanonicalOwner) return null;\n$2")
-      .replace("if (!actor?.isCanonicalOwner) return null;\n  return <div", "return <div")), false);
+    const GUARD = "if (!actor?.isCanonicalOwner) return null;";
+    const withoutGuard = lifecycle.replace(GUARD, "");
+    assert.equal(ownerGatedLifecycle(withoutGuard), false);
+    // CP05-PHASE6-02 (iMac #916): the guard really moved AFTER the render (the
+    // earlier mutation only removed it again). Proven before it is used.
+    const guardAfterRender = `${withoutGuard}\n${GUARD}\n`;
+    assert.ok(guardAfterRender.indexOf(GUARD) > guardAfterRender.indexOf("return <div") && guardAfterRender.indexOf("return <div") !== -1,
+      "the after-render mutation must keep the guard, after the render");
+    assert.equal(guardAfterRender.split(GUARD).length - 1, 1);
+    assert.equal(ownerGatedLifecycle(guardAfterRender), false);
     assert.equal(ownerGatedLifecycle(lifecycle.replace("actor?.isCanonicalOwner === true && open", "open")), false);
   }
 });

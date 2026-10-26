@@ -1047,7 +1047,7 @@ The owner's Danger zone and a member's Leave use the existing routes. Each was p
 
 Restore belongs in the panel's Danger zone (O6), not only in Main. Leave stays separate from Exit (UX-ALL-LIFE-03).
 
-#### C6-S2-RES-OPS Settling a lost answer (CP05-RECOVERY-01; S2-22)
+#### C6-S2-RES-OPS Settling a lost answer (CP05-RECOVERY-01; S2-22, revised S2-23)
 
 **The rule** is the same as C6-S2-RS for every write in this family. When an answer is lost (`uncertain`), the client reads first, and resends only what the read proves is safe to resend. It never blind-resends a create.
 
@@ -1060,7 +1060,7 @@ Restore belongs in the panel's Danger zone (O6), not only in Main. Leave stays s
 
 | Case | Answer | C6-S2-RS |
 |---|---|---|
-| The same key and the same request, already committed | `200 {ok, replayed:true, resource, permissions, links, changedScopes:[], outcome:{state:"completed", applied:["resource_created"]}}`, plus `pending:true, _moderation` if it is held. **Nothing is uploaded or written again** (`resources.create.replayed`) | confirmed / pending_review |
+| The same key and the same request, already committed | `200 {ok, replayed:true, resource, permissions, links, changedScopes, outcome}`. **Nothing is uploaded or written again** (`resources.create.replayed`). The answer describes the **whole command**, as S2-23 sets out below: the requested placement's result, and for a held upload its check (`pending:true, _moderation, admission`) | confirmed / partial / pending_review |
 | The same key with a different body or file | `409 {code:"idempotency_conflict"}`, nothing written (`resources.create.idempotency-conflict`). Recover the original; don't resend | refused_invalid |
 | The same key, committed then removed | `409 {code:"operation_committed_unavailable", details:{committed:true, resourceId}}` (409, not B5's 410, which C6-S2-RS reads as uncertain) | refused_invalid |
 | A key that isn't a UUID | **ignored**: an unkeyed create, exactly as before (`resources.create.legacy-key`). Since `6beda348`, the shared client has added `Idempotency-Key` to every multipart request, and where `crypto.randomUUID` is missing that key is `client-<time>-<hex>`. Refusing it would break uploads that work today | confirmed |
@@ -1072,11 +1072,38 @@ Restore belongs in the panel's Danger zone (O6), not only in Main. Leave stays s
 - **The settlement read** refuses a malformed id: `400 invalid_operation_identity`.
 
 **The settlement read:** `GET /verses/:id/resources/operations/:operationId` returns the creator's own operation:
-- `{state:"committed", resource, _moderation?}` (`resources.operation.committed`);
+- `{state:"committed", resource, links, changedScopes, outcome, pending?, _moderation?, admission?}` (`resources.operation.committed`; S2-23 below);
 - `{state:"not_found"}` (`resources.operation.not-found`): nothing committed. Resend **the same key and the same payload**. For a file, that's only while its bytes are still held; otherwise discard with the draft kept;
 - `{state:"committed_removed", resourceId}`.
 
-Another person's key reads `not_found`: it is never theirs to see. The usual Verse access gate applies first.
+**Who may read it (S2-23, SR-RESOPS-03):**
+- Only someone who may create resources in this Verse **now** (owner, co-host, moderator, or a custom role with `verse.resources.manage`). That is exactly who could resend.
+- A committed item is disclosed only through the ordinary read's gate (`canViewResource`; managed images excluded).
+- Anyone else (a member, a creator who left or was demoted) gets the create route's own `403 {code:"FORBIDDEN"}` (`resources.operation.refused-permission`). The answer is the same whether or not the operation committed, so it is no oracle, and nothing about the item is disclosed. Settle it as `refused_permission`: stop and don't resend (a resend gets the same 403).
+- Another manager reading someone else's key gets `not_found`: keys are per creator. The usual Verse access gate applies first.
+
+**S2-23 (iMac #916 on `e0854ff5`): the whole command, exactly what changed for the client.**
+
+| Case | Before (S2-22) | Now (S2-23) | C6-S2-RS |
+|---|---|---|---|
+| **SR-RESOPS-03.** A settlement read by someone who can't create resources here now | `200 committed` with the resource's title, body and ids | `403 {code:"FORBIDDEN", error}`, identical for committed and never-committed keys (`resources.operation.refused-permission`) | refused_permission |
+| **SR-RESOPS-01.** Replay of a create whose requested placement failed | `200 … outcome:{state:"completed", notApplied:[]}` | `200 {…, replayed:true, links:[], changedScopes:[], outcome:{state:"partially_applied", reason:"REQUESTED_PLACEMENT_NOT_ATTACHED", message, applied:["resource_created"], notApplied:["requested_placement_attached"]}}` (`resources.create.replayed-partial`). Nothing is attached again | partial |
+| Replay of a create whose placement is attached | `outcome.applied:["resource_created"]`, `changedScopes:[]` | `outcome.applied:["resource_created","requested_placement_attached"]`, `changedScopes:[{scopeType, scopeId}]` (refresh that shelf) | confirmed |
+| The placement list can't be read (replay or read) | `links:[]`, completed | `links:null`. If a placement was asked: `outcome:{state:"partially_applied", reason:"PLACEMENT_STATE_UNAVAILABLE", notApplied:[], unknown:["requested_placement_attached"]}`. If none was asked: completed | partial (asked) |
+| The settlement read of a committed create | `{state, resource, _moderation?}` | adds `links`, `changedScopes`, `outcome` (the same rules as the replay), and `admission` for a held upload (`resources.operation.committed-partial`) | the read is 200; settle from `operation.outcome` / `pending` |
+| **SR-RESOPS-02.** The first create: the file is stored but its check can't be queued | `503 {code:"MEDIA_ADMISSION_UNAVAILABLE"}` | the same 503, plus `details:{committed:true, resourceId, held:true}` (additive; `resources.create.admission-unavailable`) | unavailable |
+| Replay of that upload (the same key, body and file) | `200 replayed, completed`, no `pending` (**false**) | The server **re-queues the check from the exact stored bytes**: no second upload, nothing released. Answer `200 {…, replayed:true, pending:true, _moderation, admission:{state:"queued"}, outcome:{state:"completed", …, recovered:["media_check_queued"]}}` (`resources.create.replayed-requeued`). If re-queuing fails: `503 MEDIA_ADMISSION_UNAVAILABLE` with the same `details` | pending_review / unavailable |
+| The settlement read of that upload | `committed`, no admission detail | `{state:"committed", admission:{state:"not_queued"}, outcome:{state:"partially_applied", reason:"MEDIA_CHECK_NOT_QUEUED", notApplied:["media_check_queued"]}}`, no `pending` (`resources.operation.not-queued`). Next: resend the same upload (it re-queues), or remove the item. The read itself queues nothing | the read is 200 |
+| The check state can't be read (replay or read of a held upload) | treated as no check, completed | `503 {code:"MEDIA_ADMISSION_STATE_UNAVAILABLE", details:{committed:true, resourceId, held:true}}`; nothing re-queued. Read again later | unavailable |
+| A held upload withdrawn by the Verse | n/a | never re-queued; `admission:{state:"withdrawn"}` | confirmed |
+
+**`admission.state` values** (held uploads only):
+- `queued`: an open check, with `pending:true` and `_moderation`;
+- `decided`: the check has finished, and `_moderation` says how;
+- `withdrawn`: removed by the Verse while held;
+- `not_queued`: no check is recorded.
+
+The stored placement (`client_requested_placement`) and the request digest are never returned.
 
 **Every other write in the family settles with a read, so it needs no key:**
 
@@ -1099,6 +1126,11 @@ Another person's key reads `not_found`: it is never theirs to see. The usual Ver
 - `committed_removed` and the 409 on resend.
 
 The fixtures come from the real controller (`verseB6S2ContractFixtures`). In that test, a keyed PNG sent twice uploads once, and a PNG sent twice under a non-UUID key uploads twice (unkeyed, as before).
+
+**S2-23 proof:**
+- **I-PG P12** (postgres:17; resource integrity 74/74, twice): the failed placement and the attached one on the real link table; the left creator through a real membership change; the held upload queued into the **real** admission ledger (MS01's table) from the stored bytes. The ledger's sha256 is the stored object's, not the request's; one upload; still held. A second failure is 503 again.
+- **I** `verseB6S2ResourceOpsRecovery` 17/17 (real router; storage stores different bytes than the request).
+- **Negative controls on `e0854ff5`:** 14 of 17 fail, and 8 of 9 P12 checks fail (with the new migration file).
 
 #### C6-S2-DESIGN-VISUALS fixtures (S2-20)
 
@@ -1136,6 +1168,8 @@ Media references are scrubbed to `<media reference>`. The hero and background sl
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-24 | 2026-10-26 | `daf34a5d` (`server/verse-b6-s2`) | Revision 2 turn 28 (android #918, CP03-FREEZE-06): **no wire change.**<br>• The freeze is reconciled with android `890ddcbc`: `embedded.resources.http.viaImportedHelper` gains `recoverResourceAddition` (the C6-S2-RES-OPS read-first recovery, explicit UUID key) and `useDurableDraft`. 9813/9813.<br>• S2-23 is first published in this source.<br>• The desk check of the client recovery against S2-23 gives findings CP05-RESOPS-CLIENT-01..04 for android (`stage2/server/cp-r2-turn28.md`). |
+| S2-23 | 2026-10-26 | `7a50a15b` (`server/verse-b6-s2`) | Revision 2 turn 27 (iMac #916 on `e0854ff5`). **C6-S2-RES-OPS revised; the client delta is tabled in the contract:**<br>• SR-RESOPS-03: the settlement read requires current create authority plus the ordinary read's gate (else `403 FORBIDDEN`, no oracle).<br>• SR-RESOPS-01: replay and read rebuild the placement result (`partially_applied` / `REQUESTED_PLACEMENT_NOT_ATTACHED`; `links:null` + `unknown[]` when unreadable).<br>• SR-RESOPS-02: a held upload's check is re-queued from the stored bytes on replay; `503 MEDIA_ADMISSION_UNAVAILABLE` / `MEDIA_ADMISSION_STATE_UNAVAILABLE` with `details:{committed, resourceId, held}`; the read reports `admission:{state}`.<br>• Migration #5 amended before any application (`client_requested_placement jsonb`).<br>• 6 new fixtures; `resources.operation.committed` gains `links`, `changedScopes`, `outcome`.<br>• CP05-PHASE6-02 control fixed. |
 | S2-22 | 2026-10-26 | `961b472f` (`server/verse-b6-s2`; with `9587e45a`) | Revision 2 turn 26 (android #909/#911, CP05-RECOVERY-01): **C6-S2-RES-OPS**. The resource create accepts an optional UUID `Idempotency-Key` (replay, `409 idempotency_conflict`, `409 operation_committed_unavailable`, `503 reliable_operation_unavailable` before migration #5). A non-UUID key (the shared client's automatic multipart fallback) is ignored, so today's uploads are unchanged. New settlement read `GET …/resources/operations/:operationId`. A repeated remove or archive is a replay with no write (additive). Migration #5 is written and proven (P11), not applied. Also: the command freeze reconciled with `6992502c` (CP03-FREEZE-05), and Phase 6 reads the owner-gated Danger zone (CP05-PHASE6-01) |
 | S2-21 | 2026-10-26 | `471d20c6` (`server/verse-b6-s2`) | Revision 2 turn 25 (the CP-05 server-source): C6-S2-PACKS, the Verse Starter Kit is Channel Hub's (SR-PACK-GENERIC-01, O10); C6-S2-LIFE, Leave again carries `code:"VERSE_ALREADY_LEFT"` (SR-LIFE-CODE-01, additive); D links for CP-04 access decisions and Verse-target reports (panel-writes X, V). With S2-20, first published in this source |
 | S2-20 | 2026-10-26 | `3c279eef` (`server/verse-b6-s2`) | Revision 2 turn 23 (CP-05 readiness; iMac #897): C6-S2-RES-LIFE (restore = PATCH status active), C6-S2-PACKS (O10: compatible packs only; library_only no longer imports another recipe's kit; `withheldIncompatible`), C6-S2-SVC-OFFER (S11/O1: add-ons only where the panel declares their section; `409 SERVICE_NOT_OFFERED`), C6-S2-LIFE (archive/restore/leave fixtures from postgres:17), C6-S2-DESIGN-VISUALS fixtures. Map: `stage2/server/cp05-contract-map.md` |

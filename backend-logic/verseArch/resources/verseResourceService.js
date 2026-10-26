@@ -34,6 +34,7 @@ import {
   uploadResourceObject,
   createResourceSignedUrl,
   deleteResourceObject,
+  readResourceObject,
   resolveAccessModeForVisibility,
   normalizeAccessMode,
   RESOURCE_SIGNED_URL_TTL_SECONDS,
@@ -112,6 +113,8 @@ export const __deps = {
   uploadResourceObject,
   createResourceSignedUrl,
   deleteResourceObject,
+  // SR-RESOPS-02: read a held upload's exact stored bytes to re-queue its check.
+  readResourceObject,
   // Media admission seam: contract tests observe the admission without a
   // database (resourceMediaAdmission.js).
   admitResourceMedia,
@@ -1479,7 +1482,10 @@ async function admitCreatedResource({ resource, loaded, file, storage, db }) {
     return { ok: true, view: admitted.view };
   } catch (err) {
     logger.error({ err, verseId: loaded.verseId, context: "resource.admission" }, "Resource media admission failed; the resource stays pending");
-    return fail("MEDIA_ADMISSION_UNAVAILABLE", "The file was stored but could not be queued for checking. Please retry.", 503);
+    // Additive (SR-RESOPS-02): the item IS stored and held. With an operation
+    // key, resending the same request re-queues this check (no second upload).
+    return fail("MEDIA_ADMISSION_UNAVAILABLE", "The file was stored but could not be queued for checking. Please retry.", 503,
+      { committed: true, resourceId: String(resource.id), held: true });
   }
 }
 
@@ -1544,14 +1550,91 @@ async function priorOperationResource({ loaded, operationId, db }) {
   }
 }
 
-async function heldView(resource, db) {
-  if (!isResourcePendingAdmission(resource)) return null;
+// ─── What a committed operation left behind (SR-RESOPS-01/02, iMac #916) ─────
+// A replay and the settlement read describe the WHOLE submitted command, not
+// just the row: the requested placement (stored with the key, migration #5)
+// and, for a held upload, whether its check is queued. Each part is read; a
+// part that can't be read is reported as unknown, never as an empty success.
+const OPEN_ADMISSION_STATES = new Set(["checking", "awaiting_review"]);
+const ADMISSION_STATE_UNAVAILABLE = ["MEDIA_ADMISSION_STATE_UNAVAILABLE", "The item is saved and held, but its check status couldn't be read. Nothing was changed; check again shortly.", 503];
+
+function requestedPlacementOf(value) {
+  if (!value?.scope_type) return null;
+  return { scopeType: String(value.scope_type), scopeId: scopeRequiresId(value.scope_type) && value.scope_id != null ? String(value.scope_id) : null };
+}
+
+function storedPlacement(raw) {
+  if (!raw || typeof raw !== "object" || !raw.scopeType) return null;
+  return { scopeType: String(raw.scopeType), scopeId: raw.scopeId == null ? null : String(raw.scopeId) };
+}
+
+/** The held upload's check: queued (open), decided, withdrawn, not_queued (no record) or unknown (read failed). */
+async function admissionStateOf(resource, db) {
+  if (!isResourcePendingAdmission(resource)) return { state: "not_required" };
+  let record;
   try {
-    return ownerAdmissionView((await latestAdmissions(RESOURCE_SUBJECT, [resource.id], { db })).get(String(resource.id))) || null;
+    record = (await latestAdmissions(RESOURCE_SUBJECT, [resource.id], { db })).get(String(resource.id)) || null;
   } catch (err) {
     logger.warn({ err, resourceId: resource.id }, "resource operation: admission state unavailable");
-    return null;
+    return { state: "unknown" };
   }
+  const view = record ? ownerAdmissionView(record) || null : null;
+  // Removed by the Verse while held: the removal stands, and no check is re-queued.
+  if (resource.metadata?.mediaAdmission?.state === WITHDRAWN_MARKER_STATE) return { state: "withdrawn", view };
+  if (!record) return { state: "not_queued" };
+  return { state: view && OPEN_ADMISSION_STATES.has(view.admission.state) ? "queued" : "decided", view };
+}
+
+/**
+ * Re-queue the check of a held upload whose admission never recorded (the
+ * first answer was 503 MEDIA_ADMISSION_UNAVAILABLE). The admission is built
+ * from the EXACT stored object, read back from storage, so it never depends on
+ * the resend's bytes; nothing is uploaded again and nothing is released.
+ */
+async function requeueStoredAdmission({ prior, loaded, db }) {
+  try {
+    const buffer = await __deps.readResourceObject({ bucket: prior.storage_bucket, objectKey: prior.storage_object_key });
+    const admitted = await __deps.admitResourceMedia({
+      resourceId: prior.id,
+      ownerUserId: loaded.context.userId,
+      file: { buffer, mimetype: prior.mime_type || null, originalname: prior.original_filename || null, size: buffer.length },
+      storage: prior,
+      db,
+    });
+    return { ok: true, view: admitted.view || null };
+  } catch (err) {
+    logger.error({ err, verseId: loaded.verseId, context: "resource.admission.requeue" }, "Held resource admission could not be re-queued; it stays held");
+    return { ok: false };
+  }
+}
+
+async function settledParts({ prior, loaded, db }) {
+  let links = null;
+  try {
+    links = (await model.listResourceLinks({ resourceId: prior.id, verseId: loaded.verseId }, db)).map(shapeLink);
+  } catch (err) {
+    logger.warn({ err, resourceId: prior.id }, "resource operation: placements unavailable");
+  }
+  const requested = storedPlacement(prior.client_requested_placement);
+  const outcome = { state: "completed", applied: ["resource_created"], notApplied: [] };
+  let placed = null;
+  if (requested && links === null) {
+    Object.assign(outcome, { state: "partially_applied", reason: "PLACEMENT_STATE_UNAVAILABLE",
+      message: "The item is saved; whether it was placed where you asked couldn't be checked. Check again shortly.",
+      unknown: ["requested_placement_attached"] });
+  } else if (requested) {
+    placed = links.find((link) => link.scopeType === requested.scopeType && (link.scopeId ?? null) === requested.scopeId) || null;
+    if (placed) outcome.applied.push("requested_placement_attached");
+    else Object.assign(outcome, { state: "partially_applied", reason: "REQUESTED_PLACEMENT_NOT_ATTACHED",
+      message: "The item is saved to the library, but it isn't placed where you asked.", notApplied: ["requested_placement_attached"] });
+  }
+  return { links, outcome, changedScopes: changedScopesOf(placed ? [placed] : []) };
+}
+
+function heldHeadline(admission) {
+  if (admission.state === "queued") return { pending: true, ...(admission.view ? { _moderation: admission.view } : {}) };
+  if (["decided", "withdrawn"].includes(admission.state) && admission.view) return { _moderation: admission.view };
+  return {};
 }
 
 async function replayCreate({ prior, operation, loaded, db }) {
@@ -1563,33 +1646,72 @@ async function replayCreate({ prior, operation, loaded, db }) {
     return fail("operation_committed_unavailable", "This submission was saved, then removed. It can't be retried.", 409,
       { committed: true, resourceId: String(prior.id) });
   }
-  const view = await heldView(prior, db);
-  const links = (await model.listResourceLinks({ resourceId: prior.id, verseId: loaded.verseId }, db).catch(() => [])).map(shapeLink);
+  const held = { committed: true, resourceId: String(prior.id), held: true };
+  let admission = await admissionStateOf(prior, db);
+  if (admission.state === "unknown") return fail(...ADMISSION_STATE_UNAVAILABLE, held);
+  let recovered = false;
+  if (admission.state === "not_queued") {
+    const requeued = await requeueStoredAdmission({ prior, loaded, db });
+    if (!requeued.ok) return fail("MEDIA_ADMISSION_UNAVAILABLE", "The file was stored but could not be queued for checking. Please retry.", 503, held);
+    admission = { state: "queued", view: requeued.view };
+    recovered = true;
+  }
+  const parts = await settledParts({ prior, loaded, db });
   return {
     ok: true,
     replayed: true,
     resource: shapeResource(prior, { context: loaded.context }),
-    ...(view ? { pending: true, _moderation: view } : {}),
+    ...heldHeadline(admission),
+    ...(admission.state === "not_required" ? {} : { admission: { state: admission.state } }),
     permissions: { canManage: true },
-    links,
-    changedScopes: [],
-    outcome: { state: "completed", applied: ["resource_created"], notApplied: [] },
+    links: parts.links,
+    changedScopes: parts.changedScopes,
+    outcome: recovered ? { ...parts.outcome, recovered: ["media_check_queued"] } : parts.outcome,
   };
 }
 
-/** GET …/resources/operations/:operationId: the settlement read for a lost create answer. */
+/**
+ * GET …/resources/operations/:operationId: the settlement read for a lost create
+ * answer. Only someone who may create resources here now may read it (that is
+ * who could resend), and a committed item is disclosed only through the ordinary
+ * read's gate (SR-RESOPS-03): anyone else gets the create route's own 403,
+ * whether or not the operation committed.
+ */
 export async function readResourceOperation(ctxInput, operationId, db = supabase) {
   const loaded = await loadContext({ ...ctxInput, db });
   if (!loaded.ok) return loaded;
   if (!OPERATION_ID_PATTERN.test(String(operationId || ""))) return fail("invalid_operation_identity", "operation id must be a UUID", 400);
+  const refused = () => fail("FORBIDDEN", "owner, cohost, or mod role required to create resources", 403);
+  if (!canCreateResource(loaded.context)) return refused();
   const id = String(operationId).toLowerCase();
   const found = await priorOperationResource({ loaded, operationId: id, db });
   if (!found.ok) return found;
   const { prior } = found;
   if (!prior) return { ok: true, operation: { id, state: "not_found" } };
   if (String(prior.status) === "deleted") return { ok: true, operation: { id, state: "committed_removed", resourceId: String(prior.id) } };
-  const view = await heldView(prior, db);
-  return { ok: true, operation: { id, state: "committed", resource: shapeResource(prior, { context: loaded.context }), ...(view ? { _moderation: view } : {}) } };
+  if (!canViewResource(loaded.context, prior) || workGatedResource(prior)) return refused();
+  const admission = await admissionStateOf(prior, db);
+  if (admission.state === "unknown") return fail(...ADMISSION_STATE_UNAVAILABLE, { committed: true, resourceId: String(prior.id), held: true });
+  const parts = await settledParts({ prior, loaded, db });
+  const notQueued = admission.state === "not_queued";
+  const outcome = notQueued
+    ? { ...parts.outcome, state: "partially_applied", reason: parts.outcome.reason || "MEDIA_CHECK_NOT_QUEUED",
+      message: parts.outcome.message || "The file is saved and held, but its check isn't queued. Send the same upload again to queue it, or remove it.",
+      notApplied: [...parts.outcome.notApplied, "media_check_queued"] }
+    : parts.outcome;
+  return {
+    ok: true,
+    operation: {
+      id,
+      state: "committed",
+      resource: shapeResource(prior, { context: loaded.context }),
+      ...heldHeadline(admission),
+      ...(admission.state === "not_required" ? {} : { admission: { state: admission.state } }),
+      links: parts.links,
+      changedScopes: parts.changedScopes,
+      outcome,
+    },
+  };
 }
 
 export async function createResource(ctxInput, rawPayload = {}, file = null, db = supabase, { trustedRepoAsset = null, operation = null } = {}) {
@@ -1660,7 +1782,7 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
 
   const built = await buildResourceRow({ loaded, value, storage, trustedRepoAsset: trustedRepoAssetVerified });
   if (!built.ok) return fail(built.code, built.error, 422);
-  if (operation) Object.assign(built.row, { client_operation_id: operation.id, client_request_hash: operation.requestHash });
+  if (operation) Object.assign(built.row, { client_operation_id: operation.id, client_request_hash: operation.requestHash, client_requested_placement: requestedPlacementOf(value) });
 
   const result = await model.createResource(built.row, db);
   if (!result.ok && operation && String(result.code) === "23505") {
