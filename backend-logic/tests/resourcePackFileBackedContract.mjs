@@ -113,18 +113,23 @@ function makeMemoryDb(seed = {}, { insertHook = null } = {}) {
 const RECIPE_BY_VERSE = {
   100: { archetypeKey: "hybrid_club", recipeKey: "open_hours" },
   300: { archetypeKey: "hybrid_club", recipeKey: "hearth" },
+  // VERSE-B6S2 O10: the generic kit is a Channel Hub kit now (SR-PACK-GENERIC-01).
+  400: { archetypeKey: "chat_community", recipeKey: "channel_hub" },
 };
 function seedWorld(opts = {}) {
   return makeMemoryDb({
     verses: [
       { verse_id: 100, slug: "oh", visibility: "private", owner_user_id: 10 },
       { verse_id: 300, slug: "hearth", visibility: "private", owner_user_id: 30 },
+      { verse_id: 400, slug: "hub", visibility: "private", owner_user_id: 40 },
     ],
     verse_memberships: [
       { id: 1, verse_id: 100, user_id: 10, role: "owner", subaccount_id: 1000, status: "active" },
       { id: 2, verse_id: 100, user_id: 11, role: "member", subaccount_id: 1001, status: "active" },
       { id: 3, verse_id: 300, user_id: 30, role: "owner", subaccount_id: 3000, status: "active" },
       { id: 4, verse_id: 300, user_id: 31, role: "member", subaccount_id: 3001, status: "active" },
+      { id: 5, verse_id: 400, user_id: 40, role: "owner", subaccount_id: 4000, status: "active" },
+      { id: 6, verse_id: 400, user_id: 41, role: "member", subaccount_id: 4001, status: "active" },
     ],
     verse_cadences: [{ id: "cad-1", verse_id: 100, status: "active" }],
     verse_resources: [],
@@ -163,6 +168,8 @@ packService.__storage.deleteResourceObject = async ({ bucket, objectKey }) => { 
 
 const OWNER_OH = { verseId: 100, userId: 10 };
 const MEMBER_OH = { verseId: 100, userId: 11 };
+const OWNER_HUB = { verseId: 400, userId: 40 };
+const MEMBER_HUB = { verseId: 400, userId: 41 };
 
 const OH_PDF_KEY = "session-packet";
 
@@ -275,18 +282,19 @@ await assertAsync("[import] member sees a members-visibility imported PDF on the
 });
 
 // ════════════════════════════════════════════════════════════════════════════
-// owner_only file hidden from members (generic pack → OH verse)
+// owner_only file hidden from members (generic pack → Channel Hub verse; O10:
+// it was imported into an Open Hours verse before the kit was narrowed)
 // ════════════════════════════════════════════════════════════════════════════
 await assertAsync("[owner_only] imported owner_only FILE is hidden from members but visible to owner", async () => {
   const db = seedWorld();
-  const r = await packService.importResourcePack(OWNER_OH, "verse-starter-kit", {}, db);
-  const file = r.createdResources.find((res) => res.resourceType === "file");
+  const r = await packService.importResourcePack(OWNER_HUB, "verse-starter-kit", {}, db);
+  const file = r.createdResources?.find((res) => res.resourceType === "file");
   if (!file || file.visibility !== "owner_only") return false;
-  const memberList = await resourceService.listResources(MEMBER_OH, {}, db);
-  const ownerList = await resourceService.listResources(OWNER_OH, {}, db);
+  const memberList = await resourceService.listResources(MEMBER_HUB, {}, db);
+  const ownerList = await resourceService.listResources(OWNER_HUB, {}, db);
   const hiddenFromMember = !memberList.resources.some((x) => String(x.id) === String(file.id));
   const visibleToOwner = ownerList.resources.some((x) => String(x.id) === String(file.id));
-  const memberAccessDenied = (await resourceService.getResourceAccess(MEMBER_OH, file.id, db)).ok === false;
+  const memberAccessDenied = (await resourceService.getResourceAccess(MEMBER_HUB, file.id, db)).ok === false;
   return hiddenFromMember && visibleToOwner && memberAccessDenied;
 });
 

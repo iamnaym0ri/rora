@@ -362,7 +362,7 @@
     "backend-logic/roraArch/contracts/subaccountCockpit.js": "b22ba096eac0d3f93f1c0f1d22e4dbc27471aedf948f7b6d996660b8f56ddaf7",
     "backend-logic/roraArch/contracts/versePostReadRule.js": "3732133445ab30fb8621a2256528b0a863ad0391f29445c378b858c999abdbe9",
     "backend-logic/roraArch/services/starterVerseService.js": "5fe246e6644bf3b39d3f8a4aad53a937b253b570a323889b81f08770a1d9d840",
-    "backend-logic/roraArch/services/verseHubService.js": "a6a7294daba3677d3dff0ae1b77b619e298121aa0e54c4314532cd74374b4892",
+    "backend-logic/roraArch/services/verseHubService.js": "690bdafd0ba9b7a407318f0373eecc23a668d58c6e2929b2c013e13bb61f0b64",
     "backend-logic/scripts/batch4FirstGenerationProposal.mjs": "0ebcb1ae0310baa7b2d3550cd9c6121014870b0c281eea074eeb89f23bf822a4",
     "backend-logic/verseArch/shared/firstGenerationAdmission.js": "fd772cbb16f2a2e0ddea02d1ab0284333ebbd176fca303ee8c2395e3b55c36aa",
     "backend-logic/scripts/batch4LifecycleCompatibility.mjs": "e973f6fb177fc202a16659efcfe8188a72c4d191eea8d41ae570cbf98eebc046",

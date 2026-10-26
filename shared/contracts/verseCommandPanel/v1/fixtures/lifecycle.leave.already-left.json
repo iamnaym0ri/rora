@@ -5,6 +5,7 @@
   "resultState": "refused_invalid",
   "status": 400,
   "body": {
-    "message": "This verse is already deactivated"
+    "message": "This verse is already deactivated",
+    "code": "VERSE_ALREADY_LEFT"
   }
 }
