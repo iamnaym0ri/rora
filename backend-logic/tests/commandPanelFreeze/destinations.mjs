@@ -59,6 +59,36 @@ function importedNames(source) {
   return names;
 }
 
+// Name → module path for relative imports (`./x`, `../x`). CP03-FREEZE-04: a
+// destination split into page components and helper modules must still be read
+// through, or the freeze records "no requests, no confirmation" for code that
+// merely moved — a false absence (the members split did exactly that).
+function importPaths(source) {
+  const out = new Map();
+  for (const m of source.matchAll(/^import\s+([^;]+?)\s+from\s+["'](\.[^"']+)["'];/gm)) {
+    const clause = m[1];
+    const from = m[2];
+    for (const brace of clause.matchAll(/\{([^}]*)\}/g)) {
+      for (const part of brace[1].split(",")) {
+        const name = part.split(/\s+as\s+/).pop().trim();
+        if (/^[A-Za-z_$][\w$]*$/.test(name)) out.set(name, { from, kind: "named", original: part.split(/\s+as\s+/)[0].trim() });
+      }
+    }
+    const bare = clause.replace(/\{[^}]*\}/g, "").replace(/\*\s+as\s+/, "").split(",")[0].trim();
+    if (/^[A-Za-z_$][\w$]*$/.test(bare)) out.set(bare, { from, kind: "default" });
+  }
+  return out;
+}
+
+// A relative import resolved against the importing file, inside rora-frontend/src.
+function resolveModule(fromFile, spec) {
+  const base = resolve(dirname(FRONTEND(fromFile)), spec);
+  for (const candidate of [base, `${base}.js`, `${base}.jsx`, `${base}.mjs`]) {
+    try { readFileSync(candidate, "utf8"); return candidate.slice(FRONTEND("").length).replace(/^\//, ""); } catch { /* next */ }
+  }
+  return null;
+}
+
 // Extract one component's body by brace-walking from its declaration. Regexing
 // between two component names would silently include a neighbour when a file is
 // reordered; brace-walking cannot.
@@ -105,14 +135,47 @@ function componentBody(source, name) {
   return null;
 }
 
+// Local template constants (`const base = `/verses/${id}``), so a call written
+// as axios.get(`${base}/members`) or axios.put(base, …) freezes as the real route
+// rather than ":x/members" (CP03-FREEZE-04).
+function templateConstants(body) {
+  const out = new Map();
+  for (const m of body.matchAll(/\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*`([^`]*)`/g)) out.set(m[1], m[2]);
+  for (const m of body.matchAll(/\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*("[^"]*"|'[^']*')\s*;/g)) out.set(m[1], m[2].slice(1, -1));
+  return out;
+}
+
+// `${cond ? 'notes' : 'moderate'}` names two routes, not one ":x".
+function expandTemplate(raw, constants) {
+  let text = raw;
+  for (let pass = 0; pass < 3; pass += 1) {
+    text = text.replace(/\$\{\s*([A-Za-z_$][\w$]*)\s*\}/g, (all, name) => (constants.has(name) ? constants.get(name) : all));
+  }
+  const choice = /\$\{[^}?]*\?\s*(["'])([^"']*)\1\s*:\s*(["'])([^"']*)\3\s*\}/.exec(text);
+  if (choice) {
+    return [
+      ...expandTemplate(text.slice(0, choice.index) + choice[2] + text.slice(choice.index + choice[0].length), constants),
+      ...expandTemplate(text.slice(0, choice.index) + choice[4] + text.slice(choice.index + choice[0].length), constants),
+    ];
+  }
+  return [text.replace(/\$\{[^}]*\}/g, ":x")];
+}
+
 // axios.post(`/verses/${id}/rooms`, …) → { method: "post", url: "/verses/:x/rooms" }
-function httpCalls(body) {
+function httpCalls(body, constants = templateConstants(body)) {
   const out = [];
-  const re = /\b(?:axios|api|client|transport)\s*\.\s*(get|post|patch|put|delete)\s*\(\s*(`[^`]*`|"[^"]*"|'[^']*')/g;
+  const re = /\b(?:axios|api|client|transport)\s*\.\s*(get|post|patch|put|delete)\s*\(\s*(`[^`]*`|"[^"]*"|'[^']*'|[A-Za-z_$][\w$]*\s*[,)])/g;
   let m;
   while ((m = re.exec(body)) !== null) {
-    const raw = m[2].slice(1, -1);
-    out.push({ method: m[1].toUpperCase(), url: raw.replace(/\$\{[^}]*\}/g, ":x") });
+    let raw = m[2];
+    if (/^[A-Za-z_$]/.test(raw)) {
+      const name = raw.replace(/\s*[,)]$/, "");
+      if (!constants.has(name)) continue;
+      raw = constants.get(name);
+    } else {
+      raw = raw.slice(1, -1);
+    }
+    for (const url of expandTemplate(raw, constants)) out.push({ method: m[1].toUpperCase(), url });
   }
   // Client-module calls (`verseResourcesClient.attachChannelResource(...)`) are
   // an indirection the freeze should still see, even without the URL.
@@ -160,6 +223,16 @@ function confirmationIn(body, source = body) {
   const legacyPrompts = Array.from(body.matchAll(/window\.confirm\(\s*("[^"]*"|'[^']*'|`[^`]*`)/g))
     .map((m) => m[1].slice(1, -1));
 
+  // An in-page review step: a control opens a confirm state (`setConfirm(true)`,
+  // `setRemoving(true)`) whose own button then submits (CP03-FREEZE-04, the
+  // members split: "Review change → Confirm change", "Remove role → Remove role /
+  // Keep role"). Recorded by the state that gates the submit, not by its copy.
+  const reviewSteps = Array.from(new Set(Array.from(
+    body.matchAll(/\bset(Confirm(?:ing)?|Removing|Review(?:ing)?)\s*\(\s*true\s*\)/g),
+  ).map((m) => `set${m[1]}`))).sort();
+  if (reviewSteps.length && !boundaryActions.length && !legacyPrompts.length) {
+    return { mechanism: "reviewStep", actions: reviewSteps, prompts: [] };
+  }
   if (boundaryActions.length && legacyPrompts.length) {
     return { mechanism: "mixed", actions: Array.from(new Set(boundaryActions)), prompts: legacyPrompts };
   }
@@ -175,9 +248,78 @@ function outcomeIn(body) {
   return {
     toastSuccess: /toast\.success\(/.test(body),
     toastError:   /toast\.error\(/.test(body),
-    inlineError:  /setError\(|setFeedback\(|errorMessage|\berror\s*&&|Telemetry(?:Read|Availability)State/.test(body),
+    // CP03-FREEZE-04: a catch block that writes a visible notice, and the shared
+    // in-place task state (`<CommandTaskState state=…>`), are inline errors too.
+    inlineError:  /setError\(|setFeedback\(|errorMessage|\berror\s*&&|Telemetry(?:Read|Availability)State/.test(body)
+      || /\bcatch\s*(?:\([^)]*\))?\s*\{[^}]{0,600}?\bset(?:Notice|Message)\(/.test(body)
+      || /<CommandTaskState\b/.test(body),
     busyState:    /setBusy\(|setModerating\(|setNoteSaving\(|\bstatus === "loading"|\bbusy\b|TelemetryReadState/.test(body),
   };
+}
+
+// Components that are destinations in their own right (registered sheets and the
+// embedded sections below). A destination never absorbs another destination's
+// behaviour: the Command Panel sheet renders every section, and each section is
+// frozen on its own line.
+const EMBEDDED_COMPONENTS = Object.freeze({
+  overview:  "CommandPanelOverviewSection",
+  members:   "CommandPanelMembersSection",
+  resources: "CommandPanelResourcesSection",
+  insights:  "CommandPanelInsightsSection",
+  logs:      "CommandPanelVerseLogsSection",
+  recipe:    "CommandPanelRecipeControlsSection",
+  setup:     "CommandPanelSetupSection",
+  // SHEET ELIMINATION — the two section flips and the declarative renderer.
+  analytics:      "CommandPanelAnalyticsSection",
+  diagnostics:    "CommandPanelDiagnosticsSection",
+  controlSurface: "CommandPanelControlSurface",
+  serviceLifecycle: "CommandPanelServicesForSection",
+});
+let destinationComponentNames = null;
+function isDestinationComponent(name) {
+  destinationComponentNames ||= new Set([...Object.values(EMBEDDED_COMPONENTS), ...Object.values(sheetComponents())]);
+  return destinationComponentNames.has(name);
+}
+
+// The component's own body plus what it renders: child components defined in
+// the same file (`<MemberHistory …>`) or imported from a relative module
+// (`<CommandRolesPage …>`), unless the child is itself a destination; and the
+// imported helper functions it calls (`readMemberHistoryPage`), read for their
+// requests only. Depth-bounded, each body read once (CP03-FREEZE-04).
+function reachableBodies(file, src, body, seen = new Set(), depth = 0, kind = "component") {
+  const out = [{ file, body, kind }];
+  if (depth >= 3) return out;
+  const imports = importPaths(src);
+  const names = new Set([
+    ...Array.from(body.matchAll(/<([A-Z][A-Za-z0-9_]*)\b/g)).map((m) => m[1]),
+    ...Array.from(imports.keys()).filter((name) => /^[a-z]/.test(name) && new RegExp(`\\b${name}\\s*\\(`).test(body)),
+  ]);
+  for (const name of names) {
+    if (isDestinationComponent(name)) continue;
+    let childFile = file;
+    let childSrc = src;
+    let childName = name;
+    const imp = imports.get(name);
+    if (imp) {
+      const resolved = resolveModule(file, imp.from);
+      if (!resolved) continue;
+      childFile = resolved;
+      childSrc = read(resolved);
+      childName = imp.kind === "named" ? imp.original : name;
+    }
+    const key = `${childFile}#${childName}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    let childBody = componentBody(childSrc, childName);
+    if (!childBody && imp?.kind === "default") {
+      const m = /export\s+default\s+function\s+([A-Za-z_$][\w$]*)\s*\(/.exec(childSrc);
+      if (m) childBody = componentBody(childSrc, m[1]);
+    }
+    if (!childBody) continue;
+    if (Object.values(DESTINATION_SOURCES).includes(childFile) && childFile !== file) continue;
+    out.push(...reachableBodies(childFile, childSrc, childBody, seen, depth + 1, /^[A-Z]/.test(name) ? "component" : "helper"));
+  }
+  return out;
 }
 
 export function analyseComponent(sourceKey, componentName) {
@@ -188,7 +330,11 @@ export function analyseComponent(sourceKey, componentName) {
   const usedImports = Array.from(imported)
     .filter((name) => new RegExp(`\\b${name}\\s*\\(`).test(body))
     .sort();
+  const reachable = reachableBodies(DESTINATION_SOURCES[sourceKey], src, body, new Set([`${DESTINATION_SOURCES[sourceKey]}#${componentName}`]));
   const http = httpCalls(body);
+  for (const extra of reachable.slice(1)) http.direct = dedupe([...http.direct, ...httpCalls(extra.body).direct]);
+  // Confirmation and visible outcome come from rendered components; helpers count for requests only.
+  const treeBody = reachable.filter((part) => part.kind === "component").map((part) => part.body).join("\n");
   // Phase 4 deliberately funnels every telemetry read through this hook. Walk
   // that one known shared boundary so the freeze records the real route rather
   // than a false "makes no requests" result.
@@ -211,8 +357,8 @@ export function analyseComponent(sourceKey, componentName) {
     component: componentName,
     source: DESTINATION_SOURCES[sourceKey],
     http: { ...http, viaImportedHelper: usedImports },
-    confirmation: confirmationIn(body, src),
-    outcome: outcomeIn(body),
+    confirmation: confirmationIn(treeBody, src),
+    outcome: outcomeIn(treeBody),
     bodyChars: body.replace(/\s+/g, " ").length,
   };
 }
@@ -237,20 +383,7 @@ export function buildDestinationBehaviour() {
     const sourceKey = component === "CommandPanelBlock" ? "panel" : "actionSheet";
     out.sheets[key] = analyseComponent(sourceKey, component);
   }
-  for (const [key, component] of Object.entries({
-    overview:  "CommandPanelOverviewSection",
-    members:   "CommandPanelMembersSection",
-    resources: "CommandPanelResourcesSection",
-    insights:  "CommandPanelInsightsSection",
-    logs:      "CommandPanelVerseLogsSection",
-    recipe:    "CommandPanelRecipeControlsSection",
-    setup:     "CommandPanelSetupSection",
-    // SHEET ELIMINATION — the two section flips and the declarative renderer.
-    analytics:      "CommandPanelAnalyticsSection",
-    diagnostics:    "CommandPanelDiagnosticsSection",
-    controlSurface: "CommandPanelControlSurface",
-    serviceLifecycle: "CommandPanelServicesForSection",
-  })) {
+  for (const [key, component] of Object.entries(EMBEDDED_COMPONENTS)) {
     const sourceKey = key === "overview"
       ? "insights"
       : (key === "logs"
@@ -263,3 +396,6 @@ export function buildDestinationBehaviour() {
   }
   return out;
 }
+
+// Pure scanner helpers, exported for tests/commandPanelFreezeScanner.contract.mjs.
+export const __scanner = Object.freeze({ httpCalls, templateConstants, expandTemplate, confirmationIn, outcomeIn });
