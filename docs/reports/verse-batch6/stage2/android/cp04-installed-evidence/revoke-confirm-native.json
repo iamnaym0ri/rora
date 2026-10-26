@@ -1,0 +1,24 @@
+{
+  "evidence": "native",
+  "at": "2026-10-26T19:23:51.066Z",
+  "ok": true,
+  "action": "tapnode",
+  "node": {
+    "text": "OK",
+    "desc": "",
+    "id": "button1",
+    "cls": "Button",
+    "pkg": "com.rorasocial.app",
+    "clickable": true,
+    "at": [
+      884,
+      1341
+    ],
+    "size": [
+      180,
+      152
+    ]
+  },
+  "alternatives": 0,
+  "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+}

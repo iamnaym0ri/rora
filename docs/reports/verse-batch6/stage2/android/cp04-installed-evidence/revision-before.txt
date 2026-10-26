@@ -1,0 +1,148 @@
+✖ role start binds a durable draft to the read revision (121.0707ms)
+✖ role save sends the opened revision and fresh-reads confirmed response (87.7642ms)
+✖ role removal sends the opened revision and fresh-reads confirmed response (53.7148ms)
+✖ 409 fixture reloads, keeps draft and concurrent role; only explicit second save retries (54.4277ms)
+✖ failed conflict reload keeps draft and prevents another write (101.5217ms)
+✖ missing or malformed read revision never sends or journals an unguarded save (51.315ms)
+✖ invalid revision server response is a failed save, never a validation instruction or raw code (53.4685ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 985.0893
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.roles-revision.test.mjs:21:1
+✖ role start binds a durable draft to the read revision (121.0707ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '3d95e9961008261f'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.roles-revision.test.mjs:24:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '3d95e9961008261f',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.roles-revision.test.mjs:26:34
+✖ role save sends the opened revision and fresh-reads confirmed response (87.7642ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '1111111111111111'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.roles-revision.test.mjs:28:67)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '1111111111111111',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.roles-revision.test.mjs:26:34
+✖ role removal sends the opened revision and fresh-reads confirmed response (53.7148ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '1111111111111111'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.roles-revision.test.mjs:28:67)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '1111111111111111',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.roles-revision.test.mjs:32:1
+✖ 409 fixture reloads, keeps draft and concurrent role; only explicit second save retries (54.4277ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'put',
+  -   'get'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.roles-revision.test.mjs:34:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'put' ],
+    expected: [ 'put', 'get' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.roles-revision.test.mjs:42:1
+✖ failed conflict reload keeps draft and prevents another write (101.5217ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.roles-revision.test.mjs:44:65)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.roles-revision.test.mjs:46:1
+✖ missing or malformed read revision never sends or journals an unguarded save (51.315ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.roles-revision.test.mjs:47:127)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.roles-revision.test.mjs:49:1
+✖ invalid revision server response is a failed save, never a validation instruction or raw code (53.4685ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /couldn’t be saved/. Input:
+  
+  'expectedRolesRevision must be 16 lowercase hex'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.roles-revision.test.mjs:51:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'expectedRolesRevision must be 16 lowercase hex',
+    expected: /couldn’t be saved/,
+    operator: 'match',
+    diff: 'simple'
+  }

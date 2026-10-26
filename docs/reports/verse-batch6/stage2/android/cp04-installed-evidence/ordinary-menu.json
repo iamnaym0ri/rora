@@ -1,0 +1,14 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-26T19:26:39.653Z",
+  "ok": true,
+  "pid": "21769",
+  "value": {
+    "origin": "https://localhost",
+    "route": "/profile/mr.jj",
+    "dialogs": [
+      null
+    ],
+    "fixture": false
+  }
+}

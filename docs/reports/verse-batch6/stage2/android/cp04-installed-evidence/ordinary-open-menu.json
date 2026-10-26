@@ -1,0 +1,21 @@
+{
+  "evidence": "native-js-located",
+  "at": "2026-10-26T19:26:39.335Z",
+  "ok": true,
+  "action": "tap",
+  "element": {
+    "x": 996,
+    "y": 180,
+    "css": {
+      "x": 354,
+      "y": 64,
+      "w": 40,
+      "h": 40
+    },
+    "visible": true,
+    "onTop": true,
+    "tag": "button",
+    "label": "Open menu"
+  },
+  "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+}
