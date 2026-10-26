@@ -168,7 +168,8 @@ function Fixture() {
       </div>
     </main><ConfirmDestructiveDialog /></CommandPageGuard.Provider></VerseContext.Provider></AuthContext.Provider>;
 }
-await recoveryReady; nativeSessionBoundary.reset(account, { reason: 'session_start' });
+void recoveryReady.then(() => { nativeSessionBoundary.reset(account, { reason: 'session_start' });
 if (q.get('reset') === '1') recoveryStore.clearAccount(account);
 if (!location.pathname.startsWith('/verse/')) history.replaceState(history.state, '', `/verse/71${location.search}`);
 createRoot(document.getElementById('root')).render(<BrowserRouter><Fixture /></BrowserRouter>);
+});

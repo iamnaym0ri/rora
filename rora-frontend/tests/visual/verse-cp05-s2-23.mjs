@@ -10,6 +10,7 @@ async page => {
   await page.getByRole('button',{name:'Check saved resource',exact:true}).waitFor();await shot(`${variant}-first`);
   await page.getByRole('button',{name:'Check saved resource',exact:true}).click();await page.getByRole('button',{name:'Retry same addition',exact:true}).waitFor();await shot(`${variant}-read`);
   await page.getByRole('button',{name:'Retry same addition',exact:true}).click();
+  await page.waitForFunction(()=>window.__CP05_FIXTURE__.requests.filter(r=>r.method==='post').length===2);
   if(variant==='admission-retry-failed') await page.getByText(/The file is stored and held/).first().waitFor();else await page.getByText(/Uploaded. Being checked/).first().waitFor();
   const writes=await page.evaluate(()=>window.__CP05_FIXTURE__.requests.filter(r=>r.method==='post'));
   if(writes.length!==2||writes[0].operationId!==writes[1].operationId||JSON.stringify(writes[0].body)!==JSON.stringify(writes[1].body))throw Error('new upload identity');
