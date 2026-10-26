@@ -147,7 +147,7 @@ axios.defaults.adapter = async config => {
 
 function Fixture() {
   const [page, setPage] = useState(q.get('page') || 'resources'), guard = useRef(null), viewport = useRef(null);
-  const keyboard = useKeyboardInset(); useVerseFieldReveal(viewport, keyboard.keyboardOpen);
+  const keyboard = useKeyboardInset({ targetRef: viewport }); useVerseFieldReveal(viewport, keyboard.keyboardOpen);
   const ownerUserId = tier === 'owner' ? account : 7;
   const custom = tier === 'resourceManager' ? [{ id: 'librarian', label: 'Librarian', capabilities: ['verse.resources.manage','verse.resources.view'] }] : [];
   const actor = resolveVerseActor({ viewerUserId: account, ownerUserId, membership: tier === 'visitor' ? null : { role: tier === 'mod' ? 'mod' : 'member', status: 'active', metadata: custom.length ? { custom_role: 'librarian' } : {} }, customRoles: custom });
