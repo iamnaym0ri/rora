@@ -9,7 +9,7 @@ import './channelTasks.css';
 export default function ChannelActivityPage({ actor, channelId }) {
   const { verseId } = useVerse();
   const [windowSize, setWindowSize] = useState('7d');
-  const allowed = can(actor, VERSE_CAPABILITY.MODERATION_REVIEW);
+  const allowed = can(actor, VERSE_CAPABILITY.ANALYTICS_VIEW);
   const { data: result, state, load } = useCommandRead(`verse:${verseId}:activity:${channelId}:${windowSize}`, async ({ signal }) => {
     const { data } = await axios.get(`/verses/${verseId}/channels/${channelId}/analytics`, { signal, roraLocalVerseRead: true, params: { window: windowSize } });
     return data;

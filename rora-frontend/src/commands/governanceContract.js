@@ -1,7 +1,8 @@
 import { commandOutcome } from './commandOutcome.js';
-import { VERSE_ROLE } from './verseAuthority.js';
+import { VERSE_ROLE, VERSE_CAPABILITY, can } from './verseAuthority.js';
 
-// S2-9 preparation. CP-04 pages will consume this adapter after the design gate.
+// S2-11 boundary, exercised by the increment-one prototype. CP-04 page wiring
+// follows the design gate. These source contracts are not deployment receipts.
 // No raw response, invite credential, member note or report text enters a receipt.
 const permissionCopy = {
   MODERATION_REVIEW_REQUIRED: 'You do not have permission to review reports.',
@@ -28,12 +29,13 @@ export function governanceOutcome(operation, { response, error } = {}) {
   }
   if (operation === 'access-withdraw' && body.code === 'CHANNEL_GRANT_NOT_FOUND') {
     return { ...outcome, outcomeState: 'uncertain',
-      message: 'Check current channel access to confirm the withdrawal.', recovery: 'read_channel_grants', automaticResend: false };
+      message: 'Check current channel access to confirm the withdrawal.', recovery: 'read_exact_grant', automaticResend: false };
   }
   if (outcome.outcomeState === 'uncertain') {
     const recovery = operation === 'invite-create' ? 'read_invites'
       : operation === 'report-decide' ? 'read_report_and_target'
-        : operation.startsWith('access-') ? 'read_channel_grants' : 'read_current_value';
+        : operation === 'access-withdraw' ? 'read_exact_grant'
+          : operation.startsWith('access-') ? 'read_channel_grants' : 'read_current_value';
     return { ...outcome, recovery, automaticResend: false };
   }
   if (outcome.outcomeState !== 'confirmed') return outcome;
@@ -97,8 +99,56 @@ export async function readMemberHistoryPage(api, { verseId, subaccountId, actor,
 // Input must be a successful, fresh recipe-state read, not cached data retained
 // by a denied/unavailable read. Only the caller knows its read generation.
 export function reconcileGrantWithdrawal({ state, data }, { channelId, userId }) {
-  if (state !== 'ready' || !Array.isArray(data?.channel_grants)
-    || channelId == null || userId == null) return { confirmed: false };
-  return { confirmed: !data.channel_grants.some(row =>
-    String(row.channelId) === String(channelId) && String(row.userId) === String(userId)) };
+  const grant = data?.grant;
+  if (state !== 'ready' || channelId == null || userId == null
+    || String(grant?.channelId) !== String(channelId) || String(grant?.userId) !== String(userId)
+    || !['active', 'revoked', 'none'].includes(grant?.status)) return { confirmed: false, state: 'unknown' };
+  return { confirmed: grant.status === 'revoked', state: grant.status };
+}
+
+export async function readGrantWithdrawal(api, { verseId, channelId, userId, actor, signal }) {
+  if (actor?.role !== VERSE_ROLE.OWNER) return { confirmed: false, state: 'denied' };
+  if ([verseId, channelId, userId].some(id => id == null || String(id).trim() === '')) return { confirmed: false, state: 'unknown' };
+  try {
+    const { data } = await api.get(`/verses/${encodeURIComponent(String(verseId))}/channels/${encodeURIComponent(String(channelId))}/grants/${encodeURIComponent(String(userId))}`,
+      { signal, roraLocalVerseRead: true });
+    return reconcileGrantWithdrawal({ state: 'ready', data }, { channelId, userId });
+  } catch (error) {
+    return { confirmed: false, state: [401, 403].includes(error?.response?.status) ? 'denied' : 'unknown' };
+  }
+}
+
+export function canDecideReport(actor) {
+  return can(actor, VERSE_CAPABILITY.MODERATION_REVIEW) && can(actor, VERSE_CAPABILITY.MODERATION_RESOLVE);
+}
+
+export function reportChangePayload(report, { status, note, resolutionAction } = {}) {
+  const decided = ['resolved', 'dismissed'].includes(report?.status);
+  if (decided && resolutionAction) return { resolution_action: resolutionAction };
+  return { ...(status ? { status } : {}), ...(note != null ? { resolution_note: note } : {}),
+    ...(resolutionAction ? { resolution_action: resolutionAction } : {}) };
+}
+
+// Keep the projected report local to the page, separate from the safe receipt.
+// A replay describes the report only. It never proves a target effect.
+export function reportChangeResult(reportId, { response, error } = {}) {
+  const answer = error?.response || response;
+  const body = answer?.data || {};
+  const report = String(body.report?.id) === String(reportId) ? body.report : null;
+  const conflict = answer?.status === 409 && body.code === 'REVISION_CONFLICT' && report != null;
+  const outcome = governanceOutcome('report-decide', { response, error });
+  const finished = report != null && ['resolved', 'dismissed'].includes(report.status)
+    && (conflict || outcome.outcomeState === 'confirmed');
+  return { outcome: conflict ? { ...outcome, message: `Already ${report.status} by another moderator.`, automaticResend: false } : outcome,
+    report, finished, conflict, target: body.resourceModeration ?? null };
+}
+
+export async function sendReportChange(api, { verseId, report, change }) {
+  const body = reportChangePayload(report, change);
+  try {
+    const response = await api.patch(`/verses/${encodeURIComponent(String(verseId))}/moderation/reports/${encodeURIComponent(String(report.id))}`, body);
+    return reportChangeResult(report.id, { response });
+  } catch (error) {
+    return reportChangeResult(report.id, { error });
+  }
 }

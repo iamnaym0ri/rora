@@ -1,0 +1,30 @@
+{
+  "source": "d3a9cf4afc92ea7391dbd2df062e7f040c65a0d8",
+  "artifacts": [
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/cp-r2-turn12.md",
+      "sha256": "f6c338d343a3f279771ae3865bb8532523faf429f94305f392411c072ec8b524",
+      "match": true
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn12-tests.txt",
+      "sha256": "0283f71bffb7339c507e4e0a7e9f58961cf874b1e4066196166589fca4b43ca2",
+      "match": true
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/cp09-write-proof-inventory.md",
+      "sha256": "1fbcb86eca5d45e3b38b9a513e156bb43ece8ad284676cea30f1f1aa5c7de618",
+      "match": true
+    },
+    {
+      "path": "docs/reports/verse-batch6/contracts.md",
+      "sha256": "678f2ddef1d3098bd9b6f6c3b3a114929537df2ddda570b15a05610e2b09205d",
+      "match": true
+    },
+    {
+      "path": "docs/batch6/agent-context/server.md",
+      "sha256": "e7298be75c04d56b560c4c14645aa7a0d56e16906e4c756d821196598f68164d",
+      "match": true
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "proof": "I / isolated browser, not touch",
+  "captures": [
+    "reader-conflict-before",
+    "reader-conflict-finished",
+    "reader-resolveOnly",
+    "reader-reviewOnly",
+    "reader-role-dependency",
+    "reader-report-large200",
+    "hub-conflict-before",
+    "hub-conflict-finished",
+    "hub-resolveOnly",
+    "hub-reviewOnly",
+    "hub-role-dependency",
+    "hub-report-large200",
+    "showcase-conflict-before",
+    "showcase-conflict-finished",
+    "showcase-resolveOnly",
+    "showcase-reviewOnly",
+    "showcase-role-dependency",
+    "showcase-report-large200",
+    "reader-report-unknown",
+    "reader-report-read-confirmed",
+    "hub-grant-unknown",
+    "hub-grant-read-confirmed"
+  ],
+  "journeys": [
+    {
+      "recipe": "reader",
+      "kind": "conflict-back-reentry-no-resend",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "patch",
+          "url": "/verses/71/moderation/reports/1",
+          "body": {
+            "status": "resolved",
+            "resolution_note": ""
+          }
+        }
+      ]
+    },
+    {
+      "recipe": "hub",
+      "kind": "conflict-back-reentry-no-resend",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "patch",
+          "url": "/verses/71/moderation/reports/1",
+          "body": {
+            "status": "resolved",
+            "resolution_note": ""
+          }
+        }
+      ]
+    },
+    {
+      "recipe": "showcase",
+      "kind": "conflict-back-reentry-no-resend",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "patch",
+          "url": "/verses/71/moderation/reports/1",
+          "body": {
+            "status": "resolved",
+            "resolution_note": ""
+          }
+        }
+      ]
+    },
+    {
+      "kind": "report-unknown-then-read-no-resend",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "patch",
+          "url": "/verses/71/moderation/reports/7",
+          "body": {
+            "status": "resolved",
+            "resolution_note": ""
+          }
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/moderation/reports/7"
+        }
+      ]
+    },
+    {
+      "kind": "exact-grant-read-failed-then-confirmed-no-resend",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "delete",
+          "url": "/verses/71/channels/1004/grants/11"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/channels/1004/grants/11"
+        },
+        {
+          "method": "get",
+          "url": "/verses/71/channels/1004/grants/11"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "external": []
+}

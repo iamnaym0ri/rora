@@ -1,0 +1,12 @@
+{
+  "contract": "C6-S2-GOV-ACCESS",
+  "case": "The exact read failed: the withdrawal's outcome is still unknown.",
+  "resultState": "unavailable",
+  "status": 503,
+  "body": {
+    "error": "Channel access couldn't be read",
+    "code": "CHANNEL_GRANT_READ_FAILED",
+    "reason": "unavailable",
+    "traceId": "<trace id>"
+  }
+}

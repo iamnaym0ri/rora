@@ -1,6 +1,8 @@
 # VERSE-B6 Stage 1 evidence index
 
 ## Android
+
+26 Oct S2-11 successor: [source/fixture delta and phone boundary](stage2/android/cp-inc1-s2-11.md). Server d3a9cf4a, freeze9603, 108 focused tests, 22 browser captures. Current state and build/install disposition in report/context; design gate remains pending.
 **Current - increment1 successor source, 07ac6a23:** [Report](stage2/android/cp-increment1-successor.md), [evidence/freeze request](stage2/android/cp-increment1-successor-evidence/). RC-INC1-01..06 / CP02-IOS-01 corrections;102/102,33browser captures, confirmation31/31 with existing Windows loader. Freeze9602/9603 needs server CP03-FREEZE-02 before build/install/client-round. A16 unchanged; R2/R4 ordinary native checks and design gate pending. MAIN UI TOUCHED:none.
 
 **Current — S2-9 preparation:** [Adapter/report](stage2/android/cp-s2-9-adoption.md), [evidence and deferred Showcase declaration/freeze delta](stage2/android/cp-s2-9-adoption-evidence/). Exact serveree289ddc consumed; 27new+1changed fixtures;97/97. Adapter not wired to pages; no UI/build/install. A16 remains3fdf8f52 for design review. Increment1 reviews/design gate still precede CP04.

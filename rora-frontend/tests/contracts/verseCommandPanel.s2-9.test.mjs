@@ -116,13 +116,13 @@ test('R4 existing transport accepts decline and approval replay with one request
     assert.equal(governanceOutcome(status === 'denied' ? 'access-decline' : 'access-approve', { response: response(name) }).replayed, true);
   }
 });
-test('R4 withdrawal 404 needs fresh complete grants; denied/stale/missing reads never confirm', () => {
+test('R4 withdrawal 404 needs an exact grant read (S2-11 supersedes list-absence recovery)', () => {
   const out = governanceOutcome('access-withdraw', { error: failure('access.grant.not-found') });
-  assert.equal(out.outcomeState, 'uncertain'); assert.equal(out.recovery, 'read_channel_grants');
+  assert.equal(out.outcomeState, 'uncertain'); assert.equal(out.recovery, 'read_exact_grant');
   const target = { channelId: 7, userId: 9 };
   for (const read of [{ state: 'denied', data: { channel_grants: [] } }, { state: 'ready', data: {} },
     { state: 'ready', data: { channel_grants: [{ channelId: '7', userId: '9' }] } }]) {
     assert.equal(reconcileGrantWithdrawal(read, target).confirmed, false);
   }
-  assert.equal(reconcileGrantWithdrawal({ state: 'ready', data: { channel_grants: [] } }, target).confirmed, true);
+  assert.equal(reconcileGrantWithdrawal({ state: 'ready', data: { channel_grants: [] } }, target).confirmed, false);
 });

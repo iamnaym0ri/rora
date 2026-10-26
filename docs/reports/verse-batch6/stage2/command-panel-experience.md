@@ -353,3 +353,7 @@ P01/P08/P11/P16/P23/P02 are connected in the test-only prototype using real page
 ## Increment1 prototype review checkpoint — 26 Oct UTC
 
 The connected five-journey prototype now consumes the exact fb33769f S2-8 deltas and coordinator critique; see [round report](android/cp-increment1-round.md) for the current fixture/source boundary and A16 evidence. Current resource names match P14/O4; O15 Insights names remain mapped here for their design-gated family. No production endpoint is inferred from the synthetic role/report editor. UI-only state fixtures cover unavailable/unknown/denied/held-read failures; source contracts remain undeployed. CP04–07 pages and the full editor/return inventory still await DESIGN GATE PASSED. The prior source-bound map remains historical evidence, not a deployed-capability claim.
+
+### S2-11 successor binding (26 Oct)
+
+P08/P11 prototype now explains review+resolve dependency and finishes conflicting report decisions from the returned report. Channel-access recovery demonstration reads the exact grant, distinguishes active/revoked/none/unknown, and never infers withdrawal from the capped list. Production page wiring remains after the design gate. Directive128 aligns both Hub stats commands and ChannelActivityPage to ANALYTICS_VIEW. [Source/fixture proof and phone disposition](android/cp-inc1-s2-11.md).

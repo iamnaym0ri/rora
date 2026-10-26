@@ -1,0 +1,12 @@
+{
+  "contract": "C6-S2-GOV-REPORTS",
+  "case": "A custom role that may decide but not read the queue: deciding needs both (SR-EE2-01).",
+  "resultState": "refused_permission",
+  "status": 403,
+  "body": {
+    "error": "Only owner or mod can update reports",
+    "code": "MODERATION_REVIEW_REQUIRED",
+    "reason": "not_authorized",
+    "traceId": "<trace id>"
+  }
+}
