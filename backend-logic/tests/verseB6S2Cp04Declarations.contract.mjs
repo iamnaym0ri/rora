@@ -36,10 +36,21 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "..", "..");
 const patchFile = path.join(repo, "docs/reports/verse-batch6/stage2/server/decl-deltas/cp04-declarations.applied.patch");
 const fixtureFile = path.join(repo, "shared/contracts/verseCommandPanel/v1/fixtures/cp04.manifest-capabilities.json");
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "cp04-decl-"));
-fs.cpSync(path.join(repo, "backend-logic/verseArch"), path.join(scratch, "backend-logic/verseArch"), { recursive: true });
-fs.symlinkSync(path.join(repo, "backend-logic/node_modules"), path.join(scratch, "backend-logic/node_modules"));
-fs.cpSync(path.join(repo, "backend-logic/package.json"), path.join(scratch, "backend-logic/package.json"));
+// Turn 29: the CP-07 declarations (C6-S2-DECL) were applied after CP-04, so
+// this contract stays scoped to its own delta: `after04` is the source with the
+// CP-07 patch reversed (newest first), and `scratch` (before) reverses CP-04 too.
+const cp07PatchFile = path.join(repo, "docs/reports/verse-batch6/stage2/server/decl-deltas/cp07-declarations.patch");
+const copyTree = (prefix) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  fs.cpSync(path.join(repo, "backend-logic/verseArch"), path.join(dir, "backend-logic/verseArch"), { recursive: true });
+  fs.symlinkSync(path.join(repo, "backend-logic/node_modules"), path.join(dir, "backend-logic/node_modules"));
+  fs.cpSync(path.join(repo, "backend-logic/package.json"), path.join(dir, "backend-logic/package.json"));
+  return dir;
+};
+const after04 = copyTree("cp04-after-");
+execFileSync("patch", ["-R", "-p1", "-s", "-i", cp07PatchFile], { cwd: after04 });
+const scratch = copyTree("cp04-decl-");
+execFileSync("patch", ["-R", "-p1", "-s", "-i", cp07PatchFile], { cwd: scratch });
 execFileSync("patch", ["-R", "-p1", "-s", "-i", patchFile], { cwd: scratch });
 
 const results = [];
@@ -62,7 +73,7 @@ function compileWith(root) {
   return out;
 }
 const before = compileWith(scratch);
-const after = compileWith(repo);
+const after = compileWith(after04);
 const caps = (p) => p?.manifest?.runtime?.commandPanel?.capabilities || {};
 const control = (p, key) => (caps(p).operationalControls || []).find((c) => c.key === key) || null;
 const section = (p, key) => (caps(p).sections || []).find((s) => s.key === key) || null;
@@ -136,6 +147,7 @@ if (process.env.UPDATE_CONTRACT_FIXTURES === "1") fs.writeFileSync(fixtureFile, 
 check("F1 the fixture cp04.manifest-capabilities.json matches the real compiler", fs.existsSync(fixtureFile) && fs.readFileSync(fixtureFile, "utf8") === text);
 
 fs.rmSync(scratch, { recursive: true, force: true });
+fs.rmSync(after04, { recursive: true, force: true });
 for (const x of results) process.stdout.write(`${x.ok ? "PASS" : "FAIL"} ${x.label}${x.detail && !x.ok ? `\n     ${x.detail}` : ""}\n`);
 const failed = results.filter((x) => !x.ok).length;
 process.stdout.write(`CP-04 declarations contract: ${results.length - failed} passed, ${failed} failed\n`);
