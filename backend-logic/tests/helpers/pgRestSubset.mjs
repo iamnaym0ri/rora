@@ -95,6 +95,7 @@ export function createPgRestSubset(client, { log = [] } = {}) {
         return q;
       },
       contains(col, value) { where.push(`${ident(col)} @> ${p(value)}::jsonb`); return q; },
+      like(col, pattern) { where.push(`${filterColumn(col)} LIKE ${p(pattern)}`); return q; },
       or() { throw new Error("pgRestSubset: or() is outside this proof's subset"); },
       order(col, { ascending = true } = {}) { orders.push(`${ident(col)} ${ascending ? "ASC" : "DESC"}`); return q; },
       limit(n) { limit = Math.max(0, Number(n) | 0); return q; },

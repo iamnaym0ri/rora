@@ -1,4 +1,4 @@
-# CP-09 write-proof inventory: every SOURCE-WORKS row (26 Oct 2026)
+# CP-09 write-proof inventory: every SOURCE-WORKS row (26 Oct 2026; corrected turn 12)
 
 This is acceptance check 2 (brief CP-09, coordinator note on #821): every register row marked **SW** (SOURCE-WORKS), with the proof that covers its server half.
 
@@ -26,17 +26,17 @@ This is acceptance check 2 (brief CP-09, coordinator note on #821): every regist
 | LG-C-recipe-04 | Invites (Members) | the same | the same |
 | LG-C-mod-03 | Report decisions | a review-only custom role refused with no write; decision reads back; the same decision is `replayed` with nothing written; no reopening. **Remove a reported resource, then restore it**, each read back on the resource | I-PG route · panel-writes D1–D5 · `ee289ddc`; **I-PG service · resource P10 · new** |
 | LG-ALL-res-09 | Report a resource | the report row and its `created` action (with the resource snapshot) read back; the same report again is the duplicate | **I-PG service · resource P9 · new** |
-| LG-ALL-SVC-01 | Add-ons attach / pause / resume / detach | the binding lifecycle on the real tables | I-PG service · serviceBindingOutletPgProof 16/16 · carried, rerun |
+| LG-ALL-SVC-01 | Add-ons attach / pause / resume / detach | attach and detach effects and the refusals (VSB02/03); **a successful pause then resume, each read back from `verse_service_bindings` with one audit row each** (turn 12; until then the only pause calls were refusals: iMac SR-C8F-01) | **I-PG function** (the lifecycle function called directly, not the route) · serviceBindingOutletPgProof **17/17** |
 | LG-ALL-res-03 | Create link / text | create, then a fresh read and the member's list; custom-role create/edit; refusals write nothing | I-PG service · resource P7 · `ce9961cd` |
 | LG-ALL-res-06 | Archive | **archive reads back `archived` and leaves the member's list; a member is refused with no write** | **I-PG service · resource P8 · new** |
 | LG-ALL-SETUP-01 | Checklist + Open (owner) | **a declared task completes (row reads back); a repeat is one row; an undeclared task and a member are refused with no write** | **I-PG route · panel-writes S1–S3 · new** |
 | LG-ALL-SETUP-03 | Setup › Pins, Invites | **an owner note pin reads back through the shared chat authority; a moderator and an empty pin are refused with no write; unpin is gone on a fresh read.** Invites as above | **I-PG route · panel-writes P1–P3 · new**; I1–I5 |
 | LG-C-recipe-01 | Rooms and channels: create / edit / archive / permissions | **room create and rename; channel create (stamped owner-created on the active instance); policy change, with an unknown value refused by field; moderator refused with no write; channel archive kept as history; archiving the only public room refused, then a real room archive** | **I-PG route · panel-writes C1–C7 · new** |
-| LG-R-recipe-01 | Publish a new work (Reader) | `mutate_reader_work_v1`: authority, CAS, idempotent replay | I-PG function · readerWorkMutationPgProof 13/13 · carried, rerun |
-| LG-S-recipe-01 | Add a new work (Showcase) | `mutate_showcase_work_v1`: authority, CAS, replay, featured invariant under concurrency | I-PG function · showcaseWorkMutationPgProof 26/26 · carried, rerun |
-| LG-ALL-design-02 | Verse search image | position-only save (C6-S2-POS) | I · verseB6S2CommandPanelSettings (set 1, `4cc22448`). **Upload not database-proven** (below) |
-| LG-ALL-design-05 | Legacy "Customize design" | the Config Core mutation write (CAS, idempotency, revision, rollback) | I-PG function · variantLayerConfigCorePgProof 134/134 · carried, rerun. **The `PATCH /admin/config` designProfile route is not database-proven** (below) |
-| LG-ALL-design-06 | Reset design | the same | the same |
+| LG-R-recipe-01 | Publish a new work (Reader) | **creation is proven in memory only:** the real handler (`createAestheticPost`), the real Verse post writer and the B5 operation identity over an in-memory store that models the receipt trigger (one keyed operation; a retry can't publish twice) | **I** · verseB6ReaderCreateReplay (carried). **Not database-proven** (below). *Corrected (SR-C8F-01): `readerWorkMutationPgProof` proves edit, feature, archive and restore of existing works, not creation* |
+| LG-S-recipe-01 | Add a new work (Showcase) | **creation is proven in memory only:** a keyed create is one B5 operation; an original and a retry can't both publish; failures typed | **I** · verseB6ShowcaseOwnerDecisions SC-OP (carried). **Not database-proven** (below). *Corrected (SR-C8F-01): `showcaseWorkMutationPgProof` proves edit and feature, not creation* |
+| LG-ALL-design-02 | Verse search image | **the release half:** a released search-slot admission is written by the API's release effect (`applyReleasedVerseDesignVisual`) through `PATCH /admin/config` on the Config Core lane; it reads back in the config and the projection; an unverified URL is refused with no write; a slot changed meanwhile isn't overwritten | **I-PG route** · verseB6S2AdminConfigRoutePgProof **V1–V3** (new). **The upload/admission half is not proven** (below). *Corrected (SR-C8F-01): C6-S2-POS proves hero/background positions through a mocked bridge, not the search slot; that credit is removed* |
+| LG-ALL-design-05 | Legacy "Customize design" | **the route on the lane production takes** (`authorityAwareWriters` on, per live `/health`): the owner's `designProfile` save → a new Config Core revision whose config (`builderSurface.designProfile`) and projection (theme accent) read back; the frozen `builder_config` column isn't written; one `owner.config.patched` row; a non-owner is refused with no write | **I-PG route** · verseB6S2AdminConfigRoutePgProof **D1, D4** (new) on embedded Postgres with the repository's Config Core chain; the Verse made canonical by the production cutover (`canonicalizeVerse`). Lower layer: variantLayerConfigCorePgProof 134/134 |
+| LG-ALL-design-06 | Reset design | the command's exact body (`designProfile: {}`) → the next revision with an empty profile; the projection's accent back to the recipe default; the same reset again with its idempotency key makes no new revision | **I-PG route** · verseB6S2AdminConfigRoutePgProof **D2–D3** (new) |
 
 ## Reads and navigation (17): no write to prove
 
@@ -56,17 +56,18 @@ This is acceptance check 2 (brief CP-09, coordinator note on #821): every regist
 
 ## Not database-proven (named, with the reason)
 
-1. **LG-ALL-design-02 (Verse search image upload).** `POST /verses/:id/design/visuals` writes storage and opens a media admission. A route-level proof needs the storage double and the real admission chain together (the chain is proven for Hub attachments in `channelHubMultiAttachmentPgProof`). The position-only save is proven (I). **Gap:** upload → admission → fresh read of the visual.
-2. **LG-ALL-design-05/06 (legacy Customize / Reset).**
-   - **Proven:** the write is the Config Core mutation (database-proven, 134/134).
-   - **Not proven:** the route that builds it (`updateVerseAdminConfig`). It compiles the projection and reads the variant-layer authority, which is outside `pgRestSubset`.
-   - **Gap:** `designProfile: {}` through the route → fresh read of `builder_config` and `compiled_payload`.
-3. **Function-level only:** the Reader and Showcase work proofs run the database functions, not the routes in front of them. The routes' own handling is covered by the Stage 1 route tests (carried).
+1. **LG-ALL-design-02, the upload/admission half.** `POST /verses/:id/design/visuals` stages the file in storage and opens a media admission. A proof needs a storage double for `uploadToBucket` (it isn't injectable without module mocking) and the real admission and release chain (MEDIA_SAFETY 01/04/06/07) on the same database. **Gap:** upload → admission → release → the visual read back. The release-to-config half is now proven (V1–V3); the release function's slot install skips canonical Verses by design and leaves that write to the API.
+2. **LG-R-recipe-01 / LG-S-recipe-01: creation.** Proven only in memory (I). **Gap:** create → `rora_posts` row and its receipt on a database. The Reader and Showcase database proofs cover only the mutations of existing works.
+3. **LG-ALL-SVC-01:** proven at the function level (the route in front of it is not run on a database).
+
+*Corrected in turn 12 (iMac SR-C8F-01). The turn-10 inventory credited the work mutation proofs to creation, the outlet proof to a pause/resume it only refused, and the position proof to the search image. The legacy Customize/Reset route gap from turn 10 is now closed (D1–D4).*
+
+**Field-level assertions completed (SR-C8F-01 note):** M5 checks `muted_at` too; C2 checks the kept topic; F1 checks details, reporter and target; P1 checks the pin body and Verse.
 
 ## Harness notes (proof code only)
 
-- **`tests/helpers/pgRestSubset.mjs` gained `upsert`:** `ON CONFLICT (onConflict)`, merging the other sent columns, or `DO NOTHING` with `ignoreDuplicates`. Without `onConflict` it refuses rather than guess. Before this, an upsert in a proof threw.
+- **`tests/helpers/pgRestSubset.mjs` gained `like` (turn 12, for the media guard's released-admission read) and `upsert`:** `ON CONFLICT (onConflict)`, merging the other sent columns, or `DO NOTHING` with `ignoreDuplicates`. Without `onConflict` it refuses rather than guess. Before this, an upsert in a proof threw.
 - **Table shapes:** rooms, channels, pins and setup tasks are built from the models' own column lists, not the live catalog. The report tables are the live shape plus the repository's migrations. The panel proof's `verse_recipe_instances` gained the instance columns the channel-origin stamp reads; without them the stamp failed quietly (it is caught and logged), and C3 now asserts it.
 - **Not exercised:** the channel archive's resource-link cleanup (its table isn't in this proof; the failure is caught and logged by design).
 
-Evidence: `stage2/evidence/s2-cp09-panel-writes-pgproof.txt` (turn 10 section, 58/58) and `stage2/evidence/s2-cp03-resource-integrity-pgproof.txt` (turn 10 section, 53/53).
+Evidence: `stage2/evidence/s2-cp09-panel-writes-pgproof.txt` (turn 12 section, 62/62), `stage2/evidence/s2-cp03-resource-integrity-pgproof.txt` (turn 10 section, 53/53; rerun turn 12, 53/53) and `stage2/evidence/s2-r2-turn12-tests.txt` (admin-config route 13/13, outlet 17/17).
