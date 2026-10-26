@@ -1,0 +1,116 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-ce9961cd/backend-logic
+
+[19:05:20.119] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[19:05:21.253] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/verseB6S2MainIntegration.test.mjs > CARDS: Main's Library, Look Into, share previews > a rename shows on the next read (no cache) 6ms
+ ✓ tests/verseB6S2MainIntegration.test.mjs > CARDS: Main's Library, Look Into, share previews > archived: absent for the member and the owner; restored: back 2ms
+ ✓ tests/verseB6S2MainIntegration.test.mjs > CARDS: Main's Library, Look Into, share previews > a member who left: no longer an active member (ever joined stays true) 1ms
+ ✓ tests/verseB6S2MainIntegration.test.mjs > CARDS: Main's Library, Look Into, share previews > visibility: invite-only keeps its catalog description for a stranger (to ask to join); a private Verse withholds it; the member reads both 2ms
+ ✓ tests/verseB6S2MainIntegration.test.mjs > OVERVIEW: the 45-second snapshot follows an archive or restore > archive and restore each drop the snapshots; a repeated restore (no change) doesn't 2ms
+[19:05:22.003] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[19:05:22.509] WARN: showcase work images: admission state unavailable
+    service: "rora-backend"
+    verseId: 81
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+ ✓ tests/verseB6S2ShowcaseWallImage.test.mjs > the wall's own image gate still serves > a member reads a public Work's image through /showcase/works/:id/image; the generic route answers 404 33ms
+ ✓ tests/verseB6S2ShowcaseWallImage.test.mjs > the wall's own image gate still serves > a Private Work's image: 404 to a member, served to the owner 8ms
+ ✓ tests/verseB6S2ShowcaseWallImage.test.mjs > LG-S-work-held-01: the author is told why a work shows no picture > the author: media_held with the owner view (state, since, human review, reason code) 12ms
+ ✓ tests/verseB6S2ShowcaseWallImage.test.mjs > LG-S-work-held-01: the author is told why a work shows no picture > anyone else: media_unavailable and nothing about the review 4ms
+ ✓ tests/verseB6S2ShowcaseWallImage.test.mjs > LG-S-work-held-01: the author is told why a work shows no picture > a child-safety hold reason never reaches the author; a failed admission read claims nothing 10ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > the owner assigns a custom role; the row keeps the grade `member` and carries the id 35ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > an id the Verse doesn't define → 400 unknown_role, nothing written 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > reserved owner → 400 reserved_id 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > reserved guest → 400 reserved_id 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > a malformed id is refused by the schema (400 invalid_field targetRole) 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > only the owner assigns roles (a moderator → 403) 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > KEEP-META: moderation keeps the rest of the member's row > a timeout keeps the custom role (and the owner's note) and adds the timeout 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > KEEP-META: moderation keeps the rest of the member's row > ending the timeout keeps the custom role 9ms
+ ✓ tests/verseB6S2Governance.test.mjs > KEEP-META: moderation keeps the rest of the member's row > a ban keeps the custom role on the row (an unban restores the same member) 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a moderator times out a member 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a peer moderator → 403 rank_peer_or_higher, nothing written 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a peer moderator (kick) → 403 rank_peer_or_higher, nothing written 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a custom-role moderator → 403 rank_peer_or_higher, nothing written 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a built-in moderator, as a custom-role moderator → 403 rank_peer_or_higher, nothing written 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a custom role granting verse.members.moderate is a moderator (times out a member) 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > the owner can act on moderators 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > nobody acts on the owner; nobody acts on themselves 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a member who left can't be timed out or kicked (400 member_not_active) 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > revoked: once the owner removes the custom role, its holder can't moderate 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a plain member can't moderate 2ms
+[19:05:23.596] WARN: Role holders unreadable; refusing a change that depends on them
+    service: "rora-backend"
+    verseId: 71
+    where: "verseRolesRoutes.holderRows"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[19:05:23.654] WARN: report target summary read failed
+    service: "rora-backend"
+    verseId: 71
+    label: "messages"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+ ✓ tests/verseB6S2Governance.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > a custom role with verse.moderation.review reads the reports queue 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > a custom role with verse.resources.manage manages Resource Core 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > …and its WRITES pass too: create, then edit a link resource 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > control: a plain member doesn't 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > 7 (owner) gets `restriction` 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > 8 (moderator) gets `restriction` 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > 10 (custom moderator) gets `restriction` 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > a member gets no `restriction` field at all 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > removing a held role without confirmation → 409 ROLE_IN_USE with the holder count; nothing written 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > an id edit is a removal plus a creation, so it is refused the same way (no silent strip) 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > confirmed: the role goes, its holder stays as a member, and the id is cleared from the row 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > relabelling keeps the id and its holders 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > a new role can't take an id former holders still carry → 409 ROLE_ID_HAS_HOLDERS 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > removeRoleIds naming a role the change keeps → 400 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > holders unreadable → 503 ROLE_HOLDERS_UNAVAILABLE; nothing written 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > a role nobody holds is removed without confirmation 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-02 (fallback path): 1,001 holders with the only helper holder last → still ROLE_IN_USE; its id can't be reused 21ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-02 (GET /roles): holder counts past the 1,000-row cap are complete 7ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-01 (fallback path): a timeout written after the holders were listed survives the clear 0ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-01 (fallback path): a holder reassigned since the listing is not cleared 0ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > an unacknowledged clear is reported as not cleared (partial), never as done 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > the database path's refusals map to the same answers (apply_verse_custom_roles_v1 present) 7ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > an assignment refused by the database (RL001, the role was just removed) → 409 role_removed 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-03: actorless entries and resource_created are system; a person's change is authored 0ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-04: kicking a departed member → 400 member_not_active; every refusal carries a reason 9ms
+ ✓ tests/verseB6S2Governance.test.mjs > REPORTS: each queue row says what it is about > the owner's queue carries a target summary per row, and never the reporter 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > REPORTS: each queue row says what it is about > a failed read leaves that summary null; the queue still answers 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > REPORTS: each queue row says what it is about > the by-id read carries the same summary 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > DRIFT and ACTIVITY > the first drift is recorded; the same drift read again is not 0ms
+ ✓ tests/verseB6S2Governance.test.mjs > DRIFT and ACTIVITY > order and owner-added counts don't make new drift; a new missing channel does 0ms
+ ✓ tests/verseB6S2Governance.test.mjs > DRIFT and ACTIVITY > no drift and nothing recorded: nothing to record 0ms
+ ✓ tests/verseB6S2Governance.test.mjs > DRIFT and ACTIVITY > owner-audit entries say who acted: Rora's bookkeeping is `system` 0ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.set-role.custom 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.refused.unknown-role 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.refused.rank 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.mute.confirmed 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.list.operator 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > roles.refused.in-use 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > roles.removed.confirmed 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.refused.not-active 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > reports.list.owner 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > resource packs honour custom roles (and refuse an archived Verse) > a custom role holding verse.resources.manage may list packs; one without it is refused 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > resource packs honour custom roles (and refuse an archived Verse) > an archived Verse: 404, as Resource Core answers 0ms
+
+ Test Files  3 passed (3)
+      Tests  73 passed (73)
+   Start at  19:05:19
+   Duration  4.10s (transform 4.69s, setup 0ms, import 8.02s, tests 310ms, environment 0ms)

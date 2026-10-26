@@ -1,0 +1,31 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-ce9961cd/backend-logic
+
+---------------------------------------------------------------x
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/imac-invite-logging.test.mjs > IMAC invite lookup failure must not log the URL credential
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/imac-invite-logging.test.mjs:688:59
+    686|   expect(mocks.logs.length).toBeGreaterThan(0);
+    687|   // Do not print the captured lines or the credential even on a failu…
+    688|   expect(mocks.logs.some(line=>line.includes(synthetic))).toBe(false);
+       |                                                           ^
+    689| });
+    690|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 63 skipped (64)
+   Start at  19:08:50
+   Duration  4.90s (transform 3.33s, setup 0ms, import 4.60s, tests 42ms, environment 0ms)
