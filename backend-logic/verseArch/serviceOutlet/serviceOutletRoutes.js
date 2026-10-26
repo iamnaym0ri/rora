@@ -70,7 +70,8 @@ async function resolveActor({ verseId, userId }) {
   const verse = await verseModel.fetchVerseById(verseId);
   if (!verse) return { ok: false, code: 404, error: "Verse not found" };
   const isOwner = Number(verse.owner_user_id) === Number(userId);
-  const membership = isOwner ? null : await verseModel.fetchActiveMembership(verseId, userId);
+  // VERSE-B6S2: with metadata, so a custom role granting the services view resolves.
+  const membership = isOwner ? null : await verseModel.fetchActiveMembership(verseId, userId, { includeMetadata: true });
   if (!isOwner && !membership) return { ok: false, code: 403, error: "Not a member of this verse" };
   return {
     ok: true,

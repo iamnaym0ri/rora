@@ -53,7 +53,9 @@ export async function getVerseRow(verseId, db = supabase) {
   if (vid == null) return null;
   const { data, error } = await db
     .from("verses")
-    .select("verse_id, slug, template_key, is_predefined, owner_user_id, visibility, status, compiled_payload")
+    // VERSE-B6S2: `governance` holds the custom-role definitions loadContext
+    // hands the permission evaluator; without it no custom role resolved here.
+    .select("verse_id, slug, template_key, is_predefined, owner_user_id, visibility, status, compiled_payload, governance")
     .eq("verse_id", vid)
     .maybeSingle();
   if (error) throw error;
@@ -64,9 +66,12 @@ export async function getActiveMembership({ verseId, userId }, db = supabase) {
   const vid = num(verseId);
   const uid = num(userId);
   if (vid == null || uid == null) return null;
+  // VERSE-B6S2: `metadata` carries the custom role id; without it a custom role
+  // granting `verse.resources.manage` was never honoured here (Phase 6's intent).
+  // The row stays inside the service (loadContext) and is never shaped out.
   const { data, error } = await db
     .from("verse_memberships")
-    .select("id, verse_id, user_id, role, subaccount_id, status")
+    .select("id, verse_id, user_id, role, subaccount_id, status, metadata")
     .eq("verse_id", vid)
     .eq("user_id", uid)
     .eq("status", "active")
@@ -331,6 +336,13 @@ export async function listResourcesForVerse(
     // clean-only.
     moderationStatuses = null,
     resourceIds = null,
+    // CP-03: leave out rows whose metadata.authority is one of these. NOT
+    // (metadata @> {"authority": X}) is null-safe because metadata is NOT NULL
+    // (default '{}'); `metadata->>authority NOT IN (…)` would also drop every
+    // row without an authority.
+    excludeMetadataAuthorities = null,
+    // VERSE-B6S2 (res-04): only rows this user uploaded.
+    createdByUserId = null,
     limit = 50,
     beforeCreatedAt = null,
     beforeId = null,
@@ -351,6 +363,10 @@ export async function listResourcesForVerse(
   else if (!includeRemoved) query = query.eq("moderation_status", "clean");
   if (resourceType) query = query.eq("resource_type", String(resourceType));
   if (Array.isArray(resourceIds)) query = query.in("id", resourceIds.map(String));
+  if (createdByUserId != null) query = query.eq("created_by_user_id", Number(createdByUserId));
+  for (const authority of Array.isArray(excludeMetadataAuthorities) ? excludeMetadataAuthorities : []) {
+    query = query.not("metadata", "cs", JSON.stringify({ authority: String(authority) }));
+  }
   if (q && String(q).trim()) {
     const term = String(q).trim().replace(/[%,()]/g, " ");
     query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`);

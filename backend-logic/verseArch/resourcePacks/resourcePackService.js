@@ -82,16 +82,27 @@ export const __deps = {
 async function loadContext({ verseId, userId = null, db = supabase }) {
   const verseRow = await getVerseRow(verseId, db);
   if (!verseRow) return { ok: false, ...fail("VERSE_NOT_FOUND", "verse not found", 404) };
+  // VERSE-B6S2: the same lifecycle refusal as Resource Core's loadContext; an
+  // archived Verse can't be entered, so nothing is imported into it either.
+  if (["archived", "dormant", "discarded", "deleted", "removed"].includes(verseRow.status)) {
+    return { ok: false, ...fail("VERSE_NOT_FOUND", "verse not found", 404) };
+  }
 
   const membership = userId ? await getActiveMembership({ verseId, userId }, db).catch(() => null) : null;
   const identity = await Promise.resolve()
     .then(() => __deps.resolveRecipeIdentity(verseId, verseRow))
     .catch(() => ({ archetypeKey: null, recipeKey: null }));
 
+  // VERSE-B6S2 (CP-04 named limit): as Resource Core does, the owner id (so a
+  // membership row that merely claims `owner` is disproved) and the Verse's
+  // custom-role definitions (so a role holding `verse.resources.manage` may
+  // import packs, and one without it may not).
   const context = normalizeContext({
     membership,
     userId,
+    ownerUserId: verseRow.owner_user_id ?? null,
     verseAccessAllows: String(verseRow.visibility || "").toLowerCase() === "public",
+    customRoles: verseRow.governance?.roles ?? null,
   });
 
   return {
@@ -505,6 +516,8 @@ export async function importResourcePack(ctxInput, packSlug, rawBody = {}, db = 
     importRun: shapeImportRun(completed || { ...run, status: "completed", summary }),
     createdResources,
     createdLinks,
+    // VERSE-B6S2 (LG-ALL-res-10): the shelves this import placed resources on.
+    changedScopes: resourceService.changedScopesOf(createdLinks),
     warnings: dedupe(warnings),
     summary,
   };

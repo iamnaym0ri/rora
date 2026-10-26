@@ -1,0 +1,26 @@
+# VERSE-B6S2 revision 2, server turn 5 (26 Oct 2026): test record
+# Tree: server/verse-b6-s2 working tree over eeab17524b6c925e67b3f6a71bcb2e0d6a3caa0d. Base for comparison: eeab1752 (git archive into /tmp/b6s2-eeabclean).
+# Env: SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=<fixture>. The only production access this turn was the O16 read (cp-live-facts.md).
+
+## New and changed (iMac SR-C00-01..04)
+tests/verseB6S2ChannelHubMultiAttachment.test.mjs   14/14   base eeab1752: 10/14 (the four new SR-C00-01 cases fail; the foreign-stage control passes)
+tests/verseB6S2ResourcesAndHealth.test.mjs          22/22   base: 15/22 (SR-C00-03 x2, SR-C00-04 x2 fail; three existing assertions fail on the new additive fields)
+tests/channelHubMultiAttachmentPgProof.mjs (I-PG)   47/47   base migration: 42/47 (the five M9 CHECK negatives fail). A1-A6 = the real admission chain
+tests/verseB6S2ContractFixtures.test.mjs            12/12   after regenerating resources.list.owner (additive "pendingMineState": "ok"; the drift test caught it)
+Fixtures: new health.summary.outage, resources.list.pending-unavailable; additive reason/lastCheckInBefore in health.summary.fine/.stale.
+
+## Whole backend vitest
+after: 2673/2680 on the first run; the one new failure was the fixture drift above (regenerated deliberately, file then 12/12) -> 2674/2680.
+  Failing = the same 6 inherited (essentialScheduler 1, privacyResponse 1, privilegeStress 2, runtimeControlsRealtime 2).
+base eeab1752 (archive): 2653/2659, the same 6 (the archive misses legalRelease.test.mjs's 12 tests: ENOENT, known).
+
+## Node contracts (after | base), identical
+channelHubReliableSendService 14/14 | 14/14; channelHubReliableSendHandler 5/5 | 5/5; channelHubPrivateAttachmentLifecycle 14/14 | 14/14;
+healthExtension 39/39 | 39/39; healthProbes 44/44 | 44/44; variantLayerWorkerHealth 8/8 | 8/8; commandPanelOperationalTelemetry (node --test) 17/17 | 17/17;
+verseResourcesContract (R1) 129/131 | 129/131; verseResourcePrivateStorageContract 30/33 | 30/33.
+Freeze (android 0e53d65d + this backend/shared, test:command-panel-phase2): 9603/9603; operations 18/18.
+
+## Legal
+re-bound backend-logic/verseArch/resources/verseResourceService.js; node scripts/checkLegalRelease.mjs: 4 inherited issues; activationAllowed=false.
+
+## O16 live read (owner grant #120): 4 READ ONLY sessions (corrected 26 Oct: was 5), each confirmed transaction_read_only=on, then rolled back. See cp-live-facts.md and evidence/o16/.

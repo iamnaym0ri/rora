@@ -1,0 +1,19 @@
+# S2-DEL-01/-02 account purge — disposable PostgreSQL 17 proof (docker postgres:17)
+# node backend-logic/tests/verseB6S2AccountPurgePgProof.mjs   run 2026-10-26 on server/verse-b6-s2 working tree over 36899ac82be656929034b1633b3201b1f01f3ea4
+# Label: I-PG. The purge function is the repository's live-latest purge_account_database_v2(bigint,uuid,jsonb,text) (2026-09-14). Its guard loop and anonymise
+#   statement are run verbatim on their own; the whole purge needs the full account schema (not built here: named limit).
+# migration #3 sha256 e2fd9245064ce7e200031b2dfcefd51608fdfc60674b52542ca8f717608ddd9d; rollback 043f8a55b0f43985ff0f311e3fd556c4d79bb067fc18facbb4e9c9e05da9324d
+# Negative control (base 36899ac8 manifest): D1 'accepts the fixed manifest' FAILS with unclassified_account_reference: verse_engagement_settings.updated_by.
+
+PASS  D1 the guard refuses the manifest without the entry: unclassified_account_reference: verse_engagement_settings.updated_by
+PASS  D1 the guard accepts the fixed manifest
+PASS  D1 the entry is anonymise on updated_by
+PASS  D1 the purge's own anonymise statement: updated_by NULL, the Verse's setting kept
+PASS  D2 applied once (idempotent); the statement sits before finalize_deleted_owner_verses; grants unchanged
+PASS  D2 on a drifted definition (no token) it refuses and changes nothing
+PASS  D3 the note about the member: both ids and the text gone, marked target_erased; the event (type, actor) kept
+PASS  D3 moderation found by persona id alone is scrubbed the same way
+PASS  D3 a note about someone else, and the member's own event, are untouched
+PASS  D4 rollback restores the original definition exactly
+
+VERSE-B6S2 S2-DEL account purge pgproof: 10/10 passed

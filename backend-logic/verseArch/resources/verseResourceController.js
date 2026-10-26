@@ -21,7 +21,13 @@ function userId(req) {
 function send(res, result) {
   if (result && result.ok) return res.json(result);
   const status = result?.httpStatus || 400;
-  return res.status(status).json({ error: result?.error || "request failed", code: result?.code || "ERROR" });
+  // `details` is additive (VERSE-B6S2 CP-03): the typed refusals carry what the
+  // client needs to say why, e.g. `managedBy` or the visibility pair.
+  return res.status(status).json({
+    error: result?.error || "request failed",
+    code: result?.code || "ERROR",
+    ...(result?.details ? { details: result.details } : {}),
+  });
 }
 
 function guard(handler, label) {
@@ -84,6 +90,16 @@ export const listHearthResources = guard(async ({ res, vid, uid }) => {
 
 export const createResource = guard(async ({ req, res, vid, uid }) => {
   const file = req.file || null;
+  // CP-03: a request can't create a row that poses as a managed image or carries
+  // an admission marker. Server-side callers (the creation visuals) call the
+  // service directly and keep setting their own authority.
+  const reservedKey = service.findReservedResourceMetadataKey(req.body?.metadata);
+  if (reservedKey) {
+    return send(res, {
+      ok: false, httpStatus: 422, code: "RESERVED_RESOURCE_METADATA",
+      error: `metadata.${reservedKey} is set by Rora and can't be supplied`, details: { key: reservedKey },
+    });
+  }
   return send(res, await service.createResource({ verseId: vid, userId: uid }, req.body || {}, file));
 }, "createResource");
 

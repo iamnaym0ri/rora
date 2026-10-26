@@ -1,0 +1,87 @@
+{
+  "contract": "C6-S2-RS",
+  "version": "cp-v1",
+  "summary": "The result state of one Command Panel command, read from the server's answer. Each command's receipt is scoped to its own operation and view: it is shown where the command ran and is cleared when the user leaves that page.",
+  "states": [
+    {
+      "state": "navigated",
+      "meaning": "The command only moved the panel to a page or opened a tool. Nothing was sent.",
+      "serverSignal": "no request",
+      "present": "No toast and no receipt (owner O17). The page itself is the result."
+    },
+    {
+      "state": "confirmed",
+      "meaning": "The server did it and returned the saved state.",
+      "serverSignal": "2xx with the saved entity, or `changed: false` (it was already so), or `outcome.state: \"completed\"`.",
+      "present": "A Rora toast naming the outcome (\"Saved\", \"Removed from the library\"). Re-read the view, or apply the returned entity."
+    },
+    {
+      "state": "refused_invalid",
+      "meaning": "Definite refusal of this input. Nothing was written.",
+      "serverSignal": "400, 404, 409 (except the stale codes), 413, 415 or 422 with a `code`. A 404 means the item is gone or isn't visible to this person: the server answers both the same way so it never reveals what exists.",
+      "present": "In place, next to what was refused, in plain words; keep the input. Never \"could not be confirmed\". Don't resend the same input. After a 404, re-read the list or page."
+    },
+    {
+      "state": "refused_permission",
+      "meaning": "This person may not do this here. Nothing was written.",
+      "serverSignal": "401 or 403.",
+      "present": "In place. Don't offer a retry. The panel shouldn't show the control to this tier in the first place."
+    },
+    {
+      "state": "stale",
+      "meaning": "Somebody or something changed it since this view was read. Nothing was written.",
+      "serverSignal": "409 with a stale code (see staleCodes).",
+      "present": "Re-read, show the current value, and let the person apply their change again."
+    },
+    {
+      "state": "pending_review",
+      "meaning": "Accepted and stored, but nobody else sees it until it is checked.",
+      "serverSignal": "202, or `pending: true` with `_moderation.admission.state` `checking` (automated) or `awaiting_review` (a person decides).",
+      "present": "\"Uploaded. It appears once it has been checked.\" Show it to the uploader as being checked. Never \"created\" or \"published\"."
+    },
+    {
+      "state": "partial",
+      "meaning": "The main write happened; a dependent step didn't.",
+      "serverSignal": "2xx with `outcome.state: \"partially_applied\"`, `applied[]`, `notApplied[]`, `reason`.",
+      "present": "Say what was saved and what wasn't; offer the missing step on its own. Never resend the whole command."
+    },
+    {
+      "state": "unavailable",
+      "meaning": "The server answered that it can't do this right now. Nothing (or nothing visible) changed.",
+      "serverSignal": "429, or 503 with a `code` (often with `Retry-After`).",
+      "present": "In place: \"Not available right now. Try again in a moment.\" Retry only per the operation's class."
+    },
+    {
+      "state": "uncertain",
+      "meaning": "The answer was lost, so the outcome is unknown.",
+      "serverSignal": "network failure, timeout, or 500/502/504 (or a 503 without a code).",
+      "present": "\"We couldn't confirm this.\" Keep the input. Recover status-first: read the item back, and resend only if the operation's class allows it (C6-OPS: I resend freely; K resend with the same key; C re-read first; U read back, never resend)."
+    }
+  ],
+  "staleCodes": [
+    "READER_STALE_WRITE",
+    "READER_LIFECYCLE_CONFLICT",
+    "VISUAL_SLOT_CHANGED",
+    "SHOWCASE_STALE_WRITE",
+    "REVISION_CONFLICT"
+  ],
+  "pendingSignals": {
+    "status202": true,
+    "bodyPendingTrue": true,
+    "admissionStates": {
+      "checking": "automated",
+      "awaiting_review": "human"
+    }
+  },
+  "classification": [
+    "1. No request sent: navigated.",
+    "2. No response, or a timeout: uncertain.",
+    "3. 2xx: partial if outcome.state is partially_applied; pending_review if the status is 202 or pending is true; else confirmed.",
+    "4. 409 with a code in staleCodes: stale.",
+    "5. 401 or 403: refused_permission.",
+    "6. 400, 404, 409, 413, 415 or 422: refused_invalid.",
+    "7. 429, or 503 with a code: unavailable.",
+    "8. Any other 5xx: uncertain."
+  ],
+  "fixtures": "fixtures/*.json: wire answers captured from the real router, controllers and serializers (tests/verseB6S2ContractFixtures.test.mjs keeps them in step with the code)."
+}

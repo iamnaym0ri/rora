@@ -333,6 +333,14 @@ router.post(
   uploadVerseGeneration.single("image"),
   verseService.updateVerseDesignVisual,
 );
+// VERSE-B6 S2 (L13): reposition the live hero or background without a new
+// upload. Owner-only in the service; JSON body, no file.
+router.patch(
+  "/:id/design/visuals/position",
+  requireAuth,
+  rateLimit("vdvp", 60, 30),
+  verseService.updateVerseDesignVisualPosition,
+);
 // PHASE-8: owner control room — canonical control-plane snapshot.
 router.get("/:id/admin/audit", requireAuth, rateLimit("voa", 60, 60), verseService.getVerseOwnerAudit);
 router.get("/:id/admin/overview", requireAuth, verseService.getVerseControlOverview);

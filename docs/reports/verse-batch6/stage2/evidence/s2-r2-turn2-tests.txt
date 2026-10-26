@@ -1,0 +1,47 @@
+VERSE-B6S2 revision 2, server turn 2 (26 Oct), rora-Server. Base: git archive a18d52ad (server-source #780).
+Env: SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key (inert).
+
+== New: tests/verseB6S2Governance.test.mjs (I; real handlers/routers; db double honours column lists)
+      Tests  50 passed (50)
+   base a18d52ad: 10 of the 42 behaviour cases pass (controls only):
+
+== New: tests/verseB6S2ShowcaseWallImage.test.mjs (I; real Showcase router)
+      Tests  2 passed (2)
+
+== Carried and re-run: integrity, fixtures, set 1
+ Test Files  4 passed (4)
+      Tests  112 passed (112)
+VERSE-B6S2 CP-03 resource integrity pgproof: 44/44 passed
+
+== Whole backend vitest
+   after (final tree): 2628/2634 passed, 6 failed; 60/594 files not passing
+   base a18d52ad: 2564/2570 passed, 6 failed; 61/582 files not passing
+   failing tests identical on both sides: True
+   new failing files: none (legalRelease.test.mjs fails only on the archive: ENOENT, environmental)
+   mid-turn regression caught and fixed: channelHubMemberModeration.test.mjs 5 failures from a narrowed answer metadata; contract restored, 20/20
+
+== Related node contracts on the final tree, after | base (identical; re-run after the last fix)
+   channelHubContextContracts | | 
+   channelHubProfileSave | 26 passed, 0 failed| 26 passed, 0 failed
+   channelHubDockContracts | | 
+   commandPanelExecution.contract | Command Panel execution contract (Phase 0) — 145/149 passed| Command Panel execution contract (Phase 0) — 145/149 passed
+   channelHubProfileAdversarial | 41 matrix rows certified, 0 failed| 41 matrix rows certified, 0 failed
+   channelHubProfileModelReadContract | 3 passed, 0 failed| 3 passed, 0 failed
+   channelHubWallSummaryContracts | | 
+   channelHubPresentationSelectionContract | 8 passed, 0 failed| 8 passed, 0 failed
+   channelHubSecurityAuthorityContract | Channel Hub security authority contract — 14/14 passed| Channel Hub security authority contract — 14/14 passed
+   commandPanelPhase6.contract | Command Panel Phase 6 contract — 39/39 passed| Command Panel Phase 6 contract — 39/39 passed
+   moderationPlaneHardeningContract | Moderation plane hardening (Phase 5b.1) — 23/24 passed| Moderation plane hardening (Phase 5b.1) — 23/24 passed
+   recipeInstanceHelpers | Recipe instance helpers — 35/35 passed| Recipe instance helpers — 35/35 passed
+   retiredRecipeCreationContract | RETIRED RECIPE CREATION CONTRACT: 36 passed, 0 failed| RETIRED RECIPE CREATION CONTRACT: 36 passed, 0 failed
+   verseLifecycleReadPaths | verseLifecycleReadPaths: 13 passed, 1 failed| verseLifecycleReadPaths: 13 passed, 1 failed
+   readerLayoutSelectionContract | Reader layout selection contract — 34 passed, 1 failed| Reader layout selection contract — 34 passed, 1 failed
+   verseAuthorityContract | Verse authority contract (Phase 1) — 51/51 passed| Verse authority contract (Phase 1) — 51/51 passed
+   verseResourceModerationContract | Verse Resources R4 moderation contract FAILED (8 failed, 18 passed)| Verse Resources R4 moderation contract FAILED (8 failed, 18 passed)
+   verseResourcesEndToEndContract | Verse Resources R5 end-to-end contract FAILED (1 failed, 0 passed)| Verse Resources R5 end-to-end contract FAILED (1 failed, 0 passed)
+   verseResourcesContract | Verse Resources R1 core-backend contract — 129/131 passed| Verse Resources R1 core-backend contract — 129/131 passed
+   commandPanelFreeze.contract | Command Panel freeze (Phase 0a) — 9603/9603 passed| Command Panel freeze (Phase 0a) — 9603/9603 passed
+
+== Legal
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+# pass 2 # fail 0 

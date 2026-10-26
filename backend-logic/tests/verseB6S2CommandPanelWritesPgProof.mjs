@@ -1,0 +1,346 @@
+// VERSE-B6S2 CP-09 — Command Panel writes through the REAL route handlers on a
+// disposable PostgreSQL 17 (docker, postgres:17), each write followed by a
+// fresh read of the rows it changed.
+//
+// The shared service-role client (`shared/db.js` `supabase`) has its `from` and
+// `rpc` pointed at tests/helpers/pgRestSubset.mjs, so every model the handlers
+// call (verseModel, verseHubModel, configCoreModel, ownerAuditService) runs its
+// own query against real rows. Only the auth and rate-limit middleware are
+// skipped: each handler is the route's own last function, given a fixed
+// `req.user`. Database functions are the repository's: the LIVE leave and
+// rejoin functions (tests/fixtures/mainBatch5LivePersonaLifecycle.sql, read
+// 2026-10-18), the live mutate_self_verse_membership_v1 (2026-08-06 authority
+// migration) and B6S2_2026-10-26_verse_custom_role_identity.sql.
+//
+//   L  Leave (S10): owner refused with no write; a member leaves → the persona
+//      and membership rows read back dormant with purge_after = left + 30 days;
+//      a second Leave refused with no write; the purge script's selection takes
+//      the persona only after the window; rejoin through the live
+//      ensure_self_verse_identity_v1 gets the same persona back, timer cleared.
+//   A  Archive and restore (S23): a moderator refused with no write; the owner
+//      archives → status reads back archived, everything else unchanged, one
+//      audit row; enter afterwards refused for the owner and a member; the
+//      archived list; restore → active and the slug resolves again; a repeated
+//      restore is idempotent (no write).
+//   I  Invites (CP-04, O3) through the routes' handlers: mint → the row stores
+//      only the hash; the list never carries a token; a member is refused;
+//      revoke reads back and repeats idempotently; another Verse's invite is 404.
+//   M  Member actions (CP-04, O7) through moderateChannelHubMember: a timeout
+//      reads back on the membership; a moderator can't act on a peer; a kick
+//      reads back; a second kick of the departed member is member_not_active.
+//   R  Roles (CP-04): PUT /verses/:id/roles on the database function path: an
+//      unconfirmed removal of a held role answers ROLE_IN_USE and changes
+//      nothing; a confirmed one saves and clears the holder in place (other
+//      metadata kept); GET /verses/:id/roles reads the result back.
+//
+// Run: node tests/verseB6S2CommandPanelWritesPgProof.mjs
+// Evidence: docs/reports/verse-batch6/stage2/evidence/s2-cp09-panel-writes-pgproof.txt
+
+process.env.SUPABASE_URL ||= "http://127.0.0.1:9";
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= "pgproof-not-a-real-key";
+process.env.RORA_PUBLIC_MEDIA_ORIGIN ||= "https://api.rora.test";
+process.env.RORA_MEDIA_REFERENCE_SECRET ||= "b6s2-pgproof";
+process.env.FRONTEND_URL ||= "https://app.rora.test";
+
+import fs from "node:fs";
+import pg from "pg";
+import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
+import { createPgRestSubset } from "./helpers/pgRestSubset.mjs";
+
+const read = (rel) => fs.readFileSync(new URL(rel, import.meta.url), "utf8");
+const LIFECYCLE_FNS = read("./fixtures/mainBatch5LivePersonaLifecycle.sql");
+const AUTHORITY = read("../scripts/sql/2026-08-06_self_verse_membership_identity_authority.sql");
+const ROLE_MIGRATION = read("../scripts/sql/B6S2_2026-10-26_verse_custom_role_identity.sql");
+const PROTECTED_TOKENS = read("../scripts/sql/2026-09-13_protected_tokens.sql");
+const mutateStart = AUTHORITY.indexOf("CREATE OR REPLACE FUNCTION public.mutate_self_verse_membership_v1(");
+const MUTATE_FN = AUTHORITY.slice(mutateStart, AUTHORITY.indexOf("$function$;", mutateStart) + "$function$;".length);
+
+const { supabase } = await import("../shared/db.js");
+const verseService = await import("../verseArch/verseService.js");
+const verseHub = await import("../roraArch/services/verseHubService.js");
+const verseModel = await import("../verseArch/verseModel.js");
+const { default: lifecycleRouter } = await import("../verseArch/lifecycle/verseLifecycleRoutes.js");
+const { default: rolesRouter } = await import("../verseArch/governance/verseRolesRoutes.js");
+
+const results = [];
+const check = (label, ok, detail = "") => results.push({ label, ok: Boolean(ok), detail });
+
+const VERSE = 81, SLUG = "cp09hub", TEMPLATE = "cp09_hub";
+const U = { OWNER: 7, MEMBER: 21, HELPER: 22, MOD: 23 };
+const ROLES = [
+  { id: "helper", label: "Helper", capabilities: ["verse.members.moderate"] },
+  { id: "curator", label: "Curator", capabilities: ["verse.resources.manage"] },
+];
+
+// The route's own handler: the last function on the route, after requireAuth
+// and the rate limiter.
+function handlerOf(router, method, path) {
+  const layer = router.stack.find((l) => l.route?.path === path && l.route.methods[method]);
+  if (!layer) throw new Error(`no ${method} ${path}`);
+  const stack = layer.route.stack;
+  return stack[stack.length - 1].handle;
+}
+async function call(handler, { user, params = {}, body = {} }) {
+  const req = { user: user ? { id: user } : undefined, params, body, query: {}, headers: {}, get: () => undefined, session: null };
+  return await new Promise((resolve, reject) => {
+    const res = {
+      statusCode: 200, locals: {}, headers: {},
+      status(code) { this.statusCode = code; return this; },
+      set(k, v) { this.headers[k] = v; return this; },
+      setHeader(k, v) { this.headers[k] = v; },
+      json(body) { resolve({ status: this.statusCode, body }); return this; },
+      send(body) { resolve({ status: this.statusCode, body }); return this; },
+      end() { resolve({ status: this.statusCode, body: null }); return this; },
+    };
+    Promise.resolve(handler(req, res, (err) => (err ? reject(err) : resolve({ status: "next" })))).catch(reject);
+  });
+}
+
+const pgdb = await startDisposablePostgres("b6s2-cp09", { image: "postgres:17" });
+const client = new pg.Client({
+  connectionString: pgdb.connectionString,
+  types: { getTypeParser: (oid, format) => (oid === 20 ? Number : oid === 1184 ? (v) => new Date(v).toISOString() : pg.types.getTypeParser(oid, format)) },
+});
+const log = [];
+const writesIn = (from) => log.slice(from).filter((s) => s.op !== "select");
+try {
+  await client.connect();
+  await client.query(`
+    CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN;
+    CREATE TABLE public.verses (verse_id bigint PRIMARY KEY, slug text, template_key text, is_predefined boolean DEFAULT false,
+      owner_user_id bigint, visibility text, status text NOT NULL DEFAULT 'active', compiled_payload jsonb DEFAULT '{}',
+      builder_config jsonb, payload_version integer, governance jsonb, founding_at timestamptz);
+    CREATE TABLE public.verse_sub_accounts (id bigserial PRIMARY KEY, user_id bigint NOT NULL, versetype text NOT NULL, profiledata jsonb, acc_settings jsonb,
+      is_default boolean DEFAULT false, is_pinned boolean DEFAULT false, display_slot integer, deactivated_at timestamptz, last_active_at timestamptz,
+      created_at timestamptz DEFAULT now(), purge_after timestamptz, purged_at timestamptz, leave_reason text, show_backer_badge boolean NOT NULL DEFAULT true,
+      verse_id bigint REFERENCES public.verses(verse_id) ON DELETE SET NULL);
+    CREATE UNIQUE INDEX verse_sub_accounts_user_verse_uniq ON public.verse_sub_accounts(user_id, verse_id) WHERE verse_id IS NOT NULL;
+    CREATE TABLE public.verse_memberships (id bigserial PRIMARY KEY, verse_id bigint NOT NULL, user_id bigint NOT NULL, role text NOT NULL DEFAULT 'member',
+      subaccount_id bigint REFERENCES public.verse_sub_accounts(id), status text NOT NULL DEFAULT 'active', joined_at timestamptz NOT NULL DEFAULT now(),
+      created_at timestamptz NOT NULL DEFAULT now(), metadata jsonb NOT NULL DEFAULT '{}', UNIQUE(verse_id, user_id));
+    CREATE TABLE public.verse_recipe_instances (id bigserial PRIMARY KEY, verse_id bigint, archetype_key text, recipe_key text, variant_key text,
+      mode_key text, starter_key text, recipe_version text, catalog_version text, status text);
+    CREATE TABLE public.verse_owner_audit_events (id bigserial PRIMARY KEY, verse_id bigint NOT NULL, actor_user_id bigint, actor_subaccount_id bigint,
+      action_type text NOT NULL, target_type text, target_id text, summary text, before_state jsonb, after_state jsonb, impact jsonb,
+      metadata jsonb NOT NULL DEFAULT '{}', trace_id text, created_at timestamptz NOT NULL DEFAULT now());
+    CREATE TABLE public.rora_main_settings (user_id bigint PRIMARY KEY, settings jsonb, updated_at timestamptz);
+    CREATE TABLE public.verse_chat_rooms (id bigserial PRIMARY KEY, verse_id bigint, name text, topic text, is_private boolean DEFAULT false,
+      created_by bigint, created_at timestamptz DEFAULT now(), status text DEFAULT 'active', sort_index int DEFAULT 0);
+    CREATE TABLE public.verse_audit_events (id bigserial PRIMARY KEY, verse_id bigint, actor_user_id bigint, event_type text, entity_type text,
+      entity_id text, summary text, metadata jsonb NOT NULL DEFAULT '{}', created_at timestamptz DEFAULT now());
+    GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+  `);
+  await client.query(LIFECYCLE_FNS);
+  await client.query(MUTATE_FN);
+  await client.query(ROLE_MIGRATION);
+  // Invites: the original table, then the repository's protected-tokens migration (hash + tail).
+  await client.query(`
+    CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public; CREATE SCHEMA IF NOT EXISTS extensions;
+    CREATE OR REPLACE FUNCTION extensions.digest(text, text) RETURNS bytea LANGUAGE sql IMMUTABLE AS $$ SELECT public.digest($1, $2) $$;
+    CREATE TABLE public.email_verification_codes (id bigserial PRIMARY KEY, attempts int NOT NULL DEFAULT 0, max_attempts int NOT NULL DEFAULT 8, consumed_at timestamptz, expires_at timestamptz);
+    CREATE TABLE public.verse_invites (id bigserial PRIMARY KEY, verse_id bigint NOT NULL, created_by bigint NOT NULL, token text UNIQUE NOT NULL,
+      expires_at timestamptz NOT NULL, max_uses int, use_count int NOT NULL DEFAULT 0, revoked_at timestamptz, created_at timestamptz DEFAULT now());
+    CREATE TABLE public.rora (id bigint PRIMARY KEY, username text, name text);
+  `);
+  await client.query(PROTECTED_TOKENS);
+  await client.query(`INSERT INTO verses (verse_id, slug, template_key, owner_user_id, visibility, status, compiled_payload, governance) VALUES
+    ($1, $2, $3, $4, 'public', 'active', '{"name":"CP09 Hub","manifest":{"recipe":{"key":"channel_hub"}}}', $5::jsonb)`,
+  [VERSE, SLUG, TEMPLATE, U.OWNER, JSON.stringify({ roles: ROLES, moderation: { roraAssist: "off" } })]);
+  await client.query(`INSERT INTO verse_recipe_instances (verse_id, archetype_key, recipe_key, status) VALUES ($1, 'community', 'channel_hub', 'active')`, [VERSE]);
+  await client.query(`INSERT INTO verse_sub_accounts (id, user_id, versetype, verse_id, profiledata, acc_settings) VALUES
+    (701, $1, $2, $3, '{"displayName":"Owner"}', '{}'), (721, $4, $2, $3, '{"displayName":"Leaver"}', '{"theme":"dark"}'),
+    (722, $5, $2, $3, '{"displayName":"Helper"}', '{}'), (723, $6, $2, $3, '{"displayName":"Mod"}', '{}')`,
+  [U.OWNER, TEMPLATE, VERSE, U.MEMBER, U.HELPER, U.MOD]);
+  await client.query(`INSERT INTO verse_memberships (verse_id, user_id, role, subaccount_id, status, metadata) VALUES
+    ($1, $2, 'owner', 701, 'active', '{}'), ($1, $3, 'member', 721, 'active', '{}'),
+    ($1, $4, 'member', 722, 'active', '{"custom_role":"helper","mute_note":"owner-only note"}'), ($1, $5, 'mod', 723, 'active', '{}')`,
+  [VERSE, U.OWNER, U.MEMBER, U.HELPER, U.MOD]);
+
+  const db = createPgRestSubset(client, { log });
+  supabase.from = (table) => db.from(table);
+  supabase.rpc = (name, args) => db.rpc(name, args);
+
+  const one = async (sql, params = []) => (await client.query(sql, params)).rows[0];
+  const persona = (id) => one("SELECT id, deactivated_at, purge_after, purged_at, leave_reason, profiledata, acc_settings FROM verse_sub_accounts WHERE id = $1", [id]);
+  const membership = (user) => one("SELECT id, status, role, subaccount_id, metadata FROM verse_memberships WHERE verse_id = $1 AND user_id = $2", [VERSE, user]);
+  const snapshot = async () => JSON.stringify((await client.query(`SELECT
+      (SELECT jsonb_agg(m ORDER BY id) FROM verse_memberships m) m, (SELECT jsonb_agg(s ORDER BY id) FROM verse_sub_accounts s) s,
+      (SELECT to_jsonb(v) - 'status' FROM verses v WHERE verse_id = ${VERSE}) v`)).rows[0]);
+
+  // ── L: Leave ─────────────────────────────────────────────────────────────
+  let mark = log.length;
+  const ownerLeave = await call(verseHub.leaveVerse, { user: U.OWNER, body: { verseId: VERSE } });
+  check("L1 the owner can't leave: 403 VERSE_OWNER_CANNOT_LEAVE, no write", ownerLeave.status === 403
+    && ownerLeave.body?.code === "VERSE_OWNER_CANNOT_LEAVE" && writesIn(mark).length === 0, JSON.stringify(ownerLeave.body));
+
+  const before = await persona(721);
+  const left = await call(verseHub.leaveVerse, { user: U.MEMBER, body: { verseId: VERSE, reason: "moving on" } });
+  const afterLeave = await persona(721);
+  const leftMembership = await membership(U.MEMBER);
+  const windowMs = Date.parse(afterLeave.purge_after) - Date.parse(afterLeave.deactivated_at);
+  check("L2 a member leaves: 200; the answer's purgeAfter / canRejoinBefore are the stored purge_after", left.status === 200
+    && left.body.purgeAfter === afterLeave.purge_after && left.body.canRejoinBefore === afterLeave.purge_after, JSON.stringify(left.body));
+  check("L3 fresh read: membership inactive; persona dormant with purge_after = left + exactly 30 days; reason kept", leftMembership.status === "inactive"
+    && afterLeave.deactivated_at && windowMs === 30 * 24 * 3600 * 1000 && afterLeave.leave_reason === "moving on" && afterLeave.purged_at === null,
+  `window ${windowMs / 3600000} h`);
+  check("L4 the persona's profile and settings are kept while dormant", JSON.stringify(afterLeave.profiledata) === JSON.stringify(before.profiledata)
+    && JSON.stringify(afterLeave.acc_settings) === JSON.stringify(before.acc_settings));
+
+  mark = log.length;
+  const again = await call(verseHub.leaveVerse, { user: U.MEMBER, body: { verseId: VERSE } });
+  check("L5 a second Leave: 400 already deactivated, no write", again.status === 400 && writesIn(mark).length === 0, JSON.stringify(again.body));
+
+  // scripts/purgeVerseSubaccounts.js: deactivated, not purged, purge_after < now.
+  const purgeSel = (at) => client.query(`SELECT id FROM verse_sub_accounts WHERE deactivated_at IS NOT NULL AND purged_at IS NULL AND purge_after < $1::timestamptz`, [at]);
+  const day29 = new Date(Date.parse(afterLeave.deactivated_at) + 29 * 24 * 3600 * 1000).toISOString();
+  const day31 = new Date(Date.parse(afterLeave.deactivated_at) + 31 * 24 * 3600 * 1000).toISOString();
+  check("L6 the purge script's selection: not on day 29, yes on day 31", (await purgeSel(day29)).rowCount === 0
+    && (await purgeSel(day31)).rows.some((r) => Number(r.id) === 721));
+
+  const rejoin = (await client.query(`SELECT * FROM ensure_self_verse_identity_v1($1, $2, $3, '{}'::jsonb, '{}'::jsonb)`, [U.MEMBER, VERSE, TEMPLATE])).rows[0];
+  const back = await persona(721);
+  check("L7 rejoin inside the window (live ensure_self_verse_identity_v1): the same persona 721, timer cleared, profile kept, membership active",
+    Number(rejoin.id) === 721 && back.deactivated_at === null && back.purge_after === null && back.profiledata?.displayName === "Leaver"
+    && (await membership(U.MEMBER)).status === "active");
+
+  // ── A: Archive, enter after archive, restore ─────────────────────────────
+  const archive = handlerOf(lifecycleRouter, "post", "/:id/archive");
+  const restore = handlerOf(lifecycleRouter, "post", "/:id/restore");
+  const archivedList = handlerOf(lifecycleRouter, "get", "/archived");
+  const status = async () => (await one("SELECT status FROM verses WHERE verse_id = $1", [VERSE])).status;
+  const audits = async () => (await client.query("SELECT action_type, actor_user_id, before_state, after_state FROM verse_owner_audit_events WHERE verse_id = $1 ORDER BY id", [VERSE])).rows;
+
+  mark = log.length;
+  const modArchive = await call(archive, { user: U.MOD, params: { id: String(VERSE) } });
+  check("A1 a moderator can't archive: 403 not_verse_owner, no write, still active", modArchive.status === 403
+    && modArchive.body?.code === "not_verse_owner" && writesIn(mark).length === 0 && await status() === "active", JSON.stringify(modArchive.body));
+
+  const preArchive = await snapshot();
+  const auditsBefore = (await audits()).length;
+  const archived = await call(archive, { user: U.OWNER, params: { id: String(VERSE) } });
+  check("A2 the owner archives: 200 archived (from active, changed); fresh read archived", archived.status === 200
+    && archived.body.status === "archived" && archived.body.previousStatus === "active" && archived.body.changed === true
+    && await status() === "archived", JSON.stringify(archived.body));
+  check("A3 archive changes one column: memberships, personas and every other Verse column read back identical", await snapshot() === preArchive);
+  const archiveAudit = (await audits()).slice(auditsBefore);
+  check("A4 one owner audit row: active → archived, actor the owner", archiveAudit.length === 1 && archiveAudit[0].actor_user_id === U.OWNER
+    && archiveAudit[0].before_state?.status === "active" && archiveAudit[0].after_state?.status === "archived", JSON.stringify(archiveAudit));
+
+  mark = log.length;
+  const enterOwner = await call(verseService.verse, { user: U.OWNER, params: { verseId: String(VERSE) }, body: { verseName: SLUG } });
+  const enterMember = await call(verseService.verse, { user: U.HELPER, params: { verseId: String(VERSE) }, body: { verseName: SLUG } });
+  check("A5 enter after archive is refused for the owner AND a member, with no write", enterOwner.status >= 400 && enterOwner.status < 500
+    && enterMember.status === enterOwner.status && writesIn(mark).length === 0,
+  `owner ${enterOwner.status} ${JSON.stringify(enterOwner.body?.error)}; member ${enterMember.status} ${JSON.stringify(enterMember.body?.error)}`);
+  check("A6 the slug no longer resolves (routing excludes archived Verses)",
+    await verseModel.resolveVerseIdByName(SLUG).then(() => false, () => true));
+
+  const listOwner = await call(archivedList, { user: U.OWNER });
+  const listMember = await call(archivedList, { user: U.HELPER });
+  check("A7 the archived list: the owner sees it; a member's list is empty", listOwner.status === 200
+    && listOwner.body.verses?.some((v) => v.verse_id === VERSE) && listMember.status === 200 && listMember.body.verses?.length === 0);
+
+  const restored = await call(restore, { user: U.OWNER, params: { id: String(VERSE) } });
+  check("A8 restore: 200 active (from archived); fresh read active; the slug resolves again", restored.status === 200
+    && restored.body.status === "active" && restored.body.previousStatus === "archived" && await status() === "active"
+    && Number(await verseModel.resolveVerseIdByName(SLUG)) === VERSE, JSON.stringify(restored.body));
+  mark = log.length;
+  const restoreAgain = await call(restore, { user: U.OWNER, params: { id: String(VERSE) } });
+  check("A9 a repeated restore is idempotent: 200 changed=false, no write, no second audit row", restoreAgain.status === 200
+    && restoreAgain.body?.status === "active" && restoreAgain.body.changed === false && writesIn(mark).length === 0
+    && (await audits()).filter((a) => a.action_type === "owner.lifecycle.restored").length === 1, JSON.stringify(restoreAgain.body));
+
+  // ── R: Roles on the database function path ───────────────────────────────
+  const putRoles = handlerOf(rolesRouter, "put", "/:id/roles");
+  const getRoles = handlerOf(rolesRouter, "get", "/:id/roles");
+  const governance = async () => (await one("SELECT governance FROM verses WHERE verse_id = $1", [VERSE])).governance;
+
+  const govBefore = JSON.stringify(await governance());
+  mark = log.length;
+  const inUse = await call(putRoles, { user: U.OWNER, params: { id: String(VERSE) }, body: { roles: [ROLES[1]] } });
+  check("R1 removing a held role unconfirmed: 409 ROLE_IN_USE (helper, 1 holder) through apply_verse_custom_roles_v1; nothing written",
+    inUse.status === 409 && inUse.body?.code === "ROLE_IN_USE" && inUse.body.roles?.[0]?.id === "helper" && inUse.body.roles[0].holderCount === 1
+    && JSON.stringify(await governance()) === govBefore && log.slice(mark).some((s) => s.rpc === "apply_verse_custom_roles_v1")
+    && writesIn(mark).every((s) => s.rpc === "apply_verse_custom_roles_v1"), JSON.stringify(inUse.body));
+
+  const removed = await call(putRoles, { user: U.OWNER, params: { id: String(VERSE) }, body: { roles: [ROLES[1]], removeRoleIds: ["helper"] } });
+  const gov = await governance();
+  const helper = await membership(U.HELPER);
+  check("R2 confirmed: 200 completed, clearedHolders {helper: 1}", removed.status === 200 && removed.body.outcome?.state === "completed"
+    && removed.body.clearedHolders?.helper === 1, JSON.stringify(removed.body));
+  check("R3 fresh read: governance roles = [curator], other governance keys kept", gov.roles?.length === 1 && gov.roles[0].id === "curator"
+    && gov.moderation?.roraAssist === "off");
+  check("R4 fresh read: the holder stays an active member; custom_role cleared in place; the owner-only note kept",
+    helper.status === "active" && helper.metadata.custom_role === undefined && helper.metadata.custom_role_previous === "helper"
+    && helper.metadata.mute_note === "owner-only note" && helper.metadata.role_changed_by === U.OWNER, JSON.stringify(helper.metadata));
+  const roleAudit = (await client.query(`SELECT action_type, actor_user_id, metadata FROM verse_owner_audit_events
+    WHERE verse_id = $1 AND target_type = 'verse_roles' ORDER BY id`, [VERSE])).rows;
+  check("R5 one owner audit row for the saved change (none for the refused one), naming the removed id and the cleared holder",
+    roleAudit.length === 1 && roleAudit[0].actor_user_id === U.OWNER && roleAudit[0].metadata?.removed_role_ids?.[0] === "helper"
+    && roleAudit[0].metadata?.cleared_holders?.helper === 1, JSON.stringify(roleAudit));
+
+  const reread = await call(getRoles, { user: U.OWNER, params: { id: String(VERSE) } });
+  check("R6 GET /roles reads back [curator] with a counted holderCount (0), not unknown", reread.status === 200
+    && reread.body.roles?.length === 1 && reread.body.roles[0].id === "curator" && reread.body.roles[0].holderCount === 0, JSON.stringify(reread.body.roles));
+
+  // ── I: invites (CP-04, O3) through the routes' own handlers ───────────────
+  const { inviteTokenHash } = await import("../roraArch/contracts/inviteToken.js");
+  const mint = await call(verseService.createVerseInvite, { user: U.OWNER, params: { id: String(VERSE) }, body: { expires_in_days: 7 } });
+  const minted = mint.body?.token ? (await client.query("SELECT id, token, token_hash, token_tail, expires_at, revoked_at FROM verse_invites WHERE token_hash = $1", [inviteTokenHash(mint.body.token)])).rows[0] : null;
+  check("I1 the owner mints an invite: 201 with the link; the row stores only the hash and tail (token NULL), expiring in ~7 days",
+    mint.status === 201 && minted && minted.token === null && minted.token_tail && Math.abs(Date.parse(minted.expires_at) - Date.now() - 7 * 86400000) < 600000
+    && String(mint.body.invite_url || "").endsWith(`/join/${mint.body.token}`), JSON.stringify({ status: mint.status, error: mint.body?.error, row: minted && { ...minted, token_hash: undefined } }));
+  const listed = await call(verseService.listVerseInvites, { user: U.OWNER, params: { id: String(VERSE) } });
+  check("I2 the owner's fresh list shows it, and carries no token or hash", listed.status === 200
+    && listed.body.invites?.some((inv) => Number(inv.id) === Number(minted?.id)) && !JSON.stringify(listed.body).includes(mint.body?.token || "x-none")
+    && !JSON.stringify(listed.body).includes(minted?.token_hash || "x-none"), JSON.stringify({ status: listed.status, n: listed.body.invites?.length }));
+  mark = log.length;
+  const memberMint = await call(verseService.createVerseInvite, { user: U.HELPER, params: { id: String(VERSE) }, body: {} });
+  check("I3 a plain member can't mint: 403, no write", memberMint.status === 403 && writesIn(mark).length === 0, JSON.stringify(memberMint.body));
+  const revoked = await call(verseService.revokeVerseInviteById, { user: U.OWNER, params: { id: String(VERSE), inviteId: String(minted?.id) } });
+  const revokedRow = (await client.query("SELECT revoked_at FROM verse_invites WHERE id = $1", [minted?.id])).rows[0];
+  mark = log.length;
+  const revokedAgain = await call(verseService.revokeVerseInviteById, { user: U.OWNER, params: { id: String(VERSE), inviteId: String(minted?.id) } });
+  check("I4 revoke: 200 and revoked_at reads back; revoking again is idempotent (already revoked, no write)", revoked.status === 200
+    && revokedRow?.revoked_at && revokedAgain.status === 200 && revokedAgain.body.revoked === true && writesIn(mark).length === 0,
+  JSON.stringify({ first: revoked.body?.message, again: revokedAgain.body?.message }));
+  await client.query("INSERT INTO verses (verse_id, slug, template_key, owner_user_id, visibility, status, compiled_payload) VALUES (82, 'other', $1, 41, 'public', 'active', '{}')", [TEMPLATE]);
+  const foreign = (await client.query("INSERT INTO verse_invites (verse_id, created_by, token_hash, token_tail, expires_at) VALUES (82, 41, 'h-foreign', 'tail', now() + interval '1 day') RETURNING id")).rows[0].id;
+  mark = log.length;
+  const crossVerse = await call(verseService.revokeVerseInviteById, { user: U.OWNER, params: { id: String(VERSE), inviteId: String(foreign) } });
+  check("I5 an invite of another Verse can't be revoked from this one: 404, no write", crossVerse.status === 404 && writesIn(mark).length === 0
+    && (await client.query("SELECT revoked_at FROM verse_invites WHERE id = $1", [foreign])).rows[0].revoked_at === null, JSON.stringify(crossVerse.body));
+
+  // ── M: member actions (CP-04, O7) through the moderation function ─────────
+  const moderate = (actor, targetSub, body) => verseService.moderateChannelHubMember({ verseId: VERSE, actorUserId: actor, targetSubAccId: targetSub, action: body.action, payload: body });
+  const auditCount = async (type) => Number((await one("SELECT count(*)::int n FROM verse_audit_events WHERE event_type = $1", [type])).n);
+  const muted = await moderate(U.OWNER, 721, { action: "mute", durationMinutes: 30 });
+  const mutedRow = await membership(U.MEMBER);
+  check("M1 the owner times a member out: the membership reads back muted_until (~30 min) and stays active; one audit row",
+    muted.ok !== false && mutedRow.status === "active" && Math.abs(Date.parse(mutedRow.metadata.muted_until) - Date.now() - 30 * 60000) < 120000
+    && await auditCount("channel_hub_member.moderated") === 1, JSON.stringify({ code: muted.code, reason: muted.reason, metadata: mutedRow.metadata }));
+  await client.query(`INSERT INTO verse_sub_accounts (id, user_id, versetype, verse_id, profiledata, acc_settings) VALUES (724, 24, $1, $2, '{}', '{}')`, [TEMPLATE, VERSE]);
+  await client.query(`INSERT INTO verse_memberships (verse_id, user_id, role, subaccount_id, status, metadata) VALUES ($1, 24, 'mod', 724, 'active', '{}')`, [VERSE]);
+  mark = log.length;
+  const peer = await moderate(U.MOD, 724, { action: "kick" });
+  check("M2 O7: a moderator acting on another moderator is refused 403 rank_peer_or_higher, with no write",
+    peer.code === 403 && peer.reason === "rank_peer_or_higher" && writesIn(mark).length === 0 && (await membership(24)).status === "active", JSON.stringify(peer));
+  const kicked = await moderate(U.OWNER, 721, { action: "kick" });
+  const kickedRow = await membership(U.MEMBER);
+  check("M3 the owner kicks the member: the membership reads back removed (not active)", kicked.ok !== false && kickedRow.status !== "active",
+    JSON.stringify({ code: kicked.code, status: kickedRow.status }));
+  mark = log.length;
+  const kickAgain = await moderate(U.OWNER, 721, { action: "kick" });
+  check("M4 kicking the departed member again: 400 member_not_active, no write", kickAgain.code === 400 && kickAgain.reason === "member_not_active"
+    && writesIn(mark).length === 0, JSON.stringify(kickAgain));
+} catch (error) {
+  check("proof ran to the end", false, error?.stack || String(error));
+} finally {
+  await client.end().catch(() => {});
+  await pgdb.stop?.();
+}
+
+for (const r of results) process.stdout.write(`${r.ok ? "PASS" : "FAIL"} ${r.label}${r.detail ? `\n     ${r.detail}` : ""}\n`);
+const failed = results.filter((r) => !r.ok).length;
+process.stdout.write(`Command Panel writes PostgreSQL proof: ${results.length - failed} passed, ${failed} failed\n`);
+process.exit(failed ? 1 : 0);

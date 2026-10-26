@@ -4,8 +4,11 @@ import {
   isResourcePendingAdmission,
   pendingResourceMarker,
   RESOURCE_HELD_STATUS,
+  RESOURCE_SUBJECT,
   WITHDRAWN_MARKER_STATE,
 } from "./resourceMediaAdmission.js";
+import { latestAdmissions } from "../../roraArch/models/mediaAdmissionModel.js";
+import { ownerAdmissionView } from "../../shared/mediaAdmission.js";
 import { requireMediaPurgeCheckpoint, runMediaRemovalTask } from '../../mediaArch/mediaInvalidation.js';
 // VERSE RESOURCES — R1 Service (backend, orchestration)
 // Owner: business logic for the verse resource core — load verse context,
@@ -145,6 +148,70 @@ const PROFILE_AUTHORITY = "channel_hub.profile";
 export const SHOWCASE_WORK_IMAGE_AUTHORITY = "gallery_showcase.work";
 export const SHOWCASE_WORK_IMAGE_RENDITION = "work.main";
 
+// VERSE-B6S2 CP-03 (LG-ALL-res-13, S25): Resource rows a feature owns. Each is
+// created by that feature's own intake (createProfileImageResource for member
+// profiles and Showcase works, the creation visuals in translationRoutes) and
+// is referenced by that feature's own state: a profile, a Work's
+// coverResourceId, the Verse design's hero, background or search image. The
+// generic library is not their management surface. It lists them nowhere and
+// refuses to edit, archive, delete or attach them, so "Remove from library" can
+// no longer purge bytes a profile, a Work or the Verse design still shows. Each
+// feature keeps its own replace and discard path. Detach stays open: it only
+// removes a placement and is the undo of an attach made before this guard.
+// The value is the public `managedBy` name the client can show.
+export const MANAGED_RESOURCE_AUTHORITIES = Object.freeze({
+  "channel_hub.profile": "profile_image",
+  "gallery_showcase.work": "showcase_work_image",
+  "verse_creation_visual": "design_visual",
+});
+
+const MANAGED_RESOURCE_REFUSALS = Object.freeze({
+  profile_image: "This image is a member's profile picture. It can only be changed from that profile.",
+  showcase_work_image: "This image belongs to a Showcase work. Change it from the work.",
+  design_visual: "This image is part of the Verse design. Change it under Design.",
+});
+
+/** The managing authority of a Resource row, or null for an ordinary library row. */
+export function managedResourceAuthority(row) {
+  const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : null;
+  const authority = metadata ? String(metadata.authority || "") : "";
+  return Object.prototype.hasOwnProperty.call(MANAGED_RESOURCE_AUTHORITIES, authority) ? authority : null;
+}
+
+function refuseManagedResource(row) {
+  const managedBy = MANAGED_RESOURCE_AUTHORITIES[managedResourceAuthority(row)];
+  return fail("RESOURCE_MANAGED_ELSEWHERE", MANAGED_RESOURCE_REFUSALS[managedBy], 409, { managedBy });
+}
+
+// A Showcase work image is readable only through the Work media gate
+// (resolveDelegatedImage*), which decides on the WORK's visibility: a Private
+// Work's image must be refused even to an active member. The Resource row is a
+// members row, so the generic detail, access and byte routes (and the
+// `renditions/work.main` route that delegates to them) would serve it to any
+// member who had its id. They answer 404 instead, as for a missing row.
+function workGatedResource(row) {
+  return managedResourceAuthority(row) === SHOWCASE_WORK_IMAGE_AUTHORITY;
+}
+
+// Server-owned metadata keys: the managed-image markers above, the media
+// admission marker and the removal bookkeeping. A generic create or edit can
+// neither set nor remove them, so a library row can't pose as a managed image
+// and an edit can't strip a held file's admission marker.
+export const RESERVED_RESOURCE_METADATA_KEYS = Object.freeze([
+  "authority", "mediaAdmission", "bindingStatus", "profileSlot", "showcaseSlot",
+  "visualSlot", "cleanupStatus", "bytesDisposition",
+]);
+
+/** The first reserved key a caller-supplied metadata value carries, or null. Accepts the multipart JSON string form. */
+export function findReservedResourceMetadataKey(raw) {
+  let metadata = raw;
+  if (typeof metadata === "string") {
+    try { metadata = JSON.parse(metadata); } catch { return null; }
+  }
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return null;
+  return RESERVED_RESOURCE_METADATA_KEYS.find((key) => Object.prototype.hasOwnProperty.call(metadata, key)) || null;
+}
+
 /** Every rendition key any managed-image adapter can emit. */
 const MANAGED_RENDITION_KEYS = new Set(
   Object.values(MANAGED_IMAGE_ADAPTERS).flatMap((adapter) => Object.values(adapter.slots)),
@@ -194,8 +261,8 @@ function isMatchingProfileIntake(row, loaded, { normalizedSlot, fileFingerprint,
     && Number(row.created_by_subaccount_id) === Number(loaded.context.subaccountId);
 }
 
-function fail(code, error, httpStatus = 400) {
-  return { ok: false, code, error, httpStatus };
+function fail(code, error, httpStatus = 400, details = null) {
+  return details ? { ok: false, code, error, httpStatus, details } : { ok: false, code, error, httpStatus };
 }
 
 function coerceId(value) {
@@ -260,6 +327,8 @@ export function shapeResource(row, { context = null, link = null } = {}) {
     updatedAt: row.updated_at || null,
     archivedAt: row.archived_at || null,
     deletedAt: row.deleted_at || null,
+    // CP-03: null for a library row; otherwise the feature that manages it.
+    managedBy: MANAGED_RESOURCE_AUTHORITIES[managedResourceAuthority(row)] || null,
   };
   if (storageBacked) {
     // R6 storage block. accessMode drives everything:
@@ -481,6 +550,8 @@ export async function listResources(ctxInput, rawFilters = {}, db = supabase) {
       q: filters.q || null,
       includeRemoved: false,
       resourceIds,
+      // CP-03: managed images are not library items (MANAGED_RESOURCE_AUTHORITIES).
+      excludeMetadataAuthorities: Object.keys(MANAGED_RESOURCE_AUTHORITIES),
       limit: pageSize + 1,
       beforeCreatedAt: decodedCursor.value?.createdAt || null,
       beforeId: decodedCursor.value?.id || null,
@@ -490,18 +561,89 @@ export async function listResources(ctxInput, rawFilters = {}, db = supabase) {
 
   // Final per-row permission pass (defense in depth over the query filter).
   const visibleRows = rows
-    .filter((row) => canViewResource(loaded.context, row))
+    .filter((row) => canViewResource(loaded.context, row) && !managedResourceAuthority(row))
     .slice(0, pageSize);
   const resources = visibleRows.map((row) => shapeResource(row, { context: loaded.context }));
   const last = visibleRows[visibleRows.length - 1];
+
+  // VERSE-B6S2 (LG-ALL-res-04, L-9): the caller's OWN uploads that are still
+  // being checked are outside the list (it shows released rows only), so an
+  // upload used to vanish after "Resource created.". The first page carries
+  // them separately, newest first, marked with the owner's admission view.
+  // Only the uploader ever receives a held row; nobody else's appears here.
+  // iMac SR-C00-04: a failed read is `pendingMine: null` with
+  // `pendingMineState: "unavailable"`, never an empty list that reads as "none".
+  const pending = (!decodedCursor.value && !filters.scope_type)
+    ? await listOwnPendingUploads(loaded, filters, db)
+    : null;
 
   return {
     ok: true,
     resources,
     nextCursor: rows.length > pageSize && last ? encodeResourceListCursor(last, bindingFingerprint) : null,
     meta: { countKind: "loaded", loaded: resources.length, pageSize },
+    ...(pending ? { pendingMine: pending.items, pendingMineState: pending.state } : {}),
     viewer: shapeViewer(loaded.context),
   };
+}
+
+const PENDING_MINE_LIMIT = 20;
+
+// `{ items, state }`: `ok`; `partial` (the uploads were read, their review
+// state wasn't, so no `_moderation`); `unavailable` (they couldn't be read:
+// `items` is null).
+async function listOwnPendingUploads(loaded, filters, db) {
+  const userId = coerceId(loaded.context.userId);
+  if (userId == null) return { items: [], state: "ok" };
+  try {
+    const rows = (await model.listResourcesForVerse({
+      verseId: loaded.verseId,
+      statuses: ["active"],
+      allowedVisibilities: null,
+      resourceType: filters.resource_type || null,
+      q: filters.q || null,
+      moderationStatuses: [RESOURCE_HELD_STATUS],
+      createdByUserId: userId,
+      excludeMetadataAuthorities: Object.keys(MANAGED_RESOURCE_AUTHORITIES),
+      limit: PENDING_MINE_LIMIT,
+    }, db)).filter((row) => isResourcePendingAdmission(row) && Number(row.created_by_user_id) === userId
+      && !managedResourceAuthority(row));
+    if (!rows.length) return { items: [], state: "ok" };
+    let admissions = new Map();
+    let state = "ok";
+    try {
+      admissions = await latestAdmissions(RESOURCE_SUBJECT, rows.map((row) => row.id), { db });
+    } catch (err) {
+      logger.warn({ err, verseId: loaded.verseId }, "own pending uploads: admission state unavailable");
+      state = "partial";
+    }
+    return {
+      state,
+      items: rows.map((row) => {
+        const view = ownerAdmissionView(admissions.get(String(row.id)));
+        return { ...shapeResource(row, { context: loaded.context }), ...(view ? { _moderation: view } : {}) };
+      }),
+    };
+  } catch (err) {
+    logger.warn({ err, verseId: loaded.verseId }, "own pending uploads could not be read");
+    return { items: null, state: "unavailable" };
+  }
+}
+
+// VERSE-B6S2 (LG-ALL-res-08/10): the placements a write changed, so a shelf
+// (Reader's Reference Shelf, Showcase Materials, a channel's shelf) knows to
+// refresh itself without guessing.
+export function changedScopesOf(links) {
+  const seen = new Map();
+  for (const link of Array.isArray(links) ? links : []) {
+    if (!link) continue;
+    const scopeType = link.scope_type ?? link.scopeType ?? null;
+    if (!scopeType) continue;
+    const rawId = link.scope_id ?? link.scopeId ?? null;
+    const scopeId = rawId == null ? null : String(rawId);
+    seen.set(`${scopeType}\0${scopeId}`, { scopeType, scopeId });
+  }
+  return [...seen.values()];
 }
 
 export async function getResource(ctxInput, resourceId, db = supabase) {
@@ -509,7 +651,7 @@ export async function getResource(ctxInput, resourceId, db = supabase) {
   if (!loaded.ok) return loaded;
   const row = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!row) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
-  if (!canViewResource(loaded.context, row)) {
+  if (!canViewResource(loaded.context, row) || workGatedResource(row)) {
     // Do not leak existence to a viewer who cannot see it.
     return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
   }
@@ -544,7 +686,7 @@ export async function getResourceAccess(ctxInput, resourceId, db = supabase) {
   if (!row) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
 
   // Permission gate BEFORE any URL is produced or minted.
-  if (!canViewResource(loaded.context, row)) {
+  if (!canViewResource(loaded.context, row) || workGatedResource(row)) {
     return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
   }
 
@@ -631,7 +773,7 @@ export async function getResourceContentTarget(ctxInput, resourceId, db = supaba
 
   const row = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!row) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
-  if (!canViewResource(loaded.context, row)) {
+  if (!canViewResource(loaded.context, row) || workGatedResource(row)) {
     return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
   }
   if (!["file", "image", "pdf"].includes(String(row.resource_type))) {
@@ -1446,6 +1588,7 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
     ...(admission.view ? { pending: true, _moderation: admission.view } : {}),
     permissions: { canManage: true },
     links: link ? [shapeLink(link)] : [],
+    changedScopes: changedScopesOf(link ? [link] : []),
     outcome: placementOutcome || {
       state: "completed",
       applied: ["resource_created"],
@@ -1476,15 +1619,48 @@ export async function updateResource(ctxInput, resourceId, rawPayload = {}, db =
 
   const existing = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!existing) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  if (managedResourceAuthority(existing)) return refuseManagedResource(existing);
 
   const parsed = validateUpdate(rawPayload);
   if (!parsed.ok) return fail(parsed.code, parsed.error, 422);
+  const reservedKey = findReservedResourceMetadataKey(parsed.value.metadata);
+  if (reservedKey) {
+    return fail("RESERVED_RESOURCE_METADATA", `metadata.${reservedKey} is set by Rora and can't be edited`, 422, { key: reservedKey });
+  }
+
+  // CP-03 (LG-ALL-res-05, L-9): a Public file's bytes sit in the public bucket,
+  // which only the public media authority serves, and only while the row is
+  // public. Narrowing the row would not move the bytes: copies already fetched
+  // or cached stay out, and the members it was narrowed to would lose the file
+  // too, since its URL is the public one. Refused, with what to do instead. A
+  // members file made public keeps its private bytes and the byte route serves
+  // the wider audience, so widening stays allowed.
+  if (parsed.value.visibility !== undefined && parsed.value.visibility !== existing.visibility
+    && ["file", "image", "pdf"].includes(String(existing.resource_type))
+    && existing.storage_object_key
+    && normalizeAccessMode(existing.storage_access_mode, "public") === "public"
+    && resolveAccessModeForVisibility(parsed.value.visibility) === "private") {
+    return fail(
+      "RESOURCE_VISIBILITY_NARROWING_REFUSED",
+      "This file was shared publicly, so it can't be limited now. Upload it again for members only, then remove this copy.",
+      409,
+      { currentVisibility: existing.visibility || null, requestedVisibility: parsed.value.visibility, storageAccessMode: "public" },
+    );
+  }
 
   const patch = {};
   if (parsed.value.title !== undefined) patch.title = parsed.value.title;
   if (parsed.value.description !== undefined) patch.description = parsed.value.description;
   if (parsed.value.visibility !== undefined) patch.visibility = parsed.value.visibility;
-  if (parsed.value.metadata !== undefined) patch.metadata = parsed.value.metadata || {};
+  if (parsed.value.metadata !== undefined) {
+    // The stored server-owned keys (a held file's admission marker) survive a
+    // metadata replace.
+    const stored = existing.metadata && typeof existing.metadata === "object" ? existing.metadata : {};
+    const kept = Object.fromEntries(RESERVED_RESOURCE_METADATA_KEYS
+      .filter((key) => Object.prototype.hasOwnProperty.call(stored, key))
+      .map((key) => [key, stored[key]]));
+    patch.metadata = { ...(parsed.value.metadata || {}), ...kept };
+  }
   if (parsed.value.status !== undefined) {
     patch.status = parsed.value.status;
     patch.archived_at = parsed.value.status === "archived" ? new Date().toISOString() : null;
@@ -1504,6 +1680,7 @@ export async function archiveResource(ctxInput, resourceId, db = supabase) {
 
   const existing = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!existing) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  if (managedResourceAuthority(existing)) return refuseManagedResource(existing);
 
   const updated = await model.archiveResource({ resourceId, verseId: loaded.verseId }, db);
   if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
@@ -1519,6 +1696,8 @@ export async function deleteResource(ctxInput, resourceId, db = supabase) {
 
   const existing = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!existing) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  // Before the soft delete and the purge: a managed image's bytes are still shown.
+  if (managedResourceAuthority(existing)) return refuseManagedResource(existing);
 
   const updated = await model.deleteResource({ resourceId, verseId: loaded.verseId }, db);
   if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
@@ -1636,10 +1815,11 @@ export async function attachResource(ctxInput, resourceId, scopePayload = {}, db
   }
   const resource = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!resource) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  if (managedResourceAuthority(resource)) return refuseManagedResource(resource);
 
   const attach = await attachResourceInternal({ loaded, resource, scope: scopePayload, db });
   if (!attach.ok) return attach;
-  return { ok: true, link: shapeLink(attach.link) };
+  return { ok: true, link: shapeLink(attach.link), changedScopes: changedScopesOf([attach.link]) };
 }
 
 export async function detachResource(ctxInput, resourceId, linkId, db = supabase) {
@@ -1661,7 +1841,7 @@ export async function detachResource(ctxInput, resourceId, linkId, db = supabase
   if (!removed.ok) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
 
   await emitResourceEvent({ event: RESOURCE_EVENTS.UNLINKED, verseId: loaded.verseId, context: loaded.context, resource, link });
-  return { ok: true, removed: removed.removed };
+  return { ok: true, removed: removed.removed, changedScopes: changedScopesOf([link]) };
 }
 
 export async function listLinks(ctxInput, resourceId, db = supabase) {
@@ -1776,6 +1956,7 @@ export async function attachOpenHoursCadenceResource(ctxInput, resourceId, caden
 
   const resource = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!resource) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  if (managedResourceAuthority(resource)) return refuseManagedResource(resource);
 
   const attach = await attachResourceInternal({ loaded, resource, scope: scopePayload, db });
   if (!attach.ok) return attach;

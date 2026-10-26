@@ -38,6 +38,12 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "verse_moderation_reports", columns: ["reported_user_id"], disposition: DISPOSITION.ANONYMISE },
   { table: "verse_resource_import_runs", columns: ["imported_by_user_id"], disposition: DISPOSITION.ANONYMISE },
   { table: "verse_resource_links", columns: ["created_by_user_id"], disposition: DISPOSITION.ANONYMISE },
+  // VERSE-B6S2 S2-DEL-02 (MAIN-B5 D8, 19 Oct): who last saved a Verse's
+  // engagement settings. The FK to rora (ON DELETE SET NULL) was never
+  // classified here, so purge_account_database_v2's unclassified-reference
+  // guard refused EVERY purge once the table existed. The setting belongs to
+  // the Verse and stays; the saver's identity goes, as the FK intended.
+  { table: "verse_engagement_settings", columns: ["updated_by"], disposition: DISPOSITION.ANONYMISE },
 
   { table: "legal_acceptance_events", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "media_upload_stages", columns: ["owner_user_id"], disposition: DISPOSITION.CASCADE },

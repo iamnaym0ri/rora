@@ -1,0 +1,32 @@
+{
+  "contract": "C6-S2-CHA",
+  "case": "GET /verses/:id/channels/:channelId/analytics as the owner, 7-day window.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "summary": {
+      "available": true,
+      "window": "7d",
+      "window_start": "2026-10-18T12:00:00.000Z",
+      "channel_id": 31,
+      "metrics": {
+        "messages": {
+          "available": true,
+          "value": 3,
+          "state": "ok"
+        },
+        "active_senders": {
+          "available": true,
+          "value": 2,
+          "state": "ok"
+        },
+        "pins": {
+          "available": true,
+          "value": 1,
+          "state": "ok"
+        }
+      }
+    },
+    "traceId": "<trace id>"
+  }
+}

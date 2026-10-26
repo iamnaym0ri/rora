@@ -663,12 +663,273 @@ Never relax a permission to obtain data for a design.
 
 These are the two migrations written and proven; **neither is applied**. Both go to the single release proposal for the owner's grant, with opposite orders: grants **before** the API, report uniqueness **after**.
 
+## C6-S2: Stage 2 contracts (Command Panel completion; server set 1, 22 Oct; revision 2 from 25 Oct)
+
+Source: `server/verse-b6-s2`. Audit and evidence: `docs/reports/verse-batch6/stage2/cp-settings-audit.md`; revision 2: `docs/reports/verse-batch6/stage2/server/cp-r2-turn1.md`. These need the Stage 2 release backend (R2); the live R `9a2ca7cc` answers as before.
+
+### C6-S2-POS Position-only save for a live hero or background (closes L13)
+
+`PATCH /verses/:id/design/visuals/position`, JSON `{ slot: "hero" | "background", imagePosition: "x% y%", expectedUrl?: string }`. The `search` slot has no position.
+
+| Answer | Meaning | Client |
+|---|---|---|
+| `200 {ok, slot, imagePosition, changed: true, verse?}` | written through `PATCH /admin/config`'s writer as the owner; `verse` is the recompiled Verse when the writer returns it; `verse.config` is broadcast | apply `verse` if present, else re-read `GET …/design/visuals` |
+| `200 {…, changed: false}` | already at that position; nothing written | done |
+| `400 INVALID_VISUAL_SLOT` / `INVALID_IMAGE_POSITION` / `INVALID_POSITION_REQUEST` | definite; malformed positions are refused, never centred | fix the input |
+| `403 NOT_VERSE_OWNER` | owner only | hide the control (it already is) |
+| `409 VISUAL_SLOT_EMPTY` | no live image in that slot | position goes with an upload (`POST …/design/visuals`) |
+| `409 VISUAL_SLOT_CHANGED {currentUrl}` | `expectedUrl` is not the live image (released or replaced meanwhile) | re-read the visuals, let the owner position the image they now see |
+| any status the config writer returns (e.g. maintenance) | relayed with its code | as for `PATCH /admin/config` |
+
+The position is normalised to one decimal (`"30.0% 72.3%"`). Class **I**: a resend with the same body is safe. A pending upload's own position still applies at its release; a position-only save never touches the URL fields.
+
+### C6-S2-RNOTES Reader notes are screened
+
+`PUT /verses/:id/reader/notes` screens each new or changed note before writing. A refusal is `422 {ok:false, code:"content_refused", error, details:{noteId}}`: definite, and nothing on the board changed. Unchanged notes are not re-screened. The notes half of "Edit archive identity" can now refuse definitively. Show it as a refusal of that note, not as "could not be confirmed" (finding S2-CF-02).
+
+### C6-S2-RFAV Curator favourites the archive can save back
+
+`runtime.identity.curator.favouriteWorkIds`, and the `curator` returned by `PATCH …/reader/curator/me`, now list only works that `PUT …/reader/curator/favourites` accepts (this Verse, a Reader work, not archived), in stored rank order. The stored list is untouched, so a restored work is a favourite again. If the check itself fails, the stored IDs are returned as before. No client change is needed: resubmitting the projected list always passes.
+
+### C6-S2 bundle v1 (revision 2, server turn 1, 25 Oct)
+
+Versioned as `cp-v1`. Machine-readable parts live in `shared/contracts/verseCommandPanel/v1/`:
+- `result-states.json`: the result-state vocabulary and its classification rules (C6-S2-RS);
+- `fixtures/*.json`: wire answers captured from the real router, controllers and serializers. `backend-logic/tests/verseB6S2ContractFixtures.test.mjs` regenerates every fixture and fails if a committed file differs, so the fixtures can't drift from the code.
+
+Bundle parts and their state in v1:
+
+| Part (brief §3 CP-01) | v1 | Contracts |
+|---|---|---|
+| 1 Command execution and result states | **published** | C6-S2-RS |
+| 3 Resources and media (library vs managed, visibility vs bytes, held, paging/search, invalidation) | **published** (turns 1 and 3) | C6-S2-RES-MANAGED, -NARROW, -RESERVED, -PENDING, -PAGING, -SCOPES; held = `pending_review` in C6-S2-RS |
+| 4 Information (recipe metrics, freshness, structured audit, setup, description) | **published** (turns 1–3) | C6-S2-CHA, -ACT, -DRIFT, -SETUP-SCOPE, -METRIC-NA, -PUBLISH, -HEALTH, -ABOUT |
+| 5 Recovered Stage 2 set 1 | **published** (pushed this turn) | C6-S2-POS, C6-S2-RNOTES, C6-S2-RFAV below |
+| 2 Governance (role ids, assignment, rank O7, timeout projection, history, report targets, queue actions) | **published (turn 2)** | C6-S2-GOV-ASSIGN, -RANK, -RESTRICTION, -ROLES, -REPORTS, -ACCESS |
+| 6 W-2 five-image send | **published (turn 3)**; migration written and proven, NOT applied | C6-S2-W2 |
+
+#### C6-S2-RS Result states at the command boundary
+
+One state per command answer, scoped to that command's operation and view (a receipt never follows the user to another page):
+
+| State | Server signal | Present |
+|---|---|---|
+| `navigated` | no request | no toast, no receipt (O17) |
+| `confirmed` | 2xx with the saved state, `changed:false`, or `outcome.state:"completed"` | Rora toast naming the outcome; re-read or apply the returned entity |
+| `refused_invalid` | 400, 404, 409 (not stale), 413, 415, 422 with a `code` | in place, plain words, input kept; never "could not be confirmed"; after a 404, re-read |
+| `refused_permission` | 401, 403 | in place; no retry; the tier shouldn't see the control |
+| `stale` | 409 `READER_STALE_WRITE`, `READER_LIFECYCLE_CONFLICT`, `VISUAL_SLOT_CHANGED`, `SHOWCASE_STALE_WRITE`, `REVISION_CONFLICT` | re-read, show the current value, let the person re-apply |
+| `pending_review` | 202, or `pending:true` with `_moderation.admission.state` `checking` (automated) / `awaiting_review` (a person) | "Uploaded. It appears once it has been checked." Never "created" |
+| `partial` | 2xx with `outcome.state:"partially_applied"`, `applied[]`, `notApplied[]`, `reason` | say what saved and what didn't; offer only the missing step |
+| `unavailable` | 429, or 503 with a `code` | "Not available right now"; retry per the operation's class |
+| `uncertain` | no answer, timeout, 500/502/504, 503 without a code | "We couldn't confirm this"; status-first recovery per C6-OPS class (I/K/C/U) |
+
+A 404 is `refused_invalid` because the server answers "gone" and "not yours to see" alike, on purpose. Fixtures: every `resources.*` fixture names its state, and the test checks the classification.
+
+#### C6-S2-RES-MANAGED Managed images are not library items (LG-ALL-res-13, S25)
+
+Rows whose `metadata.authority` is `channel_hub.profile` (member profile avatar/banner, Channel Hub and Reader), `gallery_showcase.work` (a Showcase work's image) or `verse_creation_visual` (the hero, background or search image chosen at creation) belong to their feature.
+- `GET /verses/:id/resources` never lists them, for any tier, filter or search. The exclusion is in the query (`NOT (metadata @> {"authority": X})`, null-safe because `metadata` is NOT NULL).
+- `PATCH`, `POST …/archive`, `DELETE`, `POST …/links` and `POST …/open-hours/cadences/:cadenceId/resources/:resourceId/links` on one answer `409 {code:"RESOURCE_MANAGED_ELSEWHERE", error, details:{managedBy}}` before any write or purge. `managedBy` is `profile_image`, `showcase_work_image` or `design_visual`; `error` is the sentence to show.
+- A non-manager still gets `403 FORBIDDEN` first (the feature is not revealed).
+- `DELETE …/links/:linkId` (detach) stays open: it removes a placement, never the image.
+- Showcase work images are read only through the Work gate: the generic detail, `/access`, `/content` and `/renditions/work.main` answer `404 RESOURCE_NOT_FOUND`. Profile renditions and a private Verse's creation hero keep their generic byte routes.
+- Every shaped resource carries `managedBy` (null on library rows). Additive.
+- Each feature's own replace and discard path is unchanged (profile and Showcase intakes, Design visuals).
+
+#### C6-S2-RES-NARROW A Public file can't be narrowed in place (LG-ALL-res-05)
+
+`PATCH /verses/:id/resources/:rid {visibility}` that changes a stored file (`file|image|pdf` with an object) whose bytes are in public storage to `members` or `owner_only` answers `409 {code:"RESOURCE_VISIBILITY_NARROWING_REFUSED", error, details:{currentVisibility, requestedVisibility, storageAccessMode:"public"}}` and writes nothing. Why: the public bytes don't move, copies already fetched stay out, and the members it was narrowed to would also lose the file (its URL is the public one). Allowed: an unchanged visibility (the edit form resends it), members → public (the private bytes are then served to the wider audience by the byte route), private → private, and any text or link. Client: don't offer the narrowing for a Public file; say "To limit it, upload it again for members, then remove this copy."
+
+#### C6-S2-RES-RESERVED Server-owned metadata
+
+A request can't set `metadata.authority`, `mediaAdmission`, `bindingStatus`, `profileSlot`, `showcaseSlot`, `visualSlot`, `cleanupStatus` or `bytesDisposition`: `422 {code:"RESERVED_RESOURCE_METADATA", details:{key}}` on `POST` (JSON or multipart) and `PATCH`. A `PATCH` that replaces `metadata` keeps the stored reserved keys (a held file stays held and keeps its marker).
+
+#### C6-S2-CHA Channel activity (S18, LG-C-recipe-03)
+
+`GET /verses/:id/channels/:channelId/analytics?window=7d` (owner or active mod) answers `{ summary: { available, window, window_start, channel_id, metrics: { messages, active_senders, pins } }, traceId }`. Each metric is a three-state envelope: `{available:true, value, state:"ok"}` or `{available:false, value:0, state:"unavailable"|"not_applicable", reason}`. Read `data.summary.metrics`, and draw nothing (not 0) unless `state` is `ok`. Fixtures: `channel.analytics.summary.ok.json`, `channel.analytics.summary.read-failed.json`.
+
+#### C6-S2-GOV-ASSIGN Custom roles through the HTTP layer (LG-ALL-members-07)
+
+`POST /verses/:verseId/members/:subaccountId/moderate {action:"set_role", targetRole}`: `targetRole` is `member`, `mod` or a custom role id this Verse defines (shape `^[a-z][a-z0-9_]{0,31}$`, trimmed and lower-cased). Owner only.
+- A custom role is stored as `metadata.custom_role` on the membership; the row's `role` stays `member`.
+- `400 {reason:"unknown_role"}` for an id the Verse doesn't define; `400 {reason:"reserved_id"}` for `owner`, `guest`, etc.; `400 {reason:"invalid_field", field:"targetRole"}` for a malformed id; `400 "Member already has that role"`.
+- Every refusal from this route carries `reason` (additive; S2-5 completes it): `invalid_request`, `unauthenticated` (401), `not_authorized`, `owner_only`, `owner_untouchable`, `rank_peer_or_higher` (403), `target_not_found` (404), `self`, `member_not_active`, `member_not_banned`, `role_unchanged`, `unknown_role`, `reserved_id`, `invalid_field` (400), `role_removed` (409), `apply_failed` (500). The client words a refusal from `reason`, never from `error`.
+- `409 {reason:"role_removed"}` (S2-5, with migration #2): the role was removed while the assignment was on its way (the database refuses RL001). Reload `GET /roles` and choose again; nothing was written.
+- The answer's `membership.metadata` keeps its earlier contract, the keys this action wrote (e.g. `muted_until`, `mute_note`; `ban_note`; `role_previous`; `removal_reason`), plus `custom_role`. Notes already stored on the row by an earlier action are not returned.
+- **Fixed with it (proposed LG-ALL-members-14):** every action on this route used to rewrite the member's metadata from `{}` (the row was read without it and the RPC replaces the column), so a timeout removed a custom role. Each action now starts from the stored metadata.
+- **Custom roles are honoured** where the membership is read for authority: member moderation, the reports queue and its analytics/audit routes, operational telemetry, services, the roles route, Resource Core and (S2-7) resource packs. Not yet: the Hybrid Club recipes.
+- **Correction (S2-7):** until S2-7, Resource Core honoured a custom role only in its viewer projection (`canManage: true`). Its create, update, archive, delete and attach gates re-normalized the context without the role definitions and refused (403). They now agree.
+
+#### C6-S2-GOV-RANK Who may act on whom (owner O7)
+
+| Actor → target | member | moderator (mod or a custom role with `verse.members.moderate`) | owner | self |
+|---|---|---|---|---|
+| owner | yes | yes | — | 400 |
+| moderator | yes | **403 `rank_peer_or_higher`** | 403 | 400 |
+| member | 403 | 403 | 403 | 400 |
+
+- Rank is the authority the target holds now; a member who left or was banned ranks as a member.
+- `mute` and `kick` need an active target (`400 {reason:"member_not_active"}`, also for kicking a member who already left: SR-D55-04); `ban` works on a departed member (it stops a rejoin); `unban` needs a banned one (`400 {reason:"member_not_banned"}`).
+- ban, unban and set_role stay owner-only. When the owner removes a custom role, its holders stop being moderators at once (revoked).
+
+#### C6-S2-GOV-RESTRICTION A running timeout, for operators (S20)
+
+`GET /verses/:id/members`: for the owner and for anyone whose role carries `verse.members.moderate`, every row has `restriction: {mutedUntil} | null` (null when no timeout is running). Other members get no `restriction` key at all. The owner-facing notes (`mute_note`, `ban_note`, `removal_note`) are never on the roster. Historical rows (`include_historical=true`: left and banned) stay owner-only.
+
+#### C6-S2-GOV-ROLES Role identity (LG-ALL-members-04/05)
+
+`PUT /verses/:id/roles {roles:[{id,label,capabilities}], removeRoleIds?:[id]}`, owner only. A role's **id is its identity**: label and capabilities are editable; an "id edit" is a removal plus a creation and is treated as both.
+
+| Case | Answer |
+|---|---|
+| a removed role still has active holders, not in `removeRoleIds` | `409 {code:"ROLE_IN_USE", roles:[{id,label,holderCount}]}`, nothing written |
+| confirmed in `removeRoleIds` | `200`; holders keep their membership as members; the id is cleared from their rows (any status) with `custom_role_previous`; `clearedHolders:{id:n}` |
+| a new role reuses an id former holders still carry | `409 {code:"ROLE_ID_HAS_HOLDERS", roles:[{id,holderCount}]}`: pick another id |
+| `removeRoleIds` names a role the change keeps | `400 REMOVE_ROLE_ID_NOT_REMOVED` |
+| holders can't be read (API-side path only) | `503 ROLE_HOLDERS_UNAVAILABLE`, nothing written |
+| a holder couldn't be cleared | `200` with `outcome.state:"partially_applied"`, `notApplied:["removed_role_cleared_from_holders"]`, `uncleared:{id:n}` |
+| otherwise | `200 {roles, removedRoleIds, clearedHolders, outcome:{state:"completed"}, …}` |
+
+Client: lock the id field after creation; edit the label instead. Before saving a removal, show `holderCount` (GET `/roles`) and ask; send `removeRoleIds` only after the owner confirms.
+
+**How it's enforced (S2-5, iMac SR-D55-01/02):**
+- With migration #2 (`apply_verse_custom_roles_v1`) the checks, the role save and the holder clears are **one database transaction**. Holders are counted inside it (any number of rows; no response cap). A confirmed removal deletes only the `custom_role` key from rows that still carry that id, so a timeout, a note or a reassignment written meanwhile is kept. An assignment of the removed id arriving during the removal is refused (`409 role_removed`, C6-S2-GOV-ASSIGN).
+- **Without the migration** (S2-8, iMac SR-D55-01 fallback): clearing holders can't be made atomic there, so **a change that would clear any holder is refused before anything is written**: `503 {code:"ROLE_REMOVAL_UNAVAILABLE", reason:"holder_clear_requires_upgrade", roles:[{id, holderCount}]}`. Everything that clears nobody still saves: new roles, label and capability edits, removing a role nobody holds. The read-only answers (`ROLE_IN_USE`, `ROLE_ID_HAS_HOLDERS`, `REMOVE_ROLE_ID_NOT_REMOVED`, `ROLE_HOLDERS_UNAVAILABLE`) are unchanged. Fixture `roles.removal-unavailable.json`. **Release order: migration #2 before the API** (the API is safe without it, only less capable).
+- *Superseded (S2-5 to S2-7):* the fallback used to clear each holder from a fresh read of its row. That narrowed, but didn't close, the window in which a concurrent timeout or reassignment could be erased.
+- `GET /roles` `holderCount` is counted from the same complete read (it was capped at 1,000 rows); `null` still means "couldn't count".
+
+#### C6-S2-GOV-REPORTS What each report is about (S20, LG-C-mod-02)
+
+`GET /verses/:id/moderation/reports` and `GET …/reports/:reportId` carry `target_summary` on every row (owner and moderators only, as the queue itself):
+
+| `target_type` | `target_summary` |
+|---|---|
+| `user` | `{kind:"member", displayName, subaccountId}`: the persona in this Verse, never the Main identity |
+| `message` | `{kind:"message", excerpt, held, author, channel}`; `excerpt` ≤ 140 characters; `null` with `held:true` while the message waits for media review; `gone:true` if it no longer exists |
+| `post` | `{kind:"post", title, excerpt}` (Reader or Showcase title, else an excerpt; `gone:true` if missing) |
+| `resource` | `{kind:"resource", title}` (recorded when reported) |
+| `channel` / `verse` | `{kind, name}` |
+| others | `{kind}` |
+
+`target_summary` is `null` when its read failed; the queue still answers. The reporter is never named (unchanged).
+
+#### C6-S2-GOV-ACCESS One access tool (owner O9)
+
+The approve/deny tool is the canonical one (it matches the server since C6-CH-GRANT):
+- Requests: `recipeState.access_requests` (owner; each with `member: {subaccountId, displayName}`).
+- `POST /verses/:id/channels/:channelId/accessRequests {note?}`: a member asks. `409 ACCESS_ALREADY_GRANTED`, `409 REQUEST_PENDING`. The owner is **not** notified (S15); the note is cut to 240 characters.
+- `PATCH /verses/:id/accessRequests/:requestId {status: "approved"|"denied"|"cancelled"}`: owner only. `approved` creates the grant and is safe to resend. `404 ACCESS_REQUEST_UNAVAILABLE` once decided, or when the channel, room or requester is gone.
+- Grants: `recipeState.channel_grants`; `DELETE /verses/:id/channels/:channelId/grants/:userId` revokes one.
+- A requester can't withdraw their own request (no route). The dismiss-only declared queue is not a decision tool.
+
+#### C6-S2-ACT Activity entries (LG-ALL-LOG-01/02)
+
+Every entry of `GET /verses/:id/admin/audit` carries `activity` (additive): `{kind:"authored"|"system", action, actor:{kind:"person", userId, subaccountId} | {kind:"system"}, target:{type,id}, at}`. `system` = Rora's own bookkeeping: `owner.recipe.drift.detected`, `owner.recipe.starter.seeded`, `owner.recipe.instance.created`, `owner.recipe.instance.migrated`, and (S2-5, SR-D55-03) `resource.resource_created`, with or without an actor (brief CP-06 places it in the technical view). **Every entry without an actor is `system`** with `actor:{kind:"system"}`, whatever its action (S2-5; it used to be `authored`). The Activity page lists `authored` entries; `system` ones belong in a technical view.
+
+#### C6-S2-DRIFT Drift is recorded when it changes (S26)
+
+`GET …/recipeState` still answers `drift` on every read. It records a "Recipe drift detected" owner-audit entry, and persists `drift_state`, only when the drift differs from the instance's recorded one: the missing starter rooms and channels (any order), a recipe definition change, or the live hash. A repeat read records nothing. "Drift" here means starter rooms or channels the owner archived or removed, or a changed recipe definition; rooms the owner added are not drift.
+
+#### C6-S2-SETUP-SCOPE Setup progress is the owner's (S8)
+
+`recipeState.setup_progress` is derived for the owner only. Anyone else receives `[]`, which means "not observed", **not** "to do". Client: hide Setup for moderators, or show it read-only with "Only the owner sets up this Verse."
+
+#### C6-S2-RES-PENDING Your own uploads while they're checked (LG-ALL-res-04, L-9)
+
+`GET /verses/:id/resources` (first page only: no `cursor`, no `scope_type`) carries `pendingMine: [resource…]`: the **caller's own** stored files still held for media review, newest first, at most 20, each with `moderationStatus:"pending"` and, when the admission ledger is readable, `_moderation: {admission:{state:"checking"|"awaiting_review"|"refused", since, reasonCode?}, review:{stage:"automated"|"human"}}`. Nobody receives anyone else's held upload (a manager doesn't see a member's). Later pages carry no `pendingMine`. The same search and type filters apply. Show these as "Being checked" / "A person checks this kind of file" on the uploader's own list.
+- **`pendingMineState`** (S2-6, iMac SR-C00-04), beside `pendingMine` on the first page:
+  - `ok`;
+  - `partial`: the uploads were read but their review state wasn't, so items come without `_moderation`;
+  - `unavailable`: they couldn't be read, so `pendingMine` is **`null`**, never `[]`.
+  The shelf itself still answers. Say "Your uploads being checked couldn't be loaded" and offer a retry; never treat `null` as "none". Fixture `resources.list.pending-unavailable.json`.
+
+#### C6-S2-RES-PAGING Paging and search (LG-ALL-res-01)
+
+`limit` (1–100, default 50), `cursor` (from `nextCursor`), `q` (title or description contains), `resource_type`, `visibility`, `status`, `includeArchived`: all honoured by the server. The cursor is bound to the caller and the filters: reusing it with another search answers `422`. A page may hold fewer than `limit` rows; continue while `nextCursor` is non-null. Managed images never appear on any page. Fixture `resources.list.search-page.json`.
+
+#### C6-S2-RES-SCOPES What a write changed (LG-ALL-res-08, -10)
+
+`POST …/links`, `DELETE …/links/:linkId`, `POST /resources` (with a placement) and the resource-pack import answer `changedScopes: [{scopeType, scopeId}]` (additive; `[]` when none). Refresh the shelves named there (the Reader Reference Shelf and Showcase Materials are `verse`/null; a channel shelf is `channel`/id).
+
+#### C6-S2-METRIC-NA Metrics a recipe can't have (L-11, LG-ALL-HOME-01, -INS-01)
+
+In the operational snapshot (Home, Insights), `platform.rooms.active`, `platform.pins.total`, `platform.access_requests.total` and `platform.access_requests.pending` are `{state:"not_applicable", reason:"recipe_declares_no_such_entity"}` for **Reader** and **Showcase**. Hide them; never draw a 0. Channel Hub keeps them; it also keeps post counts (nothing refuses a Verse post into a Channel Hub Verse). New snapshots carry the state at the next refresh after deploy.
+
+#### C6-S2-PUBLISH A first publication counts (LG-ALL-DIAG-01)
+
+A Reader or Showcase work published through `POST /verses/aesthetic/posts/create` (or updated through `…/update`) is now observed as the recipe's "Publishing work" health signal. Before, the observer dropped the request as not a recipe runtime path, so a Reader's Diagnostics never saw a publication.
+
+#### C6-S2-HEALTH The Health summary (O14, LG-ALL-DIAG-02)
+
+`GET /verses/:id/operational-telemetry?scope=diagnostics` → `health.summary` (additive), read FIRST by the Health page; everything else in `health` is the technical detail behind it:
+- `verdict: {state:"fine"|"attention"|"unknown", text}`. **`unknown` whenever monitoring isn't current**, whatever the rules say: a stale "287 of 287 missed" can never read as fine. `attention` when a rule stands; `fine` when every rule was evaluated and none stands (or history is still short).
+- `monitoring: {state:"current"|"stale"|"never"|"unknown", reason, lastCheckInAt, lastCheckInBefore, staleForSeconds, text}`. Current means a check-in within 15 minutes (3 heartbeat slots).
+  - **S2-6, iMac SR-C00-03:** `lastCheckInAt` is the newest check-in the coverage read saw, not only one inside the selected window. A 25-hour outage in the 24-hour view is `stale` with its last time, never "hasn't checked yet".
+  - `reason`:
+    - `checking_in`;
+    - `no_recent_check_in` (stale; `lastCheckInBefore` = the read's horizon when the last check-in is older than the read could see);
+    - `no_history` (`never`: the read succeeded and nothing was ever retained);
+    - `read_failed` / `unattested` (`unknown`).
+  - Fixture `health.summary.outage.json`, from the real coverage reader and health builder.
+- `checks: {state:"fresh"|"stale"|"never"|"unknown", newestAt}` (the automatic probes).
+- `signals: [{key, label, about:[recipe signal labels, e.g. "Publishing work"], state, freshness}]`.
+- `health.coverage.lastCheckInAt` is also new. Still no score (the §5.2 decision stands). Fixtures `health.summary.stale.json`, `health.summary.fine.json`.
+
+#### C6-S2-ABOUT Where About's text comes from (S5, LG-ALL-AUD-07)
+
+`POST /verses/enter/:verseId` carries no separate `description`. A visitor's About reads, in order: the recipe surface's own subtitle in the projection (Reader: the archive description, `reader.description`, else tagline, else description; Showcase and Channel Hub: tagline, else description), then the `verseIdentity` feature's `ui.tagline`. A non-member of an invite-only Verse gets `403 VERSE_INVITE_ONLY` (no About at all).
+
+#### C6-S2-WORK-HELD Why a work shows no picture, for its author (W-1, LG-S-work-held-01)
+
+`GET /verses/:id/showcase/works` and `GET …/works/:workId`: a work whose cover image is waiting for review, or was refused, carries `image: {kind:"unavailable", reason:"media_held", _moderation:{admission:{state:"checking"|"awaiting_review"|"refused", since, reasonCode?}, review:{stage:"automated"|"human"}}}`. This is the owner view uploads already use (C6-S2-RES-PENDING).
+- **Only the work's own author** (`rora_posts.user_id`) receives it. Everyone else keeps `{kind:"unavailable", reason:"media_unavailable"}` and learns nothing new.
+- No child-safety reason ever reaches the author.
+- If the review state can't be read, the author also gets `media_unavailable`: no claim either way.
+- Client: "Waiting for a review" (human), "Being checked" (automated) or "Not accepted" (refused). Never an empty frame.
+- Fixture `showcase.work-image.held-author.json`.
+
+#### C6-S2-W2 Channel Hub: up to five attachments in one message (W-2; owner 24 Oct)
+
+**API (this source):**
+- Stage: `POST /verses/:id/channel-hub/attachments/stage` accepts `ordinal` **0–15**: a slot within the action, never reused. Everything else unchanged.
+- Send: `POST …/channel-hub/messages/reliable` accepts **0–5** `attachments`, distinct, in the order arranged. Bindings are at positions 0–4 in that order. Replay needs the same ordered list (else `409 CHANNEL_HUB_IDEMPOTENCY_CONFLICT`). The receipt `attachments` has 0–5 items `{id, stageId, ordinal, name, mediaClass, mimeType, sizeBytes}` in message order. Refusals are unchanged (`CHANNEL_HUB_ATTACHMENT_UNAVAILABLE`, `CHANNEL_HUB_SEND_INVALID`).
+- New: `503 CHANNEL_HUB_MULTI_ATTACHMENT_UNAVAILABLE` when 2–5 attachments reach a database without the migration (nothing written).
+- **No attachment, or one in slot 0, uses the unchanged 12-argument function**, so old clients and an unmigrated database behave exactly as before.
+- **One attachment left in a slot above 0** (after removing or replacing a file; S2-6, iMac SR-C00-01) goes to v2, because v1 accepts only slot 0. The API reads that stage's own slot (the caller's stage only), so a replay takes the same function. Without the migration it is the same typed 503; a failed slot read is `503 CHANNEL_HUB_SEND_TEMPORARY_FAILURE` with nothing written, and is safe to retry with the same action.
+
+**Database:** `backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql` (sha256 `4c0c76cf5704bd20f598ea499d49d3e58fd6294773fc636bcb55f974a12fa777`, S2-6; was `7386eb32…`).
+- Changes, additive and widening: the ordinal CHECKs become 0–15 / 0–4 (the old CHECKs are replaced by DROP CONSTRAINT + ADD; **no data is dropped or rewritten**); new nullable `channel_hub_send_receipts.attachment_stage_ids uuid[]`, with no backfill; the allocator and the byte-access target are patched by exact token; new `apply_channel_hub_message_send_v2`, service_role only.
+- **The receipt list CHECK** (S2-6, iMac SR-C00-02) is NULL-safe. The list is NULL, or one-dimensional, 1-based, 2–5 entries, none NULL, all distinct (helper `channel_hub_stage_ids_distinct(uuid[])`), with a non-NULL legacy `attachment_stage_id` equal to its first.
+- Proven on disposable Postgres, **47/47** (`stage2/evidence/s2-w2-multi-attachment-pgproof.txt`). That includes:
+  - the CHECK negatives on the real table;
+  - one file left in slot 1;
+  - **the real admission chain**: three bindings build one open cumulative admission and supersede the two partial ones; no attachment's bytes are served while it is checking or refused; only the real release exposes all three.
+  **Not applied.** Applied only at release under the owner's grant.
+
+**Enabling:** the client keeps `CHANNEL_HUB_ATTACHMENT_RELEASE.maxFiles = 1` until the owner's live receipt for this migration exists. Then it sets 5 together with the iPhone build. The admission behaviour with 2–5 bindings is now proven on the real trigger chain (above). The release smoke check stays: one three-image send on a fixture Verse.
+
 ---
 
 ## Revision log
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-8 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 7 (iMac #805): C6-S2-GOV-ROLES. Without migration #2, holder-clearing removals are refused before any write (`503 ROLE_REMOVAL_UNAVAILABLE`); the unsafe fallback clear is removed; release order: #2 before the API. Fixture `roles.removal-unavailable` |
+| S2-7 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 6:
+- C6-S2-WORK-HELD (new);
+- C6-S2-GOV-ASSIGN: custom roles in resource packs, and the correction that Resource Core writes refused custom roles until now;
+- the account deletion manifest classifies `verse_engagement_settings.updated_by` (S2-DEL-02) |
+| S2-6 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 5, the iMac's SR-C00-01..04:
+- C6-S2-W2: one attachment in a slot above 0 goes to v2; the receipt CHECK is NULL-safe; migration #1 hash refreshed; the admission chain proven 47/47.
+- C6-S2-HEALTH: `monitoring.reason` and `lastCheckInBefore`; the last check-in is no longer limited to the window.
+- C6-S2-RES-PENDING: `pendingMineState`, and `pendingMine: null` when unavailable.
+- New fixtures `health.summary.outage`, `resources.list.pending-unavailable`; additive `reason`/`lastCheckInBefore` in the two health fixtures. |
+| S2-5 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 4, the iMac's SR-D55-01..04: C6-S2-GOV-ROLES enforced in one transaction (migration #2, written and proven, not applied) with a complete API-side fallback; complete `holderCount`; C6-S2-GOV-ASSIGN `409 role_removed` and the full `reason` list; C6-S2-GOV-RANK kick of a departed member → `member_not_active`; C6-S2-ACT actorless and `resource.resource_created` are `system`; fixture `members.refused.not-active` |
+| S2-4 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 3: C6-S2-RES-PENDING, -PAGING, -SCOPES; C6-S2-METRIC-NA, -PUBLISH, -HEALTH, -ABOUT; C6-S2-W2 (migration written and proven, not applied); bundle parts 3, 4 and 6 published |
+| S2-3 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 2: bundle part 2 governance (C6-S2-GOV-ASSIGN, -RANK, -RESTRICTION, -ROLES, -REPORTS, -ACCESS), C6-S2-ACT, C6-S2-DRIFT, C6-S2-SETUP-SCOPE; fixtures for each (governance, reports, Showcase wall image) |
+| S2-2 | 2026-10-25 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 1: bundle `cp-v1` (C6-S2-RS result states; C6-S2-RES-MANAGED, -NARROW, -RESERVED; C6-S2-CHA) with real-code fixtures in `shared/contracts/verseCommandPanel/v1/`; set 1 (S2-1) pushed |
+| S2-1 | 2026-10-22 | this revision's commit (`server/verse-b6-s2`) | Stage 2 set 1: C6-S2-POS (L13 closed: position-only visual save), C6-S2-RNOTES (Reader notes screened), C6-S2-RFAV (live favourites projection); Command Panel settings audit for Reader and the shared panel |
 | 1 | 2026-10-20 | `6837a695` | registry and creation (all three recipes), identity projection, Reader Command Panel map, L1–L13 re-trace, Showcase/Channel Hub first pass, split saves, create/edit recovery with the live catalog read, Main consumer pointers, authorization, schema position |
 | 2 | 2026-10-21 | backend `3f048715`, docs `9ef733b7` | server repairs L1/L2/L3/L8/L11, SC-1, SC-2 (new), F1/F3/F4 (F4 new), C6-OP.1 (a) implemented with its client contract; new C6-SETUP; C6-MAIN traced both ways; C6-AUTH.Q1 resolved to an owner question; keyed native create RPC recorded |
 | 3 | 2026-10-21 | backend `2609c1c9` + `db2626d1` (pin 409); docs `c0e456cd` | full C6-CMD.SC and C6-CMD.CH maps; C6-CMD.SH shared sections; SH-1 (mute ignored in Reader/Showcase discussions) fixed; R1 report-queue projection (no reporter id) and R2 report dedupe; CH-1, CH-2, CH-4, SC-3 client contracts; C6-DS (Design Studio check incl. 3 disposable-Postgres proofs); C6-OPS operation map; C6-LIM named limitations (CH-L1 with a NEW SYSTEM proposal); F2 answered (client-only) |

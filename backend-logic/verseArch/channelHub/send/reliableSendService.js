@@ -71,6 +71,13 @@ function mapCommitError(error) {
       "Invalid send action",
     );
   }
+  if (error?.code === "reliable_send_multi_unavailable") {
+    return new ReliableSendError(
+      CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE.MULTI_ATTACHMENT_UNAVAILABLE,
+      503,
+      "Sending several attachments in one message isn't available yet",
+    );
+  }
   if (error?.code === "R4B04") {
     return new ReliableSendError(
       CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE.ATTACHMENT_UNAVAILABLE,
@@ -183,7 +190,10 @@ export function createReliableSendService({
           content: columns.content ?? "",
           contentEnc: columns.content_enc ?? null,
           replyToMessageId: parsed.replyToMessageId,
+          // The single id keeps the model's call contract; the list (W-2) wins
+          // when present.
           attachmentStageId: semanticIntent.attachments[0]?.clientAttachmentId || null,
+          attachmentStageIds: semanticIntent.attachments.map((attachment) => attachment.clientAttachmentId),
         });
       } catch (error) {
         throw mapCommitError(error);
@@ -216,7 +226,10 @@ export function createReliableSendService({
           channelId: committed.channelId,
         },
       };
-      if (committed.attachment) receiptInput.attachments = [committed.attachment];
+      const committedAttachments = Array.isArray(committed.attachments)
+        ? committed.attachments
+        : (committed.attachment ? [committed.attachment] : []);
+      if (committedAttachments.length) receiptInput.attachments = committedAttachments;
       const receipt = channelHubReliableSendReceiptSchema.parse(receiptInput);
 
       if (!committed.replayed) {
@@ -224,7 +237,7 @@ export function createReliableSendService({
         // through the canonical writer's content seam, so without this hook a
         // Verse sending through the reliable lane would look silent. A
         // replayed send records nothing (the table is write-once anyway).
-        if (!committed.attachment) void noteMessagePublication({
+        if (!committedAttachments.length) void noteMessagePublication({
           verseId: routeVerseId,
           messageId: receipt.messageId,
           userId: actorId,
@@ -238,7 +251,7 @@ export function createReliableSendService({
         // and writes its admission in the commit's transaction, and the byte
         // route returns nothing while it is held. It rings no doorbell here;
         // the release outbox rings it once (verseArch/services/mediaReleaseEffects.js).
-        const admissionHeld = Boolean(committed.attachment);
+        const admissionHeld = committedAttachments.length > 0;
         // Realtime doorbell, after the commit and outside the onCreated
         // try/catch that follows: this cannot throw by construction, and a
         // replayed (idempotent duplicate) send must not re-notify.
@@ -264,13 +277,14 @@ export function createReliableSendService({
             createdAt: receipt.createdAt,
             // The attachment reaches moderation (it used to pass no media, so
             // Channel Hub attachments were never queued for screening).
-            attachments: committed.attachment ? [{
-              url: `/verses/${routeVerseId}/channel-hub/messages/${receipt.messageId}/attachments/${committed.attachment.id}/content`,
-              type: committed.attachment.mediaClass || null,
-              mime: committed.attachment.mimeType || null,
-              attachmentId: committed.attachment.id,
-              stageId: committed.attachment.stageId,
-            }] : [],
+            // VERSE-B6S2 W-2: every attachment, in message order.
+            attachments: committedAttachments.map((attachment) => ({
+              url: `/verses/${routeVerseId}/channel-hub/messages/${receipt.messageId}/attachments/${attachment.id}/content`,
+              type: attachment.mediaClass || null,
+              mime: attachment.mimeType || null,
+              attachmentId: attachment.id,
+              stageId: attachment.stageId,
+            })),
             admissionHeld,
           });
         } catch {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CUSTOM_ROLE_ID_PATTERN } from "../authority/verseAuthority.js";
 
 // Channel Hub Member Moderation contract (blueprint §7.4, parking3 §15.1).
 //
@@ -23,9 +24,15 @@ export const channelHubMemberModerationSchema = z
       .min(1)
       .max(60 * 24 * 30) // 30 days cap
       .optional(),
-    // set_role payload — only "member" or "mod" are valid v1 targets;
-    // "owner" transfer is intentionally not exposed in v1.
-    targetRole: z.enum(["member", "mod"]).optional(),
+    // set_role payload: a built-in grade ("member", "mod") or the id of a
+    // custom role this Verse defines. Only the SHAPE is checked here (the
+    // custom-role id pattern, which both built-in grades also match); the
+    // service decides what the id names (resolveRoleAssignment): an id the Verse
+    // doesn't define is refused there, and so are the reserved "owner" and
+    // "guest" ("owner" transfer is intentionally not exposed). VERSE-B6S2
+    // LG-ALL-members-07: this was `z.enum(["member","mod"])`, which refused every
+    // custom role with a 400 before the service that supports them ran.
+    targetRole: z.string().trim().toLowerCase().regex(CUSTOM_ROLE_ID_PATTERN, "targetRole_invalid").optional(),
   })
   .strict()
   .superRefine((value, ctx) => {

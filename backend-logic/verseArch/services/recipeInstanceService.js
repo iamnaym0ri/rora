@@ -422,6 +422,30 @@ export function computeDriftSummary({
   };
 }
 
+// VERSE-B6S2 S26 (LG-ALL-LOG-02): what makes two drift readings the same drift.
+// The read path persisted drift and wrote a "Recipe drift detected" owner-audit
+// row on EVERY owner read while drift existed, so one owner change (archiving a
+// starter channel) filled the owner's log with repeats. Counts of owner-added
+// rooms are not part of the identity: they are owner activity, not drift.
+export function driftFingerprint(drift) {
+  const d = safeObject(drift) || {};
+  const missing = safeObject(d.missing_starter) || {};
+  const sorted = (list) => (Array.isArray(list) ? [...list].map(String).sort() : []);
+  return JSON.stringify({
+    rooms: sorted(missing.rooms),
+    channels: sorted(missing.channels),
+    definitionChanged: d.recipe_definition_changed === true,
+    liveHash: d.live_recipe_hash || null,
+  });
+}
+
+/** True when `next` is drift the instance hasn't recorded yet. */
+export function driftChanged(previousDriftState, next) {
+  const previous = safeObject(previousDriftState);
+  if (!previous || Object.keys(previous).length === 0) return Boolean(next?.has_drift);
+  return driftFingerprint(previous) !== driftFingerprint(next);
+}
+
 // ─── Audit helpers ────────────────────────────────────────────────────────
 
 export const RECIPE_AUDIT_ACTIONS = Object.freeze({

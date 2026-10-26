@@ -221,7 +221,10 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   t("runCommand no longer closes before dispatching",
     body.indexOf("await emitIntent(") < body.indexOf("if (!keepOpen && !result.ownsOverlay) close();") || !/close\(\);\s*\n\s*if \(typeof window/.test(body));
   t("the close is conditional on ownsOverlay", /!result\.ownsOverlay\) close\(\)/.test(body));
-  t("every path normalizes into a typed result", /normalizeCommandResult\(raw, identity\)/.test(body));
+  // VERSE-B6S2 CP03 (android 86a9781b): the handler's raw result may first be
+  // classified by intentOutcome (C6-S2-RS); it is still normalized, with the
+  // same identity, on every path. Only that exact wrapping is accepted.
+  t("every path normalizes into a typed result", /normalizeCommandResult\((?:intentOutcome\(raw\)|raw), identity\)/.test(body));
   t("every path reports", /reportCommandResult\(result\)/.test(body));
   t("an unregistered intent fails visibly", /isPanelExecutable\(cmd\.intent\)/.test(body));
   t("a thrown handler becomes a typed failure", /COMMAND_REASON\.HANDLER_THREW/.test(body));
