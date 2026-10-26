@@ -1,0 +1,10 @@
+{
+  "contract": "C6-S2-RES-OPS",
+  "case": "SR-RESOPS-03: someone who can't create resources here now (a member, or a creator who left or was demoted) reads an operation: the create route's own 403, whether or not it committed; nothing is disclosed.",
+  "resultState": "refused_permission",
+  "status": 403,
+  "body": {
+    "error": "owner, cohost, or mod role required to create resources",
+    "code": "FORBIDDEN"
+  }
+}

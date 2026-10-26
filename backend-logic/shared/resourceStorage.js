@@ -170,6 +170,22 @@ export async function createResourceSignedUrl(
   }
 }
 
+// ─── Read back ───────────────────────────────────────────────────────────────
+// The exact stored bytes of a resource object, for server-side checks only
+// (VERSE-B6S2 SR-RESOPS-02: re-queuing a held upload's admission binds it to
+// the bytes in storage, never to a resend). Never exposed to a client; the
+// caller decides authority. A failure throws (the caller keeps the item held).
+export async function readResourceObject({ bucket, objectKey } = {}, client = supabaseAdmin) {
+  if (!bucket || !objectKey) {
+    throw Object.assign(new Error("readResourceObject requires a bucket and an object key"), { code: "MISSING_OBJECT" });
+  }
+  const { data, error } = await client.storage.from(bucket).download(objectKey);
+  if (error || !data) throw Object.assign(new Error("resource object could not be read"), { code: "OBJECT_UNREADABLE", cause: error });
+  const buffer = Buffer.from(await data.arrayBuffer());
+  if (!buffer.length) throw Object.assign(new Error("resource object is empty"), { code: "OBJECT_UNREADABLE" });
+  return buffer;
+}
+
 // All shared Storage removal uses the same durable reference fence. A retained
 // current reference is a deliberate disposition, not a successful byte erase.
 export async function deleteResourceObject({ bucket, objectKey } = {}, client = supabaseAdmin) {

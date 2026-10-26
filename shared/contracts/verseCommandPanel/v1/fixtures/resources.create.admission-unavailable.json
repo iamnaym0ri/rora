@@ -1,0 +1,15 @@
+{
+  "contract": "C6-S2-RES-OPS",
+  "case": "SR-RESOPS-02: the file was stored but its check couldn't be queued: 503 with details (stored and held). With the key, resending the same upload re-queues the check.",
+  "resultState": "unavailable",
+  "status": 503,
+  "body": {
+    "error": "The file was stored but could not be queued for checking. Please retry.",
+    "code": "MEDIA_ADMISSION_UNAVAILABLE",
+    "details": {
+      "committed": true,
+      "resourceId": "00000000-0000-4000-8000-000000000001",
+      "held": true
+    }
+  }
+}

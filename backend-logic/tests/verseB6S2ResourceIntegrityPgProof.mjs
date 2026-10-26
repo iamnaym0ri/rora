@@ -44,6 +44,13 @@
 //       operation); two concurrent sends of one operation commit ONE row;
 //       a repeated delete or archive is `replayed` and rewrites nothing; a
 //       removed item's operation reads committed_removed and its resend is 409.
+//   P12 (iMac #916, SR-RESOPS-01/02/03) the whole command settles truthfully:
+//       a failed placement replays and reads partially_applied (no write, no
+//       link), an attached one completed with its shelf; a creator who left
+//       reads 403 with nothing disclosed; a held upload whose check failed to
+//       queue says stored-and-held (503 with details), reads not_queued, and its
+//       resend queues the check into the REAL ledger from the stored bytes (one
+//       upload, still held); a second failure is 503 again, never confirmed.
 //
 // Run: node tests/verseB6S2ResourceIntegrityPgProof.mjs   (docker, postgres:17)
 // Evidence: docs/reports/verse-batch6/stage2/evidence/s2-cp03-resource-integrity-pgproof.txt
@@ -56,6 +63,7 @@ process.env.RORA_MEDIA_REFERENCE_SECRET ||= "b6s2-pgproof";
 process.env.RORA_VERIFIER_KEY_ACTIVE ||= "pgproof";
 process.env.RORA_VERIFIER_KEY_PGPROOF ||= Buffer.alloc(32, 11).toString("base64");
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -327,10 +335,10 @@ try {
   await client.query(MIGRATION5);
   await client.query(MIGRATION5);
   const cols = (await client.query(`SELECT column_name, is_nullable FROM information_schema.columns WHERE table_name = 'verse_resources'
-    AND column_name IN ('client_operation_id','client_request_hash') ORDER BY column_name`)).rows;
+    AND column_name IN ('client_operation_id','client_request_hash','client_requested_placement') ORDER BY column_name`)).rows;
   const idx = (await client.query(`SELECT indexdef FROM pg_indexes WHERE indexname = 'verse_resources_client_operation_key'`)).rows[0]?.indexdef || "";
-  check("P11 migration #5 applies twice: two nullable columns and a UNIQUE partial index on (verse_id, created_by_user_id, client_operation_id)",
-    cols.length === 2 && cols.every((c) => c.is_nullable === "YES") && /UNIQUE INDEX/.test(idx)
+  check("P11 migration #5 applies twice: three nullable columns and a UNIQUE partial index on (verse_id, created_by_user_id, client_operation_id)",
+    cols.length === 3 && cols.every((c) => c.is_nullable === "YES") && /UNIQUE INDEX/.test(idx)
       && /\(verse_id, created_by_user_id, client_operation_id\)/.test(idx) && /WHERE \(client_operation_id IS NOT NULL\)/.test(idx), JSON.stringify({ cols, idx }));
   const first = await keyed(opKey, note);
   const firstRows = await rowsWithKey(opKey);
@@ -382,6 +390,115 @@ try {
     settledRemoved.operation?.state === "committed_removed" && resendRemoved.ok === false && resendRemoved.httpStatus === 409
       && resendRemoved.code === "operation_committed_unavailable" && resendRemoved.details?.committed === true,
     JSON.stringify({ read: settledRemoved.operation, resend: resendRemoved.code }));
+  // P12 (iMac #916 on e0854ff5) — the whole command settles truthfully.
+  // SR-RESOPS-01 placements on the real link table; SR-RESOPS-03 the read after a
+  // real membership change; SR-RESOPS-02 a held upload's check re-queued into the
+  // REAL admission ledger (MS01's media_admissions table) from the stored bytes.
+  const placementCol = (await client.query(`SELECT data_type, is_nullable FROM information_schema.columns
+    WHERE table_name = 'verse_resources' AND column_name = 'client_requested_placement'`)).rows[0];
+  check("P12 amended #5: client_requested_placement is a nullable jsonb column (applied twice in P11)",
+    placementCol?.data_type === "jsonb" && placementCol?.is_nullable === "YES", JSON.stringify(placementCol));
+  const linkCount = async (id) => Number((await client.query(`SELECT count(*)::int n FROM verse_resource_links WHERE resource_id = $1`, [id])).rows[0].n);
+  const pinKey = "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182";
+  const pinned = { resource_type: "text", title: "Pinned rules", metadata: { body: "Rules." }, scope_type: "channel", scope_id: "999" };
+  const pinFirst = await keyed(pinKey, pinned);
+  let mark12 = log.length;
+  const pinReplay = await keyed(pinKey, pinned);
+  const pinWrites = writesIn(mark12).length;
+  const pinRead = await service.readResourceOperation({ verseId: VERSE, userId: OWNER }, pinKey, db);
+  const pinStored = (await client.query(`SELECT client_requested_placement FROM verse_resources WHERE client_operation_id = $1`, [pinKey])).rows[0]?.client_requested_placement;
+  check("P12 SR-RESOPS-01 a failed placement: the replay and the read stay partially_applied (not attached), with no write statement and no link row",
+    pinFirst.outcome?.state === "partially_applied" && pinReplay.replayed === true && pinReplay.outcome?.state === "partially_applied"
+      && pinReplay.outcome?.reason === "REQUESTED_PLACEMENT_NOT_ATTACHED" && JSON.stringify(pinReplay.outcome?.notApplied) === '["requested_placement_attached"]'
+      && JSON.stringify(pinRead.operation?.outcome) === JSON.stringify(pinReplay.outcome) && pinWrites === 0 && (await linkCount(pinFirst.resource?.id)) === 0
+      && JSON.stringify(pinStored) === '{"scopeId":"999","scopeType":"channel"}',
+    JSON.stringify({ replay: pinReplay.outcome, read: pinRead.operation?.outcome?.state, writes: pinWrites, stored: pinStored }));
+  const shelfKey = "3c4d5e6f-7081-4a92-8c3d-4e5f60718293";
+  const shelf = { resource_type: "text", title: "Shelf note", metadata: { body: "x" }, scope_type: "verse" };
+  const shelfFirst = await keyed(shelfKey, shelf);
+  mark12 = log.length;
+  const shelfReplay = await keyed(shelfKey, shelf);
+  check("P12 SR-RESOPS-01 an attached placement: the replay is completed with both parts and the shelf to refresh; nothing written again, still one link",
+    shelfFirst.outcome?.state === "completed" && JSON.stringify(shelfReplay.outcome?.applied) === '["resource_created","requested_placement_attached"]'
+      && JSON.stringify(shelfReplay.changedScopes) === '[{"scopeType":"verse","scopeId":null}]' && writesIn(mark12).length === 0 && (await linkCount(shelfFirst.resource?.id)) === 1,
+    JSON.stringify({ replay: shelfReplay.outcome, scopes: shelfReplay.changedScopes, writes: writesIn(mark12).length }));
+  const staffKey = "4d5e6f70-8192-4aa3-9d4e-5f6071829304";
+  const staff = { resource_type: "text", title: "Private staff note", visibility: "members", metadata: { body: "Private Verse content" } };
+  const staffFirst = await keyed(staffKey, staff, MOD);
+  await client.query(`UPDATE verse_memberships SET status = 'left' WHERE verse_id = 61 AND user_id = $1`, [MOD]);
+  mark12 = log.length;
+  const staffRead = await service.readResourceOperation({ verseId: VERSE, userId: MOD }, staffKey, db);
+  const staffOrdinary = await service.getResource({ verseId: VERSE, userId: MOD }, staffFirst.resource?.id, db);
+  const staffResend = await keyed(staffKey, staff, MOD);
+  const staffWrites = writesIn(mark12).length;
+  await client.query(`UPDATE verse_memberships SET status = 'active' WHERE verse_id = 61 AND user_id = $1`, [MOD]);
+  const staffBack = await service.readResourceOperation({ verseId: VERSE, userId: MOD }, staffKey, db);
+  check("P12 SR-RESOPS-03 a creator who left: the read is 403 FORBIDDEN and discloses nothing (the ordinary read is 404, a resend 403, no write); back in role, it reads committed",
+    staffFirst.ok && staffRead.ok === false && staffRead.httpStatus === 403 && staffRead.code === "FORBIDDEN" && !JSON.stringify(staffRead).includes("Private")
+      && staffOrdinary.httpStatus === 404 && staffResend.httpStatus === 403 && staffWrites === 0 && staffBack.operation?.state === "committed",
+    JSON.stringify({ read: [staffRead.httpStatus, staffRead.code], ordinary: staffOrdinary.httpStatus, resend: staffResend.httpStatus, writes: staffWrites, back: staffBack.operation?.state }));
+
+  const ms01 = fs.readFileSync(path.join(sqlDir, "MEDIA_SAFETY_2026-10-06_01_media_admissions.sql"), "utf8");
+  const ledgerAt = ms01.indexOf("CREATE TABLE IF NOT EXISTS public.media_admissions (");
+  await client.query(ms01.slice(ledgerAt, ms01.indexOf(");", ledgerAt) + 2));
+  const stored = new Map();
+  const storageReads = [];
+  let uploads12 = 0;
+  service.__deps.uploadResourceObject = async ({ file, accessMode }) => {
+    uploads12 += 1;
+    const objectKey = `verse/61/resources/p12-${uploads12}-${file.originalname}`;
+    stored.set(objectKey, Buffer.concat([file.buffer, Buffer.from("|stored")]));
+    return { storage_bucket: "rora-resource-private", storage_object_key: objectKey, storage_public_url: null, storage_access_mode: accessMode,
+      mime_type: file.mimetype, size_bytes: file.size, original_filename: file.originalname };
+  };
+  service.__deps.readResourceObject = async ({ objectKey }) => { storageReads.push(objectKey); return stored.get(objectKey); };
+  const realAdmit = service.__deps.admitResourceMedia;
+  const admitPlan = [];
+  let admitCalls = 0;
+  service.__deps.admitResourceMedia = async (args) => { admitCalls += 1; if (admitPlan.shift() === "throw") throw new Error("synthetic admission unavailable"); return realAdmit(args); };
+  const PNG = Buffer.from("89504e470d0a1a0a0000000d4948445200000001000000010806000000" + "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082", "hex");
+  const upload = async (key) => {
+    const file = { buffer: Buffer.from(PNG), mimetype: "image/png", originalname: "held.png", size: PNG.length };
+    const payload = { resource_type: "image", title: "Held image", visibility: "members" };
+    const op = await service.resourceOperationFrom(key, { verseId: VERSE, userId: OWNER, payload, file });
+    return service.createResource({ verseId: VERSE, userId: OWNER }, payload, file, db, { operation: op.operation });
+  };
+  const ledger = async (id) => (await client.query(`SELECT state, objects->0->>'sha256' AS sha FROM media_admissions WHERE subject_type = 'verse_resource' AND subject_id = $1`, [id])).rows;
+  const heldKey = "5e6f7081-92a3-4bb4-8e5f-60718293a4b5";
+  admitPlan.push("throw");
+  const heldFirst = await upload(heldKey);
+  const heldId = heldFirst.details?.resourceId;
+  const heldRow = async () => (await client.query(`SELECT moderation_status, metadata->'mediaAdmission'->>'state' AS marker FROM verse_resources WHERE id = $1`, [heldId])).rows[0];
+  check("P12 SR-RESOPS-02 admission fails after the upload: 503 MEDIA_ADMISSION_UNAVAILABLE says stored and held (resourceId); the row is held; no ledger row",
+    heldFirst.httpStatus === 503 && heldFirst.code === "MEDIA_ADMISSION_UNAVAILABLE" && heldFirst.details?.committed === true && heldFirst.details?.held === true
+      && (await heldRow())?.moderation_status === "removed" && (await ledger(heldId)).length === 0, JSON.stringify({ code: heldFirst.code, details: heldFirst.details }));
+  const notQueued = await service.readResourceOperation({ verseId: VERSE, userId: OWNER }, heldKey, db);
+  check("P12 SR-RESOPS-02 the settlement read: committed, admission not_queued, partially_applied (media_check_queued not applied); it queues nothing",
+    notQueued.operation?.state === "committed" && notQueued.operation?.admission?.state === "not_queued" && notQueued.operation?.outcome?.state === "partially_applied"
+      && JSON.stringify(notQueued.operation?.outcome?.notApplied) === '["media_check_queued"]' && notQueued.operation?.pending === undefined
+      && (await ledger(heldId)).length === 0 && storageReads.length === 0, JSON.stringify(notQueued.operation?.outcome));
+  const heldReplay = await upload(heldKey);
+  const ledgerRows = await ledger(heldId);
+  const storedSha = crypto.createHash("sha256").update(stored.get([...stored.keys()][0])).digest("hex");
+  check("P12 SR-RESOPS-02 the same upload resent: the check is queued into the real ledger from the STORED bytes; pending; one upload; still held (nothing released)",
+    heldReplay.ok && heldReplay.replayed === true && heldReplay.pending === true && JSON.stringify(heldReplay.outcome?.recovered) === '["media_check_queued"]'
+      && uploads12 === 1 && storageReads.length === 1 && ledgerRows.length === 1 && ledgerRows[0].state === "checking" && ledgerRows[0].sha === storedSha
+      && (await heldRow())?.moderation_status === "removed",
+    JSON.stringify({ pending: heldReplay.pending, uploads: uploads12, reads: storageReads.length, ledger: ledgerRows, storedSha }));
+  const heldAgain = await upload(heldKey);
+  check("P12 SR-RESOPS-02 resent again: the queued check is read, nothing re-queued (one ledger row, no new admission call)",
+    heldAgain.pending === true && heldAgain.outcome?.recovered === undefined && (await ledger(heldId)).length === 1 && admitCalls === 2,
+    JSON.stringify({ admitCalls, ledger: (await ledger(heldId)).length }));
+  const failKey = "6f708192-a3b4-4cc5-9f60-718293a4b5c6";
+  admitPlan.push("throw", "throw");
+  const failFirst = await upload(failKey);
+  const failReplay = await upload(failKey);
+  const failRow = (await client.query(`SELECT moderation_status FROM verse_resources WHERE id = $1`, [failFirst.details?.resourceId])).rows[0];
+  check("P12 SR-RESOPS-02 re-queuing fails too: 503 stored-and-held again, never confirmed; one upload for the key; the row stays held",
+    failReplay.httpStatus === 503 && failReplay.code === "MEDIA_ADMISSION_UNAVAILABLE" && failReplay.details?.held === true && uploads12 === 2
+      && failRow?.moderation_status === "removed" && (await ledger(failFirst.details?.resourceId)).length === 0,
+    JSON.stringify({ code: failReplay.code, uploads: uploads12, row: failRow }));
+  service.__deps.admitResourceMedia = realAdmit;
 } catch (err) {
   check("proof ran to completion", false, err?.stack || String(err));
 } finally {

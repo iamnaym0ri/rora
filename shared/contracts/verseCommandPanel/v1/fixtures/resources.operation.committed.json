@@ -31,6 +31,15 @@
         "managedBy": null,
         "effectiveVisibility": "members",
         "viewerCanManage": true
+      },
+      "links": [],
+      "changedScopes": [],
+      "outcome": {
+        "state": "completed",
+        "applied": [
+          "resource_created"
+        ],
+        "notApplied": []
       }
     }
   }
