@@ -1,0 +1,11 @@
+{
+  "contract": "C6-S2-GOV-ACCESS",
+  "case": "Approving a request that was already declined (or is gone).",
+  "resultState": "refused_invalid",
+  "status": 404,
+  "body": {
+    "error": "Access request unavailable",
+    "code": "ACCESS_REQUEST_UNAVAILABLE",
+    "traceId": "<trace id>"
+  }
+}

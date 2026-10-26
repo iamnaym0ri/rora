@@ -75,6 +75,8 @@ export async function recordVerseAuditEvent({
 export async function listVerseAuditEvents({
   verseId,
   eventType = null,
+  // VERSE-B6S2 (R3): events about one member (`metadata.target_subaccount_id`).
+  targetSubaccountId = null,
   limit = 50,
   beforeId = null,
 }) {
@@ -90,6 +92,7 @@ export async function listVerseAuditEvents({
       .order("id", { ascending: false })
       .limit(cappedLimit);
     if (eventType) query = query.eq("event_type", String(eventType));
+    if (targetSubaccountId != null) query = query.eq("metadata->>target_subaccount_id", String(targetSubaccountId));
     if (beforeId) query = query.lt("id", Number(beforeId));
     const { data, error } = await query;
     if (error) {

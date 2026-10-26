@@ -120,12 +120,33 @@ function withActor(capability, handler) {
 // client renders labels from the declaration rather than a second hardcoded
 // list. Owner-exclusive capabilities are not offered at all — Phase 1 rejects
 // them at definition, and offering one would be an affordance that always fails.
-function grantableCatalogue() {
+// VERSE-B6S2 (android CP04-CONTRACT-01 R3): a switch says what it grants.
+// Two shared labels promise more than the endpoints give a non-owner:
+// `verse.access.manage` gates invite links only (access-request decisions are
+// the owner's), and `verse.diagnostics.view` gates the Health read only
+// (member history is the owner's). These are the words GET/PUT /roles answer.
+// The shared authority body (byte-identical with the client copy) keeps its
+// own until android changes both copies together.
+const GRANT_LABELS = Object.freeze({
+  [VERSE_CAPABILITY.ACCESS_MANAGE]: "Create and revoke invite links",
+  [VERSE_CAPABILITY.DIAGNOSTICS_VIEW]: "Read this Verse's health and diagnostics",
+});
+// Capabilities that only mean something in some recipes. Verse chat exists in
+// Channel Hub only, so its switch is meaningless in Reader and Showcase.
+const RECIPE_ONLY = Object.freeze({
+  [VERSE_CAPABILITY.CHAT_WRITE]: ["channel_hub"],
+});
+function grantableCatalogue(verse = null) {
+  const recipeKey = String(verse?.compiled_payload?.manifest?.recipe?.key || "").trim() || null;
   return GRANTABLE_CAPABILITIES.map((key) => ({
     key,
-    label: CAPABILITY_DESCRIPTORS[key].label,
+    label: GRANT_LABELS[key] || CAPABILITY_DESCRIPTORS[key].label,
     grantedByStanding: CAPABILITY_DESCRIPTORS[key].grantedByStanding === true,
     requiresActiveMembership: CAPABILITY_DESCRIPTORS[key].requiresActiveMembership === true,
+    // false: this recipe has nothing the grant could act on (hide the switch;
+    // keep the capability if a role already holds it). A Verse whose recipe
+    // can't be read keeps every switch: hiding one on a guess would be untrue.
+    recipeApplicable: !RECIPE_ONLY[key] || recipeKey == null || RECIPE_ONLY[key].includes(recipeKey),
   }));
 }
 
@@ -154,7 +175,7 @@ router.get(
         holderCount: holders ? (holders[role.id] || 0) : null,
       })),
       limit: CUSTOM_ROLE_LIMIT,
-      grantableCapabilities: grantableCatalogue(),
+      grantableCapabilities: grantableCatalogue(verse),
       traceId: tid,
     });
   }),
@@ -262,7 +283,7 @@ router.put(
         ? { state: "partially_applied", applied: ["roles_saved"], notApplied: ["removed_role_cleared_from_holders"], reason: "HOLDER_CLEAR_FAILED", uncleared: notCleared }
         : { state: "completed", applied: removedIds.length ? ["roles_saved", "removed_role_cleared_from_holders"] : ["roles_saved"], notApplied: [] },
       limit: CUSTOM_ROLE_LIMIT,
-      grantableCapabilities: grantableCatalogue(),
+      grantableCapabilities: grantableCatalogue(verse),
       traceId: tid,
     });
   }),

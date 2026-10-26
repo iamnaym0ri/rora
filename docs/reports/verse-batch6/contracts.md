@@ -795,9 +795,15 @@ Client: lock the id field after creation; edit the label instead. Before saving 
 
 **How it's enforced (S2-5, iMac SR-D55-01/02):**
 - With migration #2 (`apply_verse_custom_roles_v1`) the checks, the role save and the holder clears are **one database transaction**. Holders are counted inside it (any number of rows; no response cap). A confirmed removal deletes only the `custom_role` key from rows that still carry that id, so a timeout, a note or a reassignment written meanwhile is kept. An assignment of the removed id arriving during the removal is refused (`409 role_removed`, C6-S2-GOV-ASSIGN).
-- **Without the migration** (S2-8, iMac SR-D55-01 fallback): clearing holders can't be made atomic there, so **a change that would clear any holder is refused before anything is written**: `503 {code:"ROLE_REMOVAL_UNAVAILABLE", reason:"holder_clear_requires_upgrade", roles:[{id, holderCount}]}`. Everything that clears nobody still saves: new roles, label and capability edits, removing a role nobody holds. The read-only answers (`ROLE_IN_USE`, `ROLE_ID_HAS_HOLDERS`, `REMOVE_ROLE_ID_NOT_REMOVED`, `ROLE_HOLDERS_UNAVAILABLE`) are unchanged. Fixture `roles.removal-unavailable.json`. **Release order: migration #2 before the API** (the API is safe without it, only less capable).
+- **Without the migration** (S2-8, iMac SR-D55-01 fallback): clearing holders can't be made atomic there, so **a change that would clear any holder is refused before anything is written**: `503 {code:"ROLE_REMOVAL_UNAVAILABLE", reason:"holder_clear_requires_upgrade", roles:[{id, holderCount}]}`. Everything that clears nobody still saves: new roles, label and capability edits, removing a role nobody holds. The read-only answers (`ROLE_IN_USE`, `ROLE_ID_HAS_HOLDERS`, `REMOVE_ROLE_ID_NOT_REMOVED`, `ROLE_HOLDERS_UNAVAILABLE`) are unchanged. Fixture `roles.removal-unavailable.json`. **Release order: migration #2 before the API.** *(S2-9, directive #127: the earlier wording "the API works with or without #2", and S2-8's "safe without it, only less capable", are withdrawn.)* Without #2 the API never clears a holder outside the database function's transaction: it refuses every holder-clearing removal, so **the owner can't remove a role that members hold until #2 is applied**. That is a missing capability, not a compatible mode.
 - *Superseded (S2-5 to S2-7):* the fallback used to clear each holder from a fresh read of its row. That narrowed, but didn't close, the window in which a concurrent timeout or reassignment could be erased.
 - `GET /roles` `holderCount` is counted from the same complete read (it was capped at 1,000 rows); `null` still means "couldn't count".
+
+**What each switch grants (S2-9, android CP04-CONTRACT-01 R3).** `GET`/`PUT /roles` `grantableCapabilities[]` is `{key, label, grantedByStanding, requiresActiveMembership, recipeApplicable}`:
+- Two labels now say what the endpoints give a role that isn't the owner: `verse.access.manage` → **"Create and revoke invite links"** (access-request decisions are the owner's, C6-S2-GOV-ACCESS); `verse.diagnostics.view` → **"Read this Verse's health and diagnostics"** (member history and audit events are the owner's, C6-S2-GOV-HISTORY). The other labels are unchanged.
+- `recipeApplicable` (additive): `false` when the Verse's recipe has nothing the grant acts on. Today: `verse.chat.write` is `true` only in Channel Hub (manifest recipe key `channel_hub`). A Verse whose recipe can't be read answers `true` (no switch hidden on a guess). Client: hide a `false` switch in the role editor, but keep the capability on a role that already holds it (removing it would be an unrequested change).
+- Render labels from this answer, not from the shared authority file. Its descriptors keep the old two labels until android and the server change both byte-identical copies together (the parity test enforces that); a later round can do it with exactly the two strings above.
+- **Open, named (proposed CP04-AUTH-ANALYTICS-01, not changed this revision):** `GET /verses/:id/analytics/summary` and `…/channels/:channelId/analytics` are gated on `verse.moderation.review`, not `verse.analytics.view`. So a review-only custom role can read them, and an analytics-only role can't, while the label says "Read Verse analytics" (the operational-telemetry analytics scope does use `verse.analytics.view`). The built-in moderator holds both, so aligning the gate changes nothing for it, but it would give analytics-only custom roles a read they don't have today. The owner or coordinator decides.
 
 #### C6-S2-GOV-REPORTS What each report is about (S20, LG-C-mod-02)
 
@@ -814,6 +820,37 @@ Client: lock the id field after creation; edit the label instead. Before saving 
 
 `target_summary` is `null` when its read failed; the queue still answers. The reporter is never named (unchanged).
 
+**Reading and deciding (S2-9, android CP04-CONTRACT-01 R1).**
+- **Gates.** Reading (`GET …/reports`, `GET …/reports/:reportId`) needs `verse.moderation.review`; otherwise `403 {code:"MODERATION_REVIEW_REQUIRED", reason:"not_authorized"}`. **Deciding (`PATCH …/reports/:reportId`) needs `verse.moderation.resolve`**, the capability the catalogue has always declared for it; otherwise `403 {code:"MODERATION_RESOLVE_REQUIRED", reason:"not_authorized"}`, nothing written. Until S2-9 the PATCH checked review, so a custom role granted review only could decide. The built-in moderator holds both, so nothing changes for it, and no one gains a capability.
+- **Transitions.** open → reviewing, resolved, dismissed, escalated; reviewing → resolved, dismissed, escalated; escalated → resolved, dismissed (owner only); resolved and dismissed are final. `PATCH {status?, resolution_note? (≤ 2,000), resolution_action?: "remove_target"|"restore_target"}` (the action applies to `resource` targets only).
+- **The same decision again is `replayed`.** If the status sent is the report's current status, and any note sent is the stored note, the answer is `200 {report, resourceModeration, replayed:true}` and nothing is written: `resolved_at`, `resolved_by` and the action history stay as they were, whoever resends it. A different note on the same status is a note change. Before S2-9 a repeat rewrote who decided and when, and recorded a second action.
+- **After an uncertain decision** (no answer): read `GET …/reports/:reportId` and compare `status`, or resend the same PATCH: it is `replayed` if the first one committed.
+- **Refusals carry `reason`** (the PATCH, and the service refusals of the POST; a schema refusal from the validator keeps its own shape): `invalid_transition` (409), `owner_only` (403, an escalated report), `report_not_found` (404, also another Verse's id), `target_not_found`, `not_authorized` (403), `invalid_request` (400), `unavailable` (503), `lookup_failed` (500).
+- **Filing.** `POST …/reports {target_type, reason, …}` → `201 {report}`. The same member's still-open report of the same target → `200 {report, duplicate:true}`, never a second filing.
+- **Paging.** Newest first; `limit` ≤ 100 (default 50); `cursor` = the last id seen; `nextCursor:null` at the end. A failed read is `503 REPORTS_READ_FAILED`, never an empty queue.
+- **Targets per recipe.** One queue per Verse, whatever the recipe; each target is validated against this Verse. Channel Hub: `message`, `channel`, `user` (a member persona), `verse`, `resource`. Reader: `post` (a work), `user`, `verse`, `resource`. Showcase: `post` (a work), `user`, `verse`, `resource`. Native discussion comments are not a target type of this queue (unchanged since B5).
+- **Declaration delta, specified, not applied (R1, the Showcase queue).** The Showcase recipe declares `commandPanelCapabilities.moderation: false` (`diversityCatalog.cjs`, `gallery_showcase`), so the panel offers no queue for Showcase although the server serves one; Reader declares `true`. The delta is `gallery_showcase` → `moderation: true`. The server applies it in the round where android builds the CP-04 pages, with the freeze delta named then. Before applying it, the server checks whether it changes the recipe definition hash. If it does, each Showcase Verse records one drift entry (C6-S2-DRIFT, `system` in Activity) on its next read.
+- Fixtures: `reports.decide.resolved`, `reports.decide.replayed`, `reports.refused.resolve-required`, `reports.refused.review-required`, `reports.refused.transition`, `reports.refused.owner-only`, `reports.create.member`, `reports.create.duplicate`. Database proof: panel-writes D1–D5.
+
+#### C6-S2-GOV-INVITES Invite links (owner O3, LG-ALL-members-11, LG-C-recipe-04)
+
+Who: `verse.access.manage` (the owner, the built-in moderator, a custom role granted it). Anyone else gets `403` with one message for "not a member" and "member without the capability".
+- `POST /verses/:id/invites {expires_in_days?: 1–30 (default 7), max_uses?, recipient_user_id?}` → `201 {id, token_tail, token, invite_url, expires_at, max_uses, recipient_user_id, inbox_emitted}` (`id` and `token_tail` new in S2-9). **The token appears only in this answer**; the row stores its hash and tail.
+- **Creation is not delivery.** A link reaches no one until someone shares it. `inbox_emitted:true` only when `recipient_user_id` named a contact and the inbox invite was written; otherwise `false`, and the link still works. Say "Link created. Copy it to share it", never "Invite sent", unless `inbox_emitted` is true.
+- **Each POST mints a new link (not idempotent).** After an uncertain create (no answer), don't resend. Re-read `GET /invites`: a new `active` row of yours from that moment is a link whose token you never received. It can't be shared; revoke it by `id` (or let it expire), then create one deliberately.
+- `GET /verses/:id/invites` → `{invites:[{id, token_tail, status:"active"|"revoked"|"expired"|"exhausted", revocable, created_by, created_by_name, created_by_username, created_at, expires_at, max_uses, use_count}], active_count}`: newest first, at most 100, never a token or hash.
+- `DELETE /verses/:id/invites/id/:inviteId` → `200 {revoked:true, id, message:"Invite revoked"}`; again → `200 {…, message:"Invite already revoked"}` with no write; another Verse's id → `404`. The token-keyed `DELETE …/invites/:token` stays for someone holding a link; a list never uses it.
+- Refusals: `429 INVITE_RATE_LIMIT_ACTOR` (5 links per person per hour) and `429 INVITE_RATE_LIMIT` (per Verse) are `unavailable`: "Try again later". For a recipient: `403 {code:"blocked_contact"|"dm_policy_blocked", reason:"contact_unavailable"}` or `503 {code:"contact_authority_unavailable", reason:"unavailable"}` (S2-9 adds `reason` and `traceId`).
+- **No token in logs or telemetry (SR-CE9-01, S2-9).** Error logs name the route template (`/verses/join/:token`), never the requested path. The shared log boundary also removes credential path segments: `/join/…`, `/invites/<token>`, `/draft-preview/…`, `/delivery-status/…`, and any opaque segment of 32+ characters that isn't a UUID. The request log already recorded only the template. No audit or telemetry event carries a token; a directed invite seals it for its recipient. The client keeps the token out of telemetry, analytics and bug reports too: it goes to the share sheet only.
+- Fixtures: `invites.create.confirmed` (token placeholders), `invites.list.owner`, `invites.revoke.confirmed`, `invites.refused.rate-limit`, `invites.refused.permission`. Database proof: panel-writes I1–I5.
+
+#### C6-S2-GOV-HISTORY One member's history and the owner's notes (owner O7, R3)
+
+- `GET /verses/:id/audit/events?subaccount_id=<id>&type=&limit=&cursor=`: **owner only** (403 otherwise). `subaccount_id` (S2-9) returns only events about that member (`metadata.target_subaccount_id`): notes and moderation of them. Newest first; `limit` ≤ 100 (default 50); `cursor` = the last id. The answer adds `complete` (true once no older event matches) and `filter: {type, subaccountId}`. A malformed id → `400 INVALID_REQUEST`. **A failed read → `503 {code:"AUDIT_READ_FAILED", reason:"unavailable"}`**, never an empty history (it used to answer 200 with `events:[]` and `error`).
+- `POST /verses/:id/members/:subaccountId/notes {note}`: **owner only**. `201 {ok, auditEventId}`; the note reads back in that member's history. A moderator → `403`, nothing written. Notes never appear on the roster or to the member (C6-S2-GOV-RESTRICTION).
+- **Rank is read fresh** (C6-S2-GOV-RANK): a member given a custom role with `verse.members.moderate` becomes a peer at once (`403 rank_peer_or_higher`); when the owner removes that role, they rank as a member again.
+- Fixtures: `members.history.page`, `members.history.read-failed`, `members.note.saved`, `members.refused.rank-custom-peer` (with `members.refused.rank`). Database proof: panel-writes D6–D7.
+
 #### C6-S2-GOV-ACCESS One access tool (owner O9)
 
 The approve/deny tool is the canonical one (it matches the server since C6-CH-GRANT):
@@ -822,6 +859,13 @@ The approve/deny tool is the canonical one (it matches the server since C6-CH-GR
 - `PATCH /verses/:id/accessRequests/:requestId {status: "approved"|"denied"|"cancelled"}`: owner only. `approved` creates the grant and is safe to resend. `404 ACCESS_REQUEST_UNAVAILABLE` once decided, or when the channel, room or requester is gone.
 - Grants: `recipeState.channel_grants`; `DELETE /verses/:id/channels/:channelId/grants/:userId` revokes one.
 - A requester can't withdraw their own request (no route). The dismiss-only declared queue is not a decision tool.
+
+**One ChannelAccessPage (S2-9, android CP04-CONTRACT-01 R4).** One page, owner only, three decisions. A moderator gets `403` for each, with nothing changed.
+- **Approve:** `PATCH … {status:"approved"}` → `200 {request, grant:{id, channelId, userId, status:"active"}}`. Resending it after a lost answer → the same answer with `replayed:true`, from the committed grant; no second audit.
+- **Decline:** `PATCH … {status:"denied"}` → `200 {request}`. **Resending the same decline → `200 {request, replayed:true}`, nothing written** (S2-9; it used to answer 404). `cancelled` works the same way. Approving a declined request → `404 ACCESS_REQUEST_UNAVAILABLE`.
+- **Withdraw an existing grant:** `DELETE …/grants/:userId` → `200 {revoked:true, grant:{id, channelId, userId, status:"revoked"}}`. **Resending it → `404 CHANNEL_GRANT_NOT_FOUND`** (no active grant). After an uncertain withdrawal, re-read `recipeState.channel_grants`: if the grant is gone, the withdrawal holds.
+- Before the grants migration, approval answers `409 ACCESS_APPROVAL_UNSUPPORTED` (unchanged).
+- Fixtures: `access.request.created`, `access.request.already-granted`, `access.approve.confirmed`, `access.approve.replayed`, `access.decline.confirmed`, `access.decline.replayed`, `access.refused.unavailable-request`, `access.grant.withdrawn`, `access.grant.not-found`, `access.refused.owner-only`. Database proof: the B6 grants proof (`verseB6ChannelGrants.pgproof.mjs`, the approve function and rollback); the decline replay is handler-level (I).
 
 #### C6-S2-ACT Activity entries (LG-ALL-LOG-01/02)
 
@@ -915,6 +959,13 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-9 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 8 (android #812 R1–R4, iMac #813 SR-CE9-01, directive #127):
+- C6-S2-GOV-REPORTS: deciding needs `verse.moderation.resolve`; typed 403s; `reason` on every refusal; the same decision is `replayed`; the per-recipe target matrix; the Showcase declaration delta (specified, not applied).
+- C6-S2-GOV-INVITES (new): `id`/`token_tail` on create; creation is not delivery; no token in logs (SR-CE9-01).
+- C6-S2-GOV-HISTORY (new): `subaccount_id` filter, `complete`, `503 AUDIT_READ_FAILED`.
+- C6-S2-GOV-ACCESS: the decline replay; withdrawal retry semantics.
+- C6-S2-GOV-ROLES: truthful labels and `recipeApplicable`; the migration #2 wording corrected; CP04-AUTH-ANALYTICS-01 named.
+- 27 new fixtures and one changed (`roles.removed.confirmed`). |
 | S2-8 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 7 (iMac #805): C6-S2-GOV-ROLES. Without migration #2, holder-clearing removals are refused before any write (`503 ROLE_REMOVAL_UNAVAILABLE`); the unsafe fallback clear is removed; release order: #2 before the API. Fixture `roles.removal-unavailable` |
 | S2-7 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 6:
 - C6-S2-WORK-HELD (new);

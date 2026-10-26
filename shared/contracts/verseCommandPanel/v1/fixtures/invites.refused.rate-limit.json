@@ -1,0 +1,11 @@
+{
+  "contract": "C6-S2-GOV-INVITES",
+  "case": "A sixth link within the hour by the same person: try again later.",
+  "resultState": "unavailable",
+  "status": 429,
+  "body": {
+    "error": "You have created too many invites for this verse recently. Try again later.",
+    "code": "INVITE_RATE_LIMIT_ACTOR",
+    "traceId": "<trace id>"
+  }
+}

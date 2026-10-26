@@ -1,0 +1,35 @@
+{
+  "contract": "C6-S2-GOV-REPORTS",
+  "case": "The same decision sent again after a lost answer: `replayed`, nothing rewritten.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "report": {
+      "id": 1,
+      "verse_id": 71,
+      "target_type": "user",
+      "channel_id": null,
+      "room_id": null,
+      "message_id": null,
+      "reported_user_id": 9,
+      "reason": "harassment",
+      "details": null,
+      "status": "resolved",
+      "severity": null,
+      "created_at": "2026-10-24T10:00:00Z",
+      "updated_at": null,
+      "resolved_at": "2026-10-26T09:00:00.000Z",
+      "resolved_by": 8,
+      "resolution_note": "Spoke to them.",
+      "reporter": {
+        "kind": "member",
+        "isYou": false
+      },
+      "target_summary": null
+    },
+    "resourceModeration": null,
+    "replayed": true,
+    "available": true,
+    "traceId": "<trace id>"
+  }
+}

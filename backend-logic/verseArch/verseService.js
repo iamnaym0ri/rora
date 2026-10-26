@@ -5554,13 +5554,21 @@ function safeErr(err) {
   };
 }
 
+// VERSE-B6S2 (iMac SR-CE9-01): the matched route TEMPLATE ("/verses/join/:token"),
+// never the requested URL. A path can carry a credential (an invite token) and
+// the shared log minimizer keeps relative paths.
+function routeTemplate(req) {
+  const path = typeof req?.route?.path === "string" ? req.route.path : null;
+  return path ? `${typeof req.baseUrl === "string" ? req.baseUrl : ""}${path}` : undefined;
+}
+
 function logError({ traceId, where, req, extra, err }) {
   // One structured blob per failure → easy filtering in logs
   const payload = {
     level: "error",
     traceId,
     where,
-    route: req?.originalUrl,
+    route: routeTemplate(req),
     method: req?.method,
     userId: req?.user?.id,
     extra: extra || {},
@@ -19468,6 +19476,11 @@ export async function createVerseInvite(req, res) {
     }
 
     return res.status(201).json({
+      // VERSE-B6S2 (android CP04-CONTRACT-01 R2): the row's id and tail, so a
+      // client whose answer was lost can find this link in GET /invites (which
+      // never carries tokens) and revoke it by id, instead of minting another.
+      id: invite?.id ?? null,
+      token_tail: invite?.token_tail || null,
       token,
       // CANONICAL_INVITE_URL: frontend must use this value directly.
       // Do not reconstruct from window.location.origin.
@@ -19479,7 +19492,7 @@ export async function createVerseInvite(req, res) {
       traceId,
     });
   } catch (err) {
-    if (["blocked_contact", "contact_authority_unavailable", "dm_policy_blocked"].includes(err?.code)) return res.status(err.status || 403).json({error:"Contact is unavailable",code:err.code});
+    if (["blocked_contact", "contact_authority_unavailable", "dm_policy_blocked"].includes(err?.code)) return res.status(err.status || 403).json({error:"Contact is unavailable",code:err.code,reason:err.code === "contact_authority_unavailable" ? "unavailable" : "contact_unavailable",traceId});
     logError({ traceId, where: "createVerseInvite", req, err });
     return sendError(res, traceId, 500, "Failed to create invite");
   }
@@ -21785,6 +21798,13 @@ export async function resolveVerseChannelAccessRequestHandler(req, res) {
     // A retried approval of a request this owner already approved reaches the
     // approve function, which answers it from the committed grant (C6-CH-GRANT).
     const approvalRetry = status === "approved" && existingStatus === "approved";
+    // VERSE-B6S2 (android CP04-CONTRACT-01 R4): the same for a decline. This
+    // owner already declined (or cancelled) it: the answer is that decision,
+    // with nothing written again.
+    if (existing && (status === "denied" || status === "cancelled") && existingStatus === status
+        && Number(existing.resolved_by) === Number(userId)) {
+      return res.json({ request: existing, replayed: true, traceId });
+    }
     if (!existing || (existingStatus !== "pending" && !approvalRetry)) {
       return res.status(404).json({ error: "Access request unavailable", code: "ACCESS_REQUEST_UNAVAILABLE", traceId });
     }

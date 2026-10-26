@@ -28,6 +28,13 @@
 //   M  Member actions (CP-04, O7) through moderateChannelHubMember: a timeout
 //      reads back on the membership; a moderator can't act on a peer; a kick
 //      reads back; a second kick of the departed member is member_not_active.
+//   D  Decisions (CP-04 increment 2, android #812 R1/R3) through the moderation
+//      router's own handlers, on the live report tables plus the repository's
+//      2026-08-20 hardening and VERSE-B6 open-uniqueness migrations: a custom
+//      role that may review is refused a decision with no write; a moderator's
+//      decision reads back; the same decision again is `replayed`, writes
+//      nothing and keeps who decided and when; an owner's note reads back in
+//      that member's filtered history, and a moderator can't read it.
 //   R  Roles (CP-04): PUT /verses/:id/roles on the database function path: an
 //      unconfirmed removal of a held role answers ROLE_IN_USE and changes
 //      nothing; a confirmed one saves and clears the holder in place (other
@@ -52,6 +59,12 @@ const LIFECYCLE_FNS = read("./fixtures/mainBatch5LivePersonaLifecycle.sql");
 const AUTHORITY = read("../scripts/sql/2026-08-06_self_verse_membership_identity_authority.sql");
 const ROLE_MIGRATION = read("../scripts/sql/B6S2_2026-10-26_verse_custom_role_identity.sql");
 const PROTECTED_TOKENS = read("../scripts/sql/2026-09-13_protected_tokens.sql");
+// The report tables' live shape, as the moderation-plane proof reproduces it from
+// the production catalog, then the repository's migrations on top.
+const PLANE_PROOF = read("./moderationPlaneHardeningPgProof.mjs");
+const REPORTS_LIVE_SHAPE = PLANE_PROOF.slice(PLANE_PROOF.indexOf("const LIVE_SHAPE = `") + "const LIVE_SHAPE = `".length, PLANE_PROOF.indexOf("`;", PLANE_PROOF.indexOf("const LIVE_SHAPE = `")));
+const REPORTS_HARDENING = read("../scripts/sql/2026-08-20_moderation_plane_hardening.sql");
+const REPORTS_OPEN_UNIQUE = read("../scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql");
 const mutateStart = AUTHORITY.indexOf("CREATE OR REPLACE FUNCTION public.mutate_self_verse_membership_v1(");
 const MUTATE_FN = AUTHORITY.slice(mutateStart, AUTHORITY.indexOf("$function$;", mutateStart) + "$function$;".length);
 
@@ -61,6 +74,7 @@ const verseHub = await import("../roraArch/services/verseHubService.js");
 const verseModel = await import("../verseArch/verseModel.js");
 const { default: lifecycleRouter } = await import("../verseArch/lifecycle/verseLifecycleRoutes.js");
 const { default: rolesRouter } = await import("../verseArch/governance/verseRolesRoutes.js");
+const { default: moderationRouter } = await import("../verseArch/moderationRoutes.js");
 
 const results = [];
 const check = (label, ok, detail = "") => results.push({ label, ok: Boolean(ok), detail });
@@ -80,8 +94,8 @@ function handlerOf(router, method, path) {
   const stack = layer.route.stack;
   return stack[stack.length - 1].handle;
 }
-async function call(handler, { user, params = {}, body = {} }) {
-  const req = { user: user ? { id: user } : undefined, params, body, query: {}, headers: {}, get: () => undefined, session: null };
+async function call(handler, { user, params = {}, body = {}, query = {} }) {
+  const req = { user: user ? { id: user } : undefined, params, body, query, headers: {}, get: () => undefined, session: null };
   return await new Promise((resolve, reject) => {
     const res = {
       statusCode: 200, locals: {}, headers: {},
@@ -143,6 +157,10 @@ try {
     CREATE TABLE public.rora (id bigint PRIMARY KEY, username text, name text);
   `);
   await client.query(PROTECTED_TOKENS);
+  await client.query(REPORTS_LIVE_SHAPE);
+  await client.query(REPORTS_HARDENING);
+  await client.query(REPORTS_OPEN_UNIQUE);
+  await client.query("GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role");
   await client.query(`INSERT INTO verses (verse_id, slug, template_key, owner_user_id, visibility, status, compiled_payload, governance) VALUES
     ($1, $2, $3, $4, 'public', 'active', '{"name":"CP09 Hub","manifest":{"recipe":{"key":"channel_hub"}}}', $5::jsonb)`,
   [VERSE, SLUG, TEMPLATE, U.OWNER, JSON.stringify({ roles: ROLES, moderation: { roraAssist: "off" } })]);
@@ -310,6 +328,56 @@ try {
   const crossVerse = await call(verseService.revokeVerseInviteById, { user: U.OWNER, params: { id: String(VERSE), inviteId: String(foreign) } });
   check("I5 an invite of another Verse can't be revoked from this one: 404, no write", crossVerse.status === 404 && writesIn(mark).length === 0
     && (await client.query("SELECT revoked_at FROM verse_invites WHERE id = $1", [foreign])).rows[0].revoked_at === null, JSON.stringify(crossVerse.body));
+
+  // ── D: decisions (CP-04 increment 2, R1/R3) through the moderation router ─
+  const patchReport = handlerOf(moderationRouter, "patch", "/:id/moderation/reports/:reportId");
+  const listQueue = handlerOf(moderationRouter, "get", "/:id/moderation/reports");
+  const addNote = handlerOf(moderationRouter, "post", "/:id/members/:subaccountId/notes");
+  const readHistory = handlerOf(moderationRouter, "get", "/:id/audit/events");
+  // A custom role that may read the queue and nothing more.
+  await client.query(`UPDATE verses SET governance = jsonb_set(governance, '{roles}', (governance->'roles') || '[{"id":"reviewer","label":"Reviewer","capabilities":["verse.moderation.review"]}]'::jsonb) WHERE verse_id = $1`, [VERSE]);
+  await client.query(`INSERT INTO verse_sub_accounts (id, user_id, versetype, verse_id, profiledata, acc_settings) VALUES (725, 25, $1, $2, '{"displayName":"Reviewer"}', '{}')`, [TEMPLATE, VERSE]);
+  await client.query(`INSERT INTO verse_memberships (verse_id, user_id, role, subaccount_id, status, metadata) VALUES ($1, 25, 'member', 725, 'active', '{"custom_role":"reviewer"}')`, [VERSE]);
+  const reportId = (await client.query(`INSERT INTO verse_moderation_reports (verse_id, target_type, reported_user_id, reporter_user_id, reporter_type, reason, status)
+    VALUES ($1, 'user', $2, $3, 'user', 'harassment', 'open') RETURNING id`, [VERSE, U.HELPER, U.MEMBER])).rows[0].id;
+  const reportRow = () => one("SELECT status, resolved_at, resolved_by, resolution_note, updated_at FROM verse_moderation_reports WHERE id = $1", [reportId]);
+  const actionCount = async () => Number((await one("SELECT count(*)::int n FROM verse_moderation_actions WHERE report_id = $1", [reportId])).n);
+  const params = { id: String(VERSE), reportId: String(reportId) };
+
+  const reviewerQueue = await call(listQueue, { user: 25, params: { id: String(VERSE) } });
+  check("D1 the review-only custom role reads the queue (200) and sees the report", reviewerQueue.status === 200
+    && reviewerQueue.body.reports?.some((r) => Number(r.id) === Number(reportId)), JSON.stringify({ status: reviewerQueue.status, n: reviewerQueue.body.reports?.length }));
+  const untouched = JSON.stringify(await reportRow());
+  mark = log.length;
+  const reviewerDecides = await call(patchReport, { user: 25, params, body: { status: "resolved" } });
+  check("D2 it can't decide: 403 MODERATION_RESOLVE_REQUIRED, no write, the row reads back unchanged", reviewerDecides.status === 403
+    && reviewerDecides.body.code === "MODERATION_RESOLVE_REQUIRED" && writesIn(mark).length === 0 && JSON.stringify(await reportRow()) === untouched
+    && await actionCount() === 0, JSON.stringify(reviewerDecides.body));
+  const decided = await call(patchReport, { user: U.MOD, params, body: { status: "resolved", resolution_note: "Spoke to them." } });
+  const decidedRow = await reportRow();
+  check("D3 the moderator resolves it: 200; the row reads back resolved, by the moderator, with the note; one action row", decided.status === 200
+    && decidedRow.status === "resolved" && Number(decidedRow.resolved_by) === U.MOD && decidedRow.resolved_at && decidedRow.resolution_note === "Spoke to them."
+    && await actionCount() === 1 && decided.body.replayed === undefined, JSON.stringify({ status: decided.status, row: decidedRow }));
+  mark = log.length;
+  const replay = await call(patchReport, { user: U.OWNER, params, body: { status: "resolved", resolution_note: "Spoke to them." } });
+  check("D4 the same decision again (another operator, after a lost answer): 200 replayed, no write; who and when are kept; still one action row",
+    replay.status === 200 && replay.body.replayed === true && writesIn(mark).length === 0 && JSON.stringify(await reportRow()) === JSON.stringify(decidedRow)
+    && await actionCount() === 1, JSON.stringify({ status: replay.status, replayed: replay.body.replayed, writes: writesIn(mark).map((w) => w.table) }));
+  const reopened = await call(patchReport, { user: U.MOD, params, body: { status: "reviewing" } });
+  check("D5 a resolved report can't be reopened: 409 invalid_transition, the row unchanged", reopened.status === 409
+    && reopened.body.reason === "invalid_transition" && (await reportRow()).status === "resolved", JSON.stringify(reopened.body));
+  const note = await call(addNote, { user: U.OWNER, params: { id: String(VERSE), subaccountId: "722" }, body: { note: "Asked to keep posts on topic." } });
+  await call(addNote, { user: U.OWNER, params: { id: String(VERSE), subaccountId: "725" }, body: { note: "Another member's note." } });
+  const history = await call(readHistory, { user: U.OWNER, params: { id: String(VERSE) }, query: { subaccount_id: "722" } });
+  check("D6 the owner's note is saved (201) and reads back in that member's history only; the page is complete", note.status === 201
+    && history.status === 200 && history.body.events?.length >= 1 && history.body.events.every((e) => String(e.metadata?.target_subaccount_id) === "722")
+    && history.body.events.some((e) => Number(e.id) === Number(note.body.auditEventId) && e.metadata.note === "Asked to keep posts on topic.")
+    && history.body.complete === true, JSON.stringify({ note: note.status, n: history.body.events?.length, complete: history.body.complete, error: history.body.error }));
+  const modHistory = await call(readHistory, { user: U.MOD, params: { id: String(VERSE) }, query: { subaccount_id: "722" } });
+  mark = log.length;
+  const modNote = await call(addNote, { user: U.MOD, params: { id: String(VERSE), subaccountId: "722" }, body: { note: "x" } });
+  check("D7 notes and history are the owner's: a moderator can't read the history (403) or write a note (403, no write)",
+    modHistory.status === 403 && modNote.status === 403 && writesIn(mark).length === 0, JSON.stringify({ history: modHistory.status, note: modNote.status }));
 
   // ── M: member actions (CP-04, O7) through the moderation function ─────────
   const moderate = (actor, targetSub, body) => verseService.moderateChannelHubMember({ verseId: VERSE, actorUserId: actor, targetSubAccId: targetSub, action: body.action, payload: body });

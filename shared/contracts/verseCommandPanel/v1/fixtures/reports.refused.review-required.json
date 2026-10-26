@@ -1,0 +1,12 @@
+{
+  "contract": "C6-S2-GOV-REPORTS",
+  "case": "A member opens the queue.",
+  "resultState": "refused_permission",
+  "status": 403,
+  "body": {
+    "error": "Only owner or mod can view the queue",
+    "code": "MODERATION_REVIEW_REQUIRED",
+    "reason": "not_authorized",
+    "traceId": "<trace id>"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "contract": "C6-S2-GOV-ACCESS",
+  "case": "A moderator tries to decide a request.",
+  "resultState": "refused_permission",
+  "status": 403,
+  "body": {
+    "error": "Only the verse owner can manage rooms",
+    "traceId": "<trace id>"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "contract": "C6-S2-GOV-HISTORY",
+  "case": "The history read fails: not an empty history.",
+  "resultState": "unavailable",
+  "status": 503,
+  "body": {
+    "error": "Audit history could not be read",
+    "code": "AUDIT_READ_FAILED",
+    "reason": "unavailable",
+    "traceId": "<trace id>"
+  }
+}

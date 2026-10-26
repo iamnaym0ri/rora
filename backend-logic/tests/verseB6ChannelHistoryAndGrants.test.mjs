@@ -353,3 +353,111 @@ describe("Q6: approval admits; the request flow is truthful", () => {
     expect(missing.body.code).toBe("CHANNEL_GRANT_NOT_FOUND");
   });
 });
+
+// ─── VERSE-B6S2 android CP04-CONTRACT-01 (#812) R4: one ChannelAccessPage ────
+// The owner approves, declines, or withdraws an existing grant. A member files
+// a request; there is no route for a member to withdraw their own (C6-S2-GOV-ACCESS).
+describe("R4: the owner's access decisions, each safe to send again", () => {
+  const resolve = (userId, status, requestId = "701") => invoke(service.resolveVerseChannelAccessRequestHandler, req({ userId, params: { id: "1", requestId }, body: { status } }));
+  const declineLikeTheDatabase = () => mocks.model.resolveVerseChannelAccessRequest.mockImplementation(async ({ requestId, verseId, resolverUserId, status }) => {
+    const row = mocks.state.requests.get(Number(requestId));
+    if (!row || Number(row.verse_id) !== Number(verseId) || row.status !== "pending") return null;
+    const next = { ...row, status, resolved_by: resolverUserId, resolved_at: "2026-10-26T09:00:00.000Z" };
+    mocks.state.requests.set(row.id, next);
+    return next;
+  });
+
+  test("a decline sent again after a lost answer is answered replayed: one write, one audit", async () => {
+    declineLikeTheDatabase();
+    const first = await resolve(10, "denied");
+    expect(first.statusCode).toBe(200);
+    expect(first.body.request).toMatchObject({ status: "denied", resolved_by: 10 });
+    expect(first.body.replayed).toBeUndefined();
+    const again = await resolve(10, "denied");
+    expect(again.statusCode).toBe(200);
+    expect(again.body).toMatchObject({ replayed: true, request: { status: "denied" } });
+    expect(mocks.model.resolveVerseChannelAccessRequest).toHaveBeenCalledTimes(1);
+    expect(mocks.audit).toHaveBeenCalledTimes(1);
+    // Approving a declined request is not a retry: refused.
+    expect((await resolve(10, "approved")).statusCode).toBe(404);
+    expect(mocks.state.grants.size).toBe(0);
+  });
+
+  test("only the owner decides: a moderator is refused and nothing changes", async () => {
+    declineLikeTheDatabase();
+    const byMod = await resolve(12, "denied");
+    expect(byMod.statusCode).toBe(403);
+    expect(mocks.state.requests.get(701).status).toBe("pending");
+    expect(mocks.model.resolveVerseChannelAccessRequest).not.toHaveBeenCalled();
+  });
+
+  test("withdrawing a grant: 200 once; the same withdrawal again is 404 CHANNEL_GRANT_NOT_FOUND (re-read the grants)", async () => {
+    await resolve(10, "approved");
+    const withdraw = () => invoke(service.revokeVerseChannelGrantHandler, req({ userId: 10, params: { id: "1", channelId: "1004", userId: "11" } }));
+    const first = await withdraw();
+    expect(first.body).toMatchObject({ revoked: true, grant: { channelId: 1004, userId: 11, status: "revoked" } });
+    const again = await withdraw();
+    expect(again.statusCode).toBe(404);
+    expect(again.body.code).toBe("CHANNEL_GRANT_NOT_FOUND");
+    expect(mocks.audit).toHaveBeenCalledTimes(2);
+  });
+
+  describe("fixtures", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const { fileURLToPath } = await import("node:url");
+    const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "shared", "contracts", "verseCommandPanel", "v1", "fixtures");
+    const scrub = (value) => JSON.parse(JSON.stringify(value, (key, v) => (key === "traceId" ? "<trace id>" : v)));
+    const check = (name, resultState, note, response) => {
+      const text = `${JSON.stringify(scrub({ contract: "C6-S2-GOV-ACCESS", case: note, resultState, status: response.statusCode, body: response.body }), null, 2)}\n`;
+      const file = path.join(dir, `${name}.json`);
+      if (process.env.UPDATE_CONTRACT_FIXTURES === "1") fs.writeFileSync(file, text);
+      expect(fs.readFileSync(file, "utf8")).toBe(text);
+    };
+    test("access.request.created", async () => {
+      // The real model's answer: `select("id, verse_id, channel_id, user_id, note, status, requested_at")`.
+      mocks.model.insertVerseChannelAccessRequest.mockImplementationOnce(async ({ verseId, channelId, userId, note }) => ({
+        id: 799, verse_id: verseId, channel_id: channelId, user_id: userId, note, status: "pending", requested_at: "2026-10-26T09:00:00.000Z" }));
+      check("access.request.created", "confirmed", "A member asks to join a channel their role can't read.",
+        await invoke(service.createVerseChannelAccessRequestHandler, req({ userId: 11, params: { id: "1", channelId: "1004" }, body: { note: "I help run events." } })));
+    });
+    test("access.request.already-granted", async () => {
+      mocks.state.grants.set("1004:11", { id: 1, channel_id: 1004, user_id: 11, status: "active" });
+      check("access.request.already-granted", "refused_invalid", "A member the owner already admitted asks again.",
+        await invoke(service.createVerseChannelAccessRequestHandler, req({ userId: 11, params: { id: "1", channelId: "1004" } })));
+    });
+    test("access.approve.confirmed", async () => {
+      check("access.approve.confirmed", "confirmed", "The owner approves: the grant is written with the decision.", await resolve(10, "approved"));
+    });
+    test("access.approve.replayed", async () => {
+      await resolve(10, "approved");
+      check("access.approve.replayed", "confirmed", "The same approval again after a lost answer.", await resolve(10, "approved"));
+    });
+    test("access.decline.confirmed", async () => {
+      declineLikeTheDatabase();
+      check("access.decline.confirmed", "confirmed", "The owner declines.", await resolve(10, "denied"));
+    });
+    test("access.decline.replayed", async () => {
+      declineLikeTheDatabase();
+      await resolve(10, "denied");
+      check("access.decline.replayed", "confirmed", "The same decline again after a lost answer.", await resolve(10, "denied"));
+    });
+    test("access.refused.unavailable-request", async () => {
+      declineLikeTheDatabase();
+      await resolve(10, "denied");
+      check("access.refused.unavailable-request", "refused_invalid", "Approving a request that was already declined (or is gone).", await resolve(10, "approved"));
+    });
+    test("access.grant.withdrawn", async () => {
+      await resolve(10, "approved");
+      check("access.grant.withdrawn", "confirmed", "The owner withdraws an existing grant.",
+        await invoke(service.revokeVerseChannelGrantHandler, req({ userId: 10, params: { id: "1", channelId: "1004", userId: "11" } })));
+    });
+    test("access.grant.not-found", async () => {
+      check("access.grant.not-found", "refused_invalid", "No active grant (never granted, or already withdrawn): re-read the grants.",
+        await invoke(service.revokeVerseChannelGrantHandler, req({ userId: 10, params: { id: "1", channelId: "1004", userId: "11" } })));
+    });
+    test("access.refused.owner-only", async () => {
+      check("access.refused.owner-only", "refused_permission", "A moderator tries to decide a request.", await resolve(12, "denied"));
+    });
+  });
+});

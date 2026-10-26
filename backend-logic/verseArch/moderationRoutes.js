@@ -81,6 +81,34 @@ function isOwnerOrMod(access) {
   return can(access?.actor, VERSE_CAPABILITY.MODERATION_REVIEW);
 }
 
+// VERSE-B6S2 (android CP04-CONTRACT-01 R1): READING the queue is
+// `verse.moderation.review`; DECIDING a report is `verse.moderation.resolve`,
+// the capability the role catalog has always declared for it. The PATCH used
+// the review gate, so a custom role granted review only could decide. The
+// built-in moderator holds both, so nothing widens or narrows for it.
+function canResolveReports(access) {
+  return can(access?.actor, VERSE_CAPABILITY.MODERATION_RESOLVE);
+}
+
+// A stable `reason` for every refusal the report service returns, so a client
+// words it without reading the English `error`. The service's strings are the
+// server's own; this maps them once, here.
+function reportRefusalReason(result) {
+  if (result?.reason) return String(result.reason);
+  const status = Number(result?.code) || 500;
+  const text = String(result?.error || "").toLowerCase();
+  if (status === 503) return "unavailable";
+  if (status >= 500) return "lookup_failed";
+  if (status === 409 && text.startsWith("cannot transition")) return "invalid_transition";
+  if (status === 403 && text.includes("escalated")) return "owner_only";
+  if (status === 404 && text.includes("report not found")) return "report_not_found";
+  if (status === 403 && text.includes("report not in this verse")) return "report_not_found";
+  if (status === 404 || (status === 403 && /not in (this verse|supplied)|binding unavailable/.test(text))) return "target_not_found";
+  if (status === 403) return "not_authorized";
+  if (status === 400) return "invalid_request";
+  return "refused";
+}
+
 function rateLimit(prefix, windowSec, limit) {
   return async (req, res, next) => {
     const userId = req.session?.user?.id || req.user?.id;
@@ -120,6 +148,7 @@ router.post(
       if (!result.ok) {
         return res.status(result.code || 500).json({
           error: result.error || "Failed to create report",
+          reason: reportRefusalReason(result),
           available: result.available !== false,
           traceId: tid,
         });
@@ -152,7 +181,7 @@ router.get(
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
       if (!isOwnerOrMod(access)) {
-        return sendError(res, tid, 403, "Only owner or mod can view the queue");
+        return res.status(403).json({ error: "Only owner or mod can view the queue", code: "MODERATION_REVIEW_REQUIRED", reason: "not_authorized", traceId: tid });
       }
 
       const result = await moderationService.listReports({
@@ -198,7 +227,7 @@ router.get(
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
       if (!isOwnerOrMod(access)) {
-        return sendError(res, tid, 403, "Only owner or mod can view the queue");
+        return res.status(403).json({ error: "Only owner or mod can view the queue", code: "MODERATION_REVIEW_REQUIRED", reason: "not_authorized", traceId: tid });
       }
       const result = await moderationService.getReport({ verseId, reportId });
       if (result.error === "read_failed") {
@@ -234,8 +263,8 @@ router.patch(
       if (!Number.isFinite(reportId)) return sendError(res, tid, 400, "Invalid report id");
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
-      if (!isOwnerOrMod(access)) {
-        return sendError(res, tid, 403, "Only owner or mod can update reports");
+      if (!canResolveReports(access)) {
+        return res.status(403).json({ error: "Only owner or mod can update reports", code: "MODERATION_RESOLVE_REQUIRED", reason: "not_authorized", traceId: tid });
       }
 
       const result = await moderationService.patchReport({
@@ -248,6 +277,7 @@ router.patch(
       if (!result.ok) {
         return res.status(result.code || 500).json({
           error: result.error || "Failed to update report",
+          reason: reportRefusalReason(result),
           available: result.available !== false,
           traceId: tid,
         });
@@ -264,6 +294,8 @@ router.patch(
       return res.json({
         report: moderationService.projectVerseReportForQueue(result.report, userId),
         resourceModeration: result.resourceModeration ?? null,
+        // VERSE-B6S2: the same decision sent again (a lost answer) changes nothing.
+        ...(result.replayed ? { replayed: true } : {}),
         available: true,
         traceId: tid,
       });
@@ -364,15 +396,30 @@ router.get(
       // Owner-only per parking2 §10. Mods can be granted later.
       if (!access.isOwner) return sendError(res, tid, 403, "Only owner can read audit history");
 
+      // VERSE-B6S2 (R3): one member's history (notes and moderation of them),
+      // paged to the end with `cursor`, instead of filtering the latest 100.
+      const rawSub = req.query.subaccount_id;
+      const subaccountId = rawSub != null && rawSub !== "" ? Number(rawSub) : null;
+      if (subaccountId != null && (!Number.isSafeInteger(subaccountId) || subaccountId <= 0)) {
+        return res.status(400).json({ error: "Invalid subaccount id", code: "INVALID_REQUEST", reason: "invalid_request", traceId: tid });
+      }
       const result = await auditService.listVerseAuditEvents({
         verseId,
         eventType: req.query.type || null,
+        targetSubaccountId: subaccountId,
         limit: req.query.limit || 50,
         beforeId: req.query.cursor || null,
       });
+      // A failed read is not an empty history.
+      if (result.error === "read_failed") {
+        return res.status(503).json({ error: "Audit history could not be read", code: "AUDIT_READ_FAILED", reason: "unavailable", traceId: tid });
+      }
       return res.json({
         events: result.events,
         nextCursor: result.nextCursor,
+        // `complete`: no older event matches this filter (the window reached the start).
+        complete: result.available !== false && result.nextCursor == null,
+        filter: { type: req.query.type || null, subaccountId },
         available: result.available,
         error: result.error || null,
         traceId: tid,
