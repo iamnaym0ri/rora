@@ -143,7 +143,9 @@ describe("S-GRANT-NAME: owner access lists carry the member's Verse persona", ()
     expect(res.body.access_requests.every((request) => request.member === null)).toBe(true);
   });
 
-  test("pre-migration: no grants table answers [] and requests still carry names", async () => {
+  // S2-14 (iMac #851): an unreadable grant list, a missing table included, is
+  // unavailable, never an empty list (until then this test pinned `[]`).
+  test("pre-migration: no grants table is channel_grants_available:false (no list, not complete) and requests still carry names", async () => {
     const tables = seed();
     delete tables.verse_chat_channel_grants;
     mocks.memory = createMemoryTables(tables, { failures: { "verse_chat_channel_grants:select": Object.assign(new Error("relation \"public.verse_chat_channel_grants\" does not exist"), { code: "42P01" }) } });
@@ -151,8 +153,18 @@ describe("S-GRANT-NAME: owner access lists carry the member's Verse persona", ()
     await getVerseRecipeStateHandler({ user: { id: OWNER }, params: { id: "41" }, query: {}, headers: {}, get: () => undefined }, res);
     const answer = state(res);
     expect(answer.statusCode).toBe(200);
-    expect(answer.body.channel_grants).toEqual([]);
+    expect(answer.body.channel_grants).toBeUndefined();
+    expect(answer.body.channel_grants_available).toBe(false);
+    expect(answer.body.channel_grants_complete).toBe(false);
     expect(answer.body.access_requests.find((request) => request.id === 501).member).toEqual({ subaccountId: 9121, displayName: "Lamplighter" });
+  });
+
+  test("a readable list (S2-14): channel_grants_available:true, complete:true, the grants listed", async () => {
+    mocks.memory = createMemoryTables(seed());
+    const res = await recipeState(OWNER);
+    expect(res.body.channel_grants_available).toBe(true);
+    expect(res.body.channel_grants_complete).toBe(true);
+    expect(Array.isArray(res.body.channel_grants) && res.body.channel_grants.length > 0).toBe(true);
   });
 
   test("names are bounded to 96 characters", async () => {

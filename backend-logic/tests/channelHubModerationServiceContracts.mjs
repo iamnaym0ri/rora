@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+// Migration #4 (iMac SR-EE2-02): report decisions go through one database function.
+import { withReportDecisionRpc } from "./helpers/reportDecisionRpc.mjs";
 
 process.env.SUPABASE_URL ||= "https://example.invalid";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-service-role-key";
@@ -52,12 +54,12 @@ function makeDb(handler) {
       return Promise.resolve(handler(call)).then(resolve, reject);
     }
   }
-  return {
+  return withReportDecisionRpc({
     calls,
     from(table) {
       return new Query(table);
     },
-  };
+  });
 }
 
 async function test(name, fn) {

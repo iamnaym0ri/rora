@@ -18376,15 +18376,19 @@ export async function getVerseDesignVisuals(req, res) {
       logger.warn({ err, verseId, traceId, context: "getVerseDesignVisuals" }, "Pending design images could not be read");
     }
 
+    // VERSE-B6S2 turn 14: the stored image values are canonical (storage-origin)
+    // URLs, so they are projected to the approved media path like every other
+    // Verse read; unprojected, the panel's live-image previews named the private
+    // storage origin.
     return res.json({
       ok: true,
-      showcase: {
+      showcase: projectMediaDeep({
         heroImageUrl: showcase.heroImageUrl || null,
         backgroundImageUrl: showcase.backgroundImageUrl || null,
         browseAnimationUrl: showcase.browseAnimationUrl || null,
         heroImagePosition: showcase.heroImagePosition || null,
         backgroundImagePosition: showcase.backgroundImagePosition || null,
-      },
+      }),
       pending,
       traceId,
     });
@@ -18522,8 +18526,9 @@ export function planVerseDesignVisualPosition({ slotKey, imagePosition, expected
   if (!liveUrl) {
     return { ok: false, status: 409, code: "VISUAL_SLOT_EMPTY", error: "There is no image in this slot to position yet" };
   }
-  if (expectedUrl !== undefined && expectedUrl !== null && String(expectedUrl) !== liveUrl) {
-    return { ok: false, status: 409, code: "VISUAL_SLOT_CHANGED", error: "This image changed. Reload the design images and position it again", currentUrl: liveUrl };
+  // The GET answers the projected form of the live image; compare canonically.
+  if (expectedUrl !== undefined && expectedUrl !== null && (canonicalizeMediaUrl(String(expectedUrl)) || String(expectedUrl)) !== liveUrl) {
+    return { ok: false, status: 409, code: "VISUAL_SLOT_CHANGED", error: "This image changed. Reload the design images and position it again", currentUrl: projectMediaUrl(liveUrl) };
   }
   const position = normalizeVerseDesignImagePosition(match[0]);
   return {
@@ -21510,16 +21515,25 @@ export async function getVerseRecipeStateHandler(req, res) {
         // VERSE-B6S2 (iMac SR-EE2-03): capped at 500; `channel_grants_complete`
         // says whether the list is whole. An absence from a cut list is unknown:
         // GET …/channels/:channelId/grants/:userId reads one grant exactly.
+        // An unreadable list (#851) is `channel_grants_available: false` with
+        // no `channel_grants`, never an empty complete one.
         const bounded = await verseModel.listVerseChannelGrantsBounded({ verseId });
-        out.channel_grants_complete = bounded.complete;
-        out.channel_grants = bounded.grants.map((grant) => ({
-          id: String(grant.id),
-          channelId: Number(grant.channel_id),
-          userId: Number(grant.user_id),
-          accessRequestId: grant.access_request_id == null ? null : Number(grant.access_request_id),
-          grantedAt: grant.created_at,
-        }));
-      } catch (e) { logger.warn({ err: e, verseId, where: "recipeState.channelGrants" }); }
+        out.channel_grants_complete = bounded.complete === true;
+        out.channel_grants_available = bounded.available !== false;
+        if (out.channel_grants_available) {
+          out.channel_grants = bounded.grants.map((grant) => ({
+            id: String(grant.id),
+            channelId: Number(grant.channel_id),
+            userId: Number(grant.user_id),
+            accessRequestId: grant.access_request_id == null ? null : Number(grant.access_request_id),
+            grantedAt: grant.created_at,
+          }));
+        }
+      } catch (e) {
+        logger.warn({ err: e, verseId, where: "recipeState.channelGrants" });
+        out.channel_grants_complete = false;
+        out.channel_grants_available = false;
+      }
     }
     // VERSE-B6 S-GRANT-NAME: the owner's access lists name each member by their
     // persona in THIS Verse (never the Main profile). Additive and owner-only:

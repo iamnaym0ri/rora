@@ -20,10 +20,16 @@ const ident = (name) => {
   if (!IDENT.test(String(name))) throw new Error(`pgRestSubset: unsupported identifier ${name}`);
   return `"${name}"`;
 };
-// A filter column may be a JSON text path, `metadata->>custom_role`.
+// A filter column may be a JSON text path: `metadata->>custom_role`, or nested
+// (turn 14) `metadata->reader->>archivedAt`. JSON keys are restricted to
+// [A-Za-z0-9_] so they can be inlined as quoted literals.
 const filterColumn = (name) => {
-  const path = /^([a-z_][a-z0-9_]*)->>([a-z_][a-z0-9_]*)$/.exec(String(name));
-  return path ? `${ident(path[1])}->>'${path[2]}'` : ident(name);
+  const text = String(name);
+  if (!text.includes("->")) return ident(text);
+  const path = /^([a-z_][a-z0-9_]*)((?:->[A-Za-z_][A-Za-z0-9_]*)*)->>([A-Za-z_][A-Za-z0-9_]*)$/.exec(text);
+  if (!path) throw new Error(`pgRestSubset: unsupported JSON path ${text}`);
+  const middle = path[2] ? path[2].split("->").filter(Boolean).map((key) => `->'${key}'`).join("") : "";
+  return `${ident(path[1])}${middle}->>'${path[3]}'`;
 };
 // `a, b, alias:table(c, d)` → plain columns and many-to-one embeds.
 const parseSelect = (cols) => {
@@ -41,11 +47,17 @@ const columnList = (cols) => {
   if (text === "*") return "*";
   return text.split(",").map((col) => ident(col.trim())).join(", ");
 };
-// Objects go to jsonb as JSON text; arrays stay arrays (pg sends a Postgres array).
+// Objects go to jsonb as JSON text; arrays stay arrays (pg sends a Postgres array),
+// except into a json/jsonb column, where PostgREST sends JSON (turn 14: a
+// jsonb array such as media_admissions.objects; see jsonColumns below).
 const asParam = (value) => (value !== null && typeof value === "object" && !(value instanceof Date) && !Array.isArray(value)
   ? JSON.stringify(value) : value);
 
 export function createPgRestSubset(client, { log = [] } = {}) {
+  // The table's json/jsonb columns (read per write, so a column added later counts).
+  const jsonColumns = async (table) => new Set((await client.query(`
+    SELECT attname FROM pg_attribute WHERE attrelid = to_regclass($1) AND attnum > 0 AND NOT attisdropped
+       AND format_type(atttypid, NULL) IN ('json', 'jsonb')`, [`public.${table}`])).rows.map((r) => r.attname));
   // The single-column foreign key from `table` to `target`, as PostgREST
   // resolves an embed. Anything else (none, several, composite) throws.
   async function manyToOne(table, target) {
@@ -65,6 +77,9 @@ export function createPgRestSubset(client, { log = [] } = {}) {
     const orders = [];
     let op = "select", cols = "*", payload = null, limit = null, offset = 0, returning = false, head = false, upsertOpts = {};
     const p = (value) => { params.push(asParam(value)); return `$${params.length}`; };
+    // A written value: an array into a json/jsonb column is JSON text, as PostgREST sends it.
+    const pw = (json, key, value) => (Array.isArray(value) && json.has(key)
+      ? (params.push(JSON.stringify(value)), `$${params.length}`) : p(value));
     const q = {
       select(columns = "*", opts = {}) {
         if (op === "select") { cols = columns; head = Boolean(opts.head); } else { returning = true; cols = columns; }
@@ -78,7 +93,7 @@ export function createPgRestSubset(client, { log = [] } = {}) {
       in(col, values) { where.push(`${ident(col)}::text = ANY(${p(values.map(String))}::text[])`); return q; },
       is(col, value) {
         if (value !== null) throw new Error("pgRestSubset: is() supports null only");
-        where.push(`${ident(col)} IS NULL`); return q;
+        where.push(`${filterColumn(col)} IS NULL`); return q;
       },
       not(col, operator, value) {
         if (operator === "cs") {
@@ -131,15 +146,18 @@ export function createPgRestSubset(client, { log = [] } = {}) {
           + (orders.length ? ` ORDER BY ${orders.join(", ")}` : "") + (limit != null ? ` LIMIT ${limit}` : "")
           + (offset ? ` OFFSET ${offset}` : "");
       } else if (op === "update") {
-        const sets = Object.entries(payload).map(([key, value]) => `${ident(key)} = ${p(value)}`);
+        const json = await jsonColumns(table);
+        const sets = Object.entries(payload).map(([key, value]) => `${ident(key)} = ${pw(json, key, value)}`);
         sql = `UPDATE ${ident(table)} SET ${sets.join(", ")}${whereSql}${returning ? ` RETURNING ${columnList(cols)}` : ""}`;
       } else if (op === "insert") {
+        const json = await jsonColumns(table);
         const keys = [...new Set(payload.flatMap((row) => Object.keys(row)))];
-        const values = payload.map((row) => `(${keys.map((key) => (key in row ? p(row[key]) : "DEFAULT")).join(", ")})`);
+        const values = payload.map((row) => `(${keys.map((key) => (key in row ? pw(json, key, row[key]) : "DEFAULT")).join(", ")})`);
         sql = `INSERT INTO ${ident(table)} (${keys.map(ident).join(", ")}) VALUES ${values.join(", ")}${returning ? ` RETURNING ${columnList(cols)}` : ""}`;
       } else if (op === "upsert") {
+        const json = await jsonColumns(table);
         const keys = [...new Set(payload.flatMap((row) => Object.keys(row)))];
-        const values = payload.map((row) => `(${keys.map((key) => (key in row ? p(row[key]) : "DEFAULT")).join(", ")})`);
+        const values = payload.map((row) => `(${keys.map((key) => (key in row ? pw(json, key, row[key]) : "DEFAULT")).join(", ")})`);
         const conflict = String(upsertOpts.onConflict || "").split(",").map((c) => c.trim()).filter(Boolean);
         if (!conflict.length) throw new Error("pgRestSubset: upsert without onConflict is outside this proof's subset");
         const merge = keys.filter((key) => !conflict.includes(key));

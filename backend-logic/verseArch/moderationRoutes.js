@@ -297,6 +297,8 @@ router.patch(
         return res.status(result.code || 500).json({
           error: result.error || "Failed to update report",
           reason: reportRefusalReason(result),
+          // VERSE-B6S2 (SR-S214-01): a typed refusal (nothing written) carries its code.
+          ...(result.errorCode ? { code: result.errorCode } : {}),
           // VERSE-B6S2 (iMac SR-EE2-02): someone else's committed decision, read
           // fresh. Nothing was written; the client shows this report.
           ...(result.conflictCode ? { code: result.conflictCode, report: moderationService.projectVerseReportForQueue(result.report, userId) } : {}),

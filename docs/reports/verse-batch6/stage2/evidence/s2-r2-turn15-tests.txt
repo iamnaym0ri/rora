@@ -1,0 +1,113 @@
+VERSE-B6S2 revision 2, server turn 15 (26 Oct 2026, task server-address-review, execution server-mvov5qci-a4u39; iMac #851 on d3a9cf4a)
+Branch server/verse-b6-s2. Commits: 6110956a (fix + migration #4), 211f29b4 (tests), b85716ba (recipeState test restated), then docs.
+No production access. Disposable docker postgres:17 and embedded Postgres only; no .env exists in this worktree.
+
+== 1. Migration #4 files
+feaa1fa994f119a6e8d9a94e3a9152941741d222b49d74b3fef5deaec4208991  backend-logic/scripts/sql/B6S2_2026-10-26_moderation_report_decision.sql
+4ab007f467d1038e073728a0b9ad24c8cc5624d30b96b7ac9e4617bae6b566bd  backend-logic/scripts/sql/B6S2_2026-10-26_moderation_report_decision.rollback.sql
+
+== 2. SR-EE2-02: tests/verseB6S2ReportDecisionPgProof.mjs (postgres:17, two connections as service_role)
+-- 2a. this source
+      "type": "Error",
+      "code": "P0001",
+      "frames": []
+      "type": "Error",
+      "code": "P0001",
+      "frames": []
+      "type": "Error",
+      "code": "P0001",
+      "frames": []
+      "type": "Error",
+      "code": "42883",
+      "frames": []
+PASS T1 setup: the moderator's resolution with note 'original' committed
+     {"ok":true}
+PASS T1 the paused edit held the row: the owner's edit waited for it (two connections)
+     {"mod":"blocked","owner":"blocked"}
+PASS T1 the failed edit answers 500 and the owner's edit 200
+     {"mod":[false,500],"owner":[true,null,"committed second edit"]}
+PASS T1 fresh read: the owner's note survives; history is the resolution and the owner's note, never 'first edit'
+     {"note":"committed second edit","history":[{"action":"resolved","actor_user_id":8,"from_status":"open","to_status":"resolved","note":"original"},{"action":"note_added","actor_user_id":7,"from_status":"resolved","to_status":"resolved","note":"committed second edit"}]}
+PASS T2 the resend waited for the paused decision (two connections)
+     {"first":"blocked","again":"blocked"}
+PASS T2 the failed first answers 500; the resend is NOT 'replayed': it is the decision that committed
+     {"first":[false,500],"again":[true,null,"resolved"]}
+PASS T2 fresh read: resolved by the moderator with exactly one history row; the answer and the row agree
+     {"status":"resolved","history":[{"action":"resolved","actor_user_id":8,"from_status":"open","to_status":"resolved","note":null}]}
+PASS T3 the first commits (200); the resend, held until then, is answered replayed; one history row
+     {"first":[true,null],"again":[true,true],"history":1}
+PASS T4 a failed history insert: 500; the report row is the same version (xmin) and unchanged; no history row
+     {"code":500,"xmin":["756","756"],"status":"open"}
+PASS T5 the calls ran as service_role; EXECUTE is service_role only; SECURITY INVOKER; the history table stays append-only for it
+     {"who":"service_role","service":true,"anon":false,"auth":false,"definer":false,"action_delete":false}
+PASS T6 after the rollback script: the function is gone; a decision answers 503 available:false; the row unchanged, no history
+     {"gone":true,"code":503,"available":false}
+Report decision PostgreSQL proof: 11 passed, 0 failed
+
+-- 2b. NEGATIVE CONTROL: the same file on the pre-fix code (tree of 8437a63d, whose moderation and grant code equals d3a9cf4a: git diff empty)
+      "type": "Error",
+      "code": "P0001",
+      "frames": []
+      "type": "Error",
+      "code": "P0001",
+      "frames": []
+      "type": "Error",
+      "code": "P0001",
+      "frames": []
+PASS T1 setup: the moderator's resolution with note 'original' committed
+     {"ok":true}
+FAIL T1 the paused edit held the row: the owner's edit waited for it (two connections)
+     {"mod":"blocked","owner":"done"}
+PASS T1 the failed edit answers 500 and the owner's edit 200
+     {"mod":[false,500],"owner":[true,null,"committed second edit"]}
+FAIL T1 fresh read: the owner's note survives; history is the resolution and the owner's note, never 'first edit'
+     {"note":"original","history":[{"action":"resolved","actor_user_id":8,"from_status":"open","to_status":"resolved","note":"original"},{"action":"note_added","actor_user_id":7,"from_status":"resolved","to_status":"resolved","note":"committed second edit"}]}
+FAIL T2 the resend waited for the paused decision (two connections)
+     {"first":"blocked","again":"done"}
+FAIL T2 the failed first answers 500; the resend is NOT 'replayed': it is the decision that committed
+     {"first":[false,500],"again":[true,true,"resolved"]}
+FAIL T2 fresh read: resolved by the moderator with exactly one history row; the answer and the row agree
+     {"status":"open","history":[]}
+FAIL T3 the first commits (200); the resend, held until then, is answered replayed; one history row
+     {"first":[true,null],"again":[true,true],"history":1}
+FAIL T4 a failed history insert: 500; the report row is the same version (xmin) and unchanged; no history row
+     {"code":500,"xmin":["759","761"],"status":"open"}
+PASS T5 the calls ran as service_role; EXECUTE is service_role only; SECURITY INVOKER; the history table stays append-only for it
+     {"who":"service_role","service":true,"anon":false,"auth":false,"definer":false,"action_delete":false}
+FAIL T6 after the rollback script: the function is gone; a decision answers 503 available:false; the row unchanged, no history
+     {"gone":true,"available":true}
+Report decision PostgreSQL proof: 3 passed, 8 failed
+(T1 and T2 fail there exactly as the iMac measured: the note back to 'original' with the owner's history row kept; 'replayed:true' then open with no history. T3, T4 and T6 fail there because that code has no transaction or function; T5 checks the migration's own privileges.)
+
+== 3. Proofs that decide reports through the function
+verseB6S2CommandPanelWritesPgProof (postgres:17, migration #4 loaded): 62 passed, 0 failed (D1-D10 incl. the D8/D9 races); before loading #4: 31 passed, 6 failed (503 available:false, as designed)
+verseB6S2ResourceIntegrityPgProof (embedded, migration #4 loaded): 53/53 passed; before loading #4: 51/53 (P10 503)
+
+== 4. In-memory suites (tests/helpers/reportDecisionRpc.mjs emulates the function's contract; not evidence for the SQL)
+vitest tests/verseB6S2Governance.test.mjs: 117/117 (was 114: + missing-function 503, + PGRST205 and 42P01 on both grant reads incl. the route's 503; the compensation test restated as 'report unchanged, no history')
+vitest tests/verseB6ChannelAccessMembers.test.mjs: 8/8 (pre-migration test restated: channel_grants absent, channel_grants_available:false, complete:false; + a readable-list test)
+node contracts, current vs the unchanged tree (identical result lists; the failures are inherited):
+  verseResourcesEndToEndContract: base 0 ok / 1 not ok; current 0 ok / 1 not ok; diff: none
+  verseResourceModerationContract: base 18 ok / 8 not ok; current 18 ok / 8 not ok; diff: none
+  channelHubModerationServiceContracts: base 6 ok / 2 not ok; current 6 ok / 2 not ok; diff: none
+  inherited (base and current): verseResourcesEndToEndContract 'R5 … lifecycle is certified' (Content availability cannot be verified); verseResourceModerationContract 8 resolver/createReport/moderateResource cases; channelHubModerationServiceContracts 2 createReport cases (.in is not a function / insert)
+
+== 5. Freeze and authority
+client 0973c1d8 + this backend (git archive + rsync): npm run -s test:command-panel-phase2 -> operations contract 18/18; Command Panel freeze (Phase 0a) 9603/9603
+node tests/verseAuthorityMatrix.mjs: 6/6 checks, 216 comparisons; node tests/verseAuthorityParity.mjs: 7/7 checks, 61440 paired assertions
+
+== 6. Whole backend vitest (SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key, --reporter=json)
+tests 2761/2767 failedTests 6
+FAILED tests/essentialScheduler.test.mjs :: durable leases, scheduled ticks, failure retry and restart operate with legal activation false
+FAILED tests/privacyResponse.test.mjs :: refuses a shared directory, symlink and excessive retention
+FAILED tests/privilegeStress.test.mjs :: privileged route stress harness step-up fallback pressure records success and failure run lifecycles
+FAILED tests/privilegeStress.test.mjs :: privileged route stress harness targeted session revocation pressure invalidates only selected sessi
+FAILED tests/runtimeControlsRealtime.test.mjs :: runtime admin controls apply from database on the next operation account bans are enforced on the ne
+FAILED tests/runtimeControlsRealtime.test.mjs :: runtime admin controls apply from database on the next operation account suspensions are enforced on
+(The same 6 inherited failures as turns 12 and 14. A first run before the recipeState test was restated showed 7: the 7th was that test pinning the old 'no table = []' answer.)
+
+== 7. Legal
+re-bound backend-logic/verseArch/verseService.js only (820b89d5… -> ed5d2d8e4f0e6bc634889332e6aa0179bf7b9f8e529b2cdeb6b5a22609db0b20); verseModerationService.js and channelGrants.js are not bound
+node scripts/checkLegalRelease.mjs:
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+activationAllowed: false

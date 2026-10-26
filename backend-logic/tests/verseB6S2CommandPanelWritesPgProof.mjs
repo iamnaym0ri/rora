@@ -10,7 +10,8 @@
 // `req.user`. Database functions are the repository's: the LIVE leave and
 // rejoin functions (tests/fixtures/mainBatch5LivePersonaLifecycle.sql, read
 // 2026-10-18), the live mutate_self_verse_membership_v1 (2026-08-06 authority
-// migration) and B6S2_2026-10-26_verse_custom_role_identity.sql.
+// migration), B6S2_2026-10-26_verse_custom_role_identity.sql and (turn 15)
+// B6S2_2026-10-26_moderation_report_decision.sql.
 //
 //   L  Leave (S10): owner refused with no write; a member leaves → the persona
 //      and membership rows read back dormant with purge_after = left + 30 days;
@@ -74,6 +75,8 @@ const PROTECTED_TOKENS = read("../scripts/sql/2026-09-13_protected_tokens.sql");
 const PLANE_PROOF = read("./moderationPlaneHardeningPgProof.mjs");
 const REPORTS_LIVE_SHAPE = PLANE_PROOF.slice(PLANE_PROOF.indexOf("const LIVE_SHAPE = `") + "const LIVE_SHAPE = `".length, PLANE_PROOF.indexOf("`;", PLANE_PROOF.indexOf("const LIVE_SHAPE = `")));
 const REPORTS_HARDENING = read("../scripts/sql/2026-08-20_moderation_plane_hardening.sql");
+// Migration #4 (iMac SR-EE2-02, #851): a decision and its history in one transaction.
+const REPORT_DECISION = read("../scripts/sql/B6S2_2026-10-26_moderation_report_decision.sql");
 const REPORTS_OPEN_UNIQUE = read("../scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql");
 const mutateStart = AUTHORITY.indexOf("CREATE OR REPLACE FUNCTION public.mutate_self_verse_membership_v1(");
 const MUTATE_FN = AUTHORITY.slice(mutateStart, AUTHORITY.indexOf("$function$;", mutateStart) + "$function$;".length);
@@ -129,6 +132,10 @@ const log = [];
 const writesIn = (from) => log.slice(from).filter((s) => s.op !== "select");
 try {
   await client.connect();
+  // SR-AD8-TEST-01: the leave function's 30 days are calendar days in the
+  // session's time zone. PROOF_SESSION_TZ runs the whole proof in another zone
+  // (e.g. America/Chicago, where 30 days from late October span the DST end).
+  if (process.env.PROOF_SESSION_TZ) await client.query(`SELECT set_config('TimeZone', $1, false)`, [process.env.PROOF_SESSION_TZ]);
   await client.query(`
     CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN;
     CREATE TABLE public.verses (verse_id bigint PRIMARY KEY, slug text, template_key text, is_predefined boolean DEFAULT false,
@@ -170,6 +177,7 @@ try {
   await client.query(REPORTS_LIVE_SHAPE);
   await client.query(REPORTS_HARDENING);
   await client.query(REPORTS_OPEN_UNIQUE);
+  await client.query(REPORT_DECISION);
   // Rooms and channels: the columns verseModel selects and writes (VERSE_CHANNEL_SELECT_COLS).
   // The instance read (RECIPE_INSTANCE_SELECT_COLS) names more columns than L/A needed.
   await client.query(`
@@ -224,12 +232,18 @@ try {
   const left = await call(verseHub.leaveVerse, { user: U.MEMBER, body: { verseId: VERSE, reason: "moving on" } });
   const afterLeave = await persona(721);
   const leftMembership = await membership(U.MEMBER);
-  const windowMs = Date.parse(afterLeave.purge_after) - Date.parse(afterLeave.deactivated_at);
+  // SR-AD8-TEST-01 (iMac #860): the live function sets purge_after = now() + interval '30 days',
+  // calendar days in the session's zone, so the elapsed hours are 720 in UTC (production's
+  // session zone) and 719 or 721 across a DST change. Assert the calendar rule, in the same
+  // session as the call, and report the hours and the zone.
+  const window = await one(`SELECT purge_after = deactivated_at + interval '30 days' AS exact,
+      extract(epoch FROM purge_after - deactivated_at) / 3600 AS hours, current_setting('TimeZone') AS zone
+      FROM verse_sub_accounts WHERE id = 721`);
   check("L2 a member leaves: 200; the answer's purgeAfter / canRejoinBefore are the stored purge_after", left.status === 200
     && left.body.purgeAfter === afterLeave.purge_after && left.body.canRejoinBefore === afterLeave.purge_after, JSON.stringify(left.body));
   check("L3 fresh read: membership inactive; persona dormant with purge_after = left + exactly 30 days; reason kept", leftMembership.status === "inactive"
-    && afterLeave.deactivated_at && windowMs === 30 * 24 * 3600 * 1000 && afterLeave.leave_reason === "moving on" && afterLeave.purged_at === null,
-  `window ${windowMs / 3600000} h`);
+    && afterLeave.deactivated_at && window?.exact === true && afterLeave.leave_reason === "moving on" && afterLeave.purged_at === null,
+  `30 calendar days: ${window?.exact}; ${Number(window?.hours)} h in session zone ${window?.zone}`);
   check("L4 the persona's profile and settings are kept while dormant", JSON.stringify(afterLeave.profiledata) === JSON.stringify(before.profiledata)
     && JSON.stringify(afterLeave.acc_settings) === JSON.stringify(before.acc_settings));
 

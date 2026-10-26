@@ -1,0 +1,13 @@
+{
+  "contract": "C6-S2-GOV-REPORTS",
+  "case": "Migration #4 not applied yet: the decision is refused before any write (SR-S214-01). Not saved; try again after the release.",
+  "resultState": "unavailable",
+  "status": 503,
+  "body": {
+    "error": "moderation backend not available",
+    "reason": "unavailable",
+    "code": "MODERATION_DECISION_UNAVAILABLE",
+    "available": false,
+    "traceId": "<trace id>"
+  }
+}

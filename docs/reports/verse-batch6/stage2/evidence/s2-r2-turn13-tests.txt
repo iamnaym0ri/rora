@@ -1,0 +1,24 @@
+# VERSE-B6S2 revision 2, server turn 13 (2026-10-26): test record (server-progress)
+# Tree: server/verse-b6-s2 over d3a9cf4a: e02f653f (prepared declaration delta), 58d1ed2d (work-create proof), then docs.
+# No product code changed this turn (tests, a check script, a patch file and docs only); the whole-suite result 2757/2763 carries by source equality from d3a9cf4a.
+# Machine: / 15% used (815G free), /dev/shm 0%, memory 6.4Gi available.
+
+## LG-S-recipe-02 (O13) + C6-S2-DECL: the prepared declaration delta (NOT applied)
+docs/reports/verse-batch6/stage2/server/decl-deltas/cp07-declarations.patch (applies cleanly to the head: git apply --check).
+tests/verseB6S2DeclarationDeltaCheck.mjs: 11/11 (the patch on a scratch copy, the real compiler):
+  valid payloads (Showcase, Hub, Reader); Showcase controls publishing, wall-identity, works, materials; Showcase moderation false -> true;
+  Hub autoFocus 2 -> 0; Reader unchanged; computeCompiledRecipeHash unchanged for all three (no drift); the source is untouched.
+Freeze on android 047c0189 + this backend: 9603/9603 without and WITH the patch (freeze-neutral).
+Stored manifests: the config provider serves a valid, revision-matched stored payload, so existing Verses take the declarations on their next compile; a recompile pass for existing Verses would be a row rewrite (owner decision at release).
+
+## CP-09: Reader and Showcase creation on a database
+tests/verseB6S2WorkCreatePgProof.mjs (I-PG service, docker postgres:17, live shapes + live functions md5-checked): 6/6.
+  W0 md5 of record_client_operation_v1 and create_verse_post = production's (2026-10-21 capture).
+  W1 keyed Reader create -> row + receipt read back; W2 resend -> operationReplayed, one row/receipt; W3 changed body -> 409 idempotency_conflict;
+  W4 keyed Showcase create (title, series) -> row + receipt; W5 unkeyed -> create_verse_post, no receipt.
+  First run 5/6: W0 compared two JSON objects whose key order differed (equal md5 values); fixed by comparing sorted keys. Proof code, not product.
+  The writer's fire-and-forget hooks log 42P01 (no moderation/observation tables here), caught by design.
+
+## Statements
+LG-ALL-design-02: the release-to-config half is proven (verseB6S2AdminConfigRoutePgProof V1-V3, at d3a9cf4a). The upload/admission half (storage + MEDIA_SAFETY admission/release on one database) is LEFT.
+LG-R-recipe-03 (curator): the server fixes are set 1's (S2-R-FAV, verseB6S2CommandPanelSettings I 7/7, 4cc22448); the curator profile write is carried (R-11, I). No database proof: LEFT.

@@ -38,6 +38,8 @@ const mocks = vi.hoisted(() => {
 });
 
 const { createMemoryTables } = await import("./helpers/memoryTables.mjs");
+// Migration #4 (iMac SR-EE2-02): report decisions go through one database function.
+const { REPORT_DECISION_RPC, reportDecisionHandler } = await import("./helpers/reportDecisionRpc.mjs");
 
 // The in-memory double returns whole rows whatever `select` names. This
 // defect class IS a column list (the membership read without `metadata`), so
@@ -193,6 +195,7 @@ beforeEach(() => {
         return [{ ...target }];
       },
       lifecycle_hidden_subjects: () => [],
+      [REPORT_DECISION_RPC]: reportDecisionHandler(() => mocks.memory.client),
     },
   });
 });
@@ -971,6 +974,18 @@ describe("cp-v2 fixtures, CP-04 increment 2 (android #812)", async () => {
     check("reports.refused.decided-elsewhere", "C6-S2-GOV-REPORTS", "stale", "Someone else already decided it (or decided meanwhile): nothing written; the committed report comes back (SR-EE2-02).",
       await decide(U.OWNER, 1, { status: "resolved" }));
   });
+  test("reports.refused.decision-unavailable", async () => {
+    // SR-S214-01: before migration #4 is applied, every decision is refused with nothing written.
+    const realRpc = mocks.memory.client.rpc;
+    mocks.memory.client.rpc = async (name, args) => (name === REPORT_DECISION_RPC
+      ? { data: null, error: { code: "PGRST202", message: `Could not find the function public.${REPORT_DECISION_RPC}` } }
+      : realRpc(name, args));
+    try {
+      check("reports.refused.decision-unavailable", "C6-S2-GOV-REPORTS", "unavailable",
+        "Migration #4 not applied yet: the decision is refused before any write (SR-S214-01). Not saved; try again after the release.",
+        await decide(U.MOD, 1, { status: "resolved" }));
+    } finally { mocks.memory.client.rpc = realRpc; }
+  });
   test("reports.refused.transition", async () => {
     await decide(U.MOD, 1, { status: "resolved" });
     check("reports.refused.transition", "C6-S2-GOV-REPORTS", "refused_invalid", "Reopening a resolved report.",
@@ -1185,12 +1200,37 @@ describe("SR-EE2-02: a decision committed meanwhile is never overwritten", () =>
     expect(reportRow(1)).toMatchObject({ status: "resolved", resolved_by: U.MOD });
   });
 
-  test("a failed history write undoes only this decision (the compensation is conditional on what it wrote)", async () => {
+  // #851: the decision and its history are one database transaction (migration
+  // #4); this double emulates its rollback. The SQL, its locking and the iMac's
+  // two interleavings: tests/verseB6S2ReportDecisionPgProof.mjs.
+  test("a failed history write leaves the report exactly as it was and writes no history (one transaction)", async () => {
     mocks.failures["verse_moderation_actions:insert"] = { message: "fixture outage" };
     const before = structuredClone(reportRow(1));
+    const actions = actionCount(1);
     const res = await decide(U.MOD, 1, { status: "resolved" });
     expect(res.status).toBeGreaterThanOrEqual(500);
-    expect(reportRow(1)).toMatchObject({ status: before.status, resolved_by: before.resolved_by ?? null });
+    // A table row has every column; the seeded double omits NULL ones.
+    const present = (row) => Object.fromEntries(Object.entries(row).filter(([, value]) => value != null));
+    expect(present(reportRow(1))).toEqual(present(before));
+    expect(actionCount(1)).toBe(actions);
+  });
+
+  test("without the decision function (migration #4 not applied): 503, available:false, nothing written", async () => {
+    const realRpc = mocks.memory.client.rpc;
+    mocks.memory.client.rpc = async (name, args) => (name === REPORT_DECISION_RPC
+      ? { data: null, error: { code: "PGRST202", message: `Could not find the function public.${REPORT_DECISION_RPC}` } }
+      : realRpc(name, args));
+    const before = structuredClone(reportRow(1));
+    const writes = mocks.memory.writes.length;
+    try {
+      const res = await decide(U.MOD, 1, { status: "resolved" });
+      expect(res.status).toBe(503);
+      expect(res.body.available).toBe(false);
+      // SR-S214-01: typed, so C6-S2-RS classifies it `unavailable` ("Not saved"), not `uncertain`.
+      expect(res.body).toMatchObject({ code: "MODERATION_DECISION_UNAVAILABLE", reason: "unavailable" });
+    } finally { mocks.memory.client.rpc = realRpc; }
+    expect(reportRow(1)).toEqual(before);
+    expect(mocks.memory.writes.slice(writes).filter((w) => w.table.startsWith("verse_moderation"))).toEqual([]);
   });
 });
 
@@ -1238,5 +1278,25 @@ describe("SR-EE2-03: a capped grant list proves no absence; the exact read does"
     expect(await verseModelLive.readChannelGrantStatus({ verseId: VERSE, channelId: 31, userId: 1000 })).toMatchObject({ state: "revoked" });
     mocks.memory.tables.verse_chat_channel_grants = mocks.memory.tables.verse_chat_channel_grants.slice(0, 3);
     expect((await verseModelLive.listVerseChannelGrantsBounded({ verseId: VERSE })).complete).toBe(true);
+  });
+
+  // #851: a read that fails is unknown, never `none` or an empty complete list,
+  // whatever the failure (a schema-cache miss proves nothing about storage).
+  test.each([["PGRST205", "schema cache"], ["42P01", "missing relation"]])("%s (%s): the exact read fails (503 at the route), the bounded list is unavailable, not complete", async (code) => {
+    mocks.memory.tables.verse_chat_channel_grants = [];
+    expect(await verseModelLive.readChannelGrantStatus({ verseId: VERSE, channelId: 31, userId: 1000 })).toMatchObject({ state: "none" });
+    expect(await verseModelLive.listVerseChannelGrantsBounded({ verseId: VERSE })).toMatchObject({ grants: [], complete: true, available: true });
+    mocks.failures["verse_chat_channel_grants:select"] = { code, message: "relation \"public.verse_chat_channel_grants\" does not exist" };
+    await expect(verseModelLive.readChannelGrantStatus({ verseId: VERSE, channelId: 31, userId: 1000 })).rejects.toMatchObject({ code });
+    expect(await verseModelLive.listVerseChannelGrantsBounded({ verseId: VERSE })).toEqual({ grants: [], complete: false, available: false });
+    const { readVerseChannelGrantHandler } = await import("../verseArch/verseService.js");
+    const res = await new Promise((resolve, reject) => {
+      const out = { statusCode: 200, status(c) { this.statusCode = c; return this; }, set() { return this; }, setHeader() {},
+        json(body) { resolve({ status: this.statusCode, body }); return this; } };
+      Promise.resolve(readVerseChannelGrantHandler({ user: { id: U.OWNER }, params: { id: String(VERSE), channelId: "31", userId: "1000" },
+        headers: {}, get: () => undefined }, out)).catch(reject);
+    });
+    expect(res.status).toBe(503);
+    expect(res.body).toMatchObject({ code: "CHANNEL_GRANT_READ_FAILED", reason: "unavailable" });
   });
 });
