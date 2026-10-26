@@ -5,13 +5,12 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 ## 1. RESUME HERE (rewritten every turn)
 
 - **Last turn:** `server-contract-request` (#841), revision 2 turn 12, 2026-10-26, plus the interrupted address-review (#832/#835). Report `stage2/server/cp-r2-turn12.md`, contracts S2-11.
-- **PUSH PENDING:** after the 26 Oct reboot the SSH agent is down (`~/.ssh/rora-agent.sock` refuses connections). Local commits c5ee6fbc, 5a5167af, 02eac877 and the docs commit are **not on origin**; published `blocked`. On the retry: `git push origin server/verse-b6-s2`, then publish the server-source in the blocked message (if the head is unchanged, repost it).
+- **Pushed on the retry** (a2, the owner reloaded the SSH agent): `c8f43b1b..6b2c80ec`, plus this context commit; the server-source is published from it.
 - **Done:**
   - **SR-EE2-01..04:** decisions need review and resolve; compare-and-set decisions (409 REVISION_CONFLICT); the exact grant read plus `channel_grants_complete`; a replay told apart from the target effect.
   - **SR-C8F-01:** inventory corrected; admin-config route proof 13/13 (design-05/06 closed, search release half, Reader identity); outlet pause/resume.
   - **CP03-FREEZE-02:** one entry (9603/9603 on android `0973c1d8`).
 - **Next:**
-  1. Push and publish.
   2. iMac re-review of this delta only.
   3. With android's round: the C6-S2-DECL deltas (Showcase moderation, LG-C-recipe-05 autoFocus); LG-S-recipe-02 (O13) still to map.
   4. Gaps: search upload/admission; Reader and Showcase creation on a database.
@@ -95,3 +94,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-26 r2 t7–t9: SR-D55-01 fallback + CP03-FREEZE-01 (`fb33769f`); SR-CE9-01 + android #812 R1–R4, S2-9 (`ee289ddc`, #821); round-contract on `4c74528c`: changes-required (#824).
 - 10-26 r2 turn 10 (`server-continue-after-source`): CP04-AUTH-ANALYTICS-01 (analytics on analytics.view, no built-in change); CP-09 write inventory (37 SW rows; +26 I-PG checks). Published `server-source`.
 - 10-26 r2 turn 12 (`server-contract-request` + the address-review recovery): SR-EE2-01..04, SR-C8F-01, CP03-FREEZE-02; push blocked (SSH agent down after the reboot).
+- 10-26 r2 turn 12 retry (a2): agent reloaded; pushed; server-source published.
