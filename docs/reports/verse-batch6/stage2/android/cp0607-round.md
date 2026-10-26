@@ -1,6 +1,14 @@
 # CP-06/07 increment 4 — Android implementation and proof
 
-26 Oct 2026. Task `android-incorporate-server`, execution `android-mvptw2ky-g9ngd`, retry a2. Client base `755fc0508d7913c6d3e18ad94a4e54aab6281685`; exact server-source #934 `511c70a02ef1f4a527cce81de9d05af6d54a729d`, merged as `4300c908748f20f4bfe63485f8262982f34c3f85`. This report will record the build-gate result before publication. The implementation and table are not an installed or owner-accepted claim.
+26 Oct 2026. Task `android-incorporate-server`, execution `android-mvptw2ky-g9ngd`, retry a2. Client base `755fc0508d7913c6d3e18ad94a4e54aab6281685`; exact server-source #934 `511c70a02ef1f4a527cce81de9d05af6d54a729d`, merged as `4300c908748f20f4bfe63485f8262982f34c3f85`. Product checkpoint **2ec20a6d4702f65075d6a36c2224b1cada6262c3**. Publication adds checkpoint docs only. **BLOCKED by owner pause before build.** The implementation and table are not an installed or owner-accepted claim.
+
+## Build pause and exact next step
+
+`check_go(android-build)` returned `go:false`, reason **"owner pause is in effect; checkpoint and end your turn"**. No build command, freeze run, fixture build or install was executed. There is therefore **no evidenced freeze-delta request** in this handoff. This is a paused checkpoint, not a consumable installed client-round. No automatic retry of the gate.
+
+Owner action, when ready: resume the paused relay scope in the dashboard or use `relay admin resume global` (and `relay admin resume android` if Android has its own pause). These commands are documented in the relay CLI; the gate did not identify which pause scope is active. The coordinator then resumes this saved increment4 for normal gated build, any server-owned freeze reconciliation, A16 fixture/ordinary proof and the one family client-round. Agents must not clear the owner's pause themselves.
+
+Phone cleanup: no input gesture or screen change this turn. Before/after account30, profile/mr.jj, journal, localStorage, cookies/session and scripts match. Zero drafts/actions. CP05 APK26a74c0f remains installed. Keyboard hidden; own lock released; no adb forwards. Only the owned cp0607 browser and Vite4197 process were closed; other servers/checkouts untouched. Receipt: `cp0607-evidence/retry-preservation.json`.
 
 ## Recovered state and scope
 
@@ -17,7 +25,7 @@ CP05 carry: human review uses _moderation to say Awaiting review; decided refusa
 - I/F: `node --test tests/contracts/verseCommandPanel.cp0607.test.mjs tests/contracts/verseCommandPanel.cp05-family.test.mjs tests/contracts/verseCommandPanel.cp05-recovery.test.mjs tests/contracts/verseCommandPanel.cp05-s2-23.test.mjs`: **104/104**. Tests include real compiled sections for analytics-only custom roles, setup count negatives, 3recipes×4tiers, Reader400/403/422 independent outcomes, comments exact payload/403/503 and CP05 human/decided outcomes.
 - I/browser: named Playwright CLI cp0607, real components + in-memory fixture, **27 captures/checks,0page errors,0viewport overflow**. Real serializer Insights in all3schemes, visitor no privileged reads, custom no-analytics, stale Health, authored/technical Back, Hub channel edit+freshRooms+Back, origin-hook return and comments lost-response GET with exactly1PATCH. Empty, unavailable, denied, long-name, old-summary, CSS130/200 variants. CSS scaling is not an OS-font/device pass.
 - C: actual server routes/serializer and existing Main seams traced. Supplied I/D evidence is attributed in the [per-setting proof table](cp0607-setting-proof-table.md), not rerun. No real business action was performed.
-- Lint: changed product files0errors;3inherited verseNav hook warnings, not changed by this family. `git diff --check` clean.
+- Lint: changed product files0errors;3inherited verseNav hook warnings, not changed by this family. Product `git diff --check` clean; committed raw test logs retain6 whitespace warnings (failure formatting), not product defects.
 - Raw failures remain in `cp0607-evidence/`. Initial unit38/39 and delta98/99 reproduced the missing Hub description projection (product defect); adding its actual navbar/identity projection resolved it. Browser initial "N/A shown" exposed historical N/A rows (product defect); history now filters metrics whose current envelope is not_applicable. Browser second `.check()` expected an immediate controlled-checkbox change despite the deliberately lost response (fixture assertion issue); `.click()` plus status/read assertions proves the asynchronous contract. These raw runs are not relabelled PASS.
 - Legal: exactly the changed existing frontend binding (`verseNav.jsx`) refreshed. `checkLegalRelease` reports the same4 inherited prerequisite/selection/evidence issues; activationAllowed=false.
 - P2: none for this family yet. I: as above. C: source and compatibility. D: only supplied server proofs. O: design gate acceptance was on cc688ebc, not this family.
