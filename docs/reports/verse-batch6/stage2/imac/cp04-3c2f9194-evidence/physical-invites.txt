@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp04-3c2f9194-evidence/physical-invites.py", line 3, in <module>
+    check('invite fixture form still current',"return location.origin==='capacitor://b6-reader-fixture.local'&&document.querySelector('.cp-task-heading h2').textContent==='Create invite link';")
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp04-3c2f9194-evidence/cp04flow.py", line 13, in check
+    value=read(condition);log({'assertion':name,'value':value});assert value,name;print('PASS '+name,flush=True)
+AssertionError: invite fixture form still current

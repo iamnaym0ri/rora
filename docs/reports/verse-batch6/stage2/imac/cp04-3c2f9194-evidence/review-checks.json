@@ -1,0 +1,103 @@
+{
+  "checks": [
+    {
+      "name": "ordinary152exact_noFixture",
+      "pass": true
+    },
+    {
+      "name": "fixture97plusKnownAssociationRoute",
+      "pass": true
+    },
+    {
+      "name": "preservationAllRowsDurablePush",
+      "pass": true
+    },
+    {
+      "name": "realJournalUntouchedDuringFixture",
+      "pass": true
+    },
+    {
+      "name": "sameSigning",
+      "pass": true
+    },
+    {
+      "name": "lockReleasedAndAutomationStopped",
+      "pass": true
+    },
+    {
+      "name": "all67PairedOuterZero",
+      "pass": true
+    },
+    {
+      "name": "SaveEntirelyAboveKeyboard",
+      "pass": true
+    },
+    {
+      "name": "role-130-keyboardFocusVisible",
+      "pass": true
+    },
+    {
+      "name": "role-200-typingFocusVisible",
+      "pass": true
+    },
+    {
+      "name": "DEFECT-role-refused-after-saveNoticeOffscreen",
+      "pass": true
+    },
+    {
+      "name": "DEFECT-revision-conflict-after-saveNoticeOffscreen",
+      "pass": true
+    },
+    {
+      "name": "DEFECT-role-in-use-after-saveNoticeOffscreen",
+      "pass": true
+    },
+    {
+      "name": "CASonePUTthenGETdraftNoPending",
+      "pass": true
+    },
+    {
+      "name": "CASexplicitReapplyKeepsGreeter",
+      "pass": true
+    },
+    {
+      "name": "muteCommittedAndFreshReads",
+      "pass": true
+    },
+    {
+      "name": "unmuteCommittedAndFreshReads",
+      "pass": true
+    },
+    {
+      "name": "banCommittedAndFreshReads",
+      "pass": true
+    },
+    {
+      "name": "unbanCommittedAndFreshReads",
+      "pass": true
+    },
+    {
+      "name": "kickCommittedAndFreshReads",
+      "pass": true
+    },
+    {
+      "name": "allReportDecisionsAndActionOnly",
+      "pass": true
+    },
+    {
+      "name": "DEFECT-OfferedContentNoteCleared",
+      "pass": true
+    },
+    {
+      "name": "oneInviteDeleteThenGET",
+      "pass": true
+    },
+    {
+      "name": "DiscardNoPUT",
+      "pass": true
+    }
+  ],
+  "passed": 24,
+  "allPassed": true,
+  "meaning": "DEFECT checks prove the negative observation; they do not pass the product."
+}

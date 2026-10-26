@@ -1,0 +1,171 @@
+{
+  "at": "2026-10-26T19:56:56.647Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=channel_hub&page=invites",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "H2",
+    "rect": {
+      "x": 20,
+      "y": 167,
+      "width": 374,
+      "height": 28.59375,
+      "top": 167,
+      "right": 394,
+      "bottom": 195.59375,
+      "left": 20
+    },
+    "outline": "3px none rgb(240, 245, 244)",
+    "boxShadow": "none"
+  },
+  "body": "CP-04 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nActive invite links\nEvery link this Verse has minted, newest first. Revoking one is immediate and cannot be undone \u2014 anyone still holding it simply stops being able to join.\n<last 6 characters of the token>state: activeexpires: 2026-11-02T09:00:00.000Zuses: 0\nRevoke link",
+  "statuses": [],
+  "controls": [
+    {
+      "label": null,
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 56,
+        "width": 72.765625,
+        "height": 20,
+        "top": 56,
+        "right": 72.765625,
+        "bottom": 76,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "reports",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 72.765625,
+        "y": 56,
+        "width": 61.921875,
+        "height": 20,
+        "top": 56,
+        "right": 134.6875,
+        "bottom": 76,
+        "left": 72.765625
+      }
+    },
+    {
+      "label": null,
+      "text": "invites",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 134.6875,
+        "y": 56,
+        "width": 58.015625,
+        "height": 20,
+        "top": 56,
+        "right": 192.703125,
+        "bottom": 76,
+        "left": 134.6875
+      }
+    },
+    {
+      "label": null,
+      "text": "access",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 192.703125,
+        "y": 56,
+        "width": 60.46875,
+        "height": 20,
+        "top": 56,
+        "right": 253.171875,
+        "bottom": 76,
+        "left": 192.703125
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Revoke link",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 347.59375,
+        "width": 107.546875,
+        "height": 46,
+        "top": 347.59375,
+        "right": 127.546875,
+        "bottom": 393.59375,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 783,
+        "top": 113,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 783,
+      "clientHeight": 783
+    },
+    {
+      "class": "v-command-panel-control-surface",
+      "rect": {
+        "x": 20,
+        "y": 203.59375,
+        "width": 374,
+        "height": 190,
+        "top": 203.59375,
+        "right": 394,
+        "bottom": 393.59375,
+        "left": 20
+      },
+      "scrollTop": 0,
+      "scrollHeight": 190,
+      "clientHeight": 190
+    }
+  ],
+  "requests": [
+    {
+      "url": "/verses/71/invites",
+      "method": "get"
+    }
+  ],
+  "operations": []
+}

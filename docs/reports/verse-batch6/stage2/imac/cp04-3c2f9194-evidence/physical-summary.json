@@ -1,0 +1,18 @@
+{
+  "nativeInputCounts": {
+    "nativeTap": 114,
+    "nativeType": 12,
+    "nativeSwipe": 34,
+    "nativeKeyboardDone": 8,
+    "nativeSaveRevealSwipe": 1,
+    "nativeCancelInviteConfirmation": 1,
+    "nativeConfirmInviteRevoke": 1
+  },
+  "totalLoggedNativeInputs": 171,
+  "pairedCaptureCount": 67,
+  "allPairedCapturesOuterZero": true,
+  "syntheticAccount": 999071,
+  "fixtureOrigin": "capacitor://b6-reader-fixture.local",
+  "androidNativeInputsSuppliedNotPerformedHere": 100,
+  "CSSScaleIsNotOSDynamicType": true
+}

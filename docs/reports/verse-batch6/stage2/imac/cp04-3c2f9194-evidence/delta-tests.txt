@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: reader/owner: exact manifest AND capability for invite/report
+ok 1 - reader/owner: exact manifest AND capability for invite/report
+  ---
+  duration_ms: 16.017262
+  type: 'test'
+  ...
+# Subtest: reader/mod: exact manifest AND capability for invite/report
+ok 2 - reader/mod: exact manifest AND capability for invite/report
+  ---
+  duration_ms: 5.036607
+  type: 'test'
+  ...
+# Subtest: reader/member: exact manifest AND capability for invite/report
+ok 3 - reader/member: exact manifest AND capability for invite/report
+  ---
+  duration_ms: 2.074094
+  type: 'test'
+  ...
+# Subtest: reader/visitor: exact manifest AND capability for invite/report
+ok 4 - reader/visitor: exact manifest AND capability for invite/report
+  ---
+  duration_ms: 1.929312
+  type: 'test'
+  ...
+# Subtest: showcase_wall/owner: exact manifest AND capability for invite/report
+ok 5 - showcase_wall/owner: exact manifest AND capability for invite/report
+  ---
+  duration_ms: 2.192517
+  type: 'test'
+  ...
+# Subtest: showcase_wall/mod: exact manifest AND capability for invite/report
+ok 6 - showcase_wall/mod: exact manifest AND capability for invite/report
+  ---
+  duration_ms: 1.56268
+  type: 'test'
+  ...
+# Subtest: showcase_wall/member: exact manifest AND capability for invite/report
+ok 7 - showcase_wall/member: exact manifest AND capability for invite/report
+  ---
+  duration_ms: 2.038559
+  type: 'test'
+  ...
+# Subtest: showcase_wall/visitor: exact manifest AND capability for invite/report
+ok 8 - showcase_wall/visitor: exact manifest AND capability for invite/report
+  ---
+  duration_ms: 1.045718
+  type: 'test'
+  ...
+# Subtest: staff queue uses section declaration, old Showcase stays absent
+ok 9 - staff queue uses section declaration, old Showcase stays absent
+  ---
+  duration_ms: 0.454142
+  type: 'test'
+  ...
+# Subtest: O9 exact existing access destination replaces dismiss-only surface and false notification copy
+ok 10 - O9 exact existing access destination replaces dismiss-only surface and false notification copy
+  ---
+  duration_ms: 3.375111
+  type: 'test'
+  ...
+# Subtest: rank refuses {"id":9,"status":"active","role":"mod"}
+ok 11 - rank refuses {"id":9,"status":"active","role":"mod"}
+  ---
+  duration_ms: 0.891688
+  type: 'test'
+  ...
+# Subtest: rank refuses {"id":9,"status":"active","role":"member","custom_role":"helper"}
+ok 12 - rank refuses {"id":9,"status":"active","role":"member","custom_role":"helper"}
+  ---
+  duration_ms: 0.136391
+  type: 'test'
+  ...
+# Subtest: rank refuses {"id":9,"status":"active","role":"owner"}
+ok 13 - rank refuses {"id":9,"status":"active","role":"owner"}
+  ---
+  duration_ms: 0.092068
+  type: 'test'
+  ...
+# Subtest: rank refuses {"id":30,"status":"active","role":"member"}
+ok 14 - rank refuses {"id":30,"status":"active","role":"member"}
+  ---
+  duration_ms: 0.084899
+  type: 'test'
+  ...
+# Subtest: owner can assign custom roles; moderator cannot ban or assign
+ok 15 - owner can assign custom roles; moderator cannot ban or assign
+  ---
+  duration_ms: 0.296711
+  type: 'test'
+  ...
+# Subtest: timeout projection and historical status choose real actions
+ok 16 - timeout projection and historical status choose real actions
+  ---
+  duration_ms: 0.962466
+  type: 'test'
+  ...
+# Subtest: role wire strips holder metadata but preserves immutable identity and hidden grants
+ok 17 - role wire strips holder metadata but preserves immutable identity and hidden grants
+  ---
+  duration_ms: 0.380233
+  type: 'test'
+  ...
+# Subtest: resource action after another person decided: status first, no resend until explicit retry
+ok 18 - resource action after another person decided: status first, no resend until explicit retry
+  ---
+  duration_ms: 1.545019
+  type: 'test'
+  ...
+# Subtest: every server role rejection has readable copy without exposing the reason code
+ok 19 - every server role rejection has readable copy without exposing the reason code
+  ---
+  duration_ms: 2.017588
+  type: 'test'
+  ...
+# Subtest: real validator errors preserve every actionable reason
+ok 20 - real validator errors preserve every actionable reason
+  ---
+  duration_ms: 0.666544
+  type: 'test'
+  ...
+# Subtest: over-limit from the real validator explains how to proceed
+ok 21 - over-limit from the real validator explains how to proceed
+  ---
+  duration_ms: 0.407429
+  type: 'test'
+  ...
+# Subtest: ordinary-save conflict names server roles, including a role missing from the stale draft
+ok 22 - ordinary-save conflict names server roles, including a role missing from the stale draft
+  ---
+  duration_ms: 12.916134
+  type: 'test'
+  ...
+# Subtest: unknown reason remains a safe refusal; unrelated errors use the command boundary
+ok 23 - unknown reason remains a safe refusal; unrelated errors use the command boundary
+  ---
+  duration_ms: 0.22309
+  type: 'test'
+  ...
+# Subtest: role start binds a durable draft to the read revision
+ok 24 - role start binds a durable draft to the read revision
+  ---
+  duration_ms: 71.116109
+  type: 'test'
+  ...
+# Subtest: role save sends the opened revision and fresh-reads confirmed response
+ok 25 - role save sends the opened revision and fresh-reads confirmed response
+  ---
+  duration_ms: 42.969903
+  type: 'test'
+  ...
+# Subtest: role removal sends the opened revision and fresh-reads confirmed response
+ok 26 - role removal sends the opened revision and fresh-reads confirmed response
+  ---
+  duration_ms: 20.246445
+  type: 'test'
+  ...
+# Subtest: 409 fixture reloads, keeps draft and concurrent role; only explicit second save retries
+ok 27 - 409 fixture reloads, keeps draft and concurrent role; only explicit second save retries
+  ---
+  duration_ms: 37.07698
+  type: 'test'
+  ...
+# Subtest: failed conflict reload keeps draft and prevents another write
+ok 28 - failed conflict reload keeps draft and prevents another write
+  ---
+  duration_ms: 27.441016
+  type: 'test'
+  ...
+# Subtest: missing or malformed read revision never sends or journals an unguarded save
+ok 29 - missing or malformed read revision never sends or journals an unguarded save
+  ---
+  duration_ms: 55.761126
+  type: 'test'
+  ...
+# Subtest: invalid revision server response is a failed save, never a validation instruction or raw code
+ok 30 - invalid revision server response is a failed save, never a validation instruction or raw code
+  ---
+  duration_ms: 9.938261
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 984.990256

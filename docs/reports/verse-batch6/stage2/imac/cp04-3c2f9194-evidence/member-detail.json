@@ -1,0 +1,285 @@
+{
+  "at": "2026-10-26T19:45:19.234Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=reader",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "H2",
+    "rect": {
+      "x": 76,
+      "y": 174.703125,
+      "width": 318,
+      "height": 28.59375,
+      "top": 174.703125,
+      "right": 394,
+      "bottom": 203.296875,
+      "left": 76
+    },
+    "outline": "3px none rgb(48, 43, 36)",
+    "boxShadow": "none"
+  },
+  "body": "CP-04 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nMember persona\n\nMember\n\nTimeout\nRemove member\nBan\nChange role\nOwner only\nAdd private note\nMember history\nReport member",
+  "statuses": [],
+  "controls": [
+    {
+      "label": null,
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 56,
+        "width": 72.765625,
+        "height": 20,
+        "top": 56,
+        "right": 72.765625,
+        "bottom": 76,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "reports",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 72.765625,
+        "y": 56,
+        "width": 61.921875,
+        "height": 20,
+        "top": 56,
+        "right": 134.6875,
+        "bottom": 76,
+        "left": 72.765625
+      }
+    },
+    {
+      "label": null,
+      "text": "invites",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 134.6875,
+        "y": 56,
+        "width": 58.015625,
+        "height": 20,
+        "top": 56,
+        "right": 192.703125,
+        "bottom": 76,
+        "left": 134.6875
+      }
+    },
+    {
+      "label": null,
+      "text": "access",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 192.703125,
+        "y": 56,
+        "width": 60.46875,
+        "height": 20,
+        "top": 56,
+        "right": 253.171875,
+        "bottom": 76,
+        "left": 192.703125
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 167,
+        "width": 44,
+        "height": 44,
+        "top": 167,
+        "right": 64,
+        "bottom": 211,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Timeout",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 268,
+        "width": 374,
+        "height": 64,
+        "top": 268,
+        "right": 394,
+        "bottom": 332,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Remove member",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 332,
+        "width": 374,
+        "height": 64,
+        "top": 332,
+        "right": 394,
+        "bottom": 396,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Ban",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 396,
+        "width": 374,
+        "height": 64,
+        "top": 396,
+        "right": 394,
+        "bottom": 460,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Change role",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 460,
+        "width": 374,
+        "height": 64,
+        "top": 460,
+        "right": 394,
+        "bottom": 524,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Add private note",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 579,
+        "width": 374,
+        "height": 64,
+        "top": 579,
+        "right": 394,
+        "bottom": 643,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Member history",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 643,
+        "width": 374,
+        "height": 64,
+        "top": 643,
+        "right": 394,
+        "bottom": 707,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Report member",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 732,
+        "width": 374,
+        "height": 64,
+        "top": 732,
+        "right": 394,
+        "bottom": 796,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 783,
+        "top": 113,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 783,
+      "clientHeight": 783
+    }
+  ],
+  "requests": [
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    },
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    }
+  ],
+  "operations": []
+}

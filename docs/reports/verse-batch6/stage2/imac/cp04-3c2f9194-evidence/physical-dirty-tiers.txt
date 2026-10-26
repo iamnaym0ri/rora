@@ -1,0 +1,15 @@
+{"capture": "role-130-keyboard", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 20, "y": 276.1875, "width": 374, "height": 53.1875, "top": 276.1875, "right": 394, "bottom": 329.375, "left": 20}, "outline": "2px solid rgb(240, 245, 244)", "boxShadow": "none"}}
+{"capture": "role-200-rescaled-keyboard", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 20, "y": 328.1875, "width": 374, "height": 70, "top": 328.1875, "right": 394, "bottom": 398.1875, "left": 20}, "outline": "2px solid rgb(240, 245, 244)", "boxShadow": "none"}}
+{"capture": "dirty-sheet-200", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BUTTON", "rect": {"x": 21, "y": 392.609375, "width": 372, "height": 44, "top": 392.609375, "right": 393, "bottom": 436.609375, "left": 21}, "outline": "3px none rgb(240, 245, 244)", "boxShadow": "none"}}
+PASS dirty Back shows Rora sheet
+PASS Keep editing retains draft
+PASS explicit Discard returns role list without PUT
+{"capture": "dirty-discard-200", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 197, "width": 318, "height": 57.1875, "top": 197, "right": 394, "bottom": 254.1875, "left": 76}, "outline": "3px none rgb(240, 245, 244)", "boxShadow": "none"}}
+{"capture": "moderator-peer", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 174.703125, "width": 318, "height": 28.59375, "top": 174.703125, "right": 394, "bottom": 203.296875, "left": 76}, "outline": "3px none rgb(48, 46, 42)", "boxShadow": "none"}}
+PASS moderator peer and private-note controls absent
+{"capture": "moderator-member", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 174.703125, "width": 318, "height": 28.59375, "top": 174.703125, "right": 394, "bottom": 203.296875, "left": 76}, "outline": "3px none rgb(48, 46, 42)", "boxShadow": "none"}}
+PASS moderator member actions exclude owner powers
+{"capture": "member-tier-report-entry", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 174.703125, "width": 318, "height": 28.59375, "top": 174.703125, "right": 394, "bottom": 203.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+PASS member report uses native user target intent
+{"capture": "visitor-no-members", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS visitor does not fetch members or roles

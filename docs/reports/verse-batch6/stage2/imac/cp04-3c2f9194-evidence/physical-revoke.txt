@@ -1,0 +1,13 @@
+{"ok": true, "elements": [{"id": "11020000-0000-0000-6354-000000000000", "label": "Cancel", "rect": {"y": 520, "x": 63, "width": 140, "height": 48}}]}
+PASS revoke cancel sends no DELETE
+{"ok": true, "elements": []}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp04-3c2f9194-evidence/physical-revoke.py", line 9, in <module>
+    log({'nativeConfirmInviteRevoke':run(I,'tap-element','--label','OK')});time.sleep(.4)
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp04-3c2f9194-evidence/phone.py", line 8, in run
+    def run(*args):return json.loads(subprocess.check_output(args,text=True,timeout=55))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 424, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('/Users/josh/.local/share/rora-ios-device/bin/iphone', 'tap-element', '--label', 'OK')' returned non-zero exit status 1.

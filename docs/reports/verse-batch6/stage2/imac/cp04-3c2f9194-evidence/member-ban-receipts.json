@@ -1,0 +1,494 @@
+{
+  "requests": [
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    },
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    },
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    },
+    {
+      "url": "/verses/71/members/9703/moderate",
+      "method": "post",
+      "body": {
+        "action": "mute",
+        "note": "Fixture timeout note",
+        "durationMinutes": 60
+      }
+    },
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    },
+    {
+      "intent": "REFRESH_VERSE_MEMBERS",
+      "payload": {
+        "verseId": 71,
+        "subaccount_id": 9703
+      }
+    },
+    {
+      "url": "/verses/71/members/9703/moderate",
+      "method": "post",
+      "body": {
+        "action": "unmute"
+      }
+    },
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    },
+    {
+      "intent": "REFRESH_VERSE_MEMBERS",
+      "payload": {
+        "verseId": 71,
+        "subaccount_id": 9703
+      }
+    },
+    {
+      "url": "/verses/71/members/9703/moderate",
+      "method": "post",
+      "body": {
+        "action": "ban"
+      }
+    },
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    },
+    {
+      "intent": "REFRESH_VERSE_MEMBERS",
+      "payload": {
+        "verseId": 71,
+        "subaccount_id": 9703
+      }
+    }
+  ],
+  "data": {
+    "members": [
+      {
+        "id": 7,
+        "membership_id": 701,
+        "subaccount_id": 9701,
+        "role": "owner",
+        "custom_role": null,
+        "status": "active",
+        "joined_at": "2026-10-01T00:00:00Z",
+        "display_name": "Owner persona",
+        "username": null,
+        "avatar_url": null,
+        "banner_url": null,
+        "bio": "",
+        "links": [],
+        "metadata": {
+          "identifier": "ch-71-7"
+        },
+        "restriction": null
+      },
+      {
+        "id": 8,
+        "membership_id": 702,
+        "subaccount_id": 9702,
+        "role": "mod",
+        "custom_role": null,
+        "status": "active",
+        "joined_at": "2026-10-02T00:00:00Z",
+        "display_name": "Mod persona",
+        "username": null,
+        "avatar_url": null,
+        "banner_url": null,
+        "bio": "",
+        "links": [],
+        "metadata": {
+          "identifier": "ch-71-8"
+        },
+        "restriction": null
+      },
+      {
+        "id": 9,
+        "membership_id": 703,
+        "subaccount_id": 9703,
+        "role": "member",
+        "custom_role": null,
+        "status": "banned",
+        "joined_at": "2026-10-03T00:00:00Z",
+        "display_name": "Member persona",
+        "username": null,
+        "avatar_url": null,
+        "banner_url": null,
+        "bio": "",
+        "links": [],
+        "metadata": {
+          "identifier": "ch-71-9"
+        },
+        "restriction": null
+      },
+      {
+        "id": 10,
+        "membership_id": 704,
+        "subaccount_id": 9704,
+        "role": "member",
+        "custom_role": "helper",
+        "status": "active",
+        "joined_at": "2026-10-04T00:00:00Z",
+        "display_name": "Helper persona",
+        "username": null,
+        "avatar_url": null,
+        "banner_url": null,
+        "bio": "",
+        "links": [],
+        "metadata": {
+          "identifier": "ch-71-10"
+        },
+        "restriction": null
+      },
+      {
+        "id": 11,
+        "membership_id": 705,
+        "subaccount_id": 9705,
+        "role": "member",
+        "custom_role": "curator",
+        "status": "active",
+        "joined_at": "2026-10-05T00:00:00Z",
+        "display_name": "Curator persona",
+        "username": null,
+        "avatar_url": null,
+        "banner_url": null,
+        "bio": "",
+        "links": [],
+        "metadata": {
+          "identifier": "ch-71-11"
+        },
+        "restriction": {
+          "mutedUntil": "2026-10-26T10:00:00.000Z"
+        }
+      },
+      {
+        "id": 12,
+        "membership_id": 706,
+        "subaccount_id": 9706,
+        "role": "mod",
+        "custom_role": null,
+        "status": "active",
+        "joined_at": "2026-10-06T00:00:00Z",
+        "display_name": "Mod2 persona",
+        "username": null,
+        "avatar_url": null,
+        "banner_url": null,
+        "bio": "",
+        "links": [],
+        "metadata": {
+          "identifier": "ch-71-12"
+        },
+        "restriction": null
+      }
+    ],
+    "roles": [
+      {
+        "id": "curator",
+        "label": "Curator",
+        "capabilities": [
+          "verse.resources.manage",
+          "verse.resources.view"
+        ]
+      },
+      {
+        "id": "helper",
+        "label": "Helper",
+        "capabilities": [
+          "verse.members.view",
+          "verse.members.moderate"
+        ],
+        "holderCount": 1
+      }
+    ],
+    "reports": [
+      {
+        "id": 7,
+        "verse_id": 71,
+        "target_type": "resource",
+        "channel_id": null,
+        "room_id": null,
+        "message_id": "00000000-0000-4000-8000-000000000001",
+        "reported_user_id": null,
+        "reason": "other",
+        "details": null,
+        "status": "open",
+        "severity": null,
+        "created_at": "2026-10-24T16:00:00Z",
+        "updated_at": null,
+        "resolved_at": null,
+        "resolved_by": null,
+        "resolution_note": null,
+        "reporter": {
+          "kind": "member",
+          "isYou": false
+        },
+        "resource_snapshot": {
+          "title": "Price list",
+          "resourceType": "pdf"
+        },
+        "target_summary": {
+          "kind": "resource",
+          "title": "Price list"
+        }
+      },
+      {
+        "id": 6,
+        "verse_id": 71,
+        "target_type": "verse",
+        "channel_id": null,
+        "room_id": null,
+        "message_id": null,
+        "reported_user_id": null,
+        "reason": "other",
+        "details": null,
+        "status": "open",
+        "severity": null,
+        "created_at": "2026-10-24T15:00:00Z",
+        "updated_at": null,
+        "resolved_at": null,
+        "resolved_by": null,
+        "resolution_note": null,
+        "reporter": {
+          "kind": "member",
+          "isYou": false
+        },
+        "target_summary": {
+          "kind": "verse",
+          "name": "Another Lay"
+        }
+      },
+      {
+        "id": 5,
+        "verse_id": 71,
+        "target_type": "channel",
+        "channel_id": 31,
+        "room_id": null,
+        "message_id": null,
+        "reported_user_id": null,
+        "reason": "other",
+        "details": null,
+        "status": "open",
+        "severity": null,
+        "created_at": "2026-10-24T14:00:00Z",
+        "updated_at": null,
+        "resolved_at": null,
+        "resolved_by": null,
+        "resolution_note": null,
+        "reporter": {
+          "kind": "member",
+          "isYou": false
+        },
+        "target_summary": {
+          "kind": "channel",
+          "name": "general"
+        }
+      },
+      {
+        "id": 4,
+        "verse_id": 71,
+        "target_type": "post",
+        "channel_id": null,
+        "room_id": null,
+        "message_id": "601",
+        "reported_user_id": null,
+        "reason": "other",
+        "details": null,
+        "status": "open",
+        "severity": null,
+        "created_at": "2026-10-24T13:00:00Z",
+        "updated_at": null,
+        "resolved_at": null,
+        "resolved_by": null,
+        "resolution_note": null,
+        "reporter": {
+          "kind": "member",
+          "isYou": false
+        },
+        "target_summary": {
+          "kind": "post",
+          "title": "Night Market",
+          "excerpt": null
+        }
+      },
+      {
+        "id": 3,
+        "verse_id": 71,
+        "target_type": "message",
+        "channel_id": 31,
+        "room_id": null,
+        "message_id": "502",
+        "reported_user_id": null,
+        "reason": "spam",
+        "details": null,
+        "status": "open",
+        "severity": null,
+        "created_at": "2026-10-24T12:00:00Z",
+        "updated_at": null,
+        "resolved_at": null,
+        "resolved_by": null,
+        "resolution_note": null,
+        "reporter": {
+          "kind": "member",
+          "isYou": false
+        },
+        "target_summary": {
+          "kind": "message",
+          "excerpt": null,
+          "held": true,
+          "author": "Member persona",
+          "channel": "general"
+        }
+      },
+      {
+        "id": 2,
+        "verse_id": 71,
+        "target_type": "message",
+        "channel_id": 31,
+        "room_id": null,
+        "message_id": "501",
+        "reported_user_id": null,
+        "reason": "spam",
+        "details": null,
+        "status": "open",
+        "severity": null,
+        "created_at": "2026-10-24T11:00:00Z",
+        "updated_at": null,
+        "resolved_at": null,
+        "resolved_by": null,
+        "resolution_note": null,
+        "reporter": {
+          "kind": "member",
+          "isYou": false
+        },
+        "target_summary": {
+          "kind": "message",
+          "excerpt": "Buy followers now xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\u2026",
+          "held": false,
+          "author": "Curator persona",
+          "channel": "general"
+        }
+      },
+      {
+        "id": 1,
+        "verse_id": 71,
+        "target_type": "user",
+        "channel_id": null,
+        "room_id": null,
+        "message_id": null,
+        "reported_user_id": 9,
+        "reason": "harassment",
+        "details": null,
+        "status": "open",
+        "severity": null,
+        "created_at": "2026-10-24T10:00:00Z",
+        "updated_at": null,
+        "resolved_at": null,
+        "resolved_by": null,
+        "resolution_note": null,
+        "reporter": {
+          "kind": "member",
+          "isYou": false
+        },
+        "target_summary": {
+          "kind": "member",
+          "displayName": "Member persona",
+          "subaccountId": 9703
+        }
+      }
+    ],
+    "events": [
+      {
+        "id": 3,
+        "created_at": "2026-10-26T19:46:06.575Z",
+        "metadata": {
+          "action": "ban",
+          "target_subaccount_id": 9703
+        }
+      },
+      {
+        "id": 2,
+        "created_at": "2026-10-26T19:45:55.261Z",
+        "metadata": {
+          "action": "unmute",
+          "target_subaccount_id": 9703
+        }
+      },
+      {
+        "id": 1,
+        "created_at": "2026-10-26T19:45:42.913Z",
+        "metadata": {
+          "action": "mute",
+          "note": "Fixture timeout note",
+          "durationMinutes": 60,
+          "target_subaccount_id": 9703
+        }
+      }
+    ],
+    "invites": [
+      {
+        "id": 1001,
+        "token_tail": "<last 6 characters of the token>",
+        "status": "active",
+        "revocable": true,
+        "created_by": 7,
+        "created_at": "2026-10-26T09:00:01.001Z",
+        "expires_at": "2026-11-02T09:00:00.000Z",
+        "max_uses": null,
+        "use_count": 0,
+        "created_by_name": null,
+        "created_by_username": null
+      }
+    ],
+    "rolesRevision": "1111111111111111"
+  },
+  "operations": []
+}

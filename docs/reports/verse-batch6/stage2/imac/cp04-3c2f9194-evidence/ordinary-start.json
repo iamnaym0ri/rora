@@ -1,0 +1,24 @@
+{
+  "at": "2026-10-26T20:04:18.879Z",
+  "origin": "capacitor://app.rorasocial.com",
+  "path": "/profile/<preserved-account>",
+  "fixture": false,
+  "tabs": [
+    {
+      "tag": "BUTTON",
+      "label": "Feed",
+      "text": "",
+      "rect": {
+        "x": 45,
+        "y": 806,
+        "width": 42,
+        "height": 42,
+        "top": 806,
+        "right": 87,
+        "bottom": 848,
+        "left": 45
+      }
+    }
+  ],
+  "rawEvidenceSha256": "b4bb40a1c4a8437508a0ae2d63b802bef551f8cd1cb6c4314356eabc0b612256"
+}

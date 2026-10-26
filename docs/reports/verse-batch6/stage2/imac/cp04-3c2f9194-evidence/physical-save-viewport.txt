@@ -1,0 +1,2 @@
+{"capture": "role-200-full-save-keyboard", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 20, "y": -1804.8125, "width": 374, "height": 70, "top": -1804.8125, "right": 394, "bottom": -1734.8125, "left": 20}, "outline": "2px solid rgb(240, 245, 244)", "boxShadow": "none"}}
+PASS full Save action above keyboard after internal scroll
