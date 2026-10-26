@@ -15,7 +15,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../..");
@@ -34,7 +34,7 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 // ── 1. The result contract ──────────────────────────────────────────────────
 {
   const t = section("result");
-  const mod = await import(FRONTEND("commands/commandResult.js"));
+  const mod = await import(pathToFileURL(FRONTEND("commands/commandResult.js")).href);
   const S = mod.COMMAND_RESULT_STATE;
 
   t("declares exactly the six states the brief names", (() => {
@@ -86,7 +86,7 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 // ── 2. The handler registry ─────────────────────────────────────────────────
 {
   const t = section("registry");
-  const reg = await import(FRONTEND("commands/commandHandlerRegistry.js"));
+  const reg = await import(pathToFileURL(FRONTEND("commands/commandHandlerRegistry.js")).href);
   const surface = JSON.parse(read(resolve(HERE, "commandPanelFreeze/frozen/intent-surface.json")));
   const inventory = JSON.parse(read(resolve(HERE, "commandPanelFreeze/frozen/command-inventory.json")));
 
@@ -146,8 +146,8 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 // ── 3. Confirmation at the boundary ─────────────────────────────────────────
 {
   const t = section("confirmation");
-  const conf = await import(FRONTEND("commands/commandConfirmation.js"));
-  const reg = await import(FRONTEND("commands/commandHandlerRegistry.js"));
+  const conf = await import(pathToFileURL(FRONTEND("commands/commandConfirmation.js")).href);
+  const reg = await import(pathToFileURL(FRONTEND("commands/commandHandlerRegistry.js")).href);
 
   const actions = Object.values(conf.DESTRUCTIVE_ACTION);
   const noCopy = actions.filter((a) => !conf.destructiveActionPrompt(a, { displayName: "X" }));
@@ -265,7 +265,7 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 // ── 5. Runtime dispatch acknowledgement (the headline silent failure) ───────
 {
   const t = section("runtime-ack");
-  const bridge = await import(FRONTEND("commands/runtimeEventBridge.js"));
+  const bridge = await import(pathToFileURL(FRONTEND("commands/runtimeEventBridge.js")).href);
 
   // Simulate the browser's synchronous dispatch semantics, which is what makes
   // the acknowledgement race-free.
@@ -441,7 +441,7 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 {
   const t = section("mute");
   const { resolveMuteState, createChannelHubChatAuthority, ChannelHubChatAuthorityError, CHAT_AUTHORITY_CODES } =
-    await import(BACKEND("verseArch/services/channelHubChatAuthority.js"));
+    await import(pathToFileURL(BACKEND("verseArch/services/channelHubChatAuthority.js")).href);
 
   const now = Date.parse("2026-08-19T12:00:00Z");
   const future = "2026-08-19T13:00:00Z";
@@ -506,7 +506,7 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 // ── 8. The three-state value rule ───────────────────────────────────────────
 {
   const t = section("value-state");
-  const v = await import(BACKEND("roraArch/contracts/valueState.js"));
+  const v = await import(pathToFileURL(BACKEND("roraArch/contracts/valueState.js")).href);
 
   t("declares exactly three states",
     JSON.stringify(Object.values(v.VALUE_STATE).sort()) === JSON.stringify(["not_applicable", "ok", "unavailable"]));
@@ -533,7 +533,7 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 
   // The verseCapabilityGate reconciliation finding, asserted so a later phase
   // cannot quietly assume the two vocabularies were merged here.
-  const gate = await import(BACKEND("roraArch/contracts/verseCapabilityGate.js"));
+  const gate = await import(pathToFileURL(BACKEND("roraArch/contracts/verseCapabilityGate.js")).href);
   const gateLevels = new Set(["full", "partial", "unavailable"]);
   t("verseCapabilityGate still uses its own three levels",
     gateLevels.has(gate.getCapability("aesthetics", "verse.feed.recent")));

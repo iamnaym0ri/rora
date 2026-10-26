@@ -21,7 +21,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
   BUILT_IN_ROLE_BUNDLES,
@@ -58,9 +58,9 @@ import { canModerateTrace } from "../verseArch/presenceTrace/presenceTracePolicy
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../..");
-const client = await import(resolve(REPO_ROOT, "rora-frontend/src/commands/verseAuthority.js"));
-const confirmation = await import(resolve(REPO_ROOT, "rora-frontend/src/commands/commandConfirmation.js"));
-const panelContract = await import(resolve(REPO_ROOT, "rora-frontend/src/commands/commandPanelContract.js"));
+const client = await import(pathToFileURL(resolve(REPO_ROOT, "rora-frontend/src/commands/verseAuthority.js")).href);
+const confirmation = await import(pathToFileURL(resolve(REPO_ROOT, "rora-frontend/src/commands/commandConfirmation.js")).href);
+const panelContract = await import(pathToFileURL(resolve(REPO_ROOT, "rora-frontend/src/commands/commandPanelContract.js")).href);
 
 let passed = 0;
 const failures = [];
@@ -182,7 +182,7 @@ await test("[definition] a bundle claiming an owner-exclusive capability is reje
 });
 
 await test("[definition] every rejection reason the authoring surface can receive has copy", async () => {
-  const source = await import(resolve(REPO_ROOT, "rora-frontend/src/blocks/features/commandPanelMembersSection.jsx"))
+  const source = await import(pathToFileURL(resolve(REPO_ROOT, "rora-frontend/src/blocks/features/commandPanelMembersSection.jsx")).href)
     .then(() => null).catch(() => null);
   // The component cannot be imported under plain node (JSX), so the copy table
   // is read from source. A reason with no copy renders its raw code at a user.
