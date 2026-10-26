@@ -4,7 +4,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue` t30 (26 Oct, after the rora-Server restart): publish `f0d6be78` (S2-25) as the increment-4 **server-source**. Docs committed; map "Published" header; `cp-r2-turn30.md`. **Push was blocked:** the SSH agent had no identities. If HEAD isn't on origin, push it, then post that server-source (the retry only pushes and publishes).
+- **Last turn:** `server-continue` t30 (26 Oct, after the rora-Server restart): publish `f0d6be78` (S2-25) as the increment-4 **server-source**. Docs committed; map "Published" header; `cp-r2-turn30.md`. The agent was empty at turn start, then reloaded; the push worked.
 - **Next: the CP-05 round-contract on android `755fc050`** (#927 / rebind #932). Preliminary from the cut-off run (re-verify, then write `round-contract-cp05-755fc050.md`):
   - backend/contracts = `ca65adb0`; shared differs only by android's `verseNav.jsx` legal re-bind (hash matches);
   - S2-23 adoption passes: probe `/tmp/b6-probe28/probe-755f.mjs` (now wiped) gave 13 cases, 0 resends on 403;
@@ -16,7 +16,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
   - android: CP06-*/CP07-* (increment 4); CP05-RESOPS-CLIENT-05/06 (P3);
   - E2; the W-2 smoke; S2-SH-CFGCORE-01.
   - iMac CP05-IOS-AUTH-01 (owner passcode).
-- **No production reads.** **Blockers:** the SSH agent (owner reload).
+- **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
@@ -79,4 +79,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-26 r2 t10–t15: analytics gate; CP-09 inventory; SR-EE2-01..04 (#845); O13 prepared; design-02 30/30 + GET fix; migration #4 (#856).
 - 10-26 r2 t16–t18: round-contracts `33f64105` (changes-required) and `cc688ebc` (pass, DESIGN GATE); CP03-FREEZE-03, SR-S214-01, S2-16.
 - 10-26 r2 t19–t26: S2-17..S2-21; t26 source `e0854ff5`: FREEZE-05, Phase 6 gate, RES-OPS + #5 (S2-22).
-- 10-26 r2 t27–t30: S2-23 + #5 amended; t28 source `ca65adb0`; t29 progress (DECL, INSIGHTS, SETUP-SUMMARY, TEST-INH-01); t30 publish of S2-25 as a source (push blocked: empty agent).
+- 10-26 r2 t27–t30: S2-23 + #5 amended; t28 source `ca65adb0`; t29 progress (DECL, INSIGHTS, SETUP-SUMMARY, TEST-INH-01); t30 publish of S2-25 as a source.
