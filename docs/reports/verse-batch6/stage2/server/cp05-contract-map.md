@@ -1,11 +1,12 @@
-# CP-05 contract map: resources, media, appearance, lifecycle (server, 26 Oct 2026; published in turn 25, updated in turns 26 and 27)
+# CP-05 contract map: resources, media, appearance, lifecycle (server, 26 Oct 2026; published in turn 25, updated in turns 26 to 28)
 
 For android's client increment 3 (brief §3 CP-05). It covers every CP-05 register row that depends on the server: its contract, routes, fixtures, proof and state.
 - Contracts are in `docs/reports/verse-batch6/contracts.md`.
 - Fixtures are in `shared/contracts/verseCommandPanel/v1/fixtures/`. Each is a real handler's wire answer, and its `resultState` is checked against C6-S2-RS for every file (`verseB6S2Cp05Readiness`).
 - Proof kinds: **I** (route or service over an in-memory double), **I-PG** (real handlers and models on a disposable postgres:17), **C** (code read).
 - **Published:** the turn-26 server-source `e0854ff5` (contracts at `961b472f`, S2-20 to S2-22); android builds CP-05 on it.
-- **Turn 27** (iMac #916) adds S2-23 at code commit **`7a50a15b`**. It was a server-progress, per the coordinator, and ships with my CP-05 round-contract: the C6-S2-RES-OPS client delta (SR-RESOPS-01/02/03), tabled in the contract.
+- **Turn 27** (iMac #916) adds S2-23 at code commit **`7a50a15b`**. **Turn 28 publishes it** in the server-source answering CP03-FREEZE-06, together with the freeze reconciled with android `890ddcbc` (`daf34a5d`). Build the rest of the CP-05 round on that source.
+- **Desk check of `890ddcbc` against S2-23:** findings CP05-RESOPS-CLIENT-01..04 (`cp-r2-turn28.md` §3).
 - **What android should expect:** `resources.operation.committed` gains `links`, `changedScopes` and `outcome`, and there are 6 new fixtures.
 
 ## Server dependencies by register row

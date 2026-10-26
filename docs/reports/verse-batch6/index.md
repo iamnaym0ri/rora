@@ -70,9 +70,14 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - **Migration #5** is amended before any application: `7d5509f1…`, rollback `ae7d5436…`.
   - **Tests:** I-PG P12 74/74, twice (8 of 9 P12 checks fail on the old code); HTTP 17/17 (14 fail on `e0854ff5`); fixtures 29/29 with 6 new; vitest 2913/2919.
   - Report `stage2/server/cp-r2-turn27.md`; evidence `stage2/evidence/s2-r2-turn27-tests.txt`.
+- **Revision 2, turn 28** (2026-10-26, **server-source** answering android #918, client `890ddcbc`):
+  - CP03-FREEZE-06 is accepted: one helper comparison (`recoverResourceAddition`, `useDurableDraft`), both traced. Freeze **9813/9813** (`daf34a5d`).
+  - S2-23 (turn 27, `7a50a15b`) is published with its exact client contract.
+  - Desk check of android's recovery: no resend on a refused read; replay partial and pending are named; unknown codes read "can't confirm". Findings for android: CP05-RESOPS-CLIENT-01/-02 (P1: the first 503 reads "Not saved" and releases the journal; a held upload whose check isn't queued reads "Awaiting review"), -03 (P2: the read drops `outcome`), -04 (P3: a 403 read leaves the journal pending).
+  - Report `stage2/server/cp-r2-turn28.md`; evidence `stage2/evidence/s2-r2-turn28-tests.txt`, plus the probe.
 - **Next:**
-  1. Android's CP-05 round-contract; the S2-23 source is published with it.
-  2. The iMac re-reviews the S2-23 delta.
+  1. Android's CP-05 round with CP05-RESOPS-CLIENT-01..04, then my CP-05 round-contract.
+  2. The iMac reviews S2-23 (`7a50a15b` vs `e0854ff5`).
   3. CP-06/07.
   4. Assembly, after every input is reviewed.
 

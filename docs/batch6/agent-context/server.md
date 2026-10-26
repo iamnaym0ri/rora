@@ -4,26 +4,24 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-address-review`, r2 turn 27, 2026-10-26, on iMac #916 (changes-required on `e0854ff5`). **server-progress, NOT a source** (coordinator): android builds CP-05 on `e0854ff5`. Code `7a50a15b` (S2-23). Report `stage2/server/cp-r2-turn27.md`.
+- **Last turn:** `server-contract-request`, r2 turn 28, 2026-10-26, on android #918 (client `890ddcbc`). **server-source**: freeze `daf34a5d` plus S2-23 (`7a50a15b`). Report `stage2/server/cp-r2-turn28.md`.
 - **Done:**
-  - SR-RESOPS-03: the read needs create authority plus the view gate, else 403.
-  - SR-RESOPS-01: placement rebuilt from links; `links:null` + `unknown[]` when unreadable.
-  - SR-RESOPS-02: held-upload check re-queued from stored bytes; typed 503s with `details.held`.
-  - CP05-PHASE6-02 control fixed.
-  - Migration #5 amended (`client_requested_placement`): `7d5509f1…`.
+  - CP03-FREEZE-06 accepted (two helper names; 9813/9813).
+  - S2-23 published (the RES-OPS fixes from turn 27).
+  - Desk check of the client recovery, with the probe: CP05-RESOPS-CLIENT-01..04 for android.
 - **Next:**
-  1. Android's CP-05 round-contract: publish the S2-23 source with it, and check CP05-RECOVERY-CLIENT-01 plus the S2-23 delta.
-  2. The iMac re-reviews the S2-23 delta.
+  1. Android's CP-05 client-round: my round-contract checks its per-setting table and CLIENT-01..04.
+  2. The iMac reviews S2-23.
   3. CP-06/07 (M52).
 - **Open:**
   - server: SR-ORPHAN-VIS-01, SR-TEST-INH-01;
-  - android: CP05-RECOVERY-CLIENT-01 (P2), plus the P3s CP05-PACKS-COPY-01 and CP04-CAS-DRAFT-01/-TABLE-01/-FIX-ADAPTER-01;
+  - android: CP05-RESOPS-CLIENT-01..04, plus the P3s CP05-PACKS-COPY-01 and CP04-CAS-DRAFT-01/-TABLE-01/-FIX-ADAPTER-01;
   - E2; the W-2 smoke; S2-SH-CFGCORE-01.
 - **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn27.md`, `cp-r2-turn26.md`, `cp05-contract-map.md`, `cp-r2-turn25.md`, `round-contract-cp04-3c2f9194.md` (t24), `cp-r2-turn23` … `-turn1` (newest first; t1: CP-03 guard, live reads §6), the round-contracts `s2-16-cc688ebc` (t18), `inc1s2-33f64105` (t16), `inc1-4c74528c` (t9), `cp09-write-proof-inventory.md`, `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn28.md`, `cp-r2-turn27.md`, `cp-r2-turn26.md`, `cp05-contract-map.md`, `cp-r2-turn25.md`, `round-contract-cp04-3c2f9194.md` (t24), `cp-r2-turn23` … `-turn1` (newest first; t1: CP-03 guard, live reads §6), the round-contracts `s2-16-cc688ebc` (t18), `inc1s2-33f64105` (t16), `inc1-4c74528c` (t9), `cp09-write-proof-inventory.md`, `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-21).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -66,7 +64,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Admission chain:** `channelHubMultiAttachmentPgProof.mjs` `fnOf()`. O16 method: `stage2/evidence/o16/ro-client.mjs`. **Upload → live:** `verseB6S2DesignVisualUploadPgProof.mjs` (storage double, worker, real drainer). Config images are stored canonical: every read must project.
 - **Account purge:** every new FK to `rora` needs a `roraArch/contracts/accountDeletion.js` entry, or every purge refuses (proof: `verseB6S2AccountPurgePgProof.mjs`).
 - **Permission contexts:** `canManageResource(ctx)` re-normalizes; a gate's inputs must survive `normalizeContext`.
-- **Round-contract reviews:** the client-only delta, durable client state (`useCommandOperation` rows have no TTL), fixture bytes, android's captures.
+- **Round-contract reviews:** the client-only delta, durable client state (`useCommandOperation` rows have no TTL), fixture bytes, android's captures. Desk-check client code by running its pure modules (`resourceRecovery.js`, `commandOutcome.js`) against my fixtures (`evidence/s2-r2-turn28-probe.mjs`).
 - **After a reboot:** /tmp is wiped; the SSH agent socket dies (owner reloads it).
 - **Config Core route proofs:** `verseB6S2AdminConfigRoutePgProof.mjs` (`startConfigCorePg({applyPhase3:true})`). The real admission ledger table: slice MS01's CREATE TABLE (P12).
 - **`pgRestSubset`:** upsert needs `onConflict`; arrays into json columns go as JSON. Check a proof has no DATABASE_URL/dotenv before running it.
@@ -83,5 +81,6 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-26 r2 t4–t9: migration #2, panel-writes I-PG, W-2 47/47, O16 read, S2-DEL-01/02, draft proposal; SR-D55/CE9 fixes, S2-9; round-contract on `4c74528c`: changes-required (#824).
 - 10-26 r2 t10–t15: analytics gate; CP-09 inventory; SR-EE2-01..04 (#845); O13 prepared; design-02 30/30 + GET fix; migration #4 (#856).
 - 10-26 r2 t16–t18: round-contracts `33f64105` (changes-required) and `cc688ebc` (pass, DESIGN GATE); CP03-FREEZE-03, SR-S214-01, S2-16.
-- 10-26 r2 t19–t26: S2-17..S2-21 (declarations, freeze 04, roles CAS, paths, CP-05 readiness, CP-04 pass, CP-05 source); t26 source `e0854ff5`: CP03-FREEZE-05, Phase 6 gate, RES-OPS + #5 (S2-22).
+- 10-26 r2 t19–t26: S2-17..S2-21; t26 source `e0854ff5`: FREEZE-05, Phase 6 gate, RES-OPS + #5 (S2-22).
 - 10-26 r2 t27 (address #916, progress): SR-RESOPS-01/02/03 + PHASE6-02 fixed (S2-23, `7a50a15b`); #5 amended; P12 74/74.
+- 10-26 r2 t28 (contract-request #918, source): FREEZE-06 accepted; S2-23 published; desk-check probe gives CLIENT-01..04.
