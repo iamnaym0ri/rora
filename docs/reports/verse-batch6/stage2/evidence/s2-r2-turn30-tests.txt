@@ -1,0 +1,24 @@
+VERSE-B6S2 r2 server turn 30 (26 Oct 2026), exec server-mvpssuo2-r5ca2: test record
+Publish of f0d6be78 (code f42ddca0, 900ee608, 507acbd8; S2-25) as the increment-4 server-source. No code change. No production access.
+
+== 1. Focused suites on the published code (worktree)
+ Test Files  5 passed (5)
+      Tests  185 passed (185)
+verseB6S2DeclarationDeltaCheck.mjs: Declaration delta check: 14/14
+verseB6S2Cp04Declarations.contract.mjs: CP-04 declarations contract: 17 passed, 0 failed
+(Increment4, ResourcesAndHealth, Cp05Readiness, ContractFixtures, ResourceOpsRecovery)
+
+== 2. On android's CP-05 round 755fc050 + this backend (git archive + rsync)
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+commandPanelFreezeScanner.contract.mjs: Command freeze scanner contract: 24 passed, 0 failed
+commandPanelPhase6.contract.mjs: Command Panel Phase 6 contract — 39/39 passed
+commandPanelPhase8.contract.mjs: Command Panel Phase 8 contract — 408/408 passed
+commandPanelExecution.contract.mjs: Command Panel execution contract (Phase 0) — 150/150 passed
+commandPanelPhase4.contract.mjs: Command Panel Phase 4 contract — 18/18 checks passed
+interpretationLayerContract.mjs: Interpretation layer (Phase 5d) — 36/36 passed
+verseAuthorityMatrix.mjs: Verse authority matrix (fast) — 6/6 checks, 216 panel/server comparisons over 72 mountable cases
+verseAuthorityParity.mjs: Verse authority client/server parity — 7/7 checks, 61440 paired assertions over 1280 actors
+
+== 3. Carried (turn 29, unchanged code): vitest 2924/2930 (6 inherited); showcaseWorkMutationPgProof 26/26; legal 4 inherited, activationAllowed=false

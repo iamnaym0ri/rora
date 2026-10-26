@@ -1,4 +1,5 @@
 import { isFirstGenerationVerse, hasExistingFirstGenerationAccess } from "./shared/firstGenerationAdmission.js";
+import { summarizeSetup } from "./recipes/setupSummary.js";
 import { LIBRARY_SHELF_KEYS } from "../roraArch/contracts/librarySections.js";
 import { ANONYMOUS_AUTHOR_NAME, loadVerseCard, projectCardEngagement } from "../roraArch/services/verseEngagementService.js";
 import { contentEtag } from "../shared/contentEtag.js";
@@ -21288,6 +21289,9 @@ export async function getVerseRecipeStateHandler(req, res) {
       // Derived setup truth. Empty for a non-owner and for a Verse whose recipe
       // has no observer; never a lie about a step nobody looked at.
       setup_progress: [],
+      // VERSE-B6S2 turn 29 (LG-ALL-SETUP-02): the one true count, owner-only;
+      // null for everyone else ("not observed", never "nothing to do").
+      setup_summary: null,
       starter_expected_count: { rooms: 0, channels: 0 },
       drift: { has_drift: false },
       generated_resources: { rooms: [], channels: [] },
@@ -21495,6 +21499,13 @@ export async function getVerseRecipeStateHandler(req, res) {
           messageCount: out.user_activity_summary?.messages_with_recipe_instance || 0,
         });
       }
+    }
+    if (access.isOwner) {
+      out.setup_summary = summarizeSetup({
+        declared: access.verse?.compiled_payload?.manifest?.recipe?.firstRunTasks,
+        progress: out.setup_progress,
+        recorded: out.setup_tasks,
+      });
     }
     if (typeof verseModel.listVerseDismissedSuggestions === "function") {
       try { out.dismissed_suggestions = await verseModel.listVerseDismissedSuggestions({ verseId, userId }); }

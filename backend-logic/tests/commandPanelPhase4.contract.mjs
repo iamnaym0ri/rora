@@ -116,6 +116,15 @@ check("all seven recipes declare the migrated operational-control volume", () =>
   //
   //   reader         4 -> 6   + comms:invite, access:invite-links
   //   showcase_wall  1 -> 4   + comms:invite, access:invite-links, showcase:report-wall
+  //
+  // 2026-10-26, VERSE-B6S2 CP-07 (C6-S2-DECL applied, turn 29, owner O13):
+  // Showcase's wall operations become reachable from the panel. Every command
+  // already existed (search-only); only the declarations are new. Channel Hub's
+  // autoFocus removal changes no command, so every other recipe is unchanged.
+  //
+  //   showcase_wall  4 -> 10  + showcase:edit-statement, showcase:share-wall,
+  //                             showcase:open-works, showcase:open-sets,
+  //                             showcase:open-materials, showcase:add-material
   assert.deepEqual(actual, {
     hearth: 8,
     open_hours: 8,
@@ -123,7 +132,7 @@ check("all seven recipes declare the migrated operational-control volume", () =>
     collection_atlas: 2,
     channel_hub: 14,
     reader: 6,
-    showcase_wall: 4,
+    showcase_wall: 10,
   });
 });
 
@@ -425,8 +434,13 @@ check("H14 exposes partial placement while retaining the primary resource", () =
 check("resource removal semantics name deleted bytes, links, and absent restore", () => {
   const resources = source("backend-logic/verseArch/resources/verseResourceService.js");
   assert.match(resources, /resourceRow: "soft_deleted"/);
-  assert.match(resources, /storedBytes: cleanupComplete \? "deleted" : "cleanup_retry_required"/);
-  assert.match(resources, /placementLinks: links\.ok \? "deleted" : "cleanup_retry_required"/);
+  // SR-TEST-INH-01 (turn 29), restated with evidence: since c326823e (9 Sep)
+  // the removal names a THIRD byte state, `retained_current_reference` (bytes
+  // kept because a current reference still holds them), and both parts follow
+  // the one fenced cleanup. The answers are proven on postgres:17 (resource
+  // integrity P8 / P11 `removal`).
+  assert.match(resources, /storedBytes: cleanup\.completed \? \(finalRow\.metadata\?\.bytesDisposition === 'retained_current_reference' \? 'retained_current_reference' : 'deleted'\) : "cleanup_retry_required"/);
+  assert.match(resources, /placementLinks: cleanup\.completed \? "deleted" : "cleanup_retry_required"/);
   assert.match(resources, /restoreAvailableHere: false/);
 });
 
