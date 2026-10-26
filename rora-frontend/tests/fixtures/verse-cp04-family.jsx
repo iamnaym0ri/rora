@@ -20,6 +20,7 @@ import {CommandPanelRecipeControlsSection as Controls} from '../../src/blocks/fe
 import axios from '../../src/axios.jsx';
 import people from '../../../shared/contracts/verseCommandPanel/v1/fixtures/members.list.operator.json';
 import roleProjection from '../../../shared/contracts/verseCommandPanel/v1/fixtures/roles.removed.confirmed.json';
+import roleConflict from '../../../shared/contracts/verseCommandPanel/v1/fixtures/roles.refused.revision-conflict.json';
 import reportProjection from '../../../shared/contracts/verseCommandPanel/v1/fixtures/reports.list.owner.json';
 import invites from '../../../shared/contracts/verseCommandPanel/v1/fixtures/invites.list.owner.json';
 import manifests from './verse-cp04-manifests.json';
@@ -28,6 +29,7 @@ import './verse-cp02-prototype.css';
 // Dev-only synthetic persistence. All requests intercepted; CSP forbids external network.
 const q=new URLSearchParams(location.search), recipe=q.get('recipe')||'reader',tier=q.get('tier')||'owner',variant=q.get('variant')||'normal',account=999071;
 const data={members:structuredClone(people.body.members),roles:[...roleProjection.body.roles,{id:'helper',label:'Helper',capabilities:['verse.members.view','verse.members.moderate'],holderCount:1}],reports:structuredClone(reportProjection.body.reports),events:[],invites:structuredClone(invites.body.invites)};
+data.rolesRevision='1111111111111111';
 if(variant==='long')data.members[2].display_name='Alexandria Montgomery-Winterbourne · community editor and archivist';
 if(variant==='empty'){data.members=[];data.reports=[];data.roles=[];data.invites=[];}
 if(variant==='dense')data.members=Array.from({length:60},(_,i)=>({...data.members[i%6],id:i+100,subaccount_id:i+500,display_name:'Member '+i}));
@@ -41,16 +43,19 @@ axios.defaults.adapter=async config=>{
  if(variant==='unavailable')fail(503,{code:'NOT_AVAILABLE',available:false});
  if(method==='get'){
   if(url.endsWith('/members'))return ok({members:data.members,owner_user_id:7});
-  if(url.endsWith('/roles'))return ok({...roleProjection.body,roles:data.roles,grantableCapabilities:roleProjection.body.grantableCapabilities.map(c=>({...c,recipeApplicable:c.key==='verse.chat.write'?recipe==='channel_hub':c.recipeApplicable}))});
+  if(url.endsWith('/roles'))return ok({...roleProjection.body,roles:data.roles,rolesRevision:data.rolesRevision,grantableCapabilities:roleProjection.body.grantableCapabilities.map(c=>({...c,recipeApplicable:c.key==='verse.chat.write'?recipe==='channel_hub':c.recipeApplicable}))});
   if(url.endsWith('/audit/events'))return ok({available:true,events:data.events.filter(e=>e.metadata.target_subaccount_id===Number(config.params.subaccount_id)),complete:true,nextCursor:null,filter:{subaccountId:Number(config.params.subaccount_id)}});
   if(url.endsWith('/moderation/reports'))return ok({available:true,reports:data.reports.filter(r=>!config.params.status||r.status===config.params.status),nextCursor:null});
   if(/\/moderation\/reports\/\d+$/.test(url))return ok({available:true,report:data.reports.find(r=>String(r.id)===url.split('/').at(-1))});
   if(url.endsWith('/invites'))return ok({invites:data.invites});
  }
  if(method==='put'&&url.endsWith('/roles')){
+  if(!/^[a-f0-9]{16}$/.test(body.expectedRolesRevision||''))fail(400,{code:'ROLES_REVISION_INVALID'});
+  if(variant==='revision-conflict'&&data.rolesRevision==='1111111111111111'){data.roles=structuredClone(roleConflict.body.roles);data.rolesRevision=roleConflict.body.rolesRevision;fail(roleConflict.status,structuredClone(roleConflict.body));}
+  if(body.expectedRolesRevision!==data.rolesRevision)fail(roleConflict.status,{...roleConflict.body,roles:data.roles,rolesRevision:data.rolesRevision});
   if(variant==='role-refused')fail(400,{error:'Invalid custom roles',rejectedRoles:['over_limit','unknown_capability','owner_exclusive_capability'].map(reason=>({id:body.roles[0].id,reason}))});
   if(variant==='role-in-use'){data.roles.push({id:'new_volunteers',label:'New volunteers',capabilities:['verse.members.view'],holderCount:3});fail(409,{code:'ROLE_IN_USE',roles:[{id:'new_volunteers',label:'New volunteers',holderCount:3}]});}
-  data.roles=body.roles.map(r=>({...r,holderCount:1}));if(variant==='unknown')throw new Error('Lost reply');return ok({...roleProjection.body,roles:data.roles,outcome:{state:'completed'}});
+  data.roles=body.roles.map(r=>({...r,holderCount:1}));data.rolesRevision=roleProjection.body.rolesRevision;if(variant==='unknown')throw new Error('Lost reply');return ok({...roleProjection.body,roles:data.roles,outcome:{state:'completed'}});
  }
  if(method==='post'&&/\/members\/\d+\/(moderate|notes)$/.test(url)){
   const m=data.members.find(m=>String(m.subaccount_id)===url.split('/').at(-2));
@@ -88,7 +93,7 @@ function Fixture(){
  const go=p=>{if(guard.current?.())return;setPage(p);setFocus(null);};
  return <AuthContext.Provider value={{user:{id:account}}}><VerseContext.Provider value={{verseId:71,userId:account,verseRuntime:{userId:account},verseActor:actor,currentUserRole:actor.role,ownerUserId,userSubAccount:{user_id:account},rawPayload:{verse:{owner_user_id:ownerUserId,governance:{roles:customRoles}}},verseManifest:manifest,recipeState:{},routeState:{},verseRooms:[],refreshRecipeState:async()=>({access_requests:[],channel_grants_available:false,channel_grants_complete:false}),emitIntent:async intent=>{proof.requests.push({intent:intent.type,payload:intent.payload});}}}><CommandPageGuard.Provider value={guard}>
  <div className="cp-review-controls"><details><summary>CP-04 isolated fixture</summary>{['members','reports','invites','access'].map(p=><button key={p} onClick={()=>go(p)}>{p}</button>)}
- {Object.entries({Reader:'',Hub:'recipe=channel_hub',Showcase:'recipe=showcase_wall','Refused roles':'variant=role-refused','Conflict roles':'variant=role-in-use','Unknown roles':'variant=unknown','Large text':'recipe=channel_hub&scale=200','Review only':'page=reports&tier=reviewOnly','Member view':'tier=member','Unavailable access':'page=access&recipe=channel_hub'}).map(([label,params])=><a key={label} style={{display:'inline-block',padding:12}} href={`?reset=1&${params}`}>{label}</a>)}
+ {Object.entries({Reader:'',Hub:'recipe=channel_hub',Showcase:'recipe=showcase_wall','Refused roles':'variant=role-refused','Conflict roles':'variant=role-in-use','Changed roles':'variant=revision-conflict','Unknown roles':'variant=unknown','Large text':'recipe=channel_hub&scale=200','Review only':'page=reports&tier=reviewOnly','Member view':'tier=member','Unavailable access':'page=access&recipe=channel_hub'}).map(([label,params])=><a key={label} style={{display:'inline-block',padding:12}} href={`?reset=1&${params}`}>{label}</a>)}
  </details></div>
  <main ref={viewport} className="cp-prototype" data-keyboard={keyboardOpen?'true':'false'} data-recipe={recipe==='channel_hub'?'hub':recipe==='showcase_wall'?'showcase':'reader'} style={{fontSize:q.get('scale')==='200'?'32px':'16px'}}>
  <header className="cp-prototype-shell"><button aria-label="Back" onClick={()=>{if(!guard.current?.())go('members');}}>‹</button><strong>Command Panel</strong><span aria-hidden="true">&gt;_</span></header>

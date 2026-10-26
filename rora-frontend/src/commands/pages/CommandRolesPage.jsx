@@ -49,6 +49,9 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
   };
   const save = async remove => {
     if (!draft || flight.current || op.current() || read.state !== 'ready') return;
+    if (!/^[a-f0-9]{16}$/.test(draft.expectedRolesRevision || '')) {
+      setNotice('Role changes are unavailable. Your draft is kept. Reopen Roles before trying again.'); return;
+    }
     if (!remove && !/^[a-z][a-z0-9_]{0,31}$/.test(draft.id)) {
       setNotice('This role cannot be saved. Return to Roles and create a new role.'); return;
     }
@@ -57,7 +60,7 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
     }
     const next = roles.filter(role => role.id !== editing);
     if (!remove) next.push({ ...draft, label: draft.label.trim() });
-    const body = { roles: roleWireList(next), ...(remove ? { removeRoleIds: [editing] } : {}) };
+    const body = { roles: roleWireList(next), expectedRolesRevision: draft.expectedRolesRevision, ...(remove ? { removeRoleIds: [editing] } : {}) };
     flight.current = true; setBusy(true); setNotice('');
     try {
       if (!await op.begin({ body })) { setNotice('This change could not be saved on this device. No request was sent.'); return; }
@@ -76,13 +79,19 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
       if (result.outcomeState !== 'uncertain') await op.settle();
       const refusal = error.response?.data, code = refusal?.code;
       const roleMessage = roleSaveRefusal(refusal, body.roles);
-      setNotice(roleMessage || (code === 'ROLE_ID_HAS_HOLDERS' ? 'This role is no longer available. Return to Roles and create a new role.'
+      const revisionConflict = code === 'REVISION_CONFLICT' && refusal.reason === 'roles_changed';
+      setNotice(revisionConflict ? 'Roles changed since you opened them. Your draft is kept. Review the current roles before saving again.'
+        : code === 'ROLES_REVISION_INVALID' ? 'Roles couldn’t be saved. Your draft is kept. Reopen Roles before trying again.'
+        : roleMessage || (code === 'ROLE_ID_HAS_HOLDERS' ? 'This role is no longer available. Return to Roles and create a new role.'
           : code === 'ROLE_REMOVAL_UNAVAILABLE' ? 'Role removal is unavailable. Nothing was saved.'
             : result.outcomeState === 'uncertain' ? 'The save is unconfirmed. Check saved roles before another change.' : result.message));
-      if (code === 'ROLE_IN_USE') await read.load();
+      if (revisionConflict || code === 'ROLE_IN_USE') {
+        const current = await read.load();
+        if (current && op.live()) setDraft(previous => previous && { ...previous, expectedRolesRevision: current.rolesRevision });
+      }
     } finally { flight.current = false; setBusy(false); }
   };
-  const start = role => { setNotice(''); setEditing(role?.id || ''); setDraft(role ? { ...role } : { id: `role_${crypto.randomUUID().replaceAll('-', '').slice(0,20)}`, label: '', capabilities: [], isNew: true }); };
+  const start = role => { setNotice(''); setEditing(role?.id || ''); setDraft({ ...(role || { id: `role_${crypto.randomUUID().replaceAll('-', '').slice(0,20)}`, label: '', capabilities: [], isNew: true }), expectedRolesRevision: read.data.rolesRevision }); };
   const options = roleCapabilityOptions(read.data);
   const groups = [...new Set(options.map(option => rolePermissionGroup(option.key)))];
   return <CommandTaskPage title={removing ? 'Remove role?' : editing != null ? (draft?.label || 'New role') : 'Roles'} onBack={back}
