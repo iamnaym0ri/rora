@@ -244,17 +244,23 @@ export async function listResourcePacks(ctxInput, db = supabase) {
   const completedRuns = await model.listCompletedImportRuns({ targetVerseId: loaded.verseId }, db).catch(() => []);
   const importedSet = new Set(completedRuns.map((r) => `${r.source_pack_slug}@${r.source_pack_version}`));
 
+  // VERSE-B6S2 owner O10 (compatible packs only; LG-ALL-res-10, S27): a Verse
+  // is offered only the packs made for its recipe (or recipe-neutral ones). The
+  // count of the others is reported so the panel never implies there are none.
+  let withheldIncompatible = 0;
   const packs = listPacks()
     .filter((pack) => pack.status === "active")
-    .map((pack) => {
-      const compat = evaluatePackCompatibility(pack, { archetypeKey: loaded.archetypeKey, recipeKey: loaded.recipeKey });
-      const alreadyImported = importedSet.has(`${pack.slug}@${pack.version}`);
-      return shapePackSummary(pack, {
-        compatible: compat.compatible,
-        compatibilityReason: compat.reason,
-        alreadyImported,
-      });
+    .map((pack) => ({ pack, compat: evaluatePackCompatibility(pack, { archetypeKey: loaded.archetypeKey, recipeKey: loaded.recipeKey }) }))
+    .filter(({ compat }) => {
+      if (compat.compatible) return true;
+      withheldIncompatible += 1;
+      return false;
     })
+    .map(({ pack, compat }) => shapePackSummary(pack, {
+      compatible: compat.compatible,
+      compatibilityReason: compat.reason,
+      alreadyImported: importedSet.has(`${pack.slug}@${pack.version}`),
+    }))
     .sort((a, b) => (a.sortIndex - b.sortIndex) || a.title.localeCompare(b.title));
 
   return {
@@ -263,6 +269,7 @@ export async function listResourcePacks(ctxInput, db = supabase) {
     recipeKey: loaded.recipeKey,
     archetypeKey: loaded.archetypeKey,
     packs,
+    withheldIncompatible,
   };
 }
 
@@ -316,7 +323,9 @@ export async function previewResourcePack(ctxInput, packSlug, rawQuery = {}, db 
   ).catch(() => null);
   const alreadyImported = !!existing;
 
-  const blockedByCompat = !compat.compatible && mode !== "library_only";
+  // O10: an incompatible pack is not importable in any mode (library_only used
+  // to be an escape that imported other recipes' kits).
+  const blockedByCompat = !compat.compatible;
   // A missing official source asset blocks import (the import would fail safely
   // mid-flight, parking2 §10) — surface it before the manager attempts it.
   const blockedByAsset = missingAssetCount > 0;
@@ -363,10 +372,11 @@ export async function importResourcePack(ctxInput, packSlug, rawBody = {}, db = 
   if (!packLookup.ok) return packLookup;
   const pack = packLookup.pack;
 
-  // Compatibility gate. Incompatible packs are blocked in `default` mode; the
-  // explicit `library_only` escape forces every item into the Verse Library.
+  // Compatibility gate (owner O10: compatible packs only). An incompatible pack
+  // is refused in every mode, before any write; `library_only` still imports a
+  // compatible pack into the Verse Library without recipe placements.
   const compat = evaluatePackCompatibility(pack, { archetypeKey: loaded.archetypeKey, recipeKey: loaded.recipeKey });
-  if (!compat.compatible && mode !== "library_only") {
+  if (!compat.compatible) {
     return fail("PACK_INCOMPATIBLE", compat.reason, 422);
   }
 

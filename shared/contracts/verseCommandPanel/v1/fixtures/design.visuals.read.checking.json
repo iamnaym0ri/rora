@@ -1,0 +1,31 @@
+{
+  "contract": "C6-S2-DESIGN-VISUALS",
+  "route": "GET /verses/:id/design/visuals",
+  "case": "The owner's view while the upload is checked: the live slot is unchanged, the slot shows pending.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "showcase": {
+      "heroImageUrl": null,
+      "backgroundImageUrl": null,
+      "browseAnimationUrl": null,
+      "heroImagePosition": null,
+      "backgroundImagePosition": null
+    },
+    "pending": {
+      "hero": null,
+      "background": null,
+      "search": {
+        "admission": {
+          "state": "checking",
+          "since": "<time>"
+        },
+        "review": {
+          "stage": "automated"
+        }
+      }
+    },
+    "traceId": "<trace id>"
+  }
+}

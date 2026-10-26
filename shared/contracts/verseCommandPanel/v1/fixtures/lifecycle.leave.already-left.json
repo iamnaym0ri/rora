@@ -1,0 +1,11 @@
+{
+  "contract": "C6-S2-LIFE",
+  "route": "POST /rora/main/verses/leave",
+  "case": "Leave again after leaving: refused, nothing written.",
+  "resultState": "refused_invalid",
+  "status": 400,
+  "body": {
+    "message": "This verse is already deactivated",
+    "code": "VERSE_ALREADY_LEFT"
+  }
+}

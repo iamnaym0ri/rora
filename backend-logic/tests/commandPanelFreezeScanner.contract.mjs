@@ -18,7 +18,7 @@ import fs from "node:fs";
 import nodePath from "node:path";
 import { __scanner } from "./commandPanelFreeze/destinations.mjs";
 import { emittedIntentsIn } from "./commandPanelFreeze/intentSurface.mjs";
-import { posixRelative, resolveModuleIn } from "./commandPanelFreeze/paths.mjs";
+import { moduleDir, posixRelative, resolveModuleIn } from "./commandPanelFreeze/paths.mjs";
 
 const { httpCalls, confirmationIn, outcomeIn } = __scanner;
 const results = [];
@@ -129,17 +129,34 @@ check("W5 negative control: the replaced slice leaves \\commands\\… on win32, 
     && nodePath.win32.resolve(SHAPES.win32.src, winSliced) === "C:\\commands\\commandConfirmation.js"
     && oldSlice(SHAPES.posix.src, "/repo/rora-frontend/src/commands/commandConfirmation.js") === "commands/commandConfirmation.js",
   `${winSliced} -> ${nodePath.win32.resolve(SHAPES.win32.src, winSliced)}`);
-// W6: no freeze module or gate test slices a root path or imports a raw path again.
-const here = nodePath.dirname(new URL(import.meta.url).pathname);
+// W7 (CP03-FREEZE-WIN-02, iMac #897): a module's directory comes from fileURLToPath,
+// never from a URL's pathname (percent-encoded; "/C:/…" on Windows).
+const W7 = [
+  ["win32 drive", "file:///C:/rw/main-b4/backend-logic/tests/x.mjs", nodePath.win32, "C:\\rw\\main-b4\\backend-logic\\tests"],
+  ["win32 drive + space", "file:///C:/rw/space%20checkout/backend-logic/tests/x.mjs", nodePath.win32, "C:\\rw\\space checkout\\backend-logic\\tests"],
+  ["posix + space", "file:///repo/space%20checkout/backend-logic/tests/x.mjs", nodePath.posix, "/repo/space checkout/backend-logic/tests"],
+];
+for (const [label, url, impl, expected] of W7) {
+  const old = impl.dirname(new URL(url).pathname);
+  check(`W7 ${label}: moduleDir is the real directory; the old pathname form is not (negative control)`,
+    moduleDir(url, impl) === expected && old !== expected, `${moduleDir(url, impl)} | old ${old}`);
+}
+
+// W6: no freeze module or command-panel contract slices a root path, imports a
+// raw path, or takes a directory from a URL's pathname.
+const here = moduleDir(import.meta.url);
 const guarded = ["commandPanelFreeze/destinations.mjs", "commandPanelFreeze/intentSurface.mjs", "commandPanelFreeze/inventory.mjs",
   "commandPanelFreeze/contexts.mjs", "commandPanelFreeze.contract.mjs", "commandPanelOperationsContract.mjs", "commandPanelOperationsIsolation.mjs",
-  "commandPanelPhase4.contract.mjs", "commandPanelPhase6.contract.mjs", "commandPanelExecution.contract.mjs"];
+  "commandPanelPhase4.contract.mjs", "commandPanelPhase6.contract.mjs", "commandPanelExecution.contract.mjs",
+  "commandPanelFreezeScanner.contract.mjs", "verseB6S2Cp04Declarations.contract.mjs", "verseB6S2DeclarationDeltaCheck.mjs"];
 const offenders = guarded.filter((rel) => {
   const text = fs.readFileSync(nodePath.join(here, rel), "utf8");
   return /\.slice\((?:FRONTEND|resolve\(REPO_ROOT|REPO_ROOT|ROOT)[^)]*\)?\.length/.test(text)
-    || /\bimport\(\s*(?:resolve|FRONTEND|BACKEND)\(/.test(text);
+    || /\bimport\(\s*(?:resolve|FRONTEND|BACKEND)\(/.test(text)
+    || /new URL\(import\.meta\.url\)\.pathname/.test(text);
 });
-check("W6 no freeze module or command-panel contract slices a root path or imports a raw filesystem path", offenders.length === 0, offenders.join(", "));
+check("W6 no freeze module or command-panel contract slices a root path, imports a raw filesystem path, or reads a directory from a URL pathname",
+  offenders.length === 0, offenders.join(", "));
 
 for (const r of results) process.stdout.write(`${r.ok ? "PASS" : "FAIL"} ${r.label}${r.ok || !r.detail ? "" : `\n     ${r.detail}`}\n`);
 const failed = results.filter((r) => !r.ok).length;

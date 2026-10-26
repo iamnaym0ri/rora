@@ -54,6 +54,18 @@
 //      REVISION_CONFLICT with no write; one from the current revision lands
 //      through the function with p_expected_roles, and its answer's revision
 //      equals the next GET's (the hash survives a real jsonb round-trip).
+//   X  Channel access (CP-04, O9; SR-CP04-PG-ACCESS-01): a member requests
+//      access to a restricted channel, the owner approves it through the
+//      Stage 1 approve function (the grant and the approved request read back),
+//      a resend is replayed, the exact grant read, a withdrawal (revoked reads
+//      back; again is 404), a re-request declined and the decline replayed, and
+//      a moderator refused at every step with no write. The request table is
+//      the live shape; the grants table and approve function are sections 1–3
+//      of VERSE_B6_2026-10-21_channel_access_grants.sql, verbatim.
+//   V  Verse-target reports (CP-04, O1/O2; SR-CP04-PG-VREPORT-01): a member of
+//      a Reader and of a Showcase Verse reports the Verse itself through the
+//      route (the row reads back, target_type verse); the same report is the
+//      duplicate; a non-member is refused with no write.
 //
 // Run: node tests/verseB6S2CommandPanelWritesPgProof.mjs
 // Evidence: docs/reports/verse-batch6/stage2/evidence/s2-cp09-panel-writes-pgproof.txt
@@ -65,6 +77,8 @@ process.env.RORA_MEDIA_REFERENCE_SECRET ||= "b6s2-pgproof";
 process.env.FRONTEND_URL ||= "https://app.rora.test";
 
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
 import { createPgRestSubset } from "./helpers/pgRestSubset.mjs";
@@ -134,6 +148,14 @@ const client = new pg.Client({
 });
 const log = [];
 const writesIn = (from) => log.slice(from).filter((s) => s.op !== "select");
+// CP-05 readiness (turn 23): the lifecycle answers (owner O6, LG-ALL-LIFE-01,
+// LG-ALL-AUD-04) as contract fixtures, captured from the real handlers on this
+// database. Times and trace ids are scrubbed; UPDATE_CONTRACT_FIXTURES=1 writes.
+const LIFE_FIXTURES = [];
+const lifecycleFixture = (name, route, note, resultState, res) => LIFE_FIXTURES.push({ name, route, note, resultState, res });
+const scrubVolatile = (value) => JSON.parse(JSON.stringify(value)
+  .replace(/"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})"/g, '"<time>"')
+  .replace(/"tr_[^"]*"/g, '"<trace id>"'));
 try {
   await client.connect();
   // SR-AD8-TEST-01: the leave function's 30 days are calendar days in the
@@ -215,6 +237,17 @@ try {
     ($1, $4, 'member', 722, 'active', '{"custom_role":"helper","mute_note":"owner-only note"}'), ($1, $5, 'mod', 723, 'active', '{}')`,
   [VERSE, U.OWNER, U.MEMBER, U.HELPER, U.MOD]);
 
+  // X: the channel-access request table (live shape, as tests/verseB6ChannelGrants.pgproof.mjs
+  // reproduces it), then sections 1–3 of the Stage 1 grants migration, verbatim.
+  await client.query(`CREATE TABLE public.verse_channel_access_requests (id bigserial PRIMARY KEY, verse_id bigint NOT NULL, channel_id bigint NOT NULL
+      REFERENCES public.verse_chat_channels(id) ON DELETE CASCADE, user_id bigint NOT NULL, note text, status text NOT NULL DEFAULT 'pending',
+      requested_at timestamptz NOT NULL DEFAULT now(), resolved_at timestamptz, resolved_by bigint, recipe_instance_id uuid,
+      CONSTRAINT verse_channel_access_requests_status_chk CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'denied'::text, 'cancelled'::text]))),
+      CONSTRAINT verse_channel_access_requests_unique_open UNIQUE (channel_id, user_id, status));
+    GRANT ALL ON public.verse_channel_access_requests TO service_role;`);
+  const GRANTS_SQL = fs.readFileSync(new URL("../scripts/sql/VERSE_B6_2026-10-21_channel_access_grants.sql", import.meta.url), "utf8");
+  await client.query(GRANTS_SQL.slice(GRANTS_SQL.indexOf("-- 1. Grants"), GRANTS_SQL.indexOf("-- 4a.")));
+
   const db = createPgRestSubset(client, { log });
   supabase.from = (table) => db.from(table);
   supabase.rpc = (name, args) => db.rpc(name, args);
@@ -252,8 +285,12 @@ try {
     && JSON.stringify(afterLeave.acc_settings) === JSON.stringify(before.acc_settings));
 
   mark = log.length;
+  lifecycleFixture("lifecycle.leave.refused-owner", "POST /rora/main/verses/leave", "The owner can't leave their own Verse; nothing written.", "refused_permission", ownerLeave);
+  lifecycleFixture("lifecycle.leave.confirmed", "POST /rora/main/verses/leave", "A member leaves: purgeAfter/canRejoinBefore are the stored purge_after (30 calendar days); the persona is kept until then.", "confirmed", left);
   const again = await call(verseHub.leaveVerse, { user: U.MEMBER, body: { verseId: VERSE } });
-  check("L5 a second Leave: 400 already deactivated, no write", again.status === 400 && writesIn(mark).length === 0, JSON.stringify(again.body));
+  lifecycleFixture("lifecycle.leave.already-left", "POST /rora/main/verses/leave", "Leave again after leaving: refused, nothing written.", "refused_invalid", again);
+  check("L5 a second Leave: 400 VERSE_ALREADY_LEFT (SR-LIFE-CODE-01), no write", again.status === 400 && again.body?.code === "VERSE_ALREADY_LEFT"
+    && writesIn(mark).length === 0, JSON.stringify(again.body));
 
   // scripts/purgeVerseSubaccounts.js: deactivated, not purged, purge_after < now.
   const purgeSel = (at) => client.query(`SELECT id FROM verse_sub_accounts WHERE deactivated_at IS NOT NULL AND purged_at IS NULL AND purge_after < $1::timestamptz`, [at]);
@@ -310,7 +347,12 @@ try {
     && restored.body.status === "active" && restored.body.previousStatus === "archived" && await status() === "active"
     && Number(await verseModel.resolveVerseIdByName(SLUG)) === VERSE, JSON.stringify(restored.body));
   mark = log.length;
+  lifecycleFixture("lifecycle.archive.refused-permission", "POST /verses/:id/archive", "A moderator tries to archive: owner only; nothing written.", "refused_permission", modArchive);
+  lifecycleFixture("lifecycle.archive.confirmed", "POST /verses/:id/archive", "The owner archives: the Verse leaves routing and lists; members can't enter; it can be restored.", "confirmed", archived);
+  lifecycleFixture("lifecycle.archived.list", "GET /verses/archived", "The owner's restorable list while archived.", "confirmed", listOwner);
+  lifecycleFixture("lifecycle.restore.confirmed", "POST /verses/:id/restore", "The owner restores: active again, the slug resolves.", "confirmed", restored);
   const restoreAgain = await call(restore, { user: U.OWNER, params: { id: String(VERSE) } });
+  lifecycleFixture("lifecycle.restore.unchanged", "POST /verses/:id/restore", "Restore again: idempotent (changed:false), nothing written.", "confirmed", restoreAgain);
   check("A9 a repeated restore is idempotent: 200 changed=false, no write, no second audit row", restoreAgain.status === 200
     && restoreAgain.body?.status === "active" && restoreAgain.body.changed === false && writesIn(mark).length === 0
     && (await audits()).filter((a) => a.action_type === "owner.lifecycle.restored").length === 1, JSON.stringify(restoreAgain.body));
@@ -648,6 +690,111 @@ try {
   check("S3 an undeclared task (400 SETUP_TASK_UNKNOWN) and a member (403 NOT_VERSE_OWNER) are refused with no write",
     unknownTask.status === 400 && unknownTask.body.code === "SETUP_TASK_UNKNOWN" && memberTask.status === 403 && memberTask.body.code === "NOT_VERSE_OWNER"
     && writesIn(mark).length === 0 && (await taskRows()).length === 1, JSON.stringify({ unknown: unknownTask.status, member: memberTask.status }));
+  // ── X (SR-CP04-PG-ACCESS-01): channel access, owner only (O9) ─────────────
+  const xRoom = (await client.query(`INSERT INTO verse_chat_rooms (verse_id, name, is_private, status, created_by) VALUES ($1, 'Staff', false, 'active', $2) RETURNING id`, [VERSE, U.OWNER])).rows[0].id;
+  const xChannel = (await client.query(`INSERT INTO verse_chat_channels (room_id, verse_id, slug, name, read_policy, write_policy, status, created_by)
+    VALUES ($1, $2, 'backstage', 'Backstage', 'mod', 'mod', 'active', $3) RETURNING id`, [xRoom, VERSE, U.OWNER])).rows[0].id;
+  const requester = U.HELPER;
+  const requestRow = (id) => one("SELECT id, status, user_id, channel_id, resolved_by FROM verse_channel_access_requests WHERE id = $1", [id]);
+  const grantRows = () => client.query("SELECT id, status, revoked_at, access_request_id, granted_by_user_id FROM verse_chat_channel_grants WHERE channel_id = $1 AND user_id = $2", [xChannel, requester]).then((r) => r.rows);
+  const xParams = (extra = {}) => ({ id: String(VERSE), ...extra });
+  check("X0 the requester is an active member and the channel is restricted (read_policy mod)", (await membership(requester))?.status === "active"
+    && (await one("SELECT read_policy FROM verse_chat_channels WHERE id = $1", [xChannel])).read_policy === "mod");
+  const asked = await call(verseService.createVerseChannelAccessRequestHandler, { user: requester, params: xParams({ channelId: String(xChannel) }), body: { note: "May I join backstage?" } });
+  const askedRow = asked.body?.request ? await requestRow(asked.body.request.id) : null;
+  check("X1 a member requests access: 201; the request reads back pending, theirs, on that channel", asked.status === 201 && askedRow?.status === "pending"
+    && Number(askedRow.user_id) === requester && Number(askedRow.channel_id) === Number(xChannel), JSON.stringify(asked.body));
+  mark = log.length;
+  const askedTwice = await call(verseService.createVerseChannelAccessRequestHandler, { user: requester, params: xParams({ channelId: String(xChannel) }), body: {} });
+  check("X2 a second request while one is pending: 409 REQUEST_PENDING; still one pending request", askedTwice.status === 409 && askedTwice.body?.code === "REQUEST_PENDING"
+    && Number((await one("SELECT count(*)::int n FROM verse_channel_access_requests WHERE channel_id = $1 AND user_id = $2 AND status = 'pending'", [xChannel, requester])).n) === 1,
+    JSON.stringify(askedTwice.body));
+  const resolveAccess = verseService.resolveVerseChannelAccessRequestHandler;
+  mark = log.length;
+  const modApproves = await call(resolveAccess, { user: U.MOD, params: xParams({ requestId: String(askedRow?.id) }), body: { status: "approved" } });
+  check("X3 a moderator can't decide (O9, owner only): 403, no write; still pending, no grant", modApproves.status === 403 && writesIn(mark).length === 0
+    && (await requestRow(askedRow?.id))?.status === "pending" && (await grantRows()).length === 0, JSON.stringify(modApproves.body));
+  const approved = await call(resolveAccess, { user: U.OWNER, params: xParams({ requestId: String(askedRow?.id) }), body: { status: "approved" } });
+  const afterApprove = await requestRow(askedRow?.id);
+  const grantsAfterApprove = await grantRows();
+  check("X4 the owner approves (approve_channel_access_request_v1): 200 with an active grant; the request reads back approved by the owner; one grant row tied to the request; one audit row",
+    approved.status === 200 && approved.body?.grant?.status === "active" && afterApprove?.status === "approved" && Number(afterApprove?.resolved_by) === U.OWNER
+      && grantsAfterApprove.length === 1 && grantsAfterApprove[0].status === "active" && Number(grantsAfterApprove[0].access_request_id) === Number(askedRow?.id)
+      && await auditOf("access_request.resolved") === 1, JSON.stringify({ body: approved.body, grants: grantsAfterApprove }));
+  const approvedAgain = await call(resolveAccess, { user: U.OWNER, params: xParams({ requestId: String(askedRow?.id) }), body: { status: "approved" } });
+  check("X5 the same approval again (a lost reply): 200 replayed with the same grant; still one grant, one audit row", approvedAgain.status === 200 && approvedAgain.body?.replayed === true
+    && String(approvedAgain.body?.grant?.id) === String(grantsAfterApprove[0]?.id) && (await grantRows()).length === 1 && await auditOf("access_request.resolved") === 1,
+    JSON.stringify(approvedAgain.body));
+  const readGrant = verseService.readVerseChannelGrantHandler;
+  const grantActive = await call(readGrant, { user: U.OWNER, params: xParams({ channelId: String(xChannel), userId: String(requester) }) });
+  const modReads = await call(readGrant, { user: U.MOD, params: xParams({ channelId: String(xChannel), userId: String(requester) }) });
+  check("X6 the exact grant read: active for the owner; a moderator is refused 403", grantActive.status === 200 && grantActive.body?.grant?.status === "active"
+    && modReads.status === 403, JSON.stringify({ owner: grantActive.body?.grant, mod: modReads.status }));
+  const withdraw = verseService.revokeVerseChannelGrantHandler;
+  mark = log.length;
+  const modWithdraws = await call(withdraw, { user: U.MOD, params: xParams({ channelId: String(xChannel), userId: String(requester) }) });
+  check("X7 a moderator can't withdraw: 403, no write; the grant stays active", modWithdraws.status === 403 && writesIn(mark).length === 0
+    && (await grantRows())[0]?.status === "active", JSON.stringify(modWithdraws.body));
+  const withdrawn = await call(withdraw, { user: U.OWNER, params: xParams({ channelId: String(xChannel), userId: String(requester) }) });
+  const grantAfterWithdraw = (await grantRows())[0];
+  const grantRevoked = await call(readGrant, { user: U.OWNER, params: xParams({ channelId: String(xChannel), userId: String(requester) }) });
+  check("X8 the owner withdraws: 200 revoked; the row reads back revoked with revoked_at (kept as history); the exact read says revoked; one audit row",
+    withdrawn.status === 200 && withdrawn.body?.revoked === true && grantAfterWithdraw?.status === "revoked" && grantAfterWithdraw?.revoked_at !== null
+      && grantRevoked.body?.grant?.status === "revoked" && await auditOf("channel_grant.revoked") === 1, JSON.stringify({ body: withdrawn.body, row: grantAfterWithdraw }));
+  const beforeAgain = JSON.stringify(await grantRows());
+  const withdrawnAgain = await call(withdraw, { user: U.OWNER, params: xParams({ channelId: String(xChannel), userId: String(requester) }) });
+  check("X9 withdrawing again: 404 CHANNEL_GRANT_NOT_FOUND; the row reads back unchanged (its conditional update matched nothing); no second audit row",
+    withdrawnAgain.status === 404 && withdrawnAgain.body?.code === "CHANNEL_GRANT_NOT_FOUND"
+    && JSON.stringify(await grantRows()) === beforeAgain && await auditOf("channel_grant.revoked") === 1, JSON.stringify(withdrawnAgain.body));
+  const reAsked = await call(verseService.createVerseChannelAccessRequestHandler, { user: requester, params: xParams({ channelId: String(xChannel) }), body: {} });
+  const declined = await call(resolveAccess, { user: U.OWNER, params: xParams({ requestId: String(reAsked.body?.request?.id) }), body: { status: "denied" } });
+  const declinedRow = await requestRow(reAsked.body?.request?.id);
+  check("X10 a re-request after the withdrawal is declined: 200 denied by the owner; no grant becomes active", reAsked.status === 201 && declined.status === 200
+    && declinedRow?.status === "denied" && Number(declinedRow?.resolved_by) === U.OWNER && (await grantRows()).every((g) => g.status === "revoked"),
+    JSON.stringify({ asked: reAsked.status, declined: declined.body }));
+  mark = log.length;
+  const declinedAgain = await call(resolveAccess, { user: U.OWNER, params: xParams({ requestId: String(reAsked.body?.request?.id) }), body: { status: "denied" } });
+  const approveDeclined = await call(resolveAccess, { user: U.OWNER, params: xParams({ requestId: String(reAsked.body?.request?.id) }), body: { status: "approved" } });
+  check("X11 the same decline again: 200 replayed, no write; approving a declined request: 404 ACCESS_REQUEST_UNAVAILABLE, no grant",
+    declinedAgain.status === 200 && declinedAgain.body?.replayed === true && approveDeclined.status === 404 && approveDeclined.body?.code === "ACCESS_REQUEST_UNAVAILABLE"
+      && writesIn(mark).length === 0 && (await grantRows()).every((g) => g.status === "revoked"), JSON.stringify({ again: declinedAgain.body, approve: approveDeclined.body }));
+
+  // ── V (SR-CP04-PG-VREPORT-01): a member reports a Reader or Showcase Verse ─
+  for (const [verseId, recipeKey, slug, memberUser, sub] of [[91, "reader", "cp09reader", 26, 726], [92, "showcase_wall", "cp09wall", 27, 727]]) {
+    await client.query(`INSERT INTO verses (verse_id, slug, template_key, owner_user_id, visibility, status, compiled_payload, governance) VALUES
+      ($1, $2, $3, $4, 'public', 'active', $5::jsonb, '{}'::jsonb)`, [verseId, slug, `${slug}_t`, U.OWNER,
+      JSON.stringify({ name: slug, manifest: { recipe: { key: recipeKey } } })]);
+    await client.query(`INSERT INTO verse_recipe_instances (verse_id, archetype_key, recipe_key, status) VALUES ($1, $2, $3, 'active')`,
+      [verseId, recipeKey === "reader" ? "editorial_journal" : "gallery_showcase", recipeKey]);
+    await client.query(`INSERT INTO verse_sub_accounts (id, user_id, versetype, verse_id, profiledata, acc_settings) VALUES ($1, $2, $3, $4, '{"displayName":"Reader member"}', '{}')`,
+      [sub, memberUser, `${slug}_t`, verseId]);
+    await client.query(`INSERT INTO verse_memberships (verse_id, user_id, role, subaccount_id, status, metadata) VALUES ($1, $2, 'member', $3, 'active', '{}')`, [verseId, memberUser, sub]);
+    const body = { target_type: "verse", reason: "spam", details: `This ${recipeKey} keeps advertising elsewhere.` };
+    const rows = () => client.query(`SELECT id, status, target_type, reporter_user_id, reason FROM verse_moderation_reports WHERE verse_id = $1 AND target_type = 'verse'`, [verseId]).then((r) => r.rows);
+    const filedVerse = await call(fileReport, { user: memberUser, params: { id: String(verseId) }, body });
+    const afterFile = await rows();
+    check(`V1 ${recipeKey}: a member reports the Verse itself through the route: 201; the row reads back open, target_type verse, by them`,
+      filedVerse.status === 201 && afterFile.length === 1 && afterFile[0].status === "open" && afterFile[0].target_type === "verse"
+        && Number(afterFile[0].reporter_user_id) === memberUser && Number(filedVerse.body?.report?.id) === Number(afterFile[0].id), JSON.stringify({ status: filedVerse.status, body: filedVerse.body }));
+    const filedVerseAgain = await call(fileReport, { user: memberUser, params: { id: String(verseId) }, body });
+    check(`V2 ${recipeKey}: the same report again is the duplicate; still one row`, filedVerseAgain.status === 200 && filedVerseAgain.body?.duplicate === true
+      && (await rows()).length === 1, JSON.stringify(filedVerseAgain.body));
+    mark = log.length;
+    const outsider = await call(fileReport, { user: 99, params: { id: String(verseId) }, body });
+    check(`V3 ${recipeKey}: a non-member is refused, with no write`, outsider.status >= 400 && outsider.status < 500 && writesIn(mark).length === 0
+      && (await rows()).length === 1, `${outsider.status} ${JSON.stringify(outsider.body)}`);
+  }
+
+  // The lifecycle fixtures, compared with what was just answered.
+  const fixtureDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../shared/contracts/verseCommandPanel/v1/fixtures");
+  const drift = [];
+  for (const { name, route, note, resultState, res } of LIFE_FIXTURES) {
+    const text = `${JSON.stringify(scrubVolatile({ contract: "C6-S2-LIFE", route, case: note, resultState, status: res.status, body: res.body }), null, 2)}\n`;
+    const file = path.join(fixtureDir, `${name}.json`);
+    if (process.env.UPDATE_CONTRACT_FIXTURES === "1") fs.writeFileSync(file, text);
+    if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== text) drift.push(name);
+  }
+  check(`LF the ${LIFE_FIXTURES.length} lifecycle fixtures (C6-S2-LIFE) equal the real handlers' answers on this database`, LIFE_FIXTURES.length === 8 && drift.length === 0, drift.join(", "));
 } catch (error) {
   check("proof ran to the end", false, error?.stack || String(error));
 } finally {

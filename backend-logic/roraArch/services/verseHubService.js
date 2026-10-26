@@ -822,7 +822,10 @@ export async function leaveVerse(req, res) {
       return res.status(404).json({ message: "You are not a member of this verse" });
     }
     if (subaccount.deactivated_at) {
-      return res.status(400).json({ message: "This verse is already deactivated" });
+      // VERSE-B6S2 SR-LIFE-CODE-01 (C6-S2-LIFE): a typed code beside the
+      // unchanged message, so the panel words "you already left" from the
+      // code, not the sentence. Nothing is written.
+      return res.status(400).json({ message: "This verse is already deactivated", code: "VERSE_ALREADY_LEFT" });
     }
 
     // Self Verse membership and subaccount are one transactional lifecycle

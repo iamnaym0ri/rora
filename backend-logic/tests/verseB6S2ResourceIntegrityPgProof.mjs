@@ -23,6 +23,9 @@
 //       with no write statement.
 //   P8  (CP-09, LG-ALL-res-06) archive → the row reads back archived and leaves
 //       the member's list; a member can't archive (no write).
+//   P8b (CP-05, LG-ALL-res-06 "no un-archive") restore = PATCH {status:"active"}:
+//       the row reads back active (archived_at cleared) and is back in the
+//       member's list; a member can't restore (no write).
 //   P9  (CP-09, LG-ALL-res-09) a member reports a resource through the report
 //       service: the report row and its "created" action (with the resource
 //       snapshot) read back; the same report again is the open duplicate.
@@ -252,6 +255,17 @@ try {
   const afterArchive = await service.listResources({ verseId: VERSE, userId: MEMBER }, {}, db);
   check("P8 the owner archives: the row reads back archived and is gone from the member's fresh list", archived.ok && archivedRow?.status === "archived"
     && !afterArchive.resources?.some((r) => r.id === made.resource.id), JSON.stringify({ code: archived.code, status: archivedRow?.status }));
+
+  // P8b (CP-05, LG-ALL-res-06) — restore an archived row, then a fresh read.
+  const unarchiveMark = log.length;
+  const memberUnarchive = await service.updateResource({ verseId: VERSE, userId: MEMBER }, made.resource.id, { status: "active" }, db);
+  check("P8b a member can't restore: 403, no write statement", memberUnarchive.httpStatus === 403 && writesIn(unarchiveMark).length === 0, memberUnarchive.code);
+  const unarchived = await service.updateResource({ verseId: VERSE, userId: OWNER }, made.resource.id, { status: "active" }, db);
+  const unarchivedRow = (await client.query(`SELECT status, archived_at FROM verse_resources WHERE id = $1`, [made.resource.id])).rows[0];
+  const afterUnarchive = await service.listResources({ verseId: VERSE, userId: MEMBER }, {}, db);
+  check("P8b the owner restores (PATCH status active): the row reads back active, archived_at cleared, and is back in the member's fresh list",
+    unarchived.ok && unarchivedRow?.status === "active" && unarchivedRow?.archived_at === null
+    && afterUnarchive.resources?.some((r) => r.id === made.resource.id), JSON.stringify({ code: unarchived.code, row: unarchivedRow }));
 
   // P9 (LG-ALL-res-09) — a member reports a resource.
   const audit = [];

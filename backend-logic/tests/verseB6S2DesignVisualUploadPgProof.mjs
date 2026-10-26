@@ -81,7 +81,19 @@ process.env.RORA_MEDIA_REFERENCE_SECRET = "pgproof-media-reference-secret";
 import { startConfigCorePg } from "./support/configCoreEphemeralPg.mjs";
 import { createPgRestSubset } from "./helpers/pgRestSubset.mjs";
 import pg from "pg";
+
+// CP-05 readiness (turn 23): answers captured as fixtures; volatile values scrubbed.
+const DESIGN_FIXTURES = [];
+const designFixture = (name, route, note, resultState, res) => DESIGN_FIXTURES.push({ name, route, note, resultState, res });
+const scrubVolatile = (value) => JSON.parse(JSON.stringify(value)
+  .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})/g, "<time>")
+  .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "<uuid>")
+  // A media reference embeds the object key (a random id) and its signature.
+  .replace(/\/media\/v1\/o\/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+((?:\.[a-z0-9]+)?)/g, "/media/v1/o/<media reference>$1")
+  .replace(/"tr_[^"]*"/g, '"<trace id>"'));
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import sharp from "sharp";
 
@@ -376,6 +388,8 @@ try {
 
   // U2 — the owner's view while it is checked.
   const viewChecking = await visuals();
+  designFixture("design.visuals.upload.pending", "POST /verses/:id/design/visuals", "The owner uploads a search image: 202, stored and being checked; nothing is live yet.", "pending_review", up);
+  designFixture("design.visuals.read.checking", "GET /verses/:id/design/visuals", "The owner's view while the upload is checked: the live slot is unchanged, the slot shows pending.", "confirmed", viewChecking);
   check("U2 the owner's GET: the live search slot is still empty and the search slot shows pending (checking)",
     viewChecking.status === 200 && viewChecking.body?.showcase?.browseAnimationUrl === null
       && viewChecking.body?.pending?.search?.admission?.state === "checking",
@@ -393,6 +407,8 @@ try {
   const paused = await upload(OWNER, await fileOf(await png(10, 10, 12)));
   delete process.env.RORA_MEDIA_ADMISSION_MODE;
   const after = await counts();
+  designFixture("design.visuals.refused.permission", "POST /verses/:id/design/visuals", "A non-owner uploads: owner only; nothing written.", "refused_permission", stranger);
+  designFixture("design.visuals.refused.paused", "POST /verses/:id/design/visuals", "Uploads paused by the operator (refuse_new): nothing written; try later.", "unavailable", paused);
   check("U3 a non-owner: 403 NOT_VERSE_OWNER", stranger.status === 403 && stranger.body?.code === "NOT_VERSE_OWNER", JSON.stringify(stranger.body));
   check("U3 an unknown slot: 400 INVALID_VISUAL_SLOT; no file: 400 IMAGE_REQUIRED",
     badSlot.status === 400 && badSlot.body?.code === "INVALID_VISUAL_SLOT" && noFile.status === 400 && noFile.body?.code === "IMAGE_REQUIRED",
@@ -447,6 +463,7 @@ try {
       && viewLive.body?.pending?.search === null,
     JSON.stringify({ live: viewLive.body?.showcase?.browseAnimationUrl, pending: viewLive.body?.pending?.search }));
 
+  designFixture("design.visuals.read.live", "GET /verses/:id/design/visuals", "After release: the image is live on the approved media path; nothing pending.", "confirmed", viewLive);
   // U6 — a second drain (a later tick or another instance) has nothing to do.
   const again = await drain();
   check("U6 a second drain claims nothing; the revision is unchanged", again.claimed === 0 && Number((await state())?.config_revision) === 2,
@@ -467,6 +484,7 @@ try {
       && (await q("SELECT count(*)::int n FROM media_safety_release_outbox WHERE admission_id = $1", [admB.id]))[0].n === 0
       && drainedB.claimed === 0 && stageB?.status === "stored",
     JSON.stringify({ outcome: refusedB.outcome, stage: stageB?.status, drained: drainedB }));
+  designFixture("design.visuals.read.refused", "GET /verses/:id/design/visuals", "A later upload refused by screening: the live image stays; the slot shows the refusal and its reason.", "confirmed", viewRefused);
   check("U7 the live image stays (revision 2); the owner's GET shows the refusal with its reason",
     Number(sD?.config_revision) === 2 && sD?.config?.builderSurface?.showcase?.[SEARCH_FIELD] === urlA
       && viewRefused.body?.showcase?.browseAnimationUrl === aliasA && viewRefused.body?.pending?.search?.admission?.state === "refused"
@@ -507,6 +525,16 @@ try {
     heroProjected !== heroCanonical && sameImage.ok === true && sameImage.position === "20.0% 80.0%"
       && otherImage.ok === false && otherImage.code === "VISUAL_SLOT_CHANGED" && otherImage.currentUrl === heroProjected,
     JSON.stringify({ sameImage: sameImage.ok, other: [otherImage.code, otherImage.currentUrl === heroProjected] }));
+  // CP-05 readiness (turn 23): the captured answers as contract fixtures (C6-S2-DESIGN-VISUALS).
+  const fixtureDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../shared/contracts/verseCommandPanel/v1/fixtures");
+  const drift = [];
+  for (const { name, route, note, resultState, res } of DESIGN_FIXTURES) {
+    const text = `${JSON.stringify(scrubVolatile({ contract: "C6-S2-DESIGN-VISUALS", route, case: note, resultState, status: res.status, body: res.body }), null, 2)}\n`;
+    const file = path.join(fixtureDir, `${name}.json`);
+    if (process.env.UPDATE_CONTRACT_FIXTURES === "1") fs.writeFileSync(file, text);
+    if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== text) drift.push(name);
+  }
+  check(`UF the ${DESIGN_FIXTURES.length} design-visual fixtures equal the real handler's answers on this database`, DESIGN_FIXTURES.length === 6 && drift.length === 0, drift.join(", "));
 } catch (error) {
   check("proof ran to the end", false, error?.stack || String(error));
 } finally {

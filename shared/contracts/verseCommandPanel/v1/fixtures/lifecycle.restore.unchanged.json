@@ -1,0 +1,15 @@
+{
+  "contract": "C6-S2-LIFE",
+  "route": "POST /verses/:id/restore",
+  "case": "Restore again: idempotent (changed:false), nothing written.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "verseId": 81,
+    "slug": "cp09hub",
+    "status": "active",
+    "previousStatus": "active",
+    "changed": false
+  }
+}
