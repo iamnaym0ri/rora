@@ -1,0 +1,24 @@
+{
+  "sourceExpression": "nodePath.dirname(new URL(import.meta.url).pathname)",
+  "rows": [
+    {
+      "name": "windows-drive",
+      "actualRead": "\\C:\\rw\\main-b4\\backend-logic\\tests\\commandPanelFreeze\\destinations.mjs",
+      "expectedRead": "C:\\rw\\main-b4\\backend-logic\\tests\\commandPanelFreeze\\destinations.mjs",
+      "defectReproduced": true
+    },
+    {
+      "name": "windows-space",
+      "actualRead": "\\C:\\rw\\space%20checkout\\backend-logic\\tests\\commandPanelFreeze\\destinations.mjs",
+      "expectedRead": "C:\\rw\\space checkout\\backend-logic\\tests\\commandPanelFreeze\\destinations.mjs",
+      "defectReproduced": true
+    },
+    {
+      "name": "posix-space",
+      "actualRead": "/repo/space%20checkout/backend-logic/tests/commandPanelFreeze/destinations.mjs",
+      "expectedRead": "/repo/space checkout/backend-logic/tests/commandPanelFreeze/destinations.mjs",
+      "defectReproduced": true
+    }
+  ],
+  "fix": "nodePath.dirname(fileURLToPath(import.meta.url))"
+}

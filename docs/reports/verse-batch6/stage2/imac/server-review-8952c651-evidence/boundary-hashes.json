@@ -1,0 +1,14 @@
+{
+  "legal_diff": [
+    {
+      "path": "/sourceBindings/backend-logic/verseArch/verseModel.js",
+      "before": "99b6b63210a13e6558d8de9852f6ee21a255cec02e895ecdab2e93e5bd683403",
+      "after": "ad4b8a5fa7e73d277555f656681f36a550876c8d06c1e596a49d45c2c821323c"
+    }
+  ],
+  "verseModel_sha256": "ad4b8a5fa7e73d277555f656681f36a550876c8d06c1e596a49d45c2c821323c",
+  "activationAllowed": false,
+  "frozen_value_file_changes": [],
+  "migration_sha256": "f0b74f2b882cdaa1be906809c990f0021630a457d856c9d1b9dc53f2d3c82fc1",
+  "rollback_sha256": "efa74cbafbca9c59178f544b5923bc28ae16a98eba00bc31fa63a0c399df0306"
+}
