@@ -14,6 +14,8 @@
  */
 
 import assert from "node:assert/strict";
+// Migration #4 (iMac SR-EE2-02): report decisions go through one database function.
+import { withReportDecisionRpc } from "./helpers/reportDecisionRpc.mjs";
 
 process.env.SUPABASE_URL ||= "https://example.invalid";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-service-role-key";
@@ -174,12 +176,12 @@ function makeMemoryDb(seed = {}) {
     }
   }
 
-  return {
+  return withReportDecisionRpc({
     _tables: tables,
     from(table) {
       return new Query(table);
     },
-  };
+  });
 }
 
 function seedWorld() {

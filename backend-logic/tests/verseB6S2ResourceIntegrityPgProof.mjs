@@ -94,7 +94,9 @@ try {
   const planeProof = fs.readFileSync(path.join(here, "moderationPlaneHardeningPgProof.mjs"), "utf8");
   const shapeAt = planeProof.indexOf("const LIVE_SHAPE = `") + "const LIVE_SHAPE = `".length;
   await client.query(planeProof.slice(shapeAt, planeProof.indexOf("`;", shapeAt)));
-  for (const file of ["2026-08-20_moderation_plane_hardening.sql", "VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql"]) {
+  for (const file of ["2026-08-20_moderation_plane_hardening.sql", "VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql",
+    // Migration #4 (iMac SR-EE2-02, #851): report decisions in one transaction.
+    "B6S2_2026-10-26_moderation_report_decision.sql"]) {
     await client.query(fs.readFileSync(path.join(sqlDir, file), "utf8"));
   }
 

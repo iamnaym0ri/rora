@@ -10,7 +10,8 @@
 // `req.user`. Database functions are the repository's: the LIVE leave and
 // rejoin functions (tests/fixtures/mainBatch5LivePersonaLifecycle.sql, read
 // 2026-10-18), the live mutate_self_verse_membership_v1 (2026-08-06 authority
-// migration) and B6S2_2026-10-26_verse_custom_role_identity.sql.
+// migration), B6S2_2026-10-26_verse_custom_role_identity.sql and (turn 15)
+// B6S2_2026-10-26_moderation_report_decision.sql.
 //
 //   L  Leave (S10): owner refused with no write; a member leaves → the persona
 //      and membership rows read back dormant with purge_after = left + 30 days;
@@ -74,6 +75,8 @@ const PROTECTED_TOKENS = read("../scripts/sql/2026-09-13_protected_tokens.sql");
 const PLANE_PROOF = read("./moderationPlaneHardeningPgProof.mjs");
 const REPORTS_LIVE_SHAPE = PLANE_PROOF.slice(PLANE_PROOF.indexOf("const LIVE_SHAPE = `") + "const LIVE_SHAPE = `".length, PLANE_PROOF.indexOf("`;", PLANE_PROOF.indexOf("const LIVE_SHAPE = `")));
 const REPORTS_HARDENING = read("../scripts/sql/2026-08-20_moderation_plane_hardening.sql");
+// Migration #4 (iMac SR-EE2-02, #851): a decision and its history in one transaction.
+const REPORT_DECISION = read("../scripts/sql/B6S2_2026-10-26_moderation_report_decision.sql");
 const REPORTS_OPEN_UNIQUE = read("../scripts/sql/VERSE_B6_2026-10-21_verse_report_open_uniqueness.sql");
 const mutateStart = AUTHORITY.indexOf("CREATE OR REPLACE FUNCTION public.mutate_self_verse_membership_v1(");
 const MUTATE_FN = AUTHORITY.slice(mutateStart, AUTHORITY.indexOf("$function$;", mutateStart) + "$function$;".length);
@@ -170,6 +173,7 @@ try {
   await client.query(REPORTS_LIVE_SHAPE);
   await client.query(REPORTS_HARDENING);
   await client.query(REPORTS_OPEN_UNIQUE);
+  await client.query(REPORT_DECISION);
   // Rooms and channels: the columns verseModel selects and writes (VERSE_CHANNEL_SELECT_COLS).
   // The instance read (RECIPE_INSTANCE_SELECT_COLS) names more columns than L/A needed.
   await client.query(`
