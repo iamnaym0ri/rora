@@ -4,14 +4,17 @@ Read first. This is the sole Android context; the relay handoff names its full c
 
 ## 1 RESUME HERE
 
-**26 Oct 06:14Z: S2-11 successor source complete, build/device boundary pending. DESIGN GATE NOT PASSED.**
+**26 Oct 06:19Z: S2-11 successor built; BLOCKED on owner safe stopping point. DESIGN GATE NOT PASSED.**
 
 - Task android-incorporate-server, execution android-mvoujt7s-vvmjw, input #845/e6fd000a-d976-4763-847b-1f69b9e04293. Branch android/verse-b6-s2, C:/rw/main-b4. Base047c018990dc7cd85c8dac31667fa69e6f9ba056; serverd3a9cf4afc92ea7391dbd2df062e7f040c65a0d8 fetched/merged;5artifact hashes verified. Nine inherited untracked groups preserved.
 - Current report: stage2/android/cp-inc1-s2-11.md and cp-inc1-s2-11-evidence/.108/108 focused tests,22browsercaptures,0errors/2fixturelintwarnings,freeze9603/9603. Old capped-list negative fails0973, passescurrent.6exactfixtures with provenance in tests/fixtures/verse-cp-s2-11. S2-11 NOT deployed.
 - Implemented: report conflict finishes from returned matching report, no resend; target-only action payload and replay/target separation; withdrawal exact owner GET, active/revoked/none/unknown; role review+resolve dependency; directive128 ANALYTICS_VIEW in2Hubcommands+ChannelActivityPage. Governance adapters used by connected test-only prototype; production CP04pages remain design-gated. No C6-S2-DECL/autofocus/Showcase declaration changes.
 - Carried0973source: durable HTTP uncertainty/429 fixes, RC-INC1-01..06, CP02-IOS-01. Current server accepted CP03-FREEZE-02. No regenerated/bypassed freeze. Production ControlSurface read adapters remain package work.
-- Phone at06:09Z account30,0drafts/0actions,journal64cd6a43 exact. **Live Report a bug sheet open** on/profile/mr.jj,3emptyfields. Do not dismiss/install over it or infer safe owner availability. No taps/typing/install. Lock android-managed VERSE-B6S2 android-mvoujt7s-vvmjw. Fresh safe stopping point required. R2ordinarykeyboard/doubleoutline and R4endinset still unverified.
-- Next this turn: gated ordinary build, artifact absence/signing proof, final safe-boundary disposition; release lock and update context/report before handoff. If owner must return phone safe, publish blocked with exact action. No install until fresh safe terms. No production access/env/deploy/migration.
+- Phone at06:09Z account30,0drafts/0actions,journal64cd6a43 exact. **Live Report a bug sheet open** on/profile/mr.jj,3emptyfields. Do not dismiss/install over it or infer safe owner availability. No taps/typing/install. Lock released at end; current holder none. Fresh safe stopping point required. R2ordinarykeyboard/doubleoutline and R4endinset still unverified.
+- Product2d8c2e7c0e664a54f870c98af3f6320429ddde7d/sharedtree3ebecc585469afd8adedd5e9d3b1bc5c8ae24b66. Gated ordinary build PASSED (17/18/9603,0bundlefindings). C:/rw/verse-s2-out/s2-cp-inc1-s2-11.apk SHA31c82d71e293a3bbd687f264802947ee371efdad5d042bfcf8969634e595f292;152assetsmatch,fixturesabsent,signerunchanged. build-receipt.json. No install attempted.
+- Owner action: finish/preserve and close live Report a bug sheet, leave Rora safe and stop using A16, account30 stays. Then `node C:/Users/Joshua/rora-relay/src/cli.js admin retry android android-mvoujt7s-vvmjw`. System last-user-activity about66seconds before06:17 despite no agent inputs, so cannot assume safe.
+- RETRY: fresh readiness/preservation, check_go with state_verified; ordinary artifact reusable if source equality. Build isolated fixture only for safe in-place native checks, restore ordinary, captureS2-11+R1/R3 and ordinaryR2/R4; then ONEclient-round. Do not beginCP04–07.
+- End06:16 account30/0drafts/0actions/journal/localStorage/allcookiehashes exact. Old ordinary770578d2 remains installed; no touches/navigation/install. Lock released06:16:09Z,forwardsnull,keyboardoff. Vite4197stopped. No productionaccess/env/deploy/migration.
 - CP04/05/06/07family implementation stays behind DESIGN GATE. Current reports/readmap bind context; do not treat prototype or source as deployed/owner-accepted. W2maxFiles1until live receipt; W3deferred; O16spent.
 
 ## 2 READ FIRST
@@ -28,7 +31,7 @@ Read first. This is the sole Android context; the relay handoff names its full c
 
 - Phone: `node C:/Users/Joshua/rora-device-tools/android/phone.mjs`; skill+README each fresh session. Status first, own holder lock, fresh located target every tap, JS inspection is not touch proof. Current holder none from this turn. A16 serialR5GL54K932P.
 - Device preservation: never switch accounts/log out/clear data/uninstall/change network/settings. Before/after account/session/recovery/push snapshots; no real save/send/invite/report/upload/join/role changes. Fixture writes only. `preserve.mjs` stores hashes/counts, never publish raw secrets.
-- Existing fixture adapter `cp00-parity-evidence/fixture-phone.mjs` changes only origin selector to `https://b6-reader-fixture.local`, retains all device-lock/native checks. Generated dist-mobile/Android output currently contains CP02 fixture; never install directly. Named ordinary APK770578d2 is verified.
+- Existing fixture adapter `cp00-parity-evidence/fixture-phone.mjs` changes only origin selector to `https://b6-reader-fixture.local`, retains all device-lock/native checks. Generated dist-mobile/Android output now ordinary2d8c2e7c. Named31c82d71 APK verified, not installed. Installed770578d2 remains historical.
 - Ordinary build only after check_go(android-build): `pwsh -File docs/batch6/stage2-android-tools/build.ps1 -Worktree C:/rw/main-b4 -Tag <tag>`. Release web profile + debug signer matching installed app, ~2–4min. Writes `C:/rw/verse-s2-out/s2-<tag>.apk`. cap-sync-generated capacitor.settings.gradle is restored by script, never commit rewrite. Installer check_go(android-install) separately and fresh safe boundary.
 - Android origin https://app.rorasocial.com, linkhost rorasocial.com. Toolchain `%LOCALAPPDATA%/Programs/rora-toolchain/rora-android-env.ps1`; adb `C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe`.
 - Phone tool leaves tcp9222 forward if it refuses a tap; remove only your own forward while holding lock. Exit/owner panel rows can be below fold. `pushState({})` breaks app Back; use UI. No diagnostic app/fixture may remain installed at handoff.
@@ -55,4 +58,4 @@ Read first. This is the sole Android context; the relay handoff names its full c
 
 - 26 Oct03:41Z: stale continue#827 reconciled with#834. c8f43b1b analytics gate queued next real round; #832/#835 qualifications retained. Docs-only informational; no product tests/phone/build, awaiting freeze response.
 
-- 26 Oct06:14Z: d3a9cf4a/S2-11 merged; conflict/exactgrant/roles prototype + ANALYTICS_VIEW,108/108,22captures,freeze9603. A16 live bug-report sheet, no touches; build/device boundary pending.
+- 26 Oct06:14Z: d3a9cf4a/S2-11 merged; conflict/exactgrant/roles prototype + ANALYTICS_VIEW,108/108,22captures,freeze9603. A16 live bug-report sheet/recent owner activity; no touches/install. Ordinary31c82d71 built/verified; blocked safe stopping point, lock released.

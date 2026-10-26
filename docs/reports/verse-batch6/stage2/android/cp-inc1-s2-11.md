@@ -37,3 +37,25 @@ CONTEXT FILE: C:/rw/main-b4/docs/batch6/agent-context/android.md at the final pu
 
 C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp-inc1-s2-11.md
 C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp-inc1-s2-11-evidence/
+
+## Final build and owner boundary (06:19Z)
+
+Product/fixture commit **2d8c2e7c0e664a54f870c98af3f6320429ddde7d**, shared client tree **3ebecc585469afd8adedd5e9d3b1bc5c8ae24b66**. The final handoff commit adds evidence and documentation only.
+
+`check_go(android-build)` returned go=true. Ordinary release-profile dev artifact **C:/rw/verse-s2-out/s2-cp-inc1-s2-11.apk**, **SHA256 31c82d71e293a3bbd687f264802947ee371efdad5d042bfcf8969634e595f292**, 25,116,494 bytes. Build passed isolation17, operations18, freeze9603, Vite and private bundle guard (0 findings). All152 packaged web assets match dist-mobile. CP02 marker/routes/fixture origin absent; ordinary localhost host retained. Signing certificate equals the installed baseline (2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556). Build warnings: existing font path, large chunks, Node shell deprecation and SDK XML-version mismatch; no build failure. The initial local verification assertion wrongly compared asset count to matchedSource (a path); corrected to path + empty missing/changed arrays, with the real verifier's byte checks retained. This was a verification-script schema mistake, not an app test failure.
+
+**BLOCKED: owner safe stopping point, not a code or relay approval failure.** The live Report a bug sheet remained open. A read-only power-state observation at about06:17Z recorded user activity about66seconds earlier, despite zero native agent inputs. Do not install while the owner is in that workflow. The owner needs to finish or safely preserve the report, close it, leave Rora on a safe screen, and stop using the A16. Account30 must stay signed in. Then run:
+
+```powershell
+node C:/Users/Joshua/rora-relay/src/cli.js admin retry android android-mvoujt7s-vvmjw
+```
+
+On retry: freshly verify current state and preservation; call check_go with state_verified. Use the already verified ordinary artifact if source equality holds. Build an isolated fixture only when safe for its in-place test install, then restore the ordinary artifact. Capture S2-11 changed prototype screens plus the carried R1/R3 fixes; check ordinary R2keyboardband/doubleoutline and R4scroll-end inset. Then publish the requested **one client-round**. Do not start CP04–07. No fixture build, install gate or installation was attempted this turn.
+
+Read-only end preservation at06:16: account30, zero drafts/pending actions, exact journal/rows/localStorage/all cookie value hashes unchanged. Installed APK remains **770578d2f2a258984bb8a2e297a1fd8f8d604c6fd496361639dc951958e5f142** (product3fdf8f52). Phone was not dismissed or navigated; lock released06:16:09Z, no forwards, keyboard off. Own Vite4197 stopped. Private screenshot stays outside committed reports. Nine inherited untracked groups remain untouched.
+
+Implemented/source-tested and built: yes, within the stated adapter/prototype/gate scope. Independently reviewed: awaiting successor delta reviews. Installed/physically observed: no new source. Owner accepted: no. Unverified: R2/R4 ordinary behavior and changed native screens, iMac adaptation and design gate. No production changes, reads, migrations or release action.
+
+C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp-inc1-s2-11.md
+C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp-inc1-s2-11-evidence/build-receipt.json
+C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp-inc1-s2-11-evidence/phone-preservation.json
