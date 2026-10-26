@@ -1,0 +1,52 @@
+{
+  "base": "ad8a093df89cf2b45cce5ee623f1af63f8e9460d",
+  "source": "174f0b6a3b2d4ec0e696ac98736472eac7d8b261",
+  "client": "be8ec9bf4de71ce2c5e3f7ef3ccbc9c416255dc1",
+  "freeze_semantic_paths": [
+    ".embedded.recipe.http.viaImportedHelper"
+  ],
+  "unchanged_boundaries": {
+    "backend-logic/scripts/refreshActiveCommandPanelManifests.mjs": [],
+    "backend-logic/verseArch/verseService.js": [],
+    "backend-logic/verseArch/authority/verseAuthority.js": [],
+    "backend-logic/verseArch/resources": [],
+    "backend-logic/scripts/sql": [],
+    "rora-frontend/src": [],
+    "rora-frontend/ios": []
+  },
+  "changed_files": [
+    "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+    "backend-logic/tests/verseB6S2CommandPanelWritesPgProof.mjs",
+    "backend-logic/tests/verseB6S2Cp04Declarations.contract.mjs",
+    "backend-logic/tests/verseB6S2DeclarationDeltaCheck.mjs",
+    "backend-logic/tests/verseB6S2Governance.test.mjs",
+    "backend-logic/verseArch/moderationRoutes.js",
+    "backend-logic/verseArch/services/verseModerationService.js",
+    "backend-logic/verseArch/templateCompiler/diversityCatalog.cjs",
+    "docs/batch6/agent-context/server.md",
+    "docs/reports/verse-batch6/contracts.md",
+    "docs/reports/verse-batch6/index.md",
+    "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn17-tests.txt",
+    "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn19-tests.txt",
+    "docs/reports/verse-batch6/stage2/release-proposal-stage2.md",
+    "docs/reports/verse-batch6/stage2/server/cp-r2-turn17.md",
+    "docs/reports/verse-batch6/stage2/server/cp-r2-turn19.md",
+    "docs/reports/verse-batch6/stage2/server/decl-deltas/cp04-declarations.applied.patch",
+    "docs/reports/verse-batch6/stage2/server/decl-deltas/cp07-declarations.patch",
+    "docs/reports/verse-batch6/stage2/server/migrations-stage2.md",
+    "docs/reports/verse-batch6/stage2/server/round-contract-inc1s2-33f64105.md",
+    "docs/reports/verse-batch6/stage2/server/round-contract-s2-16-cc688ebc.md",
+    "shared/contracts/verseCommandPanel/v1/fixtures/cp04.manifest-capabilities.json",
+    "shared/contracts/verseCommandPanel/v1/fixtures/reports.refused.decision-unavailable.json"
+  ],
+  "product_diff_files": [
+    "backend-logic/verseArch/moderationRoutes.js",
+    "backend-logic/verseArch/services/verseModerationService.js",
+    "backend-logic/verseArch/templateCompiler/diversityCatalog.cjs"
+  ],
+  "freeze_regenerated_by_imac": false,
+  "source_files_rehashed_after_tests": true,
+  "refresh_entrypoint_run": false,
+  "migrations_changed": false,
+  "production_access": false
+}

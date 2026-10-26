@@ -1,0 +1,17 @@
+  actual candidate: 35 paths, changed=true
+PASS reader: actual refresh candidate equals fresh compile; only allowed paths; source not mutated
+PASS reader: actual refresh candidate refuses stale config and projection stamps
+  actual candidate: 8 paths, changed=true
+PASS showcase_wall: actual refresh candidate equals fresh compile; only allowed paths; source not mutated
+PASS showcase_wall: actual refresh candidate refuses stale config and projection stamps
+  actual candidate: 0 paths, changed=false
+PASS channel_hub: actual refresh candidate equals fresh compile; only allowed paths; source not mutated
+PASS channel_hub: actual refresh candidate refuses stale config and projection stamps
+  4 expected declaration errors
+PASS reader: current combined source refuses exactly the declared unsupplied IDs
+PASS reader: validator accepts exactly the named ID placeholders; each is necessary (no runtime proof)
+  6 expected declaration errors
+PASS showcase_wall: current combined source refuses exactly the declared unsupplied IDs
+PASS showcase_wall: validator accepts exactly the named ID placeholders; each is necessary (no runtime proof)
+PASS SR-S214-01: exact HTTP fixture becomes unavailable; removing typed code stays uncertain
+Independent boundary probes: 11/11

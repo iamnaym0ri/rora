@@ -1,0 +1,3 @@
+123-file pinned kit: 123/123
+SHA256SUMS.txt sha256 d68a789dbf4e4d387b238ea3f902a6562c8c37740bb5097e1eb0c0702d44a3a6
+Text only; no launcher, installer, hooks.

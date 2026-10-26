@@ -1,0 +1,98 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-174f0b6a/backend-logic[39m
+
+[12:07:02.421] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[12:07:04.728] WARN: Role holders unreadable; refusing a change that depends on them
+    service: "rora-backend"
+    verseId: 71
+    where: "verseRolesRoutes.holderRows"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[12:07:04.796] WARN: report target summary read failed
+    service: "rora-backend"
+    verseId: 71
+    label: "messages"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[12:07:04.873] ERROR: listReports failed
+    service: "rora-backend"
+    verseId: 71
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[12:07:04.882] ERROR: listVerseAuditEvents failed
+    service: "rora-backend"
+    verseId: 71
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[04:00:00.000] ERROR: patchReport decision function unavailable
+    service: "rora-backend"
+    verseId: 71
+    reportId: 1
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[04:00:00.000] ERROR: listVerseAuditEvents failed
+    service: "rora-backend"
+    verseId: 71
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[12:07:05.106] ERROR: patchReport decision failed
+    service: "rora-backend"
+    reportId: 1
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[12:07:05.108] ERROR: patchReport decision function unavailable
+    service: "rora-backend"
+    verseId: 71
+    reportId: 1
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+ [32m✓[39m tests/verseB6S2Governance.test.mjs [2m([22m[2m120 tests[22m[2m)[22m[33m 641[2mms[22m[39m
+[12:07:05.123] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793034425122_1a108300a84fc"
+    where: "readVerseChannelGrantHandler"
+    userId: 7
+    extra: {}
+    ts: "2026-10-26T17:07:05.123Z"
+    err: {
+      "type": "Error",
+      "code": "PGRST205",
+      "frames": []
+    }
+[12:07:05.124] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793034425124_29c25138e109a"
+    where: "readVerseChannelGrantHandler"
+    userId: 7
+    extra: {}
+    ts: "2026-10-26T17:07:05.124Z"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m120 passed[39m[22m[90m (120)[39m
+[2m   Start at [22m 12:06:57
+[2m   Duration [22m 7.46s[2m (transform 4.45s, setup 0ms, import 6.38s, tests 641ms, environment 0ms)[22m

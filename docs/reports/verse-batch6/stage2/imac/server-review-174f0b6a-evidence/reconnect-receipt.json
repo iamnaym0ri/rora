@@ -1,0 +1,12 @@
+{
+  "requested_by": "owner steering during server-review",
+  "date": "2026-10-26",
+  "method": "native WebDriverAgent 16.15.0; screenshot and accessibility read",
+  "initial": "automation stopped; start waited for UI Automation permission",
+  "owner_input": "pass entered",
+  "verified": "WDA ready; Rora foreground state 4; Profile visible; no OS prompt",
+  "input": "one native Feed tab tap selected by fresh accessibility label",
+  "final": "Main Joined Feed selected; capture taken during loading; keyboard and dialogs absent",
+  "cleanup": "WDA runner and both owned forwards stopped; lock released",
+  "limits": "No install/build or settings/social action. No account switch. No fresh journal or installed-asset audit; prior install preservation remains historical. Live captures stay untracked/private."
+}
