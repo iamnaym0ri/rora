@@ -1346,8 +1346,10 @@ export async function patchReport({
   if (decideErr) {
     if (isMissingDecisionFunction(decideErr) || isMissingTable(decideErr)) {
       // Until migration #4 is applied, decisions are refused (nothing written).
+      // The typed code (SR-S214-01) makes it `unavailable` ("Not saved") under
+      // C6-S2-RS; a 503 without one would read as `uncertain`.
       logger.error({ err: decideErr, verseId, reportId }, "patchReport decision function unavailable");
-      return { ok: false, code: 503, error: "moderation backend not available", available: false };
+      return { ok: false, code: 503, error: "moderation backend not available", available: false, errorCode: "MODERATION_DECISION_UNAVAILABLE" };
     }
     logger.error({ err: decideErr, reportId }, "patchReport decision failed");
     return { ok: false, code: 500, error: "failed to update report" };

@@ -974,6 +974,18 @@ describe("cp-v2 fixtures, CP-04 increment 2 (android #812)", async () => {
     check("reports.refused.decided-elsewhere", "C6-S2-GOV-REPORTS", "stale", "Someone else already decided it (or decided meanwhile): nothing written; the committed report comes back (SR-EE2-02).",
       await decide(U.OWNER, 1, { status: "resolved" }));
   });
+  test("reports.refused.decision-unavailable", async () => {
+    // SR-S214-01: before migration #4 is applied, every decision is refused with nothing written.
+    const realRpc = mocks.memory.client.rpc;
+    mocks.memory.client.rpc = async (name, args) => (name === REPORT_DECISION_RPC
+      ? { data: null, error: { code: "PGRST202", message: `Could not find the function public.${REPORT_DECISION_RPC}` } }
+      : realRpc(name, args));
+    try {
+      check("reports.refused.decision-unavailable", "C6-S2-GOV-REPORTS", "unavailable",
+        "Migration #4 not applied yet: the decision is refused before any write (SR-S214-01). Not saved; try again after the release.",
+        await decide(U.MOD, 1, { status: "resolved" }));
+    } finally { mocks.memory.client.rpc = realRpc; }
+  });
   test("reports.refused.transition", async () => {
     await decide(U.MOD, 1, { status: "resolved" });
     check("reports.refused.transition", "C6-S2-GOV-REPORTS", "refused_invalid", "Reopening a resolved report.",
@@ -1214,6 +1226,8 @@ describe("SR-EE2-02: a decision committed meanwhile is never overwritten", () =>
       const res = await decide(U.MOD, 1, { status: "resolved" });
       expect(res.status).toBe(503);
       expect(res.body.available).toBe(false);
+      // SR-S214-01: typed, so C6-S2-RS classifies it `unavailable` ("Not saved"), not `uncertain`.
+      expect(res.body).toMatchObject({ code: "MODERATION_DECISION_UNAVAILABLE", reason: "unavailable" });
     } finally { mocks.memory.client.rpc = realRpc; }
     expect(reportRow(1)).toEqual(before);
     expect(mocks.memory.writes.slice(writes).filter((w) => w.table.startsWith("verse_moderation"))).toEqual([]);
