@@ -1502,10 +1502,16 @@ function canonicalValue(value) {
   return value;
 }
 
-/** Parse the optional key; the request fingerprint covers the body and the file's bytes. */
+/**
+ * Parse the optional key; the request fingerprint covers the body and the file's bytes.
+ * A key that isn't a UUID is ignored (the create is unkeyed, as before): the
+ * shared client has added `Idempotency-Key` to every multipart request since
+ * 6beda348, and where `crypto.randomUUID` is missing that key is
+ * `client-<time>-<hex>`. Refusing it would break uploads that work today.
+ */
 export async function resourceOperationFrom(key, { verseId, userId, payload = {}, file = null }) {
   if (key == null || String(key) === "") return { ok: true, operation: null };
-  if (!OPERATION_ID_PATTERN.test(String(key))) return fail("invalid_operation_identity", "Idempotency-Key must be a UUID", 400);
+  if (!OPERATION_ID_PATTERN.test(String(key))) return { ok: true, operation: null, ignoredKey: "not_uuid" };
   const id = String(key).toLowerCase();
   let fileFacts = null;
   if (file) {

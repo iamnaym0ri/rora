@@ -201,8 +201,8 @@ const CASES = [
       return request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
         .send({ resource_type: "text", title: "Opening hours (summer)", visibility: "members", metadata: { body: "Saturdays 10-4." } });
     }],
-  ["resources.create.invalid-key", "C6-S2-RES-OPS", "refused_invalid", "An Idempotency-Key that isn't a UUID: refused before anything else.",
-    () => request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", "not-a-uuid")
+  ["resources.create.legacy-key", "C6-S2-RES-OPS", "confirmed", "An Idempotency-Key that isn't a UUID (the shared client's fallback `client-<time>-<hex>` on multipart requests): ignored; an unkeyed create, as before.",
+    () => request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", "client-1761480000000-9f3a2b")
       .send({ resource_type: "text", title: "x", metadata: { body: "x" } })],
   ["resources.operation.committed", "C6-S2-RES-OPS", "confirmed", "The settlement read after a lost answer: the create committed; here is the resource.",
     async () => {
@@ -235,6 +235,18 @@ const CASES = [
 ];
 
 describe("CP05-RECOVERY-01: an upload's resend under the same key stores nothing again", () => {
+  test("a non-UUID key (the client's fallback) is ignored: each send is an unkeyed upload, as before, never refused", async () => {
+    const send = () => request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", "client-1761480000000-9f3a2b")
+      .field("resource_type", "image").field("title", "Moodboard").field("visibility", "members")
+      .attach("file", PNG, { filename: "mood.png", contentType: "image/png" });
+    const first = await send();
+    const second = await send();
+    expect([first.status, second.status]).toEqual([200, 200]);
+    expect(second.body.replayed).toBeUndefined();
+    expect(second.body.resource.id).not.toBe(first.body.resource.id);
+    expect(mocks.uploads).toBe(2);
+  });
+
   test("a keyed PNG upload, sent twice, uploads once and answers the same resource (replayed)", async () => {
     const send = () => request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
       .field("resource_type", "image").field("title", "Moodboard").field("visibility", "members")

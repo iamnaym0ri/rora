@@ -1,0 +1,45 @@
+{
+  "contract": "C6-S2-RES-OPS",
+  "case": "An Idempotency-Key that isn't a UUID (the shared client's fallback `client-<time>-<hex>` on multipart requests): ignored; an unkeyed create, as before.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "resource": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "verseId": 61,
+      "recipeInstanceId": null,
+      "resourceType": "text",
+      "title": "x",
+      "description": null,
+      "url": null,
+      "visibility": "members",
+      "status": "active",
+      "moderationStatus": "clean",
+      "metadata": {
+        "body": "x"
+      },
+      "createdByUserId": 7,
+      "createdBySubaccountId": 9701,
+      "createdAt": "2026-10-25T12:00:00.000Z",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "archivedAt": null,
+      "deletedAt": null,
+      "managedBy": null,
+      "effectiveVisibility": "members",
+      "viewerCanManage": true
+    },
+    "permissions": {
+      "canManage": true
+    },
+    "links": [],
+    "changedScopes": [],
+    "outcome": {
+      "state": "completed",
+      "applied": [
+        "resource_created"
+      ],
+      "notApplied": []
+    }
+  }
+}
