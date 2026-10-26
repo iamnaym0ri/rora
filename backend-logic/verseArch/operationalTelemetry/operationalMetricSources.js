@@ -30,7 +30,9 @@ export const PLATFORM_METRIC_DEFINITIONS = Object.freeze([
   Object.freeze({ metricKey: "moderation.reports.actionable", family: "moderation", kind: "gauge", label: "Reports needing you" }),
   Object.freeze({ metricKey: "platform.pins.total", family: "platform", kind: "gauge", label: "Pinned items" }),
   Object.freeze({ metricKey: "platform.access_requests.total", family: "platform", kind: "gauge", label: "Requests to join a channel" }),
-  Object.freeze({ metricKey: "platform.access_requests.pending", family: "platform", kind: "gauge", label: "Join requests waiting" }),
+  // VERSE-B6S2 turn 29: these are requests to join a CHANNEL (Channel Hub's
+  // access requests), not requests to join the Verse; the old label said so.
+  Object.freeze({ metricKey: "platform.access_requests.pending", family: "platform", kind: "gauge", label: "Channel requests waiting" }),
 ]);
 
 // VERSE-B6S2 L-11 (LG-ALL-HOME-01, LG-ALL-INS-01): platform metrics a recipe
@@ -46,9 +48,19 @@ const CHAT_SPACE_METRICS = Object.freeze([
   "platform.access_requests.total",
   "platform.access_requests.pending",
 ]);
+// VERSE-B6S2 turn 29 (LG-ALL-INS-01, owner O15): in Reader and Showcase every
+// post IS a work, and the recipe's own `entity.works.count` is the count it
+// names. "Posts" beside "Works" showed two numbers for one idea (3 vs 1 with an
+// archived work), so the generic post total is not this recipe's metric.
+const WORK_RECIPE_METRICS = Object.freeze([...CHAT_SPACE_METRICS, "platform.posts.total"]);
 export const PLATFORM_METRICS_NOT_APPLICABLE = Object.freeze({
-  reader: CHAT_SPACE_METRICS,
-  showcase_wall: CHAT_SPACE_METRICS,
+  reader: WORK_RECIPE_METRICS,
+  showcase_wall: WORK_RECIPE_METRICS,
+});
+// The same platform count in the recipe's own words (labels are server-owned).
+export const PLATFORM_METRIC_RECIPE_LABELS = Object.freeze({
+  reader: Object.freeze({ "platform.posts.likes": "Likes on works" }),
+  showcase_wall: Object.freeze({ "platform.posts.likes": "Likes on works" }),
 });
 
 /** Replace each metric the recipe can't have with a `not_applicable` envelope (slices dropped). */

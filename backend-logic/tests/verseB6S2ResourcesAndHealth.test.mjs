@@ -248,12 +248,14 @@ describe("SCOPES: writes name the shelves they changed", () => {
 describe("N/A: recipe-applicable platform metrics", () => {
   const byKey = (metrics) => Object.fromEntries(metrics.map((m) => [m.metricKey, m.envelope]));
 
-  test.each([["reader"], ["showcase_wall"]])("%s: rooms, pins and channel requests are not_applicable; posts stay real", async (recipeKey) => {
+  test.each([["reader"], ["showcase_wall"]])("%s: rooms, pins and channel requests are not_applicable; posts are counted as works (turn 29)", async (recipeKey) => {
     const metrics = byKey(await readCanonicalMetricSnapshots({ verseId: VERSE, recipeKey, recipeInstanceId: "i" }));
     for (const key of ["platform.rooms.active", "platform.pins.total", "platform.access_requests.total", "platform.access_requests.pending"]) {
       expect(metrics[key]).toEqual({ state: "not_applicable", reason: "recipe_declares_no_such_entity" });
     }
-    expect(metrics["platform.posts.total"]).toEqual({ state: "ok", value: 1 });
+    // Turn 29 (LG-ALL-INS-01): every post here is a work; `entity.works.count` is the count.
+    expect(metrics["platform.posts.total"]).toEqual({ state: "not_applicable", reason: "recipe_declares_no_such_entity" });
+    expect(metrics["platform.posts.likes"]).toEqual({ state: "ok", value: 2 });
     expect(metrics["platform.members.active"]).toEqual({ state: "ok", value: 3 });
   });
 
