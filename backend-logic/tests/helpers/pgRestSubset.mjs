@@ -20,10 +20,16 @@ const ident = (name) => {
   if (!IDENT.test(String(name))) throw new Error(`pgRestSubset: unsupported identifier ${name}`);
   return `"${name}"`;
 };
-// A filter column may be a JSON text path, `metadata->>custom_role`.
+// A filter column may be a JSON text path: `metadata->>custom_role`, or nested
+// (turn 14) `metadata->reader->>archivedAt`. JSON keys are restricted to
+// [A-Za-z0-9_] so they can be inlined as quoted literals.
 const filterColumn = (name) => {
-  const path = /^([a-z_][a-z0-9_]*)->>([a-z_][a-z0-9_]*)$/.exec(String(name));
-  return path ? `${ident(path[1])}->>'${path[2]}'` : ident(name);
+  const text = String(name);
+  if (!text.includes("->")) return ident(text);
+  const path = /^([a-z_][a-z0-9_]*)((?:->[A-Za-z_][A-Za-z0-9_]*)*)->>([A-Za-z_][A-Za-z0-9_]*)$/.exec(text);
+  if (!path) throw new Error(`pgRestSubset: unsupported JSON path ${text}`);
+  const middle = path[2] ? path[2].split("->").filter(Boolean).map((key) => `->'${key}'`).join("") : "";
+  return `${ident(path[1])}${middle}->>'${path[3]}'`;
 };
 // `a, b, alias:table(c, d)` → plain columns and many-to-one embeds.
 const parseSelect = (cols) => {
@@ -78,7 +84,7 @@ export function createPgRestSubset(client, { log = [] } = {}) {
       in(col, values) { where.push(`${ident(col)}::text = ANY(${p(values.map(String))}::text[])`); return q; },
       is(col, value) {
         if (value !== null) throw new Error("pgRestSubset: is() supports null only");
-        where.push(`${ident(col)} IS NULL`); return q;
+        where.push(`${filterColumn(col)} IS NULL`); return q;
       },
       not(col, operator, value) {
         if (operator === "cs") {
