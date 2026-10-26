@@ -1,0 +1,46 @@
+(node:23832) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../rora-frontend/tests/contracts/windowsSourceLoader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+A — every call site awaits, because a missed await silently stops confirming
+  ✓ call sites were found at all (a zero here would pass everything below vacuously)
+  ✓ EVERY confirmDestructive call site is awaited
+  ✓ every file holding a call site parses — `await` outside async is a SyntaxError
+
+B — the boundary Phase 0 built, unchanged
+  ✓ every registered action has copy
+  ✓ an UNREGISTERED action is refused, not waved through
+  ✓ the copy states the consequence — every prompt carries a second paragraph
+  ✓ SERVICE_DETACH matches the outlet contract: access ends and Verse-owned results remain
+  ✓ SERVICE_ATTACH names the requested data and the Verse's stop controls
+  ✓ SERVICE_ATTACH uses standard severity
+  ✓ Phase 6's four actions are still catalogued
+
+C — behaviour of the async boundary
+  ✓ an unregistered action resolves false with no host
+  ✓ with no host and no window, it refuses rather than proceeding
+  ✓ service consent never falls back to a native browser confirmation
+  ✓ a host receives the action, the prompt and the severity
+  ✓ SERVICE_ATTACH carries calm consent presentation without changing destructive defaults
+  ✓ declining resolves false
+  ✓ anything other than an explicit true is a decline
+  ✓ SINGLE FLIGHT — a second command issued while one is open is refused, not queued
+  ✓ resolving twice cannot flip a decline into an accept
+  ✓ a host that unmounts mid-question DECLINES rather than hanging the caller
+
+D — the widget, designed against the two recorded traps
+  ✓ TRAP 1 — the dialog does NOT declare a second aria-modal
+  ✓ TRAP 1 — modality comes from `inert` on the siblings instead
+  ✓ TRAP 2 — Escape is handled by a NATIVE document-CAPTURE listener
+  ✓ Escape resolves cancelled and does NOT close the panel
+  ✓ Cmd/Ctrl+K is swallowed, so the Verse hotkey cannot re-enter the panel mid-question
+  ✓ focus is restored to the EXACT trigger on both accept and decline
+
+E — no destructive action confirms outside the boundary
+  ✓ no panel or recipe-resource surface calls window.confirm directly
+  ✓ channelResourceShelf is on the boundary
+  ✓ the member profile overlay confirms every destructive member action
+  ✓ every surface that writes to the member moderation route is on the boundary
+  ✓ the boundary itself is still ONE function over ONE catalogue
+
+PASS — 31 passed, 0 failed

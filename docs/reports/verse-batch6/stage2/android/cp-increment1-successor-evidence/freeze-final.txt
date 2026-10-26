@@ -1,0 +1,21 @@
+✗ [destinations] embedded.controlSurface — `http` changed from {"direct":[],"viaClient":[],"viaImportedHelper":["cancelled","commandOutcome","confirmDestructive","intentOutcome","partiallyApplied","readDeclaredPath","readSurfaceSourceKeys","unavailable","useCallback","useEffect","useMemo","useRef","useState","useVerse"]} to {"direct":[],"viaClient":[],"viaImportedHelper":["cancelled","commandOutcome","confirmDestructive","intentOutcome","partiallyApplied","readDeclaredPath","readSurfaceSourceKeys","unavailable","useCallback","useCommandOperation","useEffect","useMemo","useRef","useState","useVerse"]}
+
+The frozen baseline and the live panel disagree. If this change was
+intended, say so in the phase report and regenerate deliberately:
+  node tests/commandPanelFreeze/regenerate.mjs
+Command Panel freeze (Phase 0a) — 9602/9603 passed
+✖ tests\commandPanelFreeze.contract.mjs (997.1569ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1007.9061
+
+✖ failing tests:
+
+test at tests\commandPanelFreeze.contract.mjs:1:1
+✖ tests\commandPanelFreeze.contract.mjs (997.1569ms)
+  'test failed'

@@ -1,0 +1,57 @@
+{
+  "request": "CP03-FREEZE-02",
+  "serverSource": "ee289ddcd7b880909931f262bf6bf01fd7dfef6e",
+  "clientBase": "e1c8715519e2d626c1d1056ed55f348f6bc137e5",
+  "baseline": 9603,
+  "passed": 9602,
+  "entries": [
+    {
+      "destination": "embedded.controlSurface",
+      "before": {
+        "direct": [],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "cancelled",
+          "commandOutcome",
+          "confirmDestructive",
+          "intentOutcome",
+          "partiallyApplied",
+          "readDeclaredPath",
+          "readSurfaceSourceKeys",
+          "unavailable",
+          "useCallback",
+          "useEffect",
+          "useMemo",
+          "useRef",
+          "useState",
+          "useVerse"
+        ]
+      },
+      "after": {
+        "direct": [],
+        "viaClient": [],
+        "viaImportedHelper": [
+          "cancelled",
+          "commandOutcome",
+          "confirmDestructive",
+          "intentOutcome",
+          "partiallyApplied",
+          "readDeclaredPath",
+          "readSurfaceSourceKeys",
+          "unavailable",
+          "useCallback",
+          "useCommandOperation",
+          "useEffect",
+          "useMemo",
+          "useRef",
+          "useState",
+          "useVerse"
+        ]
+      }
+    }
+  ],
+  "reason": "CP02-IOS-01: account-scoped durable unresolved HTTP operation; useCommandOperation persists exact submitted payload independently from draft/receipt. No automatic resend. Page-specific read-only status adapter; prototype uses /__cp02 only. No recipe declaration or HTTP endpoint added.",
+  "applied": false,
+  "requiredAction": "Server review and accept the one viaImportedHelper addition, then publish server-source. Android will consume it before building/installing the successor client-round.",
+  "clientProduct": "07ac6a2319fa56d4f3911c5f37b549532bf86e4e"
+}

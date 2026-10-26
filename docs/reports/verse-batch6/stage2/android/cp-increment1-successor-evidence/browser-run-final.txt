@@ -1,0 +1,1 @@
+PASS: 33 changed captures, three schemes, edit/revert + Back/re-entry + status-first recovery; no external requests.

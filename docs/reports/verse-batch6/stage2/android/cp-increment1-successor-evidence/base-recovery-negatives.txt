@@ -1,0 +1,26 @@
+✖ CP02-IOS-01: unknown HTTP operation retains its identity and exact body independently of receipt (297.0995ms)
+✖ CP02-IOS-01: real account-scoped operation store survives remount; wrong operation cannot settle it (154.0298ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 803.4626
+
+✖ failing tests:
+
+test at tests\contracts\verseCommandPanel.cp-v1.test.mjs:125:1
+✖ CP02-IOS-01: unknown HTTP operation retains its identity and exact body independently of receipt (297.0995ms)
+  TypeError: Cannot read properties of null (reading 'phase')
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp-v1.test.mjs:129:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\contracts\verseCommandPanel.successor.test.mjs:16:1
+✖ CP02-IOS-01: real account-scoped operation store survives remount; wrong operation cannot settle it (154.0298ms)
+  TypeError: first.checkpoint is not a function
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.successor.test.mjs:26:28)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
