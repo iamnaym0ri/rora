@@ -1,0 +1,12 @@
+{
+  "contract": "C6-S2-GOV-REPORTS",
+  "case": "A moderator decides an escalated report: the owner's.",
+  "resultState": "refused_permission",
+  "status": 403,
+  "body": {
+    "error": "Only owner can resolve an escalated report",
+    "reason": "owner_only",
+    "available": true,
+    "traceId": "<trace id>"
+  }
+}

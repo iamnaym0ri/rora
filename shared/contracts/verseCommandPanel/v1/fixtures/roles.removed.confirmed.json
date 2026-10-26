@@ -32,81 +32,94 @@
     "grantableCapabilities": [
       {
         "key": "verse.access.manage",
-        "label": "Manage invites and access requests",
+        "label": "Create and revoke invite links",
         "grantedByStanding": false,
-        "requiresActiveMembership": false
+        "requiresActiveMembership": false,
+        "recipeApplicable": true
       },
       {
         "key": "verse.analytics.view",
         "label": "Read Verse analytics",
         "grantedByStanding": false,
-        "requiresActiveMembership": false
+        "requiresActiveMembership": false,
+        "recipeApplicable": true
       },
       {
         "key": "verse.chat.write",
         "label": "Post in Verse chat",
         "grantedByStanding": false,
-        "requiresActiveMembership": true
+        "requiresActiveMembership": true,
+        "recipeApplicable": true
       },
       {
         "key": "verse.diagnostics.view",
-        "label": "Read audit history and diagnostics",
+        "label": "Read this Verse's health and diagnostics",
         "grantedByStanding": false,
-        "requiresActiveMembership": false
+        "requiresActiveMembership": false,
+        "recipeApplicable": true
       },
       {
         "key": "verse.members.moderate",
         "label": "Mute, unmute and remove members",
         "grantedByStanding": false,
-        "requiresActiveMembership": false
+        "requiresActiveMembership": false,
+        "recipeApplicable": true
       },
       {
         "key": "verse.members.view",
         "label": "See the member roster",
         "grantedByStanding": true,
-        "requiresActiveMembership": false
+        "requiresActiveMembership": false,
+        "recipeApplicable": true
       },
       {
         "key": "verse.moderation.report",
         "label": "Report content",
         "grantedByStanding": true,
-        "requiresActiveMembership": false
+        "requiresActiveMembership": false,
+        "recipeApplicable": true
       },
       {
         "key": "verse.moderation.resolve",
         "label": "Resolve moderation reports",
         "grantedByStanding": false,
-        "requiresActiveMembership": false
+        "requiresActiveMembership": false,
+        "recipeApplicable": true
       },
       {
         "key": "verse.moderation.review",
         "label": "Read the moderation queue",
         "grantedByStanding": false,
-        "requiresActiveMembership": false
+        "requiresActiveMembership": false,
+        "recipeApplicable": true
       },
       {
         "key": "verse.recipe.configure",
         "label": "Configure recipe controls",
         "grantedByStanding": false,
-        "requiresActiveMembership": true
+        "requiresActiveMembership": true,
+        "recipeApplicable": true
       },
       {
         "key": "verse.resources.manage",
         "label": "Create, edit and remove Verse resources",
         "grantedByStanding": false,
-        "requiresActiveMembership": true
+        "requiresActiveMembership": true,
+        "recipeApplicable": true
       },
       {
         "key": "verse.resources.view",
         "label": "Read Verse resources",
         "grantedByStanding": true,
-        "requiresActiveMembership": true
+        "requiresActiveMembership": true,
+        "recipeApplicable": true
       },
       {
         "key": "verse.services.view",
         "label": "See attached services",
         "grantedByStanding": false,
-        "requiresActiveMembership": false
+        "requiresActiveMembership": false,
+        "recipeApplicable": true
       }
     ],
     "traceId": "<trace id>"

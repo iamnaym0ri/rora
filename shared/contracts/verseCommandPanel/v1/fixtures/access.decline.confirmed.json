@@ -1,0 +1,18 @@
+{
+  "contract": "C6-S2-GOV-ACCESS",
+  "case": "The owner declines.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "request": {
+      "id": 701,
+      "verse_id": 1,
+      "channel_id": 1004,
+      "user_id": 11,
+      "status": "denied",
+      "resolved_by": 10,
+      "resolved_at": "2026-10-26T09:00:00.000Z"
+    },
+    "traceId": "<trace id>"
+  }
+}

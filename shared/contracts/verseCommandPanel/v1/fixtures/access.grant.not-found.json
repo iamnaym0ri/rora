@@ -1,0 +1,11 @@
+{
+  "contract": "C6-S2-GOV-ACCESS",
+  "case": "No active grant (never granted, or already withdrawn): re-read the grants.",
+  "resultState": "refused_invalid",
+  "status": 404,
+  "body": {
+    "error": "Channel grant not found",
+    "code": "CHANNEL_GRANT_NOT_FOUND",
+    "traceId": "<trace id>"
+  }
+}

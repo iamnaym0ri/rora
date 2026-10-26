@@ -118,6 +118,13 @@ app.post("/verses/:verseId/members/:subaccountId/moderate", (await import("../mi
 app.get("/verses/:id/members", (await import("../middlewares/requireAuth.js")).default, verseService.listVerseMembershipsHandler);
 app.use("/verses", rolesRoutes);
 app.use("/verses", moderationRoutes);
+// VERSE-B6S2 R2: the real invite handlers, mounted as verseController mounts them.
+{
+  const authMw = (await import("../middlewares/requireAuth.js")).default;
+  app.post("/verses/:id/invites", authMw, verseService.createVerseInvite);
+  app.get("/verses/:id/invites", authMw, verseService.listVerseInvites);
+  app.delete("/verses/:id/invites/id/:inviteId", authMw, verseService.revokeVerseInviteById);
+}
 
 const VERSE = 71;
 const U = { OWNER: 7, MOD: 8, MEMBER: 9, HELPER: 10, CURATOR: 11, MOD2: 12, LEFT: 13, BANNED: 14 };
@@ -170,6 +177,7 @@ function seed() {
       { id: 70, report_id: 7, action: "created", metadata: { resource_snapshot: { title: "Price list", resourceType: "pdf" } } },
     ],
     verse_resources: [],
+    verse_invites: [],
   };
 }
 
@@ -711,4 +719,305 @@ describe("resource packs honour custom roles (and refuse an archived Verse)", ()
     const owner = await resourcePackService.listResourcePacks({ verseId: VERSE, userId: U.OWNER });
     expect(owner).toMatchObject({ ok: false, httpStatus: 404 });
   });
+});
+
+// ─── VERSE-B6S2 android CP04-CONTRACT-01 (#812) R1–R3 ─────────────────────
+const reportRow = (id) => mocks.memory.tables.verse_moderation_reports.find((r) => r.id === id);
+const reportWrites = () => mocks.memory.writes.filter((w) => ["verse_moderation_reports", "verse_moderation_actions"].includes(w.table));
+const decide = (actor, id, body) => request(app).patch(`/verses/${VERSE}/moderation/reports/${id}`).set(as(actor)).send(body);
+
+describe("R1: reading the queue is review; deciding a report is resolve", () => {
+  test("a custom role with review only reads the queue and one report, and can't decide (403, nothing written)", async () => {
+    const queue = await request(app).get(`/verses/${VERSE}/moderation/reports`).set(as(U.HELPER));
+    expect(queue.status).toBe(200);
+    expect(queue.body.reports.length).toBe(7);
+    expect((await request(app).get(`/verses/${VERSE}/moderation/reports/1`).set(as(U.HELPER))).status).toBe(200);
+    const before = structuredClone(reportRow(1));
+    const res = await decide(U.HELPER, 1, { status: "resolved", resolution_note: "handled" });
+    expect(res.status).toBe(403);
+    expect(res.body).toMatchObject({ code: "MODERATION_RESOLVE_REQUIRED", reason: "not_authorized" });
+    expect(reportRow(1)).toEqual(before);
+    expect(reportWrites()).toEqual([]);
+  });
+
+  test("a custom role granted resolve decides; so does the built-in moderator (unchanged)", async () => {
+    mocks.memory.tables.verses[0].governance.roles[0].capabilities.push("verse.moderation.resolve");
+    expect((await decide(U.HELPER, 1, { status: "reviewing" })).status).toBe(200);
+    expect((await decide(U.MOD, 2, { status: "dismissed" })).status).toBe(200);
+    expect(reportRow(2)).toMatchObject({ status: "dismissed", resolved_by: U.MOD });
+  });
+
+  test("a member can't read the queue (403 MODERATION_REVIEW_REQUIRED)", async () => {
+    const res = await request(app).get(`/verses/${VERSE}/moderation/reports`).set(as(U.MEMBER));
+    expect(res.status).toBe(403);
+    expect(res.body).toMatchObject({ code: "MODERATION_REVIEW_REQUIRED", reason: "not_authorized" });
+  });
+
+  test("the same decision sent again (a lost answer) is answered replayed: nothing rewritten, no second action", async () => {
+    const first = await decide(U.MOD, 1, { status: "resolved" });
+    expect(first.status).toBe(200);
+    expect(first.body.replayed).toBeUndefined();
+    const decided = structuredClone(reportRow(1));
+    const writes = reportWrites().length;
+    vi.useFakeTimers({ now: new Date("2026-10-27T00:00:00.000Z"), toFake: ["Date"] });
+    try {
+      const again = await decide(U.MOD, 1, { status: "resolved" });
+      expect(again.status).toBe(200);
+      expect(again.body.replayed).toBe(true);
+      expect(again.body.report.status).toBe("resolved");
+    } finally { vi.useRealTimers(); }
+    expect(reportRow(1)).toEqual(decided);
+    expect(reportWrites().length).toBe(writes);
+    // Another moderator's retry of the same decision changes nothing either.
+    expect((await decide(U.OWNER, 1, { status: "resolved" })).body.replayed).toBe(true);
+    expect(reportRow(1).resolved_by).toBe(U.MOD);
+  });
+
+  test("refusals carry a reason: invalid transition, escalated is the owner's, unknown report", async () => {
+    await decide(U.MOD, 1, { status: "resolved" });
+    const back = await decide(U.MOD, 1, { status: "reviewing" });
+    expect(back.status).toBe(409);
+    expect(back.body.reason).toBe("invalid_transition");
+    await decide(U.MOD, 2, { status: "escalated" });
+    const escalated = await decide(U.MOD, 2, { status: "resolved" });
+    expect(escalated.status).toBe(403);
+    expect(escalated.body.reason).toBe("owner_only");
+    expect((await decide(U.OWNER, 2, { status: "resolved" })).status).toBe(200);
+    const missing = await decide(U.MOD, 999, { status: "resolved" });
+    expect(missing.status).toBe(404);
+    expect(missing.body.reason).toBe("report_not_found");
+  });
+
+  test("a member's report: 201, the same open report again is 200 duplicate (never a second filing)", async () => {
+    const body = { target_type: "user", reported_user_id: U.CURATOR, reason: "harassment" };
+    const first = await request(app).post(`/verses/${VERSE}/moderation/reports`).set(as(U.MEMBER)).send(body);
+    expect(first.status).toBe(201);
+    const again = await request(app).post(`/verses/${VERSE}/moderation/reports`).set(as(U.MEMBER)).send(body);
+    expect(again.status).toBe(200);
+    expect(again.body).toMatchObject({ duplicate: true, report: { id: first.body.report.id } });
+    expect(mocks.memory.tables.verse_moderation_reports.filter((r) => r.reported_user_id === U.CURATOR).length).toBe(1);
+  });
+
+  test("the queue pages by cursor to its end; a failed read is 503, not an empty queue", async () => {
+    const page1 = await request(app).get(`/verses/${VERSE}/moderation/reports?limit=4`).set(as(U.OWNER));
+    expect(page1.body.reports.map((r) => r.id)).toEqual([7, 6, 5, 4]);
+    expect(page1.body.nextCursor).toBe(4);
+    const page2 = await request(app).get(`/verses/${VERSE}/moderation/reports?limit=4&cursor=4`).set(as(U.OWNER));
+    expect(page2.body.reports.map((r) => r.id)).toEqual([3, 2, 1]);
+    expect(page2.body.nextCursor).toBeNull();
+    mocks.failures["verse_moderation_reports:select"] = { message: "fixture outage" };
+    const failed = await request(app).get(`/verses/${VERSE}/moderation/reports`).set(as(U.OWNER));
+    expect(failed.status).toBe(503);
+    expect(failed.body.code).toBe("REPORTS_READ_FAILED");
+  });
+});
+
+describe("R3: one member's history, owner-only notes, rank on a fresh read", () => {
+  const history = (actor, query = "") => request(app).get(`/verses/${VERSE}/audit/events?subaccount_id=${SUB.MEMBER}${query}`).set(as(actor));
+  const seedHistory = () => {
+    mocks.memory.tables.verse_audit_events.push(
+      { id: 41, verse_id: VERSE, actor_user_id: U.OWNER, event_type: "member.note", entity_type: "verse_membership", entity_id: "703", summary: "Owner added a member note", created_at: "2026-10-20T10:00:00Z", metadata: { action: "note", target_subaccount_id: SUB.MEMBER, note: "first" } },
+      { id: 42, verse_id: VERSE, actor_user_id: U.MOD, event_type: "member.moderated", entity_type: "verse_membership", entity_id: "703", summary: "Member muted", created_at: "2026-10-21T10:00:00Z", metadata: { action: "mute", target_subaccount_id: SUB.MEMBER } },
+      { id: 43, verse_id: VERSE, actor_user_id: U.MOD, event_type: "member.moderated", entity_type: "verse_membership", entity_id: "705", summary: "Member muted", created_at: "2026-10-22T10:00:00Z", metadata: { action: "mute", target_subaccount_id: SUB.CURATOR } },
+      { id: 44, verse_id: VERSE, actor_user_id: U.OWNER, event_type: "member.note", entity_type: "verse_membership", entity_id: "703", summary: "Owner added a member note", created_at: "2026-10-23T10:00:00Z", metadata: { action: "note", target_subaccount_id: SUB.MEMBER, note: "second" } },
+    );
+  };
+
+  test("the owner pages one member's history to its end; other members' events never appear", async () => {
+    seedHistory();
+    const page1 = await history(U.OWNER, "&limit=2");
+    expect(page1.status).toBe(200);
+    expect(page1.body.events.map((e) => e.id)).toEqual([44, 42]);
+    expect(page1.body).toMatchObject({ nextCursor: 42, complete: false, filter: { type: null, subaccountId: SUB.MEMBER } });
+    const page2 = await history(U.OWNER, "&limit=2&cursor=42");
+    expect(page2.body.events.map((e) => e.id)).toEqual([41]);
+    expect(page2.body).toMatchObject({ nextCursor: null, complete: true });
+  });
+
+  test("history is the owner's: a moderator is refused; a bad id is 400; a failed read is 503", async () => {
+    expect((await history(U.MOD)).status).toBe(403);
+    const bad = await request(app).get(`/verses/${VERSE}/audit/events?subaccount_id=abc`).set(as(U.OWNER));
+    expect(bad.status).toBe(400);
+    expect(bad.body.code).toBe("INVALID_REQUEST");
+    mocks.failures["verse_audit_events:select"] = { message: "fixture outage" };
+    const failed = await history(U.OWNER);
+    expect(failed.status).toBe(503);
+    expect(failed.body).toMatchObject({ code: "AUDIT_READ_FAILED", reason: "unavailable" });
+  });
+
+  test("an owner's note is saved and read back in that member's history; a moderator can't write one", async () => {
+    const saved = await request(app).post(`/verses/${VERSE}/members/${SUB.MEMBER}/notes`).set(as(U.OWNER)).send({ note: "Asked to keep posts on topic." });
+    expect(saved.status).toBe(201);
+    const back = await history(U.OWNER);
+    expect(back.body.events[0]).toMatchObject({ id: saved.body.auditEventId, event_type: "member.note", metadata: { target_subaccount_id: SUB.MEMBER, note: "Asked to keep posts on topic." } });
+    const before = mocks.memory.tables.verse_audit_events.length;
+    expect((await request(app).post(`/verses/${VERSE}/members/${SUB.MEMBER}/notes`).set(as(U.MOD)).send({ note: "x" })).status).toBe(403);
+    expect(mocks.memory.tables.verse_audit_events.length).toBe(before);
+  });
+
+  test("rank is read fresh: a member given a moderating custom role becomes a peer; a removed role makes them a member again", async () => {
+    expect((await moderate(U.OWNER, "MEMBER", { action: "set_role", targetRole: "helper" })).status).toBe(200);
+    const peer = await moderate(U.MOD, "MEMBER", { action: "mute", durationMinutes: 10 });
+    expect(peer.status).toBe(403);
+    expect(peer.body.reason).toBe("rank_peer_or_higher");
+    mocks.memory.tables.verses[0].governance = { roles: [ROLES[1]] };
+    expect((await moderate(U.MOD, "MEMBER", { action: "mute", durationMinutes: 10 })).status).toBe(200);
+  });
+});
+
+describe("R2: invites (creation is not delivery; tokens only in the create answer)", () => {
+  const create = (actor, body = {}) => request(app).post(`/verses/${VERSE}/invites`).set(as(actor)).send(body);
+
+  test("create → 201 with id and tail; the list never carries a token and finds the link by id; revoke by id, then again", async () => {
+    const made = await create(U.OWNER);
+    expect(made.status).toBe(201);
+    expect(made.body.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(made.body).toMatchObject({ id: expect.any(Number), token_tail: made.body.token.slice(-6), inbox_emitted: false, recipient_user_id: null });
+    expect(mocks.memory.tables.verse_invites[0].token).toBeUndefined();
+    const list = await request(app).get(`/verses/${VERSE}/invites`).set(as(U.OWNER));
+    expect(list.status).toBe(200);
+    expect(JSON.stringify(list.body)).not.toContain(made.body.token);
+    expect(list.body.invites[0]).toMatchObject({ id: made.body.id, token_tail: made.body.token_tail, status: "active", revocable: true });
+    const revoked = await request(app).delete(`/verses/${VERSE}/invites/id/${made.body.id}`).set(as(U.OWNER));
+    expect(revoked.body).toMatchObject({ revoked: true, id: made.body.id, message: "Invite revoked" });
+    const again = await request(app).delete(`/verses/${VERSE}/invites/id/${made.body.id}`).set(as(U.OWNER));
+    expect(again.body).toMatchObject({ revoked: true, message: "Invite already revoked" });
+  });
+
+  test("a built-in moderator may mint (access.manage); a role without it, or a member, is refused with nothing written", async () => {
+    expect((await create(U.MOD)).status).toBe(201);
+    const helper = await create(U.HELPER);
+    expect(helper.status).toBe(403);
+    expect((await create(U.MEMBER)).status).toBe(403);
+    expect(mocks.memory.tables.verse_invites.length).toBe(1);
+  });
+
+  test("five links in an hour by one person → 429 INVITE_RATE_LIMIT_ACTOR, nothing written; a foreign id → 404", async () => {
+    for (let n = 0; n < 5; n += 1) expect((await create(U.OWNER)).status).toBe(201);
+    const sixth = await create(U.OWNER);
+    expect(sixth.status).toBe(429);
+    expect(sixth.body.code).toBe("INVITE_RATE_LIMIT_ACTOR");
+    expect(mocks.memory.tables.verse_invites.length).toBe(5);
+    mocks.memory.tables.verse_invites.push({ id: 900, verse_id: 99, created_by: 1, token_hash: "h", token_tail: "zzzzzz", expires_at: "2099-01-01T00:00:00Z", use_count: 0, revoked_at: null });
+    expect((await request(app).delete(`/verses/${VERSE}/invites/id/900`).set(as(U.OWNER))).status).toBe(404);
+    expect(mocks.memory.tables.verse_invites.find((r) => r.id === 900).revoked_at).toBeNull();
+  });
+});
+
+describe("R3 roles projection: each switch says what it grants, per recipe", () => {
+  const grants = async () => Object.fromEntries((await request(app).get(`/verses/${VERSE}/roles`).set(as(U.OWNER))).body.grantableCapabilities.map((c) => [c.key, c]));
+  test("access.manage and diagnostics.view say what they gate; chat is a Channel Hub switch", async () => {
+    mocks.memory.tables.verses[0].compiled_payload = { manifest: { recipe: { key: "channel_hub" } } };
+    const hub = await grants();
+    expect(hub["verse.access.manage"].label).toBe("Create and revoke invite links");
+    expect(hub["verse.diagnostics.view"].label).toBe("Read this Verse's health and diagnostics");
+    expect(hub["verse.chat.write"].recipeApplicable).toBe(true);
+    expect(hub["verse.moderation.resolve"]).toMatchObject({ label: "Resolve moderation reports", recipeApplicable: true });
+    mocks.memory.tables.verses[0].compiled_payload = { manifest: { recipe: { key: "showcase" } } };
+    expect((await grants())["verse.chat.write"].recipeApplicable).toBe(false);
+    mocks.memory.tables.verses[0].compiled_payload = {};
+    expect((await grants())["verse.chat.write"].recipeApplicable).toBe(true);
+  });
+});
+
+describe("cp-v2 fixtures, CP-04 increment 2 (android #812)", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "shared", "contracts", "verseCommandPanel", "v1", "fixtures");
+  const scrub = (value, token) => JSON.parse(JSON.stringify(value, (key, v) => {
+    if (key === "traceId") return "<trace id>";
+    if (typeof v === "string" && token && v.includes(token)) return v.replace(token, "<token: 43 characters, shown only in this answer>");
+    if (key === "token_tail" && typeof v === "string" && token && v === token.slice(-6)) return "<last 6 characters of the token>";
+    return v;
+  }));
+  const check = (name, contract, resultState, note, res, token = null) => {
+    const text = `${JSON.stringify(scrub({ contract, case: note, resultState, status: res.status, body: res.body }, token), null, 2)}\n`;
+    const file = path.join(dir, `${name}.json`);
+    if (process.env.UPDATE_CONTRACT_FIXTURES === "1") fs.writeFileSync(file, text);
+    expect(fs.readFileSync(file, "utf8")).toBe(text);
+  };
+  beforeEach(() => { vi.useFakeTimers({ now: new Date("2026-10-26T09:00:00.000Z"), toFake: ["Date"] }); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  test("reports.decide.resolved", async () => {
+    check("reports.decide.resolved", "C6-S2-GOV-REPORTS", "confirmed", "A moderator resolves a report (resolve capability).",
+      await decide(U.MOD, 1, { status: "resolved", resolution_note: "Spoke to them." }));
+  });
+  test("reports.decide.replayed", async () => {
+    await decide(U.MOD, 1, { status: "resolved", resolution_note: "Spoke to them." });
+    check("reports.decide.replayed", "C6-S2-GOV-REPORTS", "confirmed", "The same decision sent again after a lost answer: `replayed`, nothing rewritten.",
+      await decide(U.MOD, 1, { status: "resolved", resolution_note: "Spoke to them." }));
+  });
+  test("reports.refused.resolve-required", async () => {
+    check("reports.refused.resolve-required", "C6-S2-GOV-REPORTS", "refused_permission", "A custom role that may read the queue but not decide.",
+      await decide(U.HELPER, 1, { status: "resolved" }));
+  });
+  test("reports.refused.review-required", async () => {
+    check("reports.refused.review-required", "C6-S2-GOV-REPORTS", "refused_permission", "A member opens the queue.",
+      await request(app).get(`/verses/${VERSE}/moderation/reports`).set(as(U.MEMBER)));
+  });
+  test("reports.refused.transition", async () => {
+    await decide(U.MOD, 1, { status: "resolved" });
+    check("reports.refused.transition", "C6-S2-GOV-REPORTS", "refused_invalid", "Reopening a resolved report.",
+      await decide(U.MOD, 1, { status: "reviewing" }));
+  });
+  test("reports.refused.owner-only", async () => {
+    await decide(U.MOD, 2, { status: "escalated" });
+    check("reports.refused.owner-only", "C6-S2-GOV-REPORTS", "refused_permission", "A moderator decides an escalated report: the owner's.",
+      await decide(U.MOD, 2, { status: "resolved" }));
+  });
+  test("reports.create.member", async () => {
+    check("reports.create.member", "C6-S2-GOV-REPORTS", "confirmed", "A member reports another member.",
+      await request(app).post(`/verses/${VERSE}/moderation/reports`).set(as(U.MEMBER)).send({ target_type: "user", reported_user_id: U.CURATOR, reason: "harassment" }));
+  });
+  test("reports.create.duplicate", async () => {
+    const body = { target_type: "user", reported_user_id: U.CURATOR, reason: "harassment" };
+    await request(app).post(`/verses/${VERSE}/moderation/reports`).set(as(U.MEMBER)).send(body);
+    check("reports.create.duplicate", "C6-S2-GOV-REPORTS", "confirmed", "The same member reports the same target again while it is open.",
+      await request(app).post(`/verses/${VERSE}/moderation/reports`).set(as(U.MEMBER)).send(body));
+  });
+  test("members.history.page", async () => {
+    mocks.memory.tables.verse_audit_events.push(
+      { id: 41, verse_id: VERSE, actor_user_id: U.OWNER, event_type: "member.note", entity_type: "verse_membership", entity_id: "703", summary: "Owner added a member note", created_at: "2026-10-20T10:00:00Z", metadata: { action: "note", target_subaccount_id: SUB.MEMBER, note: "Asked to keep posts on topic." } },
+      { id: 42, verse_id: VERSE, actor_user_id: U.MOD, event_type: "member.moderated", entity_type: "verse_membership", entity_id: "703", summary: "Member muted", created_at: "2026-10-21T10:00:00Z", metadata: { action: "mute", target_subaccount_id: SUB.MEMBER } },
+    );
+    check("members.history.page", "C6-S2-GOV-HISTORY", "confirmed", "The owner reads one member's history (last page: `complete`).",
+      await request(app).get(`/verses/${VERSE}/audit/events?subaccount_id=${SUB.MEMBER}`).set(as(U.OWNER)));
+  });
+  test("members.history.read-failed", async () => {
+    mocks.failures["verse_audit_events:select"] = { message: "fixture outage" };
+    check("members.history.read-failed", "C6-S2-GOV-HISTORY", "unavailable", "The history read fails: not an empty history.",
+      await request(app).get(`/verses/${VERSE}/audit/events?subaccount_id=${SUB.MEMBER}`).set(as(U.OWNER)));
+  });
+  test("members.note.saved", async () => {
+    check("members.note.saved", "C6-S2-GOV-HISTORY", "confirmed", "The owner adds a note (owner only; never shown to the member).",
+      await request(app).post(`/verses/${VERSE}/members/${SUB.MEMBER}/notes`).set(as(U.OWNER)).send({ note: "Asked to keep posts on topic." }));
+  });
+  test("members.refused.rank-custom-peer", async () => {
+    check("members.refused.rank-custom-peer", "C6-S2-GOV-RANK", "refused_permission", "A moderator tries to remove a member whose custom role moderates (O7).",
+      await moderate(U.MOD, "HELPER", { action: "kick" }));
+  });
+  test("invites.create.confirmed", async () => {
+    const res = await create(U.OWNER);
+    check("invites.create.confirmed", "C6-S2-GOV-INVITES", "confirmed", "The owner creates a link. Creation is not delivery: share it yourself.", res, res.body.token);
+  });
+  test("invites.list.owner", async () => {
+    const made = await create(U.OWNER);
+    check("invites.list.owner", "C6-S2-GOV-INVITES", "confirmed", "The list: id and tail only, never a token.",
+      await request(app).get(`/verses/${VERSE}/invites`).set(as(U.OWNER)), made.body.token);
+  });
+  test("invites.revoke.confirmed", async () => {
+    const made = await create(U.OWNER);
+    check("invites.revoke.confirmed", "C6-S2-GOV-INVITES", "confirmed", "Revoking from the list, by id.",
+      await request(app).delete(`/verses/${VERSE}/invites/id/${made.body.id}`).set(as(U.OWNER)));
+  });
+  test("invites.refused.rate-limit", async () => {
+    for (let n = 0; n < 5; n += 1) await create(U.OWNER);
+    check("invites.refused.rate-limit", "C6-S2-GOV-INVITES", "unavailable", "A sixth link within the hour by the same person: try again later.", await create(U.OWNER));
+  });
+  test("invites.refused.permission", async () => {
+    check("invites.refused.permission", "C6-S2-GOV-INVITES", "refused_permission", "A member without `verse.access.manage`.", await create(U.HELPER));
+  });
+  const create = (actor, body = {}) => request(app).post(`/verses/${VERSE}/invites`).set(as(actor)).send(body);
 });

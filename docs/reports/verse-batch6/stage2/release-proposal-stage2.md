@@ -29,10 +29,10 @@ Rollbacks:
 | 3r | `…account_purge_verse_member_records.rollback.sql` | `043f8a55b0f43985ff0f311e3fd556c4d79bb067fc18facbb4e9c9e05da9324d` | Erasure already done stays done |
 
 **Order and why:**
-- **Before the API:** #1, #2 and #3, in any order among themselves. **#2 must precede the API** (corrected 26 Oct). The API stays safe without each, only less capable:
-  - without #1: two or more attachments answer a typed 503;
-  - without #2: removing a role that members hold is refused (`503 ROLE_REMOVAL_UNAVAILABLE`, nothing written); other role changes save;
-  - without #3: the purge works as today.
+- **Before the API:** #1, #2 and #3, in any order among themselves. **All three precede the API.** *(Corrected 26 Oct, iMac #805/#813, directive #127: the earlier claim that the API "works with or without" each migration, and the later "safe without each, only less capable", are withdrawn.)* If one were missing, the API would refuse rather than write wrongly, and the release would be incomplete:
+  - without #1: a message with two or more attachments is refused (typed 503); single-attachment sends work;
+  - without #2: **the owner can't remove a role that members hold** (`503 ROLE_REMOVAL_UNAVAILABLE`, nothing written); other role changes save;
+  - without #3: the purge runs as today, and S2-DEL-01 stays open (notes and moderation records about a departing member are not erased).
 - **Then the API.**
 - **Then W-2 enabling:** the client's `maxFiles` goes to 5 only after #1's live receipt.
 
@@ -73,6 +73,11 @@ Rollbacks:
 - **Custom roles:** a custom role holding `verse.resources.manage` can now create, edit and remove resources and import packs (S2-7). Before, it was shown as a manager and refused on every write. This widens no built-in role; it makes the owner's role definitions mean what they say.
 - **Overview:** an archive or restore drops this replica's 45-second Overview snapshots.
 - **Showcase:** the work's own author is told when its picture waits for review (`media_held`).
+- **Deciding a report now needs `verse.moderation.resolve`** (S2-9). A custom role granted review only can still read the queue, but can no longer decide; it could before. The built-in moderator is unchanged. Live today: no Verse defines custom roles (S12), so no one loses an action they use.
+- **Invite tokens in error logs (SR-CE9-01), fixed in source.** The owner should know whether production logs may already hold tokens. Nothing in production was read to find out (directive #127). From the code history:
+  - **21 Mar – 9 Sep 2026:** the request logger recorded each request's full path, so every invite preview, accept and token revoke put its token in the log, failed or not. The 9 Sep minimizer (`c326823e`) reduced the request log to the route template.
+  - **11 Jan 2026 until this release:** a failing invite route (a database error on preview, accept or token revoke) logged the requested path, token included, as `route`.
+  - **What that means now:** links expire at most 30 days after creation (since 5 Apr), so tokens from the first window have expired, and those under the second are live only if the link was made in the last 30 days and its route failed. Whether such lines exist, and how long Railway keeps them, is unverified. **Owner option (non-blocking):** after the deploy, revoke from each Verse's invite list any active link made before it, or let them expire. Railway's log retention is the operator's.
 
 ## 5. Deploy method and order (at release, in the owner's direct session)
 
@@ -83,7 +88,7 @@ Rollbacks:
 5. **Verify:**
    - `/health` `deployedSha` = R2;
    - the heartbeat armed (E1);
-   - one read-only probe per changed surface: roles GET, the resources list's `pendingMineState`, Health `summary.monitoring.reason`.
+   - one read-only probe per changed surface: roles GET (`grantableCapabilities[].recipeApplicable` present), the resources list's `pendingMineState`, Health `summary.monitoring.reason`.
 6. **Phones:** both build R2 and install in place under `phones-available`, smoke only.
 7. **W-2 enabling:** a later client step, after #1's live receipt.
 
@@ -94,6 +99,9 @@ Rollbacks:
 - **Data written under R2 stays.** Rollback never deletes rows. Erasure done by a purge isn't reversible.
 
 ## 7. Still to settle before `server-assemble`
+
+- **The Showcase moderation declaration** (C6-S2-GOV-REPORTS): `moderation: true` for `gallery_showcase`, applied with android's CP-04 pages and its freeze delta. Not in this commit.
+- **CP04-AUTH-ANALYTICS-01** (C6-S2-GOV-ROLES): whether the analytics summaries should be gated on `verse.analytics.view`. Owner or coordinator decision.
 
 - The reviewed client candidate and the iOS source (inputs).
 - The iMac's reviews of `eeab1752` (SR-D55) and `36899ac8` (SR-C00), and of this commit.

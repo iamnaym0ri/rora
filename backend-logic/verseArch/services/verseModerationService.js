@@ -1261,24 +1261,28 @@ export async function patchReport({
     }
   }
 
+  // VERSE-B6S2 (R1): the status the report already has is not a new
+  // decision. A retry after a lost answer must not rewrite who decided it and
+  // when, or record the decision twice.
+  const transition = Boolean(nextStatus && nextStatus !== existing.status);
   const updates = {};
-  if (nextStatus) {
+  if (transition) {
     updates.status = nextStatus;
     if (nextStatus === "resolved" || nextStatus === "dismissed") {
       updates.resolved_at = new Date().toISOString();
       updates.resolved_by = Number(actorUserId);
     }
   }
-  if (note != null) updates.resolution_note = note;
+  if (note != null && note !== existing.resolution_note) updates.resolution_note = note;
 
   if (Object.keys(updates).length === 0) {
     // No report-field change, but a resource state change may still be requested
     // (e.g. "remove the resource" without transitioning the report).
     if (resolutionAction) {
       const resourceModeration = await applyResourceResolution();
-      return { ok: true, report: existing, resourceModeration, available: true };
+      return { ok: true, report: existing, resourceModeration, available: true, replayed: Boolean(nextStatus) };
     }
-    return { ok: true, report: existing, available: true };
+    return { ok: true, report: existing, available: true, replayed: Boolean(nextStatus || note != null) };
   }
 
   const updateKeys = Object.keys(updates);

@@ -1,0 +1,12 @@
+{
+  "contract": "C6-S2-GOV-REPORTS",
+  "case": "Reopening a resolved report.",
+  "resultState": "refused_invalid",
+  "status": 409,
+  "body": {
+    "error": "Cannot transition resolved → reviewing",
+    "reason": "invalid_transition",
+    "available": true,
+    "traceId": "<trace id>"
+  }
+}

@@ -1,0 +1,44 @@
+# VERSE-B6S2 revision 2, server turn 8 (2026-10-26): test record
+# Tree: server/verse-b6-s2 working tree over fb33769f644258913637b24703deca2ccea73210. Bases: fb33769f (git archive /tmp/b6s2-fb33; control copy /tmp/b6s2-fb33ctl, restored after each negative control); client android 86a9781b (freeze tree /tmp/b6-freeze-86a9781b; android head 8bd9a424 changes docs only).
+# Labels: I = real handlers/routers over in-memory tables; I-PG = real handlers + real models on a disposable postgres:17. Nothing here is P2 or production.
+
+## SR-CE9-01 (iMac #813): invite tokens in failure logs
+tests/verseB6S2InviteLogPrivacy.test.mjs (I, the REAL verseController + the REAL shared logger factory writing to a capture stream; the invite read fails with 57014):
+  preview GET /verses/join/:token, accept POST /verses/join/:token, revoke DELETE /verses/:id/invites/:token: each 500, the log names the template, holds no token (nor its first 16 characters); boundary redaction; controls (invite ids, UUIDs, templates kept).
+  after: 5/5.  fb33769f: 4 failed (the three routes log the token; the boundary keeps the relative path); the controls pass.
+Request log (pino-http serializeRequest) records req.route.path only since c326823e (9 Sep); unchanged.
+
+## R1–R4 (android #812): behaviour and fixtures
+tests/verseB6S2Governance.test.mjs (I): 97/97 (65 last turn; +15 behaviour, +17 fixtures).
+tests/verseB6ChannelHistoryAndGrants.test.mjs (I): 51/51 (38 before; +3 behaviour, +10 fixtures).
+Negative control, both files on the fb33769f code: 36 failed / 148. The behaviour tests that fail on base:
+  R1 review-only custom role decides (base 200); member queue 403 has no code; same-decision replay; refusal reasons.
+  R3 history filter + complete; history 503 (base 200 with error); R2 create id/token_tail; roles labels + recipeApplicable; R4 decline replay (base 404).
+  The rest fail on base only as fixtures (the committed files are this turn's).
+  Pass on base (existing behaviour, now pinned): rank on a fresh read, owner-only notes, queue paging, filing duplicate, grant withdrawal, custom role WITH resolve decides.
+Fixture classification (C6-S2-RS rules of tests/verseB6S2ContractFixtures.test.mjs, applied to every committed fixture): 58 fixtures, 3 mismatches, all inherited and identical on fb33769f (31 fixtures, the same 3: resources.list.pending-unavailable, showcase.work-image.held-author, showcase.work-image.member name a field-level state the request-level rule can't read). The rate-limit fixture was first labelled refused_invalid; the rule says 429 = unavailable; corrected before commit.
+tests/verseB6S2ContractFixtures.test.mjs: 12/12.
+
+## Disposable PostgreSQL (I-PG)
+tests/verseB6S2CommandPanelWritesPgProof.mjs: 38/38 (31 last turn; + D1–D7). Full output: evidence/s2-cp09-panel-writes-pgproof.txt (turn 8 section).
+  fb33769f: 33/38; D2–D6 fail (details in that file).
+
+## Unchanged neighbours, compared with fb33769f
+report node:test files (node --test --experimental-test-module-mocks): reportAutomationRace 1/1, reportEscalationWithoutState 2/2 on both.
+verseB6ReportRecovery, channelHubMemberModeration (vitest): pass on both.
+verseResourceModerationContract 18 pass / 8 fail, channelHubModerationServiceContracts 6/2, moderationPlaneHardeningContract and contentModerationServiceContract exit 1 at load, verseResourcesEndToEndContract 0/1: IDENTICAL on fb33769f (inherited: they need tables or env this host lacks).
+
+## Whole backend vitest (SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key, --reporter=json)
+after: 2737/2743; failing = the same 6 inherited (essentialScheduler, privacyResponse, privilegeStress x2, runtimeControlsRealtime x2). fb33769f: 2687/2693, the same 6 (turn 7 record). +50 = this turn's tests.
+(Run first without the placeholder environment by mistake: 2266/2284 with 93 files failing to load. Not a result; rerun as above.)
+
+## Node contracts
+commandPanelPhase6 39/39; confirmationBoundary 31/31; verseAuthorityContract 51/51; verseAuthorityParity 7/7 (61,440 paired assertions over 1,280 actors); verseAuthorityMatrix 6/6; commandPanelOperationsContract 18/18.
+The shared authority body is unchanged (labels are overridden in the roles projection only), so parity holds.
+
+## Freeze
+commandPanelFreeze.contract.mjs on android 86a9781b + this backend: 9603/9603.
+
+## Legal
+re-bound backend-logic/verseArch/verseService.js (8a4ea39f… -> da7d03b9…) and backend-logic/shared/logPrivacy.js (0ce91915… -> 55b8fa89…). moderationRoutes.js, auditService.js, verseModerationService.js and verseRolesRoutes.js are not bound.
+node scripts/checkLegalRelease.mjs: the 4 inherited issues (release_prerequisites_unresolved, terms_selection_mismatch, privacy_selection_mismatch, release_evidence_incomplete); activationAllowed=false.
