@@ -4,21 +4,19 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-contract-request` (#841), revision 2 turn 12, 2026-10-26, plus the interrupted address-review (#832/#835). Report `stage2/server/cp-r2-turn12.md`, contracts S2-11.
-- **Pushed on the retry** (a2, the owner reloaded the SSH agent): `c8f43b1b..6b2c80ec`, plus this context commit; the server-source is published from it.
+- **Last turn:** `server-continue-after-source`, revision 2 turn 13, 2026-10-26: **server-progress** (the coordinator asked for no new server-source while android builds the DESIGN GATE round on `d3a9cf4a`). Report `stage2/server/cp-r2-turn13.md`. Last server-source: `d3a9cf4a` (#845).
 - **Done:**
-  - **SR-EE2-01..04:** decisions need review and resolve; compare-and-set decisions (409 REVISION_CONFLICT); the exact grant read plus `channel_grants_complete`; a replay told apart from the target effect.
-  - **SR-C8F-01:** inventory corrected; admin-config route proof 13/13 (design-05/06 closed, search release half, Reader identity); outlet pause/resume.
-  - **CP03-FREEZE-02:** one entry (9603/9603 on android `0973c1d8`).
+  - **Prepared declaration delta** (`stage2/server/decl-deltas/cp07-declarations.patch`: O13 Showcase controls, Showcase moderation, LG-C-recipe-05 autoFocus), checked 11/11 by `tests/verseB6S2DeclarationDeltaCheck.mjs`; freeze-neutral; no drift; NOT applied.
+  - **Creation on a database:** `tests/verseB6S2WorkCreatePgProof.mjs` 6/6.
 - **Next:**
-  2. iMac re-review of this delta only.
-  3. With android's round: the C6-S2-DECL deltas (Showcase moderation, LG-C-recipe-05 autoFocus); LG-S-recipe-02 (O13) still to map.
-  4. Gaps: search upload/admission; Reader and Showcase creation on a database.
-- **Open:** E2; the W-2 smoke; Phase 4 assertion; S2-SH-CFGCORE-01. **No production reads.**
+  1. **Critical path:** the round-contract review of android's DESIGN GATE client-round when it lands (delta only).
+  2. Apply C6-S2-DECL with android's matching round (and name the stored-manifest recompile for the owner).
+  3. Left: the search upload/admission half; a database proof of the curator write.
+- **Open:** E2; the W-2 smoke; Phase 4 assertion; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `stage2/server/cp-r2-turn12.md` (turn 12), `cp-r2-turn10.md` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (turn 9), `docs/reports/verse-batch6/stage2/server/cp-r2-turn8.md` (turn 8), `cp-r2-turn7.md`, `cp-r2-turn6.md`, `stage2/release-proposal-stage2.md` (draft), `cp-r2-turn5.md` (turn 5), `cp-live-facts.md` (O16), `cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
+1. `stage2/server/cp-r2-turn13.md` (turn 13), `cp-r2-turn12.md`, `cp-r2-turn10.md` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (turn 9), `docs/reports/verse-batch6/stage2/server/cp-r2-turn8.md` (turn 8), `cp-r2-turn7.md`, `cp-r2-turn6.md`, `stage2/release-proposal-stage2.md` (draft), `cp-r2-turn5.md` (turn 5), `cp-live-facts.md` (O16), `cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-9).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -95,3 +93,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-26 r2 turn 10 (`server-continue-after-source`): CP04-AUTH-ANALYTICS-01 (analytics on analytics.view, no built-in change); CP-09 write inventory (37 SW rows; +26 I-PG checks). Published `server-source`.
 - 10-26 r2 turn 12 (`server-contract-request` + the address-review recovery): SR-EE2-01..04, SR-C8F-01, CP03-FREEZE-02; push blocked (SSH agent down after the reboot).
 - 10-26 r2 turn 12 retry (a2): agent reloaded; pushed; server-source published.
+- 10-26 r2 turn 13 (`server-continue-after-source`, server-progress): O13 declaration prepared (checked, not applied); Reader/Showcase creation on postgres:17.
