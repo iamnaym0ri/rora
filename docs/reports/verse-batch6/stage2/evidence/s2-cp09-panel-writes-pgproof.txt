@@ -759,3 +759,207 @@ PASS S2 completing it again is one row (upsert)
 PASS S3 an undeclared task (400 SETUP_TASK_UNKNOWN) and a member (403 NOT_VERSE_OWNER) are refused with no write
      {"unknown":400,"member":403}
 Command Panel writes PostgreSQL proof: 64 passed, 0 failed
+
+# ── Turn 25 run (2026-10-26) at 471d20c6 (server/verse-b6-s2): adds X0–X11 (SR-CP04-PG-ACCESS-01: channel access through the real handlers; sections 1–3 of VERSE_B6_2026-10-21_channel_access_grants.sql verbatim), V1–V3 for a Reader and a Showcase Verse (SR-CP04-PG-VREPORT-01), L5 with VERSE_ALREADY_LEFT (SR-LIFE-CODE-01)
+# Negative control: this proof file against the 5fd6c47a code: 81 passed, 2 failed (L5: no code; LF: the leave-again fixture). X and V pass there too: they prove existing behaviour.
+
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+      "type": "TypeError",
+      "frames": [
+        "at emitVerseLifecycleChanged (inboxService.js:1184:6)",
+        "at writeStatus (verseLifecycleService.js:254:17)",
+        "at async (verseLifecycleRoutes.js:103:20)"
+      ]
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+      "verseId": "81",
+      "verseName": "cp09hub"
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+      "verseId": "81",
+      "verseName": "cp09hub"
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+      "type": "TypeError",
+      "frames": [
+        "at emitVerseLifecycleChanged (inboxService.js:1184:6)",
+        "at writeStatus (verseLifecycleService.js:254:17)",
+        "at async (verseLifecycleRoutes.js:118:20)"
+      ]
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+PASS L1 the owner can't leave: 403 VERSE_OWNER_CANNOT_LEAVE, no write
+     {"message":"Verse owners cannot leave their own verse.","code":"VERSE_OWNER_CANNOT_LEAVE"}
+PASS L2 a member leaves: 200; the answer's purgeAfter / canRejoinBefore are the stored purge_after
+     {"message":"Verse left successfully","verseKey":"cp09_hub","deactivatedAt":"2026-10-26T19:45:21.506Z","purgeAfter":"2026-11-25T19:45:21.506Z","canRejoinBefore":"2026-11-25T19:45:21.506Z"}
+PASS L3 fresh read: membership inactive; persona dormant with purge_after = left + exactly 30 days; reason kept
+     30 calendar days: true; 720 h in session zone Etc/UTC
+PASS L4 the persona's profile and settings are kept while dormant
+PASS L5 a second Leave: 400 VERSE_ALREADY_LEFT (SR-LIFE-CODE-01), no write
+     {"message":"This verse is already deactivated","code":"VERSE_ALREADY_LEFT"}
+PASS L6 the purge script's selection: not on day 29, yes on day 31
+PASS L7 rejoin inside the window (live ensure_self_verse_identity_v1): the same persona 721, timer cleared, profile kept, membership active
+PASS A1 a moderator can't archive: 403 not_verse_owner, no write, still active
+     {"ok":false,"code":"not_verse_owner","error":"Only the Verse owner can change its lifecycle state"}
+PASS A2 the owner archives: 200 archived (from active, changed); fresh read archived
+     {"ok":true,"verseId":81,"slug":"cp09hub","status":"archived","previousStatus":"active","changed":true}
+PASS A3 archive changes one column: memberships, personas and every other Verse column read back identical
+PASS A4 one owner audit row: active → archived, actor the owner
+     [{"action_type":"owner.lifecycle.archived","actor_user_id":7,"before_state":{"status":"active"},"after_state":{"status":"archived"}}]
+PASS A5 enter after archive is refused for the owner AND a member, with no write
+     owner 400 "Invalid verse name"; member 400 "Invalid verse name"
+PASS A6 the slug no longer resolves (routing excludes archived Verses)
+PASS A7 the archived list: the owner sees it; a member's list is empty
+PASS A8 restore: 200 active (from archived); fresh read active; the slug resolves again
+     {"ok":true,"verseId":81,"slug":"cp09hub","status":"active","previousStatus":"archived","changed":true}
+PASS A9 a repeated restore is idempotent: 200 changed=false, no write, no second audit row
+     {"ok":true,"verseId":81,"slug":"cp09hub","status":"active","previousStatus":"active","changed":false}
+PASS R1 removing a held role unconfirmed: 409 ROLE_IN_USE (helper, 1 holder) through apply_verse_custom_roles_v1; nothing written
+     {"error":"Members hold this role. Confirm removing it; they stay in the Verse as members.","code":"ROLE_IN_USE","roles":[{"id":"helper","label":"Helper","holderCount":1}],"traceId":"tr_1793043921548_b99f6e102df018"}
+PASS R2 confirmed: 200 completed, clearedHolders {helper: 1}
+     {"roles":[{"id":"curator","label":"Curator","capabilities":["verse.resources.manage"]}],"removedRoleIds":["helper"],"clearedHolders":{"helper":1},"outcome":{"state":"completed","applied":["roles_saved","removed_role_cleared_from_holders"],"notApplied":[]},"limit":8,"grantableCapabilities":[{"key":"verse.access.manage","label":"Create and revoke invite links","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.analytics.view","label":"Read Verse analytics","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.chat.write","label":"Post in Verse chat","grantedByStanding":false,"requiresActiveMembership":true,"recipeApplicable":true},{"key":"verse.diagnostics.view","label":"Read this Verse's health and diagnostics","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.members.moderate","label":"Mute, unmute and remove members","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.members.view","label":"See the member roster","grantedByStanding":true,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.moderation.report","label":"Report content","grantedByStanding":true,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.moderation.resolve","label":"Resolve moderation reports","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.moderation.review","label":"Read the moderation queue","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.recipe.configure","label":"Configure recipe controls","grantedByStanding":false,"requiresActiveMembership":true,"recipeApplicable":true},{"key":"verse.resources.manage","label":"Create, edit and remove Verse resources","grantedByStanding":false,"requiresActiveMembership":true,"recipeApplicable":true},{"key":"verse.resources.view","label":"Read Verse resources","grantedByStanding":true,"requiresActiveMembership":true,"recipeApplicable":true},{"key":"verse.services.view","label":"See attached services","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true}],"rolesRevision":"f09f9f670e976b2e","traceId":"tr_1793043921553_d11c2b3653828"}
+PASS R3 fresh read: governance roles = [curator], other governance keys kept
+PASS R4 fresh read: the holder stays an active member; custom_role cleared in place; the owner-only note kept
+     {"mute_note":"owner-only note","role_changed_at":"2026-10-26T19:45:21.556313+00:00","role_changed_by":7,"custom_role_previous":"helper"}
+PASS R5 one owner audit row for the saved change (none for the refused one), naming the removed id and the cleared holder
+     [{"action_type":"owner.governance.changed","actor_user_id":7,"metadata":{"cleared_holders":{"helper":1},"removed_role_ids":["helper"],"uncleared_holders":{}}}]
+PASS R6 GET /roles reads back [curator] with a counted holderCount (0), not unknown
+     [{"id":"curator","label":"Curator","capabilities":["verse.resources.manage"],"holderCount":0}]
+PASS R7 a save from device A's stale rolesRevision → 409 REVISION_CONFLICT with the current roles; no write statement; greeter kept
+     {"error":"Roles changed since you opened them. Review the current roles, then save again.","code":"REVISION_CONFLICT","reason":"roles_changed","roles":[{"id":"curator","label":"Curator","capabilities":["verse.resources.manage"]},{"id":"greeter","label":"Greeter","capabilities":["verse.members.view"]}],"rolesRevision":"70512f3a2acee65a","traceId":"tr_1793043921566_0e51b5da601b08"}
+PASS R8 a save from the current revision lands through the function with p_expected_roles; its rolesRevision equals the next GET's
+     {"save":"09598189bba71500","get":"09598189bba71500","rpc":{"rpc":"apply_verse_custom_roles_v1","op":"rpc","sql":"SELECT * FROM \"apply_verse_custom_roles_v1\"(\"p_verse_id\" => $1, \"p_actor_user_id\" => $2, \"p_roles\" => $3, \"p_remove_role_ids\" => $4, \"p_expected_roles\" => $5)"}}
+PASS I1 the owner mints an invite: 201 with the link; the row stores only the hash and tail (token NULL), expiring in ~7 days
+     {"status":201,"row":{"id":1,"token":null,"token_tail":"DKZP5k","expires_at":"2026-11-02T19:45:21.575Z","revoked_at":null}}
+PASS I2 the owner's fresh list shows it, and carries no token or hash
+     {"status":200,"n":1}
+PASS I3 a plain member can't mint: 403, no write
+     {"error":"You do not have permission to manage invites for this verse","traceId":"tr_1793043921580_8ea8e62a59879"}
+PASS I4 revoke: 200 and revoked_at reads back; revoking again is idempotent (already revoked, no write)
+     {"first":"Invite revoked","again":"Invite already revoked"}
+PASS I5 an invite of another Verse can't be revoked from this one: 404, no write
+     {"error":"Invite not found","traceId":"tr_1793043921585_5fc941bbe438b"}
+PASS D1 the review-only custom role reads the queue (200) and sees the report
+     {"status":200,"n":1}
+PASS D2 it can't decide: 403 MODERATION_RESOLVE_REQUIRED, no write, the row reads back unchanged
+     {"error":"Only owner or mod can update reports","code":"MODERATION_RESOLVE_REQUIRED","reason":"not_authorized","traceId":"tr_1793043921594_3d5132c16ae91"}
+PASS D3 the moderator resolves it: 200; the row reads back resolved, by the moderator, with the note; one action row
+     {"status":200,"row":{"status":"resolved","resolved_at":"2026-10-26T19:45:21.597Z","resolved_by":23,"resolution_note":"Spoke to them.","updated_at":"2026-10-26T19:45:21.588Z"}}
+PASS D4 the same decision again by the same moderator (a lost answer): 200 replayed, no write; who and when are kept; still one action row
+     {"status":200,"replayed":true,"writes":[]}
+PASS D4b the same status from another person is not a replay of their decision: 409 REVISION_CONFLICT with the committed report, no write (iMac SR-EE2-02)
+     {"status":409,"code":"REVISION_CONFLICT"}
+PASS D5 a resolved report can't be reopened: 409 invalid_transition, the row unchanged
+     {"error":"Cannot transition resolved → reviewing","reason":"invalid_transition","available":true,"traceId":"tr_1793043921606_1bdada15a0a048"}
+PASS D6 the owner's note is saved (201) and reads back in that member's history only; the page is complete
+     {"note":201,"n":1,"complete":true,"error":null}
+PASS D7 notes and history are the owner's: a moderator can't read the history (403) or write a note (403, no write)
+     {"history":403,"note":403}
+PASS D8 a delayed 'resolved' after the owner's committed resolution: 409 REVISION_CONFLICT; the row reads back resolved by the owner with one action
+     {"winner":200,"late":409,"code":"REVISION_CONFLICT","row":{"status":"resolved","resolved_by":7},"actions":1}
+PASS D9 a delayed 'dismissed' after the owner's committed resolution: 409 REVISION_CONFLICT; the row reads back resolved by the owner with one action
+     {"winner":200,"late":409,"code":"REVISION_CONFLICT","row":{"status":"resolved","resolved_by":7},"actions":1}
+PASS D10 a resolve-only custom role (no review) can't decide: 403 MODERATION_REVIEW_REQUIRED, no write
+     {"error":"Only owner or mod can update reports","code":"MODERATION_REVIEW_REQUIRED","reason":"not_authorized","traceId":"tr_1793043921632_040920f577803"}
+PASS M1 the owner times a member out: the membership reads back muted_until (~30 min) and stays active; one audit row
+     {"metadata":{"muted_at":"2026-10-26T19:45:21.635Z","muted_by":7,"muted_until":"2026-10-26T20:15:21.635Z"}}
+PASS M2 O7: a moderator acting on another moderator is refused 403 rank_peer_or_higher, with no write
+     {"ok":false,"code":403,"error":"Moderators can't act on other moderators. Ask the owner.","reason":"rank_peer_or_higher"}
+PASS M3 the owner kicks the member: the membership reads back removed (not active)
+     {"status":"left"}
+PASS M4 kicking the departed member again: 400 member_not_active, no write
+     {"ok":false,"code":400,"error":"Member is not active","reason":"member_not_active"}
+PASS M5 the owner ends a timeout: muted_until/muted_by/muted_at are gone on a fresh read; the row's other metadata (R5's role history) stays
+     {"metadata":{"role_changed_at":"2026-10-26T19:45:21.556313+00:00","role_changed_by":7,"custom_role_previous":"helper"}}
+PASS M6 the owner bans the departed member: the membership reads back banned, with banned_by and the owner-only note
+     {"status":"banned"}
+PASS M7 unban: the membership reads back active (as the handler documents), the ban fields gone, unbanned_by recorded
+     {"status":"active","metadata":{"muted_at":"2026-10-26T19:45:21.635Z","muted_by":7,"removed_at":"2026-10-26T19:45:21.643Z","removed_by":7,"muted_until":"2026-10-26T20:15:21.635Z","unbanned_at":"2026-10-26T19:45:21.661Z","unbanned_by":7,"removal_reason":"kick"}}
+PASS F1 a member reports a member: 201; the row reads back open, with the reporter, target, reason and details
+     {"status":201,"rows":1}
+PASS F2 the same report again: 200 duplicate with the same report, still one row
+     {"status":200,"n":1}
+PASS C1 the owner creates a room: 201; the row reads back (name, topic, public, active, creator); one audit row
+     {"status":201,"row":{"id":1,"verse_id":81,"name":"Events","topic":"Meetups and calls","is_private":false,"status":"active","created_by":7}}
+PASS C2 the owner renames it: 200; the name reads back, the topic is kept
+     {"error":null,"row":{"name":"Gatherings","topic":"Meetups and calls"}}
+PASS C3 the owner creates a channel in it: 201; the row reads back in that room with the default policies, stamped owner-created on the active instance
+     {"status":201,"row":{"id":1,"room_id":1,"verse_id":81,"slug":"meetups","name":"Meetups","read_policy":"members","write_policy":"members","posting_mode":"free","status":"active","recipe_instance_id":1,"recipe_origin_kind":"owner_created"}}
+PASS C4 the owner changes who may post: 200; write_policy, posting_mode and topic read back, read_policy unchanged
+     {"status":200,"row":{"write_policy":"mod","posting_mode":"announcements","topic":"Plans and dates","read_policy":"members"}}
+PASS C4b an unknown policy value is a 400 naming the field; the row is unchanged
+     {"error":"Invalid write_policy: expected one of members, mod, owner","traceId":"tr_1793043921691_3598ecf4f1713"}
+PASS C5 a moderator can't create a room or change a channel: 403 each, no write
+     {"room":403,"channel":403}
+PASS C6 the owner archives the channel: 200; the row reads back archived (kept as history); one audit row
+     {"status":200}
+PASS C7 archiving the only public room is refused (409), no write
+     {"error":"Cannot delete the last public room","traceId":"tr_1793043921698_d44174ae2c91"}
+PASS C7 with another public room, the owner archives it: 200; the row reads back archived (kept)
+     null
+PASS P1 the owner pins a note in a channel: 201; the pin reads back (channel, kind, title, body, pinner)
+     {"status":201}
+PASS P2 a moderator is refused (403) and an empty message pin is refused (400 PIN_EMPTY), no write
+     {"mod":403,"empty":400}
+PASS P3 the owner removes the pin: 200; it is gone on a fresh read
+     null
+PASS S1 the owner completes a declared task: 200 persisted; the row reads back
+     {"status":200,"rows":1}
+PASS S2 completing it again is one row (upsert)
+PASS S3 an undeclared task (400 SETUP_TASK_UNKNOWN) and a member (403 NOT_VERSE_OWNER) are refused with no write
+     {"unknown":400,"member":403}
+PASS X0 the requester is an active member and the channel is restricted (read_policy mod)
+PASS X1 a member requests access: 201; the request reads back pending, theirs, on that channel
+     {"request":{"id":1,"verse_id":81,"channel_id":3,"user_id":22,"note":"May I join backstage?","status":"pending","requested_at":"2026-10-26T19:45:21.730Z"},"traceId":"tr_1793043921726_111be22c4813d8"}
+PASS X2 a second request while one is pending: 409 REQUEST_PENDING; still one pending request
+     {"error":"Request already pending","code":"REQUEST_PENDING","traceId":"tr_1793043921731_4bbf796f68f838"}
+PASS X3 a moderator can't decide (O9, owner only): 403, no write; still pending, no grant
+     {"error":"Only the verse owner can manage rooms","traceId":"tr_1793043921735_46032c394f347"}
+PASS X4 the owner approves (approve_channel_access_request_v1): 200 with an active grant; the request reads back approved by the owner; one grant row tied to the request; one audit row
+     {"body":{"request":{"id":1,"verse_id":81,"channel_id":3,"user_id":22,"note":"May I join backstage?","status":"approved","requested_at":"2026-10-26T19:45:21.730Z","resolved_at":null,"resolved_by":null},"grant":{"id":"1","channelId":3,"userId":22,"status":"active"},"traceId":"tr_1793043921736_21b6b65815cb8"},"grants":[{"id":1,"status":"active","revoked_at":null,"access_request_id":1,"granted_by_user_id":7}]}
+PASS X5 the same approval again (a lost reply): 200 replayed with the same grant; still one grant, one audit row
+     {"request":{"id":1,"verse_id":81,"channel_id":3,"user_id":22,"note":"May I join backstage?","status":"approved","requested_at":"2026-10-26T19:45:21.730Z","resolved_at":"2026-10-26T19:45:21.743Z","resolved_by":7},"grant":{"id":"1","channelId":3,"userId":22,"status":"active"},"replayed":true,"traceId":"tr_1793043921746_5a146c7b438b9"}
+PASS X6 the exact grant read: active for the owner; a moderator is refused 403
+     {"owner":{"channelId":3,"userId":22,"status":"active","id":"1","revokedAt":null},"mod":403}
+PASS X7 a moderator can't withdraw: 403, no write; the grant stays active
+     {"error":"Only the verse owner can manage rooms","traceId":"tr_1793043921756_48c4e688c2061"}
+PASS X8 the owner withdraws: 200 revoked; the row reads back revoked with revoked_at (kept as history); the exact read says revoked; one audit row
+     {"body":{"revoked":true,"grant":{"id":"1","channelId":3,"userId":22,"status":"revoked"},"traceId":"tr_1793043921757_203d3175249428"},"row":{"id":1,"status":"revoked","revoked_at":"2026-10-26T19:45:21.758Z","access_request_id":1,"granted_by_user_id":7}}
+PASS X9 withdrawing again: 404 CHANNEL_GRANT_NOT_FOUND; the row reads back unchanged (its conditional update matched nothing); no second audit row
+     {"error":"Channel grant not found","code":"CHANNEL_GRANT_NOT_FOUND","traceId":"tr_1793043921762_db3967da58c6b8"}
+PASS X10 a re-request after the withdrawal is declined: 200 denied by the owner; no grant becomes active
+     {"asked":201,"declined":{"request":{"id":3,"verse_id":81,"channel_id":3,"user_id":22,"note":null,"status":"denied","requested_at":"2026-10-26T19:45:21.767Z","resolved_at":"2026-10-26T19:45:21.775Z","resolved_by":7},"traceId":"tr_1793043921768_ab6698065c705"}}
+PASS X11 the same decline again: 200 replayed, no write; approving a declined request: 404 ACCESS_REQUEST_UNAVAILABLE, no grant
+     {"again":{"request":{"id":3,"verse_id":81,"channel_id":3,"user_id":22,"note":null,"status":"denied","requested_at":"2026-10-26T19:45:21.767Z","resolved_at":"2026-10-26T19:45:21.775Z","resolved_by":7},"replayed":true,"traceId":"tr_1793043921777_54eac230db54e"},"approve":{"error":"Access request unavailable","code":"ACCESS_REQUEST_UNAVAILABLE","traceId":"tr_1793043921778_b7b216907c66e8"}}
+PASS V1 reader: a member reports the Verse itself through the route: 201; the row reads back open, target_type verse, by them
+     {"status":201,"body":{"report":{"id":6,"verse_id":91,"target_type":"verse","channel_id":null,"room_id":null,"message_id":null,"reported_user_id":null,"reason":"spam","details":"This reader keeps advertising elsewhere.","status":"open","severity":"normal","created_at":"2026-10-26T19:45:21.783Z","updated_at":"2026-10-26T19:45:21.783Z","resolved_at":null,"resolved_by":null,"resolution_note":null,"reporter":{"kind":"member","isYou":true},"target_summary":null},"available":true,"traceId":"tr_1793043921781_bb6cf6b068a72"}}
+PASS V2 reader: the same report again is the duplicate; still one row
+     {"report":{"id":6,"verse_id":91,"target_type":"verse","channel_id":null,"room_id":null,"message_id":null,"reported_user_id":null,"reason":"spam","details":"This reader keeps advertising elsewhere.","status":"open","severity":"normal","created_at":"2026-10-26T19:45:21.783Z","updated_at":"2026-10-26T19:45:21.783Z","resolved_at":null,"resolved_by":null,"resolution_note":null,"reporter":{"kind":"member","isYou":true},"target_summary":null},"duplicate":true,"available":true,"traceId":"tr_1793043921785_12cec03c204cb8"}
+PASS V3 reader: a non-member is refused, with no write
+     403 {"error":"Not a member of this verse","traceId":"tr_1793043921786_59bd19e03ef77"}
+PASS V1 showcase_wall: a member reports the Verse itself through the route: 201; the row reads back open, target_type verse, by them
+     {"status":201,"body":{"report":{"id":7,"verse_id":92,"target_type":"verse","channel_id":null,"room_id":null,"message_id":null,"reported_user_id":null,"reason":"spam","details":"This showcase_wall keeps advertising elsewhere.","status":"open","severity":"normal","created_at":"2026-10-26T19:45:21.790Z","updated_at":"2026-10-26T19:45:21.790Z","resolved_at":null,"resolved_by":null,"resolution_note":null,"reporter":{"kind":"member","isYou":true},"target_summary":null},"available":true,"traceId":"tr_1793043921788_6f7b5e4811447"}}
+PASS V2 showcase_wall: the same report again is the duplicate; still one row
+     {"report":{"id":7,"verse_id":92,"target_type":"verse","channel_id":null,"room_id":null,"message_id":null,"reported_user_id":null,"reason":"spam","details":"This showcase_wall keeps advertising elsewhere.","status":"open","severity":"normal","created_at":"2026-10-26T19:45:21.790Z","updated_at":"2026-10-26T19:45:21.790Z","resolved_at":null,"resolved_by":null,"resolution_note":null,"reporter":{"kind":"member","isYou":true},"target_summary":null},"duplicate":true,"available":true,"traceId":"tr_1793043921792_60fc5aac740cf8"}
+PASS V3 showcase_wall: a non-member is refused, with no write
+     403 {"error":"Not a member of this verse","traceId":"tr_1793043921794_e24f63db90c1c8"}
+PASS LF the 8 lifecycle fixtures (C6-S2-LIFE) equal the real handlers' answers on this database
+Command Panel writes PostgreSQL proof: 83 passed, 0 failed

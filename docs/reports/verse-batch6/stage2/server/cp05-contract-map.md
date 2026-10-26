@@ -1,10 +1,10 @@
-# CP-05 contract map: resources, media, appearance, lifecycle (server, 26 Oct 2026, turn 23)
+# CP-05 contract map: resources, media, appearance, lifecycle (server, 26 Oct 2026; published in turn 25)
 
 For android's client increment 3 (brief §3 CP-05). It covers every CP-05 register row that depends on the server: its contract, routes, fixtures, proof and state.
 - Contracts are in `docs/reports/verse-batch6/contracts.md`.
 - Fixtures are in `shared/contracts/verseCommandPanel/v1/fixtures/`. Each is a real handler's wire answer, and its `resultState` is checked against C6-S2-RS for every file (`verseB6S2Cp05Readiness`).
 - Proof kinds: **I** (route or service over an in-memory double), **I-PG** (real handlers and models on a disposable postgres:17), **C** (code read).
-- **Branch state:** everything below is on `server/verse-b6-s2` at turn 23. Its first publication is the next server-source. Android's CP-04 round stays on `8952c651`.
+- **Published:** the CP-05 server-source of turn 25 on `server/verse-b6-s2`. Its contracts and fixtures are those at code commit **`471d20c6`** (S2-20 + S2-21); the source commit itself adds only documents. Build increment 3 from that source. It supersedes `8952c651`, which android's CP-04 round used.
 
 ## Server dependencies by register row
 
@@ -20,12 +20,12 @@ For android's client increment 3 (brief §3 CP-05). It covers every CP-05 regist
 | **LG-ALL-res-01** (list, search, past 50) · UX-ALL-resources-01 | paging and search | C6-S2-RES-PAGING | `GET …/resources?limit&cursor&q&resource_type&visibility&status&includeArchived` | `resources.list.search-page` | I | done |
 | **LG-ALL-res-08** (attach / detach, shelf refresh) | which shelves to refresh | C6-S2-RES-SCOPES | `POST …/links`, `DELETE …/links/:linkId`, create with a placement, pack import → `changedScopes` | `resources.create.partial` (create) | I | done |
 | **LG-ALL-res-06 / -07** (archive vs remove) · UX-ALL-resources-04 | archive is reversible; remove deletes the bytes | **C6-S2-RES-LIFE** (new) | `POST …/archive`; restore = `PATCH …/resources/:id {status:"active"}`; `GET …?includeArchived=true`; `DELETE …` | `resources.archive.confirmed`, `resources.restore.confirmed`, `resources.list.archived` (new), `resources.delete.confirmed` | I-PG resource integrity P8 + **P8b (restore, new)** 55/55 | **prepared this turn** (restore existed; now contracted and proven) |
-| **LG-ALL-res-10** (starter packs; O10) · UX-ALL-resources-05 | compatible packs only | **C6-S2-PACKS** (new) | `GET …/resource-packs`; `…/:slug/preview`; `POST …/:slug/import` | none (service-level contract) | `resourcePacksContract` 57/57 | **prepared this turn** (server change: list and import gate) |
+| **LG-ALL-res-10** (starter packs; O10) · UX-ALL-resources-05 | compatible packs only; the Verse Starter Kit is Channel Hub's (S2-21) | **C6-S2-PACKS** | `GET …/resource-packs`; `…/:slug/preview`; `POST …/:slug/import` | none (service-level contract) | `resourcePacksContract` 59/59 (incl. "every recipe keeps a compatible pack") | **source-fixed** (server) |
 | LG-ALL-res-09 (report a resource) | the shared report intake | C6-S2-GOV-REPORTS | `POST …/moderation/reports {target_type:"resource"}` | `reports.create.member` | I-PG P9 | done |
 | LG-ALL-res-02 / -03, LG-R-res-11 | detail, open, create link/text | (existing) | resource routes | `resources.create.text.confirmed` | I-PG P3/P7 | done |
 | LG-S-res-12 (Showcase "Add a material") | client navigation only; the Materials shelf is `verse`/null | C6-S2-RES-SCOPES | as res-03 | none | none | client |
 | **LG-ALL-SVC-01** (add-ons; O1) · UX-ALL-SVC-01 | offered only where the panel hosts them | **C6-S2-SVC-OFFER** (new) | `GET /verses/:id/services`; `POST …/:serviceKey/attach` (+ `pause`, `resume`, `detach` unchanged) | `services.list.showcase`, `services.attach.not-offered` (new) | I `verseB6S2Cp05Readiness`; I-PG `serviceBindingOutletPgProof` 17/17 | **prepared this turn** (server change: section-aware offer and attach gate) |
-| **LG-ALL-LIFE-01** (archive / restore Verse; O6) · LG-ALL-AUD-04 (leave) · UX-ALL-LIFE-01/02 | the Danger zone with Restore; Leave with its window | **C6-S2-LIFE** (new) | `POST /verses/:id/archive`, `POST /verses/:id/restore`, `GET /verses/archived`, `POST /rora/main/verses/leave` | `lifecycle.archive.confirmed`, `.archive.refused-permission`, `.archived.list`, `.restore.confirmed`, `.restore.unchanged`, `.leave.confirmed`, `.leave.refused-owner`, `.leave.already-left` (new, from postgres:17) | I-PG panel-writes L1–L7, A1–A9, LF 65/65 | **prepared this turn** (routes unchanged; contract and fixtures new) |
+| **LG-ALL-LIFE-01** (archive / restore Verse; O6) · LG-ALL-AUD-04 (leave) · UX-ALL-LIFE-01/02 | the Danger zone with Restore; Leave with its window | **C6-S2-LIFE** | `POST /verses/:id/archive`, `POST /verses/:id/restore`, `GET /verses/archived`, `POST /rora/main/verses/leave` | `lifecycle.archive.confirmed`, `.archive.refused-permission`, `.archived.list`, `.restore.confirmed`, `.restore.unchanged`, `.leave.confirmed`, `.leave.refused-owner`, `.leave.already-left` (`code:"VERSE_ALREADY_LEFT"`, S2-21), all from postgres:17 | I-PG panel-writes L1–L7, A1–A9, LF 83/83 | **contracted, with fixtures** (routes unchanged; the Leave-again code is new) |
 | LG-ALL-LIFE-02 (Exit + unsaved guard) | none | none | none | none | none | client |
 | C6-S2-RFAV / C6-S2-RNOTES (S2-R-FAV, S2-R-NOTES; adopted once) | curator favourites saveable; screened notes | C6-S2-RFAV, C6-S2-RNOTES | `PUT …/reader/curator/favourites`, `PATCH …/reader/curator/me`; `PUT …/reader/notes` (`422 content_refused`) | none | I-PG Reader curator 6/6; I | done |
 
@@ -52,13 +52,22 @@ For android's client increment 3 (brief §3 CP-05). It covers every CP-05 regist
    - position goes through `PATCH …/position` with `expectedUrl`.
 6. **Reader:** adopt C6-S2-RFAV and C6-S2-RNOTES once (a `422 content_refused` on a note is that note's refusal).
 
+## CP-04 rows given their D links in this source (android's proof table, `3c2f9194`)
+
+| Rows | New disposable-database proof (I-PG route, postgres:17) |
+|---|---|
+| LG-C-members-12 approve / decline / withdraw; CP04-GRANTS-UNAVAILABLE-01 exact read | panel-writes **X0–X11**: request; duplicate pending (409); moderator refused at each step with no write; owner approval through `approve_channel_access_request_v1` (request approved, grant active, one audit row); a replayed approval; exact read active then revoked; withdrawal (kept as history) and its repeat (404, row unchanged); re-request declined; the decline replayed; approving a declined request 404 |
+| LG-ALL-mod-01, LG-R-mod-06, LG-S-mod-07 (Verse-target report from a Reader and a Showcase Verse) | panel-writes **V1–V3** for each recipe: 201, the row reads back `target_type:"verse"`; the duplicate; a non-member refused with no write |
+
+The database half of approve and revoke was already proven at function level by Stage 1's `verseB6ChannelGrants.pgproof.mjs` (G3, G4).
+
 ## Open server items (not blocking CP-05's start)
 
 | ID | What | Proposed |
 |---|---|---|
-| SR-PACK-GENERIC-01 | The recipe-neutral "Verse Starter Kit" text names features some recipes lack ("Invite a co-host", "Pin a welcome message") and is offered to every recipe | coordinator's call under O10: narrow its compatibility to the community recipes, or reword it as 1.1.0 |
+| ~~SR-PACK-GENERIC-01~~ | **fixed (S2-21):** the kit is Channel Hub's | none |
 | SR-ORPHAN-VIS-01 | A replaced creation visual's earlier row stays stored and, being managed, can't be removed from the library | a Design-side cleanup (later; not in the CP-05 gate) |
-| SR-LIFE-CODE-01 (P3) | Leave again answers `400 {message}` with no `code` | optional additive code; the client already classifies it `refused_invalid` |
+| ~~SR-LIFE-CODE-01~~ | **fixed (S2-21):** `code:"VERSE_ALREADY_LEFT"` | none |
 | SR-ROLES-CAS-01 | the roles revision (S2-19) | CP-04 round (shipped in `8952c651`) |
 
 Fixtures not captured, with the contracts complete:

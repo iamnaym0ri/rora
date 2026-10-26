@@ -4,19 +4,19 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-review-round`, r2 turn 24, 2026-10-26: round-contract on android's CP-04 round `3c2f9194` (#899) → **review-pass** (P3: CP04-CAS-DRAFT-01, CP04-TABLE-01, CP04-FIX-ADAPTER-01). Report `stage2/server/round-contract-cp04-3c2f9194.md`.
-- **Branch, unpublished since `8952c651`:** turn 23 (`67bdfec8`, `3c279eef`, `eacfbbce`): #897 fixes, CP-05 readiness (map `stage2/server/cp05-contract-map.md`, S2-20).
-- **Next (the first CP-05 server-source):**
-  1. **SR-PACK-GENERIC-01, coordinator decision under O10:** narrow `verse-starter-kit` (`resourcePackRegistry.js`) to the recipes whose features it names (co-host, pins). Reader and Showcase keep their own kits. Update the pack tests and the C6-S2-PACKS text.
-  2. Postgres proofs: access approve/decline/withdraw (SR-CP04-PG-ACCESS-01) and the Verse-target report intake (SR-CP04-PG-VREPORT-01).
-  3. Publish one server-source. The iMac reviews #897, S2-20 and these together.
-- **Open:** SR-ORPHAN-VIS-01, SR-LIFE-CODE-01, SR-TEST-INH-01; E2; the W-2 smoke; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
+- **Last turn:** `server-continue`, r2 turn 25, 2026-10-26: **server-source (CP-05)**. Contracts at `471d20c6` (S2-20 + S2-21). Report `stage2/server/cp-r2-turn25.md`; map `stage2/server/cp05-contract-map.md`.
+- **Done:** the Verse Starter Kit is Channel Hub's (O10); Leave again `VERSE_ALREADY_LEFT` (`verseHubService.js` re-bound); panel-writes X0–X11 (access) and V1–V3 (Verse reports) on postgres:17, 83/83; turn 23's work published.
+- **Next:**
+  1. The iMac's server-review of this source (it covers turns 23 and 25).
+  2. android's CP-05 round-contract: check its per-setting table against the map.
+  3. CP-06/07: the contract map and the CP-07 declarations patch (M52), with android's round.
+- **Open:** SR-ORPHAN-VIS-01, SR-TEST-INH-01; android P3s CP05-PACKS-COPY-01 and CP04-CAS-DRAFT-01/-TABLE-01/-FIX-ADAPTER-01; E2; the W-2 smoke; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `round-contract-cp04-3c2f9194.md`, `cp05-contract-map.md`, `cp-r2-turn23.md`, `cp-r2-turn22.md`, `cp-r2-turn21.md`, `cp-r2-turn20.md`, `cp-r2-turn19.md`, `round-contract-s2-16-cc688ebc.md` (t18), `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn25.md`, `round-contract-cp04-3c2f9194.md`, `cp05-contract-map.md`, `cp-r2-turn23.md`, `cp-r2-turn22.md`, `cp-r2-turn21.md`, `cp-r2-turn20.md`, `cp-r2-turn19.md`, `round-contract-s2-16-cc688ebc.md` (t18), `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
-3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-20).
+3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-21).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
 5. `docs/reports/verse-batch6/stage2/cp-settings-audit.md` (set 1, plus §6 reconciliation).
 6. Stage 1 history: `server/verse-b6-r` @ `bb3cd846` (final report, release proposal).
@@ -76,3 +76,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-26 r2 t19–t22: CP-04 declarations (S2-17); CP03-FREEZE-04 9813/9813 + scanner truth (S2-18); SR-ROLES-CAS-01 (S2-19); CP03-FREEZE-WIN-01 portable paths.
 - 10-26 r2 t23 (address-review #897 + CP-05 readiness, server-progress): WIN-02, ledger; O10, add-on offer, res restore, lifecycle/design fixtures; S2-20.
 - 10-26 r2 t24 (round-contract CP-04 `3c2f9194`): review-pass; 3 P3 for android; O10 pack decision recorded.
+- 10-26 r2 t25 (continue, server-source CP-05): S2-20 published + S2-21 (kit narrowed, Leave code, access/report I-PG).
