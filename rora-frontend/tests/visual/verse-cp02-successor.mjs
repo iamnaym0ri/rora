@@ -45,12 +45,18 @@ try {
     const restored = await page.evaluate(() => window.__CP02_FIXTURE__.operationRows().find(row => row.key.includes(':unknown:role')).value);
     assert.deepEqual(restored, original);
     await snapshot(`${recipe}-unknown-reentry`);
+    await page.evaluate(() => { window.__CP02_FIXTURE__.failNextStatus = true; });
+    await page.getByRole('button', { name: 'Check status', exact: true }).click();
+    await page.getByText(/Status couldn.*be loaded/).waitFor();
+    assert.equal(await save().isDisabled(), true);
+    assert.equal((await patches()).length, 1);
+    await snapshot(`${recipe}-status-unavailable`);
     await page.getByRole('button', { name: 'Check status', exact: true }).click();
     await page.getByText('The submitted change is confirmed.', { exact: true }).waitFor();
     assert.equal(await save().isDisabled(), true);
     assert.equal((await patches()).length, 1);
     const log = await page.evaluate(() => window.__CP02_FIXTURE__.requests);
-    assert.equal(log.filter(r => r.method === 'get' && r.url === '/__cp02/role').length, 1);
+    assert.equal(log.filter(r => r.method === 'get' && r.url === '/__cp02/role').length, 2);
     recovery.push({ recipe, original, restored, requests: log }); await snapshot(`${recipe}-status-confirmed`);
 
     await visit(`recipe=${recipe}&variant=rateLimited&page=role`);

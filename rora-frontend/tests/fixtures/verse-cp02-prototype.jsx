@@ -42,6 +42,7 @@ axios.defaults.adapter = async config => {
   const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
   proof.requests.push({ method: config.method, url: config.url, body });
   const key = config.url.slice('/__cp02/'.length);
+  if (config.method === 'get' && key !== 'roles' && proof.failNextStatus) { proof.failNextStatus = false; throw new Error('Fixture status unavailable'); }
   if (config.method === 'get') return { status: 200, data: key === 'roles' ? structuredClone(roleProjection) : { values: structuredClone(stored[key] || {}) }, config, headers: {} };
   // The role/decision drafts are synthetic; their response envelopes follow
   // GOV-ROLES / GOV-REPORTS. The exact captured refusal/pending samples below

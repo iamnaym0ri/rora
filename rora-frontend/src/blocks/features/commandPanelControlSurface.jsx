@@ -752,6 +752,8 @@ export function CommandPanelControlSurface({
     const submitted = operation.current();
     if (!submitted || !onRecover || recovering || submitted.phase === 'rate_limited') return;
     setRecovering(true);
+    setReceipt(null);
+    setError('');
     try {
       // Page-specific contracts must read status; this boundary never resends.
       const status = await onRecover(structuredClone(submitted));
