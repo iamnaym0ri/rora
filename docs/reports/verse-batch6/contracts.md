@@ -859,8 +859,8 @@ Client: lock the id field after creation; edit the label instead. Before saving 
 
 #### C6-S2-DECL Prepared declaration deltas (applied with android's matching round, not before)
 
-**The prepared patch** (S2-12): `stage2/server/decl-deltas/cp07-declarations.patch` (sha256 `02a814ea928776150b0d3f6c90b7b3ec1ca150ca129bb5ddb79b8235e4408d2d`). It is checked, without being applied to the source, by `tests/verseB6S2DeclarationDeltaCheck.mjs` (11/11), which patches a scratch copy and compiles with the real compiler:
-1. **Showcase moderation** (S2-9, owner O1): `gallery_showcase` `commandPanelCapabilities.moderation: false → true`.
+**The prepared patch** (S2-12; rebuilt in S2-17 on the CP-04 catalog): `stage2/server/decl-deltas/cp07-declarations.patch` (sha256 `23fe141883db02c0d87192ebc6654aba14e3c284ee52fdbd57cc7e5c7d84695b`; was `02a814ea…`). It is checked, without being applied to the source, by `tests/verseB6S2DeclarationDeltaCheck.mjs` (11/11), which patches a scratch copy and compiles with the real compiler:
+1. ~~**Showcase moderation**~~ (S2-9, owner O1): **applied in the source in S2-17** with the CP-04 declarations (C6-S2-CP04-DECL); no longer in the patch.
 2. **LG-C-recipe-05** (Channel Hub "Content and identity" raises the keyboard): drop `autoFocus: true` from the Create room name field (`diversityCatalog.cjs:1399`) and the Create channel name field (`:1485`). The client half is android's: ignore `autoFocus` on a page that renders several forms.
 3. **LG-S-recipe-02** (owner O13): Showcase `operationalControls` gains `wall-identity` (`showcase:edit-statement`, `showcase:share-wall`), `works` "Works, series and featured" (`showcase:open-works`, `showcase:open-sets`) and `materials` (`showcase:open-materials`, `showcase:add-material`). A series is a label on each work, and featuring is the work's own action (`POST …/showcase/works/:workId/feature`), so these are links into the wall's own operations, which return to the panel (android). No second management surface, and no new endpoint.
 
@@ -973,6 +973,33 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 - Client: "Waiting for a review" (human), "Being checked" (automated) or "Not accepted" (refused). Never an empty frame.
 - Fixture `showcase.work-image.held-author.json`.
 
+#### C6-S2-CP04-DECL CP-04 declarations for Reader and Showcase (S2-17; android CP04-DECL-01; owner O1/O3/O9, item 14)
+
+**Declared** (`diversityCatalog.cjs`, compiled into `manifest.runtime.commandPanel.capabilities`):
+
+| Recipe | Control (section) | Command ids | Surfaces and HTTP (existing) | Who |
+|---|---|---|---|---|
+| Reader | `access` "Access controls" (members) | `comms:invite`, `access:invite-links` | the shared invite mint (`POST /verses/:id/invites`) and ledger (`GET …/invites`, revoke `DELETE …/invites/id/:inviteId`), option source `invite-links`; no setup step | `verse.access.manage` |
+| Showcase | `access` (members) | the same | the same | the same |
+| Showcase | `reporting` "Report" (moderation) | `showcase:report-wall` | the shared report intake `POST /verses/:id/moderation/reports`, `target_type` from the command payload (`verse`) | any member (as `reader:report-archive`) |
+| Showcase | `moderation: true` | the moderation section (embedded) | the shared staff queue (C6-S2-GOV-REPORTS) | read: `verse.moderation.review`; decide: review and resolve |
+
+- `communication`, `rooms`, `channels` and `chat` stay `false`, and Channel Hub is unchanged.
+- The Members section carries no capability key, so invites need no chat.
+
+**The client supplies the commands.** Reader: `comms:invite`, `access:invite-links`. Showcase: those two plus `showcase:report-wall` (`OPEN_REPORT_TARGET_SHEET`, `{target_type:"verse", contextLabel:"this wall"}`), and the staff Reports content of the moderation section. Until they exist, `backend-logic/tests/commandPanelOperationsContract.mjs` refuses the combined tree (`DECLARED_CONTROL_UNSUPPLIED`). With exactly these ids supplied, the real validator accepts both recipes. At runtime a declared but unsupplied control is simply not rendered.
+
+**Existing Verses (owner item 14):**
+- A new Verse has the declarations from creation.
+- An existing Verse serves its stored manifest until its next compile (its next owner configuration save), or until the owner's optional refresh at release (`refreshActiveCommandPanelManifests.mjs`; release proposal §4).
+- The recipe hash is unchanged, so no drift is recorded.
+
+**Client rules:**
+- Offer a CP-04 control only when **this Verse's own manifest** declares it **and** the actor holds its capability. Never infer it from the recipe key, and never call its endpoint for an undeclared control.
+- If a stored manifest lacks it, show nothing, or "Not available in this Verse yet." Make no promise of when.
+
+**Fixture:** `cp04.manifest-capabilities.json` gives `existing` (stored, compiled by `55927c6a`) and `new` capabilities for a Reader and a Showcase Verse, from the real compiler.
+
 #### C6-S2-W2 Channel Hub: up to five attachments in one message (W-2; owner 24 Oct)
 
 **API (this source):**
@@ -999,7 +1026,8 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
-| S2-16 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 17 (android #864): `MODERATION_DECISION_UNAVAILABLE` on the pre-#4 decision refusal (SR-S214-01) with fixture `reports.refused.decision-unavailable`; who decided, for non-final statuses and for the reader's own decision |
+| S2-17 | 2026-10-26 | `c51ab57f` (`server/verse-b6-s2`) | Revision 2 turn 19 (android #875, CP04-DECL-01): C6-S2-CP04-DECL (Reader/Showcase invites, Showcase moderation and member report entry; propagation per owner item 14; client rules). Fixture `cp04.manifest-capabilities.json`. The C6-S2-DECL prepared patch keeps only CP-07 |
+| S2-16 | 2026-10-26 | `55927c6a` (`server/verse-b6-s2`) | Revision 2 turn 17 (android #864): `MODERATION_DECISION_UNAVAILABLE` on the pre-#4 decision refusal (SR-S214-01) with fixture `reports.refused.decision-unavailable`; who decided, for non-final statuses and for the reader's own decision |
 | S2-15 | 2026-10-26 | `80ce6ce4` (`server/verse-b6-s2`) | Docs only (round-contract on android `33f64105`): C6-S2-GOV-REPORTS, who decided (`resolved_by` only, "someone else" or "the owner") and decision answers' `target_summary: null` = not included. No code or fixture change |
 | S2-14 | 2026-10-26 | `6110956a` (`server/verse-b6-s2`) | Revision 2 turn 15 (iMac #851): C6-S2-GOV-REPORTS, a decision and its history in one transaction (migration #4, `decide_verse_moderation_report_v1`); the compensation removed; `503 available:false` until #4 is applied. C6-S2-GOV-ACCESS, the exact grant read fails (503) on a missing table or schema-cache miss; `recipeState.channel_grants_available` (new, owner) |
 | S2-13 | 2026-10-26 | `74f50e47` (`server/verse-b6-s2`) | Revision 2 turn 14: C6-S2-POS's URL form. `GET …/design/visuals` projects the live image URLs to the approved media path (it answered the storage origin); `expectedUrl` compared canonically; the 409's `currentUrl` projected. Found by the design-02 upload/admission proof |

@@ -92,6 +92,18 @@ Rollbacks:
   - **11 Jan 2026 until this release:** a failing invite route (a database error on preview, accept or token revoke) logged the requested path, token included, as `route`.
   - **What that means now:** links made since 5 Apr expire at most 30 days after creation, so those tokens from the first window have expired. **Links made before 5 Apr followed earlier expiry code that hasn't been traced: whether any is still live is unverified** (iMac #832). Tokens under the second window are live only if the link was made in the last 30 days and its route failed. Whether such lines exist, and how long Railway keeps them, is unverified. **Owner option (non-blocking):** after the deploy, revoke from each Verse's invite list any active link made before it, or let them expire. Railway's log retention is the operator's.
 
+### Command Panel declarations on existing Verses (C6-S2-DECL / CP-04 S2-17; owner item 14): an owner decision
+
+- **What ships with the API:** the compiler's catalog with the CP-04 declarations (Reader and Showcase invites in Members; Showcase moderation and its member report entry). The recipe hash is unchanged, so no Verse records drift.
+- **New Verses** carry them from creation.
+- **Existing Verses** keep serving their stored manifest (valid and revision-matched) until their next compile, which happens at their next owner configuration save. Until then those panels don't show the new controls. The HTTP endpoints already work for every recipe, and the client never bypasses a missing declaration.
+- **The optional step (owner's call; it rewrites stored rows):** the existing script `backend-logic/scripts/refreshActiveCommandPanelManifests.mjs`.
+  - `plan` is read-only and prints the counts per recipe.
+  - `apply --yes` runs in one serializable transaction, all-or-none. It rewrites only `manifest.runtime.commandPanel` and `manifest.recipe.firstRunTasks` of active canonical Verses and bumps both projection-version stamps with compare-and-set. Any other difference aborts the run.
+  - It refreshes **every** active canonical Verse's panel to the compiler of R2, not only Reader and Showcase. The `plan` output shows exactly which Verses change.
+  - **Proof:** `verseB6S2Cp04Declarations.contract` P2 shows that the CP-04 difference lies only inside those two paths, and that the script's patch is valid and equals a fresh compile. The script itself was not run here, since it needs the production database.
+- **Order:** after the API deploy (the catalog must be live first); `plan`, then the owner decides `apply`.
+
 ## 5. Deploy method and order (at release, in the owner's direct session)
 
 1. **P0, read-only:** `/health` `deployedSha`, the Railway deployment list, and the rollback target. Today the target is `9df352ba`, behind `5a09f517`; re-read at P0. **Never `446995f5`, `79b56524` or `4d2327da`.**
@@ -114,7 +126,7 @@ Rollbacks:
 
 ## 7. Still to settle before `server-assemble`
 
-- **The Showcase moderation declaration** (C6-S2-GOV-REPORTS): `moderation: true` for `gallery_showcase`, applied with android's CP-04 pages and its freeze delta. Not in this commit.
+- **The Showcase moderation declaration:** applied in the source with the CP-04 declarations (S2-17, `c51ab57f`). Android's CP-04 round supplies the matching commands and any freeze delta. The remaining CP-07 declarations (O13, the two `autoFocus` removals) stay prepared for android's CP-07 round.
 
 - The reviewed client candidate and the iOS source (inputs).
 - The iMac's reviews of `eeab1752` (SR-D55) and `36899ac8` (SR-C00), and of this commit.
