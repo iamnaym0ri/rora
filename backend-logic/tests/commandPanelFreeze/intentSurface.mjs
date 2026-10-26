@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { posixRelative } from "./paths.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(HERE, "../../..");
@@ -307,7 +308,8 @@ export function extractEmittedIntents() {
     // literal `intent: "OPEN_SOMETHING"` in a block comment, and counting that
     // as an emitted intent would report a handler gap that does not exist.
     const text = stripComments(readFileSync(file, "utf8"));
-    const rel = file.slice(resolve(REPO_ROOT).length + 1);
+    // A "/"-path on every platform (CP03-FREEZE-WIN-01): `emittedFrom` is frozen.
+    const rel = posixRelative(REPO_ROOT, file);
     for (const intent of emittedIntentsIn(text)) {
       if (!emitted.has(intent)) emitted.set(intent, new Set());
       emitted.get(intent).add(rel);
