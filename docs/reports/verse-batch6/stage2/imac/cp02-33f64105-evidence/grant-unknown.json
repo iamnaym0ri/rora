@@ -1,0 +1,110 @@
+{
+  "at": "2026-10-26T07:21:09.632Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?recipe=hub&tier=owner&variant=normal&page=member",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Prototype review controls\nCommand Panel\n\nField Notes\n\nChannel access\n\nJordan\u2019s access to Field notes\n\nWithdrawal not confirmed.\n\nCheck the saved access before taking another action.\n\nThe last status read did not confirm the outcome.\n\nCheck access status",
+  "controls": [
+    {
+      "label": "Back to previous page",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 105,
+        "width": 44,
+        "height": 44,
+        "top": 105,
+        "right": 60,
+        "bottom": 149,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Check access status",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 421.59375,
+        "width": 175.640625,
+        "height": 46,
+        "top": 421.59375,
+        "right": 195.640625,
+        "bottom": 467.59375,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "width": 414,
+        "height": 699,
+        "top": 163,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 699,
+      "clientHeight": 699
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "delete",
+      "url": "/verses/71/channels/1004/grants/11"
+    }
+  ],
+  "blocked": [],
+  "operations": [
+    {
+      "key": "command:fixture:hub:owner:normal:withdraw",
+      "at": 1792999268780,
+      "value": {
+        "operationId": "3af84514-97e7-46ea-8eb6-c69f7d39e0f6",
+        "phase": "uncertain",
+        "verseId": 71,
+        "channelId": 1004,
+        "userId": 11,
+        "actor": {
+          "role": "owner"
+        }
+      }
+    }
+  ]
+}

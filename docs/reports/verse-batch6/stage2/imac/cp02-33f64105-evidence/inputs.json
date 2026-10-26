@@ -1,0 +1,30 @@
+{
+  "source": "33f64105f47bd1da724fb3c9b5e4a4b1751d117a",
+  "base": "4c74528cf5d9b8c6e1ac0395f2f84d4ea7a89986",
+  "sharedTree": "3ebecc585469afd8adedd5e9d3b1bc5c8ae24b66",
+  "nativeReviewedSource": "c1e2e76affcd8d5bbaaa3e9e7ddd4e2a1a53c1bb",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "clientNativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "artifacts": [
+    {
+      "file": "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-11-device.md",
+      "expected": "dd2843055d9364a993333bcb1135c6c76b9e32046ef13ac7b9d7a93b4bfb6e21",
+      "actual": "dd2843055d9364a993333bcb1135c6c76b9e32046ef13ac7b9d7a93b4bfb6e21"
+    },
+    {
+      "file": "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-11-device/android-install-receipt.json",
+      "expected": "6aa69df16058f5726ba3f62091e3a2f2cdc787031214cc55bfd79e6813c0c63b",
+      "actual": "6aa69df16058f5726ba3f62091e3a2f2cdc787031214cc55bfd79e6813c0c63b"
+    },
+    {
+      "file": "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-11.md",
+      "expected": "51c4214f63361820a1f11201c19d8b2ee67ef5c720b10da8947765b24515f56e",
+      "actual": "51c4214f63361820a1f11201c19d8b2ee67ef5c720b10da8947765b24515f56e"
+    },
+    {
+      "file": "docs/batch6/agent-context/android.md",
+      "expected": "bf94e46a448ffdf0243b797c2d854ffb1c1fc9e500f0546550a2ab5b81d0eeb3",
+      "actual": "bf94e46a448ffdf0243b797c2d854ffb1c1fc9e500f0546550a2ab5b81d0eeb3"
+    }
+  ]
+}

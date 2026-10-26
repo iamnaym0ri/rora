@@ -1,0 +1,88 @@
+{
+  "at": "2026-10-26T07:36:14.542Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://app.rorasocial.com",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgba(255, 255, 255, 0.92)",
+    "boxShadow": "none"
+  },
+  "controls": [
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": "Exit Verse",
+      "text": "Exit Verse",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 841,
+        "width": 390,
+        "height": 56,
+        "top": 841,
+        "right": 402,
+        "bottom": 897,
+        "left": 12
+      }
+    }
+  ],
+  "panel": {
+    "panel": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    },
+    "body": {
+      "x": 0,
+      "y": 157,
+      "width": 414,
+      "height": 705,
+      "top": 157,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    },
+    "scrollTop": 0,
+    "scrollHeight": 705,
+    "clientHeight": 705,
+    "hasIndex": true
+  },
+  "screenshotSha256": "946570130c6ef787465edcc96ea7dea76c12ee78bff0b897e58501356e2b1a50"
+}

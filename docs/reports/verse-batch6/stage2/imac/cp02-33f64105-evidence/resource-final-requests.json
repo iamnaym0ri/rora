@@ -1,0 +1,18 @@
+{
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "patch",
+      "url": "/__cp02/resource",
+      "body": {
+        "title": "Reading notes",
+        "visibility": "members"
+      }
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

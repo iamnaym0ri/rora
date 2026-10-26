@@ -1,0 +1,75 @@
+{
+  "at": "2026-10-26T07:22:39.185Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?recipe=hub&tier=owner&variant=normal",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "H2",
+    "rect": {
+      "x": 20,
+      "y": 217,
+      "width": 374,
+      "height": 28.59375,
+      "top": 217,
+      "right": 394,
+      "bottom": 245.59375,
+      "left": 20
+    },
+    "outline": "3px none rgb(240, 245, 244)",
+    "boxShadow": "none"
+  },
+  "body": "Prototype review controls\nCommand Panel\n\nField Notes\n\nTechnical details\nMonitoring\nCheck freshness\nOut of date\nNewest check: 26 September 2026\nLast check-in\n25 October 2026, 12:00 UTC",
+  "controls": [
+    {
+      "label": "Back to previous page",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 105,
+        "width": 44,
+        "height": 44,
+        "top": 105,
+        "right": 60,
+        "bottom": 149,
+        "left": 16
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "width": 414,
+        "height": 699,
+        "top": 163,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 699,
+      "clientHeight": 699
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

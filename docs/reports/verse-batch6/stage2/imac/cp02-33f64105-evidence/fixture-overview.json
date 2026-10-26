@@ -1,0 +1,171 @@
+{
+  "at": "2026-10-26T07:18:09.164Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "H2",
+    "rect": {
+      "x": 20,
+      "y": 217,
+      "width": 374,
+      "height": 28.59375,
+      "top": 217,
+      "right": 394,
+      "bottom": 245.59375,
+      "left": 20
+    },
+    "outline": "3px none rgb(48, 43, 36)",
+    "boxShadow": "none"
+  },
+  "body": "Prototype review controls\nCommand Panel\n\nThe Reading Room\n\nOverview\n\nCare for your archive, its readers and the work you publish.\n\nNeeds your attention\nReports\n7 open\nReview concerns from members\nHealth\nChecks are out of date\nNewest check: 26 Sep 2026\nManage this Verse\nMembers\n6 members\nReferences\nSources, reading notes and files\nAbout\nVisibility: public introduction\nExit Verse",
+  "controls": [
+    {
+      "label": "Back to previous page",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 105,
+        "width": 44,
+        "height": 44,
+        "top": 105,
+        "right": 60,
+        "bottom": 149,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Reports7 openReview concerns from members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 355.59375,
+        "width": 374,
+        "height": 105.5,
+        "top": 355.59375,
+        "right": 394,
+        "bottom": 461.09375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "HealthChecks are out of dateNewest check: 26 Sep 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 461.09375,
+        "width": 374,
+        "height": 104.5,
+        "top": 461.09375,
+        "right": 394,
+        "bottom": 565.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Members6 members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 620.59375,
+        "width": 374,
+        "height": 80,
+        "top": 620.59375,
+        "right": 394,
+        "bottom": 700.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "ReferencesSources, reading notes and files",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 700.59375,
+        "width": 374,
+        "height": 80,
+        "top": 700.59375,
+        "right": 394,
+        "bottom": 780.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "AboutVisibility: public introduction",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 780.59375,
+        "width": 374,
+        "height": 79,
+        "top": 780.59375,
+        "right": 394,
+        "bottom": 859.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Exit Verse",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 884.59375,
+        "width": 374,
+        "height": 64,
+        "top": 884.59375,
+        "right": 394,
+        "bottom": 948.59375,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "width": 414,
+        "height": 699,
+        "top": 163,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 860,
+      "clientHeight": 699
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

@@ -1,0 +1,24 @@
+{
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "patch",
+      "url": "/__cp02/role",
+      "body": {
+        "name": "Helper Review",
+        "resources": true,
+        "reports": false,
+        "decide": false
+      }
+    },
+    {
+      "method": "get",
+      "url": "/__cp02/role"
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

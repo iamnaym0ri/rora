@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "roleOneWrite": true,
+    "roleExactStatusReads": true,
+    "roleNoPendingOrExternal": true,
+    "reportOneWrite": true,
+    "reportExactStatusReads": true,
+    "reportNoPendingOrExternal": true,
+    "grantOneWrite": true,
+    "grantExactStatusReads": true,
+    "grantNoPendingOrExternal": true,
+    "editRevertStillDisabled": true,
+    "reentryStillDisabled": true,
+    "reportFinishedOnReentry": true,
+    "failedGrantReadUnknown": true,
+    "finalGrantWithdrawn": true,
+    "verse-role-keyboardVisible": true,
+    "role-130-keyboardVisible": true,
+    "CP02_IOS_02_Reproduced": true,
+    "ordinaryR2DoubleOutlineReproduced": true,
+    "preservationAllExact": true,
+    "finalPreservationExact": true,
+    "ordinary152AssetsExact": true,
+    "R4TwelvePointClearance": true,
+    "edgeStopsAtIndex": true
+  },
+  "checksPassed": 23,
+  "checksTotal": 23,
+  "scope": "receipt assertions, including expected defect reproduction; not a clean app verdict"
+}

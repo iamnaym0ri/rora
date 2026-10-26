@@ -1,0 +1,31 @@
+{
+  "at": "2026-10-26T07:28:45.071Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://app.rorasocial.com",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 508,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 53.03125,
+      "y": 234,
+      "width": 330.96875,
+      "height": 38,
+      "top": 234,
+      "right": 384,
+      "bottom": 272,
+      "left": 53.03125
+    },
+    "outline": "2px solid rgb(239, 220, 174)",
+    "boxShadow": "color(srgb 0.937255 0.862745 0.682353 / 0.26) 0px 0px 0px 4px"
+  },
+  "surface": "Reader Command Panel Resources, empty search; no input text",
+  "screenshotSha256": "eee91ccb486d161f83983fc010ff5b9026f6697a767f700b39170ba3ed49fbb6"
+}
