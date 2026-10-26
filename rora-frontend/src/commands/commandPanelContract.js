@@ -33,7 +33,7 @@ export const FALLBACK_PANEL_SECTIONS = Object.freeze([
 // authority used everywhere else. No denied operator section is retained.
 const MEMBER_PANEL_SECTIONS = Object.freeze([
   Object.freeze({ key: "overview", label: "You & this Verse", groups: Object.freeze([]), supply: "embedded" }),
-  Object.freeze({ key: "resources", label: "Your resources", groups: Object.freeze([]), supply: "embedded", actorCapability: "verse.resources.view" }),
+  Object.freeze({ key: "resources", label: "Resources", groups: Object.freeze([]), supply: "embedded", actorCapability: "verse.resources.view" }),
   Object.freeze({ key: "members", label: "People", groups: Object.freeze([]), supply: "embedded", actorCapability: "verse.members.view" }),
 ]);
 
