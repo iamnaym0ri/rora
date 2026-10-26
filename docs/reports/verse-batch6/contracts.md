@@ -1007,6 +1007,55 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 
 **Fixture:** `cp04.manifest-capabilities.json` gives `existing` (stored, compiled by `55927c6a`) and `new` capabilities for a Reader and a Showcase Verse, from the real compiler.
 
+#### C6-S2-RES-LIFE Archive and restore a library item (LG-ALL-res-06, -07; S2-20)
+
+- **Archive:** `POST /verses/:id/resources/:resourceId/archive` → `200 {ok, resource}` with `status:"archived"`. The item leaves every shelf and list (members and staff), and nothing is purged. Fixture `resources.archive.confirmed`.
+- **Restore** (there was no visible way back; the route existed): `PATCH /verses/:id/resources/:resourceId {status:"active"}` → `200 {ok, resource}` with `status:"active"`, `archivedAt:null`, listed again. Owner or manager; a member gets 403 with no write (I-PG resource integrity P8b). Fixture `resources.restore.confirmed`.
+- **Find archived items:** `GET …/resources?includeArchived=true` lists them with `status:"archived"` (managers). Fixture `resources.list.archived`.
+- **Remove from library** is different: `DELETE …/resources/:resourceId` → `200 {ok, resource:{status:"deleted"}, removal:{…}}`. The stored file is deleted (`removal.storedBytes`), its placements go, and there is no restore. Fixture `resources.delete.confirmed`. Client copy must say so (LG-ALL-res-07: the static note said the bytes remain).
+- Managed images refuse all three (C6-S2-RES-MANAGED).
+
+#### C6-S2-PACKS Starter packs: compatible only (owner O10, LG-ALL-res-10; S2-20)
+
+- `GET /verses/:id/resource-packs` (managers) lists **only packs compatible with this Verse's recipe** (or recipe-neutral ones), each with `compatible:true`. It adds `withheldIncompatible: n` (additive): don't show the others, and don't say there are none if `n > 0` and the list is empty.
+- `GET …/resource-packs/:slug/preview?mode=` and `POST …/resource-packs/:slug/import {mode}`: an incompatible pack is not importable in **any** mode. Preview `canImport:false` with `blockedReason`; import `422 {code:"PACK_INCOMPATIBLE"}`, nothing written.
+- **Changed (O10):** `library_only` was an escape that imported another recipe's kit. It still imports a *compatible* pack into the Verse Library without recipe placements.
+- **Client:** remove the "Switch to Library only to import anyway" hint. After an import, refresh the shelves named in `changedScopes` (C6-S2-RES-SCOPES).
+
+#### C6-S2-SVC-OFFER Add-ons only where the panel hosts them (S11, owner O1/O15, LG-ALL-SVC-01; S2-20)
+
+- `GET /verses/:id/services` (`services.view`): `services.available` lists an add-on only when the Verse's stored manifest declares its `panelSection` `available`. Each recipe's offer:
+  - **Showcase:** moderation only (it has no Analytics section);
+  - **Reader and Channel Hub:** both.
+- Additive `services.offer: {scope:"declared_sections"|"unfiltered", withheld:[{serviceKey, panelSection, reason:"section_not_in_this_verse"}]}`. `unfiltered` means the manifest couldn't be read, so the earlier full offer stands.
+- `POST …/services/:serviceKey/attach` for an add-on the panel can't host → `409 {code:"SERVICE_NOT_OFFERED", reason:"section_not_in_this_verse", panelSection}`, before the outlet (nothing written). Pause, resume and detach of an existing binding are unchanged.
+- Host each add-on in its `panelSection`. Showcase's Moderation section now exists (S2-17).
+- Fixtures `services.list.showcase`, `services.attach.not-offered`. The outlet's own writes: I-PG `serviceBindingOutletPgProof` 17/17.
+- **Existing Showcase Verses:** until their manifest is refreshed (release item 14), their stored manifest may not declare Moderation, and then nothing is offered (`scope:"declared_sections"`, both withheld).
+
+#### C6-S2-LIFE Archive, restore and leave a Verse (owner O6, LG-ALL-LIFE-01, LG-ALL-AUD-04; S2-20)
+
+The owner's Danger zone and a member's Leave use the existing routes. Each was proven on postgres:17 through the real handlers (panel-writes L1–L7, A1–A9), and the fixtures were captured there (times and trace ids scrubbed):
+
+| Action | Route | Answers (fixture) |
+|---|---|---|
+| Archive | `POST /verses/:id/archive` (owner) | `200 {ok, verseId, slug, status:"archived", previousStatus, changed}` (`lifecycle.archive.confirmed`); a moderator → `403 {code:"not_verse_owner"}`, nothing written (`lifecycle.archive.refused-permission`). Archived: not routable, nobody can enter; members' lists exclude it |
+| Restorable list | `GET /verses/archived` (owner) | `200 {ok, verses:[…]}` (`lifecycle.archived.list`) |
+| Restore | `POST /verses/:id/restore` (owner) | `200 {…, status:"active", previousStatus:"archived", changed:true}` (`lifecycle.restore.confirmed`); again → `changed:false`, nothing written (`lifecycle.restore.unchanged`) |
+| Leave | `POST /rora/main/verses/leave {verseId, reason?}` (member) | `200 {message, verseKey, deactivatedAt, purgeAfter, canRejoinBefore}` (30 calendar days; the persona is kept and returns on rejoin) (`lifecycle.leave.confirmed`); the owner → `403 {code:"VERSE_OWNER_CANNOT_LEAVE"}` (`lifecycle.leave.refused-owner`); again → `400 {message}` with no code (`lifecycle.leave.already-left`) |
+
+Restore belongs in the panel's Danger zone (O6), not only in Main. Leave stays separate from Exit (UX-ALL-LIFE-03).
+
+#### C6-S2-DESIGN-VISUALS fixtures (S2-20)
+
+The design-visual answers (contract: C6-S2-POS and its URL form, S2-13) were captured from the real handler on a disposable database (`verseB6S2DesignVisualUploadPgProof` UF):
+- `design.visuals.upload.pending`: `202 {pending:true, slot, _moderation}`;
+- `design.visuals.read.checking`, `design.visuals.read.live`, `design.visuals.read.refused`: the owner's `GET`;
+- `design.visuals.refused.permission`: `403 NOT_VERSE_OWNER`;
+- `design.visuals.refused.paused`: `503 media_uploads_paused`.
+
+Media references are scrubbed to `<media reference>`. The hero and background slots answer the same shapes.
+
 #### C6-S2-W2 Channel Hub: up to five attachments in one message (W-2; owner 24 Oct)
 
 **API (this source):**
@@ -1033,6 +1082,7 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-20 | 2026-10-26 | `3c279eef` (`server/verse-b6-s2`) | Revision 2 turn 23 (CP-05 readiness; iMac #897): C6-S2-RES-LIFE (restore = PATCH status active), C6-S2-PACKS (O10: compatible packs only; library_only no longer imports another recipe's kit; `withheldIncompatible`), C6-S2-SVC-OFFER (S11/O1: add-ons only where the panel declares their section; `409 SERVICE_NOT_OFFERED`), C6-S2-LIFE (archive/restore/leave fixtures from postgres:17), C6-S2-DESIGN-VISUALS fixtures. Map: `stage2/server/cp05-contract-map.md` |
 | S2-19 | 2026-10-26 | `478c6674` (`server/verse-b6-s2`) | Revision 2 turn 21 (SR-ROLES-CAS-01; published in the CP-04 server-source of turn 22, android adopts it in the CP-04 round): C6-S2-GOV-ROLES gains `rolesRevision` and the optional `expectedRolesRevision` (409 `REVISION_CONFLICT`, nothing written; additive). Migration #2 amended before any application (`p_expected_roles`, checked under the row lock; re-hashed). Fixture `roles.refused.revision-conflict`; `roles.removed.confirmed` gains `rolesRevision` |
 | S2-18 | 2026-10-26 | `b7a7c941` (`server/verse-b6-s2`) | Revision 2 turn 20 (android #881, CP03-FREEZE-04): **no wire change.** The command freeze is reconciled with the CP-04 family round (207 commands; 9813/9813 on `aa9a7b8a`), and its scanner reads the members task pages (review step, inline errors, imported requests). Desk check of the CP-04 adapters against S2-9/11/14/16/17: all pass; findings CP04-ROLES-COPY-01 (android, P3) and SR-ROLES-CAS-01 (server, P3, later). Report `stage2/server/cp-r2-turn20.md` |
 | S2-17 | 2026-10-26 | `c51ab57f` (`server/verse-b6-s2`) | Revision 2 turn 19 (android #875, CP04-DECL-01): C6-S2-CP04-DECL (Reader/Showcase invites, Showcase moderation and member report entry; propagation per owner item 14; client rules). Fixture `cp04.manifest-capabilities.json`. The C6-S2-DECL prepared patch keeps only CP-07 |

@@ -1,0 +1,36 @@
+VERSE-B6S2 r2 server turn 23 (26 Oct 2026), exec server-mvpn0x01-3qzmo: test record
+Server commits: 67bdfec8 (W6/W7 fileURLToPath, ledger), 3c279eef (CP-05 readiness). Base 8952c651. Not published as a source (coordinator).
+Placeholder env. postgres:17 (docker) and embedded pg (LD_LIBRARY_PATH=/tmp/b6-pglib). No production access.
+
+== 1. CP03-FREEZE-WIN-02 (iMac #897)
+scanner contract (worktree): Command freeze scanner contract: 24 passed, 0 failed
+scanner contract from '/tmp/b6 space checkout': Command freeze scanner contract: 24 passed, 0 failed
+8952c651's scanner contract from the same space checkout (negative control): Error: ENOENT: no such file or directory, open '/tmp/b6%20space%20checkout/backend-logic/tests/commandPanelFreeze/destinations.mjs'
+freeze chain from the space checkout:
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+W7 rows:
+PASS W7 win32 drive: moduleDir is the real directory; the old pathname form is not (negative control)
+PASS W7 win32 drive + space: moduleDir is the real directory; the old pathname form is not (negative control)
+PASS W7 posix + space: moduleDir is the real directory; the old pathname form is not (negative control)
+PASS W6 no freeze module or command-panel contract slices a root path, imports a raw filesystem path, or reads a directory from a URL pathname
+
+== 2. Freeze chain on b396a8ab + this backend
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+
+== 3. CP-05 readiness
+resourcePacksContract (O10): Cross-Verse Resource Packs (XR-R1) contract — 57/57 passed
+Discovery / Atlas / file-backed pack contracts: identical failures before (HEAD archive) and after: inherited (see memory/context: 24/29, 20/24, 29/32)
+verseB6S2Cp05Readiness (services offer + whole-folder C6-S2-RS classification): 94/94
+resource integrity pgproof (P8b restore): VERSE-B6S2 CP-03 resource integrity pgproof: 55/55 passed
+panel-writes pgproof (LF lifecycle fixtures), two runs: Command Panel writes PostgreSQL proof: 65 passed, 0 failed / Command Panel writes PostgreSQL proof: 65 passed, 0 failed
+design visual pgproof (UF design fixtures), two runs: Design visual upload/admission PostgreSQL proof: 31 passed, 0 failed / Design visual upload/admission PostgreSQL proof: 31 passed, 0 failed
+contract fixtures (15 cases incl. resources.archive/restore/list.archived): 15/15
+
+== 4. Whole backend vitest
+tests 2870 / 2876 failed 6 (the same 6 inherited)
+
+== 5. Legal: no bound file changed this turn (resourcePackService.js, serviceOutletRoutes.js are not bound); activationAllowed=false
