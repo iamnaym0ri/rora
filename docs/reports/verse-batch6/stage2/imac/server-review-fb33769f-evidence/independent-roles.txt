@@ -1,0 +1,81 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-fb33769f/backend-logic
+
+[19:23:39.882] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > the owner assigns a custom role; the row keeps the grade `member` and carries the id
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > an id the Verse doesn't define → 400 unknown_role, nothing written
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > reserved owner → 400 reserved_id
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > reserved guest → 400 reserved_id
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > a malformed id is refused by the schema (400 invalid_field targetRole)
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > only the owner assigns roles (a moderator → 403)
+ ↓ tests/imac-role-refusal.test.mjs > KEEP-META: moderation keeps the rest of the member's row > a timeout keeps the custom role (and the owner's note) and adds the timeout
+ ↓ tests/imac-role-refusal.test.mjs > KEEP-META: moderation keeps the rest of the member's row > ending the timeout keeps the custom role
+ ↓ tests/imac-role-refusal.test.mjs > KEEP-META: moderation keeps the rest of the member's row > a ban keeps the custom role on the row (an unban restores the same member)
+ ↓ tests/imac-role-refusal.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a moderator times out a member
+ ↓ tests/imac-role-refusal.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a peer moderator → 403 rank_peer_or_higher, nothing written
+ ↓ tests/imac-role-refusal.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a peer moderator (kick) → 403 rank_peer_or_higher, nothing written
+ ↓ tests/imac-role-refusal.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a custom-role moderator → 403 rank_peer_or_higher, nothing written
+ ↓ tests/imac-role-refusal.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a built-in moderator, as a custom-role moderator → 403 rank_peer_or_higher, nothing written
+ ↓ tests/imac-role-refusal.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a custom role granting verse.members.moderate is a moderator (times out a member)
+ ↓ tests/imac-role-refusal.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > the owner can act on moderators
+ ↓ tests/imac-role-refusal.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > nobody acts on the owner; nobody acts on themselves
+ ↓ tests/imac-role-refusal.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a member who left can't be timed out or kicked (400 member_not_active)
+ ↓ tests/imac-role-refusal.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > revoked: once the owner removes the custom role, its holder can't moderate
+ ↓ tests/imac-role-refusal.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a plain member can't moderate
+ ↓ tests/imac-role-refusal.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > a custom role with verse.moderation.review reads the reports queue
+ ↓ tests/imac-role-refusal.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > a custom role with verse.resources.manage manages Resource Core
+ ↓ tests/imac-role-refusal.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > …and its WRITES pass too: create, then edit a link resource
+ ↓ tests/imac-role-refusal.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > control: a plain member doesn't
+ ↓ tests/imac-role-refusal.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > 7 (owner) gets `restriction`
+ ↓ tests/imac-role-refusal.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > 8 (moderator) gets `restriction`
+ ↓ tests/imac-role-refusal.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > 10 (custom moderator) gets `restriction`
+ ↓ tests/imac-role-refusal.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > a member gets no `restriction` field at all
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > removing a held role without confirmation → 409 ROLE_IN_USE with the holder count; nothing written
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > an id edit is a removal plus a creation, so it is refused the same way (no silent strip)
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > confirmed (database function present): 200 completed with the cleared holders
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > without the database function: a confirmed removal of a held role → 503 ROLE_REMOVAL_UNAVAILABLE; governance and holders untouched
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > relabelling keeps the id and its holders
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > a new role can't take an id former holders still carry → 409 ROLE_ID_HAS_HOLDERS
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > removeRoleIds naming a role the change keeps → 400
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > holders unreadable → 503 ROLE_HOLDERS_UNAVAILABLE; nothing written
+ ↓ tests/imac-role-refusal.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > a role nobody holds is removed without confirmation
+ ↓ tests/imac-role-refusal.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-02 (fallback path): 1,001 holders with the only helper holder last → still ROLE_IN_USE; its id can't be reused
+ ↓ tests/imac-role-refusal.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-02 (GET /roles): holder counts past the 1,000-row cap are complete
+ ↓ tests/imac-role-refusal.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-01 (fallback): a timeout committed during the change is kept; the answer is 503, never 200 completed
+ ↓ tests/imac-role-refusal.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-01 (fallback): a reassignment to curator committed during the change is kept; the answer is 503, never 200 completed
+ ↓ tests/imac-role-refusal.test.mjs > SR-D55: the iMac's findings on d55c902b > without the database function: changes that clear nobody still save (new role, relabel, removing an unheld role)
+ ↓ tests/imac-role-refusal.test.mjs > SR-D55: the iMac's findings on d55c902b > the database path's refusals map to the same answers (apply_verse_custom_roles_v1 present)
+ ↓ tests/imac-role-refusal.test.mjs > SR-D55: the iMac's findings on d55c902b > an assignment refused by the database (RL001, the role was just removed) → 409 role_removed
+ ↓ tests/imac-role-refusal.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-03: actorless entries and resource_created are system; a person's change is authored
+ ↓ tests/imac-role-refusal.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-04: kicking a departed member → 400 member_not_active; every refusal carries a reason
+ ↓ tests/imac-role-refusal.test.mjs > REPORTS: each queue row says what it is about > the owner's queue carries a target summary per row, and never the reporter
+ ↓ tests/imac-role-refusal.test.mjs > REPORTS: each queue row says what it is about > a failed read leaves that summary null; the queue still answers
+ ↓ tests/imac-role-refusal.test.mjs > REPORTS: each queue row says what it is about > the by-id read carries the same summary
+ ↓ tests/imac-role-refusal.test.mjs > DRIFT and ACTIVITY > the first drift is recorded; the same drift read again is not
+ ↓ tests/imac-role-refusal.test.mjs > DRIFT and ACTIVITY > order and owner-added counts don't make new drift; a new missing channel does
+ ↓ tests/imac-role-refusal.test.mjs > DRIFT and ACTIVITY > no drift and nothing recorded: nothing to record
+ ↓ tests/imac-role-refusal.test.mjs > DRIFT and ACTIVITY > owner-audit entries say who acted: Rora's bookkeeping is `system`
+ ↓ tests/imac-role-refusal.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.set-role.custom
+ ↓ tests/imac-role-refusal.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.refused.unknown-role
+ ↓ tests/imac-role-refusal.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.refused.rank
+ ↓ tests/imac-role-refusal.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.mute.confirmed
+ ↓ tests/imac-role-refusal.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.list.operator
+ ↓ tests/imac-role-refusal.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > roles.refused.in-use
+ ↓ tests/imac-role-refusal.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > roles.removed.confirmed
+ ↓ tests/imac-role-refusal.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > roles.removal-unavailable
+ ↓ tests/imac-role-refusal.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.refused.not-active
+ ↓ tests/imac-role-refusal.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > reports.list.owner
+ ↓ tests/imac-role-refusal.test.mjs > resource packs honour custom roles (and refuse an archived Verse) > a custom role holding verse.resources.manage may list packs; one without it is refused
+ ↓ tests/imac-role-refusal.test.mjs > resource packs honour custom roles (and refuse an archived Verse) > an archived Verse: 404, as Resource Core answers
+ ✓ tests/imac-role-refusal.test.mjs > IMAC removal refusal boundary > IMAC timeout at holder-read completion survives with zero writes 30ms
+ ✓ tests/imac-role-refusal.test.mjs > IMAC removal refusal boundary > IMAC reassignment at holder-read completion survives with zero writes 6ms
+ ✓ tests/imac-role-refusal.test.mjs > IMAC removal refusal boundary > IMAC inactive left holder still prevents fallback writes 4ms
+ ✓ tests/imac-role-refusal.test.mjs > IMAC removal refusal boundary > IMAC inactive banned holder still prevents fallback writes 4ms
+ ✓ tests/imac-role-refusal.test.mjs > IMAC removal refusal boundary > IMAC mixed removal and relabel is wholly refused before governance mutation 4ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed | 65 skipped (70)
+   Start at  19:23:37
+   Duration  4.28s (transform 2.90s, setup 0ms, import 4.00s, tests 50ms, environment 0ms)

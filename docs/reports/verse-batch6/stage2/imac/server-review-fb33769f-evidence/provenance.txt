@@ -1,0 +1,12 @@
+4d18a23d98278d80265eba1b9d9defc50b4a2d0ed33726db415194e49a3eec58  docs/reports/verse-batch6/stage2/server/cp-r2-turn7.md
+0849e92addeb5bcf8bb7f17a97c7a1439ea061895b68c1fb0a1ed11459e7ce37  backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json
+7f526c9136636c1a6ea8b7b93f74c8d67a58821c53acf7c885ff573486b6630c  docs/reports/verse-batch6/contracts.md
+83236128a3a79cd822048b9105e3aac364bd16885d016d43ec9d6781dea73714  docs/reports/verse-batch6/stage2/evidence/s2-r2-turn7-tests.txt
+88de8dcf0fb0213f3837727f01d7a650760ed3d2fddb071209bfc3b622468ce7  shared/contracts/verseCommandPanel/v1/fixtures/roles.removal-unavailable.json
+e867570fc82836c417a441a19e1f325ef17f7a0c7d2b9d8eef4a24d5f0e50f6a  docs/reports/verse-batch6/stage2/release-proposal-stage2.md
+2abc3aa1b755c68bfefaffd9b81c63bc54050b363836550b78271dd1a3fb5152  docs/batch6/agent-context/server.md
+Existing dependencies reused after manifest equality; no install.
+changed legal binding verified backend-logic/verseArch/verseModel.js 147d750a2053dd875d060557b5138776916fc1a205ccd13172b1e2dabbaf2f25; activationAllowed=false
+SR-CE9-01 source equality: backend-logic/verseArch/verseService.js
+SR-CE9-01 source equality: backend-logic/shared/logPrivacy.js
+SR-CE9-01 source equality: backend-logic/verseArch/verseController.js

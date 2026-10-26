@@ -1,0 +1,13 @@
+PASS exact revised receipt assertion on source86a9781b
+PASS removing one partial message in memory is rejected
+PASS omitting applied source use in memory is rejected
+PASS omitting notApplied source use in memory is rejected
+PASS role removal unavailable preserves classification and normalized identity
+PASS multi attachment unavailable preserves classification and normalized identity
+PASS uncoded503 preserves classification and normalized identity
+PASS uncoded500 preserves classification and normalized identity
+PASS pending upload preserves classification and normalized identity
+PASS removed role preserves classification and normalized identity
+PASS partial explanation includes both saved and unfinished parts
+PASS untyped result is never a confirmed success
+Receipt/outcome review: 12/12 checks passed

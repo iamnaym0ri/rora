@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-fb33769f/backend-logic
+
+[19:22:53.315] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+···················[19:22:55.016] WARN: Role holders unreadable; refusing a change that depends on them
+    service: "rora-backend"
+    verseId: 71
+    where: "verseRolesRoutes.holderRows"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+··························[19:22:55.087] WARN: report target summary read failed
+    service: "rora-backend"
+    verseId: 71
+    label: "messages"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+····················
+
+ Test Files  1 passed (1)
+      Tests  65 passed (65)
+   Start at  19:22:50
+   Duration  4.67s (transform 2.97s, setup 0ms, import 4.15s, tests 251ms, environment 0ms)

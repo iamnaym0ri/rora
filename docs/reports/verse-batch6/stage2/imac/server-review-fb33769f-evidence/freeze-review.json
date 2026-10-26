@@ -1,0 +1,29 @@
+{
+  "server": "fb33769f644258913637b24703deca2ccea73210",
+  "base": "ce9961cdcfc1e4e55339491ed49ff795db66fdcc",
+  "client": "86a9781b093edfebb9a758d49e1b199518bbae94",
+  "freezeChanges": [
+    "embedded.controlSurface.http.viaImportedHelper",
+    "embedded.resources.http.viaImportedHelper",
+    "sheets.commandPanel.http.viaImportedHelper"
+  ],
+  "freezeOtherFiles": [
+    "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json"
+  ],
+  "commandResult identical to 0e53d65d83bde9281eab6becbf0eabe49c069255": true,
+  "commandResult identical to 01b9bddb438bc9c93deabe2e228ffde253009617": true,
+  "commandResult identical to 9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc": true,
+  "native/admin imports scan fb33769f": {
+    "exit": 1,
+    "matches": []
+  },
+  "native/admin imports scan 86a9781b": {
+    "exit": 1,
+    "matches": []
+  },
+  "native/admin imports scan 9d04db6f": {
+    "exit": 1,
+    "matches": []
+  },
+  "requestMatches": "3/3 before and proposed HTTP objects equal exact request"
+}
