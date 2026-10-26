@@ -84,10 +84,14 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - **SR-ORPHAN-VIS-01** deferred with disposition.
   - **Tests:** Showcase writes I-PG 26/26; vitest 2924/2930.
   - Report `stage2/server/cp-r2-turn29.md`; evidence `stage2/evidence/s2-r2-turn29-tests.txt`.
+- **Revision 2, turn 30** (2026-10-26, after the rora-Server restart): the turn-29 work is published as the **increment-4 server-source** (S2-25; code unchanged).
+  - Re-checked on android's CP-05 round `755fc050`: freeze 9813/9813; all source contracts green; focused suites 185/185.
+  - The map is set to the published source, with the CP06-*/CP07-* findings.
+  - Note `stage2/server/cp-r2-turn30.md`; evidence `stage2/evidence/s2-r2-turn30-tests.txt`.
 - **Next:**
-  1. Android's CP-05 round (with CP05-RESOPS-CLIENT-01..04), then my CP-05 round-contract, published with the turn-29 source.
-  2. Android's increment 4 on that source.
-  3. Assembly, after every input is reviewed.
+  1. The CP-05 round-contract on `755fc050`.
+  2. Android's increment 4.
+  3. Assembly.
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).

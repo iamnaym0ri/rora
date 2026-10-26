@@ -7,7 +7,24 @@ For android's client increment 4 (brief §3 CP-06, CP-07). Every CP-06/07 regist
   - **I**: route or service over in-memory tables;
   - **I-PG**: real handlers on a disposable Postgres;
   - **C**: code read.
-- **Branch state:** code at `f42ddca0` (declarations), `900ee608` (CP-06) and `507acbd8` (tests), turn 29, prepared on the branch. It is **not yet a published source**: android's CP-05 round builds on `ca65adb0`. It ships with my CP-05 round-contract.
+- **Published (turn 30):** the server-source for increment 4. Its code is `f42ddca0` (declarations), `900ee608` (CP-06) and `507acbd8` (tests); contracts are S2-25. It is unchanged since the turn-29 progress `f0d6be78`; the source commit adds only this map's header, the turn-30 note and the context. **Build increment 4 from that source.**
+- **Re-checked on the published code against android's CP-05 round `755fc050`:**
+  - freeze 9813/9813, operations 18/18, isolation 17 (no freeze delta needed to start increment 4);
+  - scanner 24/24; Phase 6 39/39; Phase 8 408/408; Execution 150/150; Phase 4 18/18; Interpretation 36/36; authority 6/6, 7/7;
+  - focused suites 185/185; delta check 14/14; CP-04 declarations 17/17.
+- **Findings for android in increment 4** (from turn 29, `cp-r2-turn29.md` §5):
+
+| ID | Severity | What |
+|---|---|---|
+| CP06-SETUP-COUNT-01 | **P1 truth** | "Continue setup (N remaining)" must read `recipeState.setup_summary.remaining`. `setup_tasks` rows are recorded completions |
+| CP06-HOME-CAP-01 | P2 | Gate Home's telemetry read on `verse.analytics.view`, as Analytics does (LG-ALL-HOME-02b) |
+| CP06-SETUP-LABELS-01 | P2 | Show `setup_progress` / `setup_summary.steps` labels and commandIds, not the stored `firstRunTasks` (LG-ALL-SETUP-01) |
+| CP06-LOG-TITLE-01 | P2 | Title the log for what it holds ("Changes to this Verse"); moderator actions live in member history and Reports (LG-ALL-LOG-01) |
+| CP06-INFO-ROUTE-01 | P2 | "View Verse info" opens the panel's About page, not `/verse/:slug/settings` (LG-ALL-TERM-04) |
+| CP07-AUTOFOCUS-01 | P2 | The catalog declares no `autoFocus` now; also ignore it on any page with several forms (LG-C-recipe-05) |
+| CP07-SHOWCASE-LINKS-01 | P2 | The six new Showcase panel commands open the wall's own operations and return to the panel (LG-S-recipe-02, O13) |
+
+Any CP-05 round-contract findings on `755fc050` also ride in the increment-4 round (coordinator).
 
 ## CP-06 rows with a server dependency
 
