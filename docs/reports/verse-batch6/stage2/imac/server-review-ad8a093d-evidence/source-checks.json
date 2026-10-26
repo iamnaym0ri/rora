@@ -1,0 +1,37 @@
+{
+  "base": "d3a9cf4afc92ea7391dbd2df062e7f040c65a0d8",
+  "source": "ad8a093df89cf2b45cce5ee623f1af63f8e9460d",
+  "legalChangedBindings": {
+    "backend-logic/verseArch/verseService.js": {
+      "expected": "ed5d2d8e4f0e6bc634889332e6aa0179bf7b9f8e529b2cdeb6b5a22609db0b20",
+      "actual": "ed5d2d8e4f0e6bc634889332e6aa0179bf7b9f8e529b2cdeb6b5a22609db0b20"
+    }
+  },
+  "activationAllowed": false,
+  "unchangedBoundaries": {
+    "rora-frontend/src": true,
+    "rora-frontend/ios": true,
+    "backend-logic/mediaArch": true,
+    "backend-logic/verseArch/services/verseResourceService.js": true,
+    "backend-logic/middlewares/requireAuth.js": true,
+    "backend-logic/tests/fixtures/mainBatch5LivePersonaLifecycle.sql": true,
+    "backend-logic/verseArch/authority": true,
+    "backend-logic/verseArch/services/channelHubChatAuthority.js": true,
+    "backend-logic/verseArch/moderationRoutes.js": true
+  },
+  "sqlDelta": [
+    "A\tbackend-logic/scripts/sql/B6S2_2026-10-26_moderation_report_decision.rollback.sql",
+    "A\tbackend-logic/scripts/sql/B6S2_2026-10-26_moderation_report_decision.sql"
+  ],
+  "changedProductFiles": [
+    "backend-logic/verseArch/channelHub/access/channelGrants.js",
+    "backend-logic/verseArch/services/verseModerationService.js",
+    "backend-logic/verseArch/verseService.js"
+  ],
+  "suppliedServerEvidenceOnly": {
+    "wholeVitest": "2761/2767; same six failures",
+    "freeze": "9603/9603 on 0973c1d8",
+    "authority": "6/6 and 7/7",
+    "nodeContracts": "identical result lists to base"
+  }
+}

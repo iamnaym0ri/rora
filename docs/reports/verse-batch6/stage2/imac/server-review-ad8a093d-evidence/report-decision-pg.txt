@@ -1,0 +1,177 @@
+(node:14369) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14369) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+[01:50:17.535] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-report-decision-1rIbFk ... ok
+
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... 
+posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-report-decision-1rIbFk -l logfile start
+
+
+2026-10-26 01:50:22.043 CDT [14396] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-26 01:50:22.044 CDT [14396] LOG:  listening on IPv4 address "127.0.0.1", port 58597
+
+2026-10-26 01:50:22.045 CDT [14396] LOG:  listening on Unix socket "/tmp/.s.PGSQL.58597"
+
+2026-10-26 01:50:22.058 CDT [14402] LOG:  database system was shut down at 2026-10-26 01:50:21 CDT
+
+2026-10-26 01:50:22.061 CDT [14396] LOG:  database system is ready to accept connections
+
+IMAC ENGINE PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+2026-10-26 01:50:22.278 CDT [14408] ERROR:  isolated history failure
+2026-10-26 01:50:22.278 CDT [14408] CONTEXT:  PL/pgSQL function proof_history_gate() line 6 at RAISE
+	SQL statement "INSERT INTO public.verse_moderation_actions
+	    (report_id, verse_id, actor_user_id, actor_type, actor_ref, action, from_status, to_status, note, metadata)
+	  VALUES
+	    (r.id, r.verse_id, (p_action ->> 'actor_user_id')::bigint, coalesce(p_action ->> 'actor_type', 'user'), p_action ->> 'actor_ref',
+	     p_action ->> 'action', p_action ->> 'from_status', p_action ->> 'to_status', p_action ->> 'note',
+	     coalesce(p_action -> 'metadata', '{}'::jsonb))
+	  RETURNING id"
+	PL/pgSQL function decide_verse_moderation_report_v1(bigint,bigint,text,jsonb,jsonb) line 24 at SQL statement
+2026-10-26 01:50:22.278 CDT [14408] STATEMENT:  SELECT * FROM "decide_verse_moderation_report_v1"("p_report_id" => $1, "p_verse_id" => $2, "p_expected_status" => $3, "p_updates" => $4, "p_action" => $5)
+
+[01:50:22.279] ERROR: patchReport decision failed
+    service: "rora-backend"
+    reportId: 1
+    err: {
+      "type": "Error",
+      "code": "P0001",
+      "frames": []
+    }
+2026-10-26 01:50:22.342 CDT [14408] ERROR:  isolated history failure
+2026-10-26 01:50:22.342 CDT [14408] CONTEXT:  PL/pgSQL function proof_history_gate() line 6 at RAISE
+	SQL statement "INSERT INTO public.verse_moderation_actions
+	    (report_id, verse_id, actor_user_id, actor_type, actor_ref, action, from_status, to_status, note, metadata)
+	  VALUES
+	    (r.id, r.verse_id, (p_action ->> 'actor_user_id')::bigint, coalesce(p_action ->> 'actor_type', 'user'), p_action ->> 'actor_ref',
+	     p_action ->> 'action', p_action ->> 'from_status', p_action ->> 'to_status', p_action ->> 'note',
+	     coalesce(p_action -> 'metadata', '{}'::jsonb))
+	  RETURNING id"
+	PL/pgSQL function decide_verse_moderation_report_v1(bigint,bigint,text,jsonb,jsonb) line 24 at SQL statement
+2026-10-26 01:50:22.342 CDT [14408] STATEMENT:  SELECT * FROM "decide_verse_moderation_report_v1"("p_report_id" => $1, "p_verse_id" => $2, "p_expected_status" => $3, "p_updates" => $4, "p_action" => $5)
+
+[01:50:22.342] ERROR: patchReport decision failed
+    service: "rora-backend"
+    reportId: 2
+    err: {
+      "type": "Error",
+      "code": "P0001",
+      "frames": []
+    }
+2026-10-26 01:50:22.469 CDT [14408] ERROR:  isolated history failure
+2026-10-26 01:50:22.469 CDT [14408] CONTEXT:  PL/pgSQL function proof_history_gate() line 6 at RAISE
+	SQL statement "INSERT INTO public.verse_moderation_actions
+	    (report_id, verse_id, actor_user_id, actor_type, actor_ref, action, from_status, to_status, note, metadata)
+	  VALUES
+	    (r.id, r.verse_id, (p_action ->> 'actor_user_id')::bigint, coalesce(p_action ->> 'actor_type', 'user'), p_action ->> 'actor_ref',
+	     p_action ->> 'action', p_action ->> 'from_status', p_action ->> 'to_status', p_action ->> 'note',
+	     coalesce(p_action -> 'metadata', '{}'::jsonb))
+	  RETURNING id"
+	PL/pgSQL function decide_verse_moderation_report_v1(bigint,bigint,text,jsonb,jsonb) line 24 at SQL statement
+2026-10-26 01:50:22.469 CDT [14408] STATEMENT:  SELECT * FROM "decide_verse_moderation_report_v1"("p_report_id" => $1, "p_verse_id" => $2, "p_expected_status" => $3, "p_updates" => $4, "p_action" => $5)
+
+[01:50:22.470] ERROR: patchReport decision failed
+    service: "rora-backend"
+    reportId: 4
+    err: {
+      "type": "Error",
+      "code": "P0001",
+      "frames": []
+    }
+2026-10-26 01:50:22.484 CDT [14408] ERROR:  function decide_verse_moderation_report_v1(p_report_id => unknown, p_verse_id => unknown, p_expected_status => unknown, p_updates => unknown, p_action => unknown) does not exist at character 15
+2026-10-26 01:50:22.484 CDT [14408] HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+2026-10-26 01:50:22.484 CDT [14408] STATEMENT:  SELECT * FROM "decide_verse_moderation_report_v1"("p_report_id" => $1, "p_verse_id" => $2, "p_expected_status" => $3, "p_updates" => $4, "p_action" => $5)
+
+[01:50:22.484] ERROR: patchReport decision function unavailable
+    service: "rora-backend"
+    verseId: 71
+    reportId: 5
+    err: {
+      "type": "Error",
+      "code": "42883",
+      "frames": []
+    }
+PASS T1 setup: the moderator's resolution with note 'original' committed
+     {"ok":true}
+PASS T1 the paused edit held the row: the owner's edit waited for it (two connections)
+     {"mod":"blocked","owner":"blocked"}
+PASS T1 the failed edit answers 500 and the owner's edit 200
+     {"mod":[false,500],"owner":[true,null,"committed second edit"]}
+PASS T1 fresh read: the owner's note survives; history is the resolution and the owner's note, never 'first edit'
+     {"note":"committed second edit","history":[{"action":"resolved","actor_user_id":8,"from_status":"open","to_status":"resolved","note":"original"},{"action":"note_added","actor_user_id":7,"from_status":"resolved","to_status":"resolved","note":"committed second edit"}]}
+PASS T2 the resend waited for the paused decision (two connections)
+     {"first":"blocked","again":"blocked"}
+PASS T2 the failed first answers 500; the resend is NOT 'replayed': it is the decision that committed
+     {"first":[false,500],"again":[true,null,"resolved"]}
+PASS T2 fresh read: resolved by the moderator with exactly one history row; the answer and the row agree
+     {"status":"resolved","history":[{"action":"resolved","actor_user_id":8,"from_status":"open","to_status":"resolved","note":null}]}
+PASS T3 the first commits (200); the resend, held until then, is answered replayed; one history row
+     {"first":[true,null],"again":[true,true],"history":1}
+PASS T4 a failed history insert: 500; the report row is the same version (xmin) and unchanged; no history row
+     {"code":500,"xmin":["771","771"],"status":"open"}
+PASS T5 the calls ran as service_role; EXECUTE is service_role only; SECURITY INVOKER; the history table stays append-only for it
+     {"who":"service_role","service":true,"anon":false,"auth":false,"definer":false,"action_delete":false}
+PASS T6 after the rollback script: the function is gone; a decision answers 503 available:false; the row unchanged, no history
+     {"gone":true,"code":503,"available":false}
+Report decision PostgreSQL proof: 11 passed, 0 failed
+2026-10-26 01:50:22.492 CDT [14396] LOG:  received fast shutdown request
+
+2026-10-26 01:50:22.492 CDT [14396] LOG:  aborting any active transactions
+
+2026-10-26 01:50:22.494 CDT [14396] LOG:  background worker "logical replication launcher" (PID 14405) exited with exit code 1
+
+2026-10-26 01:50:22.495 CDT [14400] LOG:  shutting down
+
+2026-10-26 01:50:22.496 CDT [14400] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-26 01:50:22.555 CDT [14400] LOG:  checkpoint complete: wrote 124 buffers (0.8%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.055 s, total=0.061 s; sync files=79, longest=0.017 s, average=0.001 s; distance=483 kB, estimate=483 kB; lsn=0/17FFF00, redo lsn=0/17FFF00
+
+2026-10-26 01:50:22.562 CDT [14396] LOG:  database system is shut down
+

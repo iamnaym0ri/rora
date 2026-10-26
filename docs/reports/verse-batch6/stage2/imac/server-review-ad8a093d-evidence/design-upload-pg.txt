@@ -1,0 +1,227 @@
+(node:14440) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-ad8a093d/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[01:52:30.488] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[01:52:31.675] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/vl-configcore-pg-H6SMi0 ... ok
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... 
+posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/vl-configcore-pg-H6SMi0 -l logfile start
+
+
+2026-10-26 01:52:35.891 CDT [14552] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-26 01:52:35.893 CDT [14552] LOG:  listening on IPv4 address "127.0.0.1", port 59851
+2026-10-26 01:52:35.893 CDT [14552] LOG:  listening on IPv6 address "::1", port 59851
+
+2026-10-26 01:52:35.912 CDT [14552] LOG:  listening on Unix socket "/tmp/.s.PGSQL.59851"
+
+2026-10-26 01:52:36.131 CDT [14569] LOG:  database system was shut down at 2026-10-26 01:52:35 CDT
+
+2026-10-26 01:52:36.136 CDT [14552] LOG:  database system is ready to accept connections
+
+[01:52:37.477] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_visual_search"
+    op: null
+    files: 1
+    bytes: 425
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+2026-10-26 01:52:37.751 CDT [14576] ERROR:  duplicate key value violates unique constraint "media_admissions_subject_revision_key"
+2026-10-26 01:52:37.751 CDT [14576] DETAIL:  Key (subject_type, subject_id, revision)=(verse_visual, 91:browseAnimationUrl, fd02bfae200048ea7372f8f4dc883561647fa272e6110a0f21fb31544f90f0a1) already exists.
+2026-10-26 01:52:37.751 CDT [14576] STATEMENT:  INSERT INTO "media_admissions" ("subject_type", "subject_id", "revision", "owner_user_id", "state", "required_capabilities", "objects", "hold_reason", "pending_target") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING "id", "subject_type", "subject_id", "revision", "owner_user_id", "state", "hold_reason", "human_decision", "admitted_at", "decided_at", "released_at", "pending_target"
+
+[01:52:37.753] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_visual_search"
+    op: null
+    files: 1
+    bytes: 425
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[01:52:37.845] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "d879a289-36df-45b5-97c4-58441012f959"
+    subjectType: "verse_visual"
+    delivery: "slot"
+    effects: [
+      "verse_visual_applied",
+      "verse_config_invalidated",
+      "media_invalidation"
+    ]
+    skipped: null
+[01:52:38.441] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_visual_search"
+    op: null
+    files: 1
+    bytes: 425
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[01:52:38.840] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_visual_search"
+    op: null
+    files: 1
+    bytes: 425
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[01:52:39.117] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_visual_search"
+    op: null
+    files: 1
+    bytes: 425
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[01:52:39.165] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "c3646b6a-aebb-446e-b65d-82d5f36b2e9f"
+    subjectType: "verse_visual"
+    delivery: "slot"
+    effects: [
+      "verse_visual_applied",
+      "verse_config_invalidated",
+      "media_invalidation"
+    ]
+    skipped: null
+2026-10-26 01:52:39.483 CDT [14552] LOG:  received fast shutdown request
+
+2026-10-26 01:52:39.485 CDT [14552] LOG:  aborting any active transactions
+
+2026-10-26 01:52:39.487 CDT [14552] LOG:  background worker "logical replication launcher" (PID 14572) exited with exit code 1
+
+2026-10-26 01:52:39.487 CDT [14567] LOG:  shutting down
+
+2026-10-26 01:52:39.488 CDT [14567] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-26 01:52:39.880 CDT [14567] LOG:  checkpoint complete: wrote 1167 buffers (7.1%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.020 s, sync=0.371 s, total=0.393 s; sync files=425, longest=0.011 s, average=0.001 s; distance=5717 kB, estimate=5717 kB; lsn=0/1D1C978, redo lsn=0/1D1C978
+
+2026-10-26 01:52:39.889 CDT [14552] LOG:  database system is shut down
+
+PASS seed: the Hub Verse is canonical by the production cutover (revision 1), with no search image
+     {"result":"canonicalized","authority":"canonical"}
+PASS U1 the real handler answers 202 pending for the search slot, with the owner's checking view
+     {"status":202,"body":{"ok":true,"pending":true,"slot":"search","_moderation":{"admission":{"state":"checking","since":"2026-10-26T06:52:37.473Z"},"review":{"stage":"automated"}},"traceId":"tr_1792997557015_01d6dbc88ec66"}}
+PASS U1 storage holds exactly one object: the stored bytes, under verse/<id>/design/search/, recorded in storage.objects with their size
+     [{"key":"rora-media/verse/91/design/search/fec4bd91-d22a-4c58-9c40-15e1e1b02693.png","size":425}]
+PASS U1 the stage reads back stored (finish_media_upload_v1 ran) with the stored bytes' digest, the owner and the owned object
+     {"status":"stored","owner":"7","objects":1}
+PASS U1 the owned object reads back with the owner and the projected URL registered as its alias (register_media_upload_alias_v1)
+     {"audience":"owner","aliases":["https://api.rora.test/media/v1/o/MXxtfHZlcnNlLzkxL2Rlc2lnbi9zZWFyY2gvZmVjNGJkOTEtZDIyYS00YzU4LTljNDAtMTVlMWUxYjAyNjkzLnBuZw.kdQGmz1jGFgFVnGewCXRbA.png"]}
+PASS U1 ONE admission: verse_visual '<verse>:browseAnimationUrl', checking, origin api, its object = the stage (id, key, digest), capabilities named
+     {"state":"checking","capabilities":["suitability.image"],"objects":[{"mime":"image/png","bytes":425,"class":"image","bucket":"rora-media","sha256":"04cb0ca67a65967611d56dcb8205c8872f398e29397ca4161d1971d648d5d6c3","objectId":"6b228e27-dcf7-4d26-b422-12bb5528e065","objectKey":"verse/91/design/search/fec4bd91-d22a-4c58-9c40-15e1e1b02693.png"}]}
+PASS U1 its pending_target names the Verse's showcase.browseAnimationUrl: the uploaded object in canonical form, no previous value
+     {"key":{"verse_id":91},"path":["showcase","browseAnimationUrl"],"table":"verses","value":"http://127.0.0.1:9/storage/v1/object/public/rora-media/verse/91/design/search/fec4bd91-d22a-4c58-9c40-15e1e1b02693.png","previousValue":null}
+PASS U1 ONE screening job (admission_job trigger), pending; the live config is unchanged (revision 1, no search image)
+     {"jobs":["pending"],"revision":"1"}
+PASS U1b the resend answers 202 with the same admission; no second storage write; one stage, object, admission and job; the alias once
+     {"status":202,"counts":{"objects":1,"stages":1,"admissions":1,"jobs":1,"outbox":0},"storageCalls":0,"aliases":1}
+PASS U2 the owner's GET: the live search slot is still empty and the search slot shows pending (checking)
+     {"hero":null,"background":null,"search":{"admission":{"state":"checking","since":"2026-10-26T06:52:37.473Z"},"review":{"stage":"automated"}}}
+PASS U3 a non-owner: 403 NOT_VERSE_OWNER
+     {"error":"Only the verse owner can update design images","code":"NOT_VERSE_OWNER","traceId":"tr_1792997557760_37bd57636c079"}
+PASS U3 an unknown slot: 400 INVALID_VISUAL_SLOT; no file: 400 IMAGE_REQUIRED
+     {"badSlot":"INVALID_VISUAL_SLOT","noFile":"IMAGE_REQUIRED"}
+PASS U3 a text file is refused by the route's file filter before the handler (no file accepted)
+     {"code":"unsupported_media_type","status":400,"message":"Unsupported attachment type."}
+PASS U3 bytes that are not the PNG they claim: 400 invalid_media_bytes; refuse_new mode: 503 media_uploads_paused
+     {"mislabelled":[400,"invalid_media_bytes"],"paused":[503,"media_uploads_paused"]}
+PASS U3 none of the refusals wrote anything: no storage call, no storage object, stage, admission or job
+     {"before":{"objects":1,"stages":1,"admissions":1,"jobs":1,"outbox":0},"after":{"objects":1,"stages":1,"admissions":1,"jobs":1,"outbox":0},"storageCalls":0}
+PASS U4 the worker claims the one job and its result releases the admission: outcome released, delivery slot, applied by the release function
+     {"slot":{"path":["showcase","browseAnimationUrl"],"table":"verses","installed":false,"canonicalWriter":true,"stagesPublished":1},"action":"release","outcome":"released","delivery":"slot","outboxId":1,"pushArmed":false,"subjectId":"91:browseAnimationUrl","admissionId":"d879a289-36df-45b5-97c4-58441012f959","subjectType":"verse_visual"}
+PASS U4 the canonical Verse is not installed by the database (installed false, canonicalWriter true); the stage is published
+     {"path":["showcase","browseAnimationUrl"],"table":"verses","installed":false,"canonicalWriter":true,"stagesPublished":1}
+PASS U4 ONE outbox row (verse_visual, slot), undelivered; one 'cleared' event; the config is still revision 1
+     {"outbox":[["verse_visual","slot",null]],"revision":"1"}
+PASS U5 the real drainer claims and completes the row: a new Config Core revision whose config carries the search image
+     {"drained":{"claimed":1,"done":1,"failed":0,"skipped":0},"revision":"2","live":"http://127.0.0.1:9/storage/v1/object/public/rora-media/verse/91/design/search/fec4bd91-d22a-4c58-9c40-15e1e1b02693.png"}
+PASS U5 the projection carries it; the frozen builder_config column is not written
+     ["routes.feed.features.0.props.ui.browseAnimationUrl","manifest.builderSurface.showcase.browseAnimationUrl"]
+PASS U5 the outbox row is done with its effects recorded (apply, config invalidation, media invalidation)
+     {"effects":{"media_invalidation":"2026-10-26T01:52:37.844397-05:00","verse_visual_apply":"2026-10-26T01:52:37.839923-05:00","verse_config_invalidated":"2026-10-26T01:52:37.842089-05:00"},"emitted":[{"kind":"verse_config","verseId":91},{"kind":"media_invalidation"}]}
+PASS U5 the owner's GET shows the image live (as the approved media path: the upload's own /media/v1/o/ URL, never the storage origin) and nothing pending
+     {"live":"https://api.rora.test/media/v1/o/MXxtfHZlcnNlLzkxL2Rlc2lnbi9zZWFyY2gvZmVjNGJkOTEtZDIyYS00YzU4LTljNDAtMTVlMWUxYjAyNjkzLnBuZw.kdQGmz1jGFgFVnGewCXRbA.png","pending":null}
+PASS U6 a second drain claims nothing; the revision is unchanged
+     {"claimed":0,"done":0,"failed":0,"skipped":0}
+PASS U7 a second upload is admitted with the live image as its previous value
+     {"status":202,"previous":"http://127.0.0.1:9/storage/v1/object/public/rora-media/verse/91/design/search/fec4bd91-d22a-4c58-9c40-15e1e1b02693.png"}
+PASS U7 screening refuses it: refused, no outbox row, nothing drained, the stage never published
+     {"outcome":{"action":"refuse","reason":"graphic_violence","outcome":"refused","admissionId":"b4cea093-411e-4092-b128-bc565e3be85b"},"stage":"stored","drained":{"claimed":0,"done":0,"failed":0,"skipped":0}}
+PASS U7 the live image stays (revision 2); the owner's GET shows the refusal with its reason
+     {"admission":{"state":"refused","since":"2026-10-26T06:52:38.445Z","reasonCode":"graphic_violence"},"review":{"stage":"automated"}}
+PASS U8 the newer upload supersedes the older open one (supersede trigger)
+     [{"id":"455d0109-a475-4f1e-b521-f59afa8e79fe","state":"superseded"},{"id":"c3646b6a-aebb-446e-b65d-82d5f36b2e9f","state":"checking"}]
+PASS U8 the worker releases only the newer one; the superseded one's job is skipped
+     {"claimed":["D"],"jobC":"skipped"}
+PASS U8 the drainer applies it: revision 3 carries the newer image; the refused and superseded images never went live
+     {"revision":"3","drainedD":{"claimed":1,"done":1,"failed":0,"skipped":0}}
+PASS U9 the position plan accepts the projected live URL, refuses another image (409 VISUAL_SLOT_CHANGED) and answers the live image projected
+     {"sameImage":true,"other":["VISUAL_SLOT_CHANGED",true]}
+Design visual upload/admission PostgreSQL proof: 30 passed, 0 failed

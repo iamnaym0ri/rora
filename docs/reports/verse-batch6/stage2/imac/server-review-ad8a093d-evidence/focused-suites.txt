@@ -1,0 +1,120 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-ad8a093d/backend-logic
+
+[01:50:21.368] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[01:50:21.368] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[01:50:21.368] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[01:50:23.685] WARN:
+    service: "rora-backend"
+    verseId: 41
+    where: "recipeState.channelAccessMembers"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at <anonymous> (verseB6ChannelAccessMembers.test.mjs:139:84)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)",
+        "at <anonymous> (chunk-artifact.js:2305:20)",
+        "at runWithTimeout (chunk-artifact.js:2272:10)",
+        "at <anonymous> (chunk-artifact.js:2956:64)"
+      ]
+    }
+[01:50:23.680] WARN: Reader favourites could not be checked
+    service: "rora-backend"
+    verseId: 41
+    where: "reader.favourites.project"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:50:24.024] WARN: Role holders unreadable; refusing a change that depends on them
+    service: "rora-backend"
+    verseId: 71
+    where: "verseRolesRoutes.holderRows"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:50:24.112] WARN: report target summary read failed
+    service: "rora-backend"
+    verseId: 71
+    label: "messages"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:50:24.214] ERROR: listReports failed
+    service: "rora-backend"
+    verseId: 71
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:50:24.226] ERROR: listVerseAuditEvents failed
+    service: "rora-backend"
+    verseId: 71
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[04:00:00.000] ERROR: listVerseAuditEvents failed
+    service: "rora-backend"
+    verseId: 71
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:50:24.490] ERROR: patchReport decision failed
+    service: "rora-backend"
+    reportId: 1
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:50:24.493] ERROR: patchReport decision function unavailable
+    service: "rora-backend"
+    verseId: 71
+    reportId: 1
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "frames": []
+    }
+[01:50:24.508] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1792997424507_ac4523ec184a7"
+    where: "readVerseChannelGrantHandler"
+    userId: 7
+    extra: {}
+    ts: "2026-10-26T06:50:24.508Z"
+    err: {
+      "type": "Error",
+      "code": "PGRST205",
+      "frames": []
+    }
+[01:50:24.509] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1792997424509_923578d217ff7"
+    where: "readVerseChannelGrantHandler"
+    userId: 7
+    extra: {}
+    ts: "2026-10-26T06:50:24.509Z"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+
+ Test Files  3 passed (3)
+      Tests  142 passed (142)
+   Start at  01:50:17
+   Duration  7.10s (transform 12.00s, setup 0ms, import 17.66s, tests 733ms, environment 0ms)
+

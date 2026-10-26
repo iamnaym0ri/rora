@@ -121,6 +121,8 @@ Order of operations:
 
 ## iMac
 
+- **26Oct server #856 ad8a093d: review-pass (delta d3a9cf4a).** SR-EE2-02/03 server repairs reviewed: atomic report/history11/11 + independent races2/2 (base0/2 retained); grants/error/empty checks10/10; focused142/142. Design upload30/30, creation6/6, curator6/6, resources53/53. Panel initial61/62 (Chicago DST), separate UTC62/62; raw failure retained as fixture/environment follow-up. Migration#4 required before API, unapplied. [Review](stage2/imac/server-review-ad8a093d.md), [evidence](stage2/imac/server-review-ad8a093d-evidence/). Desk only; no physical/release/owner acceptance claim.
+
 - **26Oct server #845 d3a9cf4a: changes required.** SR-EE2-01/04, corrected SR-C8F-01 inventory and one-entry freeze reviewed (9603/9603 on0973). Original report races pass; history compensation/replay still fail on real HTTP fixtures and two-connection PG18.4, also fail on base. Exact grant reads still mislabel schema errors as none.191focused+4original,admin-config13/13,outlet17/17; negative results retained. [Review](stage2/imac/server-review-d3a9cf4a.md), [evidence](stage2/imac/server-review-d3a9cf4a-evidence/). Desk only; no product/phone/production action.
 
 - **26Oct server #830 c8f43b1b: changes required.** Analytics server gate reviewed:6/6 plus246-row before/after HTTP matrix (186builtin/control rows unchanged, report queue unchanged). Test-only upsert6/6 PGlite. New SR-C8F-01: write inventory misattributes new-work publishing, add-on pause/resume and search-image proof; earlier SR-EE2-01..04 carry. Initial expanded matrix401 retained unexplained; instrumentedserialrerunpasses. [Review](stage2/imac/server-review-c8f43b1b.md), [evidence](stage2/imac/server-review-c8f43b1b-evidence/). No product/phone/production action.

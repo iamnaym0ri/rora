@@ -1,0 +1,159 @@
+(node:14441) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14441) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+[01:52:29.833] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-work-create-xYwCVs ... ok
+creating subdirectories ... 
+ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-work-create-xYwCVs -l logfile start
+
+
+2026-10-26 01:52:35.333 CDT [14524] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-26 01:52:35.333 CDT [14524] LOG:  listening on IPv4 address "127.0.0.1", port 58771
+
+2026-10-26 01:52:35.371 CDT [14524] LOG:  listening on Unix socket "/tmp/.s.PGSQL.58771"
+
+2026-10-26 01:52:35.394 CDT [14536] LOG:  database system was shut down at 2026-10-26 01:52:33 CDT
+
+2026-10-26 01:52:35.400 CDT [14524] LOG:  database system is ready to accept connections
+
+IMAC ENGINE PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+2026-10-26 01:52:35.712 CDT [14549] ERROR:  relation "verses" does not exist at character 55
+2026-10-26 01:52:35.712 CDT [14549] STATEMENT:  SELECT "verse_id", "is_predefined", "governance" FROM "verses" WHERE "verse_id" = $1
+
+2026-10-26 01:52:35.713 CDT [14549] ERROR:  relation "verse_recipe_instances" does not exist at character 319
+2026-10-26 01:52:35.713 CDT [14549] STATEMENT:  SELECT "id", "verse_id", "archetype_key", "recipe_key", "variant_key", "mode_key", "starter_key", "recipe_version", "catalog_version", "compiled_recipe_hash", "status", "created_by", "created_at", "updated_at", "source_builder_config", "compiled_recipe_snapshot", "design_profile", "runtime_flags", "drift_state" FROM "verse_recipe_instances" WHERE "verse_id" = $1 AND "status" = $2
+
+[01:52:35.713] ERROR: Moderation hook failed
+    service: "rora-backend"
+    context: "moderationHooks.moderateVerseInternalContent"
+    contentKind: "verse_post"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+2026-10-26 01:52:35.717 CDT [14549] ERROR:  relation "verse_content_publications" does not exist at character 13
+2026-10-26 01:52:35.717 CDT [14549] STATEMENT:  INSERT INTO "verse_content_publications" ("verse_id", "recipe_key", "recipe_instance_id", "content_kind", "content_id", "user_id", "published_at") VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT ("verse_id", "content_kind", "content_id") DO NOTHING
+
+2026-10-26 01:52:35.722 CDT [14549] ERROR:  duplicate key value violates unique constraint "client_operation_receipts_pkey"
+2026-10-26 01:52:35.722 CDT [14549] DETAIL:  Key (user_id, kind, operation_id)=(7, main_post, 0b6c0f3e-1d2a-4c5b-9e8f-000000000001) already exists.
+2026-10-26 01:52:35.722 CDT [14549] CONTEXT:  SQL statement "insert into public.client_operation_receipts(user_id,kind,operation_id,request_hash,result_id)
+	      values(uid,TG_ARGV[0],new.client_operation_id,new.client_request_hash,new.id)"
+	PL/pgSQL function record_client_operation_v1() line 13 at SQL statement
+2026-10-26 01:52:35.722 CDT [14549] STATEMENT:  INSERT INTO "rora_posts" ("user_id", "verse_subaccount_id", "scope", "verse_type", "verse_id", "post_type", "text_content", "media", "hashtags", "visibility", "metadata", "content_family", "layout_family", "focus_mode", "composition_mode", "video_duration_class", "client_operation_id", "client_request_hash") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) RETURNING *
+
+2026-10-26 01:52:35.728 CDT [14549] ERROR:  duplicate key value violates unique constraint "client_operation_receipts_pkey"
+2026-10-26 01:52:35.728 CDT [14549] DETAIL:  Key (user_id, kind, operation_id)=(7, main_post, 0b6c0f3e-1d2a-4c5b-9e8f-000000000001) already exists.
+2026-10-26 01:52:35.728 CDT [14549] CONTEXT:  SQL statement "insert into public.client_operation_receipts(user_id,kind,operation_id,request_hash,result_id)
+	      values(uid,TG_ARGV[0],new.client_operation_id,new.client_request_hash,new.id)"
+	PL/pgSQL function record_client_operation_v1() line 13 at SQL statement
+2026-10-26 01:52:35.728 CDT [14549] STATEMENT:  INSERT INTO "rora_posts" ("user_id", "verse_subaccount_id", "scope", "verse_type", "verse_id", "post_type", "text_content", "media", "hashtags", "visibility", "metadata", "content_family", "layout_family", "focus_mode", "composition_mode", "video_duration_class", "client_operation_id", "client_request_hash") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) RETURNING *
+
+2026-10-26 01:52:35.747 CDT [14549] ERROR:  relation "verses" does not exist at character 55
+2026-10-26 01:52:35.747 CDT [14549] STATEMENT:  SELECT "verse_id", "is_predefined", "governance" FROM "verses" WHERE "verse_id" = $1
+
+2026-10-26 01:52:35.748 CDT [14549] ERROR:  relation "verse_recipe_instances" does not exist at character 319
+2026-10-26 01:52:35.748 CDT [14549] STATEMENT:  SELECT "id", "verse_id", "archetype_key", "recipe_key", "variant_key", "mode_key", "starter_key", "recipe_version", "catalog_version", "compiled_recipe_hash", "status", "created_by", "created_at", "updated_at", "source_builder_config", "compiled_recipe_snapshot", "design_profile", "runtime_flags", "drift_state" FROM "verse_recipe_instances" WHERE "verse_id" = $1 AND "status" = $2
+
+[01:52:35.747] ERROR: Moderation hook failed
+    service: "rora-backend"
+    context: "moderationHooks.moderateVerseInternalContent"
+    contentKind: "verse_post"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+2026-10-26 01:52:35.754 CDT [14549] ERROR:  relation "verse_content_publications" does not exist at character 13
+2026-10-26 01:52:35.754 CDT [14549] STATEMENT:  INSERT INTO "verse_content_publications" ("verse_id", "recipe_key", "recipe_instance_id", "content_kind", "content_id", "user_id", "published_at") VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT ("verse_id", "content_kind", "content_id") DO NOTHING
+
+2026-10-26 01:52:35.769 CDT [14549] ERROR:  relation "verses" does not exist at character 55
+2026-10-26 01:52:35.769 CDT [14549] STATEMENT:  SELECT "verse_id", "is_predefined", "governance" FROM "verses" WHERE "verse_id" = $1
+
+2026-10-26 01:52:35.770 CDT [14549] ERROR:  relation "verse_recipe_instances" does not exist at character 319
+2026-10-26 01:52:35.770 CDT [14549] STATEMENT:  SELECT "id", "verse_id", "archetype_key", "recipe_key", "variant_key", "mode_key", "starter_key", "recipe_version", "catalog_version", "compiled_recipe_hash", "status", "created_by", "created_at", "updated_at", "source_builder_config", "compiled_recipe_snapshot", "design_profile", "runtime_flags", "drift_state" FROM "verse_recipe_instances" WHERE "verse_id" = $1 AND "status" = $2
+
+[01:52:35.770] ERROR: Moderation hook failed
+    service: "rora-backend"
+    context: "moderationHooks.moderateVerseInternalContent"
+    contentKind: "verse_post"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+2026-10-26 01:52:35.772 CDT [14549] ERROR:  relation "verse_content_publications" does not exist at character 13
+2026-10-26 01:52:35.772 CDT [14549] STATEMENT:  INSERT INTO "verse_content_publications" ("verse_id", "recipe_key", "recipe_instance_id", "content_kind", "content_id", "user_id", "published_at") VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT ("verse_id", "content_kind", "content_id") DO NOTHING
+
+2026-10-26 01:52:35.779 CDT [14524] LOG:  received fast shutdown request
+
+2026-10-26 01:52:35.796 CDT [14524] LOG:  aborting any active transactions
+
+2026-10-26 01:52:35.798 CDT [14524] LOG:  background worker "logical replication launcher" (PID 14542) exited with exit code 1
+
+2026-10-26 01:52:35.799 CDT [14533] LOG:  shutting down
+
+2026-10-26 01:52:35.802 CDT [14533] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-26 01:52:36.207 CDT [14533] LOG:  checkpoint complete: wrote 92 buffers (0.6%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.395 s, total=0.408 s; sync files=69, longest=0.210 s, average=0.006 s; distance=360 kB, estimate=360 kB; lsn=0/17E14A0, redo lsn=0/17E14A0
+
+2026-10-26 01:52:36.215 CDT [14524] LOG:  database system is shut down
+
+PASS W0 the disposable functions are md5-identical to production's (captured 2026-10-21)
+     {"create_verse_post(integer,integer,text,text,text,jsonb,text[],text,jsonb,text,text,text,text,text)":"9cbade6fb705ece473441bb6d109753a","record_client_operation_v1()":"c71d5b2d46dbbc2e06eb5dffd24abbce"}
+PASS W1 a keyed Reader create: the row reads back (verse scope, recipe, title, operation id) and its receipt points at it
+     {"rows":1,"receipts":[{"result_id":1,"kind":"main_post"}]}
+PASS W2 the same create again: the original row is answered (operationReplayed), still one row and one receipt
+     {"replayed":true,"id":1}
+PASS W3 the same key with a different body: 409 idempotency_conflict, still one row
+     {"code":"idempotency_conflict","status":409}
+PASS W4 a keyed Showcase create: the row reads back (recipe, title, series) with its receipt
+     {"rows":1,"receipts":1}
+PASS W5 an unkeyed create: the live create_verse_post inserts one row, with no operation and no receipt
+     [{"id":5,"client_operation_id":null,"metadata":{"reader":{"kind":"work","title":"Unkeyed"}}}]
+Work create PostgreSQL proof: 6 passed, 0 failed
