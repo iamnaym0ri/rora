@@ -100,8 +100,17 @@ export const createResource = guard(async ({ req, res, vid, uid }) => {
       error: `metadata.${reservedKey} is set by Rora and can't be supplied`, details: { key: reservedKey },
     });
   }
-  return send(res, await service.createResource({ verseId: vid, userId: uid }, req.body || {}, file));
+  // CP05-RECOVERY-01: an optional Idempotency-Key makes a lost answer settleable.
+  const op = await service.resourceOperationFrom(req.get?.("Idempotency-Key"), { verseId: vid, userId: uid, payload: req.body || {}, file });
+  if (!op.ok) return send(res, op);
+  return send(res, await service.createResource({ verseId: vid, userId: uid }, req.body || {}, file, undefined, { operation: op.operation }));
 }, "createResource");
+
+// CP05-RECOVERY-01: the settlement read for a create whose answer was lost.
+// Only the caller's own operation is read; nothing about anyone else's leaks.
+export const getResourceOperation = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.readResourceOperation({ verseId: vid, userId: uid }, req.params.operationId));
+}, "getResourceOperation");
 
 export const getResource = guard(async ({ req, res, vid, uid }) => {
   return send(res, await service.getResource({ verseId: vid, userId: uid }, req.params.resourceId));

@@ -15,6 +15,8 @@ const router = express.Router();
 
 router.get("/:id/resources", requireAuth, ctrl.listResources);
 router.post("/:id/resources", requireAuth, uploadResource.single("file"), ctrl.createResource);
+// CP05-RECOVERY-01 (before the :resourceId route): settle a lost create answer.
+router.get("/:id/resources/operations/:operationId", requireAuth, ctrl.getResourceOperation);
 router.get("/:id/resources/:resourceId", requireAuth, ctrl.getResource);
 // R6 — permission-gated file access (public URL or short-lived signed URL).
 router.get("/:id/resources/:resourceId/access", requireAuth, ctrl.getResourceAccess);

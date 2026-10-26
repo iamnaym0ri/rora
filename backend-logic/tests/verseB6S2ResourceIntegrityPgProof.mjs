@@ -35,6 +35,15 @@
 //       for the report and restores the resource. The report tables are the
 //       live shape (moderationPlaneHardeningPgProof) plus the repository's
 //       hardening and open-uniqueness migrations.
+//   P11 (CP05-RECOVERY-01, migration #5) operation identity on create: before
+//       #5 a keyed create is 503 reliable_operation_unavailable with no write;
+//       #5 applies twice (nullable columns, the partial unique index); a keyed
+//       create commits once and its resend is `replayed` with no write; a
+//       different payload under the key is 409 with no write; the settlement
+//       read says committed / not_found (and never shows another person's
+//       operation); two concurrent sends of one operation commit ONE row;
+//       a repeated delete or archive is `replayed` and rewrites nothing; a
+//       removed item's operation reads committed_removed and its resend is 409.
 //
 // Run: node tests/verseB6S2ResourceIntegrityPgProof.mjs   (docker, postgres:17)
 // Evidence: docs/reports/verse-batch6/stage2/evidence/s2-cp03-resource-integrity-pgproof.txt
@@ -43,6 +52,9 @@ process.env.SUPABASE_URL ||= "http://127.0.0.1:9";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "pgproof-not-a-real-key";
 process.env.RORA_PUBLIC_MEDIA_ORIGIN ||= "https://api.rora.test";
 process.env.RORA_MEDIA_REFERENCE_SECRET ||= "b6s2-pgproof";
+// P11: the keyed request fingerprint (verifierDigest) needs a verifier key.
+process.env.RORA_VERIFIER_KEY_ACTIVE ||= "pgproof";
+process.env.RORA_VERIFIER_KEY_PGPROOF ||= Buffer.alloc(32, 11).toString("base64");
 
 import fs from "node:fs";
 import path from "node:path";
@@ -298,6 +310,78 @@ try {
   check("P10 the same decision with restore_target: replayed for the report (no new action row), and the resource reads back clean",
     restoredDecision.ok && restoredDecision.replayed === true && restoredDecision.resourceModeration?.ok === true && restoredRow?.moderation_status === "clean"
     && actionsAfter === actionsBefore, JSON.stringify({ replayed: restoredDecision.replayed, status: restoredRow?.moderation_status, actionsBefore, actionsAfter }));
+  // P11 (CP05-RECOVERY-01) — operation identity on create.
+  const opKey = "4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01";
+  const keyed = async (key, payload, user = OWNER) => {
+    const op = await service.resourceOperationFrom(key, { verseId: VERSE, userId: user, payload });
+    return op.ok ? service.createResource({ verseId: VERSE, userId: user }, payload, null, db, { operation: op.operation }) : op;
+  };
+  const note = { resource_type: "text", title: "Opening hours", visibility: "members", metadata: { body: "Saturdays 10-4." } };
+  const rowsWithKey = async (key) => (await client.query(`SELECT id::text, status, client_operation_id::text FROM verse_resources WHERE client_operation_id = $1`, [key])).rows;
+  let mark11 = log.length;
+  const beforeMigration = await keyed(opKey, note);
+  check("P11 before migration #5: a keyed create is 503 reliable_operation_unavailable, with no write statement",
+    beforeMigration.ok === false && beforeMigration.httpStatus === 503 && beforeMigration.code === "reliable_operation_unavailable" && writesIn(mark11).length === 0,
+    `${beforeMigration.code} writes=${writesIn(mark11).length}`);
+  const MIGRATION5 = fs.readFileSync(path.join(sqlDir, "B6S2_2026-10-26_verse_resource_operation_identity.sql"), "utf8");
+  await client.query(MIGRATION5);
+  await client.query(MIGRATION5);
+  const cols = (await client.query(`SELECT column_name, is_nullable FROM information_schema.columns WHERE table_name = 'verse_resources'
+    AND column_name IN ('client_operation_id','client_request_hash') ORDER BY column_name`)).rows;
+  const idx = (await client.query(`SELECT indexdef FROM pg_indexes WHERE indexname = 'verse_resources_client_operation_key'`)).rows[0]?.indexdef || "";
+  check("P11 migration #5 applies twice: two nullable columns and a UNIQUE partial index on (verse_id, created_by_user_id, client_operation_id)",
+    cols.length === 2 && cols.every((c) => c.is_nullable === "YES") && /UNIQUE INDEX/.test(idx)
+      && /\(verse_id, created_by_user_id, client_operation_id\)/.test(idx) && /WHERE \(client_operation_id IS NOT NULL\)/.test(idx), JSON.stringify({ cols, idx }));
+  const first = await keyed(opKey, note);
+  const firstRows = await rowsWithKey(opKey);
+  check("P11 a keyed create commits: one row carries the key", first.ok === true && !first.replayed && firstRows.length === 1
+    && firstRows[0].id === first.resource?.id, JSON.stringify({ code: first.code, rows: firstRows }));
+  mark11 = log.length;
+  const resend = await keyed(opKey, note);
+  check("P11 the same key and payload again: `replayed` with the same resource; no write statement; still one row",
+    resend.ok === true && resend.replayed === true && resend.resource?.id === first.resource?.id && writesIn(mark11).length === 0
+      && (await rowsWithKey(opKey)).length === 1, JSON.stringify({ replayed: resend.replayed, writes: writesIn(mark11).length }));
+  mark11 = log.length;
+  const differs = await keyed(opKey, { ...note, title: "Opening hours (summer)" });
+  check("P11 the same key with a different payload: 409 idempotency_conflict, no write", differs.ok === false && differs.httpStatus === 409
+    && differs.code === "idempotency_conflict" && writesIn(mark11).length === 0, `${differs.code} writes=${writesIn(mark11).length}`);
+  const settled = await service.readResourceOperation({ verseId: VERSE, userId: OWNER }, opKey, db);
+  const unknownKey = "9b8a7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d";
+  const notFound = await service.readResourceOperation({ verseId: VERSE, userId: OWNER }, unknownKey, db);
+  const othersView = await service.readResourceOperation({ verseId: VERSE, userId: MOD }, opKey, db);
+  check("P11 the settlement read: committed with the resource; an unknown key is not_found; another person reading this key gets not_found",
+    settled.ok && settled.operation?.state === "committed" && settled.operation.resource?.id === first.resource?.id
+      && notFound.ok && notFound.operation?.state === "not_found" && othersView.ok && othersView.operation?.state === "not_found",
+    JSON.stringify({ settled: settled.operation?.state, notFound: notFound.operation?.state, others: othersView.operation?.state }));
+  const raceKey = "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
+  const racePayload = { resource_type: "link", title: "Press kit", url: "https://press.example/kit", visibility: "members" };
+  const raced = await Promise.all([keyed(raceKey, racePayload), keyed(raceKey, racePayload)]);
+  const raceRows = await rowsWithKey(raceKey);
+  check("P11 two concurrent sends of one operation commit ONE row; both answers name it (one replayed)",
+    raceRows.length === 1 && raced.every((r) => r.ok === true && r.resource?.id === raceRows[0].id) && raced.filter((r) => r.replayed === true).length === 1,
+    JSON.stringify({ rows: raceRows.length, answers: raced.map((r) => [r.ok, r.replayed, r.code]) }));
+  const archived1 = await service.archiveResource({ verseId: VERSE, userId: OWNER }, first.resource?.id, db);
+  const archivedAt = (await client.query(`SELECT archived_at::text FROM verse_resources WHERE id = $1`, [first.resource?.id])).rows[0].archived_at;
+  mark11 = log.length;
+  const archived2 = await service.archiveResource({ verseId: VERSE, userId: OWNER }, first.resource?.id, db);
+  check("P11 archiving an archived item is `replayed`: no write statement, archived_at unchanged", archived1.ok && archived2.ok && archived2.replayed === true
+    && writesIn(mark11).length === 0 && (await client.query(`SELECT archived_at::text FROM verse_resources WHERE id = $1`, [first.resource?.id])).rows[0].archived_at === archivedAt,
+    JSON.stringify({ replayed: archived2.replayed, writes: writesIn(mark11).length }));
+  const deleted1 = await service.deleteResource({ verseId: VERSE, userId: OWNER }, first.resource?.id, db);
+  const deletedAt = (await client.query(`SELECT deleted_at::text FROM verse_resources WHERE id = $1`, [first.resource?.id])).rows[0].deleted_at;
+  mark11 = log.length;
+  const deleted2 = await service.deleteResource({ verseId: VERSE, userId: OWNER }, first.resource?.id, db);
+  check("P11 removing a removed item is `replayed`: the row isn't rewritten (deleted_at unchanged), the removal is answered again",
+    deleted1.ok && deleted2.ok && deleted2.replayed === true && deleted2.resource?.status === "deleted"
+      && (await client.query(`SELECT deleted_at::text FROM verse_resources WHERE id = $1`, [first.resource?.id])).rows[0].deleted_at === deletedAt
+      && !writesIn(mark11).some((w) => w.op === "update" && /deleted_at/.test(JSON.stringify(w))),
+    JSON.stringify({ replayed: deleted2.replayed, removal: deleted2.removal, writes: writesIn(mark11).map((w) => `${w.op}:${w.table || ""}`) }));
+  const settledRemoved = await service.readResourceOperation({ verseId: VERSE, userId: OWNER }, opKey, db);
+  const resendRemoved = await keyed(opKey, note);
+  check("P11 a removed item's operation reads committed_removed, and its resend is 409 operation_committed_unavailable (committed: true)",
+    settledRemoved.operation?.state === "committed_removed" && resendRemoved.ok === false && resendRemoved.httpStatus === 409
+      && resendRemoved.code === "operation_committed_unavailable" && resendRemoved.details?.committed === true,
+    JSON.stringify({ read: settledRemoved.operation, resend: resendRemoved.code }));
 } catch (err) {
   check("proof ran to completion", false, err?.stack || String(err));
 } finally {

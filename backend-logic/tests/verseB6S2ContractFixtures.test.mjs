@@ -26,7 +26,10 @@ const mocks = vi.hoisted(() => {
   process.env.RORA_PUBLIC_MEDIA_ORIGIN = "https://api.rora.test";
   process.env.RORA_MEDIA_REFERENCE_SECRET = "b6s2-contract-fixture";
   delete process.env.RORA_MEDIA_ADMISSION_MODE;
-  return { memory: null, uuid: 0 };
+  // CP05-RECOVERY-01: the keyed request fingerprint needs a verifier key.
+  process.env.RORA_VERIFIER_KEY_ACTIVE = "fixtures";
+  process.env.RORA_VERIFIER_KEY_FIXTURES = Buffer.alloc(32, 21).toString("base64");
+  return { memory: null, uuid: 0, uploads: 0 };
 });
 
 const { createMemoryTables } = await import("./helpers/memoryTables.mjs");
@@ -71,6 +74,7 @@ const nextUuid = () => `00000000-0000-4000-8000-${String(++mocks.uuid).padStart(
 const LIB = "00000000-0000-4000-8000-0000000000a1";
 const PUBFILE = "00000000-0000-4000-8000-0000000000a2";
 const WORK = "00000000-0000-4000-8000-0000000000a3";
+const OP_KEY = "4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01";
 
 function base(id, fields) {
   return {
@@ -121,7 +125,8 @@ beforeEach(() => {
   service.__deps.recordAudit = async () => ({ ok: true });
   service.__deps.observeContentChange = () => {};
   service.__deps.deleteResourceObject = async () => ({ ok: true, disposition: "removed" });
-  service.__deps.uploadResourceObject = async ({ file, accessMode }) => ({
+  mocks.uploads = 0;
+  service.__deps.uploadResourceObject = async ({ file, accessMode }) => (mocks.uploads += 1, {
     storage_bucket: accessMode === "private" ? "rora-resource-private" : "rora-media",
     storage_object_key: `verse/61/resources/${file.originalname}`,
     storage_public_url: null, storage_access_mode: accessMode, mime_type: file.mimetype, size_bytes: file.size,
@@ -181,6 +186,37 @@ const CASES = [
     () => request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).send({ resource_type: "text", title: "x", metadata: { body: "x", authority: "channel_hub.profile" } })],
   ["resources.refused.permission", "C6-S2-RS", "refused_permission", "A member tries to remove a library row.",
     () => request(app).delete(`/verses/${VERSE}/resources/${LIB}`).set("x-test-user", MEMBER)],
+  // CP05-RECOVERY-01 (turn 26): settlement of a lost answer (C6-S2-RES-OPS).
+  ["resources.create.replayed", "C6-S2-RES-OPS", "confirmed", "The same Idempotency-Key and payload again: the committed resource, `replayed`; nothing written.",
+    async () => {
+      const send = () => request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
+        .send({ resource_type: "text", title: "Opening hours", visibility: "members", metadata: { body: "Saturdays 10-4." } });
+      await send();
+      return send();
+    }],
+  ["resources.create.idempotency-conflict", "C6-S2-RES-OPS", "refused_invalid", "The same key with a different payload: refused, nothing written. Recover the original first.",
+    async () => {
+      await request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
+        .send({ resource_type: "text", title: "Opening hours", visibility: "members", metadata: { body: "Saturdays 10-4." } });
+      return request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
+        .send({ resource_type: "text", title: "Opening hours (summer)", visibility: "members", metadata: { body: "Saturdays 10-4." } });
+    }],
+  ["resources.create.invalid-key", "C6-S2-RES-OPS", "refused_invalid", "An Idempotency-Key that isn't a UUID: refused before anything else.",
+    () => request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", "not-a-uuid")
+      .send({ resource_type: "text", title: "x", metadata: { body: "x" } })],
+  ["resources.operation.committed", "C6-S2-RES-OPS", "confirmed", "The settlement read after a lost answer: the create committed; here is the resource.",
+    async () => {
+      await request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
+        .send({ resource_type: "text", title: "Opening hours", visibility: "members", metadata: { body: "Saturdays 10-4." } });
+      return request(app).get(`/verses/${VERSE}/resources/operations/${OP_KEY}`).set("x-test-user", OWNER);
+    }],
+  ["resources.operation.not-found", "C6-S2-RES-OPS", "confirmed", "The settlement read for a key with no committed create (by this person): send the same request again with the same key.",
+    () => request(app).get(`/verses/${VERSE}/resources/operations/${OP_KEY}`).set("x-test-user", OWNER)],
+  ["resources.delete.replayed", "C6-S2-RES-OPS", "confirmed", "Remove an item already removed: `replayed`, the row isn't rewritten; an unfinished cleanup would be retried.",
+    async () => {
+      await request(app).delete(`/verses/${VERSE}/resources/${PUBFILE}`).set("x-test-user", OWNER);
+      return request(app).delete(`/verses/${VERSE}/resources/${PUBFILE}`).set("x-test-user", OWNER);
+    }],
   // CP-05 readiness (turn 23): archive is reversible; restore is PATCH {status:"active"}.
   ["resources.archive.confirmed", "C6-S2-RES-LIFE", "confirmed", "Archive a library row: it leaves the shelves and lists, and can be restored.",
     () => request(app).post(`/verses/${VERSE}/resources/${LIB}/archive`).set("x-test-user", OWNER)],
@@ -197,6 +233,27 @@ const CASES = [
   ["resources.not-found.work-gated", "C6-S2-RES-MANAGED", "refused_invalid", "The generic byte route for a Showcase work image: 404, as for a missing row (read it through the Work).",
     () => request(app).get(`/verses/${VERSE}/resources/${WORK}/content`).set("x-test-user", MEMBER)],
 ];
+
+describe("CP05-RECOVERY-01: an upload's resend under the same key stores nothing again", () => {
+  test("a keyed PNG upload, sent twice, uploads once and answers the same resource (replayed)", async () => {
+    const send = () => request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
+      .field("resource_type", "image").field("title", "Moodboard").field("visibility", "members")
+      .attach("file", PNG, { filename: "mood.png", contentType: "image/png" });
+    const first = await send();
+    const second = await send();
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(second.body.replayed).toBe(true);
+    expect(second.body.resource.id).toBe(first.body.resource.id);
+    expect(mocks.uploads).toBe(1);
+    const other = await request(app).post(`/verses/${VERSE}/resources`).set("x-test-user", OWNER).set("Idempotency-Key", OP_KEY)
+      .field("resource_type", "image").field("title", "Moodboard").field("visibility", "members")
+      .attach("file", Buffer.concat([PNG, Buffer.from([0])]), { filename: "mood.png", contentType: "image/png" });
+    expect(other.status).toBe(409);
+    expect(other.body.code).toBe("idempotency_conflict");
+    expect(mocks.uploads).toBe(1);
+  });
+});
 
 describe("C6-S2 v1 fixtures match the real answers", () => {
   for (const [name, contract, state, note, run] of CASES) {
