@@ -1,0 +1,114 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-c8f43b1b/backend-logic
+
+[20:18:37.437] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > the owner assigns a custom role; the row keeps the grade `member` and carries the id
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > an id the Verse doesn't define → 400 unknown_role, nothing written
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > reserved owner → 400 reserved_id
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > reserved guest → 400 reserved_id
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > a malformed id is refused by the schema (400 invalid_field targetRole)
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > only the owner assigns roles (a moderator → 403)
+ ↓ tests/verseB6S2Governance.test.mjs > KEEP-META: moderation keeps the rest of the member's row > a timeout keeps the custom role (and the owner's note) and adds the timeout
+ ↓ tests/verseB6S2Governance.test.mjs > KEEP-META: moderation keeps the rest of the member's row > ending the timeout keeps the custom role
+ ↓ tests/verseB6S2Governance.test.mjs > KEEP-META: moderation keeps the rest of the member's row > a ban keeps the custom role on the row (an unban restores the same member)
+ ↓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a moderator times out a member
+ ↓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a peer moderator → 403 rank_peer_or_higher, nothing written
+ ↓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a peer moderator (kick) → 403 rank_peer_or_higher, nothing written
+ ↓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a custom-role moderator → 403 rank_peer_or_higher, nothing written
+ ↓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a built-in moderator, as a custom-role moderator → 403 rank_peer_or_higher, nothing written
+ ↓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a custom role granting verse.members.moderate is a moderator (times out a member)
+ ↓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > the owner can act on moderators
+ ↓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > nobody acts on the owner; nobody acts on themselves
+ ↓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a member who left can't be timed out or kicked (400 member_not_active)
+ ↓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > revoked: once the owner removes the custom role, its holder can't moderate
+ ↓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a plain member can't moderate
+ ↓ tests/verseB6S2Governance.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > a custom role with verse.moderation.review reads the reports queue
+ ↓ tests/verseB6S2Governance.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > a custom role with verse.resources.manage manages Resource Core
+ ↓ tests/verseB6S2Governance.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > …and its WRITES pass too: create, then edit a link resource
+ ↓ tests/verseB6S2Governance.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > control: a plain member doesn't
+ ↓ tests/verseB6S2Governance.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > 7 (owner) gets `restriction`
+ ↓ tests/verseB6S2Governance.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > 8 (moderator) gets `restriction`
+ ↓ tests/verseB6S2Governance.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > 10 (custom moderator) gets `restriction`
+ ↓ tests/verseB6S2Governance.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > a member gets no `restriction` field at all
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > removing a held role without confirmation → 409 ROLE_IN_USE with the holder count; nothing written
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > an id edit is a removal plus a creation, so it is refused the same way (no silent strip)
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > confirmed (database function present): 200 completed with the cleared holders
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > without the database function: a confirmed removal of a held role → 503 ROLE_REMOVAL_UNAVAILABLE; governance and holders untouched
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > relabelling keeps the id and its holders
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > a new role can't take an id former holders still carry → 409 ROLE_ID_HAS_HOLDERS
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > removeRoleIds naming a role the change keeps → 400
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > holders unreadable → 503 ROLE_HOLDERS_UNAVAILABLE; nothing written
+ ↓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > a role nobody holds is removed without confirmation
+ ↓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-02 (fallback path): 1,001 holders with the only helper holder last → still ROLE_IN_USE; its id can't be reused
+ ↓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-02 (GET /roles): holder counts past the 1,000-row cap are complete
+ ↓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-01 (fallback): a timeout committed during the change is kept; the answer is 503, never 200 completed
+ ↓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-01 (fallback): a reassignment to curator committed during the change is kept; the answer is 503, never 200 completed
+ ↓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > without the database function: changes that clear nobody still save (new role, relabel, removing an unheld role)
+ ↓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > the database path's refusals map to the same answers (apply_verse_custom_roles_v1 present)
+ ↓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > an assignment refused by the database (RL001, the role was just removed) → 409 role_removed
+ ↓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-03: actorless entries and resource_created are system; a person's change is authored
+ ↓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-04: kicking a departed member → 400 member_not_active; every refusal carries a reason
+ ↓ tests/verseB6S2Governance.test.mjs > REPORTS: each queue row says what it is about > the owner's queue carries a target summary per row, and never the reporter
+ ↓ tests/verseB6S2Governance.test.mjs > REPORTS: each queue row says what it is about > a failed read leaves that summary null; the queue still answers
+ ↓ tests/verseB6S2Governance.test.mjs > REPORTS: each queue row says what it is about > the by-id read carries the same summary
+ ↓ tests/verseB6S2Governance.test.mjs > DRIFT and ACTIVITY > the first drift is recorded; the same drift read again is not
+ ↓ tests/verseB6S2Governance.test.mjs > DRIFT and ACTIVITY > order and owner-added counts don't make new drift; a new missing channel does
+ ↓ tests/verseB6S2Governance.test.mjs > DRIFT and ACTIVITY > no drift and nothing recorded: nothing to record
+ ↓ tests/verseB6S2Governance.test.mjs > DRIFT and ACTIVITY > owner-audit entries say who acted: Rora's bookkeeping is `system`
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.set-role.custom
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.refused.unknown-role
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.refused.rank
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.mute.confirmed
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.list.operator
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > roles.refused.in-use
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > roles.removed.confirmed
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > roles.removal-unavailable
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.refused.not-active
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > reports.list.owner
+ ↓ tests/verseB6S2Governance.test.mjs > resource packs honour custom roles (and refuse an archived Verse) > a custom role holding verse.resources.manage may list packs; one without it is refused
+ ↓ tests/verseB6S2Governance.test.mjs > resource packs honour custom roles (and refuse an archived Verse) > an archived Verse: 404, as Resource Core answers
+ ↓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > a custom role with review only reads the queue and one report, and can't decide (403, nothing written)
+ ↓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > a custom role granted resolve decides; so does the built-in moderator (unchanged)
+ ↓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > a member can't read the queue (403 MODERATION_REVIEW_REQUIRED)
+ ↓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > the same decision sent again (a lost answer) is answered replayed: nothing rewritten, no second action
+ ↓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > refusals carry a reason: invalid transition, escalated is the owner's, unknown report
+ ↓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > a member's report: 201, the same open report again is 200 duplicate (never a second filing)
+ ↓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > the queue pages by cursor to its end; a failed read is 503, not an empty queue
+ ↓ tests/verseB6S2Governance.test.mjs > R3: one member's history, owner-only notes, rank on a fresh read > the owner pages one member's history to its end; other members' events never appear
+ ↓ tests/verseB6S2Governance.test.mjs > R3: one member's history, owner-only notes, rank on a fresh read > history is the owner's: a moderator is refused; a bad id is 400; a failed read is 503
+ ↓ tests/verseB6S2Governance.test.mjs > R3: one member's history, owner-only notes, rank on a fresh read > an owner's note is saved and read back in that member's history; a moderator can't write one
+ ↓ tests/verseB6S2Governance.test.mjs > R3: one member's history, owner-only notes, rank on a fresh read > rank is read fresh: a member given a moderating custom role becomes a peer; a removed role makes them a member again
+ ↓ tests/verseB6S2Governance.test.mjs > R2: invites (creation is not delivery; tokens only in the create answer) > create → 201 with id and tail; the list never carries a token and finds the link by id; revoke by id, then again
+ ↓ tests/verseB6S2Governance.test.mjs > R2: invites (creation is not delivery; tokens only in the create answer) > a built-in moderator may mint (access.manage); a role without it, or a member, is refused with nothing written
+ ↓ tests/verseB6S2Governance.test.mjs > R2: invites (creation is not delivery; tokens only in the create answer) > five links in an hour by one person → 429 INVITE_RATE_LIMIT_ACTOR, nothing written; a foreign id → 404
+ ↓ tests/verseB6S2Governance.test.mjs > R3 roles projection: each switch says what it grants, per recipe > access.manage and diagnostics.view say what they gate; chat is a Channel Hub switch
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.decide.resolved
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.decide.replayed
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.refused.resolve-required
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.refused.review-required
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.refused.transition
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.refused.owner-only
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.create.member
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.create.duplicate
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > members.history.page
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > members.history.read-failed
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > members.note.saved
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > members.refused.rank-custom-peer
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > invites.create.confirmed
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > invites.list.owner
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > invites.revoke.confirmed
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > invites.refused.rate-limit
+ ↓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > invites.refused.permission
+ ✓ tests/verseB6S2Governance.test.mjs > CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view > every role spelling: the old gate (review) and the new gate (analytics.view) agree for built-in roles 8ms
+ ✓ tests/verseB6S2Governance.test.mjs > CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view > recipe reader, through both real routes: owner and mod 200; member, outsider and a review-only role 403; an analytics-only role 200 54ms
+ ✓ tests/verseB6S2Governance.test.mjs > CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view > recipe channel_hub, through both real routes: owner and mod 200; member, outsider and a review-only role 403; an analytics-only role 200 32ms
+ ✓ tests/verseB6S2Governance.test.mjs > CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view > recipe showcase_wall, through both real routes: owner and mod 200; member, outsider and a review-only role 403; an analytics-only role 200 22ms
+ ✓ tests/verseB6S2Governance.test.mjs > CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view > the review-only role still reads the report queue (its own gate is unchanged) 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view > fixture analytics.refused.permission 2ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 97 skipped (103)
+   Start at  20:18:33
+   Duration  5.75s (transform 4.13s, setup 0ms, import 5.39s, tests 125ms, environment 0ms)

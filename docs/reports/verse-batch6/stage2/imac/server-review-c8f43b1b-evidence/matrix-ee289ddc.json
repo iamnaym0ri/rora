@@ -1,0 +1,4922 @@
+[
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "owner",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "owner",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "owner",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "owner",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "mod",
+    "status": "active",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "mod",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "mod",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "mod",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "member",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "member",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "member",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "member",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "guest",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "guest",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "guest",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "guest",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "moderator",
+    "status": "active",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "moderator",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "moderator",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "moderator",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "visitor",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "visitor",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "visitor",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "visitor",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "anonymous",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "anonymous",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "anonymous",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "anonymous",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "admin",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "admin",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "admin",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "admin",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "co-host",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "co-host",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "co-host",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "co-host",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "co_host",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "co_host",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "co_host",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "co_host",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "cohost",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "cohost",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "cohost",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "cohost",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "host",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "host",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "host",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "host",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "steward",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "steward",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "steward",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "steward",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "unknown",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "unknown",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "unknown",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "unknown",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "canonical-owner",
+    "status": "no-membership-needed",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "builtin",
+    "role": "outsider",
+    "status": "none",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "active",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "revoked",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "revoked",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "both",
+    "status": "active",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "both",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "both",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "both",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "both",
+    "status": "revoked",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "neither",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "neither",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "neither",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "neither",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "reader",
+    "kind": "custom",
+    "role": "neither",
+    "status": "revoked",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "owner",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "owner",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "owner",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "owner",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "mod",
+    "status": "active",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "mod",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "mod",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "mod",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "member",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "member",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "member",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "member",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "guest",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "guest",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "guest",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "guest",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "moderator",
+    "status": "active",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "moderator",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "moderator",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "moderator",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "visitor",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "visitor",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "visitor",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "visitor",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "anonymous",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "anonymous",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "anonymous",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "anonymous",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "admin",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "admin",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "admin",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "admin",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "co-host",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "co-host",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "co-host",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "co-host",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "co_host",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "co_host",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "co_host",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "co_host",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "cohost",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "cohost",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "cohost",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "cohost",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "host",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "host",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "host",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "host",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "steward",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "steward",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "steward",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "steward",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "unknown",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "unknown",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "unknown",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "unknown",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "canonical-owner",
+    "status": "no-membership-needed",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "builtin",
+    "role": "outsider",
+    "status": "none",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "active",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "revoked",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "revoked",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "both",
+    "status": "active",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "both",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "both",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "both",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "both",
+    "status": "revoked",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "neither",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "neither",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "neither",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "neither",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "channel_hub",
+    "kind": "custom",
+    "role": "neither",
+    "status": "revoked",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "owner",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "owner",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "owner",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "owner",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "mod",
+    "status": "active",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "mod",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "mod",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "mod",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "member",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "member",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "member",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "member",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "guest",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "guest",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "guest",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "guest",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "moderator",
+    "status": "active",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "moderator",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "moderator",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "moderator",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "visitor",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "visitor",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "visitor",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "visitor",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "anonymous",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "anonymous",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "anonymous",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "anonymous",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "admin",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "admin",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "admin",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "admin",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "co-host",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "co-host",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "co-host",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "co-host",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "co_host",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "co_host",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "co_host",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "co_host",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "cohost",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "cohost",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "cohost",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "cohost",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "host",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "host",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "host",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "host",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "steward",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "steward",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "steward",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "steward",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "unknown",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "unknown",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "unknown",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "unknown",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "canonical-owner",
+    "status": "no-membership-needed",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "builtin",
+    "role": "outsider",
+    "status": "none",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "active",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "review-only",
+    "status": "revoked",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "analytics-only",
+    "status": "revoked",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "both",
+    "status": "active",
+    "responses": [
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      },
+      {
+        "status": 200,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "both",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "both",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "both",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "both",
+    "status": "revoked",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "neither",
+    "status": "active",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "neither",
+    "status": "inactive",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "neither",
+    "status": "left",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "neither",
+    "status": "banned",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      }
+    ]
+  },
+  {
+    "recipe": "showcase_wall",
+    "kind": "custom",
+    "role": "neither",
+    "status": "revoked",
+    "responses": [
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": null
+      },
+      {
+        "status": 403,
+        "code": "MODERATION_REVIEW_REQUIRED"
+      }
+    ]
+  }
+]

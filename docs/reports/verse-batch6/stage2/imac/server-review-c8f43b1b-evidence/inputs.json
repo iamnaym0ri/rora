@@ -1,0 +1,27 @@
+{
+  "source": "c8f43b1b551bdd80c6b09b3517fc4e2d2031f33b",
+  "base": "ee289ddcd7b880909931f262bf6bf01fd7dfef6e",
+  "checks": [
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/cp-r2-turn10.md",
+      "sha256": "f2038d29def227ac16489072e65e902ac8da7d4ada1604a8a8381065fd873e2d"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/cp09-write-proof-inventory.md",
+      "sha256": "3282dc1d6798fa35a7d970609c4b322820c41ce7f3c0d7ddbd3a3d7047db9ff5"
+    },
+    {
+      "path": "docs/reports/verse-batch6/contracts.md",
+      "sha256": "151d033362c18546489030d999418f72efaf1d4d694a42bf6ff1d1b9c9308997"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn10-tests.txt",
+      "sha256": "88b408488a99824b4812838122ebc11855054be9f113942b8643e05ea61cf806"
+    },
+    {
+      "path": "docs/batch6/agent-context/server.md",
+      "sha256": "b1662a36cd45f379aadad10f8adc27de153034552bd54a79cbc7d1664a9e7cd8"
+    }
+  ],
+  "dependencyManifestsEqual": true
+}
