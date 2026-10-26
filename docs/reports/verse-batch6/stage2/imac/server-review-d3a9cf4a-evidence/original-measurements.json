@@ -1,0 +1,43 @@
+[
+  {
+    "case": "delayed-resolved",
+    "committedStatus": 200,
+    "lateStatus": 409,
+    "replayed": false,
+    "expected": {
+      "status": "resolved",
+      "resolved_by": 7,
+      "actionCount": 1
+    },
+    "observed": {
+      "status": "resolved",
+      "resolved_by": 7,
+      "actionCount": 1
+    },
+    "unchanged": true
+  },
+  {
+    "case": "delayed-dismissed",
+    "committedStatus": 200,
+    "lateStatus": 409,
+    "replayed": false,
+    "expected": {
+      "status": "resolved",
+      "resolved_by": 7,
+      "actionCount": 1
+    },
+    "observed": {
+      "status": "resolved",
+      "resolved_by": 7,
+      "actionCount": 1
+    },
+    "unchanged": true
+  },
+  {
+    "case": "held-target-replay",
+    "status": 200,
+    "replayed": true,
+    "resourceChanged": false,
+    "writeTables": []
+  }
+]

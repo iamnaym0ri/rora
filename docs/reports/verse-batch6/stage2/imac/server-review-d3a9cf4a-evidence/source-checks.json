@@ -1,0 +1,71 @@
+{
+  "base": "c8f43b1b551bdd80c6b09b3517fc4e2d2031f33b",
+  "source": "d3a9cf4afc92ea7391dbd2df062e7f040c65a0d8",
+  "inputHashes": "five match",
+  "kitFiles": 123,
+  "kitMismatches": 0,
+  "legal": [
+    {
+      "file": "backend-logic/verseArch/verseModel.js",
+      "matches": true,
+      "sha256": "99b6b63210a13e6558d8de9852f6ee21a255cec02e895ecdab2e93e5bd683403"
+    },
+    {
+      "file": "backend-logic/verseArch/verseService.js",
+      "matches": true,
+      "sha256": "c5dce80eb33a09a80e54e30abbeaf6ef80124e948478d3deaae34800dfd17a13"
+    },
+    {
+      "file": "backend-logic/verseArch/verseController.js",
+      "matches": true,
+      "sha256": "b522c26eb59e03d63186a5245bc03df2157ec61e8bb57bf2188fea6aa1344bc8"
+    },
+    {
+      "file": "backend-logic/verseArch/resources/verseResourceService.js",
+      "matches": true,
+      "sha256": "fe46f30f800171ddab6299949819a228a816a64e9e2b853cd0de0217057d8136"
+    }
+  ],
+  "activationAllowed": false,
+  "freezeChanges": [
+    {
+      "path": "embedded.controlSurface.http.viaImportedHelper",
+      "before": [
+        "cancelled",
+        "commandOutcome",
+        "confirmDestructive",
+        "intentOutcome",
+        "partiallyApplied",
+        "readDeclaredPath",
+        "readSurfaceSourceKeys",
+        "unavailable",
+        "useCallback",
+        "useEffect",
+        "useMemo",
+        "useRef",
+        "useState",
+        "useVerse"
+      ],
+      "after": [
+        "cancelled",
+        "commandOutcome",
+        "confirmDestructive",
+        "intentOutcome",
+        "partiallyApplied",
+        "readDeclaredPath",
+        "readSurfaceSourceKeys",
+        "unavailable",
+        "useCallback",
+        "useCommandOperation",
+        "useEffect",
+        "useMemo",
+        "useRef",
+        "useState",
+        "useVerse"
+      ]
+    }
+  ],
+  "sqlFilesChanged": [],
+  "clientFilesChanged": [],
+  "runtimeHelperImports": "pgRestSubset remains test-only"
+}

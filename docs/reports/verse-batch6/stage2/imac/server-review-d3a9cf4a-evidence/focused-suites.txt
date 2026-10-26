@@ -1,0 +1,292 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d3a9cf4a/backend-logic
+
+[01:02:42.953] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "storage.b6-panel.invalid"
+    requestTimeoutMs: 10000
+[01:02:43.069] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "example.invalid"
+    requestTimeoutMs: 10000
+[01:02:44.628] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[01:02:44.629] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > paging a long history reaches every visible message once, in order, then stops 13ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > rows sharing one created_at across a page boundary are not skipped 2ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a page whose rows are all filtered out is not the end of history 5ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a malformed or foreign cursor is refused; the legacy `before` still works 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a non-UUID id is 400 CHAT_CURSOR_INVALID, and no messages are read 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a hex string that isn't a UUID is 400 CHAT_CURSOR_INVALID, and no messages are read 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a space-separated timestamp is 400 CHAT_CURSOR_INVALID, and no messages are read 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a timestamp carrying filter syntax is 400 CHAT_CURSOR_INVALID, and no messages are read 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with more than microsecond precision is 400 CHAT_CURSOR_INVALID, and no messages are read 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with an impossible date is 400 CHAT_CURSOR_INVALID, and no messages are read 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with no timestamp is 400 CHAT_CURSOR_INVALID, and no messages are read 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with February 30 is 400 CHAT_CURSOR_INVALID, and no messages are read 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with April 31 is 400 CHAT_CURSOR_INVALID, and no messages are read 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with year zero is 400 CHAT_CURSOR_INVALID, and no messages are read 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with February 29 in a common year is 400 CHAT_CURSOR_INVALID, and no messages are read 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with February 29 in 1900 (not a leap year) is 400 CHAT_CURSOR_INVALID, and no messages are read 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with hour 24 is 400 CHAT_CURSOR_INVALID, and no messages are read 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with a leap second is 400 CHAT_CURSOR_INVALID, and no messages are read 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with an offset beyond ±14:00 is 400 CHAT_CURSOR_INVALID, and no messages are read 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a forged cursor with offset minutes 60 is 400 CHAT_CURSOR_INVALID, and no messages are read 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a valid cursor timestamp (a leap day) reaches the query as the exact string 3ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a valid cursor timestamp (2000-02-29 (a leap century)) reaches the query as the exact string 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a valid cursor timestamp (a half-hour offset with microseconds) reaches the query as the exact string 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a valid cursor timestamp (the last microsecond of a year at -12:00) reaches the query as the exact string 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a valid cursor timestamp (+14:00) reaches the query as the exact string 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > a well-formed cursor keeps PostgreSQL's microseconds exactly (no Date round-trip) 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > CH-HIST-1: the history keyset (C6-CH-HIST) > every page re-authorizes: a member removed mid-scroll gets the typed denial, no rows 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > policy: a grant passes read and write policies (announcements included) but never stands in for a role 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > posting state: granted members get an enabled composer; a mute still restricts them 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > aggregate reads: a granted channel becomes readable; a private room still needs admission 4ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > the shared resolver reads a grant only when the policy refuses, and returns it 2ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > an unreadable grant fails closed (503), never open 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: a grant admits its holder, and only to its channel (C6-CH-GRANT) > history of a granted channel is readable through the handler; revoking closes it 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > approving writes the grant (one call, audited once); a committed retry answers replayed without a second audit 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > denying an approved request is still refused (only an approval retries) 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > an approval the database refuses is a 404, never a success 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > before the migration (no approve function) approval stays the typed 409 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > Q6: approval admits; the request flow is truthful > a member already granted can't file a request; only the owner can revoke 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > a decline sent again after a lost answer is answered replayed: one write, one audit 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > only the owner decides: a moderator is refused and nothing changes 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > withdrawing a grant: 200 once; the same withdrawal again is 404 CHANNEL_GRANT_NOT_FOUND (re-read the grants) 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > after an uncertain withdrawal, the exact read answers: active before, revoked after, none if never granted; owner only; a failed read is 503 46ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > fixtures > access.request.created 1ms
+[01:02:46.255] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "b6-hist-grants"
+    where: "readVerseChannelGrantHandler"
+    userId: 10
+    extra: {}
+    ts: "2026-10-26T06:02:46.254Z"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Proxy.<anonymous> (verseB6ChannelHistoryAndGrants.test.mjs:419:97)",
+        "at Proxy.Mock (index.js:332:34)",
+        "at readVerseChannelGrantHandler (verseService.js:21937:31)",
+        "at invoke (verseB6ChannelHistoryAndGrants.test.mjs:126:70)",
+        "at <anonymous> (verseB6ChannelHistoryAndGrants.test.mjs:420:20)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[01:02:46.261] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "b6-hist-grants"
+    where: "readVerseChannelGrantHandler"
+    userId: 10
+    extra: {}
+    ts: "2026-10-26T06:02:46.261Z"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Proxy.<anonymous> (verseB6ChannelHistoryAndGrants.test.mjs:486:99)",
+        "at Proxy.Mock (index.js:332:34)",
+        "at readVerseChannelGrantHandler (verseService.js:21937:31)",
+        "at invoke (verseB6ChannelHistoryAndGrants.test.mjs:126:70)",
+        "at <anonymous> (verseB6ChannelHistoryAndGrants.test.mjs:488:9)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > fixtures > access.request.already-granted 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > fixtures > access.approve.confirmed 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > fixtures > access.approve.replayed 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > fixtures > access.decline.confirmed 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > fixtures > access.decline.replayed 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > fixtures > access.refused.unavailable-request 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > fixtures > access.grant.withdrawn 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > fixtures > access.grant.not-found 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > fixtures > access.grant.status-revoked 0ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > fixtures > access.grant.status-unavailable 1ms
+ ✓ tests/verseB6ChannelHistoryAndGrants.test.mjs > R4: the owner's access decisions, each safe to send again > fixtures > access.refused.owner-only 0ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > the owner assigns a custom role; the row keeps the grade `member` and carries the id 39ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > an id the Verse doesn't define → 400 unknown_role, nothing written 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > reserved owner → 400 reserved_id 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > reserved guest → 400 reserved_id 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > a malformed id is refused by the schema (400 invalid_field targetRole) 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ASSIGN: custom roles through the real HTTP validation layer > only the owner assigns roles (a moderator → 403) 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > KEEP-META: moderation keeps the rest of the member's row > a timeout keeps the custom role (and the owner's note) and adds the timeout 8ms
+ ✓ tests/verseB6S2Governance.test.mjs > KEEP-META: moderation keeps the rest of the member's row > ending the timeout keeps the custom role 8ms
+ ✓ tests/verseB6S2Governance.test.mjs > KEEP-META: moderation keeps the rest of the member's row > a ban keeps the custom role on the row (an unban restores the same member) 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a moderator times out a member 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a peer moderator → 403 rank_peer_or_higher, nothing written 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a peer moderator (kick) → 403 rank_peer_or_higher, nothing written 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a custom-role moderator → 403 rank_peer_or_higher, nothing written 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a built-in moderator, as a custom-role moderator → 403 rank_peer_or_higher, nothing written 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a custom role granting verse.members.moderate is a moderator (times out a member) 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > the owner can act on moderators 2ms
+[01:02:46.465] WARN: Role holders unreadable; refusing a change that depends on them
+    service: "rora-backend"
+    verseId: 71
+    where: "verseRolesRoutes.holderRows"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > nobody acts on the owner; nobody acts on themselves 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a member who left can't be timed out or kicked (400 member_not_active) 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > revoked: once the owner removes the custom role, its holder can't moderate 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > RANK (O7): a moderator can't act on a peer or anyone above them > a plain member can't moderate 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > a custom role with verse.moderation.review reads the reports queue 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > a custom role with verse.resources.manage manages Resource Core 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > …and its WRITES pass too: create, then edit a link resource 6ms
+ ✓ tests/verseB6S2Governance.test.mjs > CUSTOM-AUTH: custom roles count where the membership is read > control: a plain member doesn't 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > 7 (owner) gets `restriction` 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > 8 (moderator) gets `restriction` 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > 10 (custom moderator) gets `restriction` 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > MUTE-PROJ: operators see a running timeout; nobody sees the notes > a member gets no `restriction` field at all 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > removing a held role without confirmation → 409 ROLE_IN_USE with the holder count; nothing written 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > an id edit is a removal plus a creation, so it is refused the same way (no silent strip) 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > confirmed (database function present): 200 completed with the cleared holders 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > without the database function: a confirmed removal of a held role → 503 ROLE_REMOVAL_UNAVAILABLE; governance and holders untouched 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > relabelling keeps the id and its holders 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > a new role can't take an id former holders still carry → 409 ROLE_ID_HAS_HOLDERS 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > removeRoleIds naming a role the change keeps → 400 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > holders unreadable → 503 ROLE_HOLDERS_UNAVAILABLE; nothing written 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > ROLE-ID: role identity on PUT /verses/:id/roles > a role nobody holds is removed without confirmation 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-02 (fallback path): 1,001 holders with the only helper holder last → still ROLE_IN_USE; its id can't be reused 23ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-02 (GET /roles): holder counts past the 1,000-row cap are complete 7ms
+[01:02:46.549] WARN: report target summary read failed
+    service: "rora-backend"
+    verseId: 71
+    label: "messages"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-01 (fallback): a timeout committed during the change is kept; the answer is 503, never 200 completed 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-01 (fallback): a reassignment to curator committed during the change is kept; the answer is 503, never 200 completed 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > without the database function: changes that clear nobody still save (new role, relabel, removing an unheld role) 8ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > the database path's refusals map to the same answers (apply_verse_custom_roles_v1 present) 10ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > an assignment refused by the database (RL001, the role was just removed) → 409 role_removed 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-03: actorless entries and resource_created are system; a person's change is authored 1ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-D55: the iMac's findings on d55c902b > SR-D55-04: kicking a departed member → 400 member_not_active; every refusal carries a reason 14ms
+ ✓ tests/verseB6S2Governance.test.mjs > REPORTS: each queue row says what it is about > the owner's queue carries a target summary per row, and never the reporter 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > REPORTS: each queue row says what it is about > a failed read leaves that summary null; the queue still answers 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > REPORTS: each queue row says what it is about > the by-id read carries the same summary 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > DRIFT and ACTIVITY > the first drift is recorded; the same drift read again is not 0ms
+ ✓ tests/verseB6S2Governance.test.mjs > DRIFT and ACTIVITY > order and owner-added counts don't make new drift; a new missing channel does 1ms
+ ✓ tests/verseB6S2Governance.test.mjs > DRIFT and ACTIVITY > no drift and nothing recorded: nothing to record 0ms
+ ✓ tests/verseB6S2Governance.test.mjs > DRIFT and ACTIVITY > owner-audit entries say who acted: Rora's bookkeeping is `system` 0ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.set-role.custom 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.refused.unknown-role 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.refused.rank 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.mute.confirmed 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.list.operator 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > roles.refused.in-use 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > roles.removed.confirmed 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > roles.removal-unavailable 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > members.refused.not-active 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes) > reports.list.owner 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > resource packs honour custom roles (and refuse an archived Verse) > a custom role holding verse.resources.manage may list packs; one without it is refused 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > resource packs honour custom roles (and refuse an archived Verse) > an archived Verse: 404, as Resource Core answers 0ms
+ ✓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > a custom role with review only reads the queue and one report, and can't decide (403, nothing written) 8ms
+[01:02:46.643] ERROR: listReports failed
+    service: "rora-backend"
+    verseId: 71
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[01:02:46.656] ERROR: listVerseAuditEvents failed
+    service: "rora-backend"
+    verseId: 71
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+ ✓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > a custom role granted resolve decides; so does the built-in moderator (unchanged) 10ms
+ ✓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > a member can't read the queue (403 MODERATION_REVIEW_REQUIRED) 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > the same decision sent again (a lost answer) is answered replayed: nothing rewritten, no second action 6ms
+ ✓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > refusals carry a reason: invalid transition, escalated is the owner's, unknown report 12ms
+ ✓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > a member's report: 201, the same open report again is 200 duplicate (never a second filing) 7ms
+ ✓ tests/verseB6S2Governance.test.mjs > R1: reading the queue is review; deciding a report is resolve > the queue pages by cursor to its end; a failed read is 503, not an empty queue 11ms
+ ✓ tests/verseB6S2Governance.test.mjs > R3: one member's history, owner-only notes, rank on a fresh read > the owner pages one member's history to its end; other members' events never appear 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > R3: one member's history, owner-only notes, rank on a fresh read > history is the owner's: a moderator is refused; a bad id is 400; a failed read is 503 7ms
+ ✓ tests/verseB6S2Governance.test.mjs > R3: one member's history, owner-only notes, rank on a fresh read > an owner's note is saved and read back in that member's history; a moderator can't write one 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > R3: one member's history, owner-only notes, rank on a fresh read > rank is read fresh: a member given a moderating custom role becomes a peer; a removed role makes them a member again 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > R2: invites (creation is not delivery; tokens only in the create answer) > create → 201 with id and tail; the list never carries a token and finds the link by id; revoke by id, then again 10ms
+ ✓ tests/verseB6S2Governance.test.mjs > R2: invites (creation is not delivery; tokens only in the create answer) > a built-in moderator may mint (access.manage); a role without it, or a member, is refused with nothing written 7ms
+ ✓ tests/verseB6S2Governance.test.mjs > R2: invites (creation is not delivery; tokens only in the create answer) > five links in an hour by one person → 429 INVITE_RATE_LIMIT_ACTOR, nothing written; a foreign id → 404 13ms
+ ✓ tests/verseB6S2Governance.test.mjs > R3 roles projection: each switch says what it grants, per recipe > access.manage and diagnostics.view say what they gate; chat is a Channel Hub switch 5ms
+[04:00:00.000] ERROR: listVerseAuditEvents failed
+    service: "rora-backend"
+    verseId: 71
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.decide.resolved 6ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.decide.replayed 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.refused.resolve-required 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.refused.review-required 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.refused.resolve-only 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.refused.decided-elsewhere 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.refused.transition 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.refused.owner-only 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.create.member 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > reports.create.duplicate 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > members.history.page 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > members.history.read-failed 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > members.note.saved 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > members.refused.rank-custom-peer 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > invites.create.confirmed 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > invites.list.owner 6ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > invites.revoke.confirmed 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > invites.refused.rate-limit 12ms
+ ✓ tests/verseB6S2Governance.test.mjs > cp-v2 fixtures, CP-04 increment 2 (android #812) > invites.refused.permission 2ms
+ ✓ tests/verseB6S2Governance.test.mjs > CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view > every role spelling: the old gate (review) and the new gate (analytics.view) agree for built-in roles 1ms
+ ✓ tests/verseB6S2Governance.test.mjs > CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view > recipe reader, through both real routes: owner and mod 200; member, outsider and a review-only role 403; an analytics-only role 200 27ms
+[01:02:46.887] ERROR: insertModerationAction failed
+    service: "rora-backend"
+    verseId: 71
+    reportId: 1
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+ ✓ tests/verseB6S2Governance.test.mjs > CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view > recipe channel_hub, through both real routes: owner and mod 200; member, outsider and a review-only role 403; an analytics-only role 200 23ms
+ ✓ tests/verseB6S2Governance.test.mjs > CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view > recipe showcase_wall, through both real routes: owner and mod 200; member, outsider and a review-only role 403; an analytics-only role 200 25ms
+ ✓ tests/verseB6S2Governance.test.mjs > CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view > the review-only role still reads the report queue (its own gate is unchanged) 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > CP04-AUTH-ANALYTICS-01: the analytics summaries are verse.analytics.view > fixture analytics.refused.permission 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-EE2-01: deciding a report needs review AND resolve > an owner-saved resolve-only role can neither read nor decide (403 MODERATION_REVIEW_REQUIRED), nothing written 6ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-EE2-01: deciding a report needs review AND resolve > review-only: 403 MODERATION_RESOLVE_REQUIRED; review + resolve: decides 8ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-EE2-02: a decision committed meanwhile is never overwritten > a delayed resolved after another person's committed resolution: 409 REVISION_CONFLICT, the winner and its history kept 6ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-EE2-02: a decision committed meanwhile is never overwritten > a delayed dismissed after another person's committed resolution: 409 REVISION_CONFLICT, the winner and its history kept 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-EE2-02: a decision committed meanwhile is never overwritten > the same person's own decision in flight twice: the second to finish is answered replayed, one action 4ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-EE2-02: a decision committed meanwhile is never overwritten > a failed history write undoes only this decision (the compensation is conditional on what it wrote) 3ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-EE2-04: a replayed report and its target effect are told apart > resolve + remove_target on a held resource, sent again: replayed for the report; the target unchanged and NOT rewritten 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-EE2-04: a replayed report and its target effect are told apart > a target action on its own (no status) on a decided report: the report untouched, the target's own outcome reported 5ms
+ ✓ tests/verseB6S2Governance.test.mjs > SR-EE2-03: a capped grant list proves no absence; the exact read does > 501 active grants: the bounded list says complete:false and omits the oldest; the exact read finds it active 3ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/verseB6CommandPanelOps.test.mjs [ tests/verseB6CommandPanelOps.test.mjs ]
+Error: ENOENT: no such file or directory, open '/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d3a9cf4a/rora-frontend/src/verseNav.jsx'
+ ❯ read tests/verseB6CommandPanelOps.test.mjs:38:26
+     36| const discussion = await import("../verseArch/recipes/discussionOperat…
+     37| const here = path.dirname(fileURLToPath(import.meta.url));
+     38| const read = (rel) => fs.readFileSync(path.join(here, rel), "utf8");
+       |                          ^
+     39|
+     40| let memory;
+ ❯ tests/verseB6CommandPanelOps.test.mjs:183:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'open', path: '/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d3a9cf4a/rora-frontend/src/verseNav.jsx' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  168 passed (168)
+   Start at  01:02:41
+   Duration  5.29s (transform 6.48s, setup 0ms, import 8.73s, tests 709ms, environment 0ms)
+
