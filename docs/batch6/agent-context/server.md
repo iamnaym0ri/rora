@@ -4,24 +4,24 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-contract-request`, r2 turn 28, 2026-10-26, on android #918 (client `890ddcbc`). **server-source**: freeze `daf34a5d` plus S2-23 (`7a50a15b`). Report `stage2/server/cp-r2-turn28.md`.
+- **Last turn:** `server-continue-after-source`, r2 turn 29, 2026-10-26: **server-progress** (increment 4 prepared; not a source). Code: `f42ddca0`, `900ee608`, `507acbd8`. Report `stage2/server/cp-r2-turn29.md`; map `stage2/server/cp0607-contract-map.md`. The iMac's #924 passed `ca65adb0`.
 - **Done:**
-  - CP03-FREEZE-06 accepted (two helper names; 9813/9813).
-  - S2-23 published (the RES-OPS fixes from turn 27).
-  - Desk check of the client recovery, with the probe: CP05-RESOPS-CLIENT-01..04 for android.
+  - C6-S2-DECL applied (O13, autoFocus; item-14 proof).
+  - C6-S2-INSIGHTS (fixtures); C6-S2-SETUP-SUMMARY.
+  - SR-TEST-INH-01 resolved; SR-ORPHAN-VIS-01 deferred.
+  - Android findings CP06-*/CP07-* (report §5).
 - **Next:**
-  1. Android's CP-05 client-round: my round-contract checks its per-setting table and CLIENT-01..04.
-  2. The iMac reviews S2-23.
-  3. CP-06/07 (M52).
+  1. Android's CP-05 round → my CP-05 round-contract (check its per-setting table and CLIENT-01..04), **published as a server-source with the turn-29 work**.
+  2. Android's increment 4 round-contract.
+  3. Assembly.
 - **Open:**
-  - server: SR-ORPHAN-VIS-01, SR-TEST-INH-01;
-  - android: CP05-RESOPS-CLIENT-01..04, plus the P3s CP05-PACKS-COPY-01 and CP04-CAS-DRAFT-01/-TABLE-01/-FIX-ADAPTER-01;
+  - android: CP05-RESOPS-CLIENT-01..04; CP06-*, CP07-* (turn 29); P3s CP05-PACKS-COPY-01, CP04-CAS-DRAFT-01/-TABLE-01/-FIX-ADAPTER-01;
   - E2; the W-2 smoke; S2-SH-CFGCORE-01.
 - **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn28.md`, `cp-r2-turn27.md`, `cp-r2-turn26.md`, `cp05-contract-map.md`, `cp-r2-turn25.md`, `round-contract-cp04-3c2f9194.md` (t24), `cp-r2-turn23` … `-turn1` (newest first; t1: CP-03 guard, live reads §6), the round-contracts `s2-16-cc688ebc` (t18), `inc1s2-33f64105` (t16), `inc1-4c74528c` (t9), `cp09-write-proof-inventory.md`, `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn29.md`, `cp0607-contract-map.md`, `cp-r2-turn28.md`, `cp-r2-turn27.md`, `cp-r2-turn26.md`, `cp05-contract-map.md`, `cp-r2-turn25.md`, `round-contract-cp04-3c2f9194.md` (t24), `cp-r2-turn23` … `-turn1` (newest first; t1: CP-03 guard, live reads §6), the round-contracts `s2-16-cc688ebc` (t18), `inc1s2-33f64105` (t16), `inc1-4c74528c` (t9), `cp09-write-proof-inventory.md`, `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-21).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -39,16 +39,16 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Declarations vs client supply:** `commandPanelOperationsContract` refuses a declared control the client doesn't build (`DECLARED_CONTROL_UNSUPPLIED`). Record catalog changes as a patch; reverse-apply in scratch for the "before".
 - **Proof time zones:** DB interval math is calendar time; assert the rule in SQL, never fixed hours (`PROOF_SESSION_TZ`).
 - **Freeze deltas:** compare each entry's before/proposed with my frozen value and a scratch regeneration; never apply line numbers (`line`, `verseNavLine`, `sourceLine`).
-- **Freeze reconcile:** `git archive <android commit> | tar -x -C /tmp/b6-freeze-<sha>`, rsync my `backend-logic/`+`shared/` over it (exclude node_modules, .env), symlink node_modules; run `test:command-panel-phase2`; run `regenerate.mjs` there and copy `frozen/*.json` out; classify every non-line path (`evidence/cp03-freeze-04/classify.py`), apply only classified values (`json.dumps(indent=2, ensure_ascii=False)+"\n"`; take regen's whole `roleStates` when equal: key order). Prove scanner corrections on the previous client (new scanner alone).
+- **Freeze reconcile:** `git archive <client>` into /tmp, rsync my `backend-logic/`+`shared/` over it, symlink node_modules; run `test:command-panel-phase2`; `regenerate.mjs` there, copy `frozen/*.json` out, walk-diff non-line paths (lists without ids: compare with line keys stripped), apply only traced values (`json.dumps(indent=2, ensure_ascii=False)+"\n"`).
 - **Windows:** android's gated build runs the freeze on Windows. Use `commandPanelFreeze/paths.mjs` (`posixRelative`, `resolveModuleIn`, `moduleDir`) for paths, `pathToFileURL` for dynamic imports, never `URL.pathname` (W6 guards all three); test CRLF and a space-containing checkout in scratch trees.
-- **Source contracts that read client files** (not in the freeze chain): Execution, Phase 4 (stops at its first failure: run a non-fatal scratch copy to list all), Phase 6, Interpretation, Phase 8. Run them on the combined tree every client round. Inherited red: Execution 4, Phase 4 `storedBytes`, Interpretation 1 (SR-TEST-INH-01).
+- **Source contracts that read client files** (not in the freeze chain): Execution, Phase 4 (stops at its first failure), Phase 6, Interpretation, Phase 8. Run them on the combined tree every client round. All green since t29 (SR-TEST-INH-01 restated).
 - **Whole backend vitest:**
   - Run with `SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key npx vitest run --reporter=json --outputFile=…`.
   - Base: `git archive <sha> backend-logic shared rora-admin-portal rora-frontend | tar -x -C /tmp/x`, then symlink `node_modules`.
   - The 6 inherited failures: essentialScheduler, privacyResponse, privilegeStress ×2, runtimeControlsRealtime ×2.
   - `legalRelease.test.mjs` fails only on an archive (ENOENT).
   - `legalArtifactGuard.test.mjs` is node:test: run it with `node --test --test-reporter=tap`.
-- **Inherited contract failures:** Resource Core 129/131, storage 30/33, R4 18/26, R5 0/1, R3 8/12, HC-R2 16/27, packs file-backed 29/32, Discovery 24/29, Atlas 20/24.
+- **Inherited contract failures:** Resource Core 129/131, R6 30/33, R4 18/26, R5 0/1, R3 8/12, HC-R2 16/27, packs file-backed 29/32, Discovery 24/29, Atlas 20/24, readerCommands 79/86.
 - **Route-level tests:** express + `vi.mock` of requireAuth (`x-test-user`) and `shared/db.js` → `memoryTables`; storage via `service.__deps`; purge/bytes mocked; seed `rpc.lifecycle_hidden_subjects`.
 - **Contract fixtures:** `verseB6S2ContractFixtures.test.mjs` classifies them (429 = unavailable); the roles/governance ones come from `verseB6S2Governance.test.mjs` (`UPDATE_CONTRACT_FIXTURES=1`; Date frozen).
 - **Disposable Postgres:** `startDisposablePostgres(label, {image:"postgres:17"})` (`query()` = new connection per call: use one `pg.Client`); `tests/helpers/pgRestSubset.mjs` runs real services on pg and logs every statement. Label I-PG, never P2.
@@ -72,6 +72,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Fixtures from pg proofs:** capture handler answers, scrub times/uuids/trace ids/media references, compare on every run (LF, UF); run twice to prove stability.
 - **Evidence files are append-only logs** (`s2-cp09-panel-writes-pgproof.txt` etc.): append a dated run block, never overwrite.
 - **Recovery (C6-S2-RES-OPS):** a replay or read describes the whole command; current authority is checked at read time; held bytes are re-checked from storage (`readResourceObject`), never from the resend. C6-S2-RS reads 410 as uncertain, so a definite refusal is 409. The verifier env in tests is `RORA_VERIFIER_KEY_ACTIVE=<kid>` with `RORA_VERIFIER_KEY_<KID>`=base64(32 bytes). Since `6beda348`, the client's axios adds `Idempotency-Key` to every FormData request (`client-…` without randomUUID), so a new keyed route must ignore non-UUID keys, and the migration must precede the API.
+- **Catalog change:** sweep every node contract that reads the catalog vs the base (`evidence/s2-r2-turn29-tests.txt` §5); a first-failure stop can hide a count pin (Phase 4).
 - **Lessons:** verify premises in source; base comparison for every claim; after a catalog change, run every count-pinning contract.
 
 ## 4. TURN LOG
@@ -82,5 +83,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-26 r2 t10–t15: analytics gate; CP-09 inventory; SR-EE2-01..04 (#845); O13 prepared; design-02 30/30 + GET fix; migration #4 (#856).
 - 10-26 r2 t16–t18: round-contracts `33f64105` (changes-required) and `cc688ebc` (pass, DESIGN GATE); CP03-FREEZE-03, SR-S214-01, S2-16.
 - 10-26 r2 t19–t26: S2-17..S2-21; t26 source `e0854ff5`: FREEZE-05, Phase 6 gate, RES-OPS + #5 (S2-22).
-- 10-26 r2 t27 (address #916, progress): SR-RESOPS-01/02/03 + PHASE6-02 fixed (S2-23, `7a50a15b`); #5 amended; P12 74/74.
-- 10-26 r2 t28 (contract-request #918, source): FREEZE-06 accepted; S2-23 published; desk-check probe gives CLIENT-01..04.
+- 10-26 r2 t27–t29: S2-23 RES-OPS fixes + #5 amended (progress); t28 source `ca65adb0` (FREEZE-06, S2-23, CLIENT-01..04); t29 progress: DECL applied, INSIGHTS, SETUP-SUMMARY, TEST-INH-01 resolved.

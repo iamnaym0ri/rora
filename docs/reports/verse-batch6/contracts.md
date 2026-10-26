@@ -705,7 +705,7 @@ Bundle parts and their state in v1:
 |---|---|---|
 | 1 Command execution and result states | **published** | C6-S2-RS |
 | 3 Resources and media (library vs managed, visibility vs bytes, held, paging/search, invalidation) | **published** (turns 1 and 3) | C6-S2-RES-MANAGED, -NARROW, -RESERVED, -PENDING, -PAGING, -SCOPES; held = `pending_review` in C6-S2-RS |
-| 4 Information (recipe metrics, freshness, structured audit, setup, description) | **published** (turns 1–3) | C6-S2-CHA, -ACT, -DRIFT, -SETUP-SCOPE, -METRIC-NA, -PUBLISH, -HEALTH, -ABOUT |
+| 4 Information (recipe metrics, freshness, structured audit, setup, description) | **published** (turns 1–3; S2-25 adds two) | C6-S2-CHA, -ACT, -DRIFT, -SETUP-SCOPE, -METRIC-NA, -PUBLISH, -HEALTH, -ABOUT, **-INSIGHTS**, **-SETUP-SUMMARY** |
 | 5 Recovered Stage 2 set 1 | **published** (pushed this turn) | C6-S2-POS, C6-S2-RNOTES, C6-S2-RFAV below |
 | 2 Governance (role ids, assignment, rank O7, timeout projection, history, report targets, queue actions) | **published (turn 2)** | C6-S2-GOV-ASSIGN, -RANK, -RESTRICTION, -ROLES, -REPORTS, -ACCESS |
 | 6 W-2 five-image send | **published (turn 3)**; migration written and proven, NOT applied | C6-S2-W2 |
@@ -864,14 +864,21 @@ Client: lock the id field after creation; edit the label instead. Before saving 
 - **Declaration delta, specified, not applied (R1, the Showcase queue).** The Showcase recipe declares `commandPanelCapabilities.moderation: false` (`diversityCatalog.cjs`, `gallery_showcase`), so the panel offers no queue for Showcase although the server serves one; Reader declares `true`. The delta is `gallery_showcase` → `moderation: true`. The server applies it in the round where android builds the CP-04 pages, with the freeze delta named then. Before applying it, the server checks whether it changes the recipe definition hash. If it does, each Showcase Verse records one drift entry (C6-S2-DRIFT, `system` in Activity) on its next read.
 - Fixtures: `reports.decide.resolved`, `reports.decide.replayed`, `reports.refused.resolve-required`, `reports.refused.review-required`, `reports.refused.transition`, `reports.refused.owner-only`, `reports.create.member`, `reports.create.duplicate`. Database proof: panel-writes D1–D5. S2-11: `reports.refused.resolve-only`, `reports.refused.decided-elsewhere` (stale); the race on real SQL: panel-writes D8–D9, resolve-only D10.
 
-#### C6-S2-DECL Prepared declaration deltas (applied with android's matching round, not before)
+#### C6-S2-DECL Declaration deltas (CP-07 part APPLIED in S2-25, turn 29)
 
 **The prepared patch** (S2-12; rebuilt in S2-17 on the CP-04 catalog): `stage2/server/decl-deltas/cp07-declarations.patch` (sha256 `23fe141883db02c0d87192ebc6654aba14e3c284ee52fdbd57cc7e5c7d84695b`; was `02a814ea…`). It is checked, without being applied to the source, by `tests/verseB6S2DeclarationDeltaCheck.mjs` (11/11), which patches a scratch copy and compiles with the real compiler:
 1. ~~**Showcase moderation**~~ (S2-9, owner O1): **applied in the source in S2-17** with the CP-04 declarations (C6-S2-CP04-DECL); no longer in the patch.
 2. **LG-C-recipe-05** (Channel Hub "Content and identity" raises the keyboard): drop `autoFocus: true` from the Create room name field (`diversityCatalog.cjs:1399`) and the Create channel name field (`:1485`). The client half is android's: ignore `autoFocus` on a page that renders several forms.
 3. **LG-S-recipe-02** (owner O13): Showcase `operationalControls` gains `wall-identity` (`showcase:edit-statement`, `showcase:share-wall`), `works` "Works, series and featured" (`showcase:open-works`, `showcase:open-sets`) and `materials` (`showcase:open-materials`, `showcase:add-material`). A series is a label on each work, and featuring is the work's own action (`POST …/showcase/works/:workId/feature`), so these are links into the wall's own operations, which return to the panel (android). No second management surface, and no new endpoint.
 
-**Compatibility, measured:**
+**Applied (S2-25, turn 29, code `f42ddca0`)** for increment 4:
+- Items 2 and 3 are now in the catalog. Every command they name already exists in android `890ddcbc`; freeze 9813/9813, operations 18/18.
+- `verseB6S2DeclarationDeltaCheck` **14/14** now proves the applied state against a reverse-applied "before".
+- **Item 14** reaches existing Verses: an existing Showcase or Hub Verse differs only in the refresh script's `ALLOWED_PATHS` (`/manifest/runtime/commandPanel`, `/manifest/recipe/firstRunTasks`), and the refresh patch equals a fresh compile.
+- Fixture `cp07.manifest-capabilities.json` (existing vs new, real compiler).
+- Recipe hashes are unchanged (no drift).
+
+**Compatibility, measured (when prepared):**
 - Every patched payload is valid.
 - Reader is unchanged.
 - **The stored recipe hash is unchanged** (`computeCompiledRecipeHash` covers key, variant, mode, starter and structure only), so applying the patch **records no drift**.
@@ -946,6 +953,7 @@ Every entry of `GET /verses/:id/admin/audit` carries `activity` (additive): `{ki
 #### C6-S2-METRIC-NA Metrics a recipe can't have (L-11, LG-ALL-HOME-01, -INS-01)
 
 In the operational snapshot (Home, Insights), `platform.rooms.active`, `platform.pins.total`, `platform.access_requests.total` and `platform.access_requests.pending` are `{state:"not_applicable", reason:"recipe_declares_no_such_entity"}` for **Reader** and **Showcase**. Hide them; never draw a 0. Channel Hub keeps them; it also keeps post counts (nothing refuses a Verse post into a Channel Hub Verse). New snapshots carry the state at the next refresh after deploy.
+- **S2-25:** in Reader and Showcase, `platform.posts.total` is `not_applicable` too: every post there is a work, and `entity.works.count` is the count. Showing both gave two numbers for one idea (LG-ALL-INS-01).
 
 #### C6-S2-PUBLISH A first publication counts (LG-ALL-DIAG-01)
 
@@ -966,6 +974,37 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 - `checks: {state:"fresh"|"stale"|"never"|"unknown", newestAt}` (the automatic probes).
 - `signals: [{key, label, about:[recipe signal labels, e.g. "Publishing work"], state, freshness}]`.
 - `health.coverage.lastCheckInAt` is also new. Still no score (the §5.2 decision stands). Fixtures `health.summary.stale.json`, `health.summary.fine.json`.
+
+#### C6-S2-INSIGHTS One read per recipe for Insights (owner O15, LG-ALL-INS-01, LG-R/C-ANA-01; S2-25)
+
+**The read:** `GET /verses/:id/operational-telemetry?scope=analytics&window=24h|7d|30d|all` (needs `verse.analytics.view`, else `403`). Insights renders it, and so does Analytics until O15 merges the two pages.
+- **Rows:** each row is `{metricKey, family, kind, label, bucket:{kind, start}, values:{value|events: envelope}, sliced?}`. Labels are the server's, in the recipe's words.
+- **Rendering:** draw `ok`; say `unavailable` with its reason; hide `not_applicable`. A `sliced` row belongs to a breakdown, not the metric list.
+
+**Per recipe** (fixtures `insights.reader.json`, `insights.showcase.json`, `insights.channel-hub.json`, from the real metric sources and serializer):
+
+| | Reader | Showcase | Channel Hub |
+|---|---|---|---|
+| The recipe's own counts | `entity.works.count` "Works" (archived excluded), `entity.topics.count` | `entity.works.count`, `entity.series.count` | rooms, channels, messages (sliced by channel) |
+| `platform.posts.total` "Posts" | `not_applicable` (S2-25) | `not_applicable` (S2-25) | ok |
+| `platform.posts.likes` | **"Likes on works"** | **"Likes on works"** | "Likes on posts" |
+| rooms, pins, channel requests | `not_applicable` | `not_applicable` | ok; `platform.access_requests.pending` is **"Channel requests waiting"** (it counts requests to join a channel) |
+| people, reports, last activity | ok | ok | ok |
+
+Views (S22) are not a metric here: the live census found Showcase views and no Reader views. "Top works / most viewed" is shown only where data exists (owner rule S22).
+
+#### C6-S2-SETUP-SUMMARY The one true Setup count (LG-ALL-SETUP-02, S8; S2-25)
+
+`GET /verses/:id/recipeState` carries `setup_summary` (additive) **for the owner only**. Everyone else receives `null`, which means "not observed", never "nothing left".
+
+`{total, done, remaining, unknown, steps:[{key, label, commandId, done: true|false|null, basis:"observed"|"recorded"}]}`:
+- the steps are the stored manifest's `firstRunTasks` (deduplicated);
+- `done` comes from the server's own reading (`setup_progress`) when it has one, else from the recorded completion (`setup_tasks`), as for Channel Hub's copy-invite, which leaves no trace on the Verse;
+- a reading of `null` couldn't be made: it counts as `unknown`, never "to do";
+- `label` and `commandId` are the reading's when present, which is current copy for Reader and Showcase, else the stored ones.
+- **Remaining** = total − done − unknown.
+
+**Use it for "Continue setup (N remaining)".** `setup_tasks` rows are recorded completions (`task_key`, `completed_at`), so counting them gave the number of finished steps. Stored step labels of existing Verses are also refreshed by item 14 (`firstRunTasks` is in its `ALLOWED_PATHS`). Proof: I `verseB6S2Increment4` SETUP (the real handler over a real Channel Hub compile: 5 steps, copy-invite recorded, 4 observed; a moderator gets `null`).
 
 #### C6-S2-ABOUT Where About's text comes from (S5, LG-ALL-AUD-07)
 
@@ -1168,6 +1207,7 @@ Media references are scrubbed to `<media reference>`. The hero and background sl
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-25 | 2026-10-26 | `f42ddca0`, `900ee608` (`server/verse-b6-s2`) | Revision 2 turn 29 (increment 4 prepared; server-progress, published with the CP-05 round-contract):<br>• **C6-S2-DECL applied:** Showcase O13 controls; Hub autoFocus 2 → 0; item-14 propagation proven; fixture `cp07.manifest-capabilities`.<br>• **C6-S2-INSIGHTS** (new): per-recipe fixtures from the real serializer. Reader/Showcase `platform.posts.total` is `not_applicable`; "Likes on works"; "Channel requests waiting".<br>• **C6-S2-SETUP-SUMMARY** (new): `recipeState.setup_summary`, owner-only.<br>• Map: `stage2/server/cp0607-contract-map.md`. |
 | S2-24 | 2026-10-26 | `daf34a5d` (`server/verse-b6-s2`) | Revision 2 turn 28 (android #918, CP03-FREEZE-06): **no wire change.**<br>• The freeze is reconciled with android `890ddcbc`: `embedded.resources.http.viaImportedHelper` gains `recoverResourceAddition` (the C6-S2-RES-OPS read-first recovery, explicit UUID key) and `useDurableDraft`. 9813/9813.<br>• S2-23 is first published in this source.<br>• The desk check of the client recovery against S2-23 gives findings CP05-RESOPS-CLIENT-01..04 for android (`stage2/server/cp-r2-turn28.md`). |
 | S2-23 | 2026-10-26 | `7a50a15b` (`server/verse-b6-s2`) | Revision 2 turn 27 (iMac #916 on `e0854ff5`). **C6-S2-RES-OPS revised; the client delta is tabled in the contract:**<br>• SR-RESOPS-03: the settlement read requires current create authority plus the ordinary read's gate (else `403 FORBIDDEN`, no oracle).<br>• SR-RESOPS-01: replay and read rebuild the placement result (`partially_applied` / `REQUESTED_PLACEMENT_NOT_ATTACHED`; `links:null` + `unknown[]` when unreadable).<br>• SR-RESOPS-02: a held upload's check is re-queued from the stored bytes on replay; `503 MEDIA_ADMISSION_UNAVAILABLE` / `MEDIA_ADMISSION_STATE_UNAVAILABLE` with `details:{committed, resourceId, held}`; the read reports `admission:{state}`.<br>• Migration #5 amended before any application (`client_requested_placement jsonb`).<br>• 6 new fixtures; `resources.operation.committed` gains `links`, `changedScopes`, `outcome`.<br>• CP05-PHASE6-02 control fixed. |
 | S2-22 | 2026-10-26 | `961b472f` (`server/verse-b6-s2`; with `9587e45a`) | Revision 2 turn 26 (android #909/#911, CP05-RECOVERY-01): **C6-S2-RES-OPS**. The resource create accepts an optional UUID `Idempotency-Key` (replay, `409 idempotency_conflict`, `409 operation_committed_unavailable`, `503 reliable_operation_unavailable` before migration #5). A non-UUID key (the shared client's automatic multipart fallback) is ignored, so today's uploads are unchanged. New settlement read `GET …/resources/operations/:operationId`. A repeated remove or archive is a replay with no write (additive). Migration #5 is written and proven (P11), not applied. Also: the command freeze reconciled with `6992502c` (CP03-FREEZE-05), and Phase 6 reads the owner-gated Danger zone (CP05-PHASE6-01) |

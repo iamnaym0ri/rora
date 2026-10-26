@@ -112,14 +112,18 @@ Rollbacks:
 
 ### Command Panel declarations on existing Verses (C6-S2-DECL / CP-04 S2-17; owner item 14): an owner decision
 
-- **What ships with the API:** the compiler's catalog with the CP-04 declarations (Reader and Showcase invites in Members; Showcase moderation and its member report entry). The recipe hash is unchanged, so no Verse records drift.
+- **What ships with the API:** the compiler's catalog with the CP-04 declarations (Reader and Showcase invites in Members; Showcase moderation and its member report entry) and, since turn 29, the **CP-07 declarations** (C6-S2-DECL: Showcase wall identity, "Works, series and featured" and materials controls, owner O13; Channel Hub's Create room / Create channel name fields without `autoFocus`). The recipe hash is unchanged, so no Verse records drift.
 - **New Verses** carry them from creation.
 - **Existing Verses** keep serving their stored manifest (valid and revision-matched) until their next compile, which happens at their next owner configuration save. Until then those panels don't show the new controls. The HTTP endpoints already work for every recipe, and the client never bypasses a missing declaration.
 - **The optional step (owner's call; it rewrites stored rows):** the existing script `backend-logic/scripts/refreshActiveCommandPanelManifests.mjs`.
   - `plan` is read-only and prints the counts per recipe.
   - `apply --yes` runs in one serializable transaction, all-or-none. It rewrites only `manifest.runtime.commandPanel` and `manifest.recipe.firstRunTasks` of active canonical Verses and bumps both projection-version stamps with compare-and-set. Any other difference aborts the run.
   - It refreshes **every** active canonical Verse's panel to the compiler of R2, not only Reader and Showcase. The `plan` output shows exactly which Verses change.
-  - **Proof:** `verseB6S2Cp04Declarations.contract` P2 shows that the CP-04 difference lies only inside those two paths, and that the script's patch is valid and equals a fresh compile. The script itself was not run here, since it needs the production database.
+  - **Proof:**
+    - `verseB6S2Cp04Declarations.contract` P2 shows that the CP-04 difference lies only inside those two paths, and that the script's patch is valid and equals a fresh compile.
+    - `verseB6S2DeclarationDeltaCheck` P2 (turn 29) shows the same for the CP-07 difference on Showcase and Channel Hub.
+    - The same refresh also carries the current Setup step labels (`firstRunTasks`) to existing Verses (LG-ALL-SETUP-01).
+    - The script itself was not run here, since it needs the production database.
 - **Order:** after the API deploy (the catalog must be live first). **Owner decision (#134 D3): run it,** `plan` first, then `apply --yes` (all-or-none; on any abort nothing is written, and the plan is re-read before a second attempt).
 
 ## 5. Deploy method and order (at release, in the owner's direct session)
@@ -133,7 +137,7 @@ Rollbacks:
    - the heartbeat armed (E1);
    - one read-only probe per changed surface: roles GET (`grantableCapabilities[].recipeApplicable` present), the resources list's `pendingMineState`, Health `summary.monitoring.reason`.
    - one fixture-free check that #4 is in place: `has_function_privilege` from the API connection (migrations-stage2 #4 check 4); no real report is decided.
-   - **item 14 (#134 D3):** `refreshActiveCommandPanelManifests.mjs plan`, then `apply --yes`; the applied count equals the plan's, and one read-only Verse read of a Reader Verse shows `comms:invite` in its panel declarations.
+   - **item 14 (#134 D3):** `refreshActiveCommandPanelManifests.mjs plan`, then `apply --yes`. The applied count equals the plan's. One read-only Verse read of a Reader Verse shows `comms:invite` in its panel declarations, and of a Showcase Verse shows the `wall-identity` control.
 6. **Phones:** both build R2 and install in place under `phones-available`, smoke only.
 7. **W-2 enabling:** a later client step, after #1's live receipt.
 

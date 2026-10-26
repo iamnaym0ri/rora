@@ -75,11 +75,19 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - S2-23 (turn 27, `7a50a15b`) is published with its exact client contract.
   - Desk check of android's recovery: no resend on a refused read; replay partial and pending are named; unknown codes read "can't confirm". Findings for android: CP05-RESOPS-CLIENT-01/-02 (P1: the first 503 reads "Not saved" and releases the journal; a held upload whose check isn't queued reads "Awaiting review"), -03 (P2: the read drops `outcome`), -04 (P3: a 403 read leaves the journal pending).
   - Report `stage2/server/cp-r2-turn28.md`; evidence `stage2/evidence/s2-r2-turn28-tests.txt`, plus the probe.
+- **Revision 2, turn 29** (2026-10-26, **server-progress**: increment 4 prepared; the iMac's #924 passed `ca65adb0`):
+  - **Map:** `stage2/server/cp0607-contract-map.md`.
+  - **C6-S2-DECL applied** (`f42ddca0`): Showcase O13 controls; Hub autoFocus 2 → 0. Item-14 propagation is proven (delta check 14/14), with fixture `cp07.manifest-capabilities`; freeze 9813/9813.
+  - **C6-S2-INSIGHTS** (`900ee608`): per-recipe fixtures from the real serializer. Reader/Showcase "Posts" is `not_applicable`; "Likes on works"; "Channel requests waiting".
+  - **C6-S2-SETUP-SUMMARY:** `recipeState.setup_summary`, owner-only.
+  - **SR-TEST-INH-01 resolved** (`507acbd8`): six inherited reds classified and restated with evidence. Execution 150/150, Phase 4 18/18, Interpretation 36/36.
+  - **SR-ORPHAN-VIS-01** deferred with disposition.
+  - **Tests:** Showcase writes I-PG 26/26; vitest 2924/2930.
+  - Report `stage2/server/cp-r2-turn29.md`; evidence `stage2/evidence/s2-r2-turn29-tests.txt`.
 - **Next:**
-  1. Android's CP-05 round with CP05-RESOPS-CLIENT-01..04, then my CP-05 round-contract.
-  2. The iMac reviews S2-23 (`7a50a15b` vs `e0854ff5`).
-  3. CP-06/07.
-  4. Assembly, after every input is reviewed.
+  1. Android's CP-05 round (with CP05-RESOPS-CLIENT-01..04), then my CP-05 round-contract, published with the turn-29 source.
+  2. Android's increment 4 on that source.
+  3. Assembly, after every input is reviewed.
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).

@@ -1,0 +1,55 @@
+VERSE-B6S2 r2 server turn 29 (26 Oct 2026), exec server-mvprnn83-m9z79: test record
+Task server-continue-after-source on #921 (ca65adb0); iMac #924 review-pass on ca65adb0. Increment 4 (CP-06/CP-07) prepared; server-progress (coordinator).
+Server commits: f42ddca0 (CP-07 declarations), 900ee608 (CP-06 Insights/Setup), 507acbd8 (SR-TEST-INH-01), then docs. Base ca65adb0.
+Placeholder env; in-memory tables; embedded Postgres for the Showcase proof. No production access, deploy or env change.
+
+== 1. C6-S2-DECL applied
+node tests/verseB6S2DeclarationDeltaCheck.mjs: Declaration delta check: 14/14 (incl. P2 item-14 refresh for showcase_wall (20 paths) and channel_hub (2 paths); F1 cp07.manifest-capabilities.json)
+node tests/verseB6S2Cp04Declarations.contract.mjs: CP-04 declarations contract: 17 passed, 0 failed (scoped: CP-07 reversed first)
+
+== 2. On android 890ddcbc + this backend (git archive + rsync)
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+commandPanelFreezeScanner.contract.mjs: Command freeze scanner contract: 24 passed, 0 failed
+commandPanelPhase6.contract.mjs: Command Panel Phase 6 contract — 39/39 passed
+commandPanelPhase8.contract.mjs: Command Panel Phase 8 contract — 408/408 passed
+commandPanelExecution.contract.mjs: Command Panel execution contract (Phase 0) — 150/150 passed
+commandPanelPhase4.contract.mjs: Command Panel Phase 4 contract — 18/18 checks passed
+interpretationLayerContract.mjs: Interpretation layer (Phase 5d) — 36/36 passed
+verseAuthorityMatrix.mjs: Verse authority matrix (fast) — 6/6 checks, 216 panel/server comparisons over 72 mountable cases
+verseAuthorityParity.mjs: Verse authority client/server parity — 7/7 checks, 61440 paired assertions over 1280 actors
+
+== 3. verseB6S2Increment4.test.mjs (new)
+INSIGHTS 3/3 (fixtures insights.reader/showcase/channel-hub, real sources + serializer), SETUP 5/5 (units + real recipeState handler) -> Tests 8 passed (8)
+negative control on ca65adb0 (with the pure setupSummary module copied in):
+     × Reader: works (archived excluded) and topics; no 'Posts' beside them; likes are on works; no chat-space gauges 16ms
+     × Showcase: works and series; likes on works; no 'Posts'; no chat-space gauges 3ms
+     × Channel Hub: rooms, channels, messages, pins and channel requests are real; the request gauge says what it counts 4ms
+     × the owner gets total / done / remaining over the declared steps, with the recorded copy-invite counted 14ms
+     × a moderator gets no summary (null = not observed), not a list of 'to do' 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 3 passed (8)
+Increment4 + ResourcesAndHealth + Cp05Readiness: Tests 139 passed (139) (turn-3 N/A posts restated)
+commandPanelOperationalTelemetry (node --test): pass 17 fail 0 (same at ca65adb0)
+analyticsCoordinatesContract: 43/43 (same at ca65adb0)
+channelHubSetupChecklist.contract: 17/17; readerCommandsContract: 79/86 (= ca65adb0, inherited)
+
+== 4. Showcase writes (LG-S-recipe-02), embedded Postgres
+Showcase work mutation PG proof — 26/26 passed
+
+== 5. SR-TEST-INH-01 (inherited reds classified and restated)
+before (890ddcbc + ca65adb0 backend): Execution 146/150, Phase 4 17/18 + abort (storedBytes), Interpretation 35/36
+after: Execution 150/150, Phase 4 18/18 (also records showcase_wall 4 -> 10 for CP-07), Interpretation 36/36
+scheduler probe: {"timers":1,"repeats":1,"callsRightAfterFn":[],"callsAfterOneTick":["list"]}
+catalog sweep, 22 node contracts reading the catalog, now vs ca65adb0: 19 identical; differences:
+DIFF tests/commandPanelExecution.contract.mjs | now: Command Panel execution contract (Phase 0) — 150/150 passed | base: Command Panel execution contract (Phase 0) — 146/150 passed
+DIFF tests/discoveryLoopCatalogCompilerContract.mjs | now: Discovery Loop Catalog/Compiler contract - 100/100 passed | base: 
+DIFF tests/verseB6S2DeclarationDeltaCheck.mjs | now: Declaration delta check: 14/14 | base: Declaration delta check: 11/11
+
+== 6. Whole backend vitest
+2924/2930 passed, 6 failed (essentialScheduler, privacyResponse, privilegeStress x2, runtimeControlsRealtime x2): the same 6 inherited
+
+== 7. Legal
+re-bound: backend-logic/verseArch/verseService.js (ed5d2d8e -> a4d2733d)
+node scripts/checkLegalRelease.mjs: the 4 inherited issues; activationAllowed=false
