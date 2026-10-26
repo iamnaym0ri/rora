@@ -2,7 +2,9 @@
 
 ## 1 RESUME HERE
 
-26 Oct 2026 UTC, **imac-review-server / imac-mvok9o05-bpcaq**, input #830 `81e488fe-9461-4373-a4bd-339684cb4c88`. Branch **ios/verse-b6-s2**, report parent **c399ed2388e4faad2769ef22f15ced1ccb7dd5f7**; publication commit in relay. **Changes required on c8f43b1b551bdd80c6b09b3517fc4e2d2031f33b**, base ee289ddcd7b880909931f262bf6bf01fd7dfef6e. Report-only; five inherited untracked groups preserved. No build/phone/production/product/migration action.
+26Oct directowner iPhone reconnect complete; docs-only,parent ca570719. Await next actionable dispatch.
+
+Previous relay turn: 26 Oct 2026 UTC, **imac-review-server / imac-mvok9o05-bpcaq**, input #830 `81e488fe-9461-4373-a4bd-339684cb4c88`. Branch **ios/verse-b6-s2**, report parent **c399ed2388e4faad2769ef22f15ced1ccb7dd5f7**; publication commit in relay. **Changes required on c8f43b1b551bdd80c6b09b3517fc4e2d2031f33b**, base ee289ddcd7b880909931f262bf6bf01fd7dfef6e. Report-only; five inherited untracked groups preserved. No build/phone/production/product/migration action.
 
 **CURRENT DELTA:** CP04-AUTH-ANALYTICS-01 server half reviewed (coordinator O15 explicitly permits custom-role alignment). Both analytics routes use ANALYTICS_VIEW, typed403; queue staysreview. Supplied6/6, independentHTTP246rows/738reads per source (3recipes, allunique aliases/withdrawn/unknown, active/inactive/left/banned; customboth/neither/one andrevoked).186builtin/controlrowsunchanged; exactly6activecustomrowschange;246queueoutcomesunchanged. RealownerPUT forcustomroles. Clientstats/ChannelActivityPage stillneedsandroidgatealignment. Upserttesthelperonly:no runtimeimports; independentPGlite0.5.11/PG18.6WASM6/6 (insert/read,merge/omittedpreserved,ignoreduplicate,newkey,no-conflict/invalididentifierrefused).
 
@@ -12,7 +14,7 @@ Report/E: `docs/reports/verse-batch6/stage2/imac/server-review-c8f43b1b.md`, sib
 
 **CARRIED #832 / ee289 review at c399ed238:** SR-EE2-01 P1 resolve-onlyrole gainsreportPATCH whileGETdenied; requireexistingreview+resolveunlessauthorized. SR-EE2-02 P1 overlappingreportdecisions overwritewinner/history (inheritedrace). SR-EE2-03 P1 capped500grantabsencecannotconfirmwithdrawal. SR-EE2-04 P2 heldresource replay:true stillwrites; distinguishreportandtargeteffect. Thoseimplementationsunchangedin c8f43b1b. Alsolegacyinviteexpiryqualificationstillneeded. Originalfivecurrentnegativesretainedin ee289evidence. SR-CE9-01 logfix reviewed(153focused+original1PASS), sourceequalcarried. Migration#2wordingwithdrawn; all3precedeAPI; legalunchanged,activationfalse. Server whole2743/2749same6fail, PG17panel58/resources53 areprovided, not independentlyrerun.
 
-**PHONE CHECKPOINT #826 remains BLOCKED:** preceding adapt#819 exactclient4c74528cf5d9b8c6e1ac0395f2f84d4ea7a89986 attempted first; actual native XCTest passcode prompt, NO install/input/parity verdict. Report `stage2/imac/cp02-4c74528c-review.md` at0e9d0ced. Owner must enter passcode ON IPHONE at “Enable UI Automation”, keepunlocked/returnRora; then `relay admin request VERSE-B6S2 2 iphone-observation imac "XCTest UI Automation enabled; iPhone unlocked and available."`. Never passcodeinchat. WDAstopped/lockreleased; currentaccount/journal not freshly read.
+**PHONE readiness 26Oct03:54UTC:** owner reconnect/passcode completed; WDA16.15ready, nativeforeground/screenshot+AX, WebInspector `/main/feed` complete414x896 allPASS. WDAoff/lockreleased/Feed. No input/install/freshpreservation. Report `stage2/imac/device-reconnect-20261026T0354.md`+JSON. CP02 physicalreview remains pending; freshpreservation/checkgo beforeinstall. #826 report `stage2/imac/cp02-4c74528c-review.md` at0e9d0ced.
 **READY unchanged builds:** B=`.b6-builds/cp02-round-4c74528c`, A=`.b6-builds/cp02-round-artifacts`. OrdinaryZIP fb69d3235048d309ce21327577c046abb24fc6e4e65a3c1e19a943e49057c662 (152assets,noCP02); fixtureZIP1d0f8e8697951399ebbeecb2c1117c06077be6fdf5c6498e9a38d30544fe5b05 (98assets,isolatedorigin). Sharedtree11ad77ca0995a7ddcda1a1e2ccd957245b490fde equalsA16#819; nativecb2b/tree3c19c167 equalsclient. Signing/entitlements,58tests passed. Reuse exact builds only if current actionable source unchanged; freshpreservation/checkgo/lock before eachinstall. Finish fixturetouch/NR1/Back/scroll/dirty/pickers/scales/Q13, then leaveordinarylatestinstalled/Feed/WDAoff.
 **CP02-IOS-01 P1** browserreproduced: unknownsave→editname→restoreexactname clearsreceipt/enablesSave; identicalsecondPATCH withoutstatusread. Android must retain uncertainoperation separately. Canonical TERM02/RCPT07/UX-RCPT01/UX-STATE01. No phoneproof. #824 serverclientfindings distinct; #827 android e1c87155 is S2-9 preparation, NOT clientround. DESIGN GATE pending; noCP04–07familyUI yet.
 
@@ -47,6 +49,8 @@ Keyboard contract: anchoredsheet staysanchored, activefield/actionfloat; old Rea
 
 ## 4 TURN LOG
 
+-26Oct03:54UTC ownerpasscode→WDA/nativeFeed/AX/WebInspector verified; noinput/install; WDAoff/lockfree.
+
 -26OctUTC r2 serverreview#830: c8f43b1b changesrequired inventory SR-C8F-01+carriedEE2. Analytics6PASS+246-rowbefore/aftermatrix;helperPGlite6PASS. Initialexpanded401 unexplained/rawretained, serialpass;wrongcwd pretestfailure. Reports only.
 
 -26OctUTC r2 serverreview#821: ee289ddc changesrequired SR-EE2-01..04; SR-CE9-01 reviewed.153focused+original1PASS; independent5/8,authoritybase1/current0,grant0/1,baseinterleaving0/2. Reports only; no phone/production.
@@ -62,7 +66,6 @@ Keyboard contract: anchoredsheet staysanchored, activefield/actionfloat; old Rea
 -25Oct r2 serverreview#802(+798):36899 changesrequired SR-D55-01 fallback2races;7otherfindingsreviewed.108tests;W2PGlite47;roleSQL12;O16sanitized/read-onlyartifactreview. No phone/production.
 
 -25Oct23:21 r2 adapt#791 retrya2: 01b9 scopedround-parityPASS,36fixturecaptures/5edgeBackreturns/3Reader scales+adjacent. Ordinary69304ea7 installed152assets, account28/3drafts+3failed; one expiredrow exactsource-reconciled, strictfailure retained. WDAoff/Feed; no productedit.
--25Oct23:07 directowner reconnect: WDAready/state4/nativeFeedcapture, authorizationcleared; noinstall/tap/freshpreservation.
 -25Oct r2 adapt#791 a1: 3CSS/11tests/2builds/signing/isolationPASS; BLOCKED actualXCTestprompt beforeinstall; buildsretained.
 -25Oct r2 serverreview#788: c00delta39/39PASS; independentSQL4/8+HTTP1/3, sixfails→SR-C00-01..04; no phone/production.
 -25Oct r2 serverreview#784: d55source164/164+freeze9603+authority51PASS; independent1/7→SR-D55-01..04; no phone.
