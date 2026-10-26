@@ -13,7 +13,7 @@
 // (`rora-frontend/tests/visual/commandPanelExecution.spec.js`) and named as
 // gaps in the phase report §J.
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -189,16 +189,35 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   const controlSurface = read(FRONTEND("blocks/features/commandPanelControlSurface.jsx"));
   const catalog = read(BACKEND("verseArch/templateCompiler/diversityCatalog.cjs"));
   const sheet = read(FRONTEND("blocks/features/actionSheetBlock.jsx"));
-  t("member kick is confirmed", /kick:\s*DESTRUCTIVE_ACTION\.MEMBER_KICK/.test(memberSurface));
-  t("member ban is confirmed", /ban:\s*DESTRUCTIVE_ACTION\.MEMBER_BAN/.test(memberSurface));
-  t("member mute is confirmed", /mute:\s*DESTRUCTIVE_ACTION\.MEMBER_MUTE/.test(memberSurface));
-  t("member set-role is confirmed", /set_role:\s*DESTRUCTIVE_ACTION\.MEMBER_SET_ROLE/.test(memberSurface));
+  // VERSE-B6S2 CP03-FREEZE-04: the members task pages replaced the shared
+  // MEMBER_CONFIRMATION map with an in-page review step. The property is the
+  // same (no member action is sent without asking), so either shape passes, and
+  // the review step is read strictly: every action opens the action page, whose
+  // only button for an action is "Review change" (setConfirm), and the request
+  // leaves only from the confirm step. The note page (not an action) saves
+  // directly. Two submit call sites in total, or the check fails.
+  const memberGovernance = existsSync(FRONTEND("commands/memberGovernance.js")) ? read(FRONTEND("commands/memberGovernance.js")) : "";
+  const memberReviewStep = (src) => /onClick=\{\(\) => page === 'note' \? submit\(\) : setConfirm\(true\)\}/.test(src)
+    && /\{confirm && <>[\s\S]{0,700}?onClick=\{submit\}/.test(src)
+    && /available\.map\(action => [\s\S]{0,300}?setPage\('action'\)/.test(src)
+    && [...src.matchAll(/\bsubmit\(\)|onClick=\{submit\}/g)].length === 2;
+  const reviewed = (action) => memberReviewStep(memberSurface)
+    && new RegExp(`\\b${action}: '`).test(memberGovernance.split("export const memberActionLabels")[1]?.split("};")[0] || "");
+  t("member kick is confirmed", /kick:\s*DESTRUCTIVE_ACTION\.MEMBER_KICK/.test(memberSurface) || reviewed("kick"));
+  t("member ban is confirmed", /ban:\s*DESTRUCTIVE_ACTION\.MEMBER_BAN/.test(memberSurface) || reviewed("ban"));
+  t("member mute is confirmed", /mute:\s*DESTRUCTIVE_ACTION\.MEMBER_MUTE/.test(memberSurface) || reviewed("mute"));
+  t("member set-role is confirmed", /set_role:\s*DESTRUCTIVE_ACTION\.MEMBER_SET_ROLE/.test(memberSurface) || reviewed("set_role"));
+  // A true absence still fails: a direct submit, or a third send path.
+  t("the review-step reading still catches a member action sent without asking",
+    !memberReviewStep(memberSurface.replace("page === 'note' ? submit() : setConfirm(true)", "submit()"))
+      && !memberReviewStep(`${memberSurface}\n<button onClick={submit}>Remove</button>`)
+      && !reviewed("promote"));
   t("moderation remove-target is confirmed",
     /confirm:\s*['"]moderation\.remove_target['"]/.test(catalog)
       && /await confirmDestructive\(confirm/.test(controlSurface));
   t("room archive is confirmed through the boundary", sheet.includes("DESTRUCTIVE_ACTION.ROOM_ARCHIVE"));
   t("member moderation no longer submits without asking",
-    /const confirmation = MEMBER_CONFIRMATION\[action\]/.test(memberSurface));
+    /const confirmation = MEMBER_CONFIRMATION\[action\]/.test(memberSurface) || memberReviewStep(memberSurface));
 
   const nav = read(FRONTEND("verseNav.jsx"));
   t("channel archive is confirmed through the boundary", nav.includes("DESTRUCTIVE_ACTION.CHANNEL_ARCHIVE"));
