@@ -649,7 +649,9 @@
         "direct": [],
         "viaClient": [],
         "viaImportedHelper": [
-          "useMemo"
+          "createControlRecovery",
+          "useMemo",
+          "useVerse"
         ]
       },
       "confirmation": {
