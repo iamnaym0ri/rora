@@ -1,0 +1,33 @@
+{
+  "proofRows": 53,
+  "expected": 53,
+  "allRowsHaveIosColumn": true,
+  "allOriginalCellsRetained": true,
+  "inputs": [
+    {
+      "file": "cp05-round.md",
+      "sha256": "14df114dfe338a543c53aee3a4f596eab25e4cefa045461d187435e64444e0a1"
+    },
+    {
+      "file": "cp05-setting-proof-table.md",
+      "sha256": "2da0a27de67e2b9f53d720735309dea02ca58272298c92842e58fe593b052f68"
+    },
+    {
+      "file": "cp05-installed-evidence/android-install-receipt.json",
+      "sha256": "4349bba0a9888f72eb1cad510648158b9603fd0157cf3559bf18cdc66c86d100"
+    },
+    {
+      "file": "cp05-installed-evidence/s2-23-tests-final.txt",
+      "sha256": "5f12e4b5b906554898e28585a4ecb6d1075d4926d21c58c0a26189b471451354"
+    },
+    {
+      "file": "cp05-installed-evidence/s2-23-browser-results.json",
+      "sha256": "ce65482ff31decf77d0f240736891c07818b4b4c247d4986b070e73cfd11c562"
+    },
+    {
+      "file": "android-context",
+      "sha256": "2f86b207c0b7f41668e2a344f1f47de630a1539560936e2f91f2ee38758983f8"
+    }
+  ],
+  "nativeTreeEqual": true
+}

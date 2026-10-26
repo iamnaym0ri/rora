@@ -1,0 +1,494 @@
+[
+  {
+    "file": "01-CLAUDE-READER-INVESTIGATION.md",
+    "match": true
+  },
+  {
+    "file": "02-SKILLS-AND-SOURCES.md",
+    "match": true
+  },
+  {
+    "file": "03-MAIN-B5-BOUNDARIES.md",
+    "match": true
+  },
+  {
+    "file": "04-EVIDENCE-TEMPLATES.md",
+    "match": true
+  },
+  {
+    "file": "README.md",
+    "match": true
+  },
+  {
+    "file": "downloads.json",
+    "match": true
+  },
+  {
+    "file": "vendor/anthropics--skills/skills/frontend-design/LICENSE.txt",
+    "match": true
+  },
+  {
+    "file": "vendor/anthropics--skills/skills/frontend-design/SKILL.md",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/SKILL.md",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/app-interface.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/catalog-summary.json",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/charts.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/colors.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/data-provenance.json",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/google-font-licenses.json",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/google-fonts.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/icons.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/landing.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/motion.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/phosphor-icons-upstream.json",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/products.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/react-performance.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/angular.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/astro.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/avalonia.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/flutter.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/html-tailwind.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/javafx.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/jetpack-compose.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/laravel.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/nextjs.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/nuxt-ui.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/nuxtjs.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/react-native.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/react.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/shadcn.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/svelte.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/swiftui.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/threejs.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/uno.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/uwp.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/vue.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/winui.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/stacks/wpf.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/styles.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/typography.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/ui-reasoning.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/data/ux-guidelines.csv",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/references/pro-rules.md",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/references/quick-reference.md",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/scripts/core.py",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/scripts/design_system.py",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/scripts/reasoning_contract.py",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/scripts/search.py",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/scripts/validate_data.py",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/LICENSE",
+    "match": true
+  },
+  {
+    "file": "vendor/nextlevelbuilder--ui-ux-pro-max-skill/README.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/SKILL.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/adapt.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/adapt.native.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/android.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/animate.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/audit.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/audit.native.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/bolder.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/clarify.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/colorize.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/component-review.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/craft-floor.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/craft.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/critique.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/degraded/asset-producer.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/degraded/documenter.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/degraded/finish-reviewer.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/degraded/manual-edit-applier.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/delight.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/distill.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/doctor.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/document.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/extract.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/generate.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/harden.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/hooks.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/init.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/ios.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/layout.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/live-setup.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/live.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/mode-operate.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/mode-persuade.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/mode-read.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/new-work.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/onboard.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/operate.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/optimize.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/overdrive.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/polish.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/quieter.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/region-map.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/routing.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/shape.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/typeset.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/reference/visualize.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/scripts/VERSION",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/scripts/command-metadata.json",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/scripts/data/font-index-failures.json",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/scripts/data/font-index.json",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/scripts/impeccable",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/scripts/impeccable.cmd",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/scripts/live-browser-dom.js",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/scripts/live-browser-ignores.js",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/scripts/live-browser-session.js",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/scripts/live-browser.js",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/.claude/skills/impeccable/scripts/modern-screenshot.umd.js",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/LICENSE",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/NOTICE.md",
+    "match": true
+  },
+  {
+    "file": "vendor/pbakaus--impeccable/README.md",
+    "match": true
+  },
+  {
+    "file": "vendor/vercel-labs--agent-skills/README.md",
+    "match": true
+  },
+  {
+    "file": "vendor/vercel-labs--agent-skills/package.json",
+    "match": true
+  },
+  {
+    "file": "vendor/vercel-labs--agent-skills/skills/web-design-guidelines/SKILL.md",
+    "match": true
+  },
+  {
+    "file": "vendor/vercel-labs--web-interface-guidelines/LICENSE",
+    "match": true
+  },
+  {
+    "file": "vendor/vercel-labs--web-interface-guidelines/README.md",
+    "match": true
+  },
+  {
+    "file": "vendor/vercel-labs--web-interface-guidelines/command.md",
+    "match": true
+  }
+]

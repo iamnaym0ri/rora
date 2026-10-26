@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-26T22:15:29.711961+00:00",
+  "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+  "familyBase": "3c2f91942895f242e59778b71b66d96ba0c0dd0d",
+  "sharedTree": "e3f87d826bcf133fe7b98a287a37cdc6cf80a64d",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "nativeEqualsCurrentIosHead": true,
+  "blocker": "CP05-IOS-AUTH-01",
+  "screen": "Enter iPhone Passcode for XCTest / Enable UI Automation",
+  "method": "read-only native DVT screenshot; existing prebuilt WDA test-without-building start",
+  "captureSha256": "02a40b2c51f808cb627d9e2bc725f67707043fe44becf8e6b41dda14b036f32f",
+  "buildAttempted": false,
+  "installed": false,
+  "touchOrTyping": false,
+  "freshAccountOrDraftReceipt": false,
+  "productFilesChanged": false,
+  "automationStopped": true,
+  "lockHolder": null,
+  "lastInstalledReceiptOnly": {
+    "client": "3c2f91942895f242e59778b71b66d96ba0c0dd0d",
+    "zipSha256": "21f2f0dc9c023391280e325faff97e5f29ea5b64160858b7c74708322bedbbcf",
+    "account": 28,
+    "notFreshlyReverified": true
+  },
+  "limits": [
+    "No new P2 product proof",
+    "No verdict on this client round",
+    "No CP04 or CP05 closure",
+    "No production/database/environment access",
+    "OS prerequisite must be completed on device; never send passcode"
+  ]
+}
