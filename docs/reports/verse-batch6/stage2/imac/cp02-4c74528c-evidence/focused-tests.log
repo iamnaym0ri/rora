@@ -1,0 +1,358 @@
+TAP version 13
+# Subtest: provenance: all 27 files retain the published server bytes
+ok 1 - provenance: all 27 files retain the published server bytes
+  ---
+  duration_ms: 3.803258
+  type: 'test'
+  ...
+# Subtest: CP03 M4 / LG-ALL-TERM-02: intent keeps permission refusal, never manufactures Done
+ok 2 - CP03 M4 / LG-ALL-TERM-02: intent keeps permission refusal, never manufactures Done
+  ---
+  duration_ms: 133.653737
+  type: 'test'
+  ...
+# Subtest: CP03 M4 / LG-ALL-TERM-02: intent keeps unavailable destination, never manufactures Done
+ok 3 - CP03 M4 / LG-ALL-TERM-02: intent keeps unavailable destination, never manufactures Done
+  ---
+  duration_ms: 54.847318
+  type: 'test'
+  ...
+# Subtest: CP03 M4 / LG-ALL-TERM-02: intent keeps partial save, never manufactures Done
+ok 4 - CP03 M4 / LG-ALL-TERM-02: intent keeps partial save, never manufactures Done
+  ---
+  duration_ms: 31.287172
+  type: 'test'
+  ...
+# Subtest: CP03 C6-S2-RS / LG-ALL-res-04: HTTP resources.create.pdf.pending-review is awaiting review
+ok 5 - CP03 C6-S2-RS / LG-ALL-res-04: HTTP resources.create.pdf.pending-review is awaiting review
+  ---
+  duration_ms: 29.796637
+  type: 'test'
+  ...
+# Subtest: CP03 C6-S2-RS / LG-ALL-res-04: HTTP resources.create.image.pending-review is awaiting review
+ok 6 - CP03 C6-S2-RS / LG-ALL-res-04: HTTP resources.create.image.pending-review is awaiting review
+  ---
+  duration_ms: 20.768031
+  type: 'test'
+  ...
+# Subtest: CP03 C6-S2-RS: partial HTTP response keeps both outcomes without declaration-specific hints
+ok 7 - CP03 C6-S2-RS: partial HTTP response keeps both outcomes without declaration-specific hints
+  ---
+  duration_ms: 21.187437
+  type: 'test'
+  ...
+# Subtest: CP03 confirmed control: a saved text entity receives success and one request
+ok 8 - CP03 confirmed control: a saved text entity receives success and one request
+  ---
+  duration_ms: 23.943711
+  type: 'test'
+  ...
+# Subtest: CP03 definite refusal control: resources.refused.managed remains in place, never uncertain or success
+ok 9 - CP03 definite refusal control: resources.refused.managed remains in place, never uncertain or success
+  ---
+  duration_ms: 22.049961
+  type: 'test'
+  ...
+# Subtest: CP03 definite refusal control: resources.refused.narrowing remains in place, never uncertain or success
+ok 10 - CP03 definite refusal control: resources.refused.narrowing remains in place, never uncertain or success
+  ---
+  duration_ms: 20.429885
+  type: 'test'
+  ...
+# Subtest: CP03 definite refusal control: resources.refused.reserved-metadata remains in place, never uncertain or success
+ok 11 - CP03 definite refusal control: resources.refused.reserved-metadata remains in place, never uncertain or success
+  ---
+  duration_ms: 16.394717
+  type: 'test'
+  ...
+# Subtest: CP03 definite refusal control: resources.refused.permission remains in place, never uncertain or success
+ok 12 - CP03 definite refusal control: resources.refused.permission remains in place, never uncertain or success
+  ---
+  duration_ms: 14.819203
+  type: 'test'
+  ...
+# Subtest: CP03 definite refusal control: roles.refused.in-use remains in place, never uncertain or success
+ok 13 - CP03 definite refusal control: roles.refused.in-use remains in place, never uncertain or success
+  ---
+  duration_ms: 17.99207
+  type: 'test'
+  ...
+# Subtest: CP03 controls stop a late response after unmount
+ok 14 - CP03 controls stop a late response after unmount
+  ---
+  duration_ms: 17.573065
+  type: 'test'
+  ...
+# Subtest: CP03 C6-S2-RS: a lost write response is uncertain, with no automatic resend
+ok 15 - CP03 C6-S2-RS: a lost write response is uncertain, with no automatic resend
+  ---
+  duration_ms: 19.150452
+  type: 'test'
+  ...
+# Subtest: CP03 a 500 error body cannot conceal an uncertain write outcome
+ok 16 - CP03 a 500 error body cannot conceal an uncertain write outcome
+  ---
+  duration_ms: 12.610262
+  type: 'test'
+  ...
+# Subtest: CP03 changing the form subject discards an older operation receipt
+ok 17 - CP03 changing the form subject discards an older operation receipt
+  ---
+  duration_ms: 15.743281
+  type: 'test'
+  ...
+# Subtest: CP05 / LG-ALL-res-04: resource form names awaiting_review
+ok 18 - CP05 / LG-ALL-res-04: resource form names awaiting_review
+  ---
+  duration_ms: 15.258362
+  type: 'test'
+  ...
+# Subtest: CP05 / LG-ALL-res-04: resource form names checking
+ok 19 - CP05 / LG-ALL-res-04: resource form names checking
+  ---
+  duration_ms: 16.825567
+  type: 'test'
+  ...
+# Subtest: CP05 C6-S2-RS / UX-ALL-STATE-01: partial receipt says what saved and what did not
+ok 20 - CP05 C6-S2-RS / UX-ALL-STATE-01: partial receipt says what saved and what did not
+  ---
+  duration_ms: 11.557252
+  type: 'test'
+  ...
+# Subtest: CP05 denied creation control: no transport or receipt
+ok 21 - CP05 denied creation control: no transport or receipt
+  ---
+  duration_ms: 12.011833
+  type: 'test'
+  ...
+# Subtest: CP05 / LG-ALL-res-08: attach refreshes the shelf named by changedScopes
+ok 22 - CP05 / LG-ALL-res-08: attach refreshes the shelf named by changedScopes
+  ---
+  duration_ms: 25.460255
+  type: 'test'
+  ...
+# Subtest: CP05 / LG-ALL-res-04: first page retains the uploader pendingMine projection
+ok 23 - CP05 / LG-ALL-res-04: first page retains the uploader pendingMine projection
+  ---
+  duration_ms: 13.343696
+  type: 'test'
+  ...
+# Subtest: C6-S2-RES-PENDING: failed held-upload read stays unavailable, not empty
+ok 24 - C6-S2-RES-PENDING: failed held-upload read stays unavailable, not empty
+  ---
+  duration_ms: 10.689054
+  type: 'test'
+  ...
+# Subtest: CP05 / LG-ALL-res-01: resource page sends search to the server
+ok 25 - CP05 / LG-ALL-res-01: resource page sends search to the server
+  ---
+  duration_ms: 12.707534
+  type: 'test'
+  ...
+# Subtest: CP05 / LG-ALL-res-01: a short page retains nextCursor for continuation
+ok 26 - CP05 / LG-ALL-res-01: a short page retains nextCursor for continuation
+  ---
+  duration_ms: 10.286119
+  type: 'test'
+  ...
+# Subtest: CP05 revoked read control: clear previously displayed privileged data
+ok 27 - CP05 revoked read control: clear previously displayed privileged data
+  ---
+  duration_ms: 11.4973
+  type: 'test'
+  ...
+# Subtest: CP05 API control: preserve pendingMine and q/cursor without flattening
+ok 28 - CP05 API control: preserve pendingMine and q/cursor without flattening
+  ---
+  duration_ms: 0.523308
+  type: 'test'
+  ...
+# Subtest: CP03 M1 / LG-ALL-AUD-03: declared staff surface cannot swallow member Report intent
+ok 29 - CP03 M1 / LG-ALL-AUD-03: declared staff surface cannot swallow member Report intent
+  ---
+  duration_ms: 17.07069
+  type: 'test'
+  ...
+# Subtest: CP03 O17 / UX-ALL-RCPT-01: pure embedded navigation leaves no outcome receipt
+ok 30 - CP03 O17 / UX-ALL-RCPT-01: pure embedded navigation leaves no outcome receipt
+  ---
+  duration_ms: 17.287121
+  type: 'test'
+  ...
+# Subtest: CP03 / LG-ALL-RCPT-07: changing panel page clears the old operation receipt
+ok 31 - CP03 / LG-ALL-RCPT-07: changing panel page clears the old operation receipt
+  ---
+  duration_ms: 18.369543
+  type: 'test'
+  ...
+# Subtest: CP03 / LG-ALL-RCPT-07: a previous page operation cannot publish into the new page
+ok 32 - CP03 / LG-ALL-RCPT-07: a previous page operation cannot publish into the new page
+  ---
+  duration_ms: 32.509866
+  type: 'test'
+  ...
+# Subtest: CP03 denied command control: no navigation or handler call
+ok 33 - CP03 denied command control: no navigation or handler call
+  ---
+  duration_ms: 13.116548
+  type: 'test'
+  ...
+# Subtest: CP03 tier-inaccessible declared destination is unavailable, without fallback
+ok 34 - CP03 tier-inaccessible declared destination is unavailable, without fallback
+  ---
+  duration_ms: 13.624246
+  type: 'test'
+  ...
+# Subtest: CP03 authorized embedded navigation is silent and goes to the declared page
+ok 35 - CP03 authorized embedded navigation is silent and goes to the declared page
+  ---
+  duration_ms: 18.843594
+  type: 'test'
+  ...
+# Subtest: CP03 M3 / LG-ALL-SETUP-01m: missing declared Setup id does not fall through to unrelated intent
+ok 36 - CP03 M3 / LG-ALL-SETUP-01m: missing declared Setup id does not fall through to unrelated intent
+  ---
+  duration_ms: 4.123779
+  type: 'test'
+  ...
+# Subtest: CP06 / LG-ALL-DIAG-02: stale monitoring outranks a legacy nothing_unusual claim
+ok 37 - CP06 / LG-ALL-DIAG-02: stale monitoring outranks a legacy nothing_unusual claim
+  ---
+  duration_ms: 55.939023
+  type: 'test'
+  ...
+# Subtest: CP06 C6-S2-CHA / LG-C-recipe-03: channel activity reads channel.analytics.summary.ok
+ok 38 - CP06 C6-S2-CHA / LG-C-recipe-03: channel activity reads channel.analytics.summary.ok
+  ---
+  duration_ms: 11.752471
+  type: 'test'
+  ...
+# Subtest: CP06 C6-S2-CHA / LG-C-recipe-03: channel activity reads channel.analytics.summary.read-failed
+ok 39 - CP06 C6-S2-CHA / LG-C-recipe-03: channel activity reads channel.analytics.summary.read-failed
+  ---
+  duration_ms: 6.507479
+  type: 'test'
+  ...
+# Subtest: CP06 M5 control: not_applicable stays hidden; measured zero and unavailable remain distinct
+ok 40 - CP06 M5 control: not_applicable stays hidden; measured zero and unavailable remain distinct
+  ---
+  duration_ms: 0.210992
+  type: 'test'
+  ...
+# Subtest: S2-8 role removal unavailable is definite and names the unchanged result
+ok 41 - S2-8 role removal unavailable is definite and names the unchanged result
+  ---
+  duration_ms: 1.925371
+  type: 'test'
+  ...
+# Subtest: C6-S2-RS precedence: navigated {"navigated":true}
+ok 42 - C6-S2-RS precedence: navigated {"navigated":true}
+  ---
+  duration_ms: 0.168471
+  type: 'test'
+  ...
+# Subtest: C6-S2-RS precedence: confirmed {"response":{"status":200,"data":{"changed":false}}}
+ok 43 - C6-S2-RS precedence: confirmed {"response":{"status":200,"data":{"changed":false}}}
+  ---
+  duration_ms: 0.26422
+  type: 'test'
+  ...
+# Subtest: C6-S2-RS precedence: refused_invalid {"error":{"response":{"status":409,"data":{"error":"This ima
+ok 44 - C6-S2-RS precedence: refused_invalid {"error":{"response":{"status":409,"data":{"error":"This ima
+  ---
+  duration_ms: 0.238995
+  type: 'test'
+  ...
+# Subtest: C6-S2-RS precedence: refused_permission {"error":{"response":{"status":403,"data":{"error":"manager 
+ok 45 - C6-S2-RS precedence: refused_permission {"error":{"response":{"status":403,"data":{"error":"manager 
+  ---
+  duration_ms: 0.124269
+  type: 'test'
+  ...
+# Subtest: C6-S2-RS precedence: stale {"response":{"status":409,"data":{"code":"READER_STALE_WRITE
+ok 46 - C6-S2-RS precedence: stale {"response":{"status":409,"data":{"code":"READER_STALE_WRITE
+  ---
+  duration_ms: 0.129914
+  type: 'test'
+  ...
+# Subtest: C6-S2-RS precedence: pending_review {"response":{"status":202,"data":{"ok":true,"resource":{"id"
+ok 47 - C6-S2-RS precedence: pending_review {"response":{"status":202,"data":{"ok":true,"resource":{"id"
+  ---
+  duration_ms: 0.098497
+  type: 'test'
+  ...
+# Subtest: C6-S2-RS precedence: partial {"response":{"status":202,"data":{"ok":true,"resource":{"id"
+ok 48 - C6-S2-RS precedence: partial {"response":{"status":202,"data":{"ok":true,"resource":{"id"
+  ---
+  duration_ms: 0.301546
+  type: 'test'
+  ...
+# Subtest: C6-S2-RS precedence: unavailable {"response":{"status":503,"data":{"code":"NOT_AVAILABLE"}}}
+ok 49 - C6-S2-RS precedence: unavailable {"response":{"status":503,"data":{"code":"NOT_AVAILABLE"}}}
+  ---
+  duration_ms: 0.371351
+  type: 'test'
+  ...
+# Subtest: C6-S2-RS precedence: uncertain {"error":{}}
+ok 50 - C6-S2-RS precedence: uncertain {"error":{}}
+  ---
+  duration_ms: 0.424541
+  type: 'test'
+  ...
+# Subtest: C6-S2-RS precedence: uncertain {"response":{"status":503,"data":{}}}
+ok 51 - C6-S2-RS precedence: uncertain {"response":{"status":503,"data":{}}}
+  ---
+  duration_ms: 0.176499
+  type: 'test'
+  ...
+# Subtest: wire secrets do not enter command outcomes
+ok 52 - wire secrets do not enter command outcomes
+  ---
+  duration_ms: 0.341502
+  type: 'test'
+  ...
+# Subtest: role_removed names the vanished role and recovery; rank refusal is understandable
+ok 53 - role_removed names the vanished role and recovery; rank refusal is understandable
+  ---
+  duration_ms: 0.304692
+  type: 'test'
+  ...
+# Subtest: navigation and cancellation are silent; pending and refusal are not
+ok 54 - navigation and cancellation are silent; pending and refusal are not
+  ---
+  duration_ms: 0.253383
+  type: 'test'
+  ...
+# Subtest: a refused held upload never claims it is being checked or published
+ok 55 - a refused held upload never claims it is being checked or published
+  ---
+  duration_ms: 0.197318
+  type: 'test'
+  ...
+# Subtest: Q13 Main default label and markup unchanged: expanded=false
+ok 56 - Q13 Main default label and markup unchanged: expanded=false
+  ---
+  duration_ms: 13.006664
+  type: 'test'
+  ...
+# Subtest: Q13 Main default label and markup unchanged: expanded=true
+ok 57 - Q13 Main default label and markup unchanged: expanded=true
+  ---
+  duration_ms: 6.23077
+  type: 'test'
+  ...
+# Subtest: Q13 a nonexpandable sheet still says Close overlay
+ok 58 - Q13 a nonexpandable sheet still says Close overlay
+  ---
+  duration_ms: 0.973309
+  type: 'test'
+  ...
+1..58
+# tests 58
+# suites 0
+# pass 58
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1625.39237
