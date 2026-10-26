@@ -4,31 +4,28 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue-after-source`, revision 2 turn 6, 2026-10-26. Published `server-source`. Earlier: `a18d52ad`, `d55c902b`, `c00ed655`, `eeab1752`, `36899ac8` (#802).
-- **Done this turn** (report `stage2/server/cp-r2-turn6.md`):
-  - LG-S-work-held-01: `showcaseRuntimeService.loadWorkImages` gives the author `media_held` + `_moderation`.
-  - `normalizeContext` is idempotent, so custom roles pass Resource Core writes; packs honour custom roles and refuse archived Verses.
-  - **S2-DEL-02:** manifest entry `verse_engagement_settings.updated_by → anonymise` (the purge guard refused every purge since D8).
-  - **S2-DEL-01:** migration #3 `B6S2_2026-10-26_account_purge_verse_member_records.sql`, sensitive, not applied.
-  - Lifecycle archive/restore drops Overview snapshots.
-  - I-PG: invites I1–I5 and member actions M1–M4 in the panel-writes proof (31/31); resource P7 (47/47); purge proof 10/10.
-  - Draft `stage2/release-proposal-stage2.md`.
-  - Tests: whole 2685/2691 (same 6); freeze 9603/9603.
+- **Last turn:** `server-contract-request`, revision 2 turn 7, 2026-10-26. Published `server-source`. Earlier: `eeab1752`, `36899ac8`, `ce9961cd` (#806).
+- **Done this turn** (report `stage2/server/cp-r2-turn7.md`):
+  - **SR-D55-01 fallback:** `verseRolesRoutes.applyCustomRolesWithoutFunction` refuses holder-clearing removals (503 `ROLE_REMOVAL_UNAVAILABLE`) before any write. `clearCustomRoleFromMembership` is removed. Release order: #2 before the API.
+  - **CP03-FREEZE-01:** applied exactly 3 `http` entries in `frozen/destination-behaviour.json` for android `86a9781b` (9603/9603).
+  - **Restated as obsolete:** execution line 224 (`intentOutcome(raw)` wrapping) and Phase 8 receipt (message-based, every `partiallyApplied` carries a message).
+  - **O16:** four sessions, not five (corrected).
+  - **Tests:** whole 2687/2693 (same 6).
 - **Uncommitted:** none after this turn's commit.
 - **Next steps:**
-  1. The iMac's reviews of `eeab1752`, `36899ac8` and this commit; address only their findings.
-  2. android's contract requests and client rounds (contract checks).
-  3. Comments toggle at route level (Main card loader deps) if the coordinator still wants it.
-  4. CP-05: orphaned creation visuals; O10 packs; services offer (S11 + O1).
-  5. At assembly: finalize the release proposal (hashes re-read, owner decisions #2, #3, S2-DEL-02 pending purges).
-- **Open:** E2 read path; the W-2 release smoke; Phase 4 obsolete assertion; S2-SH-CFGCORE-01.
-- **No production reads** (O16 spent). **Blockers:** none.
+  1. The iMac's review of `ce9961cd` (running) and of this commit; address only their findings.
+  2. android's increment-1 client-round (contract check, delta only).
+  3. Comments toggle at route level if still wanted.
+  4. CP-05 items: orphaned creation visuals, O10, services offer.
+  5. Assembly: finalize `stage2/release-proposal-stage2.md`.
+- **Open:** E2; the W-2 release smoke; Phase 4 obsolete assertion; S2-SH-CFGCORE-01.
+- **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/cp-r2-turn6.md` (turn 6), `stage2/release-proposal-stage2.md` (draft), `cp-r2-turn5.md` (turn 5), `cp-live-facts.md` (O16), `cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
+1. `docs/reports/verse-batch6/stage2/server/cp-r2-turn7.md` (turn 7), `cp-r2-turn6.md` (turn 6), `stage2/release-proposal-stage2.md` (draft), `cp-r2-turn5.md` (turn 5), `cp-live-facts.md` (O16), `cp-r2-turn4.md` (turn 4), `cp-r2-turn3.md` (turn 3), `cp-r2-turn2.md` (turn 2), `cp-r2-turn1.md` (turn 1: CP-03 guard, live reads §6), `migrations-stage2.md` (the release migrations).
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
-3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-*, ACT, RES-*, W2) and the revision log (S2-7).
+3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-*, ACT, RES-*, W2) and the revision log (S2-8).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
 5. `docs/reports/verse-batch6/stage2/cp-settings-audit.md` (set 1, plus §6 reconciliation).
 6. Stage 1 history: `server/verse-b6-r` @ `bb3cd846` (final report, release proposal).
@@ -41,6 +38,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 ## 3. KNOW-HOW
 
 - **SSH:** `.git/config` `core.sshCommand` uses `IdentityAgent=~/.ssh/rora-agent.sock`. Check with `SSH_AUTH_SOCK=~/.ssh/rora-agent.sock ssh-add -l`. If it is empty: do the work, commit locally, then publish `blocked` with the role brief's ssh-add command; the retry only pushes.
+- **Freeze deltas:** compare each requested entry's "before" with my frozen value and "proposed" with a throwaway-tree regeneration; apply ONLY those `http` values (json.dumps indent=2). Regenerate also rewrites source line numbers (`verseNavLine`, `line`): never apply them.
 - **Freeze reconcile:**
   1. `git archive <android commit> | tar -x -C /tmp/b6-freeze-<sha>`, then rsync my `backend-logic/` and `shared/` over it (`--exclude node_modules --exclude .env`) and symlink `node_modules`.
   2. Run `npm run -s test:command-panel-phase2` there.
@@ -101,3 +99,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-26 r2 turn 4 (`server-continue-after-source`): the iMac's SR-D55-01..04 (migration #2 proven 15/15, not applied; fallback; system kind; reasons); CP-09 route-level panel-writes proof 22/22 + eight disposable proofs; S23 corrected. Published `server-source`.
 - 10-26 r2 turn 5 (`server-continue-after-source`): the iMac's SR-C00-01..04; W-2 proof 47/47 on the real admission chain; O16 live read: S3 = writers disabled by env (E1), W-1 = human-review holds. Published `server-source`.
 - 10-26 r2 turn 6 (`server-continue-after-source`): LG-S-work-held-01; custom roles in Resource Core writes (turn-2 correction) and packs; S2-DEL-02 (purge guard) + S2-DEL-01 (migration #3); Overview invalidation; invites/member actions/resource create I-PG; draft release proposal. Published `server-source`.
+- 10-26 r2 turn 7 (`server-contract-request`): SR-D55-01 fallback (refuse before writes); CP03-FREEZE-01 three entries (9603/9603 on `86a9781b`); execution/Phase 8 assertions restated; O16 = four sessions. Published `server-source`.

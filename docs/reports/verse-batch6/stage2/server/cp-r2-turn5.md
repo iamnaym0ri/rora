@@ -25,7 +25,7 @@ Notes:
 
 ## 2. O16: the live read (owner grant, #120)
 
-Five `READ ONLY` sessions. Each confirmed `transaction_read_only = on` before any query and was rolled back. Credentials were loaded inside the process only, never printed or copied. Railway was read through `/health`, the deployment list and exact-string log searches; **no variable value was read**. Every result is sanitized: `cp-live-facts.md`. Exact queries and outputs: `stage2/evidence/o16/`. The exception ends with this turn.
+Four `READ ONLY` sessions (corrected 26 Oct: this said five; one follow-up ran, not two). Each confirmed `transaction_read_only = on` before any query and was rolled back. Credentials were loaded inside the process only, never printed or copied. Railway was read through `/health`, the deployment list and exact-string log searches; **no variable value was read**. Every result is sanitized: `cp-live-facts.md`. Exact queries and outputs: `stage2/evidence/o16/`. The exception ends with this turn.
 
 - **S3 (monitoring): cause found.**
   - The live API (deployment `5a09f517`, R `9a2ca7cc`) logged at start: *"Platform heartbeat and probe writers are DISABLED by DISABLE_PLATFORM_TELEMETRY_WRITERS=1"*.

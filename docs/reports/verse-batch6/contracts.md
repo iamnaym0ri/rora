@@ -795,7 +795,8 @@ Client: lock the id field after creation; edit the label instead. Before saving 
 
 **How it's enforced (S2-5, iMac SR-D55-01/02):**
 - With migration #2 (`apply_verse_custom_roles_v1`) the checks, the role save and the holder clears are **one database transaction**. Holders are counted inside it (any number of rows; no response cap). A confirmed removal deletes only the `custom_role` key from rows that still carry that id, so a timeout, a note or a reassignment written meanwhile is kept. An assignment of the removed id arriving during the removal is refused (`409 role_removed`, C6-S2-GOV-ASSIGN).
-- Without the migration (an API deployed first) the API path keeps the same answers: it reads every holder page by page in id order, and clears each holder from its current row only if it still carries the removed id. A clear the database didn't acknowledge is counted in `uncleared`, never as done.
+- **Without the migration** (S2-8, iMac SR-D55-01 fallback): clearing holders can't be made atomic there, so **a change that would clear any holder is refused before anything is written**: `503 {code:"ROLE_REMOVAL_UNAVAILABLE", reason:"holder_clear_requires_upgrade", roles:[{id, holderCount}]}`. Everything that clears nobody still saves: new roles, label and capability edits, removing a role nobody holds. The read-only answers (`ROLE_IN_USE`, `ROLE_ID_HAS_HOLDERS`, `REMOVE_ROLE_ID_NOT_REMOVED`, `ROLE_HOLDERS_UNAVAILABLE`) are unchanged. Fixture `roles.removal-unavailable.json`. **Release order: migration #2 before the API** (the API is safe without it, only less capable).
+- *Superseded (S2-5 to S2-7):* the fallback used to clear each holder from a fresh read of its row. That narrowed, but didn't close, the window in which a concurrent timeout or reassignment could be erased.
 - `GET /roles` `holderCount` is counted from the same complete read (it was capped at 1,000 rows); `null` still means "couldn't count".
 
 #### C6-S2-GOV-REPORTS What each report is about (S20, LG-C-mod-02)
@@ -914,6 +915,7 @@ A Reader or Showcase work published through `POST /verses/aesthetic/posts/create
 
 | Revision | Date | Commit | What changed |
 |---|---|---|---|
+| S2-8 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 7 (iMac #805): C6-S2-GOV-ROLES. Without migration #2, holder-clearing removals are refused before any write (`503 ROLE_REMOVAL_UNAVAILABLE`); the unsafe fallback clear is removed; release order: #2 before the API. Fixture `roles.removal-unavailable` |
 | S2-7 | 2026-10-26 | this revision's commit (`server/verse-b6-s2`) | Revision 2 turn 6:
 - C6-S2-WORK-HELD (new);
 - C6-S2-GOV-ASSIGN: custom roles in resource packs, and the correction that Resource Core writes refused custom roles until now;

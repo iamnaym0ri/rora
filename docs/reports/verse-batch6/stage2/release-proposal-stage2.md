@@ -29,9 +29,9 @@ Rollbacks:
 | 3r | `…account_purge_verse_member_records.rollback.sql` | `043f8a55b0f43985ff0f311e3fd556c4d79bb067fc18facbb4e9c9e05da9324d` | Erasure already done stays done |
 
 **Order and why:**
-- **Before the API:** #1, #2 and #3, in any order. Each is independent, and the API works with or without each:
+- **Before the API:** #1, #2 and #3, in any order among themselves. **#2 must precede the API** (corrected 26 Oct). The API stays safe without each, only less capable:
   - without #1: two or more attachments answer a typed 503;
-  - without #2: the API falls back to complete paged holder reads;
+  - without #2: removing a role that members hold is refused (`503 ROLE_REMOVAL_UNAVAILABLE`, nothing written); other role changes save;
   - without #3: the purge works as today.
 - **Then the API.**
 - **Then W-2 enabling:** the client's `maxFiles` goes to 5 only after #1's live receipt.

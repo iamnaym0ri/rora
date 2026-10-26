@@ -5153,35 +5153,6 @@ export function isMissingDatabaseFunction(error) {
   return ["PGRST202", "42883"].includes(String(error?.code || ""));
 }
 
-// The pre-migration clear (SR-D55-01): reads the membership's CURRENT row and
-// writes it back without `custom_role` only while it still carries `roleId`, so
-// anything written since the holder list was read (a timeout, a different role)
-// is kept. Answers "cleared", "not_holder", or "unacknowledged" when the write
-// returned no row (never counted as cleared).
-export async function clearCustomRoleFromMembership({ membershipId, roleId, actorUserId }, db = supabase) {
-  const { data: current, error } = await db
-    .from("verse_memberships")
-    .select("id, role, status, metadata")
-    .eq("id", membershipId)
-    .maybeSingle();
-  if (error) throw error;
-  const metadata = current?.metadata && typeof current.metadata === "object" ? { ...current.metadata } : {};
-  if (!current || String(metadata.custom_role ?? "").trim().toLowerCase() !== String(roleId)) return "not_holder";
-  delete metadata.custom_role;
-  metadata.custom_role_previous = String(roleId);
-  metadata.role_changed_by = actorUserId;
-  metadata.role_changed_at = new Date().toISOString();
-  const { data: written, error: writeError } = await db.rpc("mutate_self_verse_membership_v1", {
-    p_membership_id: Number(membershipId),
-    p_role: current.role,
-    p_status: current.status,
-    p_metadata: metadata,
-  });
-  if (writeError) throw writeError;
-  const row = Array.isArray(written) ? written[0] : written;
-  return row && !(row.metadata && Object.prototype.hasOwnProperty.call(row.metadata, "custom_role")) ? "cleared" : "unacknowledged";
-}
-
 // PHASE 11UX Phase 3 — Verse membership listing (used by the Member rail
 // to render truthful owner / mod / member groups instead of a static
 // placeholder set). Caller is expected to be a verse member.

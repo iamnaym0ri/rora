@@ -4,7 +4,7 @@ The owner's grant O16 (25 Oct, verbatim: "allow the relay server to run the read
 
 **How it ran:**
 - **Credentials.** The backend's existing connection setting was parsed into a local object inside the read process and handed to `pg`. It was never printed, logged, copied or put into the shell environment.
-- **Transactions.** Five sessions in all (schema probe, bundle, S3 catalog, two follow-ups). Each was one `BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY` with a 30-second statement timeout, and each checked `transaction_read_only = on` before any query (all five answered `on`), then `ROLLBACK`.
+- **Transactions.** **Four** sessions in all: schema probe, bundle, S3 catalog, one follow-up. (Corrected 26 Oct, iMac #805: this said five with "two follow-ups"; only one follow-up ran, and the four receipts in `evidence/o16/` are all of them.) Each was one `BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY` with a 30-second statement timeout, and each checked `transaction_read_only = on` before any query (all four answered `on`), then `ROLLBACK`.
 - **Railway.** For S3's worker state, the `/health` endpoint and read-only CLI calls: the deployment list, and the live deployment's log searched for four exact heartbeat strings. No variable was read.
 - **Nothing else.** No write, DDL, migration, held-media release, restart, environment change or deploy.
 

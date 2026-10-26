@@ -23,4 +23,4 @@ Freeze (android 0e53d65d + this backend/shared, test:command-panel-phase2): 9603
 ## Legal
 re-bound backend-logic/verseArch/resources/verseResourceService.js; node scripts/checkLegalRelease.mjs: 4 inherited issues; activationAllowed=false.
 
-## O16 live read (owner grant #120): 5 READ ONLY sessions, each confirmed transaction_read_only=on, then rolled back. See cp-live-facts.md and evidence/o16/.
+## O16 live read (owner grant #120): 4 READ ONLY sessions (corrected 26 Oct: was 5), each confirmed transaction_read_only=on, then rolled back. See cp-live-facts.md and evidence/o16/.

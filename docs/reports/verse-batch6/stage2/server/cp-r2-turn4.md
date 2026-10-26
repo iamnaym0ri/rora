@@ -17,7 +17,7 @@ Branch `server/verse-b6-s2`; commit: see the handoff. The iMac re-reviews only t
 
 Contracts: C6-S2-GOV-ROLES (how it's enforced), C6-S2-GOV-ASSIGN (the reason list, `role_removed`), C6-S2-GOV-RANK, C6-S2-ACT; revision **S2-5**. Migration ledger: `migrations-stage2.md` #2 / #2r, with owner-run checks.
 
-**Migration #2 is written and proven, NOT applied** (release only, under the owner's grant). It patches an authorization function, so it is **named separately for the owner's decision**. It does no backfill and no row rewrite at apply time. The API works in either deploy order: the fallback above keeps the same answers.
+**Migration #2 is written and proven, NOT applied** (release only, under the owner's grant). It patches an authorization function, so it is **named separately for the owner's decision**. It does no backfill and no row rewrite at apply time. The API works in either deploy order: the fallback above keeps the same answers. *(Corrected in turn 7, iMac #805: that fallback wasn't atomic. Without #2 the API now refuses holder-clearing removals before any write, and the release order is #2 before the API; see `cp-r2-turn7.md`.)*
 
 ## 2. CP-09: disposable-database proofs
 

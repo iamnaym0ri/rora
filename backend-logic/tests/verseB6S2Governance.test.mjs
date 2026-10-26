@@ -372,14 +372,32 @@ describe("ROLE-ID: role identity on PUT /verses/:id/roles", () => {
     expect(row("CURATOR").metadata.custom_role).toBe("curator");
   });
 
-  test("confirmed: the role goes, its holder stays as a member, and the id is cleared from the row", async () => {
+  // The clear itself is the database function's (one transaction; proven in
+  // verseCustomRoleIdentityPgProof R2–R6 and the panel-writes proof R1–R6).
+  // Here: the route maps its answer.
+  test("confirmed (database function present): 200 completed with the cleared holders", async () => {
+    mocks.memory = createMemoryTables(seed(), { rpc: {
+      apply_verse_custom_roles_v1: () => ({ ok: true, roles: [ROLES[1]], removedRoleIds: ["helper"], clearedHolders: { helper: 1 } }),
+      lifecycle_hidden_subjects: () => [] } });
     const res = await put({ roles: [ROLES[1]], removeRoleIds: ["helper"] });
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ removedRoleIds: ["helper"], clearedHolders: { helper: 1 }, outcome: { state: "completed" } });
-    expect(governanceIds()).toEqual(["curator"]);
-    expect(row("HELPER")).toMatchObject({ role: "member", status: "active" });
-    expect(row("HELPER").metadata).toMatchObject({ custom_role_previous: "helper" });
-    expect(row("HELPER").metadata.custom_role).toBeUndefined();
+    expect(res.body).toMatchObject({ roles: [{ id: "curator" }], removedRoleIds: ["helper"], clearedHolders: { helper: 1 }, outcome: { state: "completed" } });
+  });
+
+  // iMac SR-D55-01 (fallback): without the function, a removal that would
+  // clear a holder is refused BEFORE any write; nothing else can be erased.
+  test("without the database function: a confirmed removal of a held role → 503 ROLE_REMOVAL_UNAVAILABLE; governance and holders untouched", async () => {
+    const mutations = [];
+    mocks.memory = createMemoryTables(seed(), { rpc: {
+      mutate_self_verse_membership_v1: (args) => { mutations.push(args); return []; },
+      lifecycle_hidden_subjects: () => [] } });
+    const governanceBefore = JSON.stringify(mocks.memory.tables.verses[0].governance);
+    const res = await put({ roles: [ROLES[1]], removeRoleIds: ["helper"] });
+    expect(res.status).toBe(503);
+    expect(res.body).toMatchObject({ code: "ROLE_REMOVAL_UNAVAILABLE", reason: "holder_clear_requires_upgrade", roles: [{ id: "helper", holderCount: 1 }] });
+    expect(JSON.stringify(mocks.memory.tables.verses[0].governance)).toBe(governanceBefore);
+    expect(mutations).toEqual([]);
+    expect(row("HELPER").metadata.custom_role).toBe("helper");
   });
 
   test("relabelling keeps the id and its holders", async () => {
@@ -456,29 +474,44 @@ describe("SR-D55: the iMac's findings on d55c902b", () => {
     expect(count.curator).toBe(1002);
   });
 
-  test("SR-D55-01 (fallback path): a timeout written after the holders were listed survives the clear", async () => {
-    const holders = await verseModel.listCustomRoleHolderRows({ verseId: VERSE, metadataKey: "custom_role" });
-    const helper = holders.find((h) => h.customRoleId === "helper");
-    row("HELPER").metadata = { ...row("HELPER").metadata, muted_until: "2999-01-01T00:00:00.000Z", mute_note: "concurrent" };
-    expect(await verseModel.clearCustomRoleFromMembership({ membershipId: helper.id, roleId: "helper", actorUserId: U.OWNER })).toBe("cleared");
-    expect(row("HELPER").metadata).toMatchObject({ muted_until: "2999-01-01T00:00:00.000Z", mute_note: "concurrent", custom_role_previous: "helper" });
-    expect(row("HELPER").metadata.custom_role).toBeUndefined();
+  // The iMac's two interleavings (#805): a timeout, and a reassignment,
+  // committed between the holder read and what used to be the clear. The
+  // fallback no longer writes anything for this change, so neither is lost.
+  test.each([
+    ["a timeout", (m) => ({ ...m, muted_until: "2999-01-01T00:00:00.000Z", mute_note: "concurrent" })],
+    ["a reassignment to curator", (m) => ({ ...m, custom_role: "curator" })],
+  ])("SR-D55-01 (fallback): %s committed during the change is kept; the answer is 503, never 200 completed", async (_label, concurrent) => {
+    const mutations = [];
+    mocks.memory = createMemoryTables(seed(), { rpc: {
+      mutate_self_verse_membership_v1: (args) => { mutations.push(args); return []; },
+      lifecycle_hidden_subjects: () => [] } });
+    const read = verseModel.listCustomRoleHolderRows;
+    const spy = vi.spyOn(verseModel, "listCustomRoleHolderRows");
+    spy.mockImplementation(async (...args) => {
+      const rows = await read(...args);
+      row("HELPER").metadata = concurrent(row("HELPER").metadata); // commits right after the read
+      return rows;
+    });
+    try {
+      const res = await put({ roles: [ROLES[1]], removeRoleIds: ["helper"] });
+      expect(res.status).toBe(503);
+      expect(res.body.code).toBe("ROLE_REMOVAL_UNAVAILABLE");
+    } finally { spy.mockRestore(); }
+    expect(mutations).toEqual([]);
+    expect(row("HELPER").metadata).toEqual(concurrent(seed().verse_memberships.find((m) => m.user_id === U.HELPER).metadata));
+    expect(mocks.memory.tables.verses[0].governance.roles.map((r) => r.id)).toEqual(["helper", "curator"]);
   });
 
-  test("SR-D55-01 (fallback path): a holder reassigned since the listing is not cleared", async () => {
-    const holders = await verseModel.listCustomRoleHolderRows({ verseId: VERSE, metadataKey: "custom_role" });
-    const helper = holders.find((h) => h.customRoleId === "helper");
-    row("HELPER").metadata = { custom_role: "curator" };
-    expect(await verseModel.clearCustomRoleFromMembership({ membershipId: helper.id, roleId: "helper", actorUserId: U.OWNER })).toBe("not_holder");
-    expect(row("HELPER").metadata.custom_role).toBe("curator");
-  });
-
-  test("an unacknowledged clear is reported as not cleared (partial), never as done", async () => {
-    mocks.memory = createMemoryTables(seed(), { rpc: { mutate_self_verse_membership_v1: () => [], lifecycle_hidden_subjects: () => [] } });
-    const res = await put({ roles: [ROLES[1]], removeRoleIds: ["helper"] });
-    expect(res.status).toBe(200);
-    expect(res.body.outcome).toMatchObject({ state: "partially_applied", uncleared: { helper: 1 } });
-    expect(res.body.clearedHolders).toEqual({});
+  test("without the database function: changes that clear nobody still save (new role, relabel, removing an unheld role)", async () => {
+    mocks.memory = createMemoryTables(seed(), { rpc: { lifecycle_hidden_subjects: () => [] } });
+    const added = await put({ roles: [...ROLES, { id: "greeter", label: "Greeter", capabilities: ["verse.members.view"] }] });
+    expect(added.status).toBe(200);
+    const relabelled = await put({ roles: [ROLES[0], { ...ROLES[1], label: "Archivist" }, { id: "greeter", label: "Greeter", capabilities: ["verse.members.view"] }] });
+    expect(relabelled.status).toBe(200);
+    const removedUnheld = await put({ roles: [ROLES[0], { ...ROLES[1], label: "Archivist" }] });
+    expect(removedUnheld.status).toBe(200);
+    expect(removedUnheld.body).toMatchObject({ removedRoleIds: ["greeter"], outcome: { state: "completed" } });
+    expect(mocks.memory.tables.verses[0].governance.roles.map((r) => [r.id, r.label])).toEqual([["helper", "Helper"], ["curator", "Archivist"]]);
   });
 
   test("the database path's refusals map to the same answers (apply_verse_custom_roles_v1 present)", async () => {
@@ -641,7 +674,15 @@ describe("cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIX
       await request(app).put(`/verses/${VERSE}/roles`).set(as(U.OWNER)).send({ roles: [ROLES[1]] }));
   });
   test("roles.removed.confirmed", async () => {
+    // The database function's answer (migration #2), as the route maps it.
+    mocks.memory = createMemoryTables(seed(), { rpc: {
+      apply_verse_custom_roles_v1: () => ({ ok: true, roles: [ROLES[1]], removedRoleIds: ["helper"], clearedHolders: { helper: 1 } }),
+      lifecycle_hidden_subjects: () => [] } });
     check("roles.removed.confirmed", "C6-S2-GOV-ROLES", "confirmed", "Removing it with `removeRoleIds`: the holder stays as a member.",
+      await request(app).put(`/verses/${VERSE}/roles`).set(as(U.OWNER)).send({ roles: [ROLES[1]], removeRoleIds: ["helper"] }));
+  });
+  test("roles.removal-unavailable", async () => {
+    check("roles.removal-unavailable", "C6-S2-GOV-ROLES", "unavailable", "Before migration #2: removing a role members hold is refused, nothing written.",
       await request(app).put(`/verses/${VERSE}/roles`).set(as(U.OWNER)).send({ roles: [ROLES[1]], removeRoleIds: ["helper"] }));
   });
   test("members.refused.not-active", async () => {

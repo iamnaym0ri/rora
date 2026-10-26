@@ -215,9 +215,9 @@ router.put(
         return res.status(500).json({ error: "Roles could not be saved", traceId: tid });
       }
       // The database function isn't installed yet (an API deployed before the
-      // release migration). The fallback reads every holder (paged to the end)
-      // and clears each from its CURRENT row, but it can't be one transaction.
-      applied = await applyCustomRolesWithoutFunction({ verseId, userId, before, nextRoles, confirmed, verse });
+      // release migration). The fallback saves only changes that clear nobody
+      // and refuses the rest, typed, before any write (see below).
+      applied = await applyCustomRolesWithoutFunction({ verseId, before, nextRoles, confirmed, verse });
       if (applied.httpStatus) return res.status(applied.httpStatus).json({ ...applied.body, traceId: tid });
     }
     if (applied?.ok === false) {
@@ -268,12 +268,16 @@ router.put(
   }),
 );
 
-// The pre-migration path (apply_verse_custom_roles_v1 absent). It keeps the
-// same answers: every holder is read, paged to the end (an incomplete read
-// refuses with 503 rather than guessing), and each holder of a removed role is
-// cleared from its CURRENT row, only if it still carries that id; a clear the
-// database didn't acknowledge is reported as not cleared.
-async function applyCustomRolesWithoutFunction({ verseId, userId, before, nextRoles, confirmed, verse }) {
+// The pre-migration path (apply_verse_custom_roles_v1 absent). Without the
+// database function, clearing a removed role from its holders can't be made
+// atomic: a timeout or a reassignment committed between reading a holder and
+// writing it back would be erased (iMac SR-D55-01, fallback). So a change that
+// would have to clear any holder is REFUSED here, typed, before anything is
+// written. Everything that clears nobody still saves: new roles, label and
+// capability edits, and removing a role nobody holds. The read-only answers
+// (ROLE_IN_USE, ROLE_ID_HAS_HOLDERS, REMOVE_ROLE_ID_NOT_REMOVED) are the same
+// as with the function. Release order: migration #2 before this API.
+async function applyCustomRolesWithoutFunction({ verseId, before, nextRoles, confirmed, verse }) {
   const removedIds = before.map((role) => role.id).filter((id) => !nextRoles.some((role) => role.id === id));
   const createdIds = nextRoles.map((role) => role.id).filter((id) => !before.some((role) => role.id === id));
   const notRemoved = confirmed.filter((id) => !removedIds.includes(id));
@@ -294,6 +298,13 @@ async function applyCustomRolesWithoutFunction({ verseId, userId, before, nextRo
   if (unconfirmed.length) return { ok: false, code: "ROLE_IN_USE", roles: unconfirmed };
   const retired = createdIds.filter((id) => anyHolders(id) > 0).map((id) => ({ id, holderCount: anyHolders(id) }));
   if (retired.length) return { ok: false, code: "ROLE_ID_HAS_HOLDERS", roles: retired };
+  const needsClearing = removedIds.filter((id) => anyHolders(id) > 0).map((id) => ({ id, holderCount: anyHolders(id) }));
+  if (needsClearing.length) {
+    return { httpStatus: 503, body: {
+      error: "Removing a role that members hold isn't available yet. Nothing was changed.",
+      code: "ROLE_REMOVAL_UNAVAILABLE", reason: "holder_clear_requires_upgrade", roles: needsClearing,
+    } };
+  }
 
   try {
     await verseModel.patchVerseAdminConfig(verseId, { governance: mergeVerseGovernance(verse.governance, { roles: nextRoles }) });
@@ -301,19 +312,7 @@ async function applyCustomRolesWithoutFunction({ verseId, userId, before, nextRo
     logger.error({ err: error, verseId, where: "verseRolesRoutes.write" }, "Role definition write failed");
     return { httpStatus: 500, body: { error: "Roles could not be saved" } };
   }
-  const cleared = {};
-  const notCleared = {};
-  for (const row of holderRows.filter((entry) => removedIds.includes(entry.customRoleId))) {
-    try {
-      const result = await verseModel.clearCustomRoleFromMembership({ membershipId: row.id, roleId: row.customRoleId, actorUserId: userId });
-      if (result === "cleared") cleared[row.customRoleId] = (cleared[row.customRoleId] || 0) + 1;
-      else if (result !== "not_holder") notCleared[row.customRoleId] = (notCleared[row.customRoleId] || 0) + 1;
-    } catch (error) {
-      logger.warn({ err: error, verseId, where: "verseRolesRoutes.clearHolder" }, "Removed role could not be cleared from a holder");
-      notCleared[row.customRoleId] = (notCleared[row.customRoleId] || 0) + 1;
-    }
-  }
-  return { ok: true, roles: nextRoles, removedRoleIds: removedIds, clearedHolders: cleared, unclearedHolders: notCleared };
+  return { ok: true, roles: nextRoles, removedRoleIds: removedIds, clearedHolders: {}, unclearedHolders: {} };
 }
 
 export default router;
