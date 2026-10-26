@@ -4,16 +4,16 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-contract-request`, revision 2 turn 17, 2026-10-26 (android #864, client `715df451`): **server-source**. Report `stage2/server/cp-r2-turn17.md`.
-- **Done:** CP03-FREEZE-03 (one entry; 9603/9603 on `715df451`); desk check of `createControlRecovery` (pass per C6-OPS; RC-REC-01 P2 to android: attribution for non-final / own decisions); SR-S214-01 (`MODERATION_DECISION_UNAVAILABLE` + fixture); SR-AD8-TEST-01 (L3 calendar days; `PROOF_SESSION_TZ`). Contract S2-16. Vitest 2762/2768 (6 inherited). iMac #860 passed `ad8a093d`.
+- **Last turn:** `server-review-round`, revision 2 turn 18, 2026-10-26: round-contract on android `cc688ebc` (DESIGN GATE successor): **review-pass**, the gate's server label check passes. Report `stage2/server/round-contract-s2-16-cc688ebc.md`. Last server-source: `55927c6a` (#866).
+- **Done:** RC-REC-01 reviewed against S2-16; RC-S211-01..03 and P3 -04..-07 hold; new P3 RC-CC6-01 (pass `ownerId` on the 409 and recovery paths).
 - **Next:**
-  1. The successor client-round's delta re-check (RC-S211-01..03 already desk-checked; RC-REC-01 + anything new).
+  1. CP-04..CP-07 rounds after the owner's design review (round-contract deltas).
   2. Apply C6-S2-DECL with android's CP-07 round; name the stored-manifest recompile for the owner.
 - **Open:** CP04-GRANTS-UNAVAILABLE-01 (android, first CP-04 round); E2; the W-2 smoke; Phase 4 assertion; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `round-contract-s2-16-cc688ebc.md` (t18), `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-9).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -85,3 +85,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-26 r2 t15 (address-review #851, server-source): migration #4 atomic decisions; grant reads fail as unknown; S2-14.
 - 10-26 r2 t16 (round-contract `33f64105`): changes-required RC-S211-01..03 (+P3); S2-15 docs.
 - 10-26 r2 t17 (contract-request #864, server-source): CP03-FREEZE-03; recovery desk check; SR-S214-01; SR-AD8-TEST-01; S2-16.
+- 10-26 r2 t18 (round-contract `cc688ebc`): review-pass; DESIGN GATE label check passes; P3 RC-CC6-01.
