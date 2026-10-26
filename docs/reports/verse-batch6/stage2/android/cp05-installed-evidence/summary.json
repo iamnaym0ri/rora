@@ -1,0 +1,115 @@
+{
+  "source": "627177e56cac0b7cc59c55b2c32f09b510191e19",
+  "server": "e0854ff535a69717833ab50153142b5e11b187fe",
+  "tests": {
+    "pass": 103,
+    "fail": 0,
+    "newRecovery": 20
+  },
+  "negative699": {
+    "pass": 1,
+    "fail": 6,
+    "scope": "seven actual callbacks only"
+  },
+  "inheritedResourceContract": {
+    "pass": 33,
+    "fail": 1,
+    "classification": "obsolete-copy-assertion"
+  },
+  "browser": {
+    "recovery": 10,
+    "roleRefusals": 6,
+    "finalReportNote": 1,
+    "errors": [],
+    "screenshots": [
+      {
+        "name": "final-report-no-note.png",
+        "sha256": "155f1319c8e2404b3ef438f88b651798ea102f44804943d77f37056f8a84ae72"
+      },
+      {
+        "name": "leave-retry.png",
+        "sha256": "2ac8e3766ab0f193e28d1394a96e37e0ca37931feb7712b0b300dd71eac88bcf"
+      },
+      {
+        "name": "missing-create.png",
+        "sha256": "e6fc5cbc8c170abc2404a82bd08794e4ed5ffcd1e0ef8150fb55314c639dbc32"
+      },
+      {
+        "name": "removed-create.png",
+        "sha256": "25c852d688ad1f02100150f12e8fabac936f18c8b674851819c6767db695517f"
+      },
+      {
+        "name": "roles-revision-conflict-100.png",
+        "sha256": "6c2c2711e529bf77521ea7ff78a8d054aa51498ce4cbad8aab4649c751561c98"
+      },
+      {
+        "name": "roles-revision-conflict-200.png",
+        "sha256": "1e6dd46d3332cfaa72acfa74a356524b02c0d3cdfd5d333e35ebb28a7fb0767c"
+      },
+      {
+        "name": "roles-role-in-use-100.png",
+        "sha256": "478390f1efd5619feb2c1dc956db2a42dc91656511ccc52c4ef8c6ca526ee09b"
+      },
+      {
+        "name": "roles-role-in-use-200.png",
+        "sha256": "a3113579d03d049575b89a8628ad59958a07aefd4e77441eaf95d73beab04312"
+      },
+      {
+        "name": "roles-role-refused-100.png",
+        "sha256": "8688aba62b12e6f925f6b745f2e69228cce46a85e6ab7d66f7719f91cf060e24"
+      },
+      {
+        "name": "roles-role-refused-200.png",
+        "sha256": "b4c3c16bef09cd5449b557c184ee2e8fce0016835e1227cd11d871bc1a36cacd"
+      },
+      {
+        "name": "settled-archive.png",
+        "sha256": "f83da64fdfc47a67b15aa4e0978bb98dac9006ffb1653cb1086d3fe6abe4ffe0"
+      },
+      {
+        "name": "settled-delete.png",
+        "sha256": "08e2aae88cafef3e88df72a618da4a06bf0bc9696f7952be012fef4c17ead796"
+      },
+      {
+        "name": "settled-restore.png",
+        "sha256": "23f779adf865b8dd599b7420025ec216bdf3115c914ead913af3d764c41b9f9d"
+      },
+      {
+        "name": "unknown-create.png",
+        "sha256": "6d5765b6a336be2ddad6ac1005a9a7cf7db0388e0dc4568775a499d8715b270f"
+      },
+      {
+        "name": "upload-missing-bytes-draft.png",
+        "sha256": "280a8f5fac95c7e086bfd3f09c542f00bef091b24c07e1daeea522f0496b02c8"
+      },
+      {
+        "name": "verse-restore-retry.png",
+        "sha256": "b41223d546bbf2b39ca26d0df597f38b7c197b1915d68dd06f3159821540bdc9"
+      },
+      {
+        "name": "visual-upload-settled.png",
+        "sha256": "0b6ae5d9716b6acdc137f59b32bd1a4784a12f80d701e52d7d74bec61c3738fd"
+      }
+    ]
+  },
+  "build": {
+    "source": "67587ac9245b874163374a51bf96e5a454b8837f",
+    "go": true,
+    "isolation": 17,
+    "operations": 18,
+    "freezePass": 9812,
+    "freezeTotal": 9813,
+    "apkProduced": false,
+    "finalSourceFreezeSame": true
+  },
+  "legal": {
+    "activationAllowed": false,
+    "changedPathsBound": [],
+    "inheritedIssues": 4
+  },
+  "physical": {
+    "phoneAccessed": false,
+    "installed": false,
+    "ownerAccepted": false
+  }
+}

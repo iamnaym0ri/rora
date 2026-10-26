@@ -1,0 +1,27 @@
+{
+  "classification": "obsolete-copy-assertion",
+  "rows": [
+    {
+      "ref": "6992502c",
+      "result": {
+        "status": 503,
+        "code": "VERSE_RESOURCE_TABLES_ABSENT",
+        "message": "Shared resources are unavailable right now. Try again later.",
+        "unavailable": true,
+        "permission": false
+      },
+      "assertion": false
+    },
+    {
+      "ref": "67587ac9",
+      "result": {
+        "status": 503,
+        "code": "VERSE_RESOURCE_TABLES_ABSENT",
+        "message": "Shared resources are unavailable right now. Try again later.",
+        "unavailable": true,
+        "permission": false
+      },
+      "assertion": false
+    }
+  ]
+}

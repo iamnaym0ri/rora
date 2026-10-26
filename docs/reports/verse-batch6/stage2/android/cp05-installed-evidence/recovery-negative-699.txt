@@ -1,0 +1,154 @@
+✖ actual create callback journals full type/payload before explicit keyed send (205.6239ms)
+✔ Verse Restore recovery read then no send (44.1632ms)
+✖ Verse Restore recovery read then explicit same-body retry (40.9656ms)
+✖ Leave uncertainty resends original body; already-left settles without replacing it (48.6816ms)
+✖ lost visual upload settles from changed pending slot: checking (47.3504ms)
+✖ lost visual upload settles from changed pending slot: awaiting_review (47.1919ms)
+✖ lost visual upload settles from changed pending slot: refused (47.1917ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 766.9841
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp05-recovery.test.mjs:39:1
+✖ actual create callback journals full type/payload before explicit keyed send (205.6239ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs:47:50)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp05-recovery.test.mjs:58:36
+✖ Verse Restore recovery read then explicit same-body retry (40.9656ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs:63:62)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp05-recovery.test.mjs:66:1
+✖ Leave uncertainty resends original body; already-left settles without replacing it (48.6816ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   {
+  -     payload: {
+  -       reason: 'left_from_command_panel',
+  -       verseId: 71,
+  -       verseKey: 'reader'
+  -     },
+  -     url: '/rora/main/verses/leave'
+  -   }
+  - ]
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs:71:29)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { url: '/rora/main/verses/leave', payload: [Object] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp05-recovery.test.mjs:73:65
+✖ lost visual upload settles from changed pending slot: checking (47.3504ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   action: 'upload',
+  +   operationId: '4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01',
+  +   previousPending: null,
+  +   previousUrl: 'old',
+  +   slot: 'search'
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs:77:25)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { operationId: '4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01', action: 'upload', slot: 'search', previousPending: null, previousUrl: 'old' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp05-recovery.test.mjs:73:65
+✖ lost visual upload settles from changed pending slot: awaiting_review (47.1919ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   action: 'upload',
+  +   operationId: '4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01',
+  +   previousPending: null,
+  +   previousUrl: 'old',
+  +   slot: 'search'
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs:77:25)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { operationId: '4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01', action: 'upload', slot: 'search', previousPending: null, previousUrl: 'old' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp05-recovery.test.mjs:73:65
+✖ lost visual upload settles from changed pending slot: refused (47.1917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   action: 'upload',
+  +   operationId: '4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01',
+  +   previousPending: null,
+  +   previousUrl: 'old',
+  +   slot: 'search'
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs:77:25)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { operationId: '4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01', action: 'upload', slot: 'search', previousPending: null, previousUrl: 'old' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
