@@ -37,14 +37,12 @@ import { placementLabel } from "../../api/resourceAdapterShared.js";
 import { DESTRUCTIVE_ACTION, confirmDestructive } from "../../commands/commandConfirmation.js";
 import { resolveAttachmentScopeTargets } from "../../commands/commandPanelContract.js";
 
-// Broadcast a verse-resource mutation so recipe surfaces that render the
-// Reference Shelf outside this panel (e.g. the Reader archive) can re-fetch
-// live instead of waiting for a full reload.
-function notifyResourceChanged(changedScopes = []) {
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("rora:resource-changed", { detail: { changedScopes } }));
-  }
-}
+import { CommandTaskPage } from "../../commands/pages/CommandTaskPage.jsx";
+import CommandLeaveSheet from "../../commands/pages/CommandLeaveSheet.jsx";
+import { useCommandPageBack } from "../../commands/pages/commandPageGuard.js";
+import useCommandOperation from "../../commands/pages/useCommandOperation.js";
+import { resourceChangeMatches, resourceRemovalMessage, notifyResourceChanged } from "../../commands/resourceLifecycle.js";
+import "../../commands/pages/commandResources.css";
 
 const TYPE_LABELS = Object.freeze({
   link: "Link",
@@ -191,12 +189,18 @@ export default function CommandPanelResourcesSection({
   const [selectedId, setSelectedId] = useState(null);
   const [detail, setDetail] = useState(null);
   const [links, setLinks] = useState([]);
+  const [linksStatus, setLinksStatus] = useState("idle");
   const [detailStatus, setDetailStatus] = useState("idle");
   const [mode, setMode] = useState(() => initialMode(initialAction));
   const [form, setForm] = useState(() => newForm(initialMode(initialAction) || "link"));
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState({ title: "", description: "", visibility: "members" });
   const [busy, setBusy] = useState(false);
+  const operation = useCommandOperation(`verse:${verseId}:resources`);
+  const [leave, setLeave] = useState(false);
+  const origin = useRef(null);
+  const pageRef = useRef(null);
+  const listScroll = useRef(0);
   const [formError, setFormError] = useState("");
   const [operationNotice, setOperationNotice] = useState(null);
   const [showStorageNote, setShowStorageNote] = useState(initialAction === "storageNote");
@@ -314,11 +318,7 @@ export default function CommandPanelResourcesSection({
     ));
   }, [mineOnly, resources, userSubAccount, verseRuntime]);
 
-  const selectedFromList = useMemo(
-    () => audienceResources.find((resource) => resourceId(resource) === String(selectedId || "")) || null,
-    [audienceResources, selectedId],
-  );
-  const selected = detail || selectedFromList;
+  const selected = detailStatus === "ready" ? detail : null;
 
   useEffect(() => {
     if (!selectedId || verseId == null) {
@@ -329,6 +329,7 @@ export default function CommandPanelResourcesSection({
     }
     let cancelled = false;
     setDetailStatus("loading");
+    setLinksStatus("loading");
     setDetail(null);
     setLinks([]);
     Promise.allSettled([
@@ -336,10 +337,11 @@ export default function CommandPanelResourcesSection({
       verseResourcesClient.listLinks(verseId, selectedId),
     ]).then(([resourceResult, linksResult]) => {
       if (cancelled) return;
-      if (resourceResult.status === "fulfilled" && resourceResult.value?.resource) {
+      if (resourceResult.status === "fulfilled" && resourceResult.value?.resource && !resourceResult.value.resource.managedBy) {
         setDetail(resourceResult.value.resource);
         if (Array.isArray(resourceResult.value.links)) setLinks(resourceResult.value.links);
       }
+      setLinksStatus(linksResult.status === "fulfilled" ? "ready" : "error");
       if (linksResult.status === "fulfilled" && Array.isArray(linksResult.value?.links)) {
         setLinks(linksResult.value.links);
       }
@@ -347,7 +349,7 @@ export default function CommandPanelResourcesSection({
         const info = resourceErrorInfo(resourceResult.reason);
         setNotice(info.message);
       }
-      setDetailStatus("ready");
+      setDetailStatus(resourceResult.status === "fulfilled" && resourceResult.value?.resource && !resourceResult.value.resource.managedBy ? "ready" : "error");
     });
     return () => { cancelled = true; };
   }, [selectedId, verseId]);
@@ -361,26 +363,8 @@ export default function CommandPanelResourcesSection({
     });
   }, [selected]);
 
-  const filtered = useMemo(() => {
-    const q = lower(query);
-    return audienceResources.filter((resource) => {
-      const type = resourceType(resource);
-      const statusValue = lower(resource.status || "active");
-      if (typeFilter && type !== typeFilter) return false;
-      if (visibilityFilter && resource.visibility !== visibilityFilter) return false;
-      if (statusFilter && statusValue !== statusFilter) return false;
-      if (!q) return true;
-      const hay = [
-        resource.title,
-        resource.description,
-        resource.url,
-        urlHost(resource.url),
-        storage(resource).originalFilename,
-        type,
-      ].filter(Boolean).join(" ").toLowerCase();
-      return hay.includes(q);
-    });
-  }, [query, audienceResources, statusFilter, typeFilter, visibilityFilter]);
+  // Search, type, visibility and pagination are resolved together by the server.
+  const filtered = audienceResources;
 
   const unattachedScopes = useMemo(
     () => resolvedAttachmentScopes.filter((scope) => !links.some((link) => (
@@ -394,11 +378,60 @@ export default function CommandPanelResourcesSection({
     [links],
   );
 
+  const dirty = mode ? !!(form.title || form.url || form.body || form.description || form.file)
+    : editOpen && selected ? editForm.title !== (selected.title || "") || editForm.description !== (selected.description || "") || editForm.visibility !== selected.visibility : false;
+  const closePage = () => {
+    setFormError("");
+    if (editOpen) { setEditOpen(false); setEditForm({ title: selected?.title || "", description: selected?.description || "", visibility: selected?.visibility || "members" }); }
+    else { setMode(null); setForm(newForm("link")); setSelectedId(null); setDetail(null); }
+    requestAnimationFrame(() => {
+      origin.current?.focus?.({ preventScroll: true });
+      const scroll = pageRef.current?.closest('.v-command-panel-body');
+      if (scroll) scroll.scrollTop = listScroll.current;
+    });
+  };
+  const back = () => { if (!busy) { if (dirty) setLeave(true); else closePage(); } };
+  useCommandPageBack(!!(mode || selectedId) && !showPacks, back);
+  const rememberOrigin = () => {
+    origin.current = document.activeElement;
+    listScroll.current = pageRef.current?.closest('.v-command-panel-body')?.scrollTop || 0;
+  };
+  const write = async (action, body, send) => {
+    if (!await operation.begin({ action, resourceId: selectedId, body })) throw new Error('A change is already pending. Check its status first.');
+    try {
+      if (!operation.live()) throw new Error('session changed');
+      const result = await send();
+      if (!operation.live()) throw new Error('session changed');
+      if (!(result?.resource || result?.link || result?.ok === true || result?.pending === true)) throw new Error('unconfirmed');
+      await operation.settle();
+      return result;
+    } catch (error) {
+      if (commandOutcome({ error }).outcomeState !== 'uncertain') await operation.settle();
+      throw error;
+    }
+  };
+  const checkPending = async () => {
+    const pending = operation.current(); if (!pending || busy) return;
+    setBusy(true);
+    try {
+      await loadResources();
+      if (!pending.resourceId) { setFormError('The library was checked. This addition is still unconfirmed; nothing was resent. Keep this page for the pending change.'); return; }
+      const [item, placements] = await Promise.all([verseResourcesClient.getResource(verseId, pending.resourceId), verseResourcesClient.listLinks(verseId, pending.resourceId)]);
+      if (!operation.live()) return;
+      if (resourceChangeMatches(pending, item.resource, placements.links)) {
+        await operation.settle(pending.operationId); setDetail(item.resource); setLinks(placements.links || []);
+        setFormError(''); setEditOpen(false); setOperationNotice({ tone: 'success', message: 'The saved resource matches your change.' });
+      } else setFormError('The saved resource does not confirm this change. Nothing was resent.');
+    } catch { setFormError('The change could not be checked. Nothing was resent.'); }
+    finally { setBusy(false); }
+  };
   const setFormField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
   const openCreate = (nextMode) => {
+    rememberOrigin();
+    setSelectedId(null);
     setMode(nextMode);
     setForm(newForm(nextMode));
     setFormError("");
@@ -409,13 +442,13 @@ export default function CommandPanelResourcesSection({
     if (!form.title.trim()) return "Title is required.";
     if (mode === "link" && !form.url.trim()) return "URL is required.";
     if (mode === "text" && !form.body.trim()) return "Body is required.";
-    if (mode === "file" && !form.file) return "Choose a public-safe file to upload.";
+    if (mode === "file" && !form.file) return "Choose a file to upload.";
     return "";
   };
 
   const onCreate = async (event) => {
     event.preventDefault();
-    if (!canCreate || busy) return;
+    if (!canCreate || busy || operation.current()) return;
     const invalid = validateForm();
     if (invalid) {
       setFormError(invalid);
@@ -431,23 +464,23 @@ export default function CommandPanelResourcesSection({
         visibility: form.visibility,
         ...(form.attachVerse ? { scope_type: "verse" } : {}),
       };
-      const result = mode === "file"
-        ? await verseResourcesClient.uploadResource(verseId, {
+      const result = await write("create", { ...shared, mode, url: form.url, body: form.body, filename: form.file?.name }, () => mode === "file"
+        ? verseResourcesClient.uploadResource(verseId, {
           ...shared,
           resource_type: form.resourceType,
           file: form.file,
         })
-        : await verseResourcesClient.createResource(verseId, {
+        : verseResourcesClient.createResource(verseId, {
           ...shared,
           resource_type: mode,
           url: form.url,
           body: form.body,
           description: mode === "text" ? form.body : form.description,
-        });
+        }));
       const created = result?.resource;
       await loadResources();
       notifyResourceChanged(result?.changedScopes || []);
-      if (created?.id) setSelectedId(String(created.id));
+      if (created?.id && !result.pending) setSelectedId(String(created.id));
       setMode(null);
       setForm(newForm("link"));
       const outcome = commandOutcome({ response: { status: result?.pending ? 202 : 200, data: result }, message: "Saved in the library." });
@@ -461,7 +494,7 @@ export default function CommandPanelResourcesSection({
 
   const onSaveEdit = async (event) => {
     event.preventDefault();
-    if (!canManage || !selected || selected.managedBy || busy) return;
+    if (!canManage || !selected || selected.managedBy || busy || operation.current()) return;
     if (!editForm.title.trim()) {
       setFormError("Title is required.");
       return;
@@ -469,11 +502,12 @@ export default function CommandPanelResourcesSection({
     setBusy(true);
     setFormError("");
     try {
-      const result = await verseResourcesClient.updateResource(verseId, resourceId(selected), editForm);
+      const result = await write("edit", editForm, () => verseResourcesClient.updateResource(verseId, resourceId(selected), editForm));
       if (result?.resource) setDetail(result.resource);
       await loadResources();
       notifyResourceChanged(result?.changedScopes || []);
       setEditOpen(false);
+      setOperationNotice({ tone: "success", message: "Resource saved." });
     } catch (error) {
       setFormError(commandOutcome({ error }).message);
     } finally {
@@ -482,7 +516,7 @@ export default function CommandPanelResourcesSection({
   };
 
   const onArchive = async () => {
-    if (!canManage || !selected || selected.managedBy || busy) return;
+    if (!canManage || !selected || selected.managedBy || busy || operation.current()) return;
     // Phase 0 — through the shared confirmation boundary, not a local
     // `window.confirm`. Same widget today; one place to change it, and one
     // place a test can read the catalogue from.
@@ -490,10 +524,11 @@ export default function CommandPanelResourcesSection({
     setBusy(true);
     setFormError("");
     try {
-      const result = await verseResourcesClient.archiveResource(verseId, resourceId(selected));
+      const result = await write("archive", {}, () => verseResourcesClient.archiveResource(verseId, resourceId(selected)));
       if (result?.resource) setDetail(result.resource);
       await loadResources();
       notifyResourceChanged(result?.changedScopes || []);
+      setOperationNotice({ tone: "success", message: "Archived. Restore it from Archived resources whenever you need it." });
     } catch (error) {
       setFormError(commandOutcome({ error }).message);
     } finally {
@@ -501,13 +536,24 @@ export default function CommandPanelResourcesSection({
     }
   };
 
+  const onRestore = async () => {
+    if (!canManage || !selected || selected.managedBy || busy || operation.current()) return;
+    setBusy(true); setFormError("");
+    try {
+      const result = await write("restore", { status: "active" }, () => verseResourcesClient.updateResource(verseId, resourceId(selected), { status: "active" }));
+      setDetail(result.resource); await loadResources(); notifyResourceChanged(result.changedScopes || []);
+      setOperationNotice({ tone: "success", message: "Restored to the library and its placements." });
+    } catch (error) { setFormError(commandOutcome({ error }).message); }
+    finally { setBusy(false); }
+  };
+
   const onRemoveFromLibrary = async () => {
-    if (!canManage || !selected || selected.managedBy || busy) return;
+    if (!canManage || !selected || selected.managedBy || busy || operation.current()) return;
     if (!await confirmDestructive(DESTRUCTIVE_ACTION.RESOURCE_DELETE, { name: selected?.title })) return;
     setBusy(true);
     setFormError("");
     try {
-      const result = await verseResourcesClient.deleteResource(verseId, resourceId(selected));
+      const result = await write("delete", {}, () => verseResourcesClient.deleteResource(verseId, resourceId(selected)));
       setSelectedId(null);
       setDetail(null);
       setLinks([]);
@@ -515,15 +561,7 @@ export default function CommandPanelResourcesSection({
       notifyResourceChanged(result?.changedScopes || []);
       setOperationNotice({
         tone: "warning",
-        message: result?.removal?.state !== "removed_from_library"
-          ? "Removed from the library view."
-          : result.removal.storedBytes === "cleanup_retry_required" || result.removal.placementLinks === "cleanup_retry_required"
-            ? "Removed from the library. File and placement cleanup is still pending. This panel has no restore control."
-            : result.removal.storedBytes === "retained_current_reference"
-              ? "Removed from the library and its placements. A file still used elsewhere was kept. This panel has no restore control."
-              : result.removal.storedBytes === "deleted" && result.removal.placementLinks === "deleted"
-                ? "Removed from the library and its placements. Its stored file was deleted. This panel has no restore control."
-                : "Removed from the library. File cleanup could not be confirmed. This panel has no restore control.",
+        message: resourceRemovalMessage(result?.removal),
         reason: null,
       });
     } catch (error) {
@@ -537,7 +575,7 @@ export default function CommandPanelResourcesSection({
   // operations contract. The API adapter owns the allowlisted transport; this
   // component never constructs an endpoint from manifest data.
   const attach = async (scope) => {
-    if (!canManage || !selected || selected.managedBy || busy) return;
+    if (!canManage || !selected || selected.managedBy || busy || operation.current() || linksStatus !== "ready") return;
     const scopeType = lower(scope?.scopeType);
     const scopeId = scope?.scopeId ?? null;
     if (scopeType !== "verse" && (scopeId == null || String(scopeId).trim() === "")) {
@@ -547,12 +585,12 @@ export default function CommandPanelResourcesSection({
     setBusy(true);
     setFormError("");
     try {
-      const result = await verseResourcesClient.attachDeclaredScope(verseId, resourceId(selected), {
+      const result = await write("attach", { scopeType, scopeId }, () => verseResourcesClient.attachDeclaredScope(verseId, resourceId(selected), {
         scopeType,
         scopeId,
         transport: scope?.transport,
         endpoint: scope?.endpoint,
-      });
+      }));
       if (result?.link) setLinks((prev) => [result.link, ...prev]);
       notifyResourceChanged(result?.changedScopes || []);
     } catch (error) {
@@ -563,12 +601,12 @@ export default function CommandPanelResourcesSection({
   };
 
   const detach = async (link) => {
-    if (!canManage || !selected || selected.managedBy || !link?.id || busy) return;
+    if (!canManage || !selected || selected.managedBy || !link?.id || busy || operation.current()) return;
     if (!await confirmDestructive(DESTRUCTIVE_ACTION.RESOURCE_DETACH, { name: selected?.title })) return;
     setBusy(true);
     setFormError("");
     try {
-      const result = await verseResourcesClient.detachLink(verseId, resourceId(selected), link.id);
+      const result = await write("detach", { linkId: link.id }, () => verseResourcesClient.detachLink(verseId, resourceId(selected), link.id));
       setLinks((prev) => prev.filter((item) => String(item.id) !== String(link.id)));
       notifyResourceChanged(result?.changedScopes || []);
     } catch (error) {
@@ -608,7 +646,7 @@ export default function CommandPanelResourcesSection({
           <strong>
             {mode === "link" ? "Add link" : mode === "text" ? "Add text note" : "Upload file"}
           </strong>
-          <button type="button" className="v-command-panel-resource-iconbtn" onClick={() => setMode(null)} aria-label="Close create form"><X size={18} aria-hidden="true" /></button>
+          <button type="button" className="v-command-panel-resource-iconbtn" onClick={back} aria-label="Close create form"><X size={18} aria-hidden="true" /></button>
         </div>
         {isUpload && (
           <div
@@ -626,7 +664,7 @@ export default function CommandPanelResourcesSection({
             value={form.title}
             onChange={(e) => setFormField("title", e.target.value)}
             maxLength={200}
-            disabled={busy}
+            disabled={busy || !!operation.pending}
             data-role="resource-title-input"
           />
         </label>
@@ -637,7 +675,7 @@ export default function CommandPanelResourcesSection({
               value={form.url}
               onChange={(e) => setFormField("url", e.target.value)}
               maxLength={2000}
-              disabled={busy}
+              disabled={busy || !!operation.pending}
               placeholder="https://..."
               data-role="resource-url-input"
             />
@@ -651,7 +689,7 @@ export default function CommandPanelResourcesSection({
               onChange={(e) => setFormField("body", e.target.value)}
               maxLength={5000}
               rows={5}
-              disabled={busy}
+              disabled={busy || !!operation.pending}
               data-role="resource-body-input"
             />
           </label>
@@ -663,7 +701,7 @@ export default function CommandPanelResourcesSection({
               <select
                 value={form.resourceType}
                 onChange={(e) => setFormField("resourceType", e.target.value)}
-                disabled={busy}
+                disabled={busy || !!operation.pending}
                 data-role="resource-upload-type"
               >
                 <option value="file">File</option>
@@ -676,7 +714,7 @@ export default function CommandPanelResourcesSection({
               <NativeFileInput
                 type="file"
                 onChange={(e) => setFormField("file", e.target.files?.[0] || null)}
-                disabled={busy}
+                disabled={busy || !!operation.pending}
                 data-role="resource-file-input"
               />
             </label>
@@ -687,7 +725,7 @@ export default function CommandPanelResourcesSection({
                 onChange={(e) => setFormField("description", e.target.value)}
                 maxLength={5000}
                 rows={3}
-                disabled={busy}
+                disabled={busy || !!operation.pending}
               />
             </label>
           </>
@@ -700,7 +738,7 @@ export default function CommandPanelResourcesSection({
               onChange={(e) => setFormField("description", e.target.value)}
               maxLength={5000}
               rows={3}
-              disabled={busy}
+              disabled={busy || !!operation.pending}
             />
           </label>
         )}
@@ -710,7 +748,7 @@ export default function CommandPanelResourcesSection({
             <select
               value={form.visibility}
               onChange={(e) => setFormField("visibility", e.target.value)}
-              disabled={busy}
+              disabled={busy || !!operation.pending}
               data-role="resource-visibility-input"
             >
               {RESOURCE_VISIBILITIES.map((value) => (
@@ -723,15 +761,15 @@ export default function CommandPanelResourcesSection({
               type="checkbox"
               checked={form.attachVerse}
               onChange={(e) => setFormField("attachVerse", e.target.checked)}
-              disabled={busy}
+              disabled={busy || !!operation.pending}
             />
             <span>Attach to Verse library</span>
           </label>
         </div>
         {formError && <div className="v-command-panel-resource-error" data-role="resource-form-error">{formError}</div>}
         <div className="v-command-panel-resource-actions">
-          <button type="button" className="v-command-panel-resource-btn" onClick={() => setMode(null)} disabled={busy} aria-label="Cancel"><X size={18} aria-hidden="true" /></button>
-          <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy} data-role="resource-form-submit">
+          <button type="button" className="v-command-panel-resource-btn" onClick={back} disabled={busy || !!operation.pending} aria-label="Cancel"><X size={18} aria-hidden="true" /></button>
+          <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy || !!operation.pending} data-role="resource-form-submit">
             {busy ? "Saving..." : isUpload ? "Upload resource" : "Create resource"}
           </button>
         </div>
@@ -801,15 +839,15 @@ export default function CommandPanelResourcesSection({
           <form className="v-command-panel-resource-edit" data-role="resource-edit-form" onSubmit={onSaveEdit}>
             <label className="v-command-panel-resource-field">
               <span>Title</span>
-              <input value={editForm.title} onChange={(e) => setEditForm((prev) => ({ ...prev, title: e.target.value }))} disabled={busy} />
+              <input value={editForm.title} onChange={(e) => setEditForm((prev) => ({ ...prev, title: e.target.value }))} disabled={busy || !!operation.pending} />
             </label>
             <label className="v-command-panel-resource-field">
               <span>Description</span>
-              <textarea value={editForm.description} onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))} rows={4} disabled={busy} />
+              <textarea value={editForm.description} onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))} rows={4} disabled={busy || !!operation.pending} />
             </label>
             <label className="v-command-panel-resource-field">
               <span>Visibility</span>
-              <select value={editForm.visibility} onChange={(e) => setEditForm((prev) => ({ ...prev, visibility: e.target.value }))} disabled={busy}>
+              <select value={editForm.visibility} onChange={(e) => setEditForm((prev) => ({ ...prev, visibility: e.target.value }))} disabled={busy || !!operation.pending}>
                 {RESOURCE_VISIBILITIES.map((value) => (
                   <option key={value} value={value}>{VISIBILITY_LABELS[value]}</option>
                 ))}
@@ -817,8 +855,8 @@ export default function CommandPanelResourcesSection({
             </label>
             {formError && <div className="v-command-panel-resource-error">{formError}</div>}
             <div className="v-command-panel-resource-actions">
-              <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(false)} disabled={busy} aria-label="Cancel editing"><X size={18} aria-hidden="true" /></button>
-              <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy} data-role="resource-edit-save" aria-label="Save resource">
+              <button type="button" className="v-command-panel-resource-btn" onClick={back} disabled={busy || !!operation.pending} aria-label="Cancel editing"><X size={18} aria-hidden="true" /></button>
+              <button type="submit" className="v-command-panel-resource-btn primary" disabled={busy || !!operation.pending} data-role="resource-edit-save" aria-label="Save resource">
                 <Save size={18} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
@@ -878,9 +916,11 @@ export default function CommandPanelResourcesSection({
           </>
         )}
 
+        {!editOpen && <>
         <div className="v-command-panel-resource-subhead">Where it’s used</div>
         {detailStatus === "loading" && <div className="v-command-panel-resource-note">Loading associations...</div>}
-        {links.length === 0 && detailStatus !== "loading" && (
+        {linksStatus === "error" && <p role="alert">Placements couldn�t be loaded. Reopen this resource to try again.</p>}
+        {links.length === 0 && linksStatus === "ready" && (
           <div className="v-command-panel-resource-note" data-role="resource-links-empty">This isn’t placed anywhere in the Verse yet.</div>
         )}
         {links.length > 0 && (
@@ -892,7 +932,7 @@ export default function CommandPanelResourcesSection({
                   {link.accessRestriction || link.access_restriction ? ` · ${link.accessRestriction || link.access_restriction}` : ""}
                 </span>
                 {canManage && (
-                  <button type="button" data-tone="danger" onClick={() => detach(link)} disabled={busy} data-role="resource-detach-link">
+                  <button type="button" data-tone="danger" onClick={() => detach(link)} disabled={busy || !!operation.pending} data-role="resource-detach-link">
                     Detach
                   </button>
                 )}
@@ -902,34 +942,35 @@ export default function CommandPanelResourcesSection({
         )}
         {canManage && !editOpen && (
           <div className="v-command-panel-resource-actions wrap">
-            {unattachedScopes.map((scope) => (
+            {(linksStatus === "ready" ? unattachedScopes : []).map((scope) => (
               <button
                 key={scope.key}
                 type="button"
                 className="v-command-panel-resource-btn"
                 onClick={() => attach(scope)}
-                disabled={busy}
+                disabled={busy || !!operation.pending}
                 data-role={`resource-attach-${scope.scopeType.replaceAll("_", "-")}`}
               >
                 {scope.label}
               </button>
             ))}
-            <button type="button" className="v-command-panel-resource-btn" onClick={() => setEditOpen(true)} disabled={busy} data-role="resource-edit-open" aria-label="Edit resource">
+            <button type="button" className="v-command-panel-resource-btn" onClick={() => { rememberOrigin(); setEditOpen(true); }} disabled={busy || !!operation.pending} data-role="resource-edit-open" aria-label="Edit resource">
               <Pencil size={18} aria-hidden="true" />
             </button>
+            {selected.status === "archived" && <button type="button" className="v-command-panel-resource-btn" onClick={onRestore} disabled={busy || !!operation.pending} data-role="resource-restore"><RotateCcw size={18} aria-hidden="true" /> Restore</button>}
             {selected.status !== "archived" && (
-              <button type="button" className="v-command-panel-resource-btn danger" onClick={onArchive} disabled={busy} data-role="resource-archive">
+              <button type="button" className="v-command-panel-resource-btn danger" onClick={onArchive} disabled={busy || !!operation.pending} data-role="resource-archive">
                 <Archive size={14} strokeWidth={2} aria-hidden="true" /> Archive
               </button>
             )}
-            <button type="button" className="v-command-panel-resource-btn danger" onClick={onRemoveFromLibrary} disabled={busy} data-role="resource-delete">
+            <button type="button" className="v-command-panel-resource-btn danger" onClick={onRemoveFromLibrary} disabled={busy || !!operation.pending} data-role="resource-delete">
               <Trash2 size={14} strokeWidth={2} aria-hidden="true" /> Remove from library
             </button>
           </div>
         )}
         {canManage && !editOpen && (
           <div className="v-command-panel-resource-note" data-role="resource-removal-semantics">
-            “Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control.
+            Archive hides this resource and keeps its file for Restore. Remove from library deletes the stored file and its placements and cannot be undone.
           </div>
         )}
         {!editOpen && (
@@ -938,7 +979,7 @@ export default function CommandPanelResourcesSection({
               type="button"
               className="v-command-panel-resource-btn"
               onClick={reportSelected}
-              disabled={busy}
+              disabled={busy || !!operation.pending}
               data-role="resource-report"
               aria-label="Report resource" title="Report this resource to the verse moderators"
             >
@@ -951,7 +992,8 @@ export default function CommandPanelResourcesSection({
             Shared resources can be opened or reported here. Moderation actions are handled in the Verse queue.
           </div>
         )}
-        {formError && !editOpen && <div className="v-command-panel-resource-error">{formError}</div>}
+        </>}
+        {formError && !editOpen && <div className="v-command-panel-resource-error" role="alert">{formError}</div>}
       </aside>
     );
   };
@@ -959,11 +1001,21 @@ export default function CommandPanelResourcesSection({
   return (
     <div
       className="v-command-panel-resources"
+      ref={pageRef}
+      data-cp-owned-dirty="true"
       data-role="command-panel-resources"
       data-viewer-role={role || "member"}
       data-can-manage={canManage ? "true" : "false"}
       data-resource-audience={mineOnly ? "mine" : "verse"}
     >
+      <CommandLeaveSheet open={leave} onKeepEditing={() => setLeave(false)} onDiscard={() => { setLeave(false); closePage(); }} />
+      {operation.pending && <div role="status"><p>This change is unconfirmed. Check its status before another change.</p><button type="button" disabled={busy} onClick={checkPending}>Check saved resource</button></div>}
+      {(mode || selectedId) && <CommandTaskPage title={mode ? (mode === 'link' ? 'Add link' : mode === 'text' ? 'Add text note' : 'Upload file') : editOpen ? 'Edit resource' : 'Resource'} onBack={back}>
+        {operationNotice && <p role="status">{operationNotice.message}</p>}
+        {mode ? renderCreateForm() : detailStatus === 'loading' ? <p role="status">Loading resource…</p> : detailStatus === 'error' ? <p role="alert">This resource couldn’t be loaded. Return to the library to try again.</p> : renderDetail()}
+      </CommandTaskPage>}
+      <div hidden={!!(mode || selectedId || showPacks)}>
+      <CommandTaskPage title="Resources" description="Shared links, notes and files. Choose an item to open or manage it.">
       <div className="v-command-panel-resources-toolbar">
         <label className="v-command-panel-resource-search">
           <Search size={15} strokeWidth={2} aria-hidden="true" />
@@ -971,27 +1023,24 @@ export default function CommandPanelResourcesSection({
             ref={searchRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search resources..."
+            aria-label="Search resources"
+            placeholder="Search resources…"
             data-role="resource-search-input"
           />
         </label>
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} data-role="resource-type-filter">
+        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Resource type" data-role="resource-type-filter">
           <option value="">All types</option>
           {RESOURCE_TYPES.map((type) => <option key={type} value={type}>{TYPE_LABELS[type]}</option>)}
         </select>
-        <select value={visibilityFilter} onChange={(e) => setVisibilityFilter(e.target.value)} data-role="resource-visibility-filter">
+        <select value={visibilityFilter} onChange={(e) => setVisibilityFilter(e.target.value)} aria-label="Resource visibility" data-role="resource-visibility-filter">
           <option value="">All visibility</option>
           {RESOURCE_VISIBILITIES.map((visibility) => <option key={visibility} value={visibility}>{VISIBILITY_LABELS[visibility]}</option>)}
         </select>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} data-role="resource-status-filter">
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Resource status" data-role="resource-status-filter">
           <option value="active">Active</option>
           <option value="archived">Archived</option>
         </select>
 
-      </div>
-
-      <div className="v-command-panel-resource-provenance" data-role="resource-data-provenance">
-        Sizes, dates and placements come from the files themselves.
       </div>
 
       {initialPlacement?.scopeType && (
@@ -1018,7 +1067,7 @@ export default function CommandPanelResourcesSection({
             <button type="button" onClick={() => openCreate("link")} data-role="resource-create-link"><Link2 size={15} strokeWidth={2} aria-hidden="true" /> Link</button>
             <button type="button" onClick={() => openCreate("text")} data-role="resource-create-text"><FileText size={15} strokeWidth={2} aria-hidden="true" /> Text</button>
             <button type="button" onClick={() => openCreate("file")} data-role="resource-create-file"><Upload size={15} strokeWidth={2} aria-hidden="true" /> File</button>
-            <button type="button" onClick={() => setShowPacks(true)} data-role="resource-import-pack"><Package size={15} strokeWidth={2} aria-hidden="true" /> Import starter pack</button>
+            <button type="button" disabled={!canManage || !!operation.pending} onClick={() => { rememberOrigin(); setShowPacks(true); }} data-role="resource-import-pack"><Package size={15} strokeWidth={2} aria-hidden="true" /> Import starter pack</button>
           </>
         ) : (
           <span data-role="resource-readonly-banner">
@@ -1030,13 +1079,6 @@ export default function CommandPanelResourcesSection({
         </button>
       </div>
 
-      {showPacks && canCreate && (
-        <CommandPanelResourcePacksPanel
-          onClose={() => setShowPacks(false)}
-          onImported={loadResources}
-        />
-      )}
-
       {showStorageNote && (
         <div className="v-command-panel-resource-warning" data-role="resource-storage-note">
           <p>{PRIVATE_FILE_NOTE}</p>
@@ -1045,7 +1087,7 @@ export default function CommandPanelResourcesSection({
         </div>
       )}
 
-      {renderCreateForm()}
+
 
       {pendingMineState === "unavailable" && <div role="status" data-role="pending-uploads-unavailable">
         <p>Your uploads being checked couldn’t be loaded.</p>
@@ -1118,8 +1160,9 @@ export default function CommandPanelResourcesSection({
                   data-resource-type={type}
                   data-resource-visibility={resource.visibility || ""}
                   data-resource-status={resource.status || ""}
-                  disabled={busy}
+                  disabled={busy || !!operation.pending}
                   onClick={() => {
+                    rememberOrigin();
                     setOperationNotice(null);
                     setSelectedId(resourceId(resource));
                     setEditOpen(false);
@@ -1138,7 +1181,7 @@ export default function CommandPanelResourcesSection({
                   <span className="v-command-panel-resource-tags">
                     <span>{TYPE_LABELS[type] || type}</span>
                     <span>{VISIBILITY_LABELS[resource.visibility] || resource.visibility || "Members"}</span>
-                    <span>{resource.status || "active"}</span>
+                    {resource.status === "archived" && <span>Archived</span>}
                     {moderationStatus(resource) !== "clean" && <span>{moderationStatus(resource)}</span>}
                     {isFileBacked(resource) && (
                       <span data-access-mode={resourceAccessMode(resource)}>
@@ -1154,9 +1197,12 @@ export default function CommandPanelResourcesSection({
             })}
           </section>
           {nextCursor && <button type="button" disabled={status === "refreshing"} onClick={() => loadResources({ cursor: nextCursor })}>Load more</button>}
-          {renderDetail()}
+
         </div>
       )}
+      </CommandTaskPage>
+      </div>
+      {showPacks && canManage && <CommandPanelResourcePacksPanel onClose={() => setShowPacks(false)} onImported={async () => { await loadResources(); }} />}
     </div>
   );
 }

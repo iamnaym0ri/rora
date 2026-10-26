@@ -21,6 +21,8 @@ const refusalCopy = {
   rank_peer_or_higher: 'Only the owner can change another moderator’s access.',
   member_not_active: 'This person is no longer an active member.',
   RESOURCE_VISIBILITY_NARROWING_REFUSED: 'This file has a public link. Upload a new copy for members before removing this public copy.',
+  RESOURCE_MANAGED_ELSEWHERE: 'This image belongs to another feature. Change it from its work, profile or Appearance page.',
+  SERVICE_NOT_OFFERED: 'This add-on isn’t available in this Verse.',
 };
 const partialLabels = {
   resource_created: 'Saved in the library', requested_placement_attached: 'Placement not attached',

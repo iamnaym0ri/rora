@@ -148,7 +148,7 @@ const COPY = Object.freeze({
   },
   [DESTRUCTIVE_ACTION.RESOURCE_ARCHIVE]: {
     severity: "elevated",
-    prompt: "Archive this resource? It will leave the default active library view.",
+    prompt: "Archive this resource?\n\nIt leaves the library and its shelves. Its file is kept; use Archived resources to restore it.",
   },
   [DESTRUCTIVE_ACTION.RESOURCE_DELETE]: {
     severity: "severe",
@@ -202,7 +202,8 @@ const COPY = Object.freeze({
   },
   [VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE]: {
     severity: "severe",
-    prompt: (ctx) => `Archive ${ctx?.name ? `"${ctx.name}"` : "this Verse"}?\n\nIt stops resolving and disappears from active lists. Everything is kept, and you can restore it from your Verse settings.`,
+    prompt: (ctx) => `Archive ${ctx?.name ? `"${ctx.name}"` : "this Verse"}?\n\nPeople can no longer enter it and it disappears from active lists. Everything is kept. Restore it here, or from the Danger zone in another Verse you own.`,
+    confirmLabel: "Archive Verse",
   },
   [VERSE_LIFECYCLE_ACTION.VERSE_LEAVE]: {
     severity: "severe",

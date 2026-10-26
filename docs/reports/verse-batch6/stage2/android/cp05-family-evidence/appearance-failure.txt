@@ -1,0 +1,10 @@
+### Page
+- Page URL: http://127.0.0.1:4197/verse/71?reset=1&page=appearance&recipe=showcase
+- Page Title: Rora
+- Console: 1 errors, 1 warnings
+### Snapshot
+```yaml
+
+```
+### Events
+- New console entries: .playwright-cli\console-2026-10-26T19-58-55-614Z.log#L2-L24

@@ -1,0 +1,51 @@
+✔ restore adapter preserves only the supported active status, not arbitrary lifecycle values (2.8661ms)
+✔ paging and search past 50 keep the server cursor and body search (0.2604ms)
+✔ uncertain archive: fresh matching read confirms; wrong resource never does (0.2734ms)
+✔ uncertain restore: fresh matching read confirms; wrong resource never does (0.107ms)
+✔ uncertain edit: fresh matching read confirms; wrong resource never does (0.1632ms)
+✔ uncertain attach: fresh matching read confirms; wrong resource never does (0.1862ms)
+✔ uncertain detach: fresh matching read confirms; wrong resource never does (0.1522ms)
+✔ create: an absent item or same-title item is not a confirmed receipt (0.1258ms)
+✔ delete: an absent item or same-title item is not a confirmed receipt (0.1457ms)
+✔ delete receipt distinguishes bytes deleted from cleanup pending (0.8709ms)
+✔ Restore real callback PATCH active, refresh and notify (81.6769ms)
+✔ Restore real callback refused no local success (37.4938ms)
+✔ resource write journal response guarded 0.05193292966465157 (23.0911ms)
+✔ resource write journal definite refusal settles 0.07539969870557017 (16.8164ms)
+✔ resource write journal response guarded 0.2865624834562037 (16.5185ms)
+✖ position-only save ok: URL CAS, no upload, preserve uncertainty (15.6241ms)
+✖ position-only save conflict: URL CAS, no upload, preserve uncertainty (13.0004ms)
+✖ position-only save lost: URL CAS, no upload, preserve uncertainty (9.3393ms)
+✔ not-offered add-on is a typed refusal with human copy (3.0371ms)
+✔ Showcase add material stays in the panel and opens a real create form (4.3646ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 17
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 536.7599
+
+✖ failing tests:
+
+test at tests\contracts\verseCommandPanel.cp05-family.test.mjs:53:51
+✖ position-only save ok: URL CAS, no upload, preserve uncertainty (15.6241ms)
+  TypeError: Cannot read properties of undefined (reading 'submitted')
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-family.test.mjs:62:43)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\contracts\verseCommandPanel.cp05-family.test.mjs:53:51
+✖ position-only save conflict: URL CAS, no upload, preserve uncertainty (13.0004ms)
+  TypeError: Cannot read properties of undefined (reading 'submitted')
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-family.test.mjs:62:43)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\contracts\verseCommandPanel.cp05-family.test.mjs:53:51
+✖ position-only save lost: URL CAS, no upload, preserve uncertainty (9.3393ms)
+  TypeError: Cannot read properties of undefined (reading 'submitted')
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-family.test.mjs:62:43)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

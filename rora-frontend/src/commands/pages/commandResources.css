@@ -1,0 +1,45 @@
+/* CP-05 uses the panel's existing scroller and Verse tokens. */
+.v-command-panel-resources [hidden] { display: none !important; }
+.v-command-panel-resources .v-command-panel-resources-layout { display: block; }
+.v-command-panel-resources .v-command-panel-resource-detail { position: static; max-height: none; overflow: visible; width: 100%; max-width: none; border: 0; padding: 0; background: transparent; }
+.v-command-panel-resources .v-command-panel-resource-form { border: 0; padding: 0; background: transparent; }
+.v-command-panel-resources .v-command-panel-resource-form-head { display: none; }
+.v-command-panel-resources .v-command-panel-resource-row { grid-template-columns: auto minmax(0, 1fr); width: 100%; }
+.v-command-panel-resources .v-command-panel-resource-tags { grid-column: 2; flex-wrap: wrap; }
+.v-command-panel-resources .v-command-panel-resource-row-date { display: none; }
+.v-command-panel-resources .v-command-panel-resource-row-main :is(strong,span) { white-space: normal; overflow-wrap: anywhere; }
+.v-command-panel-resources .v-command-panel-resource-actions { flex-wrap: wrap; gap: 12px; }
+.v-command-panel-resources .v-command-panel-resource-form-grid { display: block; }
+.v-command-panel-resources .v-command-panel-resource-check { display: flex; align-items: center; }
+.v-command-panel-resources .v-command-panel-resource-kv { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); overflow-wrap: anywhere; }
+.v-command-panel-resources .v-command-panel-resources-toolbar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.v-command-panel-resources .v-command-panel-resource-search { grid-column: 1 / -1; }
+.v-command-panel-resources .v-command-panel-resource-createbar { flex-wrap: wrap; gap: 12px; }
+.v-command-panel-resources .v-command-panel-resource-detail-head { padding-block: 12px; }
+.v-command-panel-resources .v-command-panel-resource-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.v-command-panel-resources { padding: 0; --cmd-text: var(--cmd-body-color); --cmd-muted: var(--cmd-meta-color); --cmd-dim: var(--cmd-meta-color); }
+.v-command-panel-resources .v-command-panel-resource-edit { padding: 0; border: 0; background: transparent; }
+.v-command-panel-resources .cp-task-page :is(input:not([type=checkbox]),textarea,select) { min-height: 44px; height: auto; background: var(--cmd-panel); color: var(--cmd-body-color); border-radius: 10px; }
+.v-command-panel-resources .v-command-panel-resource-search { display: flex; min-height: 44px; height: auto; padding: 0; border: 0; margin: 12px 0; }
+.v-command-panel-resources .v-command-panel-resource-search > svg { display: none; }
+.v-command-panel-resources .cp-task-page :is(button,.v-command-panel-resource-field > span,.v-command-panel-resource-subhead,.v-command-panel-resource-tags span,.v-command-panel-resource-kv span) { font: inherit; letter-spacing: normal; text-transform: none; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-row { border-width: 0 0 1px; border-radius: 0; background: transparent; padding: 18px 0; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-tags span { border: 0; padding: 0; font-size: .9em; color: var(--cmd-meta-color); }
+.v-command-panel-resources .v-command-panel-resource-type-icon { color: var(--cmd-body-color); background: transparent; border: 0; }
+.v-command-panel-resources :is(.v-command-panel-resource-note,.v-command-panel-resource-warning,.v-command-panel-resource-error) { color: var(--cmd-body-color); font: inherit; white-space: normal; overflow-wrap: anywhere; }
+.v-command-panel-resources .v-command-panel-resource-field :is(input,textarea):focus-visible { outline: 2px solid var(--cmd-body-color); outline-offset: 3px; }
+.v-command-panel-design .v-command-panel-design-workspace { grid-template-columns: minmax(0,1fr); }
+.v-command-panel-design .v-command-panel-design-form { padding: 0; border: 0; background: transparent; }
+.v-command-panel-design .v-command-panel-design-form-head { display: none; }
+.v-command-panel-design .v-command-panel-design-intro { display: none; }
+.v-command-panel-design .v-command-panel-design-form-actions { flex-wrap: wrap; }
+.v-command-panel-design .cp-position-fields { border: 0; padding: 0; min-width: 0; }
+.v-command-panel-design .cp-task-page :is(input,button,label) { font: inherit; color: var(--cmd-body-color); letter-spacing: normal; text-transform: none; }
+.v-command-panel-design .v-command-panel-design-notice { color: var(--cmd-body-color); font: inherit; }
+.v-command-panel-design .v-command-panel-design-preview { position: static; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-btn.primary { background: var(--cmd-body-color); color: var(--cmd-panel); border-color: var(--cmd-body-color); }
+.v-command-panel-design .cp-task-page .v-command-panel-design-notice { color: var(--cmd-body-color); background: var(--cmd-panel); border-color: var(--cmd-line); }
+.v-command-panel-design .cp-task-page .v-command-panel-design-preview { background: transparent; border: 0; padding: 0; color: var(--cmd-body-color); }
+.v-command-panel-design .cp-task-page :is(.v-command-panel-design-preview-label,.v-command-panel-design-preview-label small,.v-command-panel-design-search-wrap small,.v-command-panel-design-search-wrap span) { font: inherit; color: var(--cmd-meta-color); letter-spacing: normal; text-transform: none; }
+.v-command-panel-design .cp-task-page input[type=range] { accent-color: var(--cmd-body-color); padding: 0; }
+@media (max-width: 360px) { .v-command-panel-resources .v-command-panel-resources-toolbar { grid-template-columns: minmax(0,1fr); } }

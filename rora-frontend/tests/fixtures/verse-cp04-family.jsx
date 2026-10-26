@@ -50,9 +50,9 @@ axios.defaults.adapter=async config=>{
   if(url.endsWith('/invites'))return ok({invites:data.invites});
  }
  if(method==='put'&&url.endsWith('/roles')){
-  if(!/^[a-f0-9]{16}$/.test(body.expectedRolesRevision||''))fail(400,{code:'ROLES_REVISION_INVALID'});
+  if(body.expectedRolesRevision!==undefined&&!/^[a-f0-9]{16}$/.test(body.expectedRolesRevision))fail(400,{code:'ROLES_REVISION_INVALID'});
   if(variant==='revision-conflict'&&data.rolesRevision==='1111111111111111'){data.roles=structuredClone(roleConflict.body.roles);data.rolesRevision=roleConflict.body.rolesRevision;fail(roleConflict.status,structuredClone(roleConflict.body));}
-  if(body.expectedRolesRevision!==data.rolesRevision)fail(roleConflict.status,{...roleConflict.body,roles:data.roles,rolesRevision:data.rolesRevision});
+  if(body.expectedRolesRevision!==undefined&&body.expectedRolesRevision!==data.rolesRevision)fail(roleConflict.status,{...roleConflict.body,roles:data.roles,rolesRevision:data.rolesRevision});
   if(variant==='role-refused')fail(400,{error:'Invalid custom roles',rejectedRoles:['over_limit','unknown_capability','owner_exclusive_capability'].map(reason=>({id:body.roles[0].id,reason}))});
   if(variant==='role-in-use'){data.roles.push({id:'new_volunteers',label:'New volunteers',capabilities:['verse.members.view'],holderCount:3});fail(409,{code:'ROLE_IN_USE',roles:[{id:'new_volunteers',label:'New volunteers',holderCount:3}]});}
   data.roles=body.roles.map(r=>({...r,holderCount:1}));data.rolesRevision=roleProjection.body.rolesRevision;if(variant==='unknown')throw new Error('Lost reply');return ok({...roleProjection.body,roles:data.roles,outcome:{state:'completed'}});

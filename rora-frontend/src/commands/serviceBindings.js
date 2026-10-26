@@ -158,7 +158,9 @@ export async function changeVerseServiceBinding({ transport, verseId, serviceKey
     // maps every `OUTLET_REFUSAL` to a status). Carrying it through means the
     // surface can say "that binding is already detached" instead of "failed".
     const backendReason = error?.response?.data?.reason;
-    throw new VerseServiceWriteError(serviceWriteReason(error), backendReason ? String(backendReason).replaceAll("_", " ") : null, {
+    throw new VerseServiceWriteError(serviceWriteReason(error), error?.response?.data?.code === "SERVICE_NOT_OFFERED"
+      ? "This add-on isn’t available in this Verse."
+      : backendReason ? String(backendReason).replaceAll("_", " ") : null, {
       status: error?.response?.status || null,
       traceId: error?.response?.data?.traceId || null,
     });

@@ -1,0 +1,30 @@
+✔ reader/owner: exact manifest AND capability for invite/report (6.8402ms)
+✔ reader/mod: exact manifest AND capability for invite/report (1.5079ms)
+✔ reader/member: exact manifest AND capability for invite/report (1.2026ms)
+✔ reader/visitor: exact manifest AND capability for invite/report (0.9377ms)
+✔ showcase_wall/owner: exact manifest AND capability for invite/report (1.5731ms)
+✔ showcase_wall/mod: exact manifest AND capability for invite/report (1.0777ms)
+✔ showcase_wall/member: exact manifest AND capability for invite/report (1.5814ms)
+✔ showcase_wall/visitor: exact manifest AND capability for invite/report (0.7413ms)
+✔ staff queue uses section declaration, old Showcase stays absent (0.1797ms)
+✔ O9 exact existing access destination replaces dismiss-only surface and false notification copy (2.3328ms)
+✔ rank refuses {"id":9,"status":"active","role":"mod"} (1.1449ms)
+✔ rank refuses {"id":9,"status":"active","role":"member","custom_role":"helper"} (0.1908ms)
+✔ rank refuses {"id":9,"status":"active","role":"owner"} (0.0735ms)
+✔ rank refuses {"id":30,"status":"active","role":"member"} (0.0676ms)
+✔ owner can assign custom roles; moderator cannot ban or assign (0.3396ms)
+✔ timeout projection and historical status choose real actions (0.1442ms)
+✔ role wire strips holder metadata but preserves immutable identity and hidden grants (0.3392ms)
+✔ resource action after another person decided: status first, no resend until explicit retry (1.4208ms)
+✔ CP04 negative before: reader supplies exact declared invite ids (75.2063ms)
+✔ CP04 negative before: showcase_wall supplies exact declared invite ids (13.0449ms)
+✔ CP04 negative before: Showcase member has declared report intake (10.9816ms)
+✔ CP04 negative before: visitor cannot report Reader (12.7686ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 447.3412

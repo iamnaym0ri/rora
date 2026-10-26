@@ -1,0 +1,76 @@
+### Result
+{"results":["hub-create-attach-detach","upload-review","packs-withheld","pack-import","showcase-add-on","uncertain-read-first","already-left"],"resourceEvents":[{"changedScopes":[{"scopeType":"verse","scopeId":null}]},{"changedScopes":[{"scopeType":"verse","scopeId":null}]},{"changedScopes":[{"scopeType":"verse","scopeId":null}]}],"packEvents":[{"changedScopes":[{"scopeType":"verse","scopeId":null}]}],"uncertainWrites":1}
+### Ran Playwright code
+```js
+await (async page => {
+  const output = 'C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp05-family-evidence', results = [];
+  const snap = async name => { await page.screenshot({ path: `${output}/${name}.png` }); results.push(name); };
+  const visit = params => page.goto(`http://127.0.0.1:4197/?reset=1&${params}`);
+  await visit('recipe=hub');
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
+  await page.getByLabel('Title', { exact: true }).fill('Workshop notes');
+  await page.getByLabel('Body', { exact: true }).fill('A shared text note from the isolated fixture.');
+  await page.locator('.cp-task-heading').getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Keep editing', exact: true }).click();
+  await page.getByRole('button', { name: 'Create resource', exact: true }).click();
+  await page.getByRole('status').filter({ hasText: 'Saved in the library.' }).waitFor();
+  await page.getByRole('button', { name: 'Attach to shared shelf', exact: true }).click();
+  await page.getByRole('button', { name: 'Detach', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Detach', exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: /^(Confirm|Yes, do it)$/ }).click();
+  await page.getByRole('button', { name: 'Attach to shared shelf', exact: true }).waitFor();
+  await snap('hub-create-attach-detach');
+  const resourceEvents = await page.evaluate(() => window.__CP05_FIXTURE__.events);
+  if (resourceEvents.length < 3) throw new Error('missing shelf invalidation');
+  await visit('');
+  await page.getByRole('button', { name: 'File', exact: true }).click();
+  await page.getByLabel('Title', { exact: true }).fill('Private fixture image');
+  await page.locator('input[type=file]').setInputFiles({ name: 'fixture.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64') });
+  await page.getByRole('button', { name: 'Upload resource', exact: true }).click();
+  await page.getByText('Uploaded. Being checked before others can see it.', { exact: true }).waitFor();
+  await snap('upload-review');
+  await visit('variant=withheld');
+  await page.getByRole('button', { name: 'Import starter pack', exact: true }).click();
+  await page.getByText('No compatible starter packs for this Verse.', { exact: true }).waitFor();
+  await snap('packs-withheld');
+  await visit('');
+  await page.getByRole('button', { name: 'Import starter pack', exact: true }).click();
+  await page.getByRole('button', { name: /^Community reference kit/ }).click();
+  await page.getByRole('button', { name: 'Import pack', exact: true }).click();
+  await page.getByText(/Imported 1 resource/).waitFor();
+  const packEvents = await page.evaluate(() => window.__CP05_FIXTURE__.events);
+  if (!packEvents.some(event => event.changedScopes?.[0]?.scopeType === 'verse')) throw new Error('pack shelf did not invalidate');
+  await snap('pack-import');
+  await visit('page=services&recipe=showcase');
+  await page.getByRole('button', { name: 'Attach', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Connect service', exact: true }).click();
+  await page.getByText(/is now active/).waitFor();
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: /^(Confirm|Yes, do it)$/ }).click();
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await page.getByText(/is now active/).waitFor();
+  await snap('showcase-add-on');
+  await visit('variant=lost');
+  await page.getByRole('button', { name: /^Field guide 1 / }).click();
+  await page.getByRole('button', { name: 'Edit resource', exact: true }).click();
+  await page.getByLabel('Title', { exact: true }).fill('Unconfirmed edit');
+  await page.getByRole('button', { name: 'Save resource', exact: true }).click();
+  await page.getByRole('button', { name: 'Check saved resource', exact: true }).click();
+  await page.getByText('The saved resource does not confirm this change. Nothing was resent.', { exact: true }).waitFor();
+  const writes = await page.evaluate(() => window.__CP05_FIXTURE__.requests.filter(request => request.method === 'patch').length);
+  if (writes !== 1) throw new Error('uncertain edit resent');
+  await snap('uncertain-read-first');
+  await visit('tier=member&page=member&variant=already-left');
+  await page.getByRole('button', { name: 'Leave this Verse', exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: /^(Confirm|Yes, do it)$/ }).click();
+  await page.getByText('You have already left this Verse.', { exact: true }).waitFor();
+  await snap('already-left');
+  return { results, resourceEvents, packEvents, uncertainWrites: writes };
+}
+)(page);
+```
+### Page
+- Page URL: http://127.0.0.1:4197/verse/71?reset=1&tier=member&page=member&variant=already-left
+- Page Title: Rora
+### Events
+- New console entries: .playwright-cli\console-2026-10-26T19-58-55-614Z.log#L50-L56

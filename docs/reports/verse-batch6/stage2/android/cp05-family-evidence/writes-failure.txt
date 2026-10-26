@@ -1,0 +1,52 @@
+### Page
+- Page URL: http://127.0.0.1:4197/verse/71?reset=1&recipe=hub
+- Page Title: Rora
+### Snapshot
+```yaml
+- generic [ref=f29e2]:
+  - group [ref=f29e4]:
+    - generic "CP-05 isolated fixture" [ref=f29e5] [cursor=pointer]
+  - main [ref=f29e6]:
+    - generic [ref=f29e7]:
+      - button "Back" [ref=f29e8]: ‹
+      - strong [ref=f29e9]: Command Panel
+      - generic [ref=f29e10]: ">_"
+    - generic [ref=f29e11]:
+      - paragraph [ref=f29e12]: Fixture community
+      - region [ref=f29e14]:
+        - generic [ref=f29e15]:
+          - button "Back" [ref=f29e16] [cursor=pointer]
+          - heading "Resource" [level=2] [ref=f29e19]
+        - status [ref=f29e20]: Saved in the library.
+        - complementary [ref=f29e21]:
+          - generic [ref=f29e27]:
+            - strong [ref=f29e28]: Workshop notes
+            - paragraph [ref=f29e29]: Text note · Members
+          - generic [ref=f29e30]: A shared text note from the isolated fixture.
+          - generic [ref=f29e31]:
+            - generic [ref=f29e32]: Status
+            - strong [ref=f29e33]: active
+            - generic [ref=f29e34]: Moderation
+            - strong [ref=f29e35]: clean
+            - generic [ref=f29e36]: Created
+            - strong [ref=f29e37]: Oct 25, 2026
+            - generic [ref=f29e38]: Updated
+            - strong [ref=f29e39]: Oct 25, 2026
+          - generic [ref=f29e40]: Where it’s used
+          - generic [ref=f29e42]:
+            - generic [ref=f29e43]: Verse library
+            - button "Detach" [ref=f29e44] [cursor=pointer]
+          - generic [ref=f29e45]:
+            - button "Edit resource" [ref=f29e46] [cursor=pointer]
+            - button "Archive" [ref=f29e50] [cursor=pointer]
+            - button "Remove from library" [ref=f29e54] [cursor=pointer]
+          - generic [ref=f29e58]: Archive hides this resource and keeps its file for Restore. Remove from library deletes the stored file and its placements and cannot be undone.
+          - button "Report resource" [ref=f29e60] [cursor=pointer]
+  - alertdialog [ref=f29e64]:
+    - heading "Detach this association? The resource itself stays in the Verse library." [level=2] [ref=f29e69]
+    - generic [ref=f29e70]:
+      - button "Cancel" [ref=f29e71] [cursor=pointer]
+      - button "Confirm" [active] [ref=f29e72] [cursor=pointer]
+```
+### Events
+- New console entries: .playwright-cli\console-2026-10-26T19-58-55-614Z.log#L47-L49

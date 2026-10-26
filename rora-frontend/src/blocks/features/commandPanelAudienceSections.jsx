@@ -1,3 +1,6 @@
+import CommandVerseLifecyclePage from '../../commands/pages/CommandVerseLifecyclePage.jsx';
+import useCommandOperation from '../../commands/pages/useCommandOperation.js';
+import { commandOutcome } from '../../commands/commandOutcome.js';
 import { useMemo, useState } from "react";
 import {
   BadgeCheck,
@@ -18,7 +21,6 @@ import {
 import {
   COMMAND_REASON,
   cancelled,
-  completed,
   failed,
 } from "../../commands/commandResult.js";
 import {
@@ -223,6 +225,9 @@ export function CommandPanelAudienceHomeSection({
     memberCount,
   } = useVerse();
   const [leaving, setLeaving] = useState(false);
+  const [leaveReceipt, setLeaveReceipt] = useState(null);
+  const [leaveUncertain, setLeaveUncertain] = useState(false);
+  const leaveOperation = useCommandOperation(`verse:${verseId}:leave`);
   const facts = useMemo(
     () => verseFacts({ verseName, rawPayload, verseManifest, ownerUserId, memberCount }),
     [verseName, rawPayload, verseManifest, ownerUserId, memberCount],
@@ -235,7 +240,7 @@ export function CommandPanelAudienceHomeSection({
   );
 
   const leave = async () => {
-    if (leaving || !actor?.hasStanding) return;
+    if (leaving || leaveOperation.current() || leaveUncertain || leaveReceipt || !actor?.hasStanding || actor?.isCanonicalOwner) return;
     const proceed = await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_LEAVE, { name: facts.name });
     if (!proceed) {
       onSurfaceResult?.(cancelled({ message: "No change made." }));
@@ -243,14 +248,23 @@ export function CommandPanelAudienceHomeSection({
     }
     setLeaving(true);
     try {
-      await axios.post("/rora/main/verses/leave", {
+      const body = {
         verseKey: firstText(userSubAccount?.versetype, recipeKey, "self_verse"),
         verseId: Number(verseId),
         reason: "left_from_command_panel",
-      });
-      onSurfaceResult?.(completed({ message: `You left ${facts.name}. Returning to your Verses…` }));
-      setTimeout(() => onExitVerse?.(), 250);
+      };
+      if (!await leaveOperation.begin({ body })) throw new Error('unconfirmed');
+      const response = await axios.post("/rora/main/verses/leave", body);
+      if (!leaveOperation.live()) return;
+      const until = formatDate(response.data?.canRejoinBefore);
+      if (!until) throw new Error('unconfirmed');
+      await leaveOperation.settle();
+      setLeaveReceipt(`You left ${facts.name}. Rejoin before ${until} to restore your Verse persona.`);
+      setLeaving(false);
     } catch (error) {
+      if (error.response?.data?.code === 'VERSE_ALREADY_LEFT') { await leaveOperation.settle(); setLeaveReceipt('You have already left this Verse.'); setLeaving(false); return; }
+      if (commandOutcome({ error }).outcomeState !== 'uncertain') await leaveOperation.settle();
+      if (!error.response || error.response.status >= 500) setLeaveUncertain(true);
       onSurfaceResult?.(failed(
         COMMAND_REASON.BACKEND_REJECTED,
         error?.response?.data?.message || error?.response?.data?.error || "The membership could not be ended right now.",
@@ -264,7 +278,7 @@ export function CommandPanelAudienceHomeSection({
       {tier === "member" && <MemberIdentity actor={actor} userSubAccount={userSubAccount} />}
       <VerseIdentity facts={facts} />
       {tier === "member" && <MemberCapabilities actor={actor} />}
-      {tier === "member" && (
+      {tier === "member" && !actor?.isCanonicalOwner && (
         <section className="v-command-panel-audience-card" data-role="audience-member-actions">
           <AudienceCardHeader
             icon={BadgeCheck}
@@ -290,7 +304,7 @@ export function CommandPanelAudienceHomeSection({
                   <strong>Leave this Verse</strong>
                   <span>Deactivate your membership and return to your Verse list.</span>
                 </div>
-                <button type="button" className="is-danger" onClick={() => { void leave(); }} disabled={leaving}>
+                <button type="button" className="is-danger" onClick={() => { void leave(); }} disabled={leaving || leaveUncertain || !!leaveReceipt || !!leaveOperation.pending}>
                   <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
                   {leaving ? "Leaving…" : "Leave this Verse"}
                 </button>
@@ -302,6 +316,8 @@ export function CommandPanelAudienceHomeSection({
           </div>
         </section>
       )}
+      {leaveReceipt && <div role="status"><p>{leaveReceipt}</p><button type="button" onClick={onExitVerse}>Return to your Verses</button></div>}
+      {(leaveUncertain || leaveOperation.pending) && <p role="alert">Leaving could not be confirmed. Nothing will be resent. Exit Verse and check your membership from your Verses.</p>}
       {tier === "visitor" && (
         <section className="v-command-panel-audience-card" data-role="audience-visitor-state">
           <AudienceCardHeader
@@ -324,45 +340,7 @@ export function CommandPanelAudienceHomeSection({
   );
 }
 
-export function CommandPanelVerseLifecycleControl({ actor, onSurfaceResult = null }) {
+export function CommandPanelVerseLifecycleControl({ actor }) {
   const { verseId, verseName } = useVerse();
-  const [pending, setPending] = useState(false);
-  const [archived, setArchived] = useState(false);
-  if (!actor?.isCanonicalOwner) return null;
-
-  const archive = async () => {
-    if (pending || archived) return;
-    const proceed = await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE, { name: verseName });
-    if (!proceed) {
-      onSurfaceResult?.(cancelled({ message: "No change made." }));
-      return;
-    }
-    setPending(true);
-    try {
-      await axios.post(`/verses/${encodeURIComponent(String(verseId))}/archive`);
-      setArchived(true);
-      onSurfaceResult?.(completed({
-        message: `${verseName || "This Verse"} is archived. Everything is kept; use Exit Verse to return.`,
-      }));
-    } catch (error) {
-      onSurfaceResult?.(failed(
-        COMMAND_REASON.BACKEND_REJECTED,
-        error?.response?.data?.error || error?.response?.data?.message || "The Verse could not be archived right now.",
-      ));
-    } finally {
-      setPending(false);
-    }
-  };
-
-  return (
-    <section className="v-command-panel-lifecycle" data-role="command-panel-verse-lifecycle">
-      <div>
-        <strong>Verse lifecycle</strong>
-        <span>Archive removes the Verse from circulation but keeps its content, members, settings and design for restoration.</span>
-      </div>
-      <button type="button" onClick={() => { void archive(); }} disabled={pending || archived}>
-        {pending ? "Archiving…" : archived ? "Archived" : "Archive Verse"}
-      </button>
-    </section>
-  );
+  return <CommandVerseLifecyclePage verseId={verseId} verseName={verseName} actor={actor} />;
 }

@@ -1,0 +1,183 @@
+✔ restore adapter preserves only the supported active status, not arbitrary lifecycle values (2.885ms)
+✔ paging and search past 50 keep the server cursor and body search (0.343ms)
+✔ uncertain archive: fresh matching read confirms; wrong resource never does (0.2986ms)
+✔ uncertain restore: fresh matching read confirms; wrong resource never does (0.1296ms)
+✔ uncertain edit: fresh matching read confirms; wrong resource never does (0.169ms)
+✔ uncertain attach: fresh matching read confirms; wrong resource never does (0.1663ms)
+✔ uncertain detach: fresh matching read confirms; wrong resource never does (0.1568ms)
+✔ create: an absent item or same-title item is not a confirmed receipt (0.1423ms)
+✔ delete: an absent item or same-title item is not a confirmed receipt (0.2144ms)
+✔ delete receipt distinguishes bytes deleted from cleanup pending (1.029ms)
+✖ Restore real callback PATCH active, refresh and notify (102.5759ms)
+✖ Restore real callback refused no local success (55.9007ms)
+✖ resource write journal response guarded (53.0229ms)
+✖ resource write journal definite refusal settles (49.2624ms)
+✖ position-only save ok: URL CAS, no upload, preserve uncertainty (44.2993ms)
+✖ position-only save conflict: URL CAS, no upload, preserve uncertainty (46.4106ms)
+✖ position-only save lost: URL CAS, no upload, preserve uncertainty (42.9593ms)
+✔ not-offered add-on is a typed refusal with human copy (2.1279ms)
+✔ Showcase add material stays in the panel and opens a real create form (5.4363ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 12
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 738.4045
+
+✖ failing tests:
+
+test at tests\contracts\verseCommandPanel.cp05-family.test.mjs:34:35
+✖ Restore real callback PATCH active, refresh and notify (102.5759ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/commandPanelResourcesSection.jsx: unique executable onRestore
+
+  0 !== 1
+
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-family.test.mjs:36:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp05-family.test.mjs:34:35
+✖ Restore real callback refused no local success (55.9007ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/commandPanelResourcesSection.jsx: unique executable onRestore
+
+  0 !== 1
+
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-family.test.mjs:36:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp05-family.test.mjs:47:58
+✖ resource write journal response guarded (53.0229ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/commandPanelResourcesSection.jsx: unique executable write
+
+  0 !== 1
+
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-family.test.mjs:49:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp05-family.test.mjs:47:58
+✖ resource write journal definite refusal settles (49.2624ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/commandPanelResourcesSection.jsx: unique executable write
+
+  0 !== 1
+
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-family.test.mjs:49:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp05-family.test.mjs:53:51
+✖ position-only save ok: URL CAS, no upload, preserve uncertainty (44.2993ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/commandPanelDesignSection.jsx: unique executable savePosition
+
+  0 !== 1
+
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-family.test.mjs:56:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp05-family.test.mjs:53:51
+✖ position-only save conflict: URL CAS, no upload, preserve uncertainty (46.4106ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/commandPanelDesignSection.jsx: unique executable savePosition
+
+  0 !== 1
+
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-family.test.mjs:56:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp05-family.test.mjs:53:51
+✖ position-only save lost: URL CAS, no upload, preserve uncertainty (42.9593ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/commandPanelDesignSection.jsx: unique executable savePosition
+
+  0 !== 1
+
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-family.test.mjs:56:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

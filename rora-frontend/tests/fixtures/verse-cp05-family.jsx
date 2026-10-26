@@ -1,0 +1,133 @@
+import { BrowserRouter } from 'react-router';
+import React, { useRef, useState, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import { App } from '@capacitor/app';
+import { dismissNativeTop, nativeBackGoesBack } from '../../src/platform/backStack.js';
+import useKeyboardInset from '../../src/main/mobile/useKeyboardInset.js';
+import useVerseFieldReveal from '../../src/platform/useVerseFieldReveal.js';
+import { AuthContext } from '../../src/authContext.js';
+import { VerseContext } from '../../src/verseContext.js';
+import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
+import { recoveryReady, recoveryStore } from '../../src/platform/browserRecovery.js';
+import { CommandPageGuard } from '../../src/commands/pages/commandPageGuard.js';
+import { resolveVerseActor } from '../../src/commands/verseAuthority.js';
+import Resources from '../../src/blocks/features/commandPanelResourcesSection.jsx';
+import BeforeResources from '../../src/blocks/features/commandPanelResourcesSection.jsx?cp05Before';
+import Appearance from '../../src/blocks/features/commandPanelDesignSection.jsx';
+import { CommandPanelVerseLifecycleControl, CommandPanelAudienceHomeSection } from '../../src/blocks/features/commandPanelAudienceSections.jsx';
+import { CommandPanelServicesForSection } from '../../src/blocks/features/commandPanelServices.jsx';
+import ConfirmDestructiveDialog from '../../src/commands/ConfirmDestructiveDialog.jsx';
+import axios from '../../src/axios.jsx';
+import '../../src/verse-channel-hub.css';
+import './verse-cp02-prototype.css';
+
+const files = import.meta.glob('../../../shared/contracts/verseCommandPanel/v1/fixtures/*.json', { eager: true, import: 'default' });
+const wire = name => structuredClone(files[Object.keys(files).find(path => path.endsWith(`/${name}.json`))]);
+const q = new URLSearchParams(location.search), account = 999072, tier = q.get('tier') || 'owner', variant = q.get('variant') || 'normal';
+const recipe = q.get('recipe') || 'reader';
+const image = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="500" height="300"><rect width="500" height="300" fill="#497077"/><circle cx="120" cy="120" r="70" fill="#e2c995"/><path d="M0 300L280 100L500 300" fill="#263d4a"/></svg>');
+const template = wire('resources.create.text.confirmed').body.resource;
+const data = { resources: Array.from({ length: variant === 'empty' ? 0 : 65 }, (_, i) => ({ ...template, id: String(i + 1), title: i === 60 ? 'Beyond fifty' : `Field guide ${i + 1}`, description: i === 61 ? 'buried search phrase' : 'A useful reference for this community.', resourceType: 'text', visibility: 'members', status: i === 3 ? 'archived' : 'active', managedBy: null })), links: {}, pending: [], archived: [], imported: false,
+  visuals: { ...wire('design.visuals.read.live').body, showcase: { heroImageUrl: image, backgroundImageUrl: image, browseAnimationUrl: image, heroImagePosition: '50.0% 50.0%', backgroundImagePosition: '50.0% 50.0%' } }, services: wire('services.list.showcase').body.services };
+if (variant === 'long') data.resources[0].title = 'Alexandria Montgomery-Winterbourne — extensive field notes from the community archive and workshop';
+if (variant === 'pending') { data.pending = wire('resources.list.pending-mine').body.pendingMine; data.visuals.pending = wire('design.visuals.read.checking').body.pending; }
+if (variant === 'refused') data.visuals.pending = wire('design.visuals.read.refused').body.pending;
+data.services.available = data.services.available.map(item => ({ ...item, ownerManaged: true, summary: 'Helps staff review concerns.', classLabels: [] }));
+const proof = window.__CP05_FIXTURE__ = { data, requests: [], events: [], operations: () => recoveryStore.entries(account, 'command:') };
+window.addEventListener('rora:resource-changed', event => proof.events.push(event.detail));
+const manager = ['owner','mod','resourceManager'].includes(tier);
+axios.defaults.adapter = async config => {
+  const method = config.method, url = config.url;
+  const raw = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+  const body = raw instanceof FormData ? Object.fromEntries([...raw.entries()].map(([key,value]) => [key,value instanceof File ? { name: value.name } : value])) : raw || {};
+  proof.requests.push({ method, url, body, params: config.params });
+  const ok = (body, status = 200) => ({ data: structuredClone(body), status, config });
+  const fail = (status, body) => { throw Object.assign(new Error('Synthetic refusal'), { response: { status, data: body } }); };
+  const reply = name => { const value = wire(name); if(value.status >= 400) fail(value.status, value.body); return ok(value.body, value.status); };
+  if (!url.startsWith('/verses/') && url !== '/rora/main/verses/leave') throw new Error('Nonfixture route refused');
+  if (tier === 'visitor' || variant === 'denied') fail(403, { code: 'FORBIDDEN' });
+  if (variant === 'unavailable') fail(503, { code: 'NOT_AVAILABLE' });
+  if (variant === 'lost' && method !== 'get') throw new Error('Synthetic lost reply');
+  if (url.endsWith('/resource-packs')) return ok({ packs: variant === 'withheld' ? [] : [{ slug: 'guide', title: 'Community reference kit', description: 'Useful starting notes.', itemCount: 2, compatible: true }], withheldIncompatible: 2 });
+  if (url.includes('/resource-packs/')) {
+    if (method === 'post') { data.imported = true; data.resources.unshift({ ...template, id: 'pack', title: 'Imported reference', status: 'active' }); return ok({ ok: true, createdResources: [data.resources[0]], createdLinks: [], changedScopes: [{ scopeType: 'verse', scopeId: null }] }); }
+    return ok({ pack: { title: 'Community reference kit' }, items: [], canImport: !data.imported, alreadyImported: data.imported, compatible: true, summary: { resourceCount: 2 }, warnings: [] });
+  }
+  if (url === '/verses/archived') return ok({ ok: true, verses: data.archived });
+  if (url.endsWith('/archive') && !url.includes('/resources/')) { if (tier !== 'owner') return reply('lifecycle.archive.refused-permission'); data.archived = [{ verse_id: 71, name: 'Fixture community', status: 'archived' }]; return ok({ ...wire('lifecycle.archive.confirmed').body, verseId: 71 }); }
+  if (url.endsWith('/restore')) { data.archived = []; return ok({ ...wire('lifecycle.restore.confirmed').body, verseId: 71 }); }
+  if (url.endsWith('/verses/leave')) return reply(variant === 'already-left' ? 'lifecycle.leave.already-left' : 'lifecycle.leave.confirmed');
+  if (url.endsWith('/services')) return ok({ services: data.services });
+  if (url.includes('/services/')) {
+    if (variant === 'not-offered') return reply('services.attach.not-offered');
+    const [, key, action] = url.match(/services\/([^/]+)\/(\w+)/);
+    const state = ({ attach: 'active', resume: 'active', pause: 'paused', detach: 'detached' })[action];
+    data.services.attached = [{ ...data.services.available[0], serviceKey: key, state, results: [] }];
+    return ok({ binding: { serviceKey: key, state } });
+  }
+  if (url.includes('/design/visuals')) {
+    if (tier !== 'owner') return reply('design.visuals.refused.permission');
+    if (method === 'get') return ok(data.visuals);
+    if (method === 'patch') {
+      if (variant === 'conflict') fail(409, { code: 'VISUAL_SLOT_CHANGED', currentUrl: image });
+      if (body.expectedUrl !== data.visuals.showcase[`${body.slot}ImageUrl`]) fail(409, { code: 'VISUAL_SLOT_CHANGED' });
+      data.visuals.showcase[`${body.slot}ImagePosition`] = body.imagePosition;
+      return ok({ ok: true, changed: true, slot: body.slot, imagePosition: body.imagePosition });
+    }
+    data.visuals.pending[body.slot] = { state: 'pending_review' }; return reply('design.visuals.upload.pending');
+  }
+  if (url.endsWith('/resources')) {
+    if (method === 'get') {
+      const { status = 'active', q = '', cursor, limit = 50, visibility, resource_type } = config.params || {};
+      const all = data.resources.filter(item => item.status === status && (!visibility || item.visibility === visibility) && (!resource_type || item.resourceType === resource_type) && `${item.title} ${item.description}`.toLowerCase().includes(q.toLowerCase()));
+      const start = Number(cursor) || 0;
+      return ok({ resources: all.slice(start,start + limit), nextCursor: all.length > start + limit ? String(start + limit) : null, pendingMine: data.pending, pendingMineState: 'available', viewer: { canManage: manager, canCreate: manager } });
+    }
+    if (!manager) fail(403, { code: 'FORBIDDEN' });
+    if (body.file) { const result = wire('resources.create.image.pending-review'); data.pending.push(result.body.resource); return ok(result.body, result.status); }
+    const resource = { ...template, id: String(100 + data.resources.length), resourceType: body.resource_type, title: body.title, description: body.description, visibility: body.visibility, url: body.url, status: 'active' };
+    data.resources.unshift(resource); return ok({ ok: true, resource, changedScopes: [{ scopeType: 'verse', scopeId: null }] });
+  }
+  const resourceId = url.match(/\/resources\/([^/]+)/)?.[1], item = data.resources.find(item => item.id === resourceId);
+  if (item) {
+    if (method !== 'get' && !manager) fail(403, { code: 'FORBIDDEN' });
+    if (url.endsWith('/access')) return ok({ access: { url: image, mode: 'private' } });
+    if (url.includes('/links')) {
+      data.links[resourceId] ||= [];
+      if (method === 'get') return ok({ links: data.links[resourceId] });
+      if (method === 'post') { const link = { id: 'link-1', scopeType: body.scope_type, scopeId: body.scope_id ?? null }; data.links[resourceId].push(link); return ok({ ok: true, link, changedScopes: [{ scopeType: 'verse', scopeId: null }] }); }
+      data.links[resourceId] = []; return ok({ ok: true, changedScopes: [{ scopeType: 'verse', scopeId: null }] });
+    }
+    if (method === 'patch') { if (variant === 'narrow') return reply('resources.refused.narrowing'); Object.assign(item, body); }
+    if (method === 'post') item.status = 'archived';
+    if (method === 'delete') { item.status = 'deleted'; return ok({ ...wire('resources.delete.confirmed').body, resource: item }); }
+    return ok({ ok: true, resource: item, links: data.links[resourceId] || [] });
+  }
+  fail(404, { code: 'NOT_FOUND' });
+};
+
+function Fixture() {
+  const [page, setPage] = useState(q.get('page') || 'resources'), guard = useRef(null), viewport = useRef(null);
+  const keyboard = useKeyboardInset(); useVerseFieldReveal(viewport, keyboard.keyboardOpen);
+  const ownerUserId = tier === 'owner' ? account : 7;
+  const custom = tier === 'resourceManager' ? [{ id: 'librarian', label: 'Librarian', capabilities: ['verse.resources.manage','verse.resources.view'] }] : [];
+  const actor = resolveVerseActor({ viewerUserId: account, ownerUserId, membership: tier === 'visitor' ? null : { role: tier === 'mod' ? 'mod' : 'member', status: 'active', metadata: custom.length ? { custom_role: 'librarian' } : {} }, customRoles: custom });
+  useEffect(() => { const handle = App.addListener('backButton', () => { if (!dismissNativeTop() && !nativeBackGoesBack()) setPage('resources'); }); return () => { void handle.then(value => value.remove()); }; }, []);
+  const ResourcePage = q.has('before') ? BeforeResources : Resources;
+  return <AuthContext.Provider value={{ user: { id: account } }}><VerseContext.Provider value={{ verseId: 71, verseName: 'Fixture community', verseRuntime: { userId: account }, verseActor: actor, currentUserRole: actor.role, ownerUserId, userSubAccount: { user_id: account, membership: { status: 'active', role: actor.role } }, rawPayload: { verse: { name: 'Fixture community', governance: { roles: custom } } }, routeState: {}, applyVerseUpdate: () => {}, emitIntent: intent => proof.requests.push({ intent }) }}><CommandPageGuard.Provider value={guard}>
+    <div className="cp-review-controls"><details><summary>CP-05 isolated fixture</summary>{['resources','appearance','lifecycle','services','member'].map(value => <button key={value} onClick={() => { if (!guard.current?.()) setPage(value); }}>{value}</button>)}</details></div>
+    <main ref={viewport} className="cp-prototype" data-keyboard={keyboard.keyboardOpen ? 'true' : 'false'} data-recipe={recipe} style={{ fontSize: q.get('scale') === '200' ? 32 : 16 }}>
+      <header className="cp-prototype-shell"><button aria-label="Back" onClick={() => { if (!guard.current?.()) setPage('resources'); }}>‹</button><strong>Command Panel</strong><span>&gt;_</span></header>
+      <div className="cp-prototype-body v-command-panel-body"><p className="cp-prototype-verse">Fixture community</p>
+        {page === 'resources' && <ResourcePage attachmentScopes={[{ key: 'verse', label: 'Attach to shared shelf', scopeType: 'verse', target: { kind: 'none' }, transport: 'resource_link' }]} />}
+        {page === 'appearance' && <Appearance />}
+        {page === 'lifecycle' && <CommandPanelVerseLifecycleControl actor={actor} />}
+        {page === 'services' && <CommandPanelServicesForSection section="moderation" />}
+        {page === 'member' && <CommandPanelAudienceHomeSection actor={actor} tier="member" recipeKey="reader" onExitVerse={() => setPage('resources')} />}
+      </div>
+    </main><ConfirmDestructiveDialog /></CommandPageGuard.Provider></VerseContext.Provider></AuthContext.Provider>;
+}
+await recoveryReady; nativeSessionBoundary.reset(account, { reason: 'session_start' });
+if (q.get('reset') === '1') recoveryStore.clearAccount(account);
+if (!location.pathname.startsWith('/verse/')) history.replaceState(history.state, '', `/verse/71${location.search}`);
+createRoot(document.getElementById('root')).render(<BrowserRouter><Fixture /></BrowserRouter>);

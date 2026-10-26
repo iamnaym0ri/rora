@@ -978,7 +978,12 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       setIdentityEditor(null);
       raiseNotice("Archive identity saved.", "success");
     } else {
-      const message = configSaved ? "Name and description saved. Notes could not be confirmed; your edits are kept."
+      const refusedNote = notesResult.status === "rejected" && notesResult.reason?.response?.status === 422
+        && notesResult.reason?.response?.data?.code === "content_refused";
+      const refusedId = refusedNote ? notesResult.reason.response.data.details?.noteId : null;
+      const refusedIndex = refusedId ? notes.findIndex(note => note.id === refusedId) : -1;
+      const message = refusedNote ? `${configSaved ? "Name and description saved. " : "Name and description could not be confirmed. "}${refusedIndex >= 0 ? `Note ${refusedIndex + 1}` : "A note"} was not accepted. No notes were saved; edit that note and try again.`
+        : configSaved ? "Name and description saved. Notes could not be confirmed; your edits are kept."
         : notesSaved ? "Notes saved. Name and description could not be confirmed; your edits are kept."
         : "Neither change could be confirmed. Your edits are kept.";
       setIdentityEditor(value => ({ ...value, busy: false, error: message,

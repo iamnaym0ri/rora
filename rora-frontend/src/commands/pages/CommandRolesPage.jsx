@@ -100,7 +100,12 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
     {notice && <p role="status">{notice}</p>}{savedDraft.notice && <p role="status">{savedDraft.notice}</p>}
     {op.pending && <button disabled={busy} onClick={recover}>Check saved roles</button>}
     {read.state === 'ready' && editing == null && <>
-      {draft && <CommandTaskRow label="Continue saved draft" onOpen={() => setEditing(draft.isNew ? '' : draft.id)} />}
+      {draft && <><CommandTaskRow label="Continue saved draft" onOpen={() => {
+        // Older durable drafts predate the revision field. The submitted list
+        // is rebuilt from this read, so only those drafts take its revision.
+        if (!draft.expectedRolesRevision) setDraft({ ...draft, expectedRolesRevision: read.data.rolesRevision });
+        setEditing(draft.isNew ? '' : draft.id);
+      }} /><CommandTaskRow label="Discard saved draft" disabled={!!op.pending} onOpen={closeEditor} /></>}
       <CommandTaskGroup>{roles.map(role => <CommandTaskRow key={role.id} label={role.label} value={role.holderCount == null ? 'Member count unavailable' : `${role.holderCount} members`} disabled={!!draft} onOpen={() => start(role)} />)}</CommandTaskGroup>
       {!roles.length && <p>No custom roles yet. Create one, then assign it from a member’s page.</p>}
       <button disabled={!!draft || !!op.pending || roles.length >= (read.data.limit || 8)} onClick={() => start(null)}>Create role</button>

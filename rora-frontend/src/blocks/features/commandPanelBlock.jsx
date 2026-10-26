@@ -921,7 +921,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       data-phone-page={phonePage ? 'true' : undefined}
       data-phone-section={phoneSection ? 'true' : 'false'}
       onInputCapture={phonePage ? (event) => {
-        if (!event.target.closest('.v-command-panel-search') && event.target.closest('form, [data-command-id]')) editedRef.current = true;
+        if (!event.target.closest('[data-cp-owned-dirty]') && !event.target.closest('.v-command-panel-search') && event.target.closest('form, [data-command-id]')) editedRef.current = true;
       } : undefined}
       tabIndex={-1}
       onKeyDown={panelTier === PANEL_TIER.OPERATOR ? undefined : (event) => {

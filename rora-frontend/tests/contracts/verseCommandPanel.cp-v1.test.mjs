@@ -151,7 +151,7 @@ function resourceHarness(answer, { mode = 'file', canCreate = true } = {}) {
   const { state, set } = stateStore({ calls: 0, notices: null, invalidations: [], formError: '', pendingMine: [] });
   const request = async () => { state.calls++; if (answer.status >= 400) throw errorFrom(answer); return structuredClone(answer.body); };
   const deps = {
-    commandOutcome, canCreate, canManage: true, busy: false, verseId: 61, mode,
+    commandOutcome, operation: operationHarness(), linksStatus: 'ready', canCreate, canManage: true, busy: false, verseId: 61, mode,
     form: { title: 'Fixture', description: 'Fixture only', visibility: 'members', resourceType: 'pdf', body: 'Fixture', attachVerse: true },
     validateForm: () => null, newForm: () => ({ title: '' }), resourceErrorInfo,
     setBusy: set('busy'), setFormError: set('formError'), setOperationNotice: set('notices'),
@@ -161,6 +161,7 @@ function resourceHarness(answer, { mode = 'file', canCreate = true } = {}) {
     selected: { id: 'fixture-resource' }, resourceId: resource => resource.id, lower: value => String(value || '').toLowerCase(),
     setLinks: set('links'),
   };
+  deps.write = sourceFunction(resourcesPath, 'write', { operation: deps.operation, selectedId: 'fixture-resource', commandOutcome });
   return { state, deps, run: sourceFunction(resourcesPath, 'onCreate', deps) };
 }
 for (const name of ['resources.create.pdf.pending-review', 'resources.create.image.pending-review']) {
