@@ -1,0 +1,1 @@
+{"classification":"fixture timing","initialRead":{"outlineWidth":"0px","outlineStyle":"solid","boxShadow":"none"},"cause":"Existing 140ms CSS transition; assertion now awaits final 2px width. Error screenshot handler formerly expected removed prototype body; fixed."}

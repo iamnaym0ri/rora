@@ -30,7 +30,8 @@ export default function useCommandOperation(scope) {
     if (!live() || flight.current || recoveryStore.get(account, key)) return false;
     flight.current = true;
     try {
-      if (!recoveryStore.put(account, key, value, 'action') || !await recoveryStore.flush()) return false;
+      const entry = { operationId: globalThis.crypto.randomUUID(), phase: 'submitting', ...value };
+      if (!recoveryStore.put(account, key, entry, 'action') || !await recoveryStore.flush()) return false;
       return live();
     } finally { flight.current = false; if (live()) render(value => value + 1); }
   };

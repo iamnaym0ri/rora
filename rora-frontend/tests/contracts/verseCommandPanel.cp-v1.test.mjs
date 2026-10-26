@@ -43,7 +43,7 @@ function controlHarness({ answer, intentResult, intent, transportError } = {}) {
     mounted: { current: true }, confirmDestructive: async () => true,
     bindingValue: value => value, setBusy: set('busy'), setActingRowId: set('acting'), setError: set('error'),
     setReceipt: set('receipt'), setPartialNotice: set('partial'), setValues: set('values'), setTouched: set('touched'),
-    onResult: result => state.outputs.push(result), onRefresh: noop, reload: async () => {},
+    onResult: result => state.outputs.push(result), onRefresh: noop, onRecover: async () => ({ confirmed: false }), reload: async () => {},
     successMessage: null, savedValues: { current: {} }, dirtyCallback: { current: noop }, effectiveValue: field => field.default,
     emitIntent: async () => intentResult, axios: { post: transport, patch: transport, delete: transport },
   };

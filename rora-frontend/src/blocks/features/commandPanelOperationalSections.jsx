@@ -2,6 +2,9 @@ import { CommandTaskPage, CommandTaskGroup, CommandTaskRow } from "../../command
 import { usesObservedSetupCompletion } from "../../commands/providers/recipeProviderRegistry.js";
 import { useMemo } from "react";
 import { ChevronRight } from "lucide-react";
+import { createControlRecovery } from "../../commands/controlRecovery.js";
+import axios from "../../axios.jsx";
+import { useVerse } from "../../verseContext.js";
 import { CommandPanelControlSurface } from "./commandPanelControlSurface.jsx";
 
 function CommandButton({ command, onRunCommand }) {
@@ -48,6 +51,10 @@ export function CommandPanelRecipeControlsSection({
   focusCommandId = null,
   onOpenControl = null,
 }) {
+  const { verseId, userId, rawPayload } = useVerse();
+  const recover = useMemo(() => createControlRecovery(axios, {
+    verseId, actorId: userId, ownerId: rawPayload?.verse?.owner_user_id,
+  }), [verseId, userId, rawPayload?.verse?.owner_user_id]);
   const commandById = useMemo(
     () => new Map((Array.isArray(commands) ? commands : []).map((command) => [command.id, command])),
     [commands],
@@ -63,7 +70,7 @@ export function CommandPanelRecipeControlsSection({
     const focused = sectionControls.flatMap(control => control.surfaces || []).find(surface => surface.commandId === focusCommandId);
     const command = commandById.get(focusCommandId);
     if (focused && command?.enabled !== false && command) return <CommandTaskPage title={command.label}>
-      <CommandPanelControlSurface key={focusCommandId} showHeading={false} surface={focused} command={command} sources={optionSources} onResult={onSurfaceResult} onRefresh={onRefresh} />
+      <CommandPanelControlSurface key={focusCommandId} showHeading={false} surface={focused} command={command} sources={optionSources} onResult={onSurfaceResult} onRefresh={onRefresh} onRecover={recover} />
     </CommandTaskPage>;
     return <CommandTaskPage title="Settings">
       {sectionControls.map(control => <CommandTaskGroup key={control.key} title={control.label}>
@@ -105,6 +112,7 @@ export function CommandPanelRecipeControlsSection({
                   sources={optionSources}
                   onResult={onSurfaceResult}
                   onRefresh={onRefresh}
+                  onRecover={recover}
                 />
               ))}
             {buttonIds.length > 0 && (

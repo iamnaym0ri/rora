@@ -4,6 +4,7 @@ import axios from '../../axios.jsx';
 import { useVerse } from '../../verseContext.js';
 import { confirmRora, failRora } from '../../platform/confirmRora.js';
 import { resolveChannelAccess, withdrawChannelAccess } from './channelAccessOperations.js';
+import { readGrantWithdrawal } from '../governanceContract.js';
 import useCommandRead from './useCommandRead.js';
 import useCommandOperation from './useCommandOperation.js';
 import { useCommandDecision } from './commandPageGuard.js';
@@ -21,7 +22,10 @@ export default function ChannelAccessPage({ ctx }) {
   const access = useCommandRead(`verse:${ctx.verseId}:access`, async ({ signal }) => {
     const next = await refreshRecipeState({ quiet: true, propagateError: true, signal });
     if (!Array.isArray(next?.access_requests) || !Array.isArray(next?.channel_grants)) throw new Error('unavailable');
-    return next;
+    const pending = operation.current();
+    const recovery = pending?.kind === 'withdraw'
+      ? await readGrantWithdrawal(axios, { verseId: ctx.verseId, channelId: pending.channelId, userId: pending.userId, actor: { role: 'owner' }, signal }) : null;
+    return { ...next, recovery, recoveredOperation: pending };
   }, ctx.isOwner, busy);
   useCommandDecision(Boolean(confirm), () => { if (!busy) setConfirm(null); });
   useEffect(() => { confirmRef.current?.focus(); }, [confirm]);
@@ -30,12 +34,21 @@ export default function ChannelAccessPage({ ctx }) {
     const pending = operation.current();
     if (!pending || !access.data || busy) return;
     const requests = access.data.access_requests;
-    const grants = access.data.channel_grants;
+    if (access.state !== 'ready' || JSON.stringify(access.data.recoveredOperation) !== JSON.stringify(pending)) return;
     const request = requests.find(row => String(row.id) === String(pending.requestId));
-    const confirmed = pending.kind === 'withdraw'
-      ? !grants.some(row => String(row.channelId) === String(pending.channelId) && String(row.userId) === String(pending.userId))
-      : request?.status === pending.status && (pending.status !== 'approved' || grants.some(row => String(row.accessRequestId) === String(pending.requestId)));
-    if (confirmed) void operation.settle().then(ok => { if (ok && operation.live()) setNotice('The current access state is confirmed.'); });
+    const recovery = access.data.recovery;
+    if (pending.kind === 'withdraw' && (!recovery || recovery.state === 'unknown')) {
+      setNotice('Access couldn’t be confirmed. Check its status again.'); return;
+    }
+    const message = pending.kind === 'withdraw'
+      ? recovery.state === 'revoked' ? 'Channel access is withdrawn.'
+        : recovery.state === 'active' ? 'Channel access is still active. Withdrawal is not confirmed.'
+          : recovery.state === 'denied' ? 'You no longer have permission to check access. Withdrawal is not confirmed.'
+            : 'No grant exists for this person. Withdrawal is not confirmed.'
+      : request?.status === pending.status ? `The request is now ${request.status}.`
+        : request ? `The request is still ${request.status || 'pending'}. Review it before another decision.`
+          : 'This request is not in the current list. Its outcome is unconfirmed; check the member’s access before another decision.';
+    void operation.settle(pending.operationId).then(ok => { if (ok && operation.live()) setNotice(message); });
   // Each successful read reconciles only the persisted resource, never replays a write.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [access.data, access.state, busy]);

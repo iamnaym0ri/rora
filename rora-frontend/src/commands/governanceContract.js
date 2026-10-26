@@ -131,7 +131,19 @@ export function reportChangePayload(report, { status, note, resolutionAction } =
 
 // Keep the projected report local to the page, separate from the safe receipt.
 // A replay describes the report only. It never proves a target effect.
-export function reportChangeResult(reportId, { response, error } = {}) {
+export function reportStatusMessage(report, { ownerId } = {}) {
+  const status = { resolved: 'resolved', dismissed: 'dismissed', escalated: 'escalated to the owner', reviewing: 'being reviewed' }[report?.status] || 'updated';
+  const person = ownerId != null && String(report?.resolved_by) === String(ownerId) ? 'the owner' : 'someone else';
+  return `Already ${status} by ${person}.`;
+}
+
+// S2-15: null in a decision response means omitted, not a failed target read.
+export function mergeReportDecision(loaded, decision) {
+  if (!decision || String(loaded?.id) !== String(decision.id)) return decision;
+  return { ...loaded, ...decision, target_summary: decision.target_summary ?? loaded.target_summary };
+}
+
+export function reportChangeResult(reportId, { response, error, ownerId } = {}) {
   const answer = error?.response || response;
   const body = answer?.data || {};
   const report = String(body.report?.id) === String(reportId) ? body.report : null;
@@ -139,7 +151,7 @@ export function reportChangeResult(reportId, { response, error } = {}) {
   const outcome = governanceOutcome('report-decide', { response, error });
   const finished = report != null && ['resolved', 'dismissed'].includes(report.status)
     && (conflict || outcome.outcomeState === 'confirmed');
-  return { outcome: conflict ? { ...outcome, message: `Already ${report.status} by another moderator.`, automaticResend: false } : outcome,
+  return { outcome: conflict ? { ...outcome, message: reportStatusMessage(report, { ownerId }), automaticResend: false } : outcome,
     report, finished, conflict, target: body.resourceModeration ?? null };
 }
 

@@ -1,0 +1,28 @@
+✖ an archive still present in the active list is unconfirmed; empty DELETE body is not a match (2.5403ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 466.6607
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.recovery.test.mjs:59:1
+✖ an archive still present in the active list is unconfirmed; empty DELETE body is not a match (2.5403ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.recovery.test.mjs:63:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

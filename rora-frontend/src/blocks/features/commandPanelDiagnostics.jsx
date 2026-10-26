@@ -672,17 +672,24 @@ function CommandOutcomeHistory({ rows }) {
  * Verse is in.
  */
 export function HealthVerdict({ health }) {
+  const dateLabel = value => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? 'Unknown date' : new Intl.DateTimeFormat('en-GB', {
+      day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    }).format(date);
+  };
   if (health?.summary) {
     const summary = health.summary;
     return <section className="v-command-panel-health-verdict v-command-panel-diagnostic-section" data-role="health-verdict"
       data-health-tone={summary.verdict?.state === "fine" ? "good" : summary.verdict?.state === "attention" ? "bad" : "none"}>
       <strong>{summary.verdict?.text || "Health status unavailable"}</strong>
       {summary.monitoring?.text && <span>{summary.monitoring.text}</span>}
-      {summary.monitoring?.lastCheckInAt && <small>Last checked in: {new Date(summary.monitoring.lastCheckInAt).toLocaleString()}</small>}
-      {!summary.monitoring?.lastCheckInAt && summary.monitoring?.lastCheckInBefore && <small>Last check-in was before {new Date(summary.monitoring.lastCheckInBefore).toLocaleString()}.</small>}
+      {summary.monitoring?.lastCheckInAt && <small>Last checked in: {dateLabel(summary.monitoring.lastCheckInAt)}</small>}
+      {!summary.monitoring?.lastCheckInAt && summary.monitoring?.lastCheckInBefore && <small>Last check-in was before {dateLabel(summary.monitoring.lastCheckInBefore)}.</small>}
       {summary.monitoring?.reason === "read_failed" && <span>The monitoring history couldn’t be loaded.</span>}
       {summary.monitoring?.reason === "unattested" && <span>The monitoring history could not be confirmed.</span>}
-      {summary.checks?.newestAt && <small>Newest check: {new Date(summary.checks.newestAt).toLocaleString()}{summary.checks.state === "stale" ? " · Out of date" : ""}</small>}
+      <small>A check-in shows that monitoring ran. A check tests whether a feature is working.</small>
+      {summary.checks?.newestAt && <small>Newest check: {dateLabel(summary.checks.newestAt)}{summary.checks.state === "stale" ? " · Out of date" : ""}</small>}
     </section>;
   }
   const standing = Array.isArray(health?.claims) ? health.claims : [];

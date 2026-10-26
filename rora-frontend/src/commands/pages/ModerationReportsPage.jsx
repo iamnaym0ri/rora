@@ -5,6 +5,7 @@ import { useVerse } from '../../verseContext.js';
 import { can, VERSE_CAPABILITY, VERSE_ROLE } from '../verseAuthority.js';
 import { confirmRora, failRora } from '../../platform/confirmRora.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
+import { reportStatusMessage } from '../governanceContract.js';
 import useCommandRead from './useCommandRead.js';
 import useCommandOperation from './useCommandOperation.js';
 import { useCommandDecision } from './commandPageGuard.js';
@@ -19,7 +20,7 @@ const labels = { reviewing: 'Review report', resolved: 'Resolve report', dismiss
 const glyphs = { reviewing: Eye, resolved: Check, dismissed: X, escalated: Flag };
 
 export default function ModerationReportsPage({ actor, initialPage = 'reports' }) {
-  const { verseId } = useVerse();
+  const { verseId, userId, rawPayload } = useVerse();
   const owner = actor.role === VERSE_ROLE.OWNER;
   const allowed = can(actor, VERSE_CAPABILITY.MODERATION_REVIEW);
   const [page, setPage] = useState(initialPage === 'restricted' && owner ? 'restricted' : 'reports');
@@ -70,11 +71,11 @@ export default function ModerationReportsPage({ actor, initialPage = 'reports' }
     const pending = operation.current(), recovered = queue.data?.recovered;
     if (!busy && queue.state === 'ready' && pending && recovered && JSON.stringify(recovered.pending) === JSON.stringify(pending)) {
       const row = recovered.row;
-      const confirmed = row?.status === pending.status && (row.resolution_note || '').trim() === (pending.resolution_note || '');
+      const confirmed = String(row?.resolved_by) === String(userId) && row?.status === pending.status && (row.resolution_note || '').trim() === (pending.resolution_note || '');
       const message = recovered.missing ? 'This report is no longer available. Your note has been kept.'
         : confirmed ? 'The report’s current decision is confirmed.'
           : row.status === pending.fromStatus ? 'The decision was not applied. Review the report before trying again.'
-            : `The report is now ${row.status}. Your note has been kept.`;
+            : `${reportStatusMessage(row, { ownerId: rawPayload?.verse?.owner_user_id })} Your note has been kept.`;
       void operation.settle().then(ok => { if (ok && operation.live()) {
         setNotice(message);
         if (confirmed) setNotes(prior => { const next = { ...prior }; delete next[pending.id]; return next; });

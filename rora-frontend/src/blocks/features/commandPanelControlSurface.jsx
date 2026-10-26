@@ -328,6 +328,7 @@ export function CommandPanelControlSurface({
   const { verseId, routeState, emitIntent } = useVerse();
   const operation = useCommandOperation(`verse:${verseId}:control:${command?.id || surface?.key || 'unknown'}`);
   const pending = operation.pending;
+  const canCheckPending = onRecover && (!onRecover.supports || onRecover.supports(pending));
 
   // MEMOIZED, and this is not tidiness. `command?.payload || {}` mints a new
   // object every render, which changes the identity of every dependency array
@@ -381,6 +382,7 @@ export function CommandPanelControlSurface({
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState(null);
   const [recovering, setRecovering] = useState(false);
+  const [recoveryRetry, setRecoveryRetry] = useState(false);
   useEffect(() => {
     if (pending?.phase !== 'rate_limited') return;
     let timer;
@@ -402,7 +404,7 @@ export function CommandPanelControlSurface({
   // `null` means "follow the command/route seed"; an empty string is an
   // explicit no-selection choice. Keeping those states distinct lets a user
   // clear a target without the route immediately selecting it again.
-  const [selectedSubjectId, setSelectedSubjectId] = useState(null);
+  const [selectedSubjectId, setSelectedSubjectId] = useState(operation.pending?.subjectId ?? null);
   const mounted = useRef(true);
   const submissionVersion = useRef(0);
   const previousSubjectId = useRef(undefined);
@@ -473,6 +475,7 @@ export function CommandPanelControlSurface({
   useEffect(() => {
     if (!surface?.subject) return;
     const nextId = subjectState.id == null ? null : String(subjectState.id);
+    if (operation.current()) { previousSubjectId.current = nextId; return; }
     if (previousSubjectId.current === nextId) return;
     previousSubjectId.current = nextId;
     const next = {};
@@ -492,7 +495,9 @@ export function CommandPanelControlSurface({
     setError("");
     setReceipt(null);
     setPartialNotice("");
-  }, [surface?.subject, subjectState.id, subjectState.item, fields, commandPayload, routeState]);
+  // The journal remains authoritative until explicit recovery settles it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [surface?.subject, subjectState.id, subjectState.item, fields, commandPayload, routeState, pending?.operationId]);
 
   const visibleFields = useMemo(() => fields.filter((field) => {
     if (field.visibleWhen) {
@@ -525,7 +530,7 @@ export function CommandPanelControlSurface({
   }, [visibleFields, effectiveValue]);
 
   const submitEnabled = useMemo(() => {
-    if (busy || pending || receipt?.outcomeState === "uncertain") return false;
+    if (busy || pending || (receipt?.outcomeState === "uncertain" && !receipt.recoveryComplete)) return false;
     if (requireDirty && !dirty) return false;
     if (invalidFields.size > 0) return false;
     if (subjectState.required && subjectState.id == null) return false;
@@ -641,8 +646,10 @@ export function CommandPanelControlSurface({
         const method = submit.method.toLowerCase();
         const submitted = { operationId: globalThis.crypto.randomUUID(), phase: 'submitting', method, url, body,
           fields: Object.fromEntries(fields.map(field => [field.key, effectiveValue(field)])), previousValues: { ...savedValues.current } };
-        submittedOperationId = submitted.operationId;
-        if (!await operation.begin(submitted)) {
+        submitted.subjectId = subjectState.id;
+        const recoverable = onRecover && (!onRecover.supports || onRecover.supports(submitted));
+        submittedOperationId = recoverable ? submitted.operationId : null;
+        if (recoverable && !await operation.begin(submitted)) {
           setError('This change could not be saved on this device. No request was sent.');
           return;
         }
@@ -651,7 +658,7 @@ export function CommandPanelControlSurface({
           ? await axios.delete(url)
           : await axios[method](url, body);
         const wireOutcome = commandOutcome({ response });
-        if (wireOutcome.outcomeState !== 'uncertain') await operation.settle(submitted.operationId);
+        if (recoverable && wireOutcome.outcomeState !== 'uncertain') await operation.settle(submitted.operationId);
         if (!mounted.current || submission !== submissionVersion.current) return;
 
         // THE THIRD OUTCOME. The primary write landed; the declaration says
@@ -745,25 +752,41 @@ export function CommandPanelControlSurface({
     // which carries them itself.
   }, [
     busy, command, emitIntent, verseId, subjectState, bindingValue, surface,
-    fields, onResult, onRefresh, reload, successMessage, effectiveValue, operation,
+    fields, onResult, onRefresh, onRecover, reload, successMessage, effectiveValue, operation,
   ]);
 
-  const recover = async () => {
+  const recover = async (retry = false) => {
     const submitted = operation.current();
-    if (!submitted || !onRecover || recovering || submitted.phase === 'rate_limited') return;
+    if (!submitted || recovering || submitted.phase === 'rate_limited') return;
     setRecovering(true);
+    setRecoveryRetry(false);
     setReceipt(null);
     setError('');
     try {
-      // Page-specific contracts must read status; this boundary never resends.
-      const status = await onRecover(structuredClone(submitted));
+      // Refresh declared sources, then use the operation's exact read contract.
+      // Retry is explicit and uses the journal's unchanged body and identity.
+      await reload();
+      const status = onRecover ? await onRecover(structuredClone(submitted), { retry, live: operation.live })
+        : { finished: true, message: 'The outcome is still unknown. Review the current value before making another change. Your submitted fields are kept.' };
       if (!operation.live() || operation.current()?.operationId !== submitted.operationId) return;
-      if (status?.confirmed === true && await operation.settle(submitted.operationId)) {
+      if (status?.rateLimited) {
+        await operation.checkpoint({ ...submitted, phase: 'rate_limited', retryAt: status.retryAt });
+        if (mounted.current) setError(status.message);
+      } else if ((status?.confirmed || status?.finished) && await operation.settle(submitted.operationId)) {
         if (!mounted.current) return;
-        savedValues.current = submitted.fields;
+        if (status.confirmed) savedValues.current = submitted.fields;
         setError('');
-        setReceipt({ ...commandOutcome({ response: { status: 200, data: {} }, message: 'The submitted change is confirmed.' }), data: null });
-      } else if (mounted.current) setError('Not confirmed yet. Your submitted change is kept. Check its status again later.');
+        const result = status.confirmed
+          ? commandOutcome({ response: { status: 200, data: {} }, message: successMessage?.(submitted.body) || status.message || surface?.onSuccess?.message || 'The saved values match your change.' })
+          : { outcomeState: status.outcomeState || 'uncertain', state: 'accepted', message: status.message };
+        setReceipt({ ...result, recoveryComplete: true, data: null });
+        onResult?.(result);
+        await onRefresh?.(surface?.onSuccess?.refresh);
+        await reload();
+      } else if (mounted.current) {
+        setRecoveryRetry(status?.canRetry === true);
+        setError(status?.message || 'Not confirmed yet. Your submitted change is kept. Check its status again later.');
+      }
     } catch { if (mounted.current) setError('Status couldn’t be loaded. Your submitted change is kept. Try checking again later.'); }
     finally { if (mounted.current) setRecovering(false); }
   };
@@ -842,7 +865,7 @@ export function CommandPanelControlSurface({
           <span>{surface.subject.selectLabel || "Choose target"}</span>
           <select
             value={subjectState.id == null ? "" : String(subjectState.id)}
-            disabled={busy || subjectState.sourceStatus === "loading"}
+            disabled={busy || recovering || Boolean(pending) || subjectState.sourceStatus === "loading"}
             data-role="control-surface-subject-select"
             data-source={surface.subject.source}
             onChange={(event) => setSelectedSubjectId(event.target.value)}
@@ -993,8 +1016,10 @@ export function CommandPanelControlSurface({
       )}
 
       {pending && pending.phase !== 'rate_limited' && <div className="v-command-panel-insights-note" role="status" aria-live="polite" data-role="control-surface-pending">
-        Not confirmed yet. Your submitted change is kept separately from these fields. {onRecover ? 'Check its status before saving again.' : 'This control stays locked until its status can be checked.'}
-        {onRecover && <div className="v-command-panel-control-surface-foot"><button type="button" className="v-command-panel-control-submit" disabled={busy || recovering} onClick={() => { void recover(); }}>{recovering ? 'Checking status…' : 'Check status'}</button></div>}
+        Not confirmed yet. Your submitted change is kept separately from these fields. {canCheckPending ? 'Check its status before saving again.' : 'Review the current value before making another change.'}
+        <div className="v-command-panel-control-surface-foot"><button type="button" className="v-command-panel-control-submit" disabled={busy || recovering} onClick={() => { void recover(); }}>{recovering ? 'Checking status…' : canCheckPending ? 'Check status' : 'Review fields'}</button>
+          {recoveryRetry && <button type="button" disabled={busy || recovering} onClick={() => { void recover(true); }}>Retry same change</button>}
+        </div>
       </div>}
       {pending?.phase === 'rate_limited' && !receipt?.rateLimited && <div role="status" data-role="control-surface-rate-limit">Not saved. Try again later.</div>}
       {error && !(pending && receipt?.outcomeState === 'uncertain') && (!fieldRefusal || (receipt?.outcomeState === 'unavailable' && !receipt.rateLimited && receipt.reason !== 'holder_clear_requires_upgrade')) ? (

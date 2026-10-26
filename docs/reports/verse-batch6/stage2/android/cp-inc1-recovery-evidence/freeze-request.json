@@ -1,0 +1,23 @@
+{
+  "id": "CP03-FREEZE-03",
+  "baseClient": "33f64105f47bd1da724fb3c9b5e4a4b1751d117a",
+  "serverSource": "ad8a093df89cf2b45cce5ee623f1af63f8e9460d",
+  "entry": "embedded.recipe.http",
+  "before": {
+    "direct": [],
+    "viaClient": [],
+    "viaImportedHelper": [
+      "useMemo"
+    ]
+  },
+  "after": {
+    "direct": [],
+    "viaClient": [],
+    "viaImportedHelper": [
+      "createControlRecovery",
+      "useMemo",
+      "useVerse"
+    ]
+  },
+  "note": "No regeneration. Recovery factory passed at both production mount sites. Existing GET rooms/invites/exact report and C6-OPS explicit same-payload retries; no declaration or new API."
+}
