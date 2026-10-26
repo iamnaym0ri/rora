@@ -1,0 +1,22 @@
+[
+  {
+    "platform": "windows",
+    "root": "C:\\rw\\main-b4\\rora-frontend\\src",
+    "candidate": "C:\\rw\\main-b4\\rora-frontend\\src\\commands\\commandConfirmation.js",
+    "sliced": "\\commands\\commandConfirmation.js",
+    "actual": "C:\\commands\\commandConfirmation.js",
+    "relative": "commands/commandConfirmation.js",
+    "proposed": "C:\\rw\\main-b4\\rora-frontend\\src\\commands\\commandConfirmation.js",
+    "escapesSource": true
+  },
+  {
+    "platform": "posix",
+    "root": "/repo/rora-frontend/src",
+    "candidate": "/repo/rora-frontend/src/commands/commandConfirmation.js",
+    "sliced": "commands/commandConfirmation.js",
+    "actual": "/repo/rora-frontend/src/commands/commandConfirmation.js",
+    "relative": "commands/commandConfirmation.js",
+    "proposed": "/repo/rora-frontend/src/commands/commandConfirmation.js",
+    "escapesSource": false
+  }
+]

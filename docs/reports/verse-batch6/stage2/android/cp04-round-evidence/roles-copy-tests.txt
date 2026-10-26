@@ -1,0 +1,13 @@
+✔ every server role rejection has readable copy without exposing the reason code (1.2254ms)
+✔ real validator errors preserve every actionable reason (0.3603ms)
+✔ over-limit from the real validator explains how to proceed (0.2053ms)
+✔ ordinary-save conflict names server roles, including a role missing from the stale draft (0.1344ms)
+✔ unknown reason remains a safe refusal; unrelated errors use the command boundary (0.125ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.3113

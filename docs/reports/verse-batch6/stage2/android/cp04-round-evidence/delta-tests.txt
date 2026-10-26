@@ -1,0 +1,31 @@
+✔ reader/owner: exact manifest AND capability for invite/report (5.713ms)
+✔ reader/mod: exact manifest AND capability for invite/report (1.4598ms)
+✔ reader/member: exact manifest AND capability for invite/report (1.5977ms)
+✔ reader/visitor: exact manifest AND capability for invite/report (0.782ms)
+✔ showcase_wall/owner: exact manifest AND capability for invite/report (1.4062ms)
+✔ showcase_wall/mod: exact manifest AND capability for invite/report (0.7981ms)
+✔ showcase_wall/member: exact manifest AND capability for invite/report (1.5375ms)
+✔ showcase_wall/visitor: exact manifest AND capability for invite/report (0.7378ms)
+✔ staff queue uses section declaration, old Showcase stays absent (0.1458ms)
+✔ O9 exact existing access destination replaces dismiss-only surface and false notification copy (3.5248ms)
+✔ rank refuses {"id":9,"status":"active","role":"mod"} (0.8402ms)
+✔ rank refuses {"id":9,"status":"active","role":"member","custom_role":"helper"} (0.1373ms)
+✔ rank refuses {"id":9,"status":"active","role":"owner"} (0.0583ms)
+✔ rank refuses {"id":30,"status":"active","role":"member"} (0.0462ms)
+✔ owner can assign custom roles; moderator cannot ban or assign (0.2299ms)
+✔ timeout projection and historical status choose real actions (0.5181ms)
+✔ role wire strips holder metadata but preserves immutable identity and hidden grants (0.3521ms)
+✔ resource action after another person decided: status first, no resend until explicit retry (1.3253ms)
+✔ every server role rejection has readable copy without exposing the reason code (0.9765ms)
+✔ real validator errors preserve every actionable reason (0.3397ms)
+✔ over-limit from the real validator explains how to proceed (0.2446ms)
+✔ ordinary-save conflict names server roles, including a role missing from the stale draft (0.1516ms)
+✔ unknown reason remains a safe refusal; unrelated errors use the command boundary (0.1399ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 662.1721
