@@ -19,6 +19,7 @@ import health from './verse-cp-s2-8/health.summary.stale.json';
 import outage from './verse-cp-s2-8/health.summary.outage.json';
 import { registerNativeDismiss, dismissNativeTop } from '../../src/platform/backStack.js';
 import { App } from '@capacitor/app';
+import useKeyboardInset from '../../src/main/mobile/useKeyboardInset.js';
 import './verse-cp02-prototype.css';
 
 // Only in-memory fixture operations exist in this review entry. Nothing reaches
@@ -89,6 +90,8 @@ function Prototype() {
   const [draft, setDraft] = useState(false);
   const [discard, setDiscard] = useState(false);
   const scroll = useRef(null);
+  const viewport = useRef(null);
+  useKeyboardInset({ targetRef: viewport });
   const page = stack.at(-1).page;
   selectedVariant = variant;
   stored.visibility ??= 'public';
@@ -129,7 +132,7 @@ function Prototype() {
       <label>Sample<select value={variant} onChange={reset(setVariant)}>{['normal','dense','empty','long','large130','large200','denied','unavailable','unknown','pendingUnavailable','outage'].map(key => <option key={key}>{key}</option>)}</select></label>
       <p>Isolated design fixture. No account or network writes. The report decision and role editor are synthetic contract examples.</p>
     </details></div>
-    <main className="cp-prototype" data-recipe={recipe} data-variant={variant} style={{ fontSize: variant === 'large200' ? '32px' : variant === 'large130' ? '20.8px' : '16px' }}>
+    <main className="cp-prototype" ref={viewport} data-recipe={recipe} data-variant={variant} style={{ fontSize: variant === 'large200' ? '32px' : variant === 'large130' ? '20.8px' : '16px' }}>
       <div className="cp-prototype-shell"><button type="button" aria-label="Back to previous page" onClick={back}><ChevronLeft size={23} /></button><strong>Command Panel</strong><span className="cp-prototype-command" aria-label="Command Panel open"><Terminal size={21} /></span></div>
       <div className="cp-prototype-body" ref={scroll}>
         <p className="cp-prototype-verse">{names[recipe]}</p>
