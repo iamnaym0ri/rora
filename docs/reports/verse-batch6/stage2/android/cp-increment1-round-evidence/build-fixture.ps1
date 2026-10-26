@@ -10,8 +10,10 @@ $env:RORA_LINK_HOST='rorasocial.com'
 $env:VITE_BACKEND_URL='https://api.rorasocial.com'
 $env:VITE_MOBILE_SITE_ORIGIN='https://app.rorasocial.com'
 Set-Location C:/rw/main-b4/rora-frontend
-node node_modules/vite/bin/vite.js build --mode native-trial --config tests/fixtures/verse-cp02-prototype.vite.mjs
+node node_modules/vite/bin/vite.js build --mode native-trial --outDir dist-mobile --config tests/fixtures/verse-cp02-prototype.vite.mjs
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+$entry = Get-ChildItem -LiteralPath dist-mobile/assets -Filter '*.js' | Select-String -SimpleMatch '__CP02_FIXTURE__'
+if(!$entry){throw 'Refuse stale fixture: CP02 marker missing from the cap webDir'}
 npx cap sync android
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 # Generated file only. The ordinary cap sync restores localhost.
