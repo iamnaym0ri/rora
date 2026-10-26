@@ -4,17 +4,16 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-review-round`, revision 2 turn 16, 2026-10-26: round-contract on android `33f64105` (DESIGN GATE round): **changes-required**. Report `stage2/server/round-contract-inc1s2-33f64105.md`. Last server-source: `ad8a093d` (#856).
-- **Findings out:** RC-S211-01 P1 (uncertain → indefinite lock on production control surfaces: no `onRecover` at `commandPanelOperationalSections.jsx` 66/99; `action` rows never expire in `recoveryStore.js`), RC-S211-02 P2 ("by another moderator"), RC-S211-03 P2 ("Details couldn't be loaded" after a decision: decision answers carry `target_summary: null`), P3 -04..-07. RC-INC1-01..06 fixed. Contract S2-15 (docs).
+- **Last turn:** `server-contract-request`, revision 2 turn 17, 2026-10-26 (android #864, client `715df451`): **server-source**. Report `stage2/server/cp-r2-turn17.md`.
+- **Done:** CP03-FREEZE-03 (one entry; 9603/9603 on `715df451`); desk check of `createControlRecovery` (pass per C6-OPS; RC-REC-01 P2 to android: attribution for non-final / own decisions); SR-S214-01 (`MODERATION_DECISION_UNAVAILABLE` + fixture); SR-AD8-TEST-01 (L3 calendar days; `PROOF_SESSION_TZ`). Contract S2-16. Vitest 2762/2768 (6 inherited). iMac #860 passed `ad8a093d`.
 - **Next:**
-  1. The successor client-round's delta (only RC-S211-01..03 + any P3 taken).
-  2. Next server source: SR-S214-01 (give the pre-#4 decision 503 a `code`).
-  3. The iMac's re-review of `ad8a093d`; C6-S2-DECL with android's CP-07 round.
-- **Open:** CP04-GRANTS-UNAVAILABLE-01 (android, first CP-04 round, #131); E2; the W-2 smoke; Phase 4 assertion; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
+  1. The successor client-round's delta re-check (RC-S211-01..03 already desk-checked; RC-REC-01 + anything new).
+  2. Apply C6-S2-DECL with android's CP-07 round; name the stored-manifest recompile for the owner.
+- **Open:** CP04-GRANTS-UNAVAILABLE-01 (android, first CP-04 round); E2; the W-2 smoke; Phase 4 assertion; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-9).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -29,6 +28,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 ## 3. KNOW-HOW
 
 - **SSH:** `.git/config` `core.sshCommand` uses `IdentityAgent=~/.ssh/rora-agent.sock`. Check with `SSH_AUTH_SOCK=~/.ssh/rora-agent.sock ssh-add -l`. If it is empty: do the work, commit locally, then publish `blocked` with the role brief's ssh-add command; the retry only pushes.
+- **Proof time zones:** DB interval math is calendar time in the session zone; assert the rule in SQL, never fixed hours (`PROOF_SESSION_TZ` in the panel proof).
 - **Freeze deltas:** compare each requested entry's "before" with my frozen value and "proposed" with a throwaway-tree regeneration; apply ONLY those `http` values (json.dumps indent=2). Regenerate also rewrites source line numbers (`verseNavLine`, `line`): never apply them.
 - **Freeze reconcile:**
   1. `git archive <android commit> | tar -x -C /tmp/b6-freeze-<sha>`, then rsync my `backend-logic/` and `shared/` over it (`--exclude node_modules --exclude .env`) and symlink `node_modules`.
@@ -80,8 +80,8 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-22 to 10-26 r2 t1–t3: set 1 (pushed), CP-01 facts, CP-03 guard, bundle cp-v1; CP-04/06 server halves; CP-05/06 and W-2. `a18d52ad`, `d55c902b`, `c00ed655`.
 - 10-26 r2 t4–t9: migration #2, panel-writes I-PG, W-2 47/47, O16 read, S2-DEL-01/02, draft proposal; SR-D55/CE9 fixes, S2-9; round-contract on `4c74528c`: changes-required (#824).
 - 10-26 r2 t10: CP04-AUTH-ANALYTICS-01; CP-09 write inventory. server-source.
-- 10-26 r2 t12 (+ retry): SR-EE2-01..04, SR-C8F-01, CP03-FREEZE-02; push blocked by the reboot, then pushed; server-source #845.
-- 10-26 r2 t13 (server-progress): O13 declaration prepared (not applied); Reader/Showcase creation on postgres:17.
+- 10-26 r2 t12–t13: SR-EE2-01..04, SR-C8F-01, CP03-FREEZE-02 (#845); O13 declaration prepared; creation on postgres:17.
 - 10-26 r2 t14 (server-progress): design-02 upload→live 30/30 + GET projection fix `74f50e47`; curator write 6/6.
 - 10-26 r2 t15 (address-review #851, server-source): migration #4 atomic decisions; grant reads fail as unknown; S2-14.
 - 10-26 r2 t16 (round-contract `33f64105`): changes-required RC-S211-01..03 (+P3); S2-15 docs.
+- 10-26 r2 t17 (contract-request #864, server-source): CP03-FREEZE-03; recovery desk check; SR-S214-01; SR-AD8-TEST-01; S2-16.

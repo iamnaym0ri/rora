@@ -50,4 +50,4 @@ Each migration below is written in the repository and proven on a disposable Pos
 2. **After**: `to_regprocedure('public.decide_verse_moderation_report_v1(bigint,bigint,text,jsonb,jsonb)')` is not NULL; `pg_proc.prosecdef` is false (SECURITY INVOKER).
 3. `has_function_privilege`: `service_role` may EXECUTE it; `anon`, `authenticated` and PUBLIC may not. `has_table_privilege('service_role','public.verse_moderation_actions','DELETE')` is still false.
 4. The runtime identity (D-066 sense): `SELECT has_function_privilege(current_user, 'public.decide_verse_moderation_report_v1(bigint,bigint,text,jsonb,jsonb)', 'EXECUTE')` from the API's connection.
-5. **Order:** #4 before the API. Without it the API refuses every report decision (`503`, nothing written); with #4 and the old API, nothing calls it.
+5. **Order:** #4 before the API. Without it the API refuses every report decision (`503 {code:"MODERATION_DECISION_UNAVAILABLE", reason:"unavailable"}`, nothing written, SR-S214-01); with #4 and the old API, nothing calls it.

@@ -35,7 +35,7 @@ Rollbacks:
   - without #1: a message with two or more attachments is refused (typed 503); single-attachment sends work;
   - without #2: **the owner can't remove a role that members hold** (`503 ROLE_REMOVAL_UNAVAILABLE`, nothing written); other role changes save;
   - without #3: the purge runs as today, and S2-DEL-01 stays open (notes and moderation records about a departing member are not erased);
-  - without #4: **every Verse report decision is refused** (`503`, nothing written); the queue still reads and members can still file reports.
+  - without #4: **every Verse report decision is refused** (`503 {code:"MODERATION_DECISION_UNAVAILABLE"}`, nothing written; the panel says "Not saved"); the queue still reads and members can still file reports.
 - **Then the API.**
 - **Then W-2 enabling:** the client's `maxFiles` goes to 5 only after #1's live receipt.
 
@@ -102,6 +102,7 @@ Rollbacks:
    - `/health` `deployedSha` = R2;
    - the heartbeat armed (E1);
    - one read-only probe per changed surface: roles GET (`grantableCapabilities[].recipeApplicable` present), the resources list's `pendingMineState`, Health `summary.monitoring.reason`.
+   - one fixture-free check that #4 is in place: `has_function_privilege` from the API connection (migrations-stage2 #4 check 4); no real report is decided.
 6. **Phones:** both build R2 and install in place under `phones-available`, smoke only.
 7. **W-2 enabling:** a later client step, after #1's live receipt.
 

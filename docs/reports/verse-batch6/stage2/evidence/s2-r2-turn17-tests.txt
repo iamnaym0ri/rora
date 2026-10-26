@@ -1,0 +1,29 @@
+VERSE-B6S2 revision 2, server turn 17 (26 Oct 2026, task server-contract-request, execution server-mvoy0wnf-7hvtz; android #864, client 715df451)
+Branch server/verse-b6-s2. Commits: a9cbad7e (freeze), then SR-S214-01, SR-AD8-TEST-01, docs. No production access.
+
+== 1. CP03-FREEZE-03 (client 715df451 + this backend, git archive + rsync, scratch tree)
+before applying: Command Panel freeze (Phase 0a) 9602/9603; the one failure: embedded.recipe http viaImportedHelper [useMemo] -> [createControlRecovery, useMemo, useVerse]
+throwaway regeneration in the scratch tree vs my frozen files: command-inventory 202 diffs / 0 non-line; destination-behaviour 1 / 1 (.embedded.recipe.http.viaImportedHelper); dynamic-templates 0; intent-surface 127 / 0 non-line; matrix-summary 0
+after applying that path only (json round-trip exact): operations contract 18/18; Command Panel freeze (Phase 0a) 9603/9603
+
+== 2. SR-S214-01
+vitest verseB6S2Governance 118/118 (+ reports.refused.decision-unavailable from the real handler; the missing-function test asserts the code)
+vitest verseB6S2ContractFixtures 12/12
+android's commandOutcome at 715df451 on the new fixture: with code -> unavailable 'Not saved. Try again.'; the same body without code -> uncertain
+verseB6S2ReportDecisionPgProof (postgres:17): 11/11
+
+== 3. SR-AD8-TEST-01 (verseB6S2CommandPanelWritesPgProof, postgres:17)
+default (session zone Etc/UTC): 62/62; L3: 30 calendar days true; 720 h
+PROOF_SESSION_TZ=America/Chicago: 62/62; L3: 30 calendar days true; 721 h (the iMac's environment; the fixed 720 h assertion failed there, 61/62, iMac #860)
+
+== 4. Whole backend vitest (placeholder env, --reporter=json)
+tests 2762/2768 failedTests 6
+FAILED tests/essentialScheduler.test.mjs :: durable leases, scheduled ticks, failure retry and restart operate with legal activation f
+FAILED tests/privacyResponse.test.mjs :: refuses a shared directory, symlink and excessive retention
+FAILED tests/privilegeStress.test.mjs :: privileged route stress harness step-up fallback pressure records success and failure run 
+FAILED tests/privilegeStress.test.mjs :: privileged route stress harness targeted session revocation pressure invalidates only sele
+FAILED tests/runtimeControlsRealtime.test.mjs :: runtime admin controls apply from database on the next operation account bans are enforced
+FAILED tests/runtimeControlsRealtime.test.mjs :: runtime admin controls apply from database on the next operation account suspensions are e
+(the same 6 inherited failures; +1 test is the new fixture)
+
+== 5. Legal: no bound file changed this turn (moderationRoutes.js, verseModerationService.js and the freeze files are not in sourceBindings); activationAllowed=false
