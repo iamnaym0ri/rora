@@ -42,7 +42,9 @@ export default function CommandVerseLifecyclePage({ verseId, verseName, actor })
       if (action === 'archive' && !await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE, { name })) return;
       setBusy(true); setNotice('');
       if (!await op.begin({ action, id, body: {} })) { setNotice('No request was sent. This device couldn’t keep the pending change.'); return; }
-      const response = await axios.post(`/verses/${encodeURIComponent(String(id))}/${action}`);
+      const response = action === 'archive'
+        ? await axios.post(`/verses/${encodeURIComponent(String(id))}/archive`)
+        : await axios.post(`/verses/${encodeURIComponent(String(id))}/restore`);
       if (!op.live()) return;
       if (response.data?.status !== (action === 'archive' ? 'archived' : 'active') || response.data?.ok !== true) throw new Error('unconfirmed');
       await op.settle();

@@ -919,7 +919,7 @@ export default function CommandPanelResourcesSection({
         {!editOpen && <>
         <div className="v-command-panel-resource-subhead">Where it’s used</div>
         {detailStatus === "loading" && <div className="v-command-panel-resource-note">Loading associations...</div>}
-        {linksStatus === "error" && <p role="alert">Placements couldn�t be loaded. Reopen this resource to try again.</p>}
+        {linksStatus === "error" && <p role="alert">Placements couldn’t be loaded. Reopen this resource to try again.</p>}
         {links.length === 0 && linksStatus === "ready" && (
           <div className="v-command-panel-resource-note" data-role="resource-links-empty">This isn’t placed anywhere in the Verse yet.</div>
         )}
@@ -942,7 +942,7 @@ export default function CommandPanelResourcesSection({
         )}
         {canManage && !editOpen && (
           <div className="v-command-panel-resource-actions wrap">
-            {(linksStatus === "ready" ? unattachedScopes : []).map((scope) => (
+            {linksStatus === "ready" && unattachedScopes.map((scope) => (
               <button
                 key={scope.key}
                 type="button"
