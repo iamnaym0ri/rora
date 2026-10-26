@@ -1,0 +1,82 @@
+{
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

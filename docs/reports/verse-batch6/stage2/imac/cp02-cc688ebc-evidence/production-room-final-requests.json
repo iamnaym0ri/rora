@@ -1,0 +1,22 @@
+{
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "post",
+      "url": "/verses/71/rooms",
+      "body": {
+        "name": "Recovery study",
+        "topic": "Original topic"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/rooms"
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

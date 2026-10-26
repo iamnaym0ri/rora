@@ -1,0 +1,30 @@
+{
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "delete",
+      "url": "/verses/71/channels/1004/grants/11"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/channels/1004/grants/11"
+    }
+  ],
+  "blocked": [],
+  "operations": [
+    {
+      "key": "command:verse:71:access",
+      "at": 1793003536993,
+      "value": {
+        "operationId": "500eb1f4-9049-4c35-89b1-e8b2830485f6",
+        "phase": "submitting",
+        "kind": "withdraw",
+        "channelId": 1004,
+        "userId": 11
+      }
+    }
+  ]
+}

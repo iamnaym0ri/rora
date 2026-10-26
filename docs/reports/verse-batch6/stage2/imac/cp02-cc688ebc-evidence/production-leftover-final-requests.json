@@ -1,0 +1,14 @@
+{
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/rooms"
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

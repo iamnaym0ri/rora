@@ -1,0 +1,203 @@
+{
+  "at": "2026-10-26T08:24:20.259Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?recipe=hub&tier=owner&variant=large200&page=role",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Prototype review controls\nCommand Panel\n\nField Notes\n\nEdit role\n\nRenaming keeps everyone in this role. 3 people have this role.\n\nRole name\nManage shared resources\nAdd, edit and remove items in the shared library.\nReview reports\nRead the report queue and its safe target context.\nDecide reports\nRequires Review reports too. Alone, this allows no report access or decisions.\nSave\nKeep editing?\n\nLeaving discards edits in these fields. Submitted changes are kept until their status is confirmed.\n\nKeep editingDiscard changes",
+  "controls": [
+    {
+      "label": "Back to previous page",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 105,
+        "width": 44,
+        "height": 44,
+        "top": 105,
+        "right": 60,
+        "bottom": 149,
+        "left": 16
+      }
+    },
+    {
+      "label": "Role name",
+      "text": "",
+      "value": "HelperX",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 430.1875,
+        "width": 374,
+        "height": 70,
+        "top": 430.1875,
+        "right": 394,
+        "bottom": 500.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": "Manage shared resources",
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 599.1875,
+        "width": 24,
+        "height": 24,
+        "top": 599.1875,
+        "right": 44,
+        "bottom": 623.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": "Review reports",
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 779.1875,
+        "width": 24,
+        "height": 24,
+        "top": 779.1875,
+        "right": 44,
+        "bottom": 803.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": "Decide reports",
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 980.1875,
+        "width": 24,
+        "height": 24,
+        "top": 980.1875,
+        "right": 44,
+        "bottom": 1004.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Save",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 1140.1875,
+        "width": 113.515625,
+        "height": 70,
+        "top": 1140.1875,
+        "right": 133.515625,
+        "bottom": 1210.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Keep editing",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 42,
+        "y": 618,
+        "width": 197.4375,
+        "height": 70,
+        "top": 618,
+        "right": 239.4375,
+        "bottom": 688,
+        "left": 42
+      }
+    },
+    {
+      "label": null,
+      "text": "Discard changes",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 42,
+        "y": 696,
+        "width": 255.796875,
+        "height": 70,
+        "top": 696,
+        "right": 297.796875,
+        "bottom": 766,
+        "left": 42
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "width": 414,
+        "height": 699,
+        "top": 163,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      },
+      "scrollTop": 86,
+      "scrollHeight": 1711,
+      "clientHeight": 699
+    },
+    {
+      "class": "v-command-panel-control-surface",
+      "rect": {
+        "x": 20,
+        "y": 374.1875,
+        "width": 374,
+        "height": 852,
+        "top": 374.1875,
+        "right": 394,
+        "bottom": 1226.1875,
+        "left": 20
+      },
+      "scrollTop": 0,
+      "scrollHeight": 852,
+      "clientHeight": 852
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

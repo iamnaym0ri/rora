@@ -1,0 +1,524 @@
+[
+  {
+    "sample": {
+      "name": "own resolved",
+      "status": "resolved",
+      "resolved_by": 30,
+      "note": "Original",
+      "confirmed": true,
+      "message": "Already resolved by you."
+    },
+    "expected": "The report\u2019s current decision is confirmed.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/__cp02/roles"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      }
+    ],
+    "operations": []
+  },
+  {
+    "sample": {
+      "name": "own dismissed",
+      "status": "dismissed",
+      "resolved_by": 30,
+      "note": "Original",
+      "confirmed": true,
+      "message": "Already dismissed by you."
+    },
+    "expected": "The report\u2019s current decision is confirmed.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/__cp02/roles"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      }
+    ],
+    "operations": []
+  },
+  {
+    "sample": {
+      "name": "own final different note",
+      "status": "resolved",
+      "resolved_by": 30,
+      "note": "Changed later",
+      "confirmed": false,
+      "message": "Already resolved by you."
+    },
+    "expected": "Already resolved by you. Your note has been kept.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/__cp02/roles"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      }
+    ],
+    "operations": []
+  },
+  {
+    "sample": {
+      "name": "owner final",
+      "status": "resolved",
+      "resolved_by": 28,
+      "note": "Original",
+      "confirmed": false,
+      "message": "Already resolved by the owner."
+    },
+    "expected": "Already resolved by the owner. Your note has been kept.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/__cp02/roles"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      }
+    ],
+    "operations": []
+  },
+  {
+    "sample": {
+      "name": "other final",
+      "status": "dismissed",
+      "resolved_by": 29,
+      "note": "Original",
+      "confirmed": false,
+      "message": "Already dismissed by someone else."
+    },
+    "expected": "Already dismissed by someone else. Your note has been kept.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/__cp02/roles"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      }
+    ],
+    "operations": []
+  },
+  {
+    "sample": {
+      "name": "escalation matches",
+      "status": "escalated",
+      "resolved_by": null,
+      "note": "Original",
+      "confirmed": true,
+      "message": "The report is now escalated to the owner."
+    },
+    "expected": "The report\u2019s current decision is confirmed.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/__cp02/roles"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      }
+    ],
+    "operations": []
+  },
+  {
+    "sample": {
+      "name": "review matches",
+      "status": "reviewing",
+      "resolved_by": null,
+      "note": "Original",
+      "confirmed": true,
+      "message": "The report is now being reviewed."
+    },
+    "expected": "The report\u2019s current decision is confirmed.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/__cp02/roles"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      }
+    ],
+    "operations": []
+  },
+  {
+    "sample": {
+      "name": "escalation different note",
+      "status": "escalated",
+      "resolved_by": null,
+      "note": "Changed later",
+      "confirmed": false,
+      "message": "The report is now escalated to the owner."
+    },
+    "expected": "The report is now escalated to the owner. Your note has been kept.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/__cp02/roles"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      }
+    ],
+    "operations": []
+  },
+  {
+    "sample": {
+      "name": "review different note",
+      "status": "reviewing",
+      "resolved_by": null,
+      "note": "Changed later",
+      "confirmed": false,
+      "message": "The report is now being reviewed."
+    },
+    "expected": "The report is now being reviewed. Your note has been kept.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/__cp02/roles"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/moderation/reports/1"
+      }
+    ],
+    "operations": []
+  }
+]

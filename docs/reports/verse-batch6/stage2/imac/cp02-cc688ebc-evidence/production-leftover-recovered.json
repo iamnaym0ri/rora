@@ -1,0 +1,143 @@
+{
+  "at": "2026-10-26T08:28:58.977Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?recipe=hub&page=recovery&variant=submitting",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Prototype review controls\nCommand Panel\n\nField Notes\n\nOperation recovery\nCreate room\nRoom name\nTopic\nCreate room\nRoom Recovery study: the saved values match your change.",
+  "controls": [
+    {
+      "label": "Back to previous page",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 105,
+        "width": 44,
+        "height": 44,
+        "top": 105,
+        "right": 60,
+        "bottom": 149,
+        "left": 16
+      }
+    },
+    {
+      "label": "Room name",
+      "text": "",
+      "value": "Recovery study",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 332.1875,
+        "width": 374,
+        "height": 46,
+        "top": 332.1875,
+        "right": 394,
+        "bottom": 378.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": "Topic",
+      "text": "",
+      "value": "Original topic",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 428.1875,
+        "width": 374,
+        "height": 46,
+        "top": 428.1875,
+        "right": 394,
+        "bottom": 474.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Create room",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 508.1875,
+        "width": 135.984375,
+        "height": 48,
+        "top": 508.1875,
+        "right": 155.984375,
+        "bottom": 556.1875,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "width": 414,
+        "height": 699,
+        "top": 163,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 699,
+      "clientHeight": 699
+    },
+    {
+      "class": "v-command-panel-control-surface",
+      "rect": {
+        "x": 20,
+        "y": 300.1875,
+        "width": 374,
+        "height": 344,
+        "top": 300.1875,
+        "right": 394,
+        "bottom": 644.1875,
+        "left": 20
+      },
+      "scrollTop": 0,
+      "scrollHeight": 344,
+      "clientHeight": 344
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/rooms"
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

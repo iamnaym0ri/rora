@@ -1,0 +1,42 @@
+{
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "post",
+      "url": "/verses/71/rooms",
+      "body": {
+        "name": "Recovery study",
+        "topic": "Original topic"
+      }
+    }
+  ],
+  "blocked": [],
+  "operations": [
+    {
+      "key": "command:verse:71:control:owner:create-room",
+      "at": 1793003242780,
+      "value": {
+        "operationId": "dd097ff8-1883-4928-8a23-3062ebeb5c38",
+        "phase": "uncertain",
+        "method": "post",
+        "url": "/verses/71/rooms",
+        "body": {
+          "name": "Recovery study",
+          "topic": "Original topic"
+        },
+        "fields": {
+          "name": "Recovery study",
+          "topic": "Original topic"
+        },
+        "previousValues": {
+          "name": "Recovery study",
+          "topic": "Original topic"
+        },
+        "subjectId": null
+      }
+    }
+  ]
+}

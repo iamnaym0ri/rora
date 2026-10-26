@@ -1,0 +1,14 @@
+{
+  "requests": [
+    {
+      "method": "patch",
+      "url": "/verses/71/moderation/reports/1",
+      "body": {
+        "status": "resolved",
+        "resolution_note": ""
+      }
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

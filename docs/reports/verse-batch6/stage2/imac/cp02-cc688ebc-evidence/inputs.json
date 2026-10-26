@@ -1,0 +1,37 @@
+[
+  {
+    "path": "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16.md",
+    "sha256": "9380b2044c3cd8531ad86b8538eefc4139e9e6c607bf92491185c3f2e0a338f7"
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/android-install-receipt.json",
+    "sha256": "126f9482d4b01a41b00fd5a95678a541b69d12e32c30a3f1784e7532da3d4488"
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/browser.json",
+    "sha256": "ee337228f3bf6a91d8e1545bdbe4c931cb02f071eb0ed6649ff78424c00f70ad"
+  },
+  {
+    "path": "rora-frontend/tests/fixtures/verse-cp-s2-16/report-recovery.json",
+    "sha256": "d4b1b132fb38c07c1096404e52507a65e7ece06cc7ac4b43d38071ff4e1456ae"
+  },
+  {
+    "path": "docs/batch6/agent-context/android.md",
+    "sha256": "fe4880e0ffb017e8d89ea068db12cddd62651029b95f67c21c508a8dc2eaa1b7"
+  },
+  {
+    "rev": "HEAD",
+    "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "clientTree": "cff5e2ae128a0dcec3bb1538960071d335292a50"
+  },
+  {
+    "rev": "33f64105",
+    "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "clientTree": "3ebecc585469afd8adedd5e9d3b1bc5c8ae24b66"
+  },
+  {
+    "rev": "cc688ebc",
+    "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "clientTree": "e829b63acea4706007b9f7870387cd2aa84dddee"
+  }
+]

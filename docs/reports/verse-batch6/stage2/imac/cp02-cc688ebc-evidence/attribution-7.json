@@ -1,0 +1,187 @@
+{
+  "at": "2026-10-26T08:31:39.325Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?recipe=reader&page=reportRecovery",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Prototype review controls\nCommand Panel\n\nThe Reading Room\n\nRecovery example\nLoad recovery example\nReports\nRestricted channels\nReports\nStatus\n\nThe report is now escalated to the owner. Your note has been kept.\n\nNo reports with this status.",
+  "controls": [
+    {
+      "label": "Back to previous page",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 105,
+        "width": 44,
+        "height": 44,
+        "top": 105,
+        "right": 60,
+        "bottom": 149,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Load recovery example",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 327,
+        "width": 193.625,
+        "height": 46,
+        "top": 327,
+        "right": 213.625,
+        "bottom": 373,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Reports",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 373,
+        "width": 78.671875,
+        "height": 46,
+        "top": 373,
+        "right": 98.671875,
+        "bottom": 419,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Restricted channels",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 106.671875,
+        "y": 373,
+        "width": 165.28125,
+        "height": 46,
+        "top": 373,
+        "right": 271.953125,
+        "bottom": 419,
+        "left": 106.671875
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "width": 414,
+        "height": 699,
+        "top": 163,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 699,
+      "clientHeight": 699
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/moderation/reports/1"
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}
