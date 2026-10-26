@@ -4,16 +4,19 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-contract-request`, r2 turn 20, 2026-10-26 (android #881 CP03-FREEZE-04, client `aa9a7b8a`): **server-source**. Report `stage2/server/cp-r2-turn20.md`.
-- **Done:** freeze reconciled, 9813/9813 on `aa9a7b8a` (164 values: 93 intended, 71 scanner, 0 unclassified; `evidence/cp03-freeze-04/`). Scanner fixed (review step, inline errors, imported requests), contract 12/12; Execution, Phase 4 and Phase 6 aligned (+ my t19 count miss). CP-04 adapters desk-checked: pass. Findings: CP04-ROLES-COPY-01 (android), SR-ROLES-CAS-01, SR-TEST-INH-01. #134 decisions in release proposal §0. S2-18.
-- **Next:** android's CP-04 round-contract (check the per-setting proof table); apply the CP-07 patch with android's CP-07 round; assembly once every input is reviewed.
-- **Open:** E2; the W-2 smoke; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
+- **Last turn:** `server-contract-request`, r2 turn 22, 2026-10-26 (android #892 CP03-FREEZE-WIN-01, client `b396a8ab`): **server-source**. Report `stage2/server/cp-r2-turn22.md`.
+- **Done:** portable freeze paths (`commandPanelFreeze/paths.mjs`; destinations + intentSurface); file-URL imports in Phase 4/6/Execution; scanner contract 21/21 (W1–W6). Freeze 9813/9813 on `aa9a7b8a`, `b396a8ab`, CRLF copy. SR-ROLES-CAS-01 (S2-19, `478c6674`) shipped for the CP-04 round. SR-FREEZE04-MIX-01 annotated.
+- **Next:**
+  1. The round-contract on android's CP-04 round: the per-setting proof table, the CAS adoption, CP04-ROLES-COPY-01 (39/39 on `b396a8ab`).
+  2. CP-05 server work as android needs it.
+  3. The CP-07 patch with android's CP-07 round.
+- **Open:** E2; the W-2 smoke; S2-SH-CFGCORE-01; SR-TEST-INH-01. **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn20.md`, `cp-r2-turn19.md`, `round-contract-s2-16-cc688ebc.md` (t18), `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn22.md`, `cp-r2-turn21.md`, `cp-r2-turn20.md`, `cp-r2-turn19.md`, `round-contract-s2-16-cc688ebc.md` (t18), `cp-r2-turn17.md`, `round-contract-inc1s2-33f64105.md` (t16), `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
-3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-18).
+3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-19).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
 5. `docs/reports/verse-batch6/stage2/cp-settings-audit.md` (set 1, plus §6 reconciliation).
 6. Stage 1 history: `server/verse-b6-r` @ `bb3cd846` (final report, release proposal).
@@ -30,6 +33,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Proof time zones:** DB interval math is calendar time in the session zone; assert the rule in SQL, never fixed hours (`PROOF_SESSION_TZ` in the panel proof).
 - **Freeze deltas:** compare each entry's before/proposed with my frozen value and a scratch regeneration; never apply line numbers (`line`, `verseNavLine`, `sourceLine`).
 - **Freeze reconcile:** `git archive <android commit> | tar -x -C /tmp/b6-freeze-<sha>`, rsync my `backend-logic/`+`shared/` over it (exclude node_modules, .env), symlink node_modules; run `test:command-panel-phase2`; run `regenerate.mjs` there and copy `frozen/*.json` out; classify every non-line path (`evidence/cp03-freeze-04/classify.py`), apply only classified values (`json.dumps(indent=2, ensure_ascii=False)+"\n"`; take regen's whole `roleStates` when equal: key order). Prove scanner corrections on the previous client (new scanner alone).
+- **Windows:** android's gated build runs the freeze on Windows. Use `commandPanelFreeze/paths.mjs` for any source path, `pathToFileURL` for every dynamic import (W6 guards both); check CRLF by converting a scratch tree.
 - **Source contracts that read client files** (not in the freeze chain): Execution, Phase 4 (stops at its first failure: run a non-fatal scratch copy to list all), Phase 6, Interpretation, Phase 8. Run them on the combined tree every client round. Inherited red: Execution 4, Phase 4 `storedBytes`, Interpretation 1 (SR-TEST-INH-01).
 - **Whole backend vitest:**
   - Run with `SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key npx vitest run --reporter=json --outputFile=…`.
@@ -39,7 +43,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
   - `legalArtifactGuard.test.mjs` is node:test: run it with `node --test --test-reporter=tap`.
 - **Inherited contract failures:** Resource Core R1 129/131, storage 30/33, file-backed 29/32, Discovery 24/29, Atlas 20/24; moderation E2E 1, resource mod 8/26, Hub mod 2/8.
 - **Route-level tests:** express + `vi.mock` of requireAuth (`x-test-user`) and `shared/db.js` → `memoryTables`; storage via `service.__deps`; purge/bytes mocked; seed `rpc.lifecycle_hidden_subjects`.
-- **Contract fixtures:** `tests/verseB6S2ContractFixtures.test.mjs` (`UPDATE_CONTRACT_FIXTURES=1`; clock frozen with `vi.useFakeTimers({toFake:["Date"]})`; memoryTables triggers set ids).
+- **Contract fixtures:** `verseB6S2ContractFixtures.test.mjs` classifies them (429 = unavailable); the roles/governance ones come from `verseB6S2Governance.test.mjs` (`UPDATE_CONTRACT_FIXTURES=1`; Date frozen).
 - **Disposable Postgres:** `startDisposablePostgres(label, {image:"postgres:17"})` (`query()` = new connection per call: use one `pg.Client`); `tests/helpers/pgRestSubset.mjs` runs real services on pg and logs every statement. Label I-PG, never P2.
 - **Legal:** re-bind only the changed bound files (the sha256 of the file in `shared/legal/release.json` `sourceBindings`), then `node scripts/checkLegalRelease.mjs`: 4 inherited issues, `activationAllowed=false`. Bound in Stage 2 so far: `verseController.js`, `verseService.js`, `verseModel.js`, `shared/logPrivacy.js`, the three `resources/verseResource{Controller,Model,Service}.js`.
 - **Relay:** body ≤ 4000 characters; `requested_action` ≤ 500; recipients `["android","imac"]`; `update_pinboard` before `post_message`; one handoff per turn; every artifact sha256 is real (`git show <c>:<path> | sha256sum`).
@@ -47,18 +51,18 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **`memoryTables` ignores `select` column lists.** A defect that IS a column list (a missing `metadata`/`governance` column) passes there for the wrong reason. `tests/verseB6S2Governance.test.mjs` wraps it in `projectColumns()` (a Proxy honouring plain lists); reuse that for column-sensitive proofs.
 - **Membership metadata** (`custom_role`, owner notes): read only with `includeMetadata`, never serialize; the RPC replaces the column whole.
 - **Route-level pg proofs:** `tests/verseB6S2CommandPanelWritesPgProof.mjs` points `shared/db.js` `supabase.from`/`rpc` at `pgRestSubset` and calls each route's last handler (`router.stack` → `route.stack.at(-1).handle`) with a fixed `req.user`. `pgRestSubset` now does `not.in`, JSON-path `not.is.null`, `range`, many-to-one embeds via the FK, and PostgREST rpc shapes (jsonb args as JSON). Main's card loader (`or()` seat filters) is outside it.
-- **Embedded-postgres proofs** need `LD_LIBRARY_PATH=/tmp/b6-pglib`: link EVERY version prefix (`libssl.so.1`, `libssl.so.1.1`, …) of `node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`.
-- **Never run** `verseInviteLinks.pgproof.mjs` / `verseInviteRoleAuthority.pgproof.mjs`: they target the LIVE database.
+- **Embedded-postgres proofs:** `LD_LIBRARY_PATH=/tmp/b6-pglib` (link EVERY version prefix of `@embedded-postgres/linux-x64/native/lib/*.so.*`).
+- **Never run** `verseInviteLinks.pgproof.mjs` / `verseInviteRoleAuthority.pgproof.mjs` (LIVE database).
 - **Report decisions (t15):** `patchReport` → `decide_verse_moderation_report_v1` (migration #4). In-memory doubles need `tests/helpers/reportDecisionRpc.mjs` (`withReportDecisionRpc(db)`, or `reportDecisionHandler` in memoryTables `rpc`); PG proofs must load #4. `verse_moderation_actions` is append-only for service_role (2026-07-18 closure): never plan a delete there. Pause a write inside a transaction with a test trigger + advisory lock, poll `pg_stat_activity` wait events.
 - **Real admission chain:** `channelHubMultiAttachmentPgProof.mjs` `fnOf()` (MEDIA_SAFETY 01/04/07). O16 method: `stage2/evidence/o16/ro-client.mjs`. **Upload → live:** `verseB6S2DesignVisualUploadPgProof.mjs`: staging/alias fns, storage double (`Object.defineProperty(supabaseAdmin,"storage")` + `storage.objects` rows), worker path (08 claim → apply_automated_decision), real `drainReleaseOutbox` with `drainerHandlerFor(createVerseReleaseEffects({db: supabase,…}))`; the route's multer `fileFilter` is callable. Config images are stored canonical (storage origin): every read must project.
 - **Account purge:** `purge_account_database_v2` refuses (unclassified_account_reference) if ANY FK to `rora` lacks a manifest entry. Every new FK to `rora` needs one in `roraArch/contracts/accountDeletion.js`. Proof pattern: `tests/verseB6S2AccountPurgePgProof.mjs` (runs the live guard text verbatim).
-- **Permission contexts:** `canManageResource(ctx)` re-normalizes. Anything a gate needs must survive `normalizeContext` (now `ownerUserId`, `customRoleId`, `customRoles`).
-- **Fixture states:** classify with `verseB6S2ContractFixtures.test.mjs` `classify()` (429 = unavailable).
-- **Round-contract reviews:** check durable client state too (`useCommandOperation`/`recoveryStore`: `action` rows have no TTL). Check the client-only delta (`git diff <prev> <round> -- rora-frontend`), the fixture bytes against `shared/contracts/…/fixtures`, and android's own captures (`cp-*-round-evidence/*.png`) for the state you suspect.
-- **After a reboot:** /tmp is wiped (recreate /tmp/b6-pglib: link every version prefix of the embedded-postgres libs); the SSH agent socket dies, so the owner must reload it.
-- **Config Core route proofs:** `tests/verseB6S2AdminConfigRoutePgProof.mjs`: `startConfigCorePg({applyPhase3:true})`, a separate pg.Client with PostgREST type parsing (bigint as a number!), `canonicalizeVerse` to seed.
+- **Permission contexts:** `canManageResource(ctx)` re-normalizes; a gate's inputs must survive `normalizeContext`.
+- **Round-contract reviews:** the client-only delta (`git diff <prev> <round> -- rora-frontend`), durable client state (`useCommandOperation`: `action` rows have no TTL), fixture bytes vs `shared/contracts/…/fixtures`, android's captures (`cp-*-round-evidence/*.png`).
+- **After a reboot:** /tmp is wiped (recreate /tmp/b6-pglib); the SSH agent socket dies (owner reloads it).
+- **Config Core route proofs:** `verseB6S2AdminConfigRoutePgProof.mjs` (`startConfigCorePg({applyPhase3:true})`; bigint parsed as number; `canonicalizeVerse` to seed).
 - **`pgRestSubset` upsert** needs `onConflict`; it has `like`; arrays into json/jsonb columns go as JSON (t14). Check a proof has no DATABASE_URL/dotenv before running it.
 - **Facts:** an archived Verse can't be entered (400; restore in Main's settings); `/media` serves a public-bucket resource only while its row is public; every owner `recipeState` read writes a drift audit row.
+- **Evidence files are append-only logs** (`s2-cp09-panel-writes-pgproof.txt` etc.): append a dated run block, never overwrite.
 - **Lessons:** verify a premise in source first; base comparison for every claim; after a catalog change, run every count-pinning contract (Phase 4 missed in t19).
 
 ## 4. TURN LOG
@@ -67,8 +71,8 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-22 to 10-26 r2 t1–t3: set 1 (pushed), CP-01 facts, CP-03 guard, bundle cp-v1; CP-04/06 server halves; CP-05/06 and W-2. `a18d52ad`, `d55c902b`, `c00ed655`.
 - 10-26 r2 t4–t9: migration #2, panel-writes I-PG, W-2 47/47, O16 read, S2-DEL-01/02, draft proposal; SR-D55/CE9 fixes, S2-9; round-contract on `4c74528c`: changes-required (#824).
 - 10-26 r2 t10–t15: analytics gate; CP-09 inventory; SR-EE2-01..04 (#845); O13 prepared; design-02 30/30 + GET fix; migration #4 (#856).
-- 10-26 r2 t16 (round-contract `33f64105`): changes-required RC-S211-01..03 (+P3); S2-15 docs.
-- 10-26 r2 t17 (contract-request #864, server-source): CP03-FREEZE-03; recovery desk check; SR-S214-01; SR-AD8-TEST-01; S2-16.
-- 10-26 r2 t18 (round-contract `cc688ebc`): review-pass; DESIGN GATE label check passes; P3 RC-CC6-01.
+- 10-26 r2 t16–t18: round-contracts `33f64105` (changes-required) and `cc688ebc` (pass, DESIGN GATE); CP03-FREEZE-03, SR-S214-01, S2-16.
 - 10-26 r2 t19 (contract-request #875, server-source): CP-04 declarations; item-14 propagation; S2-17.
 - 10-26 r2 t20 (contract-request #881, server-source): CP03-FREEZE-04 9813/9813; scanner truth; CP-04 desk check; #134 in proposal; S2-18.
+- 10-26 r2 t21 (continue-after-source, informational): SR-ROLES-CAS-01 prepared at 478c6674 (unpublished until CP-05); S2-19.
+- 10-26 r2 t22 (contract-request #892, server-source): CP03-FREEZE-WIN-01 portable paths; CAS shipped; MIX-01 annotated.

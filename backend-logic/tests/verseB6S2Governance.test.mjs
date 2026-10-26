@@ -577,6 +577,80 @@ describe("SR-D55: the iMac's findings on d55c902b", () => {
   });
 });
 
+// VERSE-B6S2 SR-ROLES-CAS-01: PUT /roles replaced the whole list with no
+// revision, so a save from a stale read removed a role another of the owner's
+// devices had added. `expectedRolesRevision` (optional) makes it a
+// compare-and-set; without it nothing changes.
+describe("SR-ROLES-CAS-01: an optional roles revision on PUT /verses/:id/roles", () => {
+  const put = (body) => request(app).put(`/verses/${VERSE}/roles`).set(as(U.OWNER)).send(body);
+  const get = () => request(app).get(`/verses/${VERSE}/roles`).set(as(U.OWNER));
+  const GREETER = { id: "greeter", label: "Greeter", capabilities: ["verse.members.view"] };
+  const ids = () => mocks.memory.tables.verses[0].governance.roles.map((r) => r.id);
+
+  test("GET and a saved PUT carry rolesRevision; the PUT's equals the next GET's", async () => {
+    mocks.memory = createMemoryTables(seed(), { rpc: { lifecycle_hidden_subjects: () => [] } });
+    const first = await get();
+    expect(first.body.rolesRevision).toMatch(/^[0-9a-f]{16}$/);
+    const saved = await put({ roles: [...ROLES, GREETER], expectedRolesRevision: first.body.rolesRevision });
+    expect(saved.status).toBe(200);
+    expect(saved.body.rolesRevision).toMatch(/^[0-9a-f]{16}$/);
+    expect(saved.body.rolesRevision).not.toBe(first.body.rolesRevision);
+    expect((await get()).body.rolesRevision).toBe(saved.body.rolesRevision);
+  });
+
+  test("a save from a stale read (another device added a role) → 409 REVISION_CONFLICT with the current roles; nothing written", async () => {
+    mocks.memory = createMemoryTables(seed(), { rpc: { lifecycle_hidden_subjects: () => [] } });
+    const deviceA = (await get()).body.rolesRevision;
+    expect((await put({ roles: [...ROLES, GREETER] })).status).toBe(200); // device B
+    const stale = await put({ roles: [ROLES[0], { ...ROLES[1], label: "Archivist" }], expectedRolesRevision: deviceA });
+    expect(stale.status).toBe(409);
+    expect(stale.body).toMatchObject({ code: "REVISION_CONFLICT", reason: "roles_changed" });
+    expect(stale.body.roles.map((r) => r.id)).toEqual(["helper", "curator", "greeter"]);
+    expect(stale.body.rolesRevision).toBe((await get()).body.rolesRevision);
+    expect(ids()).toEqual(["helper", "curator", "greeter"]);
+    expect(mocks.memory.tables.verses[0].governance.roles[1].label).toBe("Curator");
+  });
+
+  test("the same stale save without expectedRolesRevision behaves as before (the unheld role is removed)", async () => {
+    mocks.memory = createMemoryTables(seed(), { rpc: { lifecycle_hidden_subjects: () => [] } });
+    expect((await put({ roles: [...ROLES, GREETER] })).status).toBe(200);
+    const legacy = await put({ roles: [ROLES[0], { ...ROLES[1], label: "Archivist" }] });
+    expect(legacy.status).toBe(200);
+    expect(ids()).toEqual(["helper", "curator"]);
+  });
+
+  test("database path: the stored list is passed as p_expected_roles only on request; a conflict found under the lock is 409", async () => {
+    const calls = [];
+    const stored = seed().verses[0].governance.roles;
+    mocks.memory = createMemoryTables(seed(), { rpc: {
+      apply_verse_custom_roles_v1: (args) => { calls.push(args); return { ok: false, code: "REVISION_CONFLICT", roles: [...stored, GREETER] }; },
+      lifecycle_hidden_subjects: () => [] } });
+    const revision = (await get()).body.rolesRevision;
+    const raced = await put({ roles: [ROLES[0]], expectedRolesRevision: revision });
+    expect(raced.status).toBe(409);
+    expect(raced.body).toMatchObject({ code: "REVISION_CONFLICT", reason: "roles_changed" });
+    expect(raced.body.roles.map((r) => r.id)).toEqual(["helper", "curator", "greeter"]);
+    expect(calls[0].p_expected_roles).toEqual(stored);
+    calls.length = 0;
+    mocks.memory = createMemoryTables(seed(), { rpc: {
+      apply_verse_custom_roles_v1: (args) => { calls.push(args); return { ok: true, roles: args.p_roles, removedRoleIds: [], clearedHolders: {} }; },
+      lifecycle_hidden_subjects: () => [] } });
+    expect((await put({ roles: [...ROLES, GREETER] })).status).toBe(200);
+    expect("p_expected_roles" in calls[0]).toBe(false);
+  });
+
+  test.each([[123], ["abc"], ["0123456789ABCDEF"], [null]])("expectedRolesRevision %j is refused 400 before any read or write", async (bad) => {
+    const calls = [];
+    mocks.memory = createMemoryTables(seed(), { rpc: {
+      apply_verse_custom_roles_v1: (args) => { calls.push(args); return { ok: true, roles: args.p_roles }; },
+      lifecycle_hidden_subjects: () => [] } });
+    const res = await put({ roles: ROLES, expectedRolesRevision: bad });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe("ROLES_REVISION_INVALID");
+    expect(calls).toEqual([]);
+  });
+});
+
 describe("REPORTS: each queue row says what it is about", () => {
   test("the owner's queue carries a target summary per row, and never the reporter", async () => {
     const res = await request(app).get(`/verses/${VERSE}/moderation/reports`).set(as(U.OWNER));
@@ -691,6 +765,13 @@ describe("cp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIX
       lifecycle_hidden_subjects: () => [] } });
     check("roles.removed.confirmed", "C6-S2-GOV-ROLES", "confirmed", "Removing it with `removeRoleIds`: the holder stays as a member.",
       await request(app).put(`/verses/${VERSE}/roles`).set(as(U.OWNER)).send({ roles: [ROLES[1]], removeRoleIds: ["helper"] }));
+  });
+  test("roles.refused.revision-conflict", async () => {
+    // SR-ROLES-CAS-01: a save from a stale read; the answer carries the current roles.
+    await request(app).put(`/verses/${VERSE}/roles`).set(as(U.OWNER))
+      .send({ roles: [...ROLES, { id: "greeter", label: "Greeter", capabilities: ["verse.members.view"] }] });
+    check("roles.refused.revision-conflict", "C6-S2-GOV-ROLES", "stale", "A save from a stale read (another device added a role): nothing written; re-read and re-apply.",
+      await request(app).put(`/verses/${VERSE}/roles`).set(as(U.OWNER)).send({ roles: ROLES, expectedRolesRevision: "0000000000000000" }));
   });
   test("roles.removal-unavailable", async () => {
     check("roles.removal-unavailable", "C6-S2-GOV-ROLES", "unavailable", "Before migration #2: removing a role members hold is refused, nothing written.",

@@ -44,10 +44,37 @@ import {
 } from "../authority/verseAuthority.js";
 import { mergeVerseGovernance, normalizeVerseGovernance } from "../verseGovernance.js";
 import { recordOwnerAuditEvent, OWNER_AUDIT_ACTIONS } from "../controlPlane/ownerAuditService.js";
+import { configHash } from "../configCore/canonicalJson.js";
 
 const router = express.Router();
 
 export const VERSE_ROLES_PATH = "/:id/roles";
+
+// VERSE-B6S2 SR-ROLES-CAS-01: the role list's revision. `PUT /roles` replaces
+// the whole list, so a save made from a stale read (another of the owner's
+// devices added a role meanwhile) silently removed what it didn't know about.
+// The revision is the hash of the STORED list exactly as read (canonical JSON),
+// so a change through any path moves it. A client that sends
+// `expectedRolesRevision` gets 409 REVISION_CONFLICT instead of overwriting;
+// one that doesn't keeps today's behaviour.
+const ROLES_REVISION_PATTERN = /^[0-9a-f]{16}$/;
+function storedRoles(governance) {
+  const raw = governance && typeof governance === "object" ? governance.roles : null;
+  return Array.isArray(raw) ? raw : [];
+}
+export function rolesRevisionOf(governance) {
+  return configHash(storedRoles(governance)).slice(0, 16);
+}
+function revisionConflict(currentRoles, tid) {
+  return {
+    error: "Roles changed since you opened them. Review the current roles, then save again.",
+    code: "REVISION_CONFLICT",
+    reason: "roles_changed",
+    roles: normalizeVerseGovernance({ roles: currentRoles }).roles,
+    rolesRevision: rolesRevisionOf({ roles: currentRoles }),
+    traceId: tid,
+  };
+}
 
 function traceId(req, res) {
   const existing = req.headers["x-request-id"] || req.headers["x-correlation-id"] || res.locals?.traceId;
@@ -176,6 +203,7 @@ router.get(
       })),
       limit: CUSTOM_ROLE_LIMIT,
       grantableCapabilities: grantableCatalogue(verse),
+      rolesRevision: rolesRevisionOf(verse.governance),
       traceId: tid,
     });
   }),
@@ -224,9 +252,25 @@ router.put(
     }
     const confirmed = [...new Set((confirmRaw || []).map((id) => id.trim().toLowerCase()).filter(Boolean))];
 
+    // SR-ROLES-CAS-01: optional compare-and-set. Checked here against this
+    // request's read, then again by the database function under its row lock
+    // (it compares the stored list with the one read here), so two saves made
+    // from the same read can't both land. Without migration #2 only the first
+    // check runs; the release applies #2 before the API.
+    const expectedRevision = req.body?.expectedRolesRevision;
+    if (expectedRevision !== undefined
+      && (typeof expectedRevision !== "string" || !ROLES_REVISION_PATTERN.test(expectedRevision))) {
+      return res.status(400).json({ error: "expectedRolesRevision must be the rolesRevision read from GET /roles",
+        code: "ROLES_REVISION_INVALID", traceId: tid });
+    }
+    if (expectedRevision !== undefined && expectedRevision !== rolesRevisionOf(verse.governance)) {
+      return res.status(409).json(revisionConflict(storedRoles(verse.governance), tid));
+    }
+
     let applied;
     try {
-      applied = await verseModel.applyVerseCustomRoles({ verseId, actorUserId: userId, roles: nextRoles, removeRoleIds: confirmed });
+      applied = await verseModel.applyVerseCustomRoles({ verseId, actorUserId: userId, roles: nextRoles, removeRoleIds: confirmed,
+        expectedRoles: expectedRevision !== undefined ? storedRoles(verse.governance) : null });
     } catch (error) {
       if (error?.code === "42501") return res.status(403).json({ error: "Only the owner changes role definitions", traceId: tid });
       if (error?.code === "P0002") return res.status(404).json({ error: "Verse not found", traceId: tid });
@@ -240,6 +284,9 @@ router.put(
       // and refuses the rest, typed, before any write (see below).
       applied = await applyCustomRolesWithoutFunction({ verseId, before, nextRoles, confirmed, verse });
       if (applied.httpStatus) return res.status(applied.httpStatus).json({ ...applied.body, traceId: tid });
+    }
+    if (applied?.ok === false && applied.code === "REVISION_CONFLICT") {
+      return res.status(409).json(revisionConflict(Array.isArray(applied.roles) ? applied.roles : [], tid));
     }
     if (applied?.ok === false) {
       const status = applied.code === "REMOVE_ROLE_ID_NOT_REMOVED" ? 400 : 409;
@@ -284,6 +331,7 @@ router.put(
         : { state: "completed", applied: removedIds.length ? ["roles_saved", "removed_role_cleared_from_holders"] : ["roles_saved"], notApplied: [] },
       limit: CUSTOM_ROLE_LIMIT,
       grantableCapabilities: grantableCatalogue(verse),
+      rolesRevision: rolesRevisionOf({ roles: applied.roles ?? nextRoles }),
       traceId: tid,
     });
   }),

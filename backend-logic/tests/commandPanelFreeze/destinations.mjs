@@ -16,6 +16,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveModuleIn } from "./paths.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../../..");
@@ -80,13 +81,11 @@ function importPaths(source) {
   return out;
 }
 
-// A relative import resolved against the importing file, inside rora-frontend/src.
+// A relative import resolved against the importing file, inside rora-frontend/src,
+// as a "/"-path on every platform (CP03-FREEZE-WIN-01: slicing the root off and
+// stripping "/" left "\commands\…" on Windows, which resolved to C:\commands).
 function resolveModule(fromFile, spec) {
-  const base = resolve(dirname(FRONTEND(fromFile)), spec);
-  for (const candidate of [base, `${base}.js`, `${base}.jsx`, `${base}.mjs`]) {
-    try { readFileSync(candidate, "utf8"); return candidate.slice(FRONTEND("").length).replace(/^\//, ""); } catch { /* next */ }
-  }
-  return null;
+  return resolveModuleIn({ srcRoot: FRONTEND("") }, fromFile, spec);
 }
 
 // Extract one component's body by brace-walking from its declaration. Regexing

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
   OperationalTelemetryReadError,
@@ -18,11 +18,11 @@ const ROOT = resolve(HERE, "../..");
 const require = createRequire(import.meta.url);
 const compilerContract = require(resolve(ROOT, "backend-logic/verseArch/templateCompiler/commandPanelContract.cjs"));
 const catalog = require(resolve(ROOT, "backend-logic/verseArch/templateCompiler/diversityCatalog.cjs"));
-const panelContract = await import(resolve(ROOT, "rora-frontend/src/commands/commandPanelContract.js"));
-const metricGrid = await import(resolve(ROOT, "rora-frontend/src/blocks/features/commandPanelMetricGrid.js"));
+const panelContract = await import(pathToFileURL(resolve(ROOT, "rora-frontend/src/commands/commandPanelContract.js")).href);
+const metricGrid = await import(pathToFileURL(resolve(ROOT, "rora-frontend/src/blocks/features/commandPanelMetricGrid.js")).href);
 const { buildDestinationBehaviour } = await import("./commandPanelFreeze/destinations.mjs");
-const verseModel = await import(resolve(ROOT, "backend-logic/verseArch/verseModel.js"));
-const { verseMemberNoteSchema } = await import(resolve(ROOT, "backend-logic/verseArch/schemas/verseMemberNoteSchema.js"));
+const verseModel = await import(pathToFileURL(resolve(ROOT, "backend-logic/verseArch/verseModel.js")).href);
+const { verseMemberNoteSchema } = await import(pathToFileURL(resolve(ROOT, "backend-logic/verseArch/schemas/verseMemberNoteSchema.js")).href);
 
 const source = (path) => readFileSync(resolve(ROOT, path), "utf8");
 let passed = 0;

@@ -5139,12 +5139,15 @@ export async function listCustomRoleHolderRows({ verseId, metadataKey }, db = su
 
 // VERSE-B6S2 (SR-D55-01): role definitions and holder clears in one database
 // transaction (migration B6S2_2026-10-26_verse_custom_role_identity).
-export async function applyVerseCustomRoles({ verseId, actorUserId, roles, removeRoleIds = [] }, db = supabase) {
+export async function applyVerseCustomRoles({ verseId, actorUserId, roles, removeRoleIds = [], expectedRoles = null }, db = supabase) {
   const { data, error } = await db.rpc("apply_verse_custom_roles_v1", {
     p_verse_id: Number(verseId),
     p_actor_user_id: Number(actorUserId),
     p_roles: roles,
     p_remove_role_ids: removeRoleIds,
+    // SR-ROLES-CAS-01: compared with the stored list under the row lock; only
+    // sent when the client asked for a compare-and-set.
+    ...(Array.isArray(expectedRoles) ? { p_expected_roles: expectedRoles } : {}),
   });
   if (error) throw error;
   return Array.isArray(data) ? data[0] ?? null : data;

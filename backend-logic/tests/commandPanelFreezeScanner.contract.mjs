@@ -9,9 +9,16 @@
 // source shaped like the real code (the full tree is checked by the freeze run
 // itself on the combined client tree).
 //
+// CP03-FREEZE-WIN-01 (android #892): the freeze also runs in android's gated
+// Windows build. W1-W6 drive the same path helpers with the win32 and posix
+// path implementations, so the Windows shape is checked on any machine.
+//
 // Run: node tests/commandPanelFreezeScanner.contract.mjs
+import fs from "node:fs";
+import nodePath from "node:path";
 import { __scanner } from "./commandPanelFreeze/destinations.mjs";
 import { emittedIntentsIn } from "./commandPanelFreeze/intentSurface.mjs";
+import { posixRelative, resolveModuleIn } from "./commandPanelFreeze/paths.mjs";
 
 const { httpCalls, confirmationIn, outcomeIn } = __scanner;
 const results = [];
@@ -84,6 +91,55 @@ check("N3 a URL identifier with no constant is not invented", httpCalls("const g
 check("N4 an unrelated call with a type field is not an intent emission",
   emittedIntentsIn("track({ type: 'PANEL_OPENED' }); dispatch({ type: \"SET_X\" });").length === 0);
 check("N5 a lowercase type value is not an intent", emittedIntentsIn("emitIntent?.({ type: 'refresh' });").length === 0);
+
+// W1-W6: portable source paths (CP03-FREEZE-WIN-01).
+const SHAPES = {
+  win32: { impl: nodePath.win32, repo: "C:\\rw\\main-b4", src: "C:\\rw\\main-b4\\rora-frontend\\src" },
+  posix: { impl: nodePath.posix, repo: "/repo", src: "/repo/rora-frontend/src" },
+};
+const FROM = "blocks/features/commandPanelMembersSection.jsx";
+for (const [name, { impl, src }] of Object.entries(SHAPES)) {
+  const files = new Set([
+    impl.join(src, "commands", "commandConfirmation.js"),
+    impl.join(src, "commands", "pages", "CommandRolesPage.jsx"),
+    impl.join(src, "blocks", "features", "commandPanelMembersSection.jsx"),
+  ]);
+  const exists = (candidate) => files.has(candidate);
+  const ctx = { srcRoot: src, impl, exists };
+  check(`W1 ${name}: an import with its extension resolves to the "/"-path inside src`,
+    resolveModuleIn(ctx, FROM, "../../commands/commandConfirmation.js") === "commands/commandConfirmation.js",
+    String(resolveModuleIn(ctx, FROM, "../../commands/commandConfirmation.js")));
+  check(`W2 ${name}: an import without its extension finds .jsx; a sibling import resolves`,
+    resolveModuleIn(ctx, FROM, "../../commands/pages/CommandRolesPage") === "commands/pages/CommandRolesPage.jsx"
+      && resolveModuleIn(ctx, "commands/pages/CommandRolesPage.jsx", "../commandConfirmation") === "commands/commandConfirmation.js");
+  check(`W3 ${name}: an import that leaves src, or names nothing, is null (never a drive-rooted or invented path)`,
+    resolveModuleIn({ ...ctx, exists: () => true }, FROM, "../../../../outside/secret.js") === null
+      && resolveModuleIn(ctx, FROM, "../../commands/missing") === null);
+}
+check("W4 the frozen emittedFrom shape: a file under the repo is the same \"/\"-path on win32 and posix; outside is null",
+  posixRelative(SHAPES.win32.repo, "C:\\rw\\main-b4\\rora-frontend\\src\\a\\b.jsx", nodePath.win32) === "rora-frontend/src/a/b.jsx"
+    && posixRelative(SHAPES.posix.repo, "/repo/rora-frontend/src/a/b.jsx", nodePath.posix) === "rora-frontend/src/a/b.jsx"
+    && posixRelative(SHAPES.win32.repo, "D:\\other\\b.jsx", nodePath.win32) === null
+    && posixRelative(SHAPES.posix.repo, "/repo", nodePath.posix) === null);
+// W5: the defect, reproduced with the code it replaces (negative control).
+const oldSlice = (root, candidate) => candidate.slice(root.length).replace(/^\//, "");
+const winSliced = oldSlice(SHAPES.win32.src, "C:\\rw\\main-b4\\rora-frontend\\src\\commands\\commandConfirmation.js");
+check("W5 negative control: the replaced slice leaves \\commands\\… on win32, which resolves to C:\\commands\\… (android's ENOENT)",
+  winSliced === "\\commands\\commandConfirmation.js"
+    && nodePath.win32.resolve(SHAPES.win32.src, winSliced) === "C:\\commands\\commandConfirmation.js"
+    && oldSlice(SHAPES.posix.src, "/repo/rora-frontend/src/commands/commandConfirmation.js") === "commands/commandConfirmation.js",
+  `${winSliced} -> ${nodePath.win32.resolve(SHAPES.win32.src, winSliced)}`);
+// W6: no freeze module or gate test slices a root path or imports a raw path again.
+const here = nodePath.dirname(new URL(import.meta.url).pathname);
+const guarded = ["commandPanelFreeze/destinations.mjs", "commandPanelFreeze/intentSurface.mjs", "commandPanelFreeze/inventory.mjs",
+  "commandPanelFreeze/contexts.mjs", "commandPanelFreeze.contract.mjs", "commandPanelOperationsContract.mjs", "commandPanelOperationsIsolation.mjs",
+  "commandPanelPhase4.contract.mjs", "commandPanelPhase6.contract.mjs", "commandPanelExecution.contract.mjs"];
+const offenders = guarded.filter((rel) => {
+  const text = fs.readFileSync(nodePath.join(here, rel), "utf8");
+  return /\.slice\((?:FRONTEND|resolve\(REPO_ROOT|REPO_ROOT|ROOT)[^)]*\)?\.length/.test(text)
+    || /\bimport\(\s*(?:resolve|FRONTEND|BACKEND)\(/.test(text);
+});
+check("W6 no freeze module or command-panel contract slices a root path or imports a raw filesystem path", offenders.length === 0, offenders.join(", "));
 
 for (const r of results) process.stdout.write(`${r.ok ? "PASS" : "FAIL"} ${r.label}${r.ok || !r.detail ? "" : `\n     ${r.detail}`}\n`);
 const failed = results.filter((r) => !r.ok).length;

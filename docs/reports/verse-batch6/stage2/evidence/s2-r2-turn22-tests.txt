@@ -1,0 +1,63 @@
+VERSE-B6S2 r2 server turn 22 (26 Oct 2026), exec server-mvpm8jrb-e6joa: test record
+Server commits: 41f7e7e1 (portable scanner paths), 67566b6e (file-URL imports); SR-ROLES-CAS-01 at 478c6674 ships in this source. Base 7f8e1121 (#883).
+Clients: aa9a7b8a and android b396a8ab (#892), each combined in /tmp with this backend (git archive + rsync). Placeholder env. No production access.
+
+== 1. Freeze chain (npm run -s test:command-panel-phase2)
+-- aa9a7b8a
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+-- b396a8ab
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+-- b396a8ab with every rora-frontend/src text file converted to CRLF (Git for Windows checkout shape)
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+Role-copy change (b396a8ab vs aa9a7b8a): no frozen value moved; nothing reconciled.
+
+== 2. Scanner contract (21/21)
+PASS P1 a base constant and a conditional segment resolve to the real routes (GET members; POST …/moderate and …/notes)
+PASS P2 a URL passed as an identifier resolves through its constant (GET/PUT /verses/:x/roles)
+PASS P3 the in-page review steps are a confirmation (reviewStep: setConfirm, setRemoving)
+PASS P4 a catch block that sets a visible notice, and an in-place task state, are inline errors
+PASS P4 the in-place task state alone counts
+PASS P5 an optional emitIntent call with single quotes is an emission
+PASS P5 the original double-quoted form still counts
+PASS N1 a destructive submit with no review step (only setConfirm(false)) is still mechanism none
+PASS N2 a catch that only logs (a success notice elsewhere) is still inlineError false
+PASS N3 a URL identifier with no constant is not invented
+PASS N4 an unrelated call with a type field is not an intent emission
+PASS N5 a lowercase type value is not an intent
+PASS W1 win32: an import with its extension resolves to the "/"-path inside src
+PASS W2 win32: an import without its extension finds .jsx; a sibling import resolves
+PASS W3 win32: an import that leaves src, or names nothing, is null (never a drive-rooted or invented path)
+PASS W1 posix: an import with its extension resolves to the "/"-path inside src
+PASS W2 posix: an import without its extension finds .jsx; a sibling import resolves
+PASS W3 posix: an import that leaves src, or names nothing, is null (never a drive-rooted or invented path)
+PASS W4 the frozen emittedFrom shape: a file under the repo is the same "/"-path on win32 and posix; outside is null
+PASS W5 negative control: the replaced slice leaves \commands\… on win32, which resolves to C:\commands\… (android's ENOENT)
+PASS W6 no freeze module or command-panel contract slices a root path or imports a raw filesystem path
+Command freeze scanner contract: 21 passed, 0 failed
+
+== 3. Source contracts on b396a8ab (file-URL imports)
+commandPanelExecution.contract.mjs: Command Panel execution contract (Phase 0) — 146/150 passed
+commandPanelPhase6.contract.mjs: Command Panel Phase 6 contract — 39/39 passed
+commandPanelPhase8.contract.mjs: Command Panel Phase 8 contract — 408/408 passed
+interpretationLayerContract.mjs: Interpretation layer (Phase 5d) — 35/36 passed
+  inherited ✗ [registry] APPROVE_ACCESS_REQUEST and DENY_ACCESS_REQUEST no longer share an arm
+  inherited ✗ [executor] attention states do not auto-dismiss
+  inherited ✗ [defects] H09: Deny survives
+  inherited ✗ [defects] H09: the intent refuses locally instead of sending a doomed request
+Phase 4 (official stops at its first failure; non-fatal scratch copy lists all): PASS 17/18
+  inherited FAILX resource removal semantics name deleted bytes, links, and absent restore :: The input did not match the regular expression /storedBytes: cleanupComplete \
+
+== 4. SR-FREEZE04-MIX-01 measurement (sheets.commandPanel.http.direct)
+frozen at 174f0b6a: 1 route; be8ec9bf + new scanner: 14; aa9a7b8a + new scanner: 16 (= frozen value)
+client-only routes: GET /verses/:x/invites, GET /verses/:x/rooms (ModerationReportsPage -> createControlRecovery)
+
+== 5. Whole backend vitest (worktree)
+tests 2773 / 2779 failed 6 (the same 6 inherited)
+
+== 6. Legal: no bound file changed this turn (tests and docs only); activationAllowed=false

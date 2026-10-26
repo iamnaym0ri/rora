@@ -17,6 +17,13 @@
 //   R6  a holder reassigned to another role during the removal: keeps it
 //   R7  a timeout on a member carrying a removed (dangling) id still works
 //   R8  rollback restores the RPC tokens and drops the function
+//   R9  SR-ROLES-CAS-01: with p_expected_roles, a save from the current list
+//       lands and one from a stale list is REVISION_CONFLICT (nothing written);
+//       without it, the earlier behaviour (last writer wins) is unchanged
+//   R10 two saves from the same read, on two connections: the second waits,
+//       then gets REVISION_CONFLICT; without p_expected_roles the second
+//       overwrites the first (the defect, as a negative control)
+//   R1  also: a draft 4-argument overload is replaced, so a call is never ambiguous
 //
 // Run: node tests/verseCustomRoleIdentityPgProof.mjs
 // Evidence: docs/reports/verse-batch6/stage2/evidence/s2-sr-d55-role-identity-pgproof.txt
@@ -52,6 +59,8 @@ const OWNER = 7;
 const results = [];
 const check = (label, ok, detail = "") => results.push({ label, ok: Boolean(ok), detail });
 const APPLY = "SELECT public.apply_verse_custom_roles_v1($1,$2,$3::jsonb,$4::text[]) r";
+const APPLY5 = "SELECT public.apply_verse_custom_roles_v1($1,$2,$3::jsonb,$4::text[],$5::jsonb) r";
+const SIG = "apply_verse_custom_roles_v1(bigint,bigint,jsonb,text[],jsonb)";
 const MUTATE = "SELECT * FROM public.mutate_self_verse_membership_v1($1,$2,$3,$4::jsonb)";
 
 async function seed(client, verseId, extra = []) {
@@ -90,13 +99,20 @@ const b = await connect();
 const o = await connect();
 try {
   await a.query(BASE_SQL);
+  // A draft of this file's function (4 arguments), as a database that applied the draft would hold.
+  await a.query(`CREATE FUNCTION public.apply_verse_custom_roles_v1(bigint, bigint, jsonb, text[] DEFAULT '{}'::text[])
+    RETURNS jsonb LANGUAGE sql AS $$ SELECT '{"draft":true}'::jsonb $$`);
   await a.query(MIGRATION);
   let second = "ok";
   try { await a.query(MIGRATION); } catch (err) { second = err.message; }
   check("R1 the migration is idempotent", second === "ok", second);
-  const g = (await a.query(`SELECT has_function_privilege('service_role','apply_verse_custom_roles_v1(bigint,bigint,jsonb,text[])','EXECUTE') s,
-    has_function_privilege('anon','apply_verse_custom_roles_v1(bigint,bigint,jsonb,text[])','EXECUTE') an,
-    has_function_privilege('authenticated','apply_verse_custom_roles_v1(bigint,bigint,jsonb,text[])','EXECUTE') au,
+  const overloads = (await a.query("SELECT pronargs FROM pg_proc WHERE proname = 'apply_verse_custom_roles_v1'")).rows.map((r) => r.pronargs);
+  const fourArgCall = (await a.query(APPLY, [999, OWNER, "[]", []]).then(() => "resolved", (err) => err.code));
+  check("R1 the draft 4-argument overload is replaced: one function (5 arguments), and a 4-argument call resolves to it",
+    JSON.stringify(overloads) === "[5]" && fourArgCall === "P0002", `${JSON.stringify(overloads)} ${fourArgCall}`);
+  const g = (await a.query(`SELECT has_function_privilege('service_role','${SIG}','EXECUTE') s,
+    has_function_privilege('anon','${SIG}','EXECUTE') an,
+    has_function_privilege('authenticated','${SIG}','EXECUTE') au,
     pg_get_functiondef('mutate_self_verse_membership_v1(bigint,text,text,jsonb)'::regprocedure) d`)).rows[0];
   check("R1 apply_verse_custom_roles_v1: service_role only; the RPC reads the Verse FOR SHARE and refuses an undefined role",
     g.s && !g.an && !g.au && g.d.includes("v_membership.verse_id FOR SHARE") && g.d.includes("custom_role_undefined"));
@@ -178,6 +194,47 @@ try {
   const r7 = await a.query(MUTATE, [mid(1, 6), "member", "active", JSON.stringify({ custom_role: "ghost", muted_until: "2999-01-01T00:00:00.000Z" })]).then(() => "ok", (err) => err.code);
   const r7b = await a.query(MUTATE, [mid(1, 5), "member", "active", JSON.stringify({ custom_role: "ghost" })]).then(() => "ok", (err) => err.code);
   check("R7 keeping a dangling id is allowed; setting one is refused RL001", r7 === "ok" && r7b === "RL001", `${r7} / ${r7b}`);
+
+  // R9 on Verse 6: compare-and-set against the list the caller read.
+  await seed(a, 6);
+  const stored6 = async () => (await a.query("SELECT governance->'roles' r FROM verses WHERE verse_id=6")).rows[0].r;
+  const GREETER = { id: "greeter", label: "Greeter", capabilities: ["verse.members.view"] };
+  const fromCurrent = (await a.query(APPLY5, [6, OWNER, JSON.stringify([...ROLES, GREETER]), [], JSON.stringify(await stored6())])).rows[0].r;
+  check("R9 a save from the current list lands", fromCurrent.ok === true && (await stored6()).length === 3, JSON.stringify(fromCurrent));
+  const before9 = JSON.stringify(await stored6());
+  const stale = (await a.query(APPLY5, [6, OWNER, JSON.stringify(ROLES), [], JSON.stringify(ROLES)])).rows[0].r;
+  check("R9 a save from a stale list (it never saw greeter) → REVISION_CONFLICT with the stored list; nothing written",
+    stale.ok === false && stale.code === "REVISION_CONFLICT" && JSON.stringify(stale.roles) === before9
+    && JSON.stringify(await stored6()) === before9, JSON.stringify(stale));
+  let ownerFirst = null;
+  try { await a.query(APPLY5, [6, 8, JSON.stringify(ROLES), [], JSON.stringify(ROLES)]); } catch (err) { ownerFirst = err.code; }
+  check("R9 a non-owner is still refused 42501 before any comparison", ownerFirst === "42501", String(ownerFirst));
+  const legacy = (await a.query(APPLY, [6, OWNER, JSON.stringify(ROLES), []])).rows[0].r;
+  check("R9 without p_expected_roles the earlier behaviour is unchanged (the unheld greeter is removed)", legacy.ok === true
+    && (await stored6()).length === 2 && JSON.stringify(legacy.removedRoleIds) === JSON.stringify(["greeter"]), JSON.stringify(legacy));
+
+  // R10 on Verses 7 and 8: two saves made from the same read, on two connections.
+  const race = async (verseId, withExpected) => {
+    await seed(a, verseId);
+    const read = (await a.query("SELECT governance->'roles' r FROM verses WHERE verse_id=$1", [verseId])).rows[0].r;
+    const sql = withExpected ? APPLY5 : APPLY;
+    const args = (role) => [verseId, OWNER, JSON.stringify([...ROLES, role]), [], ...(withExpected ? [JSON.stringify(read)] : [])];
+    await a.query("BEGIN");
+    const first = (await a.query(sql, args({ id: "first", label: "First", capabilities: ["verse.members.view"] }))).rows[0].r;
+    const pending = b.query(sql, args({ id: "second", label: "Second", capabilities: ["verse.members.view"] }));
+    const blocked = await waitUntilBlocked(o);
+    await a.query("COMMIT");
+    const secondAnswer = (await pending).rows[0].r;
+    const ids = (await a.query("SELECT governance->'roles' r FROM verses WHERE verse_id=$1", [verseId])).rows[0].r.map((r) => r.id);
+    return { first, secondAnswer, blocked, ids };
+  };
+  const cas = await race(7, true);
+  check("R10 with p_expected_roles: the second save waited, then got REVISION_CONFLICT; the first's role is kept",
+    cas.blocked && cas.first.ok && cas.secondAnswer.code === "REVISION_CONFLICT"
+    && JSON.stringify(cas.ids) === JSON.stringify(["helper", "curator", "first"]), JSON.stringify(cas));
+  const lww = await race(8, false);
+  check("R10 negative control, without p_expected_roles: the second save overwrites the first (the lost update SR-ROLES-CAS-01 names)",
+    lww.blocked && lww.first.ok && lww.secondAnswer.ok && JSON.stringify(lww.ids) === JSON.stringify(["helper", "curator", "second"]), JSON.stringify(lww));
 
   // R8: rollback.
   await a.query(ROLLBACK);

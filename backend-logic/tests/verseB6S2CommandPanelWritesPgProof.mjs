@@ -50,6 +50,10 @@
 //      unconfirmed removal of a held role answers ROLE_IN_USE and changes
 //      nothing; a confirmed one saves and clears the holder in place (other
 //      metadata kept); GET /verses/:id/roles reads the result back.
+//      SR-ROLES-CAS-01: a save from a stale `rolesRevision` is 409
+//      REVISION_CONFLICT with no write; one from the current revision lands
+//      through the function with p_expected_roles, and its answer's revision
+//      equals the next GET's (the hash survives a real jsonb round-trip).
 //
 // Run: node tests/verseB6S2CommandPanelWritesPgProof.mjs
 // Evidence: docs/reports/verse-batch6/stage2/evidence/s2-cp09-panel-writes-pgproof.txt
@@ -343,6 +347,28 @@ try {
   const reread = await call(getRoles, { user: U.OWNER, params: { id: String(VERSE) } });
   check("R6 GET /roles reads back [curator] with a counted holderCount (0), not unknown", reread.status === 200
     && reread.body.roles?.length === 1 && reread.body.roles[0].id === "curator" && reread.body.roles[0].holderCount === 0, JSON.stringify(reread.body.roles));
+
+  // SR-ROLES-CAS-01 on the same Verse: device A read `reread`; device B adds a role.
+  const GREETER = { id: "greeter", label: "Greeter", capabilities: ["verse.members.view"] };
+  const deviceB = await call(putRoles, { user: U.OWNER, params: { id: String(VERSE) }, body: { roles: [ROLES[1], GREETER] } });
+  const govB = JSON.stringify(await governance());
+  mark = log.length;
+  const staleSave = await call(putRoles, { user: U.OWNER, params: { id: String(VERSE) },
+    body: { roles: [{ ...ROLES[1], label: "Archivist" }], expectedRolesRevision: reread.body.rolesRevision } });
+  check("R7 a save from device A's stale rolesRevision → 409 REVISION_CONFLICT with the current roles; no write statement; greeter kept",
+    deviceB.status === 200 && staleSave.status === 409 && staleSave.body?.code === "REVISION_CONFLICT"
+    && JSON.stringify(staleSave.body.roles.map((r) => r.id)) === JSON.stringify(["curator", "greeter"])
+    && writesIn(mark).length === 0 && JSON.stringify(await governance()) === govB, JSON.stringify(staleSave.body));
+  mark = log.length;
+  const freshSave = await call(putRoles, { user: U.OWNER, params: { id: String(VERSE) },
+    body: { roles: [{ ...ROLES[1], label: "Archivist" }, GREETER], expectedRolesRevision: staleSave.body.rolesRevision } });
+  const afterFresh = await call(getRoles, { user: U.OWNER, params: { id: String(VERSE) } });
+  const rpcCall = log.slice(mark).find((st) => st.rpc === "apply_verse_custom_roles_v1");
+  check("R8 a save from the current revision lands through the function with p_expected_roles; its rolesRevision equals the next GET's",
+    freshSave.status === 200 && (await governance()).roles?.[0]?.label === "Archivist"
+    && JSON.stringify(rpcCall || {}).includes("p_expected_roles")
+    && freshSave.body.rolesRevision === afterFresh.body.rolesRevision && afterFresh.body.rolesRevision !== staleSave.body.rolesRevision,
+    JSON.stringify({ save: freshSave.body.rolesRevision, get: afterFresh.body.rolesRevision, rpc: rpcCall }));
 
   // ── I: invites (CP-04, O3) through the routes' own handlers ───────────────
   const { inviteTokenHash } = await import("../roraArch/contracts/inviteToken.js");

@@ -30,7 +30,7 @@ The owner's words: "for 1, implement the fix ... at release, implement the chang
 | # | File | sha256 (at this draft) | What | Sensitivity | Proof |
 |---|---|---|---|---|---|
 | 1 | `B6S2_2026-10-26_channel_hub_multi_attachment.sql` | `4c0c76cf5704bd20f598ea499d49d3e58fd6294773fc636bcb55f974a12fa777` | W-2: up to five attachments per Channel Hub message (C6-S2-W2) | widens two CHECKs on existing tables (DROP CONSTRAINT + ADD; no data dropped or rewritten); patches two SECURITY DEFINER functions by exact token; adds a nullable column + NULL-safe CHECK + pure helper; adds one function. Pre-approved | disposable PG 47/47, incl. the real admission/supersession/release chain |
-| 2 | `B6S2_2026-10-26_verse_custom_role_identity.sql` | `ef15dec2e54ac1d70087be675ec7810dfe23797a3c84481fd7fe65aa5a8106d0` | Role removal and holder clears in one transaction; the assignment RPC refuses an undefined role (RL001) | **auth semantics: owner-decided (#134 D1): apply.** Token-patches `mutate_self_verse_membership_v1`; one new SECURITY DEFINER function, `service_role` only. No backfill | disposable PG 15/15; route level R1–R6 |
+| 2 | `B6S2_2026-10-26_verse_custom_role_identity.sql` | `f0b74f2b882cdaa1be906809c990f0021630a457d856c9d1b9dc53f2d3c82fc1` | Role removal and holder clears in one transaction; the assignment RPC refuses an undefined role (RL001); **an optional compare-and-set on the role list (`p_expected_roles`, SR-ROLES-CAS-01, amended 26 Oct before any application)** | **auth semantics: owner-decided (#134 D1): apply.** Token-patches `mutate_self_verse_membership_v1`; one new SECURITY DEFINER function, `service_role` only. No backfill. Drops only this file's own draft 4-argument overload if a draft was applied (never in production) | disposable PG 22/22; route level R1–R8 |
 | 3 | `B6S2_2026-10-26_account_purge_verse_member_records.sql` | `e2fd9245064ce7e200031b2dfcefd51608fdfc60674b52542ca8f717608ddd9d` | S2-DEL-01: when a member's account is purged, a Verse's history keeps the events about them but loses their ids and the owner's note text | **account-deletion semantics: owner-decided (#134 D1/D2): apply with S2-DEL-02.** Token-patches `purge_account_database_v2` (one statement). **Policy (owner-accepted as proposed):** the note text is erased, not kept anonymised. No backfill: members already purged are not revisited | disposable PG 10/10 (D2–D4) |
 | 4 | `B6S2_2026-10-26_moderation_report_decision.sql` | `feaa1fa994f119a6e8d9a94e3a9152941741d222b49d74b3fef5deaec4208991` | SR-EE2-02 (iMac #851): a report decision and its history row in one transaction (`decide_verse_moderation_report_v1`) | additive: one new SECURITY INVOKER function, EXECUTE `service_role` only; no table, column, RLS or existing-grant change; no row rewrite or backfill. It writes moderation history as the API did, atomically. Pre-approved | disposable PG 11/11 with two connections (T1–T6), plus the panel-writes and resource proofs through it (62/62, 53/53) |
 
@@ -39,7 +39,7 @@ Rollbacks:
 | # | File | sha256 | Notes |
 |---|---|---|---|
 | 1r | `…channel_hub_multi_attachment.rollback.sql` | `69d4f820e05aa205aa63bb53df70d4d32078bb2372de7fc9dc594b328db3ca6e` | Refuses while any multi-attachment row exists; keeps the column |
-| 2r | `…verse_custom_role_identity.rollback.sql` | `0ee8223425b132474cee5a480efaf7f93116d82970728a2fceefe95b375dc8fd` | Holders already cleared keep `custom_role_previous` |
+| 2r | `…verse_custom_role_identity.rollback.sql` | `efa74cbafbca9c59178f544b5923bc28ae16a98eba00bc31fa63a0c399df0306` | Holders already cleared keep `custom_role_previous` |
 | 3r | `…account_purge_verse_member_records.rollback.sql` | `043f8a55b0f43985ff0f311e3fd556c4d79bb067fc18facbb4e9c9e05da9324d` | Erasure already done stays done |
 | 4r | `…moderation_report_decision.rollback.sql` | `4ab007f467d1038e073728a0b9ad24c8cc5624d30b96b7ac9e4617bae6b566bd` | Drops the function; decisions made stay. Roll the API back with it (without #4 the API refuses decisions) |
 
@@ -63,6 +63,7 @@ Rollbacks:
   - the D-066 runtime read of `attachment_stage_ids`.
 - **#2:**
   - the drift-guard tokens before applying;
+  - after applying, `apply_verse_custom_roles_v1(bigint, bigint, jsonb, text[], jsonb)` is the only overload;
   - `custom_role_undefined` and `FOR SHARE` in the RPC;
   - the new function's grants;
   - the runtime-identity check.

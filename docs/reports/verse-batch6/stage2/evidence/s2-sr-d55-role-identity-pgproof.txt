@@ -18,3 +18,31 @@ PASS  R6 the reassigned holder keeps curator; only the left helper holder was cl
 PASS  R7 keeping a dangling id is allowed; setting one is refused RL001
 PASS  R8 rollback: the function is gone and the RPC body is the original again
 VERSE-B6S2 SR-D55 custom role identity pgproof: 15/15 passed
+
+# ── Turn 21 run (2026-10-26) at 478c6674: migration #2 amended for SR-ROLES-CAS-01 (p_expected_roles; the draft 4-argument overload dropped first)
+# migration sha256 f0b74f2b882cdaa1be906809c990f0021630a457d856c9d1b9dc53f2d3c82fc1; rollback efa74cbafbca9c59178f544b5923bc28ae16a98eba00bc31fa63a0c399df0306
+# R10's second check is a NEGATIVE CONTROL: without p_expected_roles the second save overwrites the first (the defect).
+
+PASS  R1 the migration is idempotent
+PASS  R1 the draft 4-argument overload is replaced: one function (5 arguments), and a 4-argument call resolves to it
+PASS  R1 apply_verse_custom_roles_v1: service_role only; the RPC reads the Verse FOR SHARE and refuses an undefined role
+PASS  R2 removing a held role unconfirmed → ROLE_IN_USE with the ACTIVE holder count; nothing written
+PASS  R2 removeRoleIds naming a kept role → REMOVE_ROLE_ID_NOT_REMOVED
+PASS  R2 a new role taking an id a member still carries → ROLE_ID_HAS_HOLDERS
+PASS  R2 a non-owner → 42501
+PASS  R2 confirmed removal: governance keeps its other keys; both holders (active and left) cleared, notes kept
+PASS  R3 the only helper holder sits after 1,001 others: still ROLE_IN_USE (holderCount 1)
+PASS  R3 removing curator clears all 1,002 holders (1,001 + the seed holder)
+PASS  R3 re-creating curator afterwards is allowed (nobody carries it any more)
+PASS  R4 the removal waited for the timeout's row, then kept the timeout and cleared only the role
+PASS  R5 the stale assignment waited, then was refused RL001; nobody carries helper
+PASS  R6 the reassigned holder keeps curator; only the left helper holder was cleared
+PASS  R7 keeping a dangling id is allowed; setting one is refused RL001
+PASS  R9 a save from the current list lands
+PASS  R9 a save from a stale list (it never saw greeter) → REVISION_CONFLICT with the stored list; nothing written
+PASS  R9 a non-owner is still refused 42501 before any comparison
+PASS  R9 without p_expected_roles the earlier behaviour is unchanged (the unheld greeter is removed)
+PASS  R10 with p_expected_roles: the second save waited, then got REVISION_CONFLICT; the first's role is kept
+PASS  R10 negative control, without p_expected_roles: the second save overwrites the first (the lost update SR-ROLES-CAS-01 names)
+PASS  R8 rollback: the function is gone and the RPC body is the original again
+VERSE-B6S2 SR-D55 custom role identity pgproof: 22/22 passed
