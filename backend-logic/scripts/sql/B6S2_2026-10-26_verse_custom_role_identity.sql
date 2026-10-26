@@ -39,6 +39,18 @@
 --          or not, is unchanged, so a timeout on a member whose role was removed
 --          still works.
 --
+--   3. SR-ROLES-CAS-01 (26 Oct, revision 2 turn 21; amended before this file
+--      was applied anywhere): an optional 5th argument, p_expected_roles. When
+--      it is given, the stored role list must still equal it (jsonb equality,
+--      read under the Verse row lock) or the function returns
+--      {ok:false, code:'REVISION_CONFLICT', roles:<stored>} and writes nothing.
+--      The API sends it only when the client sent `expectedRolesRevision`, so
+--      two saves made from the same read can't both land, and a stale list
+--      can't remove a role another device added. NULL keeps the earlier
+--      behaviour. The earlier draft's 4-argument signature is dropped first so
+--      a call can never be ambiguous; it exists only where this file's draft
+--      was applied (nowhere in production).
+--
 -- AFFECTED: verses.governance and verse_memberships.metadata, only through the
 --   two functions, only when an owner changes roles. No table, column,
 --   constraint, grant or RLS change. No backfill: existing dangling ids stay
@@ -48,8 +60,8 @@
 -- COMPATIBILITY: the API calls apply_verse_custom_roles_v1 when present and
 --   falls back to its own paged, current-row path when absent (an API deployed
 --   before this migration). The patched RPC keeps its signature and grants.
--- VERIFY (owner-run, read-only): apply_verse_custom_roles_v1 exists with EXECUTE
---   for service_role only; pg_get_functiondef(mutate_self_verse_membership_v1)
+-- VERIFY (owner-run, read-only): apply_verse_custom_roles_v1(bigint, bigint,
+--   jsonb, text[], jsonb) is the only overload, with EXECUTE for service_role only; pg_get_functiondef(mutate_self_verse_membership_v1)
 --   contains `FOR SHARE` and `custom_role_undefined`.
 -- ROLLBACK: B6S2_2026-10-26_verse_custom_role_identity.rollback.sql drops the
 --   new function and restores the two RPC tokens. No data to restore: the
@@ -101,11 +113,14 @@ END
 $patch$;
 
 -- ── 1: role definitions and their holders, in one transaction ────────────────
+-- The draft signature (no p_expected_roles), if a draft of this file was applied.
+DROP FUNCTION IF EXISTS public.apply_verse_custom_roles_v1(bigint, bigint, jsonb, text[]);
 CREATE OR REPLACE FUNCTION public.apply_verse_custom_roles_v1(
   p_verse_id bigint,
   p_actor_user_id bigint,
   p_roles jsonb,
-  p_remove_role_ids text[] DEFAULT '{}'::text[]
+  p_remove_role_ids text[] DEFAULT '{}'::text[],
+  p_expected_roles jsonb DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -147,6 +162,10 @@ BEGIN
   END IF;
 
   v_before := CASE WHEN jsonb_typeof(v_verse.governance -> 'roles') = 'array' THEN v_verse.governance -> 'roles' ELSE '[]'::jsonb END;
+  -- SR-ROLES-CAS-01: compare-and-set against the list the caller read.
+  IF p_expected_roles IS NOT NULL AND v_before IS DISTINCT FROM p_expected_roles THEN
+    RETURN jsonb_build_object('ok', false, 'code', 'REVISION_CONFLICT', 'roles', v_before);
+  END IF;
   v_before_ids := ARRAY(SELECT lower(r.role ->> 'id') FROM jsonb_array_elements(v_before) r(role) WHERE r.role ->> 'id' IS NOT NULL);
   v_next_ids := ARRAY(SELECT lower(r.role ->> 'id') FROM jsonb_array_elements(p_roles) r(role));
   v_removed := ARRAY(SELECT unnest(v_before_ids) EXCEPT SELECT unnest(v_next_ids));
@@ -205,7 +224,7 @@ BEGIN
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.apply_verse_custom_roles_v1(bigint, bigint, jsonb, text[]) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.apply_verse_custom_roles_v1(bigint, bigint, jsonb, text[]) TO service_role;
+REVOKE ALL ON FUNCTION public.apply_verse_custom_roles_v1(bigint, bigint, jsonb, text[], jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.apply_verse_custom_roles_v1(bigint, bigint, jsonb, text[], jsonb) TO service_role;
 
 COMMIT;

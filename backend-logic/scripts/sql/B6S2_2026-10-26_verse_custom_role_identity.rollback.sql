@@ -4,6 +4,7 @@
 -- rows written by the new function stay as the owner left them.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
+DROP FUNCTION IF EXISTS public.apply_verse_custom_roles_v1(bigint, bigint, jsonb, text[], jsonb);
 DROP FUNCTION IF EXISTS public.apply_verse_custom_roles_v1(bigint, bigint, jsonb, text[]);
 DO $restore$
 DECLARE
