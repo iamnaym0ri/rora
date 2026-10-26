@@ -2,6 +2,19 @@
 
 **Status: draft, not a `combined-source`.** It is written early so the owner sees every production step coming. The final version is written at `server-assemble`. It will be bound to the exact combined R2: R `9a2ca7cc` plus the reviewed client candidate, this backend and the reviewed iOS source. Every hash below is re-read then. Nothing here has been applied, and nothing will be through the relay.
 
+## 0. Owner release decisions (#134, 26 Oct 2026)
+
+The owner's words: "for 1, implement the fix ... at release, implement the changes u listed as well such as the grant and the migrartion work, etc". **Nothing below runs before CP-10.** It runs at release, in the owner's direct session, under the owner's written grant. Acceptance (B6-2.14) stays the owner's.
+
+| # | Decision | Where it applies |
+|---|---|---|
+| D1 | **Migrations #1–#4 are applied in order** (#1, #2, #3, #4), all before the API. #2 and #4 must precede it. #3 uses the note-text policy as proposed: the owner's note text about a purged member is erased, not kept anonymised | §2 |
+| D2 | **S2-DEL-02 ships as is, together with #3.** The pending deletion requests are not reviewed first, so the purges due since 19 Oct run under the complete policy (the manifest fix and #3's erasure together) | §4 |
+| D3 | **Item 14: the panel refresh runs after the API deploy.** First `plan` (read-only), then `apply --yes` (all-or-none) | §4, §5 step 5 |
+| D4 | **Invite links are not revoked; they expire.** The log fix (SR-CE9-01) ships with the API | §4 |
+| D5 | **E1 stays the operator's step.** It is listed here; no agent changes it | §3 |
+| D6 | **Works 3485–3487:** the owner clears them in the moderator portal (held for human review, `cp-live-facts.md` W-1). No agent action | none |
+
 ## 1. What would change in production
 
 | Area | Change since R `9a2ca7cc` | Redeploy? |
@@ -17,9 +30,9 @@
 | # | File | sha256 (at this draft) | What | Sensitivity | Proof |
 |---|---|---|---|---|---|
 | 1 | `B6S2_2026-10-26_channel_hub_multi_attachment.sql` | `4c0c76cf5704bd20f598ea499d49d3e58fd6294773fc636bcb55f974a12fa777` | W-2: up to five attachments per Channel Hub message (C6-S2-W2) | widens two CHECKs on existing tables (DROP CONSTRAINT + ADD; no data dropped or rewritten); patches two SECURITY DEFINER functions by exact token; adds a nullable column + NULL-safe CHECK + pure helper; adds one function. Pre-approved | disposable PG 47/47, incl. the real admission/supersession/release chain |
-| 2 | `B6S2_2026-10-26_verse_custom_role_identity.sql` | `ef15dec2e54ac1d70087be675ec7810dfe23797a3c84481fd7fe65aa5a8106d0` | Role removal and holder clears in one transaction; the assignment RPC refuses an undefined role (RL001) | **auth semantics: named for the owner's decision.** Token-patches `mutate_self_verse_membership_v1`; one new SECURITY DEFINER function, `service_role` only. No backfill | disposable PG 15/15; route level R1–R6 |
+| 2 | `B6S2_2026-10-26_verse_custom_role_identity.sql` | `ef15dec2e54ac1d70087be675ec7810dfe23797a3c84481fd7fe65aa5a8106d0` | Role removal and holder clears in one transaction; the assignment RPC refuses an undefined role (RL001) | **auth semantics: owner-decided (#134 D1): apply.** Token-patches `mutate_self_verse_membership_v1`; one new SECURITY DEFINER function, `service_role` only. No backfill | disposable PG 15/15; route level R1–R6 |
+| 3 | `B6S2_2026-10-26_account_purge_verse_member_records.sql` | `e2fd9245064ce7e200031b2dfcefd51608fdfc60674b52542ca8f717608ddd9d` | S2-DEL-01: when a member's account is purged, a Verse's history keeps the events about them but loses their ids and the owner's note text | **account-deletion semantics: owner-decided (#134 D1/D2): apply with S2-DEL-02.** Token-patches `purge_account_database_v2` (one statement). **Policy (owner-accepted as proposed):** the note text is erased, not kept anonymised. No backfill: members already purged are not revisited | disposable PG 10/10 (D2–D4) |
 | 4 | `B6S2_2026-10-26_moderation_report_decision.sql` | `feaa1fa994f119a6e8d9a94e3a9152941741d222b49d74b3fef5deaec4208991` | SR-EE2-02 (iMac #851): a report decision and its history row in one transaction (`decide_verse_moderation_report_v1`) | additive: one new SECURITY INVOKER function, EXECUTE `service_role` only; no table, column, RLS or existing-grant change; no row rewrite or backfill. It writes moderation history as the API did, atomically. Pre-approved | disposable PG 11/11 with two connections (T1–T6), plus the panel-writes and resource proofs through it (62/62, 53/53) |
-| 3 | `B6S2_2026-10-26_account_purge_verse_member_records.sql` | `e2fd9245064ce7e200031b2dfcefd51608fdfc60674b52542ca8f717608ddd9d` | S2-DEL-01: when a member's account is purged, a Verse's history keeps the events about them but loses their ids and the owner's note text | **account-deletion semantics: named for the owner's decision.** Token-patches `purge_account_database_v2` (one statement). **Policy choice:** the note text is erased, not kept anonymised. No backfill: members already purged are not revisited | disposable PG 10/10 (D2–D4) |
 
 Rollbacks:
 
@@ -31,7 +44,7 @@ Rollbacks:
 | 4r | `…moderation_report_decision.rollback.sql` | `4ab007f467d1038e073728a0b9ad24c8cc5624d30b96b7ac9e4617bae6b566bd` | Drops the function; decisions made stay. Roll the API back with it (without #4 the API refuses decisions) |
 
 **Order and why:**
-- **Before the API:** #1, #2, #3 and #4, in any order among themselves. **All four precede the API.** *(Corrected 26 Oct, iMac #805/#813, directive #127: the earlier claim that the API "works with or without" each migration, and the later "safe without each, only less capable", are withdrawn.)* If one were missing, the API would refuse rather than write wrongly, and the release would be incomplete:
+- **Before the API:** #1, #2, #3, then #4, **in that order (owner #134 D1).** **All four precede the API.** *(Corrected 26 Oct, iMac #805/#813, directive #127: the earlier claim that the API "works with or without" each migration, and the later "safe without each, only less capable", are withdrawn.)* If one were missing, the API would refuse rather than write wrongly, and the release would be incomplete:
   - without #1: a message with two or more attachments is refused (typed 503); single-attachment sends work;
   - without #2: **the owner can't remove a role that members hold** (`503 ROLE_REMOVAL_UNAVAILABLE`, nothing written); other role changes save;
   - without #3: the purge runs as today, and S2-DEL-01 stays open (notes and moderation records about a departing member are not erased);
@@ -67,7 +80,7 @@ Rollbacks:
 
 | # | Step | Why |
 |---|---|---|
-| **E1** | **Remove `DISABLE_PLATFORM_TELEMETRY_WRITERS` from the Railway API service** before the API redeploy. After the deploy, the start log says "Platform heartbeat armed", and `platform_heartbeats` gains a row within 5 minutes | The live API logged that both platform writers are disabled by it (22 Oct 17:10:43Z). No production heartbeat since 3 Sep; Health shows "287 of 287 missed" (S3, `cp-live-facts.md`) |
+| **E1** | **Remove `DISABLE_PLATFORM_TELEMETRY_WRITERS` from the Railway API service** before the API redeploy (the operator's step, #134 D5; no agent changes it). After the deploy, the start log says "Platform heartbeat armed", and `platform_heartbeats` gains a row within 5 minutes | The live API logged that both platform writers are disabled by it (22 Oct 17:10:43Z). No production heartbeat since 3 Sep; Health shows "287 of 287 missed" (S3, `cp-live-facts.md`) |
 | E2 | After E1, re-check the heartbeat/probe read path: the live log showed "earliest-tick read failed" and "latest-observation read failed" | A second, separate issue, not diagnosed in the O16 read |
 | E3 | Railway's own credential rotation (W-6) stays the owner's, separate from this release | Stage 1 owner action |
 
@@ -77,7 +90,7 @@ Rollbacks:
   - The deletion manifest gains `verse_engagement_settings.updated_by → anonymise`.
   - **Since MAIN-B5 D8 (19 Oct) created that foreign key to `rora`, the purge's own unclassified-reference guard refuses every account purge.** Reproduced on a disposable database with the live guard text (D1).
   - The live `account_deletion` worker shows 109 failed of 2,352 runs on `/health`. That is consistent with this, but not confirmed: no production read was made.
-  - After this release, purges due since 19 Oct would run. **Owner decision:** release it as is, or review the pending deletion requests first.
+  - After this release, purges due since 19 Oct will run. **Owner decision (#134 D2): release it as is, with no pre-review of the pending requests, together with #3,** so those purges run under the complete policy.
 - **Custom roles:** a custom role holding `verse.resources.manage` can now create, edit and remove resources and import packs (S2-7). Before, it was shown as a manager and refused on every write. This widens no built-in role; it makes the owner's role definitions mean what they say.
 - **Report decisions are atomic (S2-14, iMac #851; migration #4):** a decision and its history row commit together or not at all. A failed decision can no longer erase a later person's note, and a resend is acknowledged as "replayed" only after the first decision committed. Inherited from before Stage 2. A second decision on the same report now waits milliseconds for the first. **Needs #4 before the API.**
 - **Channel access reads (S2-14):** a grant read that fails, a missing table included, answers "couldn't read" (503 or `channel_grants_available:false`), never "no grant".
@@ -90,7 +103,7 @@ Rollbacks:
 - **Invite tokens in error logs (SR-CE9-01), fixed in source.** The owner should know whether production logs may already hold tokens. Nothing in production was read to find out (directive #127). From the code history:
   - **21 Mar – 9 Sep 2026:** the request logger recorded each request's full path, so every invite preview, accept and token revoke put its token in the log, failed or not. The 9 Sep minimizer (`c326823e`) reduced the request log to the route template.
   - **11 Jan 2026 until this release:** a failing invite route (a database error on preview, accept or token revoke) logged the requested path, token included, as `route`.
-  - **What that means now:** links made since 5 Apr expire at most 30 days after creation, so those tokens from the first window have expired. **Links made before 5 Apr followed earlier expiry code that hasn't been traced: whether any is still live is unverified** (iMac #832). Tokens under the second window are live only if the link was made in the last 30 days and its route failed. Whether such lines exist, and how long Railway keeps them, is unverified. **Owner option (non-blocking):** after the deploy, revoke from each Verse's invite list any active link made before it, or let them expire. Railway's log retention is the operator's.
+  - **What that means now:** links made since 5 Apr expire at most 30 days after creation, so those tokens from the first window have expired. **Links made before 5 Apr followed earlier expiry code that hasn't been traced: whether any is still live is unverified** (iMac #832). Tokens under the second window are live only if the link was made in the last 30 days and its route failed. Whether such lines exist, and how long Railway keeps them, is unverified. **Owner decision (#134 D4): links are not revoked; they expire, and the log fix ships with the API.** Railway's log retention is the operator's.
 
 ### Command Panel declarations on existing Verses (C6-S2-DECL / CP-04 S2-17; owner item 14): an owner decision
 
@@ -102,12 +115,12 @@ Rollbacks:
   - `apply --yes` runs in one serializable transaction, all-or-none. It rewrites only `manifest.runtime.commandPanel` and `manifest.recipe.firstRunTasks` of active canonical Verses and bumps both projection-version stamps with compare-and-set. Any other difference aborts the run.
   - It refreshes **every** active canonical Verse's panel to the compiler of R2, not only Reader and Showcase. The `plan` output shows exactly which Verses change.
   - **Proof:** `verseB6S2Cp04Declarations.contract` P2 shows that the CP-04 difference lies only inside those two paths, and that the script's patch is valid and equals a fresh compile. The script itself was not run here, since it needs the production database.
-- **Order:** after the API deploy (the catalog must be live first); `plan`, then the owner decides `apply`.
+- **Order:** after the API deploy (the catalog must be live first). **Owner decision (#134 D3): run it,** `plan` first, then `apply --yes` (all-or-none; on any abort nothing is written, and the plan is re-read before a second attempt).
 
 ## 5. Deploy method and order (at release, in the owner's direct session)
 
 1. **P0, read-only:** `/health` `deployedSha`, the Railway deployment list, and the rollback target. Today the target is `9df352ba`, behind `5a09f517`; re-read at P0. **Never `446995f5`, `79b56524` or `4d2327da`.**
-2. **Migrations #1–#4,** under the owner's written grant. Each is followed by its owner-run checks; receipts go beside the ledger.
+2. **Migrations #1, #2, #3, #4, in that order** (#134 D1), under the owner's written grant. Each is followed by its owner-run checks; receipts go beside the ledger.
 3. **E1 (operator).**
 4. **API:** Railway, by the guarded GitHub-sourced method, from the exact combined commit R2.
 5. **Verify:**
@@ -115,6 +128,7 @@ Rollbacks:
    - the heartbeat armed (E1);
    - one read-only probe per changed surface: roles GET (`grantableCapabilities[].recipeApplicable` present), the resources list's `pendingMineState`, Health `summary.monitoring.reason`.
    - one fixture-free check that #4 is in place: `has_function_privilege` from the API connection (migrations-stage2 #4 check 4); no real report is decided.
+   - **item 14 (#134 D3):** `refreshActiveCommandPanelManifests.mjs plan`, then `apply --yes`; the applied count equals the plan's, and one read-only Verse read of a Reader Verse shows `comms:invite` in its panel declarations.
 6. **Phones:** both build R2 and install in place under `phones-available`, smoke only.
 7. **W-2 enabling:** a later client step, after #1's live receipt.
 
@@ -130,7 +144,4 @@ Rollbacks:
 
 - The reviewed client candidate and the iOS source (inputs).
 - The iMac's reviews of `eeab1752` (SR-D55) and `36899ac8` (SR-C00), and of this commit.
-- Owner decisions:
-  - #2 (auth semantics);
-  - #3 (account deletion, and the note-text policy);
-  - S2-DEL-02's effect on the pending purges.
+- ~~Owner decisions~~ **made (#134, §0):** #2, #3 with its note-text policy, S2-DEL-02 without pre-review, the item-14 refresh, invites expire, E1 stays the operator's, works 3485–3487 are the owner's.
