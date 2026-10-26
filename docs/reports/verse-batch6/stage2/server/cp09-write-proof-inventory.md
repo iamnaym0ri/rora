@@ -60,6 +60,8 @@ This is acceptance check 2 (brief CP-09, coordinator note on #821): every regist
 2. **LG-R-recipe-01 / LG-S-recipe-01: creation.** *Closed at the service level in turn 13:* the real writer and operation identity on postgres:17 (W1–W5). **Still not run on a database:** the route layer in front of it (authority, publication screening, the Showcase image binding); it is proven in memory (I).
 3. **LG-ALL-SVC-01:** proven at the function level (the route in front of it is not run on a database).
 
+**Turn 15 (iMac #851):** LG-C-mod-03's decisions now commit with their history in one transaction (migration #4, not applied). D1–D10 rerun through the function (62/62); the iMac's two failure interleavings proven on two connections (`verseB6S2ReportDecisionPgProof` 11/11; 3/11 on the pre-fix code).
+
 **Also on a database (turn 14), outside the SW list:** LG-R-recipe-03, the Reader curator write. `PATCH …/reader/curator/me` and `PUT …/reader/curator/favourites` run through their real route handlers on postgres:17 (verseB6S2ReaderCuratorPgProof **6/6**, `8e0e1693`):
 - the owner's save reads back, and the notes are kept;
 - a member is refused with no write;

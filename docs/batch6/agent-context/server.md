@@ -4,16 +4,17 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** `server-continue`, revision 2 turn 14, 2026-10-26: **server-progress** (no new server-source while android builds the DESIGN GATE round on `d3a9cf4a`). Report `stage2/server/cp-r2-turn14.md`. Last server-source: `d3a9cf4a` (#845).
-- **Done:** design-02 upload→live on one DB (`tests/verseB6S2DesignVisualUploadPgProof.mjs` 30/30); curator write on postgres:17 (6/6). **Product fix `74f50e47`:** the design visuals GET answered the storage origin; now projected (S2-13). Whole vitest 2757/2763 (6 inherited).
+- **Last turn:** `server-address-review`, revision 2 turn 15, 2026-10-26 (iMac #851 on `d3a9cf4a`): **server-source**. Report `stage2/server/cp-r2-turn15.md`.
+- **Done:** SR-EE2-02, decisions + history in one transaction (**migration #4** `B6S2_2026-10-26_moderation_report_decision.sql`, not applied; `tests/verseB6S2ReportDecisionPgProof.mjs` 11/11, 3/11 on pre-fix); SR-EE2-03, unreadable grants unknown (`channel_grants_available`). Contract S2-14. Also carries t14 (`74f50e47` GET fix, design-02/curator proofs). Vitest 2761/2767 (6 inherited); freeze 9603/9603 on `0973c1d8`.
 - **Next:**
-  1. **Critical path:** the round-contract review of android's DESIGN GATE client-round when it lands (delta only). Include `74f50e47` in the next server-source.
-  2. Apply C6-S2-DECL with android's CP-07 round (and name the stored-manifest recompile for the owner).
-- **Open:** E2; the W-2 smoke; Phase 4 assertion; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
+  1. **Critical path:** the round-contract review of android's DESIGN GATE client-round when it lands (delta only).
+  2. The iMac's re-review of this source (delta: #4, patchReport, grants, S2-13).
+  3. Apply C6-S2-DECL with android's CP-07 round (and name the stored-manifest recompile for the owner).
+- **Open:** CP04-GRANTS-UNAVAILABLE-01 (android, next round); E2; the W-2 smoke; Phase 4 assertion; S2-SH-CFGCORE-01. **No production reads.** **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn14.md`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn15.md`, `-turn14`, `-turn13`, `-turn12`, `-turn10` + `cp09-write-proof-inventory.md`, `round-contract-inc1-4c74528c.md` (t9), `cp-r2-turn8` … `-turn1` (t1: CP-03 guard, live reads §6), `stage2/release-proposal-stage2.md` (draft), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-9).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -40,9 +41,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
   - The 6 inherited failures: essentialScheduler, privacyResponse, privilegeStress ×2, runtimeControlsRealtime ×2.
   - `legalRelease.test.mjs` fails only on an archive (ENOENT).
   - `legalArtifactGuard.test.mjs` is node:test: run it with `node --test --test-reporter=tap`.
-- **Resource Core tests:**
-  - The six node contract scripts each carry their own fake db. They now support `not(col,"cs",json)`; `memoryTables` too.
-  - Baselines: R1 129/131, private storage 30/33, packs 56/56, file-backed 29/32, Discovery Loop 24/29, Collection Atlas 20/24.
+- **Resource Core tests:** six node contract scripts with their own fake db (`not(col,"cs",json)` supported). Baselines: R1 129/131, private storage 30/33, packs 56/56, file-backed 29/32, Discovery Loop 24/29, Collection Atlas 20/24. Moderation contracts' inherited failures (t15): E2E 1, resource moderation 8/26, Hub moderation 2/8.
 - **Route-level tests:**
   - Mount `verseResourceRoutes` on express with `vi.mock("../middlewares/requireAuth.js")` (reads `x-test-user`) and `vi.mock("../shared/db.js")` delegating to `memoryTables`.
   - Doubles: storage via `service.__deps`; purge via `vi.mock("../mediaArch/mediaInvalidation.js")`; bytes via `vi.mock("../mediaArch/storageObjectStream.js")`.
@@ -63,6 +62,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Route-level pg proofs:** `tests/verseB6S2CommandPanelWritesPgProof.mjs` points `shared/db.js` `supabase.from`/`rpc` at `pgRestSubset` and calls each route's last handler (`router.stack` → `route.stack.at(-1).handle`) with a fixed `req.user`. `pgRestSubset` now does `not.in`, JSON-path `not.is.null`, `range`, many-to-one embeds via the FK, and PostgREST rpc shapes (jsonb args as JSON). Main's card loader (`or()` seat filters) is outside it.
 - **Embedded-postgres proofs** need `LD_LIBRARY_PATH=/tmp/b6-pglib`: link EVERY version prefix (`libssl.so.1`, `libssl.so.1.1`, …) of `node_modules/@embedded-postgres/linux-x64/native/lib/*.so.*`.
 - **Never run** `verseInviteLinks.pgproof.mjs` / `verseInviteRoleAuthority.pgproof.mjs`: they target the LIVE database.
+- **Report decisions (t15):** `patchReport` → `decide_verse_moderation_report_v1` (migration #4). In-memory doubles need `tests/helpers/reportDecisionRpc.mjs` (`withReportDecisionRpc(db)`, or `reportDecisionHandler` in memoryTables `rpc`); PG proofs must load #4. `verse_moderation_actions` is append-only for service_role (2026-07-18 closure): never plan a delete there. Pause a write inside a transaction with a test trigger + advisory lock, poll `pg_stat_activity` wait events.
 - **Real admission chain:** `channelHubMultiAttachmentPgProof.mjs` `fnOf()` (MEDIA_SAFETY 01/04/07). O16 method: `stage2/evidence/o16/ro-client.mjs`. **Upload → live:** `verseB6S2DesignVisualUploadPgProof.mjs`: staging/alias fns, storage double (`Object.defineProperty(supabaseAdmin,"storage")` + `storage.objects` rows), worker path (08 claim → apply_automated_decision), real `drainReleaseOutbox` with `drainerHandlerFor(createVerseReleaseEffects({db: supabase,…}))`; the route's multer `fileFilter` is callable. Config images are stored canonical (storage origin): every read must project.
 - **Account purge:** `purge_account_database_v2` refuses (unclassified_account_reference) if ANY FK to `rora` lacks a manifest entry. Every new FK to `rora` needs one in `roraArch/contracts/accountDeletion.js`. Proof pattern: `tests/verseB6S2AccountPurgePgProof.mjs` (runs the live guard text verbatim).
 - **Permission contexts:** `canManageResource(ctx)` re-normalizes. Anything a gate needs must survive `normalizeContext` (now `ownerUserId`, `customRoleId`, `customRoles`).
@@ -75,19 +75,15 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
   - An archived Verse can't be entered by anyone: 400 "Invalid verse name" (the slug lookup excludes it). Restore is in Main's Verse settings; a repeated restore is a no-op 200.
   - The `/media` gateway serves a public-bucket resource only while its row is public.
   - A drift audit row is written on every owner `recipeState` read.
-- **Lessons:**
-  - Verify a premise in source before building on it.
-  - Describe handlers exactly as they are.
-  - Never assume a stale fixture. Base comparison for every claim.
-  - Read the skill text before citing it.
+- **Lessons:** verify a premise in source first; describe handlers exactly; base comparison for every claim; read skill text before citing it.
 
 ## 4. TURN LOG
 
 - 10-20 to 10-22, Stage 1 (VERSE-B6): sets 1–21, assembly, deploy verification and the final report. Batch-verified for R `9a2ca7cc`.
 - 10-22 to 10-26 r2 t1–t3: set 1 (pushed), CP-01 facts, CP-03 guard, bundle cp-v1; CP-04/06 server halves; CP-05/06 and W-2. `a18d52ad`, `d55c902b`, `c00ed655`.
-- 10-26 r2 t4–t6: SR-D55-01..04 (migration #2), CP-09 panel-writes I-PG; SR-C00-01..04, W-2 47/47, O16 read (S3 env E1, W-1 holds); work-held, custom roles in Resource Core and packs, S2-DEL-01/02, draft proposal. `eeab1752`, `36899ac8`, `ce9961cd`.
-- 10-26 r2 t7–t9: SR-D55-01 fallback + CP03-FREEZE-01 (`fb33769f`); SR-CE9-01 + android #812 R1–R4, S2-9 (`ee289ddc`, #821); round-contract on `4c74528c`: changes-required (#824).
+- 10-26 r2 t4–t9: migration #2, panel-writes I-PG, W-2 47/47, O16 read, S2-DEL-01/02, draft proposal; SR-D55/CE9 fixes, S2-9; round-contract on `4c74528c`: changes-required (#824).
 - 10-26 r2 turn 10 (`server-continue-after-source`): CP04-AUTH-ANALYTICS-01 (analytics on analytics.view, no built-in change); CP-09 write inventory (37 SW rows; +26 I-PG checks). Published `server-source`.
 - 10-26 r2 t12 (+ retry): SR-EE2-01..04, SR-C8F-01, CP03-FREEZE-02; push blocked by the reboot, then pushed; server-source #845.
 - 10-26 r2 t13 (server-progress): O13 declaration prepared (not applied); Reader/Showcase creation on postgres:17.
 - 10-26 r2 t14 (server-progress): design-02 upload→live 30/30 + GET projection fix `74f50e47`; curator write 6/6.
+- 10-26 r2 t15 (address-review #851, server-source): migration #4 atomic decisions; grant reads fail as unknown; S2-14.

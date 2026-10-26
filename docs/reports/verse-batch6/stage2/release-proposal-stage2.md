@@ -7,7 +7,7 @@
 | Area | Change since R `9a2ca7cc` | Redeploy? |
 |---|---|---|
 | **API** (`backend-logic/**`, `shared/**`) | yes: Stage 2 server sources (`server/verse-b6-s2`, 78 files at this draft) | **Railway API redeploy** |
-| **Database** | three migrations (§2), all written and proven on disposable Postgres, **none applied** | applied in the owner's direct session |
+| **Database** | four migrations (§2), all written and proven on disposable Postgres, **none applied** | applied in the owner's direct session |
 | **Environment** | one operator step (E1, §3) | the operator's |
 | **Website** | none planned. A Vercel deploy only if the owner wants the web client in this release | owner's choice |
 | **Phones** | the reviewed client candidate, built from R2 by android and the iMac, installed in place | under `phones-available` |
@@ -18,6 +18,7 @@
 |---|---|---|---|---|---|
 | 1 | `B6S2_2026-10-26_channel_hub_multi_attachment.sql` | `4c0c76cf5704bd20f598ea499d49d3e58fd6294773fc636bcb55f974a12fa777` | W-2: up to five attachments per Channel Hub message (C6-S2-W2) | widens two CHECKs on existing tables (DROP CONSTRAINT + ADD; no data dropped or rewritten); patches two SECURITY DEFINER functions by exact token; adds a nullable column + NULL-safe CHECK + pure helper; adds one function. Pre-approved | disposable PG 47/47, incl. the real admission/supersession/release chain |
 | 2 | `B6S2_2026-10-26_verse_custom_role_identity.sql` | `ef15dec2e54ac1d70087be675ec7810dfe23797a3c84481fd7fe65aa5a8106d0` | Role removal and holder clears in one transaction; the assignment RPC refuses an undefined role (RL001) | **auth semantics: named for the owner's decision.** Token-patches `mutate_self_verse_membership_v1`; one new SECURITY DEFINER function, `service_role` only. No backfill | disposable PG 15/15; route level R1–R6 |
+| 4 | `B6S2_2026-10-26_moderation_report_decision.sql` | `feaa1fa994f119a6e8d9a94e3a9152941741d222b49d74b3fef5deaec4208991` | SR-EE2-02 (iMac #851): a report decision and its history row in one transaction (`decide_verse_moderation_report_v1`) | additive: one new SECURITY INVOKER function, EXECUTE `service_role` only; no table, column, RLS or existing-grant change; no row rewrite or backfill. It writes moderation history as the API did, atomically. Pre-approved | disposable PG 11/11 with two connections (T1–T6), plus the panel-writes and resource proofs through it (62/62, 53/53) |
 | 3 | `B6S2_2026-10-26_account_purge_verse_member_records.sql` | `e2fd9245064ce7e200031b2dfcefd51608fdfc60674b52542ca8f717608ddd9d` | S2-DEL-01: when a member's account is purged, a Verse's history keeps the events about them but loses their ids and the owner's note text | **account-deletion semantics: named for the owner's decision.** Token-patches `purge_account_database_v2` (one statement). **Policy choice:** the note text is erased, not kept anonymised. No backfill: members already purged are not revisited | disposable PG 10/10 (D2–D4) |
 
 Rollbacks:
@@ -27,12 +28,14 @@ Rollbacks:
 | 1r | `…channel_hub_multi_attachment.rollback.sql` | `69d4f820e05aa205aa63bb53df70d4d32078bb2372de7fc9dc594b328db3ca6e` | Refuses while any multi-attachment row exists; keeps the column |
 | 2r | `…verse_custom_role_identity.rollback.sql` | `0ee8223425b132474cee5a480efaf7f93116d82970728a2fceefe95b375dc8fd` | Holders already cleared keep `custom_role_previous` |
 | 3r | `…account_purge_verse_member_records.rollback.sql` | `043f8a55b0f43985ff0f311e3fd556c4d79bb067fc18facbb4e9c9e05da9324d` | Erasure already done stays done |
+| 4r | `…moderation_report_decision.rollback.sql` | `4ab007f467d1038e073728a0b9ad24c8cc5624d30b96b7ac9e4617bae6b566bd` | Drops the function; decisions made stay. Roll the API back with it (without #4 the API refuses decisions) |
 
 **Order and why:**
-- **Before the API:** #1, #2 and #3, in any order among themselves. **All three precede the API.** *(Corrected 26 Oct, iMac #805/#813, directive #127: the earlier claim that the API "works with or without" each migration, and the later "safe without each, only less capable", are withdrawn.)* If one were missing, the API would refuse rather than write wrongly, and the release would be incomplete:
+- **Before the API:** #1, #2, #3 and #4, in any order among themselves. **All four precede the API.** *(Corrected 26 Oct, iMac #805/#813, directive #127: the earlier claim that the API "works with or without" each migration, and the later "safe without each, only less capable", are withdrawn.)* If one were missing, the API would refuse rather than write wrongly, and the release would be incomplete:
   - without #1: a message with two or more attachments is refused (typed 503); single-attachment sends work;
   - without #2: **the owner can't remove a role that members hold** (`503 ROLE_REMOVAL_UNAVAILABLE`, nothing written); other role changes save;
-  - without #3: the purge runs as today, and S2-DEL-01 stays open (notes and moderation records about a departing member are not erased).
+  - without #3: the purge runs as today, and S2-DEL-01 stays open (notes and moderation records about a departing member are not erased);
+  - without #4: **every Verse report decision is refused** (`503`, nothing written); the queue still reads and members can still file reports.
 - **Then the API.**
 - **Then W-2 enabling:** the client's `maxFiles` goes to 5 only after #1's live receipt.
 
@@ -54,6 +57,11 @@ Rollbacks:
   - before applying, the live `purge_account_database_v2(bigint, uuid, jsonb, text)` holds `PERFORM finalize_deleted_owner_verses(uid);` exactly once;
   - after applying, `target_erased` appears once;
   - EXECUTE is still `service_role` only.
+- **#4:**
+  - before applying, the live `verse_moderation_actions` has the ten columns the function writes (the migration checks this and stops otherwise);
+  - after applying, `decide_verse_moderation_report_v1` exists, is not SECURITY DEFINER, and EXECUTE is `service_role` only;
+  - `service_role` still lacks DELETE on `verse_moderation_actions` (unchanged);
+  - the runtime-identity check from the API's connection.
 
 ## 3. Operator steps (environment: the owner's)
 
@@ -71,6 +79,8 @@ Rollbacks:
   - The live `account_deletion` worker shows 109 failed of 2,352 runs on `/health`. That is consistent with this, but not confirmed: no production read was made.
   - After this release, purges due since 19 Oct would run. **Owner decision:** release it as is, or review the pending deletion requests first.
 - **Custom roles:** a custom role holding `verse.resources.manage` can now create, edit and remove resources and import packs (S2-7). Before, it was shown as a manager and refused on every write. This widens no built-in role; it makes the owner's role definitions mean what they say.
+- **Report decisions are atomic (S2-14, iMac #851; migration #4):** a decision and its history row commit together or not at all. A failed decision can no longer erase a later person's note, and a resend is acknowledged as "replayed" only after the first decision committed. Inherited from before Stage 2. A second decision on the same report now waits milliseconds for the first. **Needs #4 before the API.**
+- **Channel access reads (S2-14):** a grant read that fails, a missing table included, answers "couldn't read" (503 or `channel_grants_available:false`), never "no grant".
 - **Design images in the Command Panel (S2-13):** `GET /verses/:id/design/visuals` now answers the live hero, background and search images on the approved media path. It answered the stored storage-origin URL, so the panel's current-image previews pointed at private storage. No data changes; the stored values are untouched.
 - **Overview:** an archive or restore drops this replica's 45-second Overview snapshots.
 - **Showcase:** the work's own author is told when its picture waits for review (`media_held`).
@@ -85,7 +95,7 @@ Rollbacks:
 ## 5. Deploy method and order (at release, in the owner's direct session)
 
 1. **P0, read-only:** `/health` `deployedSha`, the Railway deployment list, and the rollback target. Today the target is `9df352ba`, behind `5a09f517`; re-read at P0. **Never `446995f5`, `79b56524` or `4d2327da`.**
-2. **Migrations #1–#3,** under the owner's written grant. Each is followed by its owner-run checks; receipts go beside the ledger.
+2. **Migrations #1–#4,** under the owner's written grant. Each is followed by its owner-run checks; receipts go beside the ledger.
 3. **E1 (operator).**
 4. **API:** Railway, by the guarded GitHub-sourced method, from the exact combined commit R2.
 5. **Verify:**
