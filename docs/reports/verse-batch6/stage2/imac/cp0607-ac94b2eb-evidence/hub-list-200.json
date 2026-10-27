@@ -1,0 +1,181 @@
+{
+  "at": "2026-10-27T02:15:01.892Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=channel_hub&page=recipe",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 40,
+      "width": 414,
+      "height": 896,
+      "top": 40,
+      "right": 414,
+      "bottom": 936,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nRooms and channels\nYour rooms\nReading room\nA place for discussion\n#general\nWelcome\nRoom and channel controls\nCreate room\nCreate channel\nAccess requests\nOpen access requests",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 82.390625,
+        "width": 44,
+        "height": 44,
+        "top": 82.390625,
+        "right": 56,
+        "bottom": 126.390625,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 82.390625,
+        "width": 44,
+        "height": 44,
+        "top": 82.390625,
+        "right": 402,
+        "bottom": 126.390625,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 47.65625,
+        "y": 163.78125,
+        "width": 343.34375,
+        "height": 42,
+        "top": 163.78125,
+        "right": 391,
+        "bottom": 205.78125,
+        "left": 47.65625
+      }
+    },
+    {
+      "label": null,
+      "text": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 361.78125,
+        "width": 378,
+        "height": 151.75,
+        "top": 361.78125,
+        "right": 396,
+        "bottom": 513.53125,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Reading roomA place for discussion",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 708.375,
+        "width": 378,
+        "height": 113.375,
+        "top": 708.375,
+        "right": 396,
+        "bottom": 821.75,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "#generalWelcome",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 821.75,
+        "width": 378,
+        "height": 112.375,
+        "top": 821.75,
+        "right": 396,
+        "bottom": 934.125,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Create room",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 1004.875,
+        "width": 378,
+        "height": 71,
+        "top": 1004.875,
+        "right": 396,
+        "bottom": 1075.875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Create channel",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 1075.875,
+        "width": 378,
+        "height": 70,
+        "top": 1075.875,
+        "right": 396,
+        "bottom": 1145.875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Open access requests",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 1216.625,
+        "width": 378,
+        "height": 70,
+        "top": 1216.625,
+        "right": 396,
+        "bottom": 1286.625,
+        "left": 18
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [],
+  "operations": []
+}

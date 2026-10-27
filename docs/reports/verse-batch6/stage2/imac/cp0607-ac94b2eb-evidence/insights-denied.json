@@ -1,0 +1,126 @@
+{
+  "at": "2026-10-27T02:10:50.007Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&page=insights&variant=denied",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 40,
+      "width": 414,
+      "height": 896,
+      "top": 40,
+      "right": 414,
+      "bottom": 936,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nInsights\nHISTORY WINDOW\nCouldn't load this\nYou don't have permission to view this.",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": "Refresh readings",
+      "text": "Refresh",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 291,
+        "width": 44,
+        "height": 44,
+        "top": 291,
+        "right": 62,
+        "bottom": 335,
+        "left": 18
+      }
+    },
+    {
+      "label": "Try again",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 185,
+        "y": 453.1875,
+        "width": 44,
+        "height": 44,
+        "top": 453.1875,
+        "right": 229,
+        "bottom": 497.1875,
+        "left": 185
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "url": "/verses/71/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "analytics",
+        "window": "7d"
+      }
+    }
+  ],
+  "operations": []
+}

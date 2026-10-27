@@ -1,0 +1,181 @@
+{
+  "at": "2026-10-27T02:10:18.180Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&page=setup&variant=no-command",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 40,
+      "width": 414,
+      "height": 896,
+      "top": 40,
+      "right": 414,
+      "bottom": 936,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nSetup\nSetup\n\n2 of 6 complete \u00b7 3 remaining \u00b7 1 not checked\n\nCurrent: Add archive description\nComplete\nDo this in the Verse.\nCurrent: Give a work a topic\nComplete\nOpen the work composer to publish an essay, paper, note, or archive record.\nCurrent: Publish first work\nNot checked\nOpen the work composer to publish an essay, paper, note, or archive record.\nCurrent: Add first reference\nTo do\nAdd a PDF, source link, file, or note to the Reference Shelf.\nCurrent: Feature an important work\nTo do\nOpen the works list and choose Feature on a work.\nCurrent: Share Reader\nTo do\nCopy a link to invite readers into the Reader.",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": "Refresh setup",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 352,
+        "y": 221,
+        "width": 44,
+        "height": 44,
+        "top": 221,
+        "right": 396,
+        "bottom": 265,
+        "left": 352
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Give a work a topicCompleteOpen the work composer to publish an essay, paper, note, or archive record.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 415.6875,
+        "width": 378,
+        "height": 116.375,
+        "top": 415.6875,
+        "right": 396,
+        "bottom": 532.0625,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Publish first workNot checkedOpen the work composer to publish an essay, paper, note, or archive record.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 532.0625,
+        "width": 378,
+        "height": 116.375,
+        "top": 532.0625,
+        "right": 396,
+        "bottom": 648.4375,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Add first referenceTo doAdd a PDF, source link, file, or note to the Reference Shelf.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 648.4375,
+        "width": 378,
+        "height": 116.375,
+        "top": 648.4375,
+        "right": 396,
+        "bottom": 764.8125,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Feature an important workTo doOpen the works list and choose Feature on a work.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 764.8125,
+        "width": 378,
+        "height": 96.6875,
+        "top": 764.8125,
+        "right": 396,
+        "bottom": 861.5,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Share ReaderTo doCopy a link to invite readers into the Reader.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 861.5,
+        "width": 378,
+        "height": 95.6875,
+        "top": 861.5,
+        "right": 396,
+        "bottom": 957.1875,
+        "left": 18
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [],
+  "operations": []
+}

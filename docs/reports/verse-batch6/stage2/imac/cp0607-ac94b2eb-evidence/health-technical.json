@@ -1,0 +1,110 @@
+{
+  "at": "2026-10-27T02:10:00.041Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&page=diagnostics",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "SUMMARY",
+    "rect": {
+      "x": 18,
+      "y": 650.5,
+      "width": 378,
+      "height": 21,
+      "top": 650.5,
+      "right": 396,
+      "bottom": 671.5,
+      "left": 18
+    },
+    "outline": "3px none rgb(241, 236, 224)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nHealth\nSee what is working, what needs attention, and what has not been checked yet.\nHISTORY WINDOW\nWe can't vouch for this Verse right now.\nRora's checks stopped reporting. What you see here may be out of date.\nLast checked in: 25 Oct 2026 at 07:00\nA check-in shows that monitoring ran. A check tests whether a feature is working.\nNewest check: 26 Sep 2026 at 06:00 \u00b7 Out of date\nTechnical details\nMonitoring coverage\nUNCONFIRMED\nCouldn't read\n\nMonitoring records could not be read. Refresh and try again.\n\nConditions monitored\nWAITING FOR DATA\n\nThere is not enough Verse activity to evaluate trends yet.\n\nCurrent checks\n0 MEASUREMENTS\nRecent check history\nUP TO 12 HOURS PER CHECK\nNothing to show over time yet\nThis starts filling in once your Verse has been used for a while. Nothing is wrong.",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": "Refresh readings",
+      "text": "Refresh",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 356.59375,
+        "width": 44,
+        "height": 44,
+        "top": 356.59375,
+        "right": 62,
+        "bottom": 400.59375,
+        "left": 18
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "url": "/verses/71/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "diagnostics",
+        "window": "24h"
+      }
+    }
+  ],
+  "operations": []
+}

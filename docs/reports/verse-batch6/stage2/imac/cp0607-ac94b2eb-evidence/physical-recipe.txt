@@ -1,0 +1,24 @@
+{"capture": "hub-list-100", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 40, "width": 414, "height": 896, "top": 40, "right": 414, "bottom": 936, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS Hub list no keyboard 100
+{"capture": "hub-form-100", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "DIV", "rect": {"x": 18, "y": 77.703125, "width": 378, "height": 854.578125, "top": 77.703125, "right": 396, "bottom": 932.28125, "left": 18}, "outline": "3px none rgb(234, 237, 243)", "boxShadow": "none"}}
+PASS Hub form no autofocus 100
+{"capture": "hub-channel-typing-100", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 33, "y": 291.09375, "width": 348, "height": 46, "top": 291.09375, "right": 381, "bottom": 337.09375, "left": 33}, "outline": "2px solid rgb(234, 237, 243)", "boxShadow": "none"}}
+PASS Hub focused field visible 100
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/physical-recipe.py", line 11, in <module>
+    tap(text('Save'),False);snapshot('hub-save-above-keyboard-'+str(size))
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/phone.py", line 47, in tap
+    log({'nativeSwipe':run(I,'swipe',str(x),str(lo if down else hi),str(x),str(hi if down else lo),'--ms','300')});time.sleep(.18)
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/phone.py", line 8, in run
+    def run(*args):return json.loads(subprocess.check_output(args,text=True,timeout=55))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 424, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1979, in _communicate
+    ready = selector.select(timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/selectors.py", line 416, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt

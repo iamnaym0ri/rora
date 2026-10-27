@@ -1,0 +1,101 @@
+{
+  "at": "2026-10-27T02:09:25.493Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&page=overview&tier=member",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 40,
+      "width": 414,
+      "height": 896,
+      "top": 40,
+      "right": 414,
+      "bottom": 936,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nOverview\nYour Verse profile\n\nThe identity attached to your membership in this space.\n\nYour account\nMEMBERSHIP\nActive\nROLE\nMember\nPROFILE\nThis Verse only\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nF\nFixture community\nReader\n\nA place for careful conversations.\n\nACCESS\nPublic\nYour access\n\nWhat your current Verse role allows you to do.\n\nMember\n4 permissions available\nSee the member roster\nRead Verse resources\nPost in Verse chat\nReport content\nMembership controls\n\nReport a concern or manage your place in this Verse.\n\nReport this Verse\nFlag this shared space for review.\nReport this Verse\nLeave this Verse\nDeactivate your membership and return to your Verse list.\nLeave this Verse\n\nLeaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "Report this Verse",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 48,
+        "y": 1246.5,
+        "width": 318,
+        "height": 40,
+        "top": 1246.5,
+        "right": 366,
+        "bottom": 1286.5,
+        "left": 48
+      }
+    },
+    {
+      "label": null,
+      "text": "Leave this Verse",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 48,
+        "y": 1376.984375,
+        "width": 318,
+        "height": 40,
+        "top": 1376.984375,
+        "right": 366,
+        "bottom": 1416.984375,
+        "left": 48
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [],
+  "operations": []
+}

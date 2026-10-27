@@ -1,0 +1,11 @@
+from fullflow import *
+fullscene('night-margins');refusal_fixture();fullcapture('full-reader-home')
+fullcommand('edit archive','reader:edit-profile');fullcapture('full-reader-identity-open')
+tap(selector('#rd-identity-title'));type_text(' IOS');fullcapture('full-reader-identity-typing')
+tap(text('Add note'));tap(selector('textarea[aria-label="Note 1"]'));type_text('Synthetic iPhone review note.')
+tap(text('Save identity'));time.sleep(.3);fullcapture('full-reader-identity-refused');fullrequests('full-reader-identity-refused')
+fullcheck('identity refusal accurate and retained',"return document.body.innerText.includes('Name and description were not saved.')&&document.body.innerText.includes('Notes were not saved.')&&document.querySelector('#rd-identity-title').value.endsWith(' IOS');")
+tap(text('Cancel'));time.sleep(.3);fullcapture('full-reader-identity-return')
+fullcheck('identity actual editor returns panel',"return !!document.querySelector('[data-role=command-panel]')&&!document.querySelector('#rd-identity-title');")
+fullscene('night-margins');refusal_fixture()
+fullcommand('edit curator','reader:edit-curator');fullcapture('full-reader-curator-open');brief()

@@ -1,0 +1,214 @@
+{
+  "at": "2026-10-27T02:14:55.397Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=channel_hub&page=recipe",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "H2",
+    "rect": {
+      "x": 18,
+      "y": 293.6875,
+      "width": 378,
+      "height": 25.015625,
+      "top": 293.6875,
+      "right": 396,
+      "bottom": 318.703125,
+      "left": 18
+    },
+    "outline": "3px none rgb(234, 237, 243)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nRooms and channels\nYour rooms\nReading room\nA place for discussion\n#generalXYZ\nWelcome\nRoom and channel controls\nCreate room\nCreate channel\nAccess requests\nOpen access requests",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": null,
+      "text": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 197,
+        "width": 378,
+        "height": 71.6875,
+        "top": 197,
+        "right": 396,
+        "bottom": 268.6875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Reading roomA place for discussion",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 370.078125,
+        "width": 378,
+        "height": 72.6875,
+        "top": 370.078125,
+        "right": 396,
+        "bottom": 442.765625,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "#generalXYZWelcome",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 442.765625,
+        "width": 378,
+        "height": 71.6875,
+        "top": 442.765625,
+        "right": 396,
+        "bottom": 514.453125,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Create room",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 566.828125,
+        "width": 378,
+        "height": 64,
+        "top": 566.828125,
+        "right": 396,
+        "bottom": 630.828125,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Create channel",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 630.828125,
+        "width": 378,
+        "height": 64,
+        "top": 630.828125,
+        "right": 396,
+        "bottom": 694.828125,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Open access requests",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 747.203125,
+        "width": 378,
+        "height": 64,
+        "top": 747.203125,
+        "right": 396,
+        "bottom": 811.203125,
+        "left": 18
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "url": "/verses/71/channels/20",
+      "method": "patch",
+      "body": {
+        "name": "generalXYZ",
+        "topic": "Welcome",
+        "write_policy": "members",
+        "read_policy": "members",
+        "posting_mode": "free"
+      }
+    },
+    {
+      "freshRooms": [
+        {
+          "id": 10,
+          "name": "Reading room",
+          "topic": "A place for discussion",
+          "channels": [
+            {
+              "id": 20,
+              "name": "generalXYZ",
+              "slug": "general",
+              "topic": "Welcome",
+              "kind": "text",
+              "read_policy": "members",
+              "write_policy": "members",
+              "posting_mode": "free"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "operations": []
+}

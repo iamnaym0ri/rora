@@ -1,0 +1,1373 @@
+{
+  "at": "2026-10-27T02:18:10.352Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&family=cp05",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 40,
+      "width": 414,
+      "height": 896,
+      "top": 40,
+      "right": 414,
+      "bottom": 936,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "CP-05 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nResources\n\nShared links, notes and files. Choose an item to open or manage it.\n\nLink\nText\nFile\nImport starter pack\nField guide 1\nA useful reference for this community.\nText note\nMembers\nField guide 2\nA useful reference for this community.\nText note\nMembers\nField guide 3\nA useful reference for this community.\nText note\nMembers\nField guide 5\nA useful reference for this community.\nText note\nMembers\nField guide 6\nA useful reference for this community.\nText note\nMembers\nField guide 7\nA useful reference for this community.\nText note\nMembers\nField guide 8\nA useful reference for this community.\nText note\nMembers\nField guide 9\nA useful reference for this community.\nText note\nMembers\nField guide 10\nA useful reference for this community.\nText note\nMembers\nField guide 11\nA useful reference for this community.\nText note\nMembers\nField guide 12\nA useful reference for this community.\nText note\nMembers\nField guide 13\nA useful reference for this community.\nText note\nMembers\nField guide 14\nA useful reference for this community.\nText note\nMembers\nField guide 15\nA useful reference for this community.\nText note\nMembers\nField guide 16\nA useful reference for this community.\nText note\nMembers\nField guide 17\nA useful reference for this community.\nText note\nMembers\nField guide 18\nA useful reference for this community.\nText note\nMembers\nField guide 19\nA useful reference for this community.\nText note\nMembers\nField guide 20\nA useful reference for this community.\nText note\nMembers\nField guide 21\nA useful reference for this community.\nText note\nMembers\nField guide 22\nA useful reference for this community.\nText note\nMembers\nField guide 23\nA useful reference for this community.\nText note\nMembers\nField guide 24\nA useful reference for this community.\nText note\nMembers\nField guide 25\nA useful reference for this community.\nText note\nMembers\nField guide 26\nA useful reference for this community.\nText note\nMembers\nField guide 27\nA useful reference for this community.\nText note\nMembers\nField guide 28\nA useful reference for this community.\nText note\nMembers\nField guide 29\nA useful reference for this community.\nText note\nMembers\nField guide 30\nA useful reference for this community.\nText note\nMembers\nField guide 31\nA useful reference for this community.\nText note\nMembers\nField guide 32\nA useful reference for this community.\nText note\nMembers\nField guide 33\nA useful reference for this community.\nText note\nMembers\nField guide 34\nA useful reference for this community.\nText note\nMembers\nField guide 35\nA useful reference for this community.\nText note\nMembers\nField guide 36\nA useful reference for this community.\nText note\nMembers\nField guide 37\nA useful reference for this community.\nText note\nMembers\nField guide 38\nA useful reference for this community.\nText note\nMembers\nField guide 39\nA useful reference for this community.\nText note\nMembers\nField guide 40\nA useful reference for this community.\nText note\nMembers\nField guide 41\nA useful reference for this community.\nText note\nMembers\nField guide 42\nA useful reference for this community.\nText note\nMembers\nField guide 43\nA useful reference for this community.\nText note\nMembers\nField guide 44\nA useful reference for this community.\nText note\nMembers\nField guide 45\nA useful reference for this community.\nText note\nMembers\nField guide 46\nA useful reference for this community.\nText note\nMembers\nField guide 47\nA useful reference for this community.\nText note\nMembers\nField guide 48\nA useful reference for this community.\nText note\nMembers\nField guide 49\nA useful reference for this community.\nText note\nMembers\nField guide 50\nA useful reference for this community.\nText note\nMembers\nField guide 51\nA useful reference for this community.\nText note\nMembers\nField guide 52\nA useful reference for this community.\nText note\nMembers\nField guide 53\nA useful reference for this community.\nText note\nMembers\nField guide 54\nA useful reference for this community.\nText note\nMembers\nField guide 55\nA useful reference for this community.\nText note\nMembers\nField guide 56\nA useful reference for this community.\nText note\nMembers\nField guide 57\nA useful reference for this community.\nText note\nMembers\nField guide 58\nA useful reference for this community.\nText note\nMembers\nField guide 59\nA useful reference for this community.\nText note\nMembers\nField guide 60\nA useful reference for this community.\nText note\nMembers\nBeyond fifty\nA useful reference for this community.\nText note\nMembers\nField guide 62\nburied search phrase\nText note\nMembers\nField guide 63\nA useful reference for this community.\nText note\nMembers\nField guide 64\nA useful reference for this community.\nText note\nMembers\nField guide 65\nA useful reference for this community.\nText note\nMembers",
+  "statuses": [],
+  "controls": [
+    {
+      "label": null,
+      "text": "resources",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 370,
+        "y": 169,
+        "width": 75.796875,
+        "height": 20,
+        "top": 169,
+        "right": 445.796875,
+        "bottom": 189,
+        "left": 370
+      }
+    },
+    {
+      "label": null,
+      "text": "appearance",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 370,
+        "y": 189,
+        "width": 85.625,
+        "height": 20,
+        "top": 189,
+        "right": 455.625,
+        "bottom": 209,
+        "left": 370
+      }
+    },
+    {
+      "label": null,
+      "text": "lifecycle",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 370,
+        "y": 209,
+        "width": 67.25,
+        "height": 20,
+        "top": 209,
+        "right": 437.25,
+        "bottom": 229,
+        "left": 370
+      }
+    },
+    {
+      "label": null,
+      "text": "services",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 370,
+        "y": 229,
+        "width": 67.6875,
+        "height": 20,
+        "top": 229,
+        "right": 437.6875,
+        "bottom": 249,
+        "left": 370
+      }
+    },
+    {
+      "label": null,
+      "text": "member",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 370,
+        "y": 249,
+        "width": 67.046875,
+        "height": 20,
+        "top": 249,
+        "right": 437.046875,
+        "bottom": 269,
+        "left": 370
+      }
+    },
+    {
+      "label": null,
+      "text": "Quiet refresh",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 370,
+        "y": 269,
+        "width": 61.296875,
+        "height": 30,
+        "top": 269,
+        "right": 431.296875,
+        "bottom": 299,
+        "left": 370
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 52,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "right": 60,
+        "bottom": 96,
+        "left": 16
+      }
+    },
+    {
+      "label": "Search resources",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -7456.40625,
+        "width": 374,
+        "height": 46,
+        "top": -7456.40625,
+        "right": 394,
+        "bottom": -7410.40625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Link",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -7286.40625,
+        "width": 75.8125,
+        "height": 36,
+        "top": -7286.40625,
+        "right": 95.8125,
+        "bottom": -7250.40625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 107.8125,
+        "y": -7286.40625,
+        "width": 76.359375,
+        "height": 36,
+        "top": -7286.40625,
+        "right": 184.171875,
+        "bottom": -7250.40625,
+        "left": 107.8125
+      }
+    },
+    {
+      "label": null,
+      "text": "File",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 196.171875,
+        "y": -7286.40625,
+        "width": 71.046875,
+        "height": 36,
+        "top": -7286.40625,
+        "right": 267.21875,
+        "bottom": -7250.40625,
+        "left": 196.171875
+      }
+    },
+    {
+      "label": null,
+      "text": "Import starter pack",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -7238.40625,
+        "width": 184.90625,
+        "height": 36,
+        "top": -7238.40625,
+        "right": 204.90625,
+        "bottom": -7202.40625,
+        "left": 20
+      }
+    },
+    {
+      "label": "About resource storage",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 216.90625,
+        "y": -7238.40625,
+        "width": 42,
+        "height": 36,
+        "top": -7238.40625,
+        "right": 258.90625,
+        "bottom": -7202.40625,
+        "left": 216.90625
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 1A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -7202.40625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -7202.40625,
+        "right": 394,
+        "bottom": -7083.015625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 2A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -7075.015625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -7075.015625,
+        "right": 394,
+        "bottom": -6955.625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 3A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -6947.625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -6947.625,
+        "right": 394,
+        "bottom": -6828.234375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 5A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -6820.234375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -6820.234375,
+        "right": 394,
+        "bottom": -6700.84375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 6A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -6692.84375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -6692.84375,
+        "right": 394,
+        "bottom": -6573.453125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 7A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -6565.453125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -6565.453125,
+        "right": 394,
+        "bottom": -6446.0625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 8A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -6438.0625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -6438.0625,
+        "right": 394,
+        "bottom": -6318.671875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 9A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -6310.671875,
+        "width": 374,
+        "height": 119.390625,
+        "top": -6310.671875,
+        "right": 394,
+        "bottom": -6191.28125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 10A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -6183.28125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -6183.28125,
+        "right": 394,
+        "bottom": -6063.890625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 11A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -6055.890625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -6055.890625,
+        "right": 394,
+        "bottom": -5936.5,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 12A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -5928.5,
+        "width": 374,
+        "height": 119.390625,
+        "top": -5928.5,
+        "right": 394,
+        "bottom": -5809.109375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 13A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -5801.109375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -5801.109375,
+        "right": 394,
+        "bottom": -5681.71875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 14A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -5673.71875,
+        "width": 374,
+        "height": 119.390625,
+        "top": -5673.71875,
+        "right": 394,
+        "bottom": -5554.328125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 15A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -5546.328125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -5546.328125,
+        "right": 394,
+        "bottom": -5426.9375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 16A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -5418.9375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -5418.9375,
+        "right": 394,
+        "bottom": -5299.546875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 17A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -5291.546875,
+        "width": 374,
+        "height": 119.390625,
+        "top": -5291.546875,
+        "right": 394,
+        "bottom": -5172.15625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 18A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -5164.15625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -5164.15625,
+        "right": 394,
+        "bottom": -5044.765625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 19A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -5036.765625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -5036.765625,
+        "right": 394,
+        "bottom": -4917.375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 20A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -4909.375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -4909.375,
+        "right": 394,
+        "bottom": -4789.984375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 21A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -4781.984375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -4781.984375,
+        "right": 394,
+        "bottom": -4662.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 22A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -4654.59375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -4654.59375,
+        "right": 394,
+        "bottom": -4535.203125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 23A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -4527.203125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -4527.203125,
+        "right": 394,
+        "bottom": -4407.8125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 24A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -4399.8125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -4399.8125,
+        "right": 394,
+        "bottom": -4280.421875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 25A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -4272.421875,
+        "width": 374,
+        "height": 119.390625,
+        "top": -4272.421875,
+        "right": 394,
+        "bottom": -4153.03125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 26A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -4145.03125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -4145.03125,
+        "right": 394,
+        "bottom": -4025.640625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 27A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -4017.640625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -4017.640625,
+        "right": 394,
+        "bottom": -3898.25,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 28A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -3890.25,
+        "width": 374,
+        "height": 119.390625,
+        "top": -3890.25,
+        "right": 394,
+        "bottom": -3770.859375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 29A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -3762.859375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -3762.859375,
+        "right": 394,
+        "bottom": -3643.46875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 30A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -3635.46875,
+        "width": 374,
+        "height": 119.390625,
+        "top": -3635.46875,
+        "right": 394,
+        "bottom": -3516.078125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 31A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -3508.078125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -3508.078125,
+        "right": 394,
+        "bottom": -3388.6875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 32A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -3380.6875,
+        "width": 374,
+        "height": 119.390625,
+        "top": -3380.6875,
+        "right": 394,
+        "bottom": -3261.296875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 33A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -3253.296875,
+        "width": 374,
+        "height": 119.390625,
+        "top": -3253.296875,
+        "right": 394,
+        "bottom": -3133.90625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 34A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -3125.90625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -3125.90625,
+        "right": 394,
+        "bottom": -3006.515625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 35A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -2998.515625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -2998.515625,
+        "right": 394,
+        "bottom": -2879.125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 36A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -2871.125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -2871.125,
+        "right": 394,
+        "bottom": -2751.734375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 37A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -2743.734375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -2743.734375,
+        "right": 394,
+        "bottom": -2624.34375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 38A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -2616.34375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -2616.34375,
+        "right": 394,
+        "bottom": -2496.953125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 39A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -2488.953125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -2488.953125,
+        "right": 394,
+        "bottom": -2369.5625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 40A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -2361.5625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -2361.5625,
+        "right": 394,
+        "bottom": -2242.171875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 41A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -2234.171875,
+        "width": 374,
+        "height": 119.390625,
+        "top": -2234.171875,
+        "right": 394,
+        "bottom": -2114.78125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 42A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -2106.78125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -2106.78125,
+        "right": 394,
+        "bottom": -1987.390625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 43A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -1979.390625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -1979.390625,
+        "right": 394,
+        "bottom": -1860,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 44A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -1852,
+        "width": 374,
+        "height": 119.390625,
+        "top": -1852,
+        "right": 394,
+        "bottom": -1732.609375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 45A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -1724.609375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -1724.609375,
+        "right": 394,
+        "bottom": -1605.21875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 46A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -1597.21875,
+        "width": 374,
+        "height": 119.390625,
+        "top": -1597.21875,
+        "right": 394,
+        "bottom": -1477.828125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 47A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -1469.828125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -1469.828125,
+        "right": 394,
+        "bottom": -1350.4375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 48A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -1342.4375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -1342.4375,
+        "right": 394,
+        "bottom": -1223.046875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 49A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -1215.046875,
+        "width": 374,
+        "height": 119.390625,
+        "top": -1215.046875,
+        "right": 394,
+        "bottom": -1095.65625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 50A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -1087.65625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -1087.65625,
+        "right": 394,
+        "bottom": -968.265625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 51A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -960.265625,
+        "width": 374,
+        "height": 119.390625,
+        "top": -960.265625,
+        "right": 394,
+        "bottom": -840.875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 52A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -832.875,
+        "width": 374,
+        "height": 119.390625,
+        "top": -832.875,
+        "right": 394,
+        "bottom": -713.484375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 53A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -705.484375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -705.484375,
+        "right": 394,
+        "bottom": -586.09375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 54A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -578.09375,
+        "width": 374,
+        "height": 119.390625,
+        "top": -578.09375,
+        "right": 394,
+        "bottom": -458.703125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 55A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -450.703125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -450.703125,
+        "right": 394,
+        "bottom": -331.3125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 56A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -323.3125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -323.3125,
+        "right": 394,
+        "bottom": -203.921875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 57A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -195.921875,
+        "width": 374,
+        "height": 119.390625,
+        "top": -195.921875,
+        "right": 394,
+        "bottom": -76.53125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 58A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -68.53125,
+        "width": 374,
+        "height": 119.390625,
+        "top": -68.53125,
+        "right": 394,
+        "bottom": 50.859375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 59A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 58.859375,
+        "width": 374,
+        "height": 119.390625,
+        "top": 58.859375,
+        "right": 394,
+        "bottom": 178.25,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 60A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 186.25,
+        "width": 374,
+        "height": 119.390625,
+        "top": 186.25,
+        "right": 394,
+        "bottom": 305.640625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Beyond fiftyA useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 313.640625,
+        "width": 374,
+        "height": 119.390625,
+        "top": 313.640625,
+        "right": 394,
+        "bottom": 433.03125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 62buried search phraseText noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 441.03125,
+        "width": 374,
+        "height": 119.390625,
+        "top": 441.03125,
+        "right": 394,
+        "bottom": 560.421875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 63A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 568.421875,
+        "width": 374,
+        "height": 119.390625,
+        "top": 568.421875,
+        "right": 394,
+        "bottom": 687.8125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 64A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 695.8125,
+        "width": 374,
+        "height": 119.390625,
+        "top": 695.8125,
+        "right": 394,
+        "bottom": 815.203125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Field guide 65A useful reference for this community.Text noteMembersOct 25, 2026",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 823.203125,
+        "width": 374,
+        "height": 119.390625,
+        "top": 823.203125,
+        "right": 394,
+        "bottom": 942.59375,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 109,
+        "width": 414,
+        "height": 687,
+        "top": 109,
+        "right": 414,
+        "bottom": 796,
+        "left": 0
+      },
+      "scrollTop": 7764,
+      "scrollHeight": 8650,
+      "clientHeight": 687
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50,
+        "cursor": "50"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50,
+        "cursor": "50"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources/61",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources/61/links",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50,
+        "cursor": "50"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50,
+        "cursor": "50"
+      }
+    }
+  ],
+  "operations": []
+}

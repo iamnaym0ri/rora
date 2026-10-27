@@ -1,0 +1,226 @@
+{
+  "at": "2026-10-27T02:08:45.448Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=showcase_wall&page=overview",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "H2",
+    "rect": {
+      "x": 18,
+      "y": 230.484375,
+      "width": 322,
+      "height": 25.015625,
+      "top": 230.484375,
+      "right": 340,
+      "bottom": 255.5,
+      "left": 18
+    },
+    "outline": "3px none rgb(236, 235, 230)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nSetup\nSetup\n\n2 of 7 complete \u00b7 4 remaining \u00b7 1 not checked\n\nCurrent: Add a wall statement\nComplete\nIntroduce this gallery without changing its official Verse name.\nCurrent: Publish your first work\nComplete\nOpen the work composer to hang a new piece \u2014 image, title, and statement.\nCurrent: Add work details\nNot checked\nJump to every framed work hung on the wall.\nCurrent: Feature one work\nTo do\nJump to every framed work hung on the wall.\nCurrent: Add a material\nTo do\nAdd a press note, file, link, or credits doc to this wall's materials (opens the resource library).\nCurrent: Create a series\nTo do\nOpen the work composer to hang a new piece \u2014 image, title, and statement.\nCurrent: Share the wall\nTo do\nCopy a link to this gallery wall to invite visitors.",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": "Refresh setup",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 352,
+        "y": 221,
+        "width": 44,
+        "height": 44,
+        "top": 221,
+        "right": 396,
+        "bottom": 265,
+        "left": 352
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Add a wall statementCompleteIntroduce this gallery without changing its official Verse name.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 319,
+        "width": 378,
+        "height": 116.375,
+        "top": 319,
+        "right": 396,
+        "bottom": 435.375,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Publish your first workCompleteOpen the work composer to hang a new piece \u2014 image, title, and statement.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 435.375,
+        "width": 378,
+        "height": 116.375,
+        "top": 435.375,
+        "right": 396,
+        "bottom": 551.75,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Add work detailsNot checkedJump to every framed work hung on the wall.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 551.75,
+        "width": 378,
+        "height": 96.6875,
+        "top": 551.75,
+        "right": 396,
+        "bottom": 648.4375,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Feature one workTo doJump to every framed work hung on the wall.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 648.4375,
+        "width": 378,
+        "height": 96.6875,
+        "top": 648.4375,
+        "right": 396,
+        "bottom": 745.125,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Add a materialTo doAdd a press note, file, link, or credits doc to this wall's materials (opens the resource library).",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 745.125,
+        "width": 378,
+        "height": 116.375,
+        "top": 745.125,
+        "right": 396,
+        "bottom": 861.5,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Create a seriesTo doOpen the work composer to hang a new piece \u2014 image, title, and statement.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 861.5,
+        "width": 378,
+        "height": 116.375,
+        "top": 861.5,
+        "right": 396,
+        "bottom": 977.875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Share the wallTo doCopy a link to this gallery wall to invite visitors.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 977.875,
+        "width": 378,
+        "height": 95.6875,
+        "top": 977.875,
+        "right": 396,
+        "bottom": 1073.5625,
+        "left": 18
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "url": "/verses/71/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "analytics",
+        "window": "7d"
+      }
+    },
+    {
+      "url": "/rora/main/verses/71/engagement-settings",
+      "method": "get"
+    }
+  ],
+  "operations": []
+}

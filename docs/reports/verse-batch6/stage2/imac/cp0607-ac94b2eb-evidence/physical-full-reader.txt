@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/physical-full-reader.py", line 2, in <module>
+    fullscene('night-margins');refusal_fixture();fullcapture('full-reader-home')
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/fullflow.py", line 25, in refusal_fixture
+    log({'syntheticRefusalSetup':read("""if(location.origin!=='capacitor://b6-reader-fixture.local'||!window.__B6_DEVICE_FIXTURE__)throw Error('fixture only');
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/phone.py", line 21, in read
+    if not out.get('ok'):raise Exception(out)
+Exception: {'ok': False, 'error': 'Error: no fixture adapter'}

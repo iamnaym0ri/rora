@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-27T02:16:03.676Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=reader&page=recipe",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "",
+  "statuses": [],
+  "controls": [],
+  "scrollers": [],
+  "requests": [
+    {
+      "intent": "READER_RUNTIME_ACTION",
+      "payload": {
+        "action": "edit-profile",
+        "recipe": "reader",
+        "commandPanelOrigin": {
+          "initialSection": "recipe",
+          "initialQuery": ""
+        }
+      }
+    }
+  ],
+  "operations": []
+}

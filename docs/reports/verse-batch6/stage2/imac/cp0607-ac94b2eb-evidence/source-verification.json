@@ -1,0 +1,35 @@
+{
+  "client": "ac94b2ebbb88e879a5bf508e0aac6e415204a1ff",
+  "base": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+  "sharedTree": "c13ccc3e796d4eba808e42949b8851a4fe4ab1ce",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "inputs": [
+    {
+      "file": "cp0607-installed.md",
+      "sha256": "3e8a123faa731128b3696e41083688e91b88424524fbf535f5ede1527de70730"
+    },
+    {
+      "file": "cp0607-setting-proof-table.md",
+      "sha256": "a2dbd41abf99c05cc4b380b9b1b9b03051bb951f57a37c8d5504028b85cb81dd"
+    },
+    {
+      "file": "cp0607-installed-evidence/android-install-receipt.json",
+      "sha256": "e7d354ff7815fc36ff07f34fd71b81f3cef1cc7f12f18f3c9e3005fefaaa1c32"
+    },
+    {
+      "file": "cp05-setting-proof-table.md",
+      "sha256": "9b5cd891c5abdfacb742b9739ee0cce99001ea6b7bb8d54a2f031160d9155e6e"
+    },
+    {
+      "file": "docs/batch6/agent-context/android.md",
+      "sha256": "f5af93bd9982cb068e2642f581b26b107b0efa86db53a96322575807ba87bd59"
+    }
+  ],
+  "kitVerified": 123,
+  "deltaArchive": {
+    "file": "delta.patch.gz",
+    "uncompressedSha256": "e17dbdcef33ace88cf9ada949f7a12d75301718dfa22381915f6e6ac3115303d",
+    "sha256": "25e28e92b73c3e161499578247a7408d5c215c0434d9243af612ac4c39d48748",
+    "note": "Exact raw git diff retained compressed; context-only space lines are part of diff format."
+  }
+}

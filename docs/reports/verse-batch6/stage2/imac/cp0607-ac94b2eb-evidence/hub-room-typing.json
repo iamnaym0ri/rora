@@ -1,0 +1,182 @@
+{
+  "at": "2026-10-27T02:15:41.323Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=channel_hub&page=recipe",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 508,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 33,
+      "y": 454.09375,
+      "width": 348,
+      "height": 46,
+      "top": 454.09375,
+      "right": 381,
+      "bottom": 500.09375,
+      "left": 33
+    },
+    "outline": "2px solid rgb(234, 237, 243)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nEdit room\nROOM TO EDIT\nEditing Reading room\nROOM NAME\nTOPIC\nArchive\nSave",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": null,
+      "text": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 111,
+        "width": 378,
+        "height": 71.6875,
+        "top": 111,
+        "right": 396,
+        "bottom": 182.6875,
+        "left": 18
+      }
+    },
+    {
+      "label": "Room name",
+      "text": "",
+      "value": "Reading room updated",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 454.09375,
+        "width": 348,
+        "height": 46,
+        "top": 454.09375,
+        "right": 381,
+        "bottom": 500.09375,
+        "left": 33
+      }
+    },
+    {
+      "label": "Topic",
+      "text": "",
+      "value": "A place for discussion",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 572.890625,
+        "width": 348,
+        "height": 46,
+        "top": 572.890625,
+        "right": 381,
+        "bottom": 618.890625,
+        "left": 33
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 667.890625,
+        "width": 72.6875,
+        "height": 44,
+        "top": 667.890625,
+        "right": 105.6875,
+        "bottom": 711.890625,
+        "left": 33
+      }
+    },
+    {
+      "label": null,
+      "text": "Save",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 117.6875,
+        "y": 665.890625,
+        "width": 74.703125,
+        "height": 48,
+        "top": 665.890625,
+        "right": 192.390625,
+        "bottom": 713.890625,
+        "left": 117.6875
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "v-command-panel-control-surface",
+      "rect": {
+        "x": 18,
+        "y": 240.703125,
+        "width": 378,
+        "height": 504.1875,
+        "top": 240.703125,
+        "right": 396,
+        "bottom": 744.890625,
+        "left": 18
+      },
+      "scrollTop": 0,
+      "scrollHeight": 502,
+      "clientHeight": 502
+    }
+  ],
+  "requests": [],
+  "operations": []
+}
