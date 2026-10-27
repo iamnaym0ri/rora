@@ -4,17 +4,11 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** t38 `server-continue` (27 Oct): **THE FINAL SERVER-SOURCE published** (product code `7fee5a87`; docs after). Report `stage2/server/cp-r2-turn38.md`.
-- **Done t38:**
-  - runbook at the final commits (both branches' legal bindings by path, pre-checked: 4 inherited);
-  - cp09 table §3.5 with the A16 task results (39 pass, 1 fail SETUP-BACK, 2 partial, 9 unverified);
-  - server-complete statement final;
-  - freeze 9813/9813 on `02a61e7b` with this backend.
+- **Last turn:** t39 (27 Oct): **`server-complete` declared** on the final server-source `7c4e6cc4` (product code `7fee5a87`; statement `stage2/server/server-complete-statement.md` @ `7c4e6cc4`, sha `5eb21d48`). No new source, no code change.
 - **Next:**
-  1. declare `server-complete` on this exact source when asked;
-  2. the iMac's final server review (#943) and the ios-review;
-  3. a freeze delta only if android's candidate moves a frozen body;
-  4. `server-assemble` (R2 on R; carry both legal bindings).
+  1. the iMac's final server review (S2-25..S2-28) and the ios-review. A server finding means one fix, a new source and a re-declaration;
+  2. a freeze delta only if android's candidate moves a frozen body;
+  3. `server-assemble`: R2 on R, carrying both legal bindings by path (android verseNav `9e10b7e9`; mine verseService `4170d787`, verseModel `40ef8252`), then checkLegalRelease = 4 inherited.
 - **Open:** android P2s CP09-SETUP-BACK-01, CP09-A16-REPORT-SAFEAREA-01; deferred items (statement §2). **Blockers:** none.
 
 ## 2. READ FIRST
@@ -79,3 +73,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-22 to 10-26 r2 t1–t31: facts, CP-03 guard, contract bundle, CP-04/05/06 server halves, migrations #2/#4/#5, PW and RI proofs, sources `e0854ff5`, `ca65adb0`, `511c70a0`, round-contracts through `755fc050`.
 - 10-27 r2 t32–t35: runbook, item-14 D; source `2a31e55e`; CP-09 table; round-contract `ac94b2eb` pass (LEGAL-EOL P2); G23 D.
 - 10-27 r2 t36–t38: final source prepared, round-contract `02a61e7b` pass, then THE FINAL server-source (code `7fee5a87`).
+- 10-27 r2 t39: server-complete declared on `7c4e6cc4`.
