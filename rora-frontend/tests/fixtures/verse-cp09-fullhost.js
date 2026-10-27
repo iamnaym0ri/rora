@@ -29,6 +29,18 @@ axios.defaults.adapter=async c=>{
   const v=data.variants.find(v=>p.startsWith(`/verses/${v.id}/`)||p===`/verses/enter/${v.id}`||p===`/verses/enter/${v.slug}`||p.startsWith(`/rora/main/verses/${v.id}/`));
   if(!v)return prior(c);
   const base=`/verses/${v.id}`,runtime=v.responses[base+(v.showcase?'/showcase/runtime':'/reader/runtime')]?.data.runtime;
+  // CP09 scoped full-host resource editing: synthetic rows only, fresh reads
+  // reflect this memory transport. This is not a database persistence proof.
+  const resourceList=v.responses[base+'/resources']?.data;
+  const resourceMatch=p.match(/\/resources\/([^/]+)(?:\/(links|access))?$/);
+  if(resourceList && resourceMatch){
+    const resource=resourceList.resources.find(r=>r.id===resourceMatch[1]);
+    if(!resource)fail(404,{error:'Resource not found'});
+    if(resourceMatch[2]==='links'&&method==='get')return ok({links:[]});
+    if(resourceMatch[2]==='access'&&method==='get')return ok({url:resource.url});
+    if(!resourceMatch[2]&&method==='patch'){Object.assign(resource,body);return ok({resource});}
+    if(!resourceMatch[2]&&method==='get')return ok({resource});
+  }
   const workBase=base+(v.showcase?'/showcase':'/reader'), works=v.responses[workBase+'/works']?.data.works;
   const workMatch=p.match(/\/(reader|showcase)\/works\/(\d+)(?:\/(feature))?$/);
   if(works&&workMatch){
@@ -72,7 +84,10 @@ axios.defaults.adapter=async c=>{
     if(p===base+'/rooms'&&method==='get')return ok({rooms});
     if((channel||room)&&method==='patch'){const item=channel?rooms.flatMap(r=>r.channels).find(x=>String(x.id)===channel[1]):rooms.find(r=>String(r.id)===room[1]);if(!item)fail(404,{});Object.assign(item,body);return ok({[channel?'channel':'room']:item});}
     const createChannel=p.match(/\/rooms\/(\d+)\/channels$/);
-    if(method==='post'&&createChannel){const room=rooms.find(r=>String(r.id)===createChannel[1]);if(!room)fail(404,{});const item={id:9991,room_id:room.id,...body};room.channels.push(item);return ok({channel:item});}
+    if(method==='post'&&createChannel){
+      if(variant==='channel-refused')fail(400,{code:'CHANNEL_FIELD_INVALID',field:'kind',allowed:['text','announcements','rules','media'],error:'Invalid kind: expected one of text, announcements, rules, media'});
+      const room=rooms.find(r=>String(r.id)===createChannel[1]);if(!room)fail(404,{});const item={id:9991,room_id:room.id,...body};room.channels.push(item);return ok({channel:item});
+    }
     if(method==='post'&&p===base+'/rooms'){const item={id:9992,channels:[],...body};rooms.push(item);return ok({room:item});}
   }
   if(p.endsWith('/moderation/reports')){

@@ -11,6 +11,7 @@ const links = {
   'Showcase Home Rail':'verse=gallery-homerail-whitecube-owner-v2','Showcase Cabinet':'verse=gallery-cabinet-whitecube-owner-v2',
   'Curator mixed refusal':'verse=reading-room-0&variant=curator-refused', 'Reader refused note':'verse=reading-room-0&variant=note-refused',
   'Hub form 200':'verse=foundry-switchboard&scale=200',
+  'Hub channel refusal':'verse=foundry-stage-forward-rail&variant=channel-refused',
   'Members':'family=cp04','Roles refused':'family=cp04&variant=role-refused','Members mod':'family=cp04&tier=mod&recipe=channel_hub',
   'Reports Reader':'family=cp04&page=reports&recipe=reader','Reports Hub':'family=cp04&page=reports&recipe=channel_hub','Invites':'family=cp04&page=invites',
   'Resources':'family=cp05','Resources member':'family=cp05&tier=member','Narrowing refused':'family=cp05&variant=narrow','Appearance':'family=cp05&page=appearance',

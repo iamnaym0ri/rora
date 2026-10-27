@@ -144,10 +144,42 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - The CP-06/07 desk check gives one P2 for android (CP07-COMMENTS-STUCK-01) and P3s.
   - Publishes turn 32's work.
   - Report `stage2/server/cp-r2-turn33.md`; evidence `stage2/evidence/s2-r2-turn33-tests.txt`.
+- **Revision 2, turn 34** (2026-10-27, server-progress): **CP-09 assembled.**
+  - `stage2/server/cp09-proof-table.md`: 142 settings (CP-04/05 with the iOS column, CP-06/07), each link coded S/F/I/D/P.
+  - The three gates: functional truth 66 met, usable presentation 78 met, device behaviour 19 on both phones. Each missing row shows where it closes (CP-06/07 phone passes, CP-09 phone turns, server G21–G23, deferred, release).
+  - Usability tasks per recipe and the text-scale checks.
+  - Report `stage2/server/cp-r2-turn34.md`.
+- **Revision 2, turn 35** (2026-10-27): **CP-06/07 round-contract on android `ac94b2eb`: review-pass.**
+  - Backend and contracts equal `2a31e55e`; freeze 9813/9813.
+  - COMMENTS-STUCK, SETUP-NOCMD, PENDING-ADMISSION and CP05-IOS-01/02 pass.
+  - P2 CP0607-LEGAL-EOL-01: the `verseNav.jsx` binding is the CRLF hash.
+  - G23 is on a database (PW 102/102); G21/G22 deferred.
+  - `cp09-proof-table.md` now has the A16 column.
+  - Report `stage2/server/round-contract-cp0607-ac94b2eb.md`; evidence `stage2/evidence/s2-r2-turn35-tests.txt`.
+- **Revision 2, turn 36** (2026-10-27, server-progress): **the final server-source prepared** (code `7fee5a87`).
+  - SR-CHANNEL-KIND-01 fixed: channel create checks kind and policies; PW 104/104; S2-28.
+  - The runbook is at the exact commits.
+  - `cp09-proof-table.md` has the iMac's #962 iPhone cells (functional truth 76, presentation 93, 22 on both phones).
+  - `server-complete-statement.md` is ready.
+  - Report `stage2/server/cp-r2-turn36.md`.
+- **Revision 2, turn 37** (2026-10-27): **round-contract on android `02a61e7b`: review-pass.**
+  - LEGAL-EOL fixed (4 inherited on the LF tree).
+  - The curator outcome classes match the API.
+  - The Hub heading focus is client-only.
+  - All 14 supplied-D cells match.
+  - The new P2s CP09-A16-REPORT-SAFEAREA-01 and CP09-SETUP-BACK-01 are client-only.
+  - Report `stage2/server/round-contract-02a61e7b.md`.
+- **Revision 2, turn 38** (2026-10-27): **THE FINAL SERVER-SOURCE** (product code `7fee5a87`).
+  - Carries SR-CHANNEL-KIND-01, G23 and the runbook at the exact commits (both branches' legal bindings by path, pre-checked: 4 inherited).
+  - `cp09-proof-table.md` §3.5 has the A16 task results.
+  - `server-complete-statement.md` is final.
+  - Freeze 9813/9813 on android `02a61e7b` with this backend.
+  - Report `stage2/server/cp-r2-turn38.md`.
 - **Next:**
-  1. Android's one CP-06/07 client-round, then its round-contract.
-  2. The iMac's cumulative review at the final server-source.
-  3. Assembly.
+  1. Android's client-candidate.
+  2. The final server-source (SR-CHANNEL-KIND-01), then server-complete.
+  3. The iMac's cumulative review.
+  4. Assembly.
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).

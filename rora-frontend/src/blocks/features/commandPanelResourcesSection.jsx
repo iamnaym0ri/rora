@@ -165,6 +165,7 @@ export default function CommandPanelResourcesSection({
   initialPlacement = null,
   attachmentScopes = [],
   mineOnly = false,
+  onExit,
 }) {
   const {
     verseId, currentUserRole, routeState, emitIntent,
@@ -418,7 +419,10 @@ export default function CommandPanelResourcesSection({
     setFormError("");
     setOperationNotice(null);
     if (editOpen) { setEditOpen(false); setEditForm({ title: selected?.title || "", description: selected?.description || "", visibility: selected?.visibility || "members" }); }
-    else { setMode(null); setForm(newForm("link")); setSelectedId(null); setDetail(null); }
+    else {
+      setMode(null); setForm(newForm("link")); setSelectedId(null); setDetail(null);
+      if (onExit) { onExit(); return; }
+    }
     requestAnimationFrame(() => {
       origin.current?.focus?.({ preventScroll: true });
       const scroll = pageRef.current?.closest('.v-command-panel-body');

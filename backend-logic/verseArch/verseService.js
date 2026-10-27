@@ -20405,6 +20405,14 @@ export async function createVerseChannelHandler(req, res) {
       return res.status(400).json({ error: "Invalid slug shape", code: "CHANNEL_SLUG_INVALID", traceId });
     }
 
+    // SR-CHANNEL-KIND-01: the kind and the three policies are checked against
+    // their vocabularies before any write, as the edit path already checks the
+    // policies, and refused by field. Before this an unknown kind was stored
+    // as sent, and an unknown policy reached the database as a bare 500.
+    const fieldRefusal = channelCreateFieldRefusal(body);
+    if (fieldRefusal) {
+      return res.status(400).json({ ...fieldRefusal, code: "CHANNEL_FIELD_INVALID", traceId });
+    }
     const existing = await verseModel.getVerseChannelByRoomAndSlug({ roomId, slug });
     if (existing) {
       return res.status(409).json({
@@ -20470,6 +20478,22 @@ export async function createVerseChannelHandler(req, res) {
     logError({ traceId, where: "createVerseChannelHandler", req, err });
     return sendError(res, traceId, 500, "Failed to create channel");
   }
+}
+
+function channelCreateFieldRefusal(body) {
+  const checks = [
+    ["kind", body.kind, verseModel.VERSE_CHANNEL_KINDS],
+    ["write_policy", body.write_policy ?? body.writePolicy, verseModel.VERSE_CHANNEL_POLICY_VALUES.write_policy],
+    ["read_policy", body.read_policy ?? body.readPolicy, verseModel.VERSE_CHANNEL_POLICY_VALUES.read_policy],
+    ["posting_mode", body.posting_mode ?? body.postingMode, verseModel.VERSE_CHANNEL_POLICY_VALUES.posting_mode],
+  ];
+  for (const [field, value, allowed] of checks) {
+    if (value === undefined || value === null || value === "") continue;
+    if (!allowed.includes(String(value))) {
+      return { error: `Invalid ${field}: expected one of ${allowed.join(", ")}`, field, allowed: [...allowed] };
+    }
+  }
+  return null;
 }
 
 export async function patchVerseChannelHandler(req, res) {

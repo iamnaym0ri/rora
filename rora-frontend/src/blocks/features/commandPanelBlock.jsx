@@ -208,6 +208,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   // (e.g. "Open member directory" → initialSection: "members").
   const [activeSection, setActiveSection] = useState(() => resolveInitialSection(payload));
   const [activeSectionPayload, setActiveSectionPayload] = useState(() => payload || {});
+  const setupOrigin = useRef(null);
   const [liveRecipeState, setLiveRecipeState] = useState(null);
   const [terminalMemberState, setTerminalMemberState] = useState(() => {
     const seed = Array.isArray(rawPayload?.verse?.members) ? rawPayload.verse.members : [];
@@ -579,11 +580,31 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const close = useCallback(() => {
     guardPage(() => emitIntent({ type: 'CLOSE_OVERLAY', from: 'CommandPanelBlock' }));
   }, [emitIntent, guardPage]);
+  const returnToSetup = useCallback(() => {
+    const origin = setupOrigin.current;
+    if (!origin) return;
+    setupOrigin.current = null;
+    operationView.current++;
+    setTerminalResult(null);
+    setActiveSection('setup');
+    setActiveSectionPayload(origin.payload);
+    setPhoneSection(true);
+    setQuery('');
+    requestAnimationFrame(() => {
+      const scroll = panelRef.current?.querySelector('.v-command-panel-body');
+      if (scroll) scroll.scrollTop = origin.scrollTop;
+      const row = Array.from(panelRef.current?.querySelectorAll('[data-setup-key]') || [])
+        .find(element => element.getAttribute('data-setup-key') === origin.key);
+      row?.focus({ preventScroll: true });
+    });
+  }, []);
   const goBack = useCallback(() => {
     guardPage(() => {
       operationView.current++;
       setTerminalResult(null);
-      if (phonePage && activeSectionPayload?.focusCommandId) {
+      if (phonePage && setupOrigin.current) {
+        returnToSetup();
+      } else if (phonePage && activeSectionPayload?.focusCommandId) {
         setActiveSectionPayload({});
       } else if (phonePage && phoneSection) {
         setPhoneSection(false);
@@ -591,7 +612,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
         setActiveSectionPayload({});
       } else emitIntent({ type: "CLOSE_OVERLAY", from: "CommandPanelBlock" });
     });
-  }, [emitIntent, guardPage, phonePage, phoneSection, activeSectionPayload]);
+  }, [emitIntent, guardPage, phonePage, phoneSection, activeSectionPayload, returnToSetup]);
   useEffect(() => {
     if (!phonePage || !commandBackRef) return undefined;
     // The panel's index is its own home: Back and the edge swipe stop there,
@@ -618,13 +639,20 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     operationView.current++;
     setTerminalResult(null);
     const next = nextPayload && typeof nextPayload === "object" ? nextPayload : {};
+    if (phonePage && effectiveActiveSection === 'setup' && resolveInitialSection(next) !== 'setup') {
+      setupOrigin.current = {
+        payload: activeSectionPayload,
+        key: document.activeElement?.closest('[data-setup-key]')?.getAttribute('data-setup-key'),
+        scrollTop: panelRef.current?.querySelector('.v-command-panel-body')?.scrollTop || 0,
+      };
+    } else if (resolveInitialSection(next) !== effectiveActiveSection) setupOrigin.current = null;
     setActiveSection(next.channelId && next.initialSection === "analytics" ? "insights" : resolveInitialSection(next));
     setPhoneSection(true);
     setActiveSectionPayload(next);
     setQuery(Object.prototype.hasOwnProperty.call(next, "initialQuery")
       ? String(next.initialQuery || "")
       : "");
-  }, []);
+  }, [phonePage, effectiveActiveSection, activeSectionPayload]);
 
   // Command Panel V2 — Phase 0 execution seam, Phase 8 terminal settlement.
   //
@@ -1109,6 +1137,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             <CommandPanelResourcesSection
               initialAction={activeSectionPayload?.resourceAction || null}
               initialPlacement={activeSectionPayload?.resourcePlacement || null}
+              onExit={setupOrigin.current ? returnToSetup : undefined}
               attachmentScopes={readAttachmentScopes(verseManifest)}
               mineOnly={false}
             />

@@ -65,7 +65,9 @@
 //   G  CP09-SRV-GAPS-01 (turn 33): roster and member context per tier (no notes),
 //      the role list's gate, role assignment through the HTTP schema, the queue's
 //      target summary, mark reviewing, escalate (owner-only resolution) and
-//      restricted channels, each read back from the database.
+//      restricted channels, each read back from the database. G23 (turn 35):
+//      the Hub fields the declared forms send (private room, channel slug,
+//      kind, posting mode), read back field by field.
 //   V  Verse-target reports (CP-04, O1/O2; SR-CP04-PG-VREPORT-01): a member of
 //      a Reader and of a Showcase Verse reports the Verse itself through the
 //      route (the row reads back, target_type verse); the same report is the
@@ -82,6 +84,7 @@ process.env.FRONTEND_URL ||= "https://app.rora.test";
 
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
@@ -911,6 +914,63 @@ try {
       && JSON.stringify(gotRestricted) === JSON.stringify(expectRestricted) && ownerRestricted.body.channels.every((c) => c.read_policy && c.write_policy),
     JSON.stringify({ expected: expectRestricted, got: gotRestricted }));
   check("G8 a moderator is refused (403) with no channel list", modRestricted.status === 403 && !modRestricted.body?.channels, String(modRestricted.status));
+
+  // G23 (CP09-SRV-GAPS-02, turn 35): the Hub fields the panel's declared forms
+  // send, read back field by field. The bodies are the compiled declaration's
+  // own submit mappings (owner:create-room maps isPrivate → is_private;
+  // owner:create-channel sends slug, kind and posting_mode; owner:edit-channel
+  // sends neither slug nor kind).
+  const privateRoom = await call(verseService.createVerseRoomHandler, { user: U.OWNER, params: { id: String(VERSE) },
+    body: { name: "G backstage", topic: "Staff only", is_private: true } });
+  const privateRoomId = privateRoom.body?.room?.id;
+  const privateRow = privateRoomId ? await one("SELECT name, topic, is_private, status FROM verse_chat_rooms WHERE id = $1", [privateRoomId]) : null;
+  const ownerSeat = privateRoomId ? await one("SELECT status FROM verse_chat_room_members WHERE room_id = $1 AND user_id = $2", [privateRoomId, U.OWNER]) : null;
+  check("G23 a private room: 201; the row reads back is_private true with its name and topic, and the owner holds an active seat in it",
+    privateRoom.status === 201 && privateRow?.is_private === true && privateRow?.name === "G backstage" && privateRow?.topic === "Staff only" && ownerSeat?.status === "active",
+    JSON.stringify({ status: privateRoom.status, row: privateRow, seat: ownerSeat }));
+  const gChannel = await call(verseService.createVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(privateRoomId) },
+    body: { slug: "g-rules", name: "Rules", kind: "rules", topic: "House rules", write_policy: "owner", read_policy: "members", posting_mode: "announcements" } });
+  const gChannelId = gChannel.body?.channel?.id;
+  const gChannelRow = () => one("SELECT slug, name, kind, topic, write_policy, read_policy, posting_mode FROM verse_chat_channels WHERE id = $1", [gChannelId]);
+  const createdRow = gChannelId ? await gChannelRow() : null;
+  check("G23 a channel with every declared field: 201; slug, kind, topic and the three policies read back exactly as sent",
+    gChannel.status === 201 && JSON.stringify(createdRow) === JSON.stringify({ slug: "g-rules", name: "Rules", kind: "rules", topic: "House rules",
+      write_policy: "owner", read_policy: "members", posting_mode: "announcements" }), JSON.stringify({ status: gChannel.status, row: createdRow }));
+  const gEdit = await call(verseService.patchVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), channelId: String(gChannelId) },
+    body: { name: "Rules and FAQ", posting_mode: "free", slug: "renamed", kind: "media" } });
+  const editedRow = await gChannelRow();
+  check("G23 the edit form's fields save (name, posting mode free); slug and kind are create-only and stay as created (the declared edit form never sends them)",
+    gEdit.status === 200 && editedRow.name === "Rules and FAQ" && editedRow.posting_mode === "free" && editedRow.slug === "g-rules" && editedRow.kind === "rules",
+    JSON.stringify({ status: gEdit.status, row: editedRow }));
+  mark = log.length;
+  const badPosting = await call(verseService.patchVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), channelId: String(gChannelId) },
+    body: { posting_mode: "broadcast" } });
+  check("G23 an unknown posting mode is refused by field (400), with no write; the row reads back unchanged",
+    badPosting.status === 400 && writesIn(mark).length === 0 && JSON.stringify(await gChannelRow()) === JSON.stringify(editedRow), JSON.stringify(badPosting.body));
+
+  // SR-CHANNEL-KIND-01 (turn 36): create checks the kind and the three policies
+  // against their vocabularies before any write, refused by field.
+  const channelCount = async () => Number((await one("SELECT count(*)::int n FROM verse_chat_channels WHERE room_id = $1", [privateRoomId])).n);
+  const countBefore = await channelCount();
+  mark = log.length;
+  const badKind = await call(verseService.createVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(privateRoomId) },
+    body: { slug: "g-voice", name: "Voice", kind: "voice" } });
+  const badCreatePolicy = await call(verseService.createVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(privateRoomId) },
+    body: { slug: "g-open", name: "Open", kind: "text", write_policy: "everyone" } });
+  check("SR-CHANNEL-KIND-01 an unknown kind and an unknown policy on create are 400 CHANNEL_FIELD_INVALID naming the field, with no write and no new channel",
+    badKind.status === 400 && badKind.body?.code === "CHANNEL_FIELD_INVALID" && badKind.body?.field === "kind"
+      && badCreatePolicy.status === 400 && badCreatePolicy.body?.field === "write_policy"
+      && writesIn(mark).length === 0 && await channelCount() === countBefore,
+    JSON.stringify({ kind: badKind.body, policy: badCreatePolicy.body?.field }));
+  const hubCompiler = createRequire(import.meta.url)("../verseArch/templateCompiler/index.cjs");
+  const hubSel = hubCompiler.resolveRecipeSelection({ archetype: "chat_community", recipe: "channel_hub" }).resolved;
+  const hubPayload = hubCompiler.compileVersePayload("aesthetic_club", { tone: "expressive", privacy: "public", hero: { type: "palette", value: "#7c5cff" },
+    name: "V", slug: "v", archetype: hubSel.archetype, recipe: hubSel.recipe, variant: hubSel.variant, mode: hubSel.mode, recipeStarter: hubSel.starter }, { verseId: 1 }).payload;
+  const forms = [];
+  (function walk(o) { if (o && typeof o === "object") { if (o.commandId === "owner:create-channel" && Array.isArray(o.fields)) forms.push(o); Object.values(o).forEach(walk); } })(hubPayload.manifest.runtime.commandPanel);
+  const declaredKinds = (forms[0]?.fields || []).find((f) => f.key === "kind")?.options?.map((o) => o.value) || [];
+  check("SR-CHANNEL-KIND-01 the server's kind vocabulary equals the declared create-channel form's options (no drift)",
+    JSON.stringify(declaredKinds) === JSON.stringify([...verseModel.VERSE_CHANNEL_KINDS]), JSON.stringify({ declaredKinds, server: verseModel.VERSE_CHANNEL_KINDS }));
 
   // The lifecycle fixtures, compared with what was just answered.
   const fixtureDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../shared/contracts/verseCommandPanel/v1/fixtures");
