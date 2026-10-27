@@ -1,0 +1,466 @@
+{
+  "product": "c5ec369a4866483a3a44e06c0e2a4ca3f8c94ee2",
+  "sharedClientTree": "00d76cdeb6063b88914420afe48377c8fe06721f",
+  "base": "ac94b2ebbb88e879a5bf508e0aac6e415204a1ff",
+  "server": "2a31e55ec30759b0eb82c84332f706cba6caec33",
+  "artifacts": [
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-final.apk",
+      "sha256": "7816df39d3ab012cd59008f530940f63f7306454be062739423cfce8116ebc13",
+      "bytes": 25116494,
+      "source": "c5ec369a4866483a3a44e06c0e2a4ca3f8c94ee2",
+      "fixture": false,
+      "hostname": "localhost",
+      "javascriptAssets": 63
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-fixture.apk",
+      "sha256": "3de053e141324764dc8984a986a3f10917d4727841416ce746f77c9657db7cff",
+      "bytes": 25118990,
+      "source": "d6c1b9228424e5bbccac24e3ecafeb7a7e1aed6c",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local",
+      "javascriptAssets": 78
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-fixture2.apk",
+      "sha256": "e00d8bd65918321ffe7a8e958be59ba91277c1f97ea0773bd5e882089e24a80e",
+      "bytes": 25118990,
+      "source": "eefa316932666b30512506f639f191cd21362900",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local",
+      "javascriptAssets": 78
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-fixture3.apk",
+      "sha256": "e6e69bd11c13f942cbe7cc8382e1947033c432c034a9b55536b8ce2b4fe48280",
+      "bytes": 25118990,
+      "source": "e9d8e24f6751d26a6a3ad459137dc2a11f5b2a29",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local",
+      "javascriptAssets": 78
+    }
+  ],
+  "installed": {
+    "sha256": "7816df39d3ab012cd59008f530940f63f7306454be062739423cfce8116ebc13",
+    "lastUpdateTime": "2026-10-26 23:30:17",
+    "fixtureAbsent": true,
+    "signingPreserved": true
+  },
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "rows": 0,
+    "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "journalEqual": true,
+    "localStorageEqual": true,
+    "sessionEqual": true,
+    "pushCookieEqual": true,
+    "route": "/profile/mr.jj",
+    "cookieChanges": [
+      {
+        "host": "api.rorasocial.com",
+        "name": "XSRF-TOKEN",
+        "after": "absent from final disk snapshot"
+      }
+    ]
+  },
+  "font": {
+    "original": 1,
+    "observed": 1.08,
+    "restored": 1,
+    "effectiveNormalRangeSteps": 1,
+    "increaseInputs": 2,
+    "restorationEvidence": [
+      "font-restored.png",
+      "font-restored-ui.json",
+      "font-final-scale.txt"
+    ],
+    "notClaimed": "OS 130%/200%; CSS200 full-host Hub is a separate proof"
+  },
+  "proof": {
+    "nativeInputs": 582,
+    "loggedEntries": 1870,
+    "curator": "one profile PATCH422 and favourites PUT503; separate refusal/uncertainty, draft kept",
+    "hub": "full host CSS200 task heading; native keyboard field/Save; one PATCH plus fresh rooms and Back; Stage create POST and fresh list",
+    "comments": "one PATCH then GET; not applied; no resend",
+    "ordinary": "profile/menu/hardware Back; no real business writes"
+  },
+  "screenshots": [
+    {
+      "name": "addon-connected.png",
+      "sha256": "b71511d7a5470eb7dd7a56f009fb5832457cae00cfd18ce8eeee5f93b8d3ff5d"
+    },
+    {
+      "name": "addon-pause-settled.png",
+      "sha256": "c8c5f6a6c5cad134c65d48b0807ae0b21f18411828f482ffb91f0a8c9698cf4b"
+    },
+    {
+      "name": "addon-paused.png",
+      "sha256": "f5415f8281c046dd14c4227057403f96d2f54229ce3c6bc5e624fb277acb7fba"
+    },
+    {
+      "name": "addon-resumed.png",
+      "sha256": "86e8106cbbb8a163470091df5f8e4704a466db060d252be08b72a2b57b3bfe75"
+    },
+    {
+      "name": "appearance-held.png",
+      "sha256": "132ba6dbc8b13478f3986672aaeb1dc7d6de9e945b64b4a560eb9eded2e0f1fc"
+    },
+    {
+      "name": "appearance-refused.png",
+      "sha256": "144e424bc5e94fd89360a18471eb54de95f5ef9e8c415d297e9d6cc0868ab5ef"
+    },
+    {
+      "name": "comments-settled.png",
+      "sha256": "3c26604bc495159771ba080392a58e4e2fcbdd144754553aa64cf185dc60d648"
+    },
+    {
+      "name": "comments-unconfirmed-visible.png",
+      "sha256": "8e6af80f4f1c65e6889842ff5db0c5cde2fd195531bfbc5b474616eed27c8080"
+    },
+    {
+      "name": "comments-unconfirmed.png",
+      "sha256": "2f130f826024742283f1a8aae4ec5fb93e7164e20cb641ef2e89edabd9dc2f08"
+    },
+    {
+      "name": "curator-after-save.png",
+      "sha256": "50125e144566ab89c4bab70562d397437c641bae8ff203f6bd2fb8fdaca8de92"
+    },
+    {
+      "name": "curator-field-keyboard.png",
+      "sha256": "aa81fe618e26fa7feec693b965e539e04d47d5d24e89ac32881a004d37ad61fb"
+    },
+    {
+      "name": "curator-mixed-outcome.png",
+      "sha256": "925b5f2520a8ec2e78183b8c786a59985c3718fcffd8f9e1a64855b750e142b9"
+    },
+    {
+      "name": "curator-return.png",
+      "sha256": "ec27fe1b41d8341002c9e98b065e382c66a366a781954e012adbbe42f4e82bb4"
+    },
+    {
+      "name": "curator-save-keyboard.png",
+      "sha256": "6760e696d98e73375527472bb82c44d585a2379da06f220dad37f1eea102b0c0"
+    },
+    {
+      "name": "custom-role-assigned.png",
+      "sha256": "841b3e431b8544044b1f3f7046eb3462968d6db3bdeeeb491fcf71536fbebf16"
+    },
+    {
+      "name": "custom-role-reopen.png",
+      "sha256": "e6bdd876e8d49330ab3cc5ca722b73c3e47a7810002faf8895bd8b3bc250ff09"
+    },
+    {
+      "name": "font-display-before.png",
+      "sha256": "fbe0da39218a714f0d48ec42d25b35c36965e576dab9406b7194cefc13f4f7fc"
+    },
+    {
+      "name": "font-larger.png",
+      "sha256": "37692fd4f8704b9c925023fa7167030d46574bc65db66be079308c9f3a52f525"
+    },
+    {
+      "name": "font-original.png",
+      "sha256": "cc6f2e9bdc9b24f3e6c1459ea379fb8616881f2c48b2615d9b804059fdfe8cbe"
+    },
+    {
+      "name": "font-restored.png",
+      "sha256": "ede85c7afaa7f59ee49eaa6f3c360716b2ea5a8b6dbe2f44f146ecbc41c1a423"
+    },
+    {
+      "name": "full-reader-start.png",
+      "sha256": "e77ff56b18d7fe7aee31bd356fb95ea6e3de5d45d0b756f6c9bf4037d5a58283"
+    },
+    {
+      "name": "grants-unavailable.png",
+      "sha256": "7ed61ee7bd1a3a02bbf08386a3555858977fa2fdfd772b90a5a84d7792329669"
+    },
+    {
+      "name": "helper-permissions.png",
+      "sha256": "123dc1c80063524a4b4234ca0c0e357e996dce6366a0198de1e11c52c39f4984"
+    },
+    {
+      "name": "hub-create-entry.png",
+      "sha256": "0fe006e9bb8a51e7bed64b91abf602bc1162f589f6e58354978c2cc254f53fc3"
+    },
+    {
+      "name": "hub-create-field-keyboard.png",
+      "sha256": "699db53eff7a38cbfbc228c8c8e2ca682a5422e43a6f6642f262ff88342fb292"
+    },
+    {
+      "name": "hub-create-save-keyboard.png",
+      "sha256": "1120b9abfcb8af3b5292eed75c29d93397d0c033b51e173683efed20e076a010"
+    },
+    {
+      "name": "hub-created.png",
+      "sha256": "02d5f1154ea2436210737622b711bad8a37dcafeea96a91b85f7e9fdb37ed6b4"
+    },
+    {
+      "name": "hub-read-policy.png",
+      "sha256": "511b59e8b8438f0555a3f7d6951b2fafe9331becf958a2d020fb45389d0fef0a"
+    },
+    {
+      "name": "hub-stage-create-back.png",
+      "sha256": "051f8ee10d3a483f9a2ba653d830e646ed9ced0eb28a66689b5683ddc3ffacff"
+    },
+    {
+      "name": "hub-stage-create-back2.png",
+      "sha256": "b113ebde6c933dbd1b82001d8f0c8cb9978c05c79e61b760f35fc0ae9414839b"
+    },
+    {
+      "name": "hub-stage-create-save-keyboard.png",
+      "sha256": "e68bb15ee2c6f39028f8b622700d852c4b74e8d2216cdb398741c50af2a01960"
+    },
+    {
+      "name": "hub-stage-create-saved.png",
+      "sha256": "b6e91d8eca4ab7495d0afb1d3374dc608a8ad7b596596ea3c699ed097b68d841"
+    },
+    {
+      "name": "hub200-back.png",
+      "sha256": "cec98ea6af2e28ede4c3e08a59d1eb109e86161d39662eed163bd6edcec490fc"
+    },
+    {
+      "name": "hub200-entry.png",
+      "sha256": "db3e8f4b7c4d103a1d02a107b5f909116f72e4b38a5297a5306588c895101404"
+    },
+    {
+      "name": "hub200-field-keyboard.png",
+      "sha256": "97f7c0d73d207a63fe6ff4e66c251ebe657e7dd0daa8438bc57764bfd750f6d8"
+    },
+    {
+      "name": "hub200-save-keyboard.png",
+      "sha256": "84c9b131caee51c2323fea6d466ece8caf9b92406c54000b8f37eb9509867a8d"
+    },
+    {
+      "name": "leave-confirmation.png",
+      "sha256": "5bad4f36322c9aa71cbae33c1afcb4010c26e3b17c2de64cc6929a8bdc4b69f7"
+    },
+    {
+      "name": "leave-result.png",
+      "sha256": "71bff52aa503854565295a2a566eb6a548d1f24daa87c13a5ad48fa6992d34b9"
+    },
+    {
+      "name": "moderator-peer.png",
+      "sha256": "0ae7c1faa29c40958bc953e4fda21b6d3b5e75d15d40b35022df28b033c16b34"
+    },
+    {
+      "name": "os-hub-scroll-attempt.png",
+      "sha256": "d78a11448bb3b871c017f2e1105d17d1726bb48d90cb88c6a67154202df7a5bd"
+    },
+    {
+      "name": "os-larger-about.png",
+      "sha256": "18ac785aad622e06ae07fc4079b8208e685cac23f69471eee5b62e7737173693"
+    },
+    {
+      "name": "os-larger-activity.png",
+      "sha256": "2a77daab3462f6f3327da3ef2133462bf4b0c3189fd9528cf11a424d856487ce"
+    },
+    {
+      "name": "os-larger-health.png",
+      "sha256": "2e18d408c692191b577f9d52606b80d787de32a4d29453b02eb4071f3cb0f2f6"
+    },
+    {
+      "name": "os-larger-hub-form.png",
+      "sha256": "2176079d238c9cd51ddc0e579ef68f16287f11c64d225f6f074678ceb7717586"
+    },
+    {
+      "name": "os-larger-insights.png",
+      "sha256": "673ef90a49864bb0d99c8920fde5c005af7eb936775f75ab80d948dec08aa7d1"
+    },
+    {
+      "name": "os-larger-member-detail.png",
+      "sha256": "bc899767062033eb68aa93a6e4fe27cec73da4f82429d4fe5f6281b72c0a92c0"
+    },
+    {
+      "name": "os-larger-members.png",
+      "sha256": "7c105ba651994c9e6062e96e875cef3f3579bc471702112b65704c0393588e9f"
+    },
+    {
+      "name": "os-larger-overview.png",
+      "sha256": "736e09832aff64f8487712ec2236700972951d8fe61f66816fa13af86b952a51"
+    },
+    {
+      "name": "os-larger-reader-report-keyboard.png",
+      "sha256": "1c3ae784445e23b86d0e8f0831ee116c303ab0339d0790b8021dbdc8f553910e"
+    },
+    {
+      "name": "os-larger-report-decision.png",
+      "sha256": "06241bddd329073f9b4053655e30906601f357c6c2b8aefef3b362ddf609c0e6"
+    },
+    {
+      "name": "os-larger-report-detail.png",
+      "sha256": "101713e2ded34501ca6a08362e37313bed456b8190a37c08f19e9b1489237729"
+    },
+    {
+      "name": "os-larger-report-keyboard.png",
+      "sha256": "d6cb91ddce9d248adbce7dead60583e4fa8c2845ed423f3482469f09987845ec"
+    },
+    {
+      "name": "os-larger-resource-detail.png",
+      "sha256": "7752881be84318f710d4fc0a7b11f1d955f703e104e75f321a98422afb27d85e"
+    },
+    {
+      "name": "os-larger-roles.png",
+      "sha256": "db00d59938b620509351830515aeaa1285a81c3e0dfe81e8c63b51767772c119"
+    },
+    {
+      "name": "os-larger-setup.png",
+      "sha256": "91e03b940d4d30c1554e1cb56bd442e4777af4a6e55ae62465f747c9553822bf"
+    },
+    {
+      "name": "pack-imported.png",
+      "sha256": "4de8b870ceab3c57f9ae4af71ccd36258813a249722b4138b9d1d7f1fcd48a98"
+    },
+    {
+      "name": "reader-feature-panel-return.png",
+      "sha256": "6ff242e572c1385685d074a7738f71173a44082d4fc1388712f8a38b9a637f40"
+    },
+    {
+      "name": "reader-feature-saved.png",
+      "sha256": "b367978fda08ee03bcd25120f574e73ad62fca7caa2ff37f62bbbd42d3405cbe"
+    },
+    {
+      "name": "reader-identity-reopen.png",
+      "sha256": "9106620055b301302ea09be4392cab2c2f963abede38d455d399bc9c98e99c48"
+    },
+    {
+      "name": "reader-identity-saved.png",
+      "sha256": "1aec305536f6367df492b0b558e5fb7bf74c480f44d324d22be2aaeeb50077f0"
+    },
+    {
+      "name": "reader-member-about.png",
+      "sha256": "06ac74cf2a137dfab21bcfa7b92c09d09ce0eb709a1a008d01f40bec7cbf0c79"
+    },
+    {
+      "name": "reader-member-report-entry.png",
+      "sha256": "d841e3655f54ab5223154866d1d32f3ddba7915acddf14eedf09c3543230dcfd"
+    },
+    {
+      "name": "reader-member-report-sent.png",
+      "sha256": "f3badb9976d06b58d1477544ab19179f33e012141a39292771a7562094bcbd02"
+    },
+    {
+      "name": "reader-note-refused.png",
+      "sha256": "14c98feb7fb0808fd03e6bb2c98b7aab96db17b245a6ec4f246b936d863bd352"
+    },
+    {
+      "name": "report-resolved.png",
+      "sha256": "4ce2fb4419a91c66dccd3c028763f1462f2c2bbdbe9bc8a34383f8611491b77a"
+    },
+    {
+      "name": "resource-admission.png",
+      "sha256": "adea14564538e26687767b26963ec9c7f7490ab8b63d598869823edcefd75e48"
+    },
+    {
+      "name": "resource-archived.png",
+      "sha256": "b839d861a761205e15085f1469f0dce510b906509fa700f66ae6a3e43f348068"
+    },
+    {
+      "name": "resource-attached.png",
+      "sha256": "d24318813d7d9b002b61999644fbeb63a9c716d5e1bf93064ea6818d9821c9f6"
+    },
+    {
+      "name": "resource-detached.png",
+      "sha256": "d2a016be49a222a43a327e93ffddcaf27d497ebabdac6aefafa6011c0baeb129"
+    },
+    {
+      "name": "resource-edit-saved.png",
+      "sha256": "d7b7bdd4637d13c8c79407a293b9e43312ffcf48c34884fd05de0bfd3615a9b4"
+    },
+    {
+      "name": "resource-link-created.png",
+      "sha256": "a5d85d87633c21b03cf6aa78eb26c2436b02c3ed52ad3f754243c61e2e18eed5"
+    },
+    {
+      "name": "resource-restored.png",
+      "sha256": "7073c9f8920c15c01377c2ba6abf1a5dabb5b66b52cc455dde2491a193597e4b"
+    },
+    {
+      "name": "restricted-channels.png",
+      "sha256": "2a741157e31adf36357fccf179249edd7e245e71f47c68e5a215b15e8323b929"
+    },
+    {
+      "name": "setup-back2.png",
+      "sha256": "702c453d4c5721e2ec859fdb57df3e0763ad54cbe247ae426bb8ad01cad10137"
+    },
+    {
+      "name": "setup-fullhost.png",
+      "sha256": "83f415c2836041578dede6f7d20e3b6fdcb56946d609f50a226347850eeb5680"
+    },
+    {
+      "name": "setup-reference-back.png",
+      "sha256": "6d59de1095bed6a6719cf69c77129e43546f4cc1b9321a11db3a571fcfed4010"
+    },
+    {
+      "name": "setup-reference-editor.png",
+      "sha256": "e030384c73e944f78dcea71bdba214e764c221b2869ab8f1a57bc26c62f06cb0"
+    },
+    {
+      "name": "showcase-featured.png",
+      "sha256": "f6ceb804ce9289c937e91b814c47cf4fd82d696a37d68f4786d33d1e88075bb1"
+    },
+    {
+      "name": "showcase-member-report-sent.png",
+      "sha256": "a3f3abc5889e6cfe337e13cb9b927397c9961e7b0b71164eb335125f3d34ff63"
+    },
+    {
+      "name": "showcase-save-keyboard.png",
+      "sha256": "a14183a632f832004bba63f76632082f5dfdf4ef9b38fb097316fc57bf8e5bd7"
+    },
+    {
+      "name": "showcase-series-saved.png",
+      "sha256": "a8134403d1b98c1e659966b84fb69fd808e4e752b45082ddf19ca06474209e46"
+    },
+    {
+      "name": "showcase-statement-keyboard.png",
+      "sha256": "14be7211a1c0364a303360739a63a0670650267a4229142c648aab9f81035055"
+    },
+    {
+      "name": "showcase-statement-reopen.png",
+      "sha256": "a031bdefda290207bb93cbd4590548eb3578d9accf94dc29c449657bb975f8fa"
+    },
+    {
+      "name": "showcase-statement-return.png",
+      "sha256": "7237f8e5f9bc6cebb91da27e8d0e6c640f9afb3c1e766ab56fd6a8fa405c7ad9"
+    },
+    {
+      "name": "showcase-works-panel-return.png",
+      "sha256": "25891b0021a598499581af0f4ec3e7565819279da277fd1a93dbcaa70c0a6e7c"
+    },
+    {
+      "name": "timeout-ended.png",
+      "sha256": "98694eb79c7a6e0e8bc003c3b3a27318b31629e8aff22314f3eb63e7669a8415"
+    },
+    {
+      "name": "timeout-review.png",
+      "sha256": "82e5e6eb279b35fbc736001546b34dcb05ef5b1f1524a9ec3f670b081f617316"
+    },
+    {
+      "name": "timeout-saved.png",
+      "sha256": "725d86e822170028c4c91a01b916a3a0be1b3cc145202e0043a10cd70a1070e3"
+    },
+    {
+      "name": "verse-archived.png",
+      "sha256": "e7101c6933d6e8a70bc6a69b0c5299596c490fabee1cea22319dbfc2fd2e16ea"
+    },
+    {
+      "name": "verse-restored.png",
+      "sha256": "2ebd00b7557652a5fd40074d1963f158fa0cc7437bb1e7a8071fd3b47c534247"
+    }
+  ],
+  "final": {
+    "lock": null,
+    "forwards": null,
+    "keyboardShown": false,
+    "fontScale": 1
+  },
+  "limits": [
+    "Memory transport only; no deployed persistence/phone-to-DB claim.",
+    "Native inputs/captures include failed and no-op attempts; counts are not passes.",
+    "CP09-A16-REPORT-SAFEAREA-01: Reader report title/close above viewport with keyboard at OS1.08.",
+    "CP09-SETUP-BACK-01: reference editor Back returns via Resources rather than Setup.",
+    "Per-acceptance missing proofs, OS Resources edit, target sizes and screen-reader order remain in cp09-a16-proof-table.md.",
+    "Final candidate awaits independent iPhone recheck/ios-source and final server-source. No owner acceptance or release claim."
+  ]
+}

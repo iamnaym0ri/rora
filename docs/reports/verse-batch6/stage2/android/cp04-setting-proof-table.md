@@ -86,3 +86,8 @@ Server dependencies remain migration #2 role-holder cleanup and atomic revision 
 
 C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp04-setting-proof-table.md
 
+## CP09 A16 physical delta — product c5ec369a, 26 October 2026
+
+[Per-acceptance proof table](cp09-a16-proof-table.md) §§1–4 and [receipt](cp09-a16-evidence/android-install-receipt.json) add installed-fixture links without changing the S/F/I/D chain above. LG-ALL-members-06 now has a native **edited30-minute** timeout, consequence, fresh restriction, End timeout and peer refusal; the optional-note write remains unobserved. LG-ALL-members-07 has Helper assignment and fresh re-entry; exact duplicate/unknown and built-in assignment remain unobserved. LG-C-mod-03 has standalone owner Resolve with note and fresh queue; moderator/concurrent decisions remain unobserved. LG-ALL-AUD-03/LG-ALL-mod-01/LG-S-mod-07 have actual Reader/Showcase member Verse-report POSTs and fixture receipts. CP04-GRANTS-UNAVAILABLE-01 is observed again, but no access decision write is claimed. Remaining P gaps are explicitly inventoried in the supplement.
+
+New P2 CP09-A16-REPORT-SAFEAREA-01: actual Reader report heading/close above viewport with OS1.08 and keyboard; data fields/Send still reachable. Do not promote the whole report row to device-complete. Existing iPhone and earlier A16 evidence remains unchanged; successor iPhone review pending.

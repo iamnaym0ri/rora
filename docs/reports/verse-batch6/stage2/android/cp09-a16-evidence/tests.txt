@@ -1,0 +1,19 @@
+✔ CP07-IOS-CURATOR-01: profile 422, favourites 503 keep independent outcomes (131.9224ms)
+✔ CP07-IOS-CURATOR-01: profile 503, favourites 422 keep independent outcomes (48.733ms)
+✔ CP07-IOS-CURATOR-01: profile 403, favourites 200 keep independent outcomes (27.3076ms)
+✔ CP07-IOS-CURATOR-01: profile 200, favourites 422 keep independent outcomes (27.4045ms)
+✔ CP07-IOS-CURATOR-01: profile 200, favourites 503 keep independent outcomes (21.2517ms)
+✔ CP07-IOS-CURATOR-01: profile 503, favourites 200 keep independent outcomes (17.5573ms)
+✔ CP07-IOS-CURATOR-01: profile 408, favourites 503 keep independent outcomes (22.3259ms)
+✔ CP07-IOS-CURATOR-01: profile 422, favourites 422 keep independent outcomes (15.7189ms)
+✔ CP07-IOS-CURATOR-01: profile 200, favourites 200 keep independent outcomes (15.1052ms)
+✔ CP07-IOS-HUB-SCROLL-01: phone heading entry (18.6905ms)
+✔ CP07-IOS-HUB-SCROLL-01: desktop surface entry (11.2737ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 713.6094

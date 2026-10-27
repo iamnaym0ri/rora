@@ -1,0 +1,166 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T04:21:53.850Z",
+  "ok": true,
+  "pid": "31689",
+  "value": {
+    "route": "/verse/gallery-cabinet-whitecube-owner-v2",
+    "active": "<body style=\"\">\n    <div id=\"root\"><div><div class=\"rora-verse-runtime is-phone\" data-verse-phone=\"true\" data-recipe-compatibility=\"supported\" style=\"--mobile-keyboard-inset: 0px; --mobile-visible-top: 0px; --mobile-visible-height: 832px;\"><div class=\"verse-surface\" data-theme=\"dark\" data-accent=\"pink\" data-block-mode=\"self_verse\" data-archetype=\"gallery_showcase\" data-style-profile=\"minimal\" data",
+    "vh": 832,
+    "outer": 0,
+    "text": "White Cube cabinet V2\nFEATURED WORK\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\n\nMara Vale\n\nMIXED MEDIA ON PANEL · 2025\nLONG HORIZONS CP09\n17 VIEWS\nSTORY\n\nThis work began as a set of tidal rubbings taken on the north jetty over three winters. The surface was built up in thin glazes and then scraped back until only the salt line remained, which is the part of the story the picture keeps and the notebooks do not. It was finished in a borrowed studio during a week of storms, and the last mark was made with the flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed.\n\nCREDITS\nStudio Vey, with printing by North Atelier and framing by Coastline Editions\nCLIENT\nA commissioning body with a very long institutional name indeed\nLOCATION\nShown at the North Atelier project space, second floor east gallery\nDIMENSIONS\n220 × 180 cm (framed)\nPROCESS\nA long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note.\nPUBLISHED\nJul 31, 2026",
+    "requests": [
+      {
+        "path": "/rora/main/me",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/legal/consent-status",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/settings",
+        "method": "get"
+      },
+      {
+        "path": "/verses/resolve/gallery-cabinet-whitecube-owner-v2",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/me",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9704/recipeState",
+        "method": "get"
+      },
+      {
+        "path": "/verses/enter/9704",
+        "method": "post",
+        "body": {
+          "verseName": "gallery-cabinet-whitecube-owner-v2"
+        }
+      },
+      {
+        "path": "/verses/9704/showcase/runtime",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9704/showcase/works",
+        "method": "get",
+        "params": {
+          "limit": 24
+        }
+      },
+      {
+        "path": "/verses/9704/resources",
+        "method": "get",
+        "params": {
+          "scope_type": "verse"
+        }
+      },
+      {
+        "path": "/verses/settings",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9704
+        }
+      },
+      {
+        "path": "/verses/9704/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "path": "/rora/main/verses/9704/engagement-settings",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9704/operational-telemetry/command-results",
+        "method": "post",
+        "body": {
+          "commandId": "showcase:open-works",
+          "intent": "SHOWCASE_RUNTIME_ACTION",
+          "correlationId": "cmd-mvq6g2s3-1-w7m4b0",
+          "state": "accepted",
+          "reason": null,
+          "durationMs": 53
+        }
+      },
+      {
+        "path": "/verses/9704/showcase/works/8102/view",
+        "method": "post"
+      },
+      {
+        "path": "/verses/9704/showcase/works/8102/discussion",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9704/showcase/works/8102/feature",
+        "method": "post",
+        "body": {
+          "expectedUpdatedAt": "2026-08-09T01:00:00.123456Z",
+          "idempotencyKey": "2c77c82c-a318-4c61-bf08-a77ed539ba27",
+          "featured": true
+        }
+      },
+      {
+        "path": "/verses/9704/showcase/runtime",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9704/showcase/works",
+        "method": "get",
+        "params": {
+          "limit": 24
+        }
+      },
+      {
+        "path": "/verses/9704/showcase/works/8102",
+        "method": "patch",
+        "body": {
+          "expectedUpdatedAt": "2026-10-27T04:20:51.788Z",
+          "idempotencyKey": "a16131d4-32df-45db-8c50-a72e9ab6feb0",
+          "changes": {
+            "showcase": {
+              "title": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+              "statement": "This work began as a set of tidal rubbings taken on the north jetty over three winters. The surface was built up in thin glazes and then scraped back until only the salt line remained, which is the part of the story the picture keeps and the notebooks do not. It was finished in a borrowed studio during a week of storms, and the last mark was made with the flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed.",
+              "medium": "Mixed media on panel",
+              "year": "2025",
+              "series": "Long Horizons CP09",
+              "credits": "Studio Vey, with printing by North Atelier and framing by Coastline Editions",
+              "client": "A commissioning body with a very long institutional name indeed",
+              "location": "Shown at the North Atelier project space, second floor east gallery",
+              "dimensions": "220 × 180 cm (framed)",
+              "processNote": "A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note.",
+              "resourceIds": [],
+              "displayOrder": null,
+              "coverResourceId": null
+            },
+            "visibility": "public"
+          }
+        }
+      },
+      {
+        "path": "/verses/9704/showcase/runtime",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9704/showcase/works",
+        "method": "get",
+        "params": {
+          "limit": 24
+        }
+      },
+      {
+        "path": "/verses/9704/showcase/works/8102/discussion",
+        "method": "get"
+      }
+    ],
+    "overflow": false
+  }
+}

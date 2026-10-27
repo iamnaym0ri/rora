@@ -1,0 +1,6 @@
+Command: npx --no-install eslint tests/fixtures/verse-cp09-fullhost.js tests/fixtures/verse-cp09-entry.jsx tests/fixtures/verse-cp09.vite.mjs tests/contracts/verseCommandPanel.cp09-parity.test.mjs
+Worktree: C:/rw/main-b4/rora-frontend
+Source: e9d8e24f6751d26a6a3ad459137dc2a11f5b2a29
+Exit code: 0
+Errors: 0
+Warnings: 0

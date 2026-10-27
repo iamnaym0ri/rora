@@ -1,0 +1,41 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T04:11:42.076Z",
+  "ok": true,
+  "pid": "14833",
+  "value": {
+    "route": "/verse/71",
+    "active": "<body>\n    <div id=\"root\"><div class=\"cp-review-controls\"><details><summary>CP-05 isolated fixture</summary><button>resources</button><button>appearance</button><button>lifecycle</button><button>services</button><button>member</button><button>Quiet refresh</button><a href=\"?reset=1&amp;page=overview\">CP06/07</a><a href=\"?reset=1&amp;\" style=\"display: inline-block; padding: 12px;\">Reader</a><a href",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAdd-ons\nOptional tools for this Verse. Each tool explains what it reads before you switch it on.\nModeration pipeline · paused · owner-managed\nHelps staff review concerns.\nThis hasn’t reported anything yet.\nNo results yet.\nResumeDetach\nPausing stops it reading this Verse and keeps what it has produced. Detaching removes its access and reading position; results already produced stay with this Verse.\nModeration pipeline is now paused.\nAvailable to switch on\nModeration pipeline — Helps staff review concerns. (owner-managed)\nAttach",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/services",
+        "body": {}
+      },
+      {
+        "method": "post",
+        "url": "/verses/71/services/moderation_pipeline/attach",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/services",
+        "body": {}
+      },
+      {
+        "method": "post",
+        "url": "/verses/71/services/moderation_pipeline/pause",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/services",
+        "body": {}
+      }
+    ],
+    "overflow": false
+  }
+}

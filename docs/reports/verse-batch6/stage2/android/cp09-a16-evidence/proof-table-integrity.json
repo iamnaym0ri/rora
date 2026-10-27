@@ -1,0 +1,93 @@
+{
+  "input": "0384e7fbd372316993de945397e734e74d01cf62",
+  "sourceTableSha256": "c83df345528f72aa5c4fc1ab3a45b78ff96cb91557e944ca30bb58b477b333ce",
+  "tableRows": 80,
+  "iosFinalColumnExact": true,
+  "changedCells": [
+    {
+      "row": 42,
+      "column": 5,
+      "from": "S admin config owner; D server config proof supplied",
+      "to": "D supplied AdminConfig R1\u2013R2 through owner route"
+    },
+    {
+      "row": 42,
+      "column": 6,
+      "from": "S config writer; F identity callback",
+      "to": "D supplied AdminConfig R1\u2013R2; F identity callback"
+    },
+    {
+      "row": 43,
+      "column": 5,
+      "from": "S same",
+      "to": "D supplied AdminConfig R1\u2013R2"
+    },
+    {
+      "row": 43,
+      "column": 6,
+      "from": "S config; no new D claim per field",
+      "to": "D supplied AdminConfig R1\u2013R2"
+    },
+    {
+      "row": 47,
+      "column": 5,
+      "from": "S unchanged server work authority",
+      "to": "D supplied readerWorkMutationPgProof 13/13"
+    },
+    {
+      "row": 47,
+      "column": 6,
+      "from": "S unchanged; no new D claim",
+      "to": "D supplied readerWorkMutationPgProof 13/13, siblings retained"
+    },
+    {
+      "row": 51,
+      "column": 5,
+      "from": "S existing server validation/authority",
+      "to": "D supplied PW G23 through real handlers (102/102 at server f5d3f4cb)"
+    },
+    {
+      "row": 51,
+      "column": 6,
+      "from": "S existing storage; no per-field D claim",
+      "to": "D supplied G23 exact field fresh read; not rerun on laptop"
+    },
+    {
+      "row": 54,
+      "column": 5,
+      "from": "S server validation",
+      "to": "D supplied PW G23 through real handlers (102/102 at server f5d3f4cb)"
+    },
+    {
+      "row": 54,
+      "column": 6,
+      "from": "S storage; no per-field D claim",
+      "to": "D supplied G23 exact field fresh read; not rerun on laptop"
+    },
+    {
+      "row": 56,
+      "column": 5,
+      "from": "S route validation",
+      "to": "D supplied PW G23 through real handlers (102/102 at server f5d3f4cb)"
+    },
+    {
+      "row": 56,
+      "column": 6,
+      "from": "S storage; no per-field D claim",
+      "to": "D supplied G23 exact field fresh read; not rerun on laptop"
+    },
+    {
+      "row": 59,
+      "column": 5,
+      "from": "S route gate/validation; D PW policy supplied",
+      "to": "D supplied PW G23 through real handlers (102/102 at server f5d3f4cb)"
+    },
+    {
+      "row": 59,
+      "column": 6,
+      "from": "S storage; no new exact-field D claim",
+      "to": "D supplied G23 exact field fresh read; not rerun on laptop"
+    }
+  ],
+  "newSections": "CP09 appendix only; existing iOS observations unchanged"
+}

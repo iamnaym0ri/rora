@@ -1,0 +1,2 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint rora-frontend/src/blocks/features/commandPanelBlock.jsx rora-frontend/src/blocks/features/reader/useReaderRuntime.js rora-frontend/tests/fixtures/verse-cp09-fullhost.js rora-frontend/tests/fixtures/verse-cp09-entry.jsx

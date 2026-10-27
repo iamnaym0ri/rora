@@ -1,0 +1,117 @@
+# CP-09 A16 acceptance and setting proof delta
+
+26 October 2026 laptop / 27 October UTC. Product `c5ec369a4866483a3a44e06c0e2a4ca3f8c94ee2`, base `ac94b2ebbb88e879a5bf508e0aac6e415204a1ff`, server `2a31e55ec30759b0eb82c84332f706cba6caec33`. Three successive fixture-only commits have the same shared product tree. [Report](cp09-a16.md), [receipt](cp09-a16-evidence/android-install-receipt.json).
+
+This supplements, rather than replaces, the CP04/05/0607 setting chains. S = source; F = controlled fixture; D = supplied disposable-database proof, not rerun here; P = native A16 input on the isolated fixture. Every new P write uses an in-memory transport. It establishes device behaviour and client requests/results, **not backend authorization, deployed persistence or production readiness**. D attributions remain in the original tables. A later read here is a fresh request to that fixture, not a database restart.
+
+PASS means only the named acceptance clause was observed. FAIL means a reproduced product behaviour contradicts it. UNVERIFIED means the clause lacks the required observation. These were agent-scripted native tasks, not an uncoached person's usability test; no time-to-first-tap or human comprehension result is claimed. The iPhone column at source ac94b2eb remains independent, with its limits intact.
+
+## 1. Usability acceptance, line by line
+
+Task text/acceptance comes from server `cp09-proof-table.md` §3 at `f5d3f4cb88072199e204f69eda2385487801317f`, copied in [evidence](cp09-a16-evidence/cp09-server-proof-table.md). Evidence names below identify both PNG and JSON in `cp09-a16-evidence/` unless stated otherwise.
+
+| Task / register IDs | Acceptance clause | Result and exact evidence |
+|---|---|---|
+| R1 — LG-ALL-SETUP-01/02/03; CP06-SETUP-COUNT-01 | Overview shows the true remaining count | PASS P/F: final full-host owner Overview → Setup, 3 left; `setup-fullhost` shows 2/6 complete, 3 remaining, 1 not checked. Earlier missing count was fixture owner identity, corrected in fixture3. |
+| R1 | Reader applicable steps and done/to do/not checked | PASS P/F: `setup-fullhost`. |
+| R1 | Next step opens its editor | PASS P/F: Add first reference → `setup-reference-editor`. |
+| R1 | Back returns to Setup | **FAIL P: CP09-SETUP-BACK-01**. `setup-reference-back` is Resources; `setup-back2` is panel index, not Setup. |
+| R2 — LG-R-recipe-02 | Name and description show current values | PASS P: actual Reading Room identity editor; `reader-identity-saved/reopen`. |
+| R2 | Each operation has an accurate save result | PASS P/F success: name/description PATCH and notes PUT; result read in `reader-identity-saved`. Refusal/uncertainty distinguished separately in curator delta below. |
+| R2 | Fresh open shows saved values | PASS P/F: `reader-identity-reopen`, name ends CP09; description ends Verified fixture. |
+| R2 | Back returns to panel page | PASS P: native return/reopen sequence in `actions.jsonl`; dirty guard separately exercised. |
+| R3 — S2-R-NOTES; LG-R-recipe-02 | Refusal identifies Note 2 | PASS P/F: `reader-note-refused`: “Note 2 was not accepted”. |
+| R3 | No notes saved; draft kept | PASS P/F: exact notes refusal, unchanged fixture notes and retained typed field; receipt explicitly says no notes saved. No server write proof claimed from mock. |
+| R4 — LG-R-recipe-04 | Panel opens archive's own feature operation | PASS P/F: Broadsheet search “featured” → native works operation → one POST; `reader-feature-saved`. |
+| R4 | Returns to panel | PASS P: two nested Backs, `reader-feature-panel-return`. |
+| R4 | Featured work visible after fresh open | UNVERIFIED P: immediate updated work is observed; a fresh reopen of the featured list was not captured. Prior S/F/D remain. |
+| R5 — LG-R-mod-06; LG-C-mod-02/03 | Moderator sees reason and target together | PARTIAL: owner fixture sees both in `os-larger-report-detail`; moderator report task not repeated on A16. |
+| R5 | Decision updates queue with truthful result | PASS P/F for owner resolve only: `report-resolved`; moderator acceptance remains UNVERIFIED P. |
+| R5 | Second-device decision reports someone else decided | UNVERIFIED P. Existing F conflict cases carry. Launcher “Report conflict” uses an unknown/lost reply variant, not a second-device conflict, and was not used for this acceptance. |
+| R6 — LG-ALL-AUD-03; LG-ALL-mod-01; LG-ALL-AUD-07 | Member report reaches destination | PASS P/F: canonical member fixture3, `reader-member-report-entry/sent`, one POST `/verses/990884/moderation/reports`, `target_type:verse`, truthful confirmed fixture receipt. No real report sent. |
+| R6 | About has archive description and only member actions | PASS P/F: `reader-member-about`; four member permissions and no staff tool. |
+| R7 — LG-ALL-LOG-01/02; LG-ALL-DIAG-01/02 | Authored Activity shows actor/action/time | PASS scoped P/F: `os-larger-activity`; earlier technical/Back proof carried unchanged. Not a full-host activity mutation proof. |
+| R7 | Technical activity is one level down | PASS carried P/F from ac94b2eb `a16-activity-*`; source unchanged. |
+| R7 | Health availability and freshness; stale never healthy | PASS P/F: `os-larger-health`, stale summary; prior details/Back proof unchanged. |
+| H1 — LG-C-recipe-01; CP07-AUTOFOCUS-01 | Focused create page opens without keyboard | PASS P: Stage Forward Rail full host, native entry; Switchboard edit CSS200 focuses heading in `hub200-entry`. |
+| H1 | Fields and Save reachable above open keyboard | PASS P: `hub-create-field-keyboard`, `hub-stage-create-save-keyboard`; Stage Save bottom425 ≤ keyboard boundary474. CSS200 edit field bottom465.64 ≤474, `hub200-field-keyboard`; Save visible after internal scroll in `hub200-save-keyboard`. |
+| H1 | New channel listed after Save | PASS P/F: one POST `/verses/9625/rooms/1000/channels` and fresh rooms; `hub-stage-create-back2`. The earlier `hub-created` capture is a failed fixture1 route, not a pass. |
+| H1 | Back returns to list | PASS P: keyboard/nested Back handled, `hub-stage-create-back2`. |
+| H2 — LG-C-recipe-01; LG-C-mod-04 | Policy current value, change and saved result | PASS P/F: `hub-read-policy`, new Stage channel read policy changed members → mods, one PATCH; current words visible. |
+| H2 | Restricted list reflects that same channel in words | UNVERIFIED P: `restricted-channels` shows a static inherited fixture endpoint, not the newly edited channel. Fixture gap; not evidence of a production invalidation defect. |
+| H3 — LG-C-members-12; CP04-GRANTS-UNAVAILABLE-01 | Waiting summary → request | UNVERIFIED P. |
+| H3 | Approve shows grant, fresh read agrees | UNVERIFIED P; supplied D X0–X11 and original S/F retained. |
+| H3 | Withdraw retained as history, fresh read agrees | UNVERIFIED P. Unknown read separately PASS P/F `grants-unavailable`, explicitly unknown rather than empty access. |
+| H4 — LG-ALL-members-06; UX-ALL-members-03 | Named member and consequence before 30-minute timeout | PASS P/F moderator: `timeout-review`, native field changed 60 →30. |
+| H4 | Timeout shows, then none after ending | PASS P/F: `timeout-saved`, `timeout-ended`, fresh member requests. |
+| H4 | Moderator cannot act on peer | PASS P/F: `moderator-peer`, peer has no action controls. Server enforcement remains supplied D, not proven by hiding UI. |
+| H5 — LG-ALL-members-03/07; UX-ALL-members-05 | Grouped worded permissions | PASS P: `helper-permissions`, `os-larger-roles`. |
+| H5 | Assigned custom role persists on fresh open | PASS P/F: `custom-role-assigned`, `custom-role-reopen`, Helper via owner confirmation. |
+| H5 | Unknown or duplicate change refused in place | UNVERIFIED new P: prior F and physical role-refusal/CAS evidence retained; not relabelled as an exact duplicate-assignment task. |
+| H6 — LG-ALL-HOME-03; CP07-COMMENTS-STUCK-01 | Current value and result say what changed | PASS P/F for uncertain/not-applied branch: `comments-unconfirmed-visible`, `comments-settled`. Successful write branch carried source/F, not newly P. |
+| H6 | Check current setting settles without stuck control/resend | PASS P/F: one PATCH, GET returns original false, “Your change was not applied”, control enabled. |
+| S1 — LG-S-recipe-02; CP07-SHOWCASE-LINKS-01 | Wall identity opens wall editor | PASS P: Home Rail actual runtime, `showcase-statement-keyboard`. |
+| S1 | Save returns to panel page | PASS P/F: one PATCH, `showcase-statement-return`. Save above IME after internal scroll: `showcase-save-keyboard`. |
+| S1 | Fresh open shows statement | PASS P/F: `showcase-statement-reopen`, CP09 suffix. |
+| S2 — LG-S-recipe-02 | Panel opens existing work operations | PASS P: Cabinet actual work → Manage; `showcase-featured`, `showcase-series-saved`. |
+| S2 | Feature one unfeatures prior work | PASS P/F: one feature POST, fixture works8101 false/8102 true, UI featured; `showcase-featured`. Supplied D remains separate. |
+| S2 | Change series, Back returns to panel | PASS P/F: one PATCH and updated Long Horizons CP09; `showcase-series-saved`, `showcase-works-panel-return`. |
+| S3 — LG-S-res-12; LG-ALL-res-04 | Add material appears on Showcase shelf | UNVERIFIED full-host P write. Prior Add material entry and this turn's shared-resource create/attach proof are component links, not the entire Showcase journey. |
+| S3 | Held/pending status accurate, never Done | PASS scoped P/F: `resource-admission`, `appearance-held`; inherited recovery proof carries. Not a fresh native file upload this turn. |
+| S4 — LG-ALL-design-01/02; LG-ALL-res-04 | Held/refused/failed/not-found distinct with next action | PARTIAL P/F: `appearance-held/refused` prove two states only. Failed/not-found physical comparison remains UNVERIFIED. |
+| S4 | No internal token in visible outcome | PASS scoped P/F for those two captures; not an all-path security certificate. |
+| S5 — LG-S-mod-07; LG-ALL-AUD-04 | Member report reaches wall destination | PASS P/F: `showcase-member-report-sent`, one Verse9700 report POST. |
+| S5 | Leave confirms once and names Verse | PASS P/F component: `leave-confirmation`, `leave-result`, single leave POST. |
+| S5 | Lands on Main; persona kept for rejoin | UNVERIFIED P: component intercepts exit; supplied D proves retention/rejoin separately. No real leave/rejoin performed. |
+
+## 2. New physical links in the setting chains
+
+All rows retain **S declaration → S/F tier/capability → S/F destination → F request → D/I authorization → D persistence → F fresh read → F receipt → S/F Back** from their existing CP04/05/0607 table. This column adds only the specific P links observed here; it does not convert D into installed backend proof.
+
+| Settings / register IDs | Newly observed P links | Remaining links |
+|---|---|---|
+| Curator profile/favourites — CP07-IOS-CURATOR-01; LG-R-recipe-03; S2-R-FAV | Destination → two exact requests → per-operation refusal/uncertainty → retained draft. `curator-mixed-outcome` | No success/write persistence claimed; iPhone successor recheck pending. |
+| Hub create/edit — CP07-IOS-HUB-SCROLL-01; CP0607-A16-HARNESS-01; LG-C-recipe-01 | Heading/no-auto-IME → native edit → Save above IME → PATCH/create POST → fresh rooms → receipt → Back list | Four built-in tiers/custom role combinations and every field not repeated. |
+| Member timeout/end/role — LG-ALL-members-06/07 | Tier/person/consequence → request → fresh member → truthful result → re-entry (`timeout-*`, `custom-role-*`) | Edited note, built-in assignment, history older page, unknown/duplicate assignment physical gaps remain. |
+| Standalone report resolve — LG-C-mod-03; LG-R-mod-06 | Target/reason → note/confirmation → request → fresh resolved queue | Owner fixture only; moderator and concurrent-decision device proof remain. |
+| Member Verse report — LG-ALL-AUD-03; LG-ALL-mod-01; LG-S-mod-07 | Actual Reader and Showcase member entry → native form → POST → confirmed fixture receipt | No phone-to-DB or real queue mutation; report safe-area failure below. |
+| Link title / attach / detach / archive / restore — LG-ALL-res-03/05/06/08 | `resource-link-created`, `resource-edit-saved`, `resource-attached/detached/archived/restored`: requests, refreshed detail and receipt; Back list | Description-specific write, visibility, purge, report-resource and full shelf return anchor retain original gaps. |
+| Pack preview/default import — LG-ALL-res-10 | `pack-imported`: preview → default import → receipt | Alternate modes not tested; mock summary says2 while items[] empty, so actual shelf population NOT proven. |
+| Add-on connect/pause/resume — LG-ALL-SVC-01 | `addon-connected`, `addon-pause-settled`, `addon-resumed` | `addon-paused` is only confirmation. Detach and full-host target-size proof remain. |
+| Archive/Restore Verse — LG-ALL-LIFE-01 | Named confirmation → request → archived list → Restore → active; `verse-archived/restored` | Full Main integration and live dependencies unchanged/unverified. |
+| Leave — LG-ALL-AUD-04 | Named confirmation/retention explanation → one POST → action receipt | Full Main landing and persona restoration remain D, not P. |
+| Appearance admission — LG-ALL-design-01/02; CP05-PENDING-ADMISSION-CLIENT-01 | Held/refused/admission categories rendered in actual pages | File picker/upload, search, position change and every state not newly physically tested. |
+
+## 3. Normal-range OS text-size pass
+
+Original A16 font scale **1.0**, slider description2. Two native Increase commands were issued, but the effective observed scale was **1.08**, slider3: **one normal-range step**. Do not report two effective steps or 130%. The page pass used1.08; one Decrease restored1.0 immediately afterwards, verified by screenshot/UI and `font-restored-scale.txt`, then `font-final-scale.txt` after ordinary restoration. No other setting changed. Owner directive146 authorizes this range. Extreme OS sizes were not used; **CSS200 Hub** above is separate.
+
+| Requested page family | Evidence at1.08 | Finding/limit |
+|---|---|---|
+| Overview | `os-larger-overview` | Visible labels/values, no horizontal overflow. |
+| Insights | `os-larger-insights` | Same, scoped Reader serializer fixture. |
+| Health | `os-larger-health` | Stale summary still legible. |
+| Activity | `os-larger-activity` | Authored rows visible. |
+| Members roster → detail | `os-larger-members`, `os-larger-member-detail` | Named member visible. |
+| Roles editor | `os-larger-roles` | Long role/permission content scrolls internally. |
+| Reports decision | `os-larger-report-detail/decision/keyboard` | Detail, note and action accessible; resolved after confirmation. |
+| Resources detail **and edit** | `os-larger-resource-detail` | Detail observed. **Edit at1.08 unverified**; editing was subsequently observed at restored1.0. |
+| Setup | `os-larger-setup` | Counts/steps legible in component fixture; full-host count later verified at1.0. |
+| About | `os-larger-about` | Public/member information visible. |
+| Hub focused form | `os-larger-hub-form` | Heading/target accessible; full keyboard Save proof additionally at CSS200/OS1.0. |
+| Reader report sheet vs keyboard | `os-larger-reader-report-keyboard` | **FAIL CP09-A16-REPORT-SAFEAREA-01:** title/close shifted under status/top viewport. Details and Send remain reachable; document scroll stays0. |
+
+Text-scale acceptance: (1) no clipping — **FAIL** for Reader report heading; Resources edit remains unverified; (2) Save/errors reachable — scoped PASS for observed report/Hub controls, not every page's failure branch; (3) no whole-document movement — observed0, but the report sheet itself reveals off-screen; (4) every target ≥48dp — **UNVERIFIED**, component fixtures have incomplete host styling and do not certify target sizes; (5) screen-reader order and toggle announcements — **UNVERIFIED**, TalkBack was not enabled. These limits prohibit marking the full text-scale or usability gate passed.
+
+## 4. Remaining physical inventory / dispositions
+
+The original CP04/05 P cells remain authoritative wherever not explicitly advanced above. CP04 still lacks edited timeout **note**, permission-toggle write, built-in-role assignment, member history older page, exact duplicate/unknown assignment, full member-report target paths, Reader/Showcase invites and full-host invite Back, access approve/decline/withdraw, report status pagination/review/escalate/dismiss and second-device conflict. Prior action-only remove/restore and role-refusal proofs carry unchanged.
+
+CP05 still lacks the complete filter/search/type/visibility matrix, full member shelf permissions, all text/file/PDF additions and recovery branches on this source, visibility narrowing, managed-asset denial through each surface, purge/report-resource, alternate pack modes and real imported shelf contents, complete reference/material journeys, image search/position/picker and all admission states, Design Studio legacy/V1/V2 physical round-trips, add-on detach, and full-host Leave/Main/rejoin. Existing P passes are not erased; unobserved links are not inferred from shared components.
+
+CP0607 retains its exact iOS72-row evidence at ac94b2eb and source/fixture/DB chains. Missing full Main Overview/Look Into/preview/share/Library chains, all9 layouts×tiers×custom-role inventory, and owner usability acceptance remain open. Final candidate also awaits final ios-source and server-source. Freeze-changing legacy info delegation stays deferred; no extra contract request.
+
+Propose CP09-PHONE-01/CP09-TEXTSCALE-01 partial installed evidence only; CP09 and M35–M37 stay incomplete. New findings **CP09-SETUP-BACK-01** (LG-ALL-SETUP-01/02; UX-ALL-SET-01/02) and **CP09-A16-REPORT-SAFEAREA-01** (LG-ALL-mod-01; UX-ALL-AUD-05) are P2 reproduced, for coordinator scheduling. No owner action is required to understand either finding; no `blocked` handoff.
+
+C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp09-a16-proof-table.md
+C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp09-a16-evidence/

@@ -1,0 +1,156 @@
+✖ CP07-IOS-CURATOR-01: profile 422, favourites 503 keep independent outcomes (141.6045ms)
+✖ CP07-IOS-CURATOR-01: profile 503, favourites 422 keep independent outcomes (72.0515ms)
+✖ CP07-IOS-CURATOR-01: profile 403, favourites 200 keep independent outcomes (64.5104ms)
+✖ CP07-IOS-CURATOR-01: profile 200, favourites 422 keep independent outcomes (63.3115ms)
+✖ CP07-IOS-CURATOR-01: profile 200, favourites 503 keep independent outcomes (61.8298ms)
+✖ CP07-IOS-CURATOR-01: profile 503, favourites 200 keep independent outcomes (55.8553ms)
+✖ CP07-IOS-CURATOR-01: profile 408, favourites 503 keep independent outcomes (59.4254ms)
+✖ CP07-IOS-CURATOR-01: profile 422, favourites 422 keep independent outcomes (55.5552ms)
+✔ CP07-IOS-CURATOR-01: profile 200, favourites 200 keep independent outcomes (57.8773ms)
+✖ CP07-IOS-HUB-SCROLL-01: phone heading entry (55.0198ms)
+✔ CP07-IOS-HUB-SCROLL-01: desktop surface entry (52.6478ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 2
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1226.6211
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 422, favourites 503 keep independent outcomes (141.6045ms)
+  AssertionError [ERR_ASSERTION]: Neither change could be confirmed. Your edits are kept.
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:28:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 503, favourites 422 keep independent outcomes (72.0515ms)
+  AssertionError [ERR_ASSERTION]: Neither change could be confirmed. Your edits are kept.
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:28:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 403, favourites 200 keep independent outcomes (64.5104ms)
+  AssertionError [ERR_ASSERTION]: Favourite works saved. Profile changes could not be confirmed; your edits are kept.
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:28:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 200, favourites 422 keep independent outcomes (63.3115ms)
+  AssertionError [ERR_ASSERTION]: Profile saved. Favourite works could not be confirmed; your choices are kept.
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:28:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 200, favourites 503 keep independent outcomes (61.8298ms)
+  AssertionError [ERR_ASSERTION]: Profile saved. Favourite works could not be confirmed; your choices are kept.
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:28:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 503, favourites 200 keep independent outcomes (55.8553ms)
+  AssertionError [ERR_ASSERTION]: Favourite works saved. Profile changes could not be confirmed; your edits are kept.
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:28:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 408, favourites 503 keep independent outcomes (59.4254ms)
+  AssertionError [ERR_ASSERTION]: Neither change could be confirmed. Your edits are kept.
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:28:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 422, favourites 422 keep independent outcomes (55.5552ms)
+  AssertionError [ERR_ASSERTION]: Neither change could be confirmed. Your edits are kept.
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:28:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:34:39
+✖ CP07-IOS-HUB-SCROLL-01: phone heading entry (55.0198ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'surface'
+  - 'heading'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:39:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'surface',
+    expected: 'heading',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
