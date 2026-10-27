@@ -17,3 +17,12 @@
 .cp-leave-actions button { min-height: 44px; padding: 12px 16px; border: 1px solid var(--cmd-line); border-radius: 12px; background: transparent; color: inherit; font: inherit; }
 .cp-leave-actions .cp-leave-primary { background: var(--cmd-body-color); color: var(--cmd-panel); border-color: var(--cmd-body-color); font-weight: 650; }
 @media (prefers-reduced-motion: reduce) { .cp-choice .cp-choice-sheet { transition: none; } }
+
+/* A centred overlay for short information (owner, 27 Oct). */
+.cp-choice .main-mobile-sheet-layer.is-center { align-items: center; justify-content: center; padding: 24px 16px; }
+.cp-choice .cp-choice-sheet.is-center { width: min(100%, 480px); max-height: 80dvh; border-radius: 20px; padding: 4px 20px 24px; animation: cp-center-in .2s ease-out; }
+.cp-choice .cp-choice-sheet.is-center .main-mobile-sheet-handle { display: none; }
+.cp-choice .cp-choice-sheet.is-center .main-mobile-sheet-header { padding-top: 16px; }
+.cp-choice .cp-choice-sheet.is-center.is-closing { transform: none !important; opacity: 0; transition: opacity .18s ease-out; }
+@keyframes cp-center-in { from { opacity: 0; transform: scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .cp-choice .cp-choice-sheet.is-center { animation: none; } }

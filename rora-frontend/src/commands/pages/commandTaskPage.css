@@ -57,3 +57,24 @@
 .cp-info-detail { padding: .75rem 0; }
 .cp-info-detail summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 .cp-info-detail summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Owner, 27 Oct: members carry their picture, as tall as the row's text. */
+.cp-task-page .cp-task-row > .cp-member-avatar { flex: none; width: 48px; height: 48px; }
+.cp-task-page .cp-member-avatar { display: block; background: #000; }
+.cp-task-heading > .cp-member-avatar { flex: none; width: 56px; height: 56px; }
+.cp-task-heading-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.cp-task-heading-meta { color: var(--cmd-meta-color, inherit); font-size: var(--cp-detail); overflow-wrap: anywhere; }
+.cp-task-page .cp-member-bio { margin-top: 12px; }
+/* A member's page is about that member: the section's own controls wait. */
+.v-command-panel-content:has([data-member-open]) [data-role="command-panel-section-controls"] { display: none; }
+/* Refresh turns while it reads, then confirms with a toast. */
+.cp-task-page .cp-task-refresh[data-spinning] svg { animation: cp-refresh-turn .65s linear infinite; }
+@keyframes cp-refresh-turn { to { transform: rotate(-360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .cp-task-page .cp-task-refresh[data-spinning] svg { animation: none; opacity: .55; }
+}
+/* A choice sheet opened from inside a page keeps its own row style. */
+.cp-task-page .cp-choice-options button { min-height: 52px; border: 0; border-bottom: 1px solid var(--cmd-line); border-radius: 0; background: transparent; padding: 14px 4px; }
+/* A confirmation raised inside a Verse page (z 99999) shows above it; Main's
+ * own layering is unchanged because this applies only while one is open. */
+body:has(.v-overlay-root) .rora-confirmation-pill { z-index: 100000; }

@@ -127,6 +127,14 @@ import {
 } from "./commandPanelAudienceSections.jsx";
 import "../../verse.css";
 
+// The Verse's own name for a phone page subtitle ("caser Overview").
+const phoneVerseTitle = (rawPayload, verseName) => [rawPayload?.verse?.name, rawPayload?.name, verseName]
+  .find((value) => typeof value === "string" && value.trim())?.trim() || "This Verse";
+// A phone page's subtitle where it differs from its section name.
+const PHONE_PAGE_SUBTITLES = Object.freeze({ about: "About Page" });
+// Every recipe's "report this Verse" command, whatever the recipe calls it.
+const isVerseReport = (cmd) => cmd?.intent === "OPEN_REPORT_TARGET_SHEET" && cmd?.payload?.target_type === "verse";
+
 // Icons are platform chrome; section names, labels, groups and availability
 // come from the compiled operations contract.
 const SECTION_ICONS = Object.freeze({
@@ -196,6 +204,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     // write any more than it changes the write.
     refreshVerseRooms,
     refreshRecipeState,
+    verseName,
   } = useVerse();
 
   const [query, setQuery] = useState(String(payload?.initialQuery || ""));
@@ -897,6 +906,13 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     }
   }, [flat, activeIndex, runCommand, runTerminalInput, goBack, showDataSection, query, selectionExplicit]);
 
+  // Phone page titles (owner, 27 Oct): the header names the section and the
+  // page's subtitle carries this Verse's name, caser Overview.
+  const activeSectionLabel = phonePage && effectiveActiveSection === 'recipe' ? 'Content and identity'
+    : (visibleSections.find((section) => section.key === effectiveActiveSection)?.label || 'Verse Home');
+  const phoneCrumb = phonePage && phoneSection && !query.trim() ? activeSectionLabel : null;
+  const phoneHeadline = `${phoneVerseTitle(rawPayload, verseName)} ${PHONE_PAGE_SUBTITLES[effectiveActiveSection] || activeSectionLabel}`;
+
   const phoneTaskPage = phonePage && phoneSection && (
     (showModerationServices && reportsAvailable)
     || (showAnalytics && Boolean(activeSectionPayload?.channelId))
@@ -980,7 +996,9 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             in every Verse, centred. Its index has no Back; a page inside it
             has a bare <. The lit >_ button at the far right closes it. */}
         {phonePage && phoneSection && <button type="button" className="rd-command-back" onClick={goBack} aria-label="Back to Command Panel"><ChevronLeft size={28} strokeWidth={2} aria-hidden="true" /></button>}
-        {phonePage && <div className="rd-command-name">Command Panel</div>}
+        {/* Owner, 27 Oct: inside a page the title names it, Command Panel/Overview,
+            so the page itself no longer repeats its section name. */}
+        {phonePage && <div className="rd-command-name" data-crumb={phoneCrumb ? (phoneCrumb.length > 10 ? 'long' : 'short') : undefined}>{phoneCrumb ? <>Command Panel<span className="rd-command-crumb">/{phoneCrumb}</span></> : 'Command Panel'}</div>}
         {phonePage && <button type="button" className="rd-command-toggle" onClick={close} aria-pressed="true" aria-label="Close Command Panel"><VerseCommandIcon /></button>}
         <span className="v-command-panel-head-glyph" aria-hidden="true">
           {panelTier === PANEL_TIER.OPERATOR
@@ -1081,7 +1099,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
           <div className="v-command-panel-section-headline" data-role="command-panel-section-heading">
             {query
                 ? (phonePage ? `Results for "${query}"` : `Terminal suggestions for "${query}"`)
-              : (phonePage && effectiveActiveSection === 'recipe' ? 'Content and identity' : (visibleSections.find((section) => section.key === effectiveActiveSection)?.label || "Verse Home"))}
+              : (phonePage ? phoneHeadline : (visibleSections.find((section) => section.key === effectiveActiveSection)?.label || "Verse Home"))}
           </div>
           {<CommandTerminalResult
             result={terminalResult}
@@ -1192,7 +1210,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
           )}
           {!showDataSection && grouped.map((group) => (
             <div className="v-command-panel-group" key={group.key} data-group={group.key}>
-              <div className="v-command-panel-group-label">{group.label}</div>
+              {/* On a phone page a single group is the page itself: its name is the subtitle. */}
+              {(!phonePage || query || grouped.length > 1) && <div className="v-command-panel-group-label">{group.label}</div>}
               {group.items.map((cmd) => {
                 const flatIdx    = flat.indexOf(cmd);
                 const isActive   = flatIdx === activeIndex;
@@ -1244,7 +1263,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                           {sourceTag}
                         </span>
                       )}
-                      <span className="v-command-panel-item-label">{cmd.label}</span>
+                      <span className="v-command-panel-item-label">{phonePage && isVerseReport(cmd) ? "Report this Verse" : cmd.label}</span>
                       {cmd.badge != null && (
                         <span className="v-command-panel-item-badge" aria-hidden="true">
                           {cmd.badge}
@@ -1263,12 +1282,12 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                         )}
                       </span>
                     </span>
-                    {(cmd.description || cmd.disabledReason) && (
+                    {(cmd.description || cmd.disabledReason || (phonePage && isVerseReport(cmd))) && (
                       <span
                         id={describedBy}
                         className="v-command-panel-item-reason"
                       >
-                        {cmd.disabledReason || cmd.description}
+                        {cmd.disabledReason || cmd.description || "Flag this shared space for review."}
                       </span>
                     )}
                   </button>

@@ -45,3 +45,43 @@
 .v-command-panel-design .cp-task-page :is(.v-command-panel-design-preview-label,.v-command-panel-design-preview-label small,.v-command-panel-design-search-wrap small,.v-command-panel-design-search-wrap span) { font: inherit; color: var(--cmd-meta-color); letter-spacing: normal; text-transform: none; }
 .v-command-panel-design .cp-task-page input[type=range] { accent-color: var(--cmd-body-color); padding: 0; }
 @media (max-width: 360px) { .v-command-panel-resources .v-command-panel-resources-toolbar { grid-template-columns: minmax(0,1fr); } }
+
+/* Owner, 27 Oct: one filter button inside the search field, lit while any
+ * filter is on; the filters themselves open in a sheet in the Verse's colours. */
+.v-command-panel-resources .v-command-panel-resource-search { position: relative; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-search input { padding-right: 52px; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 36px; height: 36px; min-width: 0; min-height: 0; padding: 0;
+  border: 1px solid var(--cmd-line); border-radius: 50%; background: transparent; color: var(--cmd-meta-color);
+}
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn::after { content: ""; position: absolute; inset: -4px; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn[data-active] { background: var(--cmd-body-color); border-color: var(--cmd-body-color); color: var(--cmd-panel); }
+.cp-resource-filters .cp-resource-filter-group + .cp-resource-filter-group { margin-top: 12px; }
+.cp-resource-filters .cp-resource-filter-group h3 { margin: 8px 0 4px; font: 500 .9375rem/1.4 var(--cmd-font-body, inherit); color: var(--cmd-meta-color); }
+.cp-resource-filters .cp-choice-options button[aria-pressed=true] { color: var(--cmd-body-color); }
+.cp-resource-filters .cp-leave-actions { padding-top: 20px; }
+/* The read-only line is the list's subtitle, with its circular info button. */
+.v-command-panel-resources .v-command-panel-resource-createbar { align-items: center; }
+.v-command-panel-resources .v-command-panel-resource-subtitle {
+  flex: 0 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere;
+  font: 600 1.125rem/1.35 var(--cmd-font-title, inherit); color: var(--cmd-title-color, var(--cmd-body-color));
+  letter-spacing: 0; text-transform: none;
+}
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-info-btn {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0;
+  border: 1px solid var(--cmd-line); border-radius: 50%; background: transparent; color: var(--cmd-body-color);
+}
+.v-command-panel-resource-storage-note { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.v-command-panel-resource-storage-note p { margin: 0; }
+/* The read-only subtitle keeps its info button beside it, wrapping its own words. */
+.v-command-panel-resources .v-command-panel-resource-createbar:has(> .v-command-panel-resource-subtitle) { flex-wrap: nowrap; justify-content: flex-start; }
+/* Filters as pills: every choice in view, the chosen one filled. */
+.cp-resource-filters .cp-resource-filter-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-resource-filters .cp-resource-filter-options button {
+  min-height: 44px; padding: 10px 16px; border: 1px solid var(--cmd-line); border-radius: 999px;
+  background: transparent; color: var(--cmd-body-color); font: inherit; overflow-wrap: anywhere; text-align: center;
+}
+.cp-resource-filters .cp-resource-filter-options button[aria-pressed=true] { background: var(--cmd-body-color); border-color: var(--cmd-body-color); color: var(--cmd-panel); font-weight: 600; }
+.cp-resource-filters .cp-resource-filter-options button:focus-visible { outline: 2px solid var(--cmd-body-color); outline-offset: 2px; }
+.cp-resource-filters .cp-leave-actions button { width: 100%; }

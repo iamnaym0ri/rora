@@ -346,6 +346,24 @@
     border: 1px solid var(--rd-tx); border-radius: 50%; background: var(--rd-tx); color: var(--rd-bg); cursor: pointer;
   }
   .rd-command-page .v-command-panel-head > .v-command-panel-search { grid-column: 1 / -1; grid-row: 2; }
+  /* Owner, 27 Oct: inside a page the title reads Command Panel/Overview. A
+   * long section name steps the size down and may take a second line. */
+  .rd-command-page .v-command-panel-head > .rd-command-name[data-crumb] { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rd-command-page .v-command-panel-head > .rd-command-name[data-crumb="long"] { font-size: 16px; line-height: 1.2; white-space: normal; overflow-wrap: normal; text-wrap: balance; }
+  /* The section's name is in the title, so a page that draws its own
+   * heading starts with it, and the headline only stands in for pages that
+   * have none. Visible Back buttons inside pages go: native Back and the
+   * edge swipe already step back through them. */
+  .rd-command-page .v-command-panel-content > .v-command-panel-section-headline:has(+ :is(.cp-task-page, .v-command-panel-resources, .v-command-panel-design)) { display: none; }
+  .rd-command-page .cp-task-heading > .cp-task-back { display: none; }
+  /* A headline that stands in for a page title looks like one. */
+  .rd-command-page .v-command-panel-section-headline {
+    overflow-wrap: anywhere; min-height: 0; padding-block: 20px 4px; padding-inline: 0; border-bottom: 0;
+    font: 650 1.375rem/1.3 var(--cmd-font-title, var(--rd-ui));
+  }
+  /* The recipe/platform source letter is a catalogue detail, not a label. */
+  .rd-command-page .v-command-panel-item-source { display: none; }
+  .rd-command-page .v-command-panel-item-reason { padding-left: 0; }
   /* Exit Verse leaves the Verse: a danger border says so. */
   .rd-command-page .v-command-panel-section-btn.v-command-panel-index-exit { border: 1px solid color-mix(in srgb, var(--rora-danger, #d14b4b) 42%, transparent); }
 

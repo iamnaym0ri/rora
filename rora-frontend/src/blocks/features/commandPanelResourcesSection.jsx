@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Archive,
   ExternalLink,
+  Funnel,
   FileText,
   Flag,
   FolderOpen,
@@ -38,6 +39,8 @@ import { DESTRUCTIVE_ACTION, confirmDestructive } from "../../commands/commandCo
 import { resolveAttachmentScopeTargets } from "../../commands/commandPanelContract.js";
 
 import { CommandTaskPage } from "../../commands/pages/CommandTaskPage.jsx";
+import { MobileBottomSheet } from "../../main/mobile/MobileOverlayPrimitives.jsx";
+import "../../commands/pages/commandChoice.css";
 import CommandLeaveSheet from "../../commands/pages/CommandLeaveSheet.jsx";
 import { useCommandPageBack } from "../../commands/pages/commandPageGuard.js";
 import useCommandOperation from "../../commands/pages/useCommandOperation.js";
@@ -196,6 +199,7 @@ export default function CommandPanelResourcesSection({
   const [typeFilter, setTypeFilter] = useState("");
   const [visibilityFilter, setVisibilityFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("active");
+  const filtersActive = (typeFilter ? 1 : 0) + (visibilityFilter ? 1 : 0) + (statusFilter !== "active" ? 1 : 0);
   const [selectedId, setSelectedId] = useState(null);
   const [detail, setDetail] = useState(null);
   const [links, setLinks] = useState([]);
@@ -224,6 +228,9 @@ export default function CommandPanelResourcesSection({
     return () => cancelAnimationFrame(frame);
   }, [formError, busy, operation.pending]);
   const [showStorageNote, setShowStorageNote] = useState(initialAction === "storageNote");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterButtonRef = useRef(null);
+  const infoButtonRef = useRef(null);
   // XR-R1 — official starter pack import surface, opened from the createbar or a
   // command (resourceAction "importPack"). Imported items become normal local
   // resources, so import success just refreshes the library.
@@ -1118,7 +1125,7 @@ export default function CommandPanelResourcesSection({
         {mode ? renderCreateForm() : detailStatus === 'loading' ? <p role="status">Loading resource…</p> : detailStatus === 'error' ? <p role="alert">This resource couldn’t be loaded. Return to the library to try again.</p> : renderDetail()}
       </CommandTaskPage>}
       <div hidden={!!(mode || selectedId || showPacks)}>
-      <CommandTaskPage title="Resources" description="Shared links, notes and files. Choose an item to open or manage it.">
+      <CommandTaskPage verseScoped title="Resources" description="Shared links, notes and files. Choose an item to open or manage it.">
       <div className="v-command-panel-resources-toolbar">
         <label className="v-command-panel-resource-search">
           <Search size={15} strokeWidth={2} aria-hidden="true" />
@@ -1130,21 +1137,45 @@ export default function CommandPanelResourcesSection({
             placeholder="Search resources…"
             data-role="resource-search-input"
           />
+          {/* The three filters live behind one button inside the field
+              (owner, 27 Oct). Lit while any filter differs from its default. */}
+          <button type="button" ref={filterButtonRef} className="v-command-panel-resource-filter-btn"
+            aria-label={filtersActive ? `Filters, ${filtersActive} on` : "Filters"} aria-haspopup="dialog" aria-expanded={filtersOpen}
+            data-active={filtersActive ? "true" : undefined} data-role="resource-filter-open" onClick={() => setFiltersOpen(true)}>
+            <Funnel size={17} strokeWidth={2} aria-hidden="true" />
+          </button>
         </label>
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Resource type" data-role="resource-type-filter">
-          <option value="">All types</option>
-          {RESOURCE_TYPES.map((type) => <option key={type} value={type}>{TYPE_LABELS[type]}</option>)}
-        </select>
-        <select value={visibilityFilter} onChange={(e) => setVisibilityFilter(e.target.value)} aria-label="Resource visibility" data-role="resource-visibility-filter">
-          <option value="">All visibility</option>
-          {RESOURCE_VISIBILITIES.map((visibility) => <option key={visibility} value={visibility}>{VISIBILITY_LABELS[visibility]}</option>)}
-        </select>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Resource status" data-role="resource-status-filter">
-          <option value="active">Active</option>
-          <option value="archived">Archived</option>
-        </select>
-
       </div>
+      <span className="cp-choice">
+        <MobileBottomSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} returnFocus={() => filterButtonRef.current}
+          title="Filter resources" labelledBy="cp-resource-filters-title" handleLabel="filters" className="cp-choice-sheet cp-resource-filters">
+          {[
+            { key: "type", label: "Type", value: typeFilter, set: setTypeFilter, role: "resource-type-filter",
+              options: [{ value: "", label: "All types" }, ...RESOURCE_TYPES.map((type) => ({ value: type, label: TYPE_LABELS[type] }))] },
+            { key: "visibility", label: "Visibility", value: visibilityFilter, set: setVisibilityFilter, role: "resource-visibility-filter",
+              options: [{ value: "", label: "All visibility" }, ...RESOURCE_VISIBILITIES.map((visibility) => ({ value: visibility, label: VISIBILITY_LABELS[visibility] }))] },
+            { key: "status", label: "Status", value: statusFilter, set: setStatusFilter, role: "resource-status-filter",
+              options: [{ value: "active", label: "Active" }, { value: "archived", label: "Archived" }] },
+          ].map((group) => (
+            <section key={group.key} className="cp-resource-filter-group" data-role={group.role} aria-label={group.label}>
+              <h3>{group.label}</h3>
+              <div className="cp-resource-filter-options" role="group" aria-label={group.label}>
+                {group.options.map((option) => {
+                  const on = String(option.value) === String(group.value);
+                  return <button key={option.value || "all"} type="button" aria-pressed={on} data-value={option.value}
+                    onClick={() => group.set(option.value)}>
+                    {option.label}
+                  </button>;
+                })}
+              </div>
+            </section>
+          ))}
+          <div className="cp-leave-actions">
+            <button type="button" className="cp-leave-primary" onClick={() => setFiltersOpen(false)}>Show resources</button>
+            {filtersActive > 0 && <button type="button" onClick={() => { setTypeFilter(""); setVisibilityFilter(""); setStatusFilter("active"); }}>Clear filters</button>}
+          </div>
+        </MobileBottomSheet>
+      </span>
 
       {initialPlacement?.scopeType && (
         <div className="v-command-panel-resource-warning" data-role="resource-placement-focus" data-scope={lower(initialPlacement.scopeType)}>
@@ -1173,22 +1204,28 @@ export default function CommandPanelResourcesSection({
             <button type="button" disabled={!canManage || !!operation.pending} onClick={() => { rememberOrigin(); setShowPacks(true); }} data-role="resource-import-pack"><Package size={15} strokeWidth={2} aria-hidden="true" /> Import starter pack</button>
           </>
         ) : (
-          <span data-role="resource-readonly-banner">
-            {mineOnly ? "Resources added from your account in this Verse." : "Shared resources available in this Verse."}
-          </span>
+          <h3 className="v-command-panel-resource-subtitle" data-role="resource-readonly-banner">
+            {mineOnly ? "Resources added from your account in this Verse" : "Shared resources available in this Verse"}
+          </h3>
         )}
-        <button type="button" className="ghost" onClick={() => setShowStorageNote((v) => !v)} data-role="resource-storage-note-toggle" aria-label="About resource storage" aria-expanded={showStorageNote}>
+        <button type="button" ref={infoButtonRef} className="v-command-panel-resource-info-btn" onClick={() => setShowStorageNote(true)}
+          data-role="resource-storage-note-toggle" aria-label="About resource storage" aria-haspopup="dialog" aria-expanded={showStorageNote}>
           <Info size={18} aria-hidden="true" />
         </button>
       </div>
 
-      {showStorageNote && (
-        <div className="v-command-panel-resource-warning" data-role="resource-storage-note">
-          <p>{PRIVATE_FILE_NOTE}</p>
-          <p>{PUBLIC_FILE_WARNING}</p>
-          <p>{LEGACY_PUBLIC_FILE_NOTE}</p>
-        </div>
-      )}
+      {/* The storage notes open in the middle of the screen (owner, 27 Oct). */}
+      <span className="cp-choice">
+        <MobileBottomSheet open={showStorageNote} onClose={() => setShowStorageNote(false)} returnFocus={() => infoButtonRef.current}
+          title="About resource storage" labelledBy="cp-resource-storage-title" handleLabel="storage notes" placement="center" swipeToClose={false}
+          className="cp-choice-sheet cp-center-sheet">
+          <div className="v-command-panel-resource-storage-note" data-role="resource-storage-note">
+            <p>{PRIVATE_FILE_NOTE}</p>
+            <p>{PUBLIC_FILE_WARNING}</p>
+            <p>{LEGACY_PUBLIC_FILE_NOTE}</p>
+          </div>
+        </MobileBottomSheet>
+      </span>
 
 
 

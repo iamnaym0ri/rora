@@ -76,7 +76,12 @@ export function CommandPanelRecipeControlsSection({
     </CommandTaskPage>;
     const roomControl = sectionControls.find(control => control.key === 'rooms');
     const rooms = Array.isArray(verseRooms) ? verseRooms : [];
-    return <CommandTaskPage title={roomControl ? 'Rooms and channels' : 'Settings'}>
+    // An empty "Settings" block under another page's content reads as broken
+    // (owner, 27 Oct): with nothing to list, it is not drawn at all.
+    const listed = sectionControls.some(control => control.commandIds.some(id => commandById.has(id)
+      && (!roomControl || !['owner:edit-room', 'owner:edit-channel'].includes(id))));
+    if (!roomControl && !listed) return null;
+    return <CommandTaskPage title={roomControl ? 'Rooms and channels' : 'Settings'} data-role="command-panel-section-controls">
       {roomControl && <CommandTaskGroup title="Your rooms">{rooms.map(room => <section key={room.id}>
         <CommandTaskRow label={room.name} description={room.topic || 'Room settings'}
           disabled={!commandById.get('owner:edit-room')?.enabled}

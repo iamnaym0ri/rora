@@ -346,12 +346,14 @@ export function CommandPanelVerseLifecycleControl({ actor }) {
   return <CommandVerseLifecyclePage verseId={verseId} verseName={verseName} actor={actor} />;
 }
 
+// About shows the Verse and what your role allows (owner, 27 Oct); your own
+// Verse profile lives on Overview.
 export function CommandPanelAboutSection({ actor }) {
-  const { verseName, rawPayload, verseManifest, ownerUserId, memberCount, userSubAccount } = useVerse();
+  const { verseName, rawPayload, verseManifest, ownerUserId, memberCount } = useVerse();
   const facts = verseFacts({ verseName, rawPayload, verseManifest, ownerUserId, memberCount });
   return <div className="v-command-panel-audience" data-role="command-panel-about">
     <VerseIdentity facts={facts} />
-    {actor?.isInsider && <><MemberIdentity actor={actor} userSubAccount={userSubAccount} /><MemberCapabilities actor={actor} recipeKey={verseManifest?.recipe?.key} /></>}
+    {actor?.isInsider && <MemberCapabilities actor={actor} recipeKey={verseManifest?.recipe?.key} />}
     {!actor?.isInsider && <p className="cp-task-description">You’re visiting. Only public information is shown here.</p>}
   </div>;
 }
