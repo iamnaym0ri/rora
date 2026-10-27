@@ -1,0 +1,116 @@
+TAP version 13
+# Subtest: real compiled entry opens with canonical raw statement, without builder_config
+not ok 1 - real compiled entry opens with canonical raw statement, without builder_config
+  ---
+  duration_ms: 143.263628
+  type: 'test'
+  location: '/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/client-review-411d40c7-evidence/real-entry.test.mjs:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + ''
+    - 'Current canonical statement'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Current canonical statement'
+  actual: ''
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/client-review-411d40c7-evidence/real-entry.test.mjs:36:99)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: unchanged Save sends no PATCH and cannot clear the current statement
+not ok 2 - unchanged Save sends no PATCH and cannot clear the current statement
+  ---
+  duration_ms: 274.395564
+  type: 'test'
+  location: '/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/client-review-411d40c7-evidence/real-entry.test.mjs:37:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/client-review-411d40c7-evidence/real-entry.test.mjs:37:320)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: post-save editor uses compiled response and survives fresh entry without local builder_config
+not ok 3 - post-save editor uses compiled response and survives fresh entry without local builder_config
+  ---
+  duration_ms: 716.559912
+  type: 'test'
+  location: '/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/client-review-411d40c7-evidence/real-entry.test.mjs:38:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    confirmed canonical projection should be consumed
+    + actual - expected
+    
+    + 'Current canonical statement'
+    - 'Canonical new statement'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Canonical new statement'
+  actual: 'Current canonical statement'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/client-review-411d40c7-evidence/real-entry.test.mjs:38:994)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: stale builder_config injected by a Design update cannot override canonical statement
+not ok 4 - stale builder_config injected by a Design update cannot override canonical statement
+  ---
+  duration_ms: 256.53113
+  type: 'test'
+  location: '/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/client-review-411d40c7-evidence/real-entry.test.mjs:39:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'FROZEN PRE-CUTOVER'
+    - 'Current canonical statement'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Current canonical statement'
+  actual: 'FROZEN PRE-CUTOVER'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/client-review-411d40c7-evidence/real-entry.test.mjs:39:241)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: blank raw tagline remains blank, distinct from description fallback
+ok 5 - blank raw tagline remains blank, distinct from description fallback
+  ---
+  duration_ms: 125.942598
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 1
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2430.18358
