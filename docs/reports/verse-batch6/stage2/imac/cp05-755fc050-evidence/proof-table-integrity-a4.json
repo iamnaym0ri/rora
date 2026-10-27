@@ -1,0 +1,11 @@
+{
+  "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+  "rows": 53,
+  "originalAndroidCellsRetained": true,
+  "originalColumns": 11,
+  "amendedColumns": 12,
+  "headerAndSeparatorColumnsMatch": true,
+  "iOSCells": 53,
+  "ordinaryInstalled": true,
+  "scope": "Only added independent iOS column and note; all 583 original Android cells checked against exact git-show source. Prior prefix-only check missed the separator defect; old receipt retained as historical."
+}

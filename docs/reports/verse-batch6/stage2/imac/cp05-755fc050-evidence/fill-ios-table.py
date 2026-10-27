@@ -1,9 +1,9 @@
 from pathlib import Path
-import json
+import json, subprocess
 E=Path(__file__).resolve().parent
 root=Path('/Users/josh/Projects/rora-main-b4')
 rel=Path('docs/reports/verse-batch6/stage2/android/cp05-setting-proof-table.md')
-original=(root/'.b6-builds/cp05-round-755fc050'/rel).read_text()
+original=subprocess.check_output(['git','show','755fc0508d7913c6d3e18ad94a4e54aab6281685:'+str(rel)],cwd=root,text=True)
 values=[
 'P/F member shelf rendered with shared rows; visitor refused; custom resource manager rendered. `resources-tier-*`. Real shared-shelf route entry remains host gap.',
 'P/F native Load more beyond50 and search item62 passed. CP05-IOS-01: quiet refresh while detail open drops loaded page/return position. `resource-page2-*`, `resource-search-return`.',
@@ -62,18 +62,21 @@ values=[
 assert len(values)==53
 lines=[];i=0;oldrows=[];newrows=[]
 for l in original.splitlines():
- if l.startswith('| Setting / register ID '):l=l[:-1]+' iOS independent review |'
+ if l.startswith('| Setting / register ID '):l=l+' iOS independent review |'
  elif l.startswith('|---'):l=l+'---|'
  elif l.startswith('| '):
-  oldrows.append(l);newrows.append(l);l=l[:-1]+' '+values[i]+' |';i+=1
+  oldrows.append(l);l=l+' '+values[i]+' |';newrows.append(l);i+=1
  lines.append(l)
 assert i==53
 lines.append('''
-## Independent iOS review — 26 Oct 2026, retries a2/a3
+## Independent iOS review — 26 Oct 2026, retries a2/a3/a4
 
-Exact client755fc050, delta3c2f9194; shared treee3f87d82. **Fixture review complete; ordinary restoration blocked by owner use (CP05-IOS-OWNER-USE-01), final round-parity verdict pending.** Findings CP05-IOS-01 pagination (P2) and CP05-IOS-02 stale receipt (P3), batched into increment4. Earlier Android text/cells are retained verbatim; the earlier pending-iPhone sentence above is superseded by this column. P/F means native interaction on isolated fixture data, not backend persistence or full recipe-host proof. The ordinary artifact is built but not installed; native evidence comes from the isolated fixture. Unobserved paths are not certified by either build or installation.
+Exact client755fc050, delta3c2f9194; shared treee3f87d82. **Review complete with changes required: CP05-IOS-01 pagination (P2) and CP05-IOS-02 stale receipt (P3), batched into increment4.** Ordinary ZIP58886836 is now installed in place; all152 assets match, fixture absent, account28/session and six draft/action rows preserved, final Feed observed. CP05-IOS-OWNER-USE-01 is resolved for this restore. Earlier Android text/cells are retained verbatim; the earlier pending-iPhone sentence above is superseded by this column. P/F means native interaction on isolated fixture data, not backend persistence or full recipe-host proof. Unobserved paths are not certified by either build or installation. The a4 report-only correction restores the missing separator before this iOS column; actual column counts and all original cells are checked in proof-table-integrity-a4.json.
 
 Artifacts in the iOS cells are relative to [iMac evidence](../imac/cp05-755fc050-evidence/), with paired PNG/JSON where named, and full findings/method/limits in the [iPhone review](../imac/cp05-755fc050-review.md). CP04-IOS-01/02 and the named S2-23 paths are reviewed/installed at the stated scope. CP05-IOS-PROOF-01 covers the missing full-host/edge/entry paths, native selectors/picker, all-tier/layout population, unchanged Design Studio/Reader paths and lost-response paths explicitly noted in cells.200% is physical CSS stress, not OS Dynamic Type. No owner acceptance or production readiness inferred. Existing CP04 proof gaps remain open.
 ''')
-(root/rel).write_text('\n'.join(lines)+'\n')
-(E/'proof-table-integrity-final.json').write_text(json.dumps({'client':'755fc0508d7913c6d3e18ad94a4e54aab6281685','rows':i,'originalAndroidCellsRetained':oldrows==newrows,'iOSCells':len(values),'scope':'Only added independent iOS column and note; no original Android evidence cell changed'},indent=2)+'\n')
+(root/rel).write_text('\n'.join(lines).rstrip()+'\n')
+cells=lambda row:row.strip().split('|')[1:-1]
+assert all(len(cells(a))==11 and len(cells(b))==12 and cells(a)==cells(b)[:11] for a,b in zip(oldrows,newrows))
+assert all(len(cells(l))==12 for l in lines if l.startswith('|'))
+(E/'proof-table-integrity-a4.json').write_text(json.dumps({'client':'755fc0508d7913c6d3e18ad94a4e54aab6281685','rows':i,'originalAndroidCellsRetained':True,'originalColumns':11,'amendedColumns':12,'headerAndSeparatorColumnsMatch':True,'iOSCells':len(values),'ordinaryInstalled':True,'scope':'Only added independent iOS column and note; all 583 original Android cells checked against exact git-show source. Prior prefix-only check missed the separator defect; old receipt retained as historical.'},indent=2)+'\n')

@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-27T00:49:14.475Z",
+  "origin": "capacitor://app.rorasocial.com",
+  "path": "/profile/iamnaym0ri",
+  "fixture": false,
+  "tabs": [
+    {
+      "tag": "BUTTON",
+      "label": "Feed",
+      "text": "",
+      "rect": {
+        "x": 45,
+        "y": 806,
+        "width": 42,
+        "height": 42,
+        "top": 806,
+        "right": 87,
+        "bottom": 848,
+        "left": 45
+      }
+    }
+  ]
+}

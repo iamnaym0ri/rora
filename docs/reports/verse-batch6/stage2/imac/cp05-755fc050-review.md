@@ -1,8 +1,8 @@
 # CP-05 iPhone delta review — 755fc050
 
-26 October 2026. **Blocked at ordinary-build restoration: CP05-IOS-OWNER-USE-01.** The completed fixture review found CP05-IOS-01 (P2) and CP05-IOS-02 (P3), to ride in increment 4 per coordinator directive. No final round-parity verdict is published yet. CP04-IOS-01/02 corrections pass the scoped native recheck. This is a review of the exact client round, not release approval, all-setting certification or owner acceptance. No product/native/shared-client files changed by iMac.
+26 October 2026. **CHANGES REQUIRED on client755fc050: CP05-IOS-01 (P2) and CP05-IOS-02 (P3), to ride in increment 4 per coordinator directive.** The ordinary build is now installed in place, all152 installed assets match, account28/session and all six draft/failed-action rows are preserved, and the phone is on Feed with automation stopped. CP05-IOS-OWNER-USE-01 is resolved for this restoration. CP04-IOS-01/02 corrections pass the scoped native recheck. This is a review of the exact client round, not release approval, all-setting certification or owner acceptance. No product/native/shared-client files changed by iMac.
 
-Task `imac-adapt-round`, execution `imac-mvpt8g8i-ahw1r`, owner retries a2/a3; current validated rebind #932 / `a80d52b4-97b4-4bdb-874d-1d68ce0db4d2` (same client as #927). Packages CP-03/04/05/09 and B6-2.04. The previous attempt's XCTest prerequisite (#930) is resolved: fresh native readiness on retry succeeded. Its prompt, failure and no-install receipt remain in git/evidence; it is not counted as a pass.
+Task `imac-adapt-round`, execution `imac-mvpt8g8i-ahw1r`, owner retries a2/a3/a4; current validated rebind #932 / `a80d52b4-97b4-4bdb-874d-1d68ce0db4d2` (same client as #927). Packages CP-03/04/05/09 and B6-2.04. The previous attempt's XCTest prerequisite (#930) is resolved; during a4 the owner confirmed “passcode entered” and native readiness succeeded. Its earlier prompt, failure and no-install receipt remain in git/evidence; they are not renamed passes. Completed fixture checks were carried into a4 without repetition.
 
 ## Exact composition and proof levels
 
@@ -58,28 +58,40 @@ Independent focused Node tests: **119/119** (`cp-v1`, `cp04-family`, `cp05-famil
 
 Raw failures are retained: initial over-strict role notice margin assertion; fixture200% debug-bar overflow; CP05 edge hook omission; true page-retention failure; one malformed Inspector selector evaluation after search. The search was freshly inspected and the action was not replayed. Fixture asset verification has the known extensionless AASA SPA fallback (106/107, every executable asset matches). Initial bundle-host metadata assertion used the generic Capacitor config rather than SceneDelegate's `RoraWebViewHost`; corrected before install. No baseline failure is renamed PASS.
 
-Build/install checkpoint details are in `ios-install-checkpoint.json`: built but **not installed** ordinary ZIP **5888683640539917183880857304250ea64b0724458db2785cf5dc2b42bf150c**; fixture ZIP **3399567e8ee18dc3cabcd4e6b78b8a285733e3c4c1fbff8c70af1ab43b9f6030**. Signing entitlement SHA256 **1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0**. The fixture install and asset readback occurred in a2. Fresh a3 read-only WebKit copy confirms the real-origin account28 journal remains exactly unchanged: three drafts, three failed actions, zero pending mutations; durable journal and push hashes match. A final ordinary-build session/API check and asset readback remain outstanding. Automation cleanup is in `retry-a3-current-state.json`. No uninstall, data clearing, logout/account switch, network setting, real social/business write or production change.
+Final build/install details are in **`ios-install-receipt.json`**: ordinary ZIP **5888683640539917183880857304250ea64b0724458db2785cf5dc2b42bf150c** installed during a4; fixture ZIP **3399567e8ee18dc3cabcd4e6b78b8a285733e3c4c1fbff8c70af1ab43b9f6030** supplied the earlier physical review. Signing entitlement SHA256 **1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0** was freshly checked. Historical `ios-install-checkpoint.json` retains the a3 blocked state; the final receipt supersedes that state. No uninstall, data clearing, logout/account switch, network setting, real social/business write or production change.
 
-## Retry-a3 owner-use boundary — CP05-IOS-OWNER-USE-01
+## Historical retry-a3 owner-use boundary — CP05-IOS-OWNER-USE-01
 
 At retry start both remote refs matched the known state: iOS fefb6443 and Android755fc050. No second handoff existed for this execution beyond #930 (the original passcode blocker) and #931/#940 runner starts. Fresh native screenshot and devicectl confirmed the existing fixture installation from a2, with no ordinary-install receipt. No build or installation was repeated.
 
 The subsequent foreground guard observed **another app active and Rora backgrounded (state2)** while preparing the ordinary restoration. The check stopped before input, `check_go`, activation or install. This is evidence of owner use, not a product failure. The fixture remains installed; do not claim the phone was returned to Feed. WDA and its two owned USB forwards were stopped under `imac-managed`; lock is null. The active-app identity is in the receipt; its screenshot stays private outside git.
 
-**Owner action:** return the iPhone to Rora, leave it unlocked and idle for the in-place ordinary build restoration, then run:
+**Historical requested owner action, now resolved for a4:** return the iPhone to Rora, leave it unlocked and idle for the in-place ordinary build restoration, then run:
 
 `relay admin request VERSE-B6S2 2 iphone-observation imac "iPhone idle on Rora; safe to restore ordinary CP-05 build in place."`
 
-Next authorized turn: inspect state and preservation again, call check_go with verified state, install the existing ordinary ZIP/app only if still absent, verify assets/session/journal, short read-only smoke and Feed, stop automation, then publish the round verdict. Do not repeat completed fixture tests or rebuild unchanged artifacts.
+The a4 retry completed that missing restoration, as recorded below. No further owner action is required for this round's handoff.
 
-Server #937 independently passed this round's contract check. Carry its P3 CP05-RESOPS-CLIENT-05 and CP05-TABLE-02 into increment4; the five original Android attribution cells remain untouched here. CP05-IOS-PROOF-01 names the additional device gaps. Source511c70a0 is a separate queued server-review input, not reviewed by this task.
+Server #937 independently passed this round's contract check. Carry its P3 CP05-RESOPS-CLIENT-05 and CP05-TABLE-02 into increment4; the five original Android attribution cells remain untouched here. CP05-IOS-PROOF-01 names the additional device gaps. Source511c70a0 is deferred to the coordinator-approved final cumulative server review; it was not reviewed by this task.
+
+## Retry-a4 ordinary restoration and final smoke
+
+Fresh remote inspection found iOSdb05cf1e4 and Android4fc70d951 (a paused checkpoint, not a new client-round). The exact validated755fc050 was fetched again. Board messages through946 and the actual device showed no ordinary install or final round verdict. The device's app URL still matched a2's fixture installation. A fresh read-only WebKit copy proved the real-origin account28 journal, all six rows, durable record and push hashes unchanged before restoration. The owner confirmed passcode entry; fresh native capture/state4 showed Rora foreground without an OS prompt or owner use. See `retry-a4-preflight.json` and `preservation-real-origin-a4-before-ordinary.json`.
+
+Both `check_go(ios-build)` and `check_go(ios-install)` allowed the action with verified retry state. No rebuild occurred: all186 app files matched the unchanged ZIP, all152 packaged assets matched the manifest, signature verification passed, and the native source tree equalled the current iOS tree. A repeated foreground guard immediately preceded the one in-place install. `ordinary-install.json` and `retry-a4-installed-app.json` agree on the new ordinary.app URL.
+
+The ordinary app restored the owner's remembered profile route. One freshly located native Feed tap returned to Main; no business/social control was used. `/me` returned200/account28, every draft/failed-action row matched byte-derived hashes, and the durable journal and push hashes matched pre-install values. All152 installed assets matched through Web Inspector; fixture globals were absent. `preservation-a4-ordinary.json`, `ordinary-installed-assets.json` and `ios-install-receipt.json` hold the sanitized evidence. The initial Feed loading state settled to populated Joined Feed in the final native capture; keyboard and dialogs were closed. One work image displayed its unavailable fallback; no media action or cause diagnosis was attempted outside the CP05 delta. Private live screenshots remain outside git.
+
+WDA30833 and owned forwards30831/30832 were stopped; locknull and no active runner/forwards were independently checked. The phone remained on Feed. Kit123/123 was reverified as text-only input. Product/fixture tests were not repeated.
+
+The a4 documentation check also found that the previous table generator omitted the separator before the iOS column. The report helper and rendered table now have12 columns; all583 original Android cells remain exact, with53 distinct iOS cells. `proof-table-integrity-a4.json` verifies actual column counts and exact-source cell equality. The prior prefix-only check is retained as historical evidence and is not claimed to have caught this formatting defect.
 
 ## Proposed register state and handoff
 
-- CP04-IOS-01/02: propose reviewed / installed (fixture scope) for the corrections above; final round-parity handoff awaits restoration. CP05-IOS-AUTH-01: resolved device prerequisite. No new native source.
+- CP04-IOS-01/02: propose reviewed / installed (fixture scope) for the corrections above. CP05-IOS-AUTH-01 and CP05-IOS-OWNER-USE-01: resolved device prerequisites. No new native source.
 - CP05-RESOPS-CLIENT-01..04: reviewed and installed only for named fixture paths. Per-setting canonical LG/UX rows advance only the links in the iOS column; no whole-row installed/owner-accepted shortcut.
 - CP05-IOS-01/02: reproduced, Android owns fixes in increment4. CP05-IOS-PROOF-01 and prior CP04 proof gap remain open; CP09 assembles and closes missing links. No release, M24/M28 or milestone completion asserted by iMac.
-- Implemented: supplied client. Independently reviewed: source, focused tests and scoped physical paths. Installed/observed: isolated fixture artifact/native evidence only; ordinary artifact is built and awaits installation. Owner accepted: none. Unverified: explicit table/gaps above.
+- Implemented: supplied client. Independently reviewed: source, focused tests and scoped physical paths. Installed/observed: fixture review plus ordinary755fc050 in-place restore, exact assets and read-only launch/Feed smoke. Owner accepted: none. Unverified: explicit table/gaps above.
 
 MAIN UI TOUCHED: **none**. VERSE DIRECTION: D1/D3/D4/D12 scoped scheme, nested Back, NR-1/internal scroll and confirmations advanced; full-shell/edge/44pt coverage remains explicitly limited.
 

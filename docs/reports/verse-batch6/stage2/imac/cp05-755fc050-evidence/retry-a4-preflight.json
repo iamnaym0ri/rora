@@ -1,0 +1,33 @@
+{
+  "at": "2026-10-27T00:47:55.417267+00:00",
+  "attempt": "a4",
+  "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+  "iosHead": "db05cf1e43172180f33b7ae3baf8a2562f8fa60a",
+  "remoteAndroid": "4fc70d951f0bbd32040ce1fb3b1992e23d8b9e51",
+  "installedApp": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/FBD29D71-8152-4EE2-B9EC-1FF3B8E3C262/fixture-bundled.app/",
+    "version": "1.0.0"
+  },
+  "ordinaryInstallAbsent": true,
+  "zipSha256": "5888683640539917183880857304250ea64b0724458db2785cf5dc2b42bf150c",
+  "zipAppFilesIdentical": 186,
+  "ordinaryAssetsMatched": 152,
+  "kitFilesMatched": 123,
+  "account": 28,
+  "journalExact": true,
+  "freshNativeScreenSha256": "dd070e9d649c5ed1c039da758d32f0d705c44e77ad45e944f0a4bc8eaa2960e1",
+  "appState": 4,
+  "foregroundIsRora": true,
+  "ownerPasscodeEntered": true,
+  "boardReadThrough": 946,
+  "productTestsRepeated": false
+}
