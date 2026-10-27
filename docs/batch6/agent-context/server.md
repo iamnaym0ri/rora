@@ -9,7 +9,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
   1. if the iMac's delta re-review (7c4e6cc4..5f938b1e) finds anything: one fix, a new source and a re-declaration;
   2. the ios-review; a freeze delta only if android's candidate moves a frozen body;
   3. `server-assemble`: R2 on R, carrying both legal bindings by path (android verseNav `9e10b7e9`; mine verseService `20955d70`, verseModel `40ef8252`), then checkLegalRelease = 4 inherited.
-- **Open:** android P2s CP09-SETUP-BACK-01, CP09-A16-REPORT-SAFEAREA-01; deferred items (statement §2). **Blockers:** none.
+- **Open:** android P2s CP09-SETUP-BACK-01, CP09-A16-REPORT-SAFEAREA-01; deferred (statement §2). **Blockers:** none.
 
 ## 2. READ FIRST
 
