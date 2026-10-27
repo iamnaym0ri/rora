@@ -1,5 +1,6 @@
 import { useVerse } from '../../../verseContext.js';
 import useRecipePanelReturn from '../../../commands/useRecipePanelReturn.js';
+import useDismissLayer from '../../../platform/useDismissLayer.js';
 import { useContext } from 'react';
 import { readerCreateFailure } from './readerCreateFailure.js';
 import { AuthContext } from '../../../authContext.js';
@@ -480,6 +481,10 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     setCompose(null); setDraft(null); setDraftBaseline(""); setDraftError("");
     draftCache.delete(String(verseId));
   }), [draftCache, requestTransition, verseId]);
+
+  // Native Back uses the composer's existing draft guard, just like Cancel.
+  // Keep the layer while a save is pending so Back cannot leave the Verse.
+  useDismissLayer(Boolean(compose), () => { if (!pending.save) closeCompose(); });
 
   useEffect(() => {
     const onKey = (event) => {

@@ -69,7 +69,7 @@ test('detaching an add-on removes its binding from the fresh attached list',asyn
 });
 
 test('synthetic uploads preserve requested type, filename, title and admission on fresh read',async()=>{
- for(const [type,mime,ext] of [['image','image/png','png'],['pdf','application/pdf','pdf'],['text','text/plain','txt']]){
+ for(const [type,mime,ext] of [['image','image/png','png'],['pdf','application/pdf','pdf'],['file','text/plain','txt']]){
   const {request}=fixture('cp05'),body=new FormData();body.set('file',new File(['synthetic'],`fixture.${ext}`,{type:mime}));body.set('resource_type',type);body.set('title',`Synthetic ${type}`);body.set('visibility','members');
   const created=(await request('resources','post',body)).data.resource;
   const fresh=(await request('resources/'+created.id)).data.resource;
