@@ -1,5 +1,12 @@
 import { can, VERSE_CAPABILITY } from './verseAuthority.js';
 
+// About-page wording only. Authority and the shared descriptors stay unchanged.
+export function aboutCapabilityLabel(recipeKey, capability, fallback) {
+  return recipeKey === 'reader' && capability === VERSE_CAPABILITY.CHAT_WRITE
+    ? 'Comment on Reader works'
+    : fallback;
+}
+
 export function setupSummary(state) {
   const value = state?.setup_summary;
   if (!value || !Array.isArray(value.steps)) return null;

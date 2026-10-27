@@ -1,4 +1,4 @@
-import { verseDescription } from '../../commands/commandInformation.js';
+import { aboutCapabilityLabel, verseDescription } from '../../commands/commandInformation.js';
 import CommandVerseLifecyclePage from '../../commands/pages/CommandVerseLifecyclePage.jsx';
 import useCommandOperation from '../../commands/pages/useCommandOperation.js';
 import { commandOutcome } from '../../commands/commandOutcome.js';
@@ -193,9 +193,7 @@ function MemberCapabilities({ actor, recipeKey }) {
           {capabilities.map((key) => (
             <li key={key}>
               <BadgeCheck size={16} strokeWidth={1.8} aria-hidden="true" />
-              <span>{recipeKey === 'reader' && key === VERSE_CAPABILITY.CHAT_WRITE
-                ? 'Comment on Reader works'
-                : CAPABILITY_DESCRIPTORS[key]?.label || "Additional Verse permission"}</span>
+              <span>{aboutCapabilityLabel(recipeKey, key, CAPABILITY_DESCRIPTORS[key]?.label || "Additional Verse permission")}</span>
             </li>
           ))}
         </ul>

@@ -85,7 +85,9 @@ test('resource: Edit starts at top, then Back restores detail and original page-
 
 test('Reader About labels the existing member capability without granting it or changing other recipes', () => {
   const React = { createElement: (type, props, ...children) => ({ type, props, children }) };
-  const Component = sourceFunction('blocks/features/commandPanelAudienceSections.jsx', 'MemberCapabilities', { React, VERSE_CAPABILITY, CAPABILITY_DESCRIPTORS, resolveActorCapabilities, AudienceCardHeader: 'header', KeyRound: 'key', BadgeCheck: 'check', roleLabel: () => 'Member' });
+  const aboutCapabilityLabel = source('commands/commandInformation.js').includes('function aboutCapabilityLabel')
+    ? sourceFunction('commands/commandInformation.js', 'aboutCapabilityLabel', { VERSE_CAPABILITY }) : (_, __, fallback) => fallback;
+  const Component = sourceFunction('blocks/features/commandPanelAudienceSections.jsx', 'MemberCapabilities', { React, VERSE_CAPABILITY, CAPABILITY_DESCRIPTORS, resolveActorCapabilities, aboutCapabilityLabel, AudienceCardHeader: 'header', KeyRound: 'key', BadgeCheck: 'check', roleLabel: () => 'Member' });
   const member = resolveVerseActor({ viewerUserId: 30, ownerUserId: 31, membership: { role: 'member', status: 'active' } });
   const reader = JSON.stringify(Component({ actor: member, recipeKey: 'reader' }));
   assert.match(reader, /Comment on Reader works/); assert.doesNotMatch(reader, /Post in Verse chat/);
