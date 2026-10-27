@@ -1,0 +1,34 @@
+VERSE-B6S2 r2 server turn 32 (26-27 Oct 2026), exec server-mvptw0u0-a4z0v (attempt a2): test record
+server-progress on 4cb900d9: CP-10 runbook, item-14 D proof, CP-09 population inventory, S2-26 pendingMine admission. No production access.
+
+== 1. Focused suites (vitest): Increment4, ResourcesAndHealth, Cp05Readiness, ContractFixtures, ResourceOpsRecovery
+ Test Files  5 passed (5)
+      Tests  186 passed (186)   (185 at t30 + 1 new: PENDING-MINE withdrawn/partial admission)
+
+== 2. Disposable-database proofs
+verseB6S2ResourceIntegrityPgProof.mjs (docker postgres:17): VERSE-B6S2 CP-03 resource integrity pgproof: 74/74 passed
+verseB6S2Item14RefreshPgProof.mjs (embedded PG, LD_LIBRARY_PATH=/tmp/b6-pglib): see s2-r2-turn32-item14-refresh-pgproof.txt
+Item-14 refresh (real script, disposable PG): 9/9 passed
+
+== 3. Declarations and authority
+verseB6S2DeclarationDeltaCheck.mjs: Declaration delta check: 14/14 (after the RefreshAbort change)
+verseB6S2Cp04Declarations.contract.mjs: CP-04 declarations contract: 17 passed, 0 failed (after the RefreshAbort change)
+verseAuthorityMatrix.mjs --full: 6/6 checks, 3024 panel/server comparisons over 1008 mountable cases
+verseAuthorityParity.mjs: 7/7 checks, 61440 paired assertions over 1280 actors
+
+== 4. Legal
+shared/legal/release.json: backend-logic/verseArch/resources/verseResourceService.js re-bound -> 57072fc1d00c87fcb3019140c520848fd39f927d20c43b1d93c84ffe24e5084d
+node scripts/checkLegalRelease.mjs: {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}  (4 inherited issues; activationAllowed=false)
+refreshActiveCommandPanelManifests.mjs is not legally bound.
+
+== 5. Whole backend vitest (SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key npx vitest run --reporter=json)
+tests 2925 / 2931 failed 6
+ F tests/essentialScheduler.test.mjs :: durable leases, scheduled ticks, failure retry and restart operate with legal activation f
+ F tests/privacyResponse.test.mjs :: refuses a shared directory, symlink and excessive retention
+ F tests/privilegeStress.test.mjs :: privileged route stress harness step-up fallback pressure records success and failure run 
+ F tests/privilegeStress.test.mjs :: privileged route stress harness targeted session revocation pressure invalidates only sele
+ F tests/runtimeControlsRealtime.test.mjs :: runtime admin controls apply from database on the next operation account bans are enforced
+ F tests/runtimeControlsRealtime.test.mjs :: runtime admin controls apply from database on the next operation account suspensions are e
+
+Baseline t29/t30: 2924/2930 with the same 6 inherited failures (SR-TEST-INH-01). Delta: +1 test, 0 new failures.
+(A first run without the placeholder env gave 93 failed files, mostly load failures; it was not read as a result and is superseded by this run.)

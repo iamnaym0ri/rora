@@ -1,6 +1,10 @@
-# VERSE-B6S2 Stage 2 release proposal: DRAFT
+# VERSE-B6S2 Stage 2 release proposal: READY TO RUN (bound to R2 at `server-assemble`)
 
-**Status: draft, not a `combined-source`.** It is written early so the owner sees every production step coming. The final version is written at `server-assemble`. It will be bound to the exact combined R2: R `9a2ca7cc` plus the reviewed client candidate, this backend and the reviewed iOS source. Every hash below is re-read then. Nothing here has been applied, and nothing will be through the relay.
+**Status: ready to run under the owner's grant; not yet a `combined-source`** (turn 32, 26 Oct). Every step, check, rollback and stop condition is written out (§5–§10). At `server-assemble` it is bound to the exact combined R2:
+- R `9a2ca7cc`;
+- plus the reviewed client candidate, this backend (`server/verse-b6-s2`) and the reviewed iOS source.
+
+Every hash below is re-read then. Nothing here has been applied, and nothing will be through the relay: the migrations, E1 and the deploy run in the owner's direct session under the owner's written grant (#134; the coordinator's note cites owner item 18 for "ready to run under the grant").
 
 ## 0. Owner release decisions (#134, 26 Oct 2026)
 
@@ -10,7 +14,7 @@ The owner's words: "for 1, implement the fix ... at release, implement the chang
 |---|---|---|
 | D1 | **Migrations #1–#4 are applied in order** (#1, #2, #3, #4), all before the API. #2 and #4 must precede it. #3 uses the note-text policy as proposed: the owner's note text about a purged member is erased, not kept anonymised | §2 |
 | D2 | **S2-DEL-02 ships as is, together with #3.** The pending deletion requests are not reviewed first, so the purges due since 19 Oct run under the complete policy (the manifest fix and #3's erasure together) | §4 |
-| D3 | **Item 14: the panel refresh runs after the API deploy.** First `plan` (read-only), then `apply --yes` (all-or-none) | §4, §5 step 5 |
+| D3 | **Item 14: the panel refresh runs after the API deploy.** First `plan` (read-only), then `apply --yes` (all-or-none) | §4, §6 step 10 |
 | D4 | **Invite links are not revoked; they expire.** The log fix (SR-CE9-01) ships with the API | §4 |
 | D5 | **E1 stays the operator's step.** It is listed here; no agent changes it | §3 |
 | D6 | **Works 3485–3487:** the owner clears them in the moderator portal (held for human review, `cp-live-facts.md` W-1). No agent action | none |
@@ -19,8 +23,8 @@ The owner's words: "for 1, implement the fix ... at release, implement the chang
 
 | Area | Change since R `9a2ca7cc` | Redeploy? |
 |---|---|---|
-| **API** (`backend-logic/**`, `shared/**`) | yes: Stage 2 server sources (`server/verse-b6-s2`, 78 files at this draft) | **Railway API redeploy** |
-| **Database** | four migrations (§2), all written and proven on disposable Postgres, **none applied** | applied in the owner's direct session |
+| **API** (`backend-logic/**`, `shared/**`) | yes: Stage 2 server sources (`server/verse-b6-s2`; at turn 32, 49 backend source files, 52 test files and 103 `shared/` files differ from R (at `10b811da`)) | **Railway API redeploy** |
+| **Database** | **five** migrations (§2), all written and proven on disposable Postgres, **none applied** | applied in the owner's direct session |
 | **Environment** | one operator step (E1, §3) | the operator's |
 | **Website** | none planned. A Vercel deploy only if the owner wants the web client in this release | owner's choice |
 | **Phones** | the reviewed client candidate, built from R2 by android and the iMac, installed in place | under `phones-available` |
@@ -37,13 +41,15 @@ The owner's words: "for 1, implement the fix ... at release, implement the chang
 
 Rollbacks:
 
-| # | File | sha256 | Notes |
-|---|---|---|---|
-| 1r | `…channel_hub_multi_attachment.rollback.sql` | `69d4f820e05aa205aa63bb53df70d4d32078bb2372de7fc9dc594b328db3ca6e` | Refuses while any multi-attachment row exists; keeps the column |
-| 2r | `…verse_custom_role_identity.rollback.sql` | `efa74cbafbca9c59178f544b5923bc28ae16a98eba00bc31fa63a0c399df0306` | Holders already cleared keep `custom_role_previous` |
-| 3r | `…account_purge_verse_member_records.rollback.sql` | `043f8a55b0f43985ff0f311e3fd556c4d79bb067fc18facbb4e9c9e05da9324d` | Erasure already done stays done |
-| 4r | `…moderation_report_decision.rollback.sql` | `4ab007f467d1038e073728a0b9ad24c8cc5624d30b96b7ac9e4617bae6b566bd` | Drops the function; decisions made stay. Roll the API back with it (without #4 the API refuses decisions) |
-| 5r | `…verse_resource_operation_identity.rollback.sql` | `ae7d54364fd288d7643fd936c3871ed12072d0aca682b78501d91181e5414e78` | Drops the index and the three columns; resources untouched. Roll the API back first (keyed creates need the columns) |
+| # | File | sha256 | What it undoes | Data preserved | When to run |
+|---|---|---|---|---|---|
+| 1r | `…channel_hub_multi_attachment.rollback.sql` | `69d4f820e05aa205aa63bb53df70d4d32078bb2372de7fc9dc594b328db3ca6e` | Restores the earlier ordinal CHECKs and the v1-only path | **Refuses while any multi-attachment row exists** (rolling back would orphan real messages); keeps the nullable column | only after the API is back on R, and only if no multi-attachment message was sent |
+| 2r | `…verse_custom_role_identity.rollback.sql` | `efa74cbafbca9c59178f544b5923bc28ae16a98eba00bc31fa63a0c399df0306` | Restores the earlier RPC tokens; drops the removal function | Holders already cleared keep `custom_role_previous`; no role row is deleted | after the API is back on R |
+| 3r | `…account_purge_verse_member_records.rollback.sql` | `043f8a55b0f43985ff0f311e3fd556c4d79bb067fc18facbb4e9c9e05da9324d` | Restores the earlier purge statement | Erasure already done stays done (not reversible, by design) | any time; the API doesn't depend on it |
+| 4r | `…moderation_report_decision.rollback.sql` | `4ab007f467d1038e073728a0b9ad24c8cc5624d30b96b7ac9e4617bae6b566bd` | Drops the decision function | Decisions and their history rows stay | **only after the API is back on R** (the R2 API refuses decisions without it) |
+| 5r | `…verse_resource_operation_identity.rollback.sql` | `ae7d54364fd288d7643fd936c3871ed12072d0aca682b78501d91181e5414e78` | Drops the index and the three columns | Every resource row stays; only operation keys, digests and requested placements are lost | **only after the API is back on R** (the R2 API needs the columns for keyed creates) |
+
+**The data-preserving rollback is the API alone.** Every migration is additive or widening. The R API runs with all five in place: it calls none of the new functions, reads none of the new columns, and sends nothing the widened CHECKs or token-patched functions now refuse. So the first and usually only rollback step is the API (§9). A schema rollback is optional, runs after it, and never deletes a row.
 
 **Order and why:**
 - **Before the API:** #1, #2, #3, then #4, **in that order (owner #134 D1)**, then #5 (turn 26). **All five precede the API.** *(Corrected 26 Oct, iMac #805/#813, directive #127: the earlier claim that the API "works with or without" each migration, and the later "safe without each, only less capable", are withdrawn.)* If one were missing, the API would refuse rather than write wrongly, and the release would be incomplete:
@@ -74,12 +80,12 @@ Rollbacks:
   - before applying, the live `purge_account_database_v2(bigint, uuid, jsonb, text)` holds `PERFORM finalize_deleted_owner_verses(uid);` exactly once;
   - after applying, `target_erased` appears once;
   - EXECUTE is still `service_role` only.
-- **#5:** after applying, `verse_resources.client_operation_id` (uuid), `client_request_hash` (text) and `client_requested_placement` (jsonb) exist and are nullable; `verse_resources_client_operation_key` is a UNIQUE index with `WHERE (client_operation_id IS NOT NULL)`; the D-066 runtime read: `service_role` selects the three columns; RLS on `verse_resources` unchanged.
 - **#4:**
   - before applying, the live `verse_moderation_actions` has the ten columns the function writes (the migration checks this and stops otherwise);
   - after applying, `decide_verse_moderation_report_v1` exists, is not SECURITY DEFINER, and EXECUTE is `service_role` only;
   - `service_role` still lacks DELETE on `verse_moderation_actions` (unchanged);
   - the runtime-identity check from the API's connection.
+- **#5:** after applying, `verse_resources.client_operation_id` (uuid), `client_request_hash` (text) and `client_requested_placement` (jsonb) exist and are nullable; `verse_resources_client_operation_key` is a UNIQUE index with `WHERE (client_operation_id IS NOT NULL)`; the D-066 runtime read: `service_role` selects the three columns; RLS on `verse_resources` unchanged.
 
 ## 3. Operator steps (environment: the owner's)
 
@@ -126,31 +132,109 @@ Rollbacks:
     - The script itself was not run here, since it needs the production database.
 - **Order:** after the API deploy (the catalog must be live first). **Owner decision (#134 D3): run it,** `plan` first, then `apply --yes` (all-or-none; on any abort nothing is written, and the plan is re-read before a second attempt).
 
-## 5. Deploy method and order (at release, in the owner's direct session)
+## 5. Old-client compatibility (checked before any dependent control is enabled)
 
-1. **P0, read-only:** `/health` `deployedSha`, the Railway deployment list, and the rollback target. Today the target is `9df352ba`, behind `5a09f517`; re-read at P0. **Never `446995f5`, `79b56524` or `4d2327da`.**
-2. **Migrations #1, #2, #3, #4, in that order** (#134 D1), **then #5**, under the owner's written grant. Each is followed by its owner-run checks; receipts go beside the ledger.
-3. **E1 (operator).**
-4. **API:** Railway, by the guarded GitHub-sourced method, from the exact combined commit R2.
-5. **Verify:**
-   - `/health` `deployedSha` = R2;
-   - the heartbeat armed (E1);
-   - one read-only probe per changed surface: roles GET (`grantableCapabilities[].recipeApplicable` present), the resources list's `pendingMineState`, Health `summary.monitoring.reason`.
-   - one fixture-free check that #4 is in place: `has_function_privilege` from the API connection (migrations-stage2 #4 check 4); no real report is decided.
-   - **item 14 (#134 D3):** `refreshActiveCommandPanelManifests.mjs plan`, then `apply --yes`. The applied count equals the plan's. One read-only Verse read of a Reader Verse shows `comms:invite` in its panel declarations, and of a Showcase Verse shows the `wall-identity` control.
-6. **Phones:** both build R2 and install in place under `phones-available`, smoke only.
-7. **W-2 enabling:** a later client step, after #1's live receipt.
+Between the API deploy and every phone's update, devices still run older builds:
+- the owner's phones until their in-place installs;
+- every other user's phone until they update.
 
-## 6. Rollback
+Each Stage 2 API change was checked against a client built at **R `9a2ca7cc`**.
 
-- **API:** the P0 target (today `9df352ba`).
-- **Schema:** #1r, #2r, #3r, each refusing on drift. #1r also refuses while multi-attachment rows exist, because rolling back would orphan real messages.
-- **Data written under R2 stays.** Rollback never deletes rows. Erasure done by a purge isn't reversible.
+| Change | An R-built client | Safe? |
+|---|---|---|
+| W-2: 0–5 attachments (#1) | Its `maxFiles` is 1, so it sends 0 or 1 in slot 0 → the **unchanged 12-argument v1 path** | yes. **Dependent control:** `maxFiles = 5` ships only in a client built after #1's live receipt (§6 step 11) |
+| RES-OPS keys (#5) | The R client's axios already adds a UUID `Idempotency-Key` to every `FormData` request (`6beda348`, an ancestor of R). With #5, its uploads become keyed per form object: a resend of the same form replays, and a new form is a new upload. A `client-…` (non-UUID) key is ignored | yes, **with #5 applied before the API**. Without #5 every upload is a typed 503 (that is why #5 precedes the API) |
+| Roles compare-and-set (#2, S2-19) | Sends no `expectedRolesRevision` → accepted, last-writer-wins as at R | yes |
+| Report decisions (#4) | Its decisions go through the new function. A decision someone else committed answers `409 REVISION_CONFLICT`, which it shows as not saved | yes (truthful refusal, never a false success) |
+| Managed images, narrowing (CP-03) | Managed rows are no longer listed. A narrowing attempt answers 409 | yes |
+| Packs (O10) | Incompatible packs are not offered. Its "Library only" hint can lead to a `PACK_INCOMPATIBLE` refusal | yes (a refusal, worded generically by R) |
+| Add-ons (S11) | Offered only where its panel hosts them; `409 SERVICE_NOT_OFFERED` otherwise | yes |
+| Metrics: chat-space and Reader/Showcase "Posts" → `not_applicable` | The R client hides `not_applicable` cards (`commandPanelInsightsSection.jsx`, `commandPanelMetricGrid.js` at R) | yes |
+| Additive fields (Health `summary`, `activity`, `setup_summary`, `pendingMine*`, operation reads, `VERSE_ALREADY_LEFT`, `changedScopes`) | Ignored | yes |
+| Panel declarations after item 14 (CP-04, CP-07) | The commands they name exist in the R client (the Showcase wall commands were search-only). A declared control the client doesn't build is not rendered | yes |
 
-## 7. Still to settle before `server-assemble`
+**Conclusion:**
+- No dependent control is enabled by this release except through its migration, and every migration precedes the API.
+- W-2's five images stay off until #1's live receipt and a client built after it.
 
-- **The Showcase moderation declaration:** applied in the source with the CP-04 declarations (S2-17, `c51ab57f`). Android's CP-04 round supplies the matching commands and any freeze delta. The remaining CP-07 declarations (O13, the two `autoFocus` removals) stay prepared for android's CP-07 round.
+## 6. Runbook (at release, in the owner's direct session; stop at any failed check)
 
-- The reviewed client candidate and the iOS source (inputs).
-- The iMac's reviews of `eeab1752` (SR-D55) and `36899ac8` (SR-C00), and of this commit.
-- ~~Owner decisions~~ **made (#134, §0):** #2, #3 with its note-text policy, S2-DEL-02 without pre-review, the item-14 refresh, invites expire, E1 stays the operator's, works 3485–3487 are the owner's.
+1. **P0, read-only:** `/health` `deployedSha` (expect R `9a2ca7cc`); the Railway deployment list; the rollback target. Today that is `9df352ba`, behind `5a09f517`; re-read it here. **Never `446995f5`, `79b56524` or `4d2327da`.**
+2. **Bind:** confirm R2 = the reviewed combined commit. Its `backend-logic`/`shared` trees equal the server-complete source, and the five migration files hash to §2.
+3. **Owner's written grant** (#134 D1–D3) for the migrations in steps 4–8 and for item 14 in step 10. E1 (step 9) and the deploy (step 10) stay the operator's own actions.
+4. **#1:** pre-check (drift-guard tokens), apply, then the owner-run checks (§2) and a receipt beside the ledger.
+5. **#2:** the same.
+6. **#3:** the same, with S2-DEL-02 in the API (#134 D2).
+7. **#4:** the same, including the runtime-identity check.
+8. **#5:** the same, including the D-066 runtime read of the three columns. **All five are now in place; none is skipped.**
+9. **E1 (operator):** remove `DISABLE_PLATFORM_TELEMETRY_WRITERS` from the API service.
+10. **API deploy:** Railway, by the guarded GitHub-sourced method, from R2. Then the deploy-verified checks (§7). **Then item 14 (#134 D3):** `refreshActiveCommandPanelManifests.mjs plan` (read-only; counts per recipe), then `apply --yes` (one serializable transaction, all-or-none). The applied count must equal the plan's; on any abort nothing is written, and the plan is re-read before a second attempt.
+    - **Run** in the same direct session as steps 4–8, from `backend-logic/` at R2 (the script reads the backend's `DATABASE_URL` itself; no value is printed): `node scripts/refreshActiveCommandPanelManifests.mjs plan`, then `node scripts/refreshActiveCommandPanelManifests.mjs apply --yes`.
+    - **Read the plan:** `targetCount` = the active canonical Verses; `refreshCount` = those whose panel or checklist changes; `byRecipe` per recipe. A second `plan` after the apply must show `refreshCount: 0`.
+    - **On an abort** the script exits 1 and prints `{"mode","aborted":"<reason>"}` on stderr. A stamp mismatch (`canonical projection … stale` / `… disagree`) names a Verse whose projection is behind its config: stop, record the plan, and leave item 14 for a direct session. Nothing was written.
+    - **Proven on a disposable database (turn 32, `verseB6S2Item14RefreshPgProof` 9/9):** the real script against stored payloads compiled by R's own projection:
+      - `plan` writes nothing;
+      - `apply` without `--yes` is refused;
+      - `apply --yes` changes exactly the two paths, and both version stamps move together;
+      - predefined and archived Verses are untouched;
+      - it is idempotent;
+      - a stored value outside the two paths is kept;
+      - one bad stamp aborts the whole run with nothing written.
+11. **Phones:** both build R2 and install in place under `phones-available` (§8). **W-2 enabling** (`maxFiles = 5`) is a later client step after #1's live receipt; it is not part of this release unless the owner says so.
+12. **STANDBY** (§10).
+
+## 7. Deploy-verified checks (`server-verify-deploy`, read-only)
+
+| Check | Pass when |
+|---|---|
+| `/health` | `deployedSha` = R2; status ok |
+| Railway | the live deployment is R2's, built by the guarded method; the start log has "Platform heartbeat armed" (E1) and no "writers are DISABLED" line |
+| Heartbeat | the owner's read shows a `platform_heartbeats` row within 5 minutes of the start |
+| **E2** | within one hour: no new "earliest-tick read failed" / "latest-observation read failed" lines, and an owner's Health read shows `summary.monitoring.state:"current"`. If the read-path lines persist, E2 stays open as a named issue; it does not fail the release |
+| Migrations | the five receipts (§6 steps 4–8) exist with their checks |
+| Item 14 | the `apply --yes` count (`changed`) equals the plan's `refreshCount`; `verification.stampMismatch` is 0; a second `plan` shows `refreshCount: 0` |
+
+The authenticated checks are owner-run or read through the phones (§8). No agent uses a token.
+
+## 8. Phone smoke list (both phones, in place, read-only on the real accounts)
+
+After each in-place install, with the account preserved and **no save, send, invite, report, upload, join or role change**:
+1. Main opens, and the signed-in account is unchanged; Feed and Verses load.
+2. One Reader, one Showcase and one Channel Hub Verse open; Back returns to Main's origin.
+3. Each Command Panel opens with the lit `>_`. Overview and Insights load:
+   - Reader and Showcase show no "Posts", "Rooms" or "Channel requests" cards;
+   - Hub shows "Channel requests waiting".
+4. Health shows a monitoring state (after E1: "current").
+5. Resources lists items, and the owner's own uploads section shows a state.
+6. Members, Roles and Reports load for the owner.
+7. On Hub, Content and identity opens **without** the keyboard.
+8. On Showcase, the panel shows "Wall identity" and "Works, series and featured" (after item 14).
+9. Setup shows a true remaining count (after android's increment 4).
+10. Exit Verse is last and works.
+
+A failing smoke item becomes a `release-findings` entry for its owner. It is not fixed on the real account.
+
+## 9. Rollback
+
+- **API first:** the P0 target (today `9df352ba`). It runs with all five migrations in place (§2).
+- **Schema (optional, after the API):** #5r and #4r only once the API is on R; #1r refuses while multi-attachment rows exist; #2r; #3r any time. Each refuses on drift.
+- **An API rollback does not undo a schema or storage change.** Stage 2 makes no storage layout change: uploads still go to the same buckets, and the operation keys live in rows. Data written under R2 stays; rollback never deletes rows. Erasure done by a purge is not reversible.
+- **Item 14:** the refreshed manifests stay valid for the R API. Checked in turn 32: Reader, Showcase and Channel Hub payloads compiled by the R2 catalog pass R `9a2ca7cc`'s own `validateCompiledPayload`, and every command they declare exists in the R client. Returning to the old declarations (the R build's refresh) is optional, not needed for safety. The refresh writes only `/manifest/runtime/commandPanel` and `/manifest/recipe/firstRunTasks`, and keeps every other stored value (K6), so an API rollback finds each Verse otherwise as it was.
+
+## 10. Standby after the installs (owner, #135)
+
+After deploy-verified and both install receipts:
+- **nobody publishes `batch-verified` and nobody closes the batch**;
+- the server writes the outcome report without that verdict;
+- every role stays on standby, ready for new work, while the owner reviews the Command Panel.
+
+Acceptance (B6-2.14) is the owner's alone.
+
+## 11. Still to settle before `server-assemble`
+
+- **Inputs:**
+  - the reviewed client candidate (after android's increment 4 and its round-contract);
+  - the iOS source and `ios-complete`;
+  - my `server-complete`, and the iMac's reviews of S2-25 (`511c70a0`) and any later source.
+- **Decided:** ~~Owner decisions~~ **made (#134, §0).** The CP-04 and CP-07 declarations are applied in the source (S2-17, S2-25).
+- **Re-read at P0:** the rollback target; the live function bodies for the drift guards (#2, #3, #4).

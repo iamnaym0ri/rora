@@ -95,9 +95,17 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - Proof table: 48/53 server links match; 5 attributions corrected (CP05-TABLE-02).
   - P3s: CP05-RESOPS-CLIENT-05; SR-PENDINGMINE-ADMISSION-01 (server, optional).
   - Report `stage2/server/round-contract-cp05-755fc050.md`; evidence `stage2/evidence/s2-r2-turn31-tests.txt`, plus the probe.
+- **Revision 2, turn 32** (2026-10-27, server-progress, not a source): CP-10 and CP-09 readiness.
+  - The release proposal is now a runbook under the owner's grant: five migrations, data-preserving rollback, old-client checks, item 14, E1/E2, deploy-verified checks, phone smoke, standby.
+  - Item 14 is proven on a disposable database (`verseB6S2Item14RefreshPgProof` 9/9), and an abort now prints its reason.
+  - CP-09 population inventory: the server's answers depend on recipe × tier × capability only. Gaps G1–G8 and G10–G20 are listed.
+  - SR-PENDINGMINE-ADMISSION-01 is source-fixed (S2-26, additive).
+  - Report `stage2/server/cp-r2-turn32.md`; inventory `stage2/server/cp09-population-inventory.md`; evidence `stage2/evidence/s2-r2-turn32-tests.txt`.
 - **Next:**
   1. Android's increment 4 on `511c70a0`, then its round-contract.
-  2. Assembly.
+  2. The CP09 gaps in one database proof, then the next server-source.
+  3. The iMac's cumulative review at the final server-source.
+  4. Assembly.
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).
