@@ -1,0 +1,74 @@
+{
+  "source": "f02d252d59dccdc2b92b4cc285495b340b8ee91f",
+  "ref": "server/verse-b6-s2-r",
+  "candidate": "c0d3fcfe87218dab71cf06289ac8adc9772bcf5c",
+  "frontendTree": "447840934228d160e0418928097ea390f44c2406",
+  "nativeTree": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+  "inputsVerified": [
+    [
+      "f02d252d59dccdc2b92b4cc285495b340b8ee91f",
+      "docs/reports/verse-batch6/stage2/release-proposal-stage2.md",
+      "d49f30f8727c493d33302307892ab2162ef31f912b78129ae40f878c94d87129"
+    ],
+    [
+      "f02d252d59dccdc2b92b4cc285495b340b8ee91f",
+      "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn43-assembly.txt",
+      "99a78ffa5af293fbfce207da697d83fe5c368204bb6513574a51d7f0f06c8fe4"
+    ],
+    [
+      "61070e35f136dcac31de3534379e773ee3762b1f",
+      "docs/reports/verse-batch6/stage2/server/deploy-verified-stage2.md",
+      "2b75f9f0b62e196ba8376053baf5266a98cbcfa7b9169290dd9d39ff558a0e8d"
+    ],
+    [
+      "61070e35f136dcac31de3534379e773ee3762b1f",
+      "docs/reports/verse-batch6/stage2/evidence/release-application-stage2.md",
+      "676302a2109fff2c57e9c52e4d89a366db0f041413e87b82bfe61bd78616458a"
+    ]
+  ],
+  "path": "C:/rw/verse-s2-out/s2-release-r2-f02d252d.apk",
+  "sha256": "e15190a594e1db7cc99b8fade4a273b3b4069dde3e01268373f1a55aa0a50825",
+  "bytes": 25116494,
+  "signer": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "profile": "ordinary release-channel / assembleDebug, existing signing retained",
+  "config": {
+    "appId": "com.rorasocial.app",
+    "appName": "Rora",
+    "webDir": "dist-mobile",
+    "zoomEnabled": false,
+    "server": {
+      "hostname": "localhost",
+      "androidScheme": "https",
+      "iosScheme": "capacitor",
+      "cleartext": false
+    },
+    "android": {
+      "allowMixedContent": false
+    },
+    "ios": {
+      "contentInset": "never"
+    },
+    "plugins": {
+      "CapacitorCookies": {
+        "enabled": false
+      },
+      "CapacitorHttp": {
+        "enabled": false
+      },
+      "PushNotifications": {
+        "presentationOptions": [
+          "badge",
+          "sound",
+          "banner",
+          "list"
+        ]
+      },
+      "SystemBars": {
+        "insetsHandling": "disable"
+      }
+    }
+  },
+  "fixtureAbsent": true,
+  "bundledAssetsEqual": 150,
+  "activationAllowed": false
+}

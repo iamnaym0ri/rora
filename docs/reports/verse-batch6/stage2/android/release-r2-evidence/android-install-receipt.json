@@ -1,0 +1,302 @@
+{
+  "source": "f02d252d59dccdc2b92b4cc285495b340b8ee91f",
+  "ref": "server/verse-b6-s2-r",
+  "artifact": {
+    "source": "f02d252d59dccdc2b92b4cc285495b340b8ee91f",
+    "ref": "server/verse-b6-s2-r",
+    "candidate": "c0d3fcfe87218dab71cf06289ac8adc9772bcf5c",
+    "frontendTree": "447840934228d160e0418928097ea390f44c2406",
+    "nativeTree": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+    "inputsVerified": [
+      [
+        "f02d252d59dccdc2b92b4cc285495b340b8ee91f",
+        "docs/reports/verse-batch6/stage2/release-proposal-stage2.md",
+        "d49f30f8727c493d33302307892ab2162ef31f912b78129ae40f878c94d87129"
+      ],
+      [
+        "f02d252d59dccdc2b92b4cc285495b340b8ee91f",
+        "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn43-assembly.txt",
+        "99a78ffa5af293fbfce207da697d83fe5c368204bb6513574a51d7f0f06c8fe4"
+      ],
+      [
+        "61070e35f136dcac31de3534379e773ee3762b1f",
+        "docs/reports/verse-batch6/stage2/server/deploy-verified-stage2.md",
+        "2b75f9f0b62e196ba8376053baf5266a98cbcfa7b9169290dd9d39ff558a0e8d"
+      ],
+      [
+        "61070e35f136dcac31de3534379e773ee3762b1f",
+        "docs/reports/verse-batch6/stage2/evidence/release-application-stage2.md",
+        "676302a2109fff2c57e9c52e4d89a366db0f041413e87b82bfe61bd78616458a"
+      ]
+    ],
+    "path": "C:/rw/verse-s2-out/s2-release-r2-f02d252d.apk",
+    "sha256": "e15190a594e1db7cc99b8fade4a273b3b4069dde3e01268373f1a55aa0a50825",
+    "bytes": 25116494,
+    "signer": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "profile": "ordinary release-channel / assembleDebug, existing signing retained",
+    "config": {
+      "appId": "com.rorasocial.app",
+      "appName": "Rora",
+      "webDir": "dist-mobile",
+      "zoomEnabled": false,
+      "server": {
+        "hostname": "localhost",
+        "androidScheme": "https",
+        "iosScheme": "capacitor",
+        "cleartext": false
+      },
+      "android": {
+        "allowMixedContent": false
+      },
+      "ios": {
+        "contentInset": "never"
+      },
+      "plugins": {
+        "CapacitorCookies": {
+          "enabled": false
+        },
+        "CapacitorHttp": {
+          "enabled": false
+        },
+        "PushNotifications": {
+          "presentationOptions": [
+            "badge",
+            "sound",
+            "banner",
+            "list"
+          ]
+        },
+        "SystemBars": {
+          "insetsHandling": "disable"
+        }
+      }
+    },
+    "fixtureAbsent": true,
+    "bundledAssetsEqual": 150,
+    "activationAllowed": false
+  },
+  "installedAt": "2026-10-27 14:17:08",
+  "installedSha256": "e15190a594e1db7cc99b8fade4a273b3b4069dde3e01268373f1a55aa0a50825",
+  "preservation": {
+    "account": 30,
+    "draftsBefore": 0,
+    "draftsAfter": 0,
+    "pendingActionsBefore": 0,
+    "pendingActionsAfter": 0,
+    "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "journalExact": true,
+    "sessionExact": true,
+    "pushExact": true,
+    "localStorageExact": true,
+    "returnRoute": "/profile/mr.jj",
+    "xsrfHashChanged": true,
+    "fontBefore": 1,
+    "fontAfter": 1,
+    "settingsChanged": false,
+    "lock": null,
+    "forwards": null,
+    "keyboardShown": false
+  },
+  "smoke": [
+    {
+      "item": 1,
+      "result": "PASS",
+      "scope": "Account 30, Main Feed and Verses loaded"
+    },
+    {
+      "item": 2,
+      "result": "PASS",
+      "scope": "Reader owner, Showcase member, Hub member opened; nested hardware Back and explicit Exit return to Main origins"
+    },
+    {
+      "item": 3,
+      "result": "FAIL",
+      "classification": "coverage prerequisite",
+      "scope": "All three lit panels and Overview pass; Reader Insights recipe-specific. Hub/Showcase member has no Insights; Hub owner request metric not exposed"
+    },
+    {
+      "item": 4,
+      "result": "PASS",
+      "scope": "Reader Health monitoring current (contract text Rora is checking this Verse); historical coverage gaps keep verdict unknown"
+    },
+    {
+      "item": 5,
+      "result": "FAIL",
+      "classification": "empty-data/checklist mismatch",
+      "scope": "All resource lists load truthful empty states. No populated item or pending upload exists in selected scopes; owner upload zero-state intentionally omitted"
+    },
+    {
+      "item": 6,
+      "result": "PASS",
+      "scope": "Reader owner Members, Roles and Reports load (1 member/0 custom roles/0 open reports); no owner claim for other recipes"
+    },
+    {
+      "item": 7,
+      "result": "FAIL",
+      "classification": "coverage prerequisite",
+      "scope": "Hub member has no Content and identity; no privilege expansion or account switch"
+    },
+    {
+      "item": 8,
+      "result": "FAIL",
+      "classification": "coverage prerequisite",
+      "scope": "Showcase member has no Wall identity, Works/series/featured or statement editor; live current-value/disabled-Save check unverified"
+    },
+    {
+      "item": 9,
+      "result": "PASS",
+      "scope": "Reader owner Setup 3/6 complete, 3 remaining, six matching step states"
+    },
+    {
+      "item": 10,
+      "result": "PASS",
+      "scope": "Exit Verse last and native-working on all three panels"
+    }
+  ],
+  "summary": {
+    "pass": 6,
+    "failIncomplete": 4,
+    "newConfirmedProductDefects": 0
+  },
+  "limits": [
+    "Owner-only Hub and Showcase checks unavailable to signed-in account 30; no real-account write or role/account change used to obtain coverage.",
+    "Resources selected scopes empty; pending-upload zero-state not rendered by source. Checklist mismatch, not a fabricated upload.",
+    "All18 P-half reasons remain UNVERIFIED; no write/second-device/full-tier/owner-acceptance promotion.",
+    "No batch-verified. Standby for owner review."
+  ],
+  "privateEvidence": {
+    "directory": "C:/Users/Joshua/.local/state/rora-device/evidence/verse-b6s2-release-r2/",
+    "screenshots": [
+      {
+        "name": "before.png",
+        "sha256": "7eb88505c766f28c5e3a839b23d2bb5e7f069e6e7204388c7bda1ab268ea82d5"
+      },
+      {
+        "name": "current.png",
+        "sha256": "5324d44e6afd6d1b4bdafc75e25d6330c19388bcaf7797b93d8758216242c228"
+      },
+      {
+        "name": "final-profile.png",
+        "sha256": "3756c8bb8149618ff54d15dc2de7da5da5481d0aec4ddcde0f8a0ed39bf19025"
+      },
+      {
+        "name": "hub-exit.png",
+        "sha256": "b4d8071e5e1d83451629a26b78372dd0b8e71ff7d7d8db03ff7dbc97ed79e3db"
+      },
+      {
+        "name": "hub-open.png",
+        "sha256": "ee6afbb01218384607fbf8a8db1af091553f6fe51383261873f74bbf070912ae"
+      },
+      {
+        "name": "hub-overview.png",
+        "sha256": "0f29f1242b3471adb664d6a1a436419e0616a1034129e88f6b5b31c4d589e587"
+      },
+      {
+        "name": "hub-panel.png",
+        "sha256": "f31cf2c1c1c13c8dee6adef0855b0926868098e28fd136253f947e814a5d3cf6"
+      },
+      {
+        "name": "hub-resources.png",
+        "sha256": "1ec77120aedd1f7d88e4be8cc14403352c08d18cdf81401ed4d46d8256290b72"
+      },
+      {
+        "name": "main-feed-loaded.png",
+        "sha256": "128df2190015e96b9894ab33bd010f23590a7453b8fd5f8d08234aa08c5d803f"
+      },
+      {
+        "name": "main-feed.png",
+        "sha256": "6b8db9f49c4822c4fdb9c41104eff23032eff213473872c4b47fb1d3d9ca40aa"
+      },
+      {
+        "name": "main-verses.png",
+        "sha256": "80b720c2ff6bb72dbc05e128ac3f6e6f9e00b3f4b22ad972db2e6d0efc0fdbc7"
+      },
+      {
+        "name": "preinstall.png",
+        "sha256": "61d27ea9af1d28277288df585d2f0557a2dc96bd8cf8da96fdedf4b833d7fd62"
+      },
+      {
+        "name": "reader-exit.png",
+        "sha256": "f6c0fb2721e2de2d38f8dc19050f5bcfdd56fe587d9be736938bb4583519ba7e"
+      },
+      {
+        "name": "reader-health-details.png",
+        "sha256": "ae9bb5311a0b58b1b945d1e89135c7d26ed86d95c6f8e89387c3e7579237d37f"
+      },
+      {
+        "name": "reader-health-technical.png",
+        "sha256": "0f0c5058a712b6b71e11494395d665581ec7e498142a316cc7e6abad882fe1dc"
+      },
+      {
+        "name": "reader-health.png",
+        "sha256": "7d8c8d4fe46b830f92db1e29b0f418b4000b9ee5c9e9488376d2342f64ca5deb"
+      },
+      {
+        "name": "reader-insights.png",
+        "sha256": "d522505889e1c87a259c8f71868e0b558e4d4d496dcdf0e71f6efb8392d3aef3"
+      },
+      {
+        "name": "reader-members.png",
+        "sha256": "b725dabf77afe001da3bb2fe1834e8b18a876ae9c11e99f5f7a05689a0bbde22"
+      },
+      {
+        "name": "reader-moderation.png",
+        "sha256": "10131bd41769f2611664cb6a3862d0f4b342a0d26a373b36e9ad9c89caeb8636"
+      },
+      {
+        "name": "reader-open.png",
+        "sha256": "0570263584f27dea190ef9c08d3e0bba2b214ba25f85e5bc56304e35caff1edb"
+      },
+      {
+        "name": "reader-overview.png",
+        "sha256": "49bc9a949d821936ad598da7ed6b62e923d7a18ed474373406bba09ef23ad105"
+      },
+      {
+        "name": "reader-panel.png",
+        "sha256": "5e24a3b36ccc2f58faacbc67d4001a701b664bdaa650f1abb9d253bd6fef7772"
+      },
+      {
+        "name": "reader-preview.png",
+        "sha256": "4503e45c0671d12db4dbb5e0e80f0a2c03b05210c6f5e07de34917d7ac8a14fd"
+      },
+      {
+        "name": "reader-resources.png",
+        "sha256": "dfbbf2414e76bbfadb0e12aeb9f13222cc0f407b015ae3b5dcc36556f81ab5a1"
+      },
+      {
+        "name": "reader-roles.png",
+        "sha256": "f8127659ca3521a460fb307f4c53fff508d544fcda92e8b4ca580c445fe8bd80"
+      },
+      {
+        "name": "reader-setup.png",
+        "sha256": "29c88ae29037820858c62d5a43a45194e938d55536d7b5b5a706a531566cae29"
+      },
+      {
+        "name": "showcase-exit.png",
+        "sha256": "5cd630abebf0f3f37eee72d4224a6a60d8c7f836fae79f4ac5694a9be1c78aac"
+      },
+      {
+        "name": "showcase-open.png",
+        "sha256": "801dffb0f3e28f9dd301839996eea93f1c8f6b9c96fdd3d49ff9b2437633950c"
+      },
+      {
+        "name": "showcase-overview.png",
+        "sha256": "5ea976a2843fd5ea36fb168631e3513c66c53575776ea950e5e4389f32d41542"
+      },
+      {
+        "name": "showcase-panel.png",
+        "sha256": "8ecf7b86dd79e3e90751660511f4b5f56f67e46b6af9b232ca732dbe1f9cbb33"
+      },
+      {
+        "name": "showcase-resources.png",
+        "sha256": "5797498abc108b854805cbf13b7731075bba6956e1c06d69e81573f3ffb41dda"
+      }
+    ],
+    "actionsSha256": "ef9b85b1117a8f25505f8cfc82e821aa64cd9f17d514061f382f3822bffac1c3"
+  },
+  "harnessLimits": [
+    "Technical details is summary, not button: initial selector refusal retained; corrected native summary tap captured.",
+    "Covered underlying Open Verse menu refused by bounded reveal while panel remained open; no target tap. Actual panel Health then used.",
+    "Initial Main loading snapshot retained; settled Feed capture separately proved content."
+  ]
+}
