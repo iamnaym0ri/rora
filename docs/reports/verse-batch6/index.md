@@ -143,6 +143,12 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - PW 109/109; the published code gives 106/109.
   - S2-29; legal re-bound.
   - Report `stage2/server/cp-r2-turn40.md`.
+- **Revision 2, turn 42** (2026-10-27): **ios-review pass on the final ios-source `95ae9d77`.**
+  - The native tree `3c19c167` equals the client.
+  - Attributions are correct.
+  - The 7-day draft TTL is unchanged since R.
+  - CP09-IOS-STATEMENT-01 server reading: no read lag. The real entry has no `verse.builder_config`, so the editor opens blank and Save clears the statement (P1 proposed, android; fix sources named).
+  - Report `stage2/server/ios-review-95ae9d77.md`.
 - **Next:**
   1. Android's client-candidate.
   2. The final server-source (SR-CHANNEL-KIND-01), then server-complete.
