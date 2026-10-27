@@ -972,6 +972,47 @@ try {
   check("SR-CHANNEL-KIND-01 the server's kind vocabulary equals the declared create-channel form's options (no drift)",
     JSON.stringify(declaredKinds) === JSON.stringify([...verseModel.VERSE_CHANNEL_KINDS]), JSON.stringify({ declaredKinds, server: verseModel.VERSE_CHANNEL_KINDS }));
 
+  // SR-CHANNEL-KIND-01 alias boundary (iMac #977): the value checked is the
+  // value inserted. The live table's policy CHECKs are modelled, so a value
+  // that slipped past the check would surface as a 500 here, as in production.
+  await client.query(`ALTER TABLE verse_chat_channels
+    ADD CONSTRAINT proof_write_policy_chk CHECK (write_policy IN ('members','mod','owner')),
+    ADD CONSTRAINT proof_read_policy_chk CHECK (read_policy IN ('members','mod','owner')),
+    ADD CONSTRAINT proof_posting_mode_chk CHECK (posting_mode IN ('free','announcements'))`);
+  let aliasSeq = 0;
+  const aliasCreate = (extra) => call(verseService.createVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(privateRoomId) },
+    body: { slug: `g-alias-${++aliasSeq}`, name: `Alias ${aliasSeq}`, kind: "text", ...extra } });
+  const aliasRow = (res) => res.body?.channel?.id ? one("SELECT kind, write_policy, read_policy, posting_mode FROM verse_chat_channels WHERE id = $1", [res.body.channel.id]) : null;
+  for (const [snake, camel, bad] of [["read_policy", "readPolicy", "everyone"], ["write_policy", "writePolicy", "everyone"], ["posting_mode", "postingMode", "broadcast"]]) {
+    const before = await channelCount();
+    mark = log.length;
+    const res = await aliasCreate({ [snake]: "", [camel]: bad });
+    check(`SR-CHANNEL-KIND-01 an empty ${snake} with an invalid ${camel} is 400 CHANNEL_FIELD_INVALID naming ${snake}, before any insert; no channel added`,
+      res.status === 400 && res.body?.code === "CHANNEL_FIELD_INVALID" && res.body?.field === snake && writesIn(mark).length === 0 && await channelCount() === before,
+      JSON.stringify({ status: res.status, body: res.body }));
+  }
+  const cases = [
+    ["snake only", { read_policy: "mod" }, { read_policy: "mod" }],
+    ["camel only", { writePolicy: "owner" }, { write_policy: "owner" }],
+    ["both equal", { posting_mode: "announcements", postingMode: "announcements" }, { posting_mode: "announcements" }],
+    ["both different (snake wins)", { read_policy: "members", readPolicy: "owner" }, { read_policy: "members" }],
+    ["empty snake + valid camel", { posting_mode: "", postingMode: "announcements" }, { posting_mode: "announcements" }],
+    ["empty alone (the default)", { write_policy: "", read_policy: null }, { write_policy: "members", read_policy: "members", posting_mode: "free" }],
+  ];
+  const caseResults = [];
+  for (const [label, extra, expect] of cases) {
+    const res = await aliasCreate(extra);
+    const row = await aliasRow(res);
+    caseResults.push({ label, status: res.status, ok: res.status === 201 && row && Object.entries(expect).every(([k, v]) => row[k] === v), row });
+  }
+  check("SR-CHANNEL-KIND-01 valid aliases and defaults store exactly the checked value: snake only, camel only, both equal, both different (snake wins), empty snake + valid camel, empty alone (default)",
+    caseResults.every((c) => c.ok), JSON.stringify(caseResults.filter((c) => !c.ok).length ? caseResults : caseResults.map((c) => c.label)));
+  const before2 = await channelCount();
+  mark = log.length;
+  const invalidSnake = await aliasCreate({ read_policy: "everyone", readPolicy: "mod" });
+  check("SR-CHANNEL-KIND-01 an invalid snake key is refused even beside a valid alias (the snake key is the effective value): 400, no write",
+    invalidSnake.status === 400 && invalidSnake.body?.field === "read_policy" && writesIn(mark).length === 0 && await channelCount() === before2, JSON.stringify(invalidSnake.body));
+
   // The lifecycle fixtures, compared with what was just answered.
   const fixtureDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../shared/contracts/verseCommandPanel/v1/fixtures");
   const drift = [];

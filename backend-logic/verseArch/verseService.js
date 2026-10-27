@@ -20409,7 +20409,9 @@ export async function createVerseChannelHandler(req, res) {
     // their vocabularies before any write, as the edit path already checks the
     // policies, and refused by field. Before this an unknown kind was stored
     // as sent, and an unknown policy reached the database as a bare 500.
-    const fieldRefusal = channelCreateFieldRefusal(body);
+    // One resolver gives each field's effective value (iMac #977): the value
+    // checked is exactly the value inserted, aliases and defaults included.
+    const { fields: channelFields, refusal: fieldRefusal } = resolveChannelCreateFields(body);
     if (fieldRefusal) {
       return res.status(400).json({ ...fieldRefusal, code: "CHANNEL_FIELD_INVALID", traceId });
     }
@@ -20427,11 +20429,11 @@ export async function createVerseChannelHandler(req, res) {
       verseId,
       slug,
       name:        body.name || slug,
-      kind:        body.kind || "text",
+      kind:        channelFields.kind,
       topic:       body.topic || null,
-      writePolicy: body.write_policy || body.writePolicy || "members",
-      readPolicy:  body.read_policy  || body.readPolicy  || "members",
-      postingMode: body.posting_mode || body.postingMode || "free",
+      writePolicy: channelFields.write_policy,
+      readPolicy:  channelFields.read_policy,
+      postingMode: channelFields.posting_mode,
       sortIndex:   Number.isFinite(Number(body.sort_index)) ? Number(body.sort_index) : 0,
       createdBy:   userId,
     });
@@ -20480,20 +20482,30 @@ export async function createVerseChannelHandler(req, res) {
   }
 }
 
-function channelCreateFieldRefusal(body) {
-  const checks = [
-    ["kind", body.kind, verseModel.VERSE_CHANNEL_KINDS],
-    ["write_policy", body.write_policy ?? body.writePolicy, verseModel.VERSE_CHANNEL_POLICY_VALUES.write_policy],
-    ["read_policy", body.read_policy ?? body.readPolicy, verseModel.VERSE_CHANNEL_POLICY_VALUES.read_policy],
-    ["posting_mode", body.posting_mode ?? body.postingMode, verseModel.VERSE_CHANNEL_POLICY_VALUES.posting_mode],
-  ];
-  for (const [field, value, allowed] of checks) {
-    if (value === undefined || value === null || value === "") continue;
-    if (!allowed.includes(String(value))) {
-      return { error: `Invalid ${field}: expected one of ${allowed.join(", ")}`, field, allowed: [...allowed] };
+// The effective value of each channel-create field, resolved ONCE and used by
+// both the vocabulary check and the insert. The snake-case key wins over its
+// camel-case alias; undefined, null and "" mean "not given" in both places, so
+// a missing field takes the default and an empty snake-case key can't hide an
+// invalid alias. Any other value is checked as given and refused by field.
+const CHANNEL_CREATE_FIELDS = Object.freeze([
+  { field: "kind", keys: ["kind"], fallback: "text", allowed: () => verseModel.VERSE_CHANNEL_KINDS },
+  { field: "write_policy", keys: ["write_policy", "writePolicy"], fallback: "members", allowed: () => verseModel.VERSE_CHANNEL_POLICY_VALUES.write_policy },
+  { field: "read_policy", keys: ["read_policy", "readPolicy"], fallback: "members", allowed: () => verseModel.VERSE_CHANNEL_POLICY_VALUES.read_policy },
+  { field: "posting_mode", keys: ["posting_mode", "postingMode"], fallback: "free", allowed: () => verseModel.VERSE_CHANNEL_POLICY_VALUES.posting_mode },
+]);
+
+export function resolveChannelCreateFields(body = {}) {
+  const fields = {};
+  for (const { field, keys, fallback, allowed } of CHANNEL_CREATE_FIELDS) {
+    const given = keys.map((key) => body?.[key]).find((value) => value !== undefined && value !== null && value !== "");
+    const value = given === undefined ? fallback : String(given);
+    const vocabulary = allowed();
+    if (!vocabulary.includes(value)) {
+      return { fields: null, refusal: { error: `Invalid ${field}: expected one of ${vocabulary.join(", ")}`, field, allowed: [...vocabulary] } };
     }
+    fields[field] = value;
   }
-  return null;
+  return { fields, refusal: null };
 }
 
 export async function patchVerseChannelHandler(req, res) {
