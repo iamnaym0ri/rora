@@ -18360,7 +18360,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
 
   /* Report sheets use the existing Verse IME inset. Keep the header fixed
      inside the safe area; only the form scrolls when the keyboard is open. */
-  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel:has(> .v-sheet[data-sheet="reportTarget"]) {
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel:not(.v-overlay-ch-account):not(.v-overlay-panel--verse-owner):not(.v-overlay-panel--command-panel):not(.v-overlay-panel--design-studio):has(> .v-sheet[data-sheet="reportTarget"]) {
     --report-available-height: min(90dvh, calc(100dvh - var(--verse-safe-top, 0px) - var(--mobile-keyboard-inset, 0px) - 12px));
     max-height: var(--report-available-height) !important;
     padding-bottom: 0 !important;
@@ -18379,6 +18379,7 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
   }
   .rora-verse-runtime.is-phone .v-sheet[data-sheet="reportTarget"] :is(.v-sheet-row, .v-sheet-foot) { flex-shrink: 0; }
   .rora-verse-runtime.is-phone .v-sheet[data-sheet="reportTarget"] .v-sheet-close { width: 44px; height: 44px; flex-shrink: 0; }
+  .rora-verse-runtime.is-phone .v-sheet[data-sheet="reportTarget"] :is(.v-sheet-btn, select) { min-height: 44px; }
 
   .rora-verse-runtime.is-phone .v-overlay-root.variant-modal:has(> .v-overlay-panel--command-panel) {
     place-items: center stretch;
