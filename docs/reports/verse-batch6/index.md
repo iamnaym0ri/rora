@@ -125,6 +125,13 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - `cp09-proof-table.md` has the iMac's #962 iPhone cells (functional truth 76, presentation 93, 22 on both phones).
   - `server-complete-statement.md` is ready.
   - Report `stage2/server/cp-r2-turn36.md`.
+- **Revision 2, turn 37** (2026-10-27): **round-contract on android `02a61e7b`: review-pass.**
+  - LEGAL-EOL fixed (4 inherited on the LF tree).
+  - The curator outcome classes match the API.
+  - The Hub heading focus is client-only.
+  - All 14 supplied-D cells match.
+  - The new P2s CP09-A16-REPORT-SAFEAREA-01 and CP09-SETUP-BACK-01 are client-only.
+  - Report `stage2/server/round-contract-02a61e7b.md`.
 - **Next:**
   1. Android's client-candidate.
   2. The final server-source (SR-CHANNEL-KIND-01), then server-complete.
