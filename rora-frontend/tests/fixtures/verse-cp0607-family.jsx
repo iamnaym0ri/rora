@@ -33,11 +33,12 @@ const wires = import.meta.glob('../../../shared/contracts/verseCommandPanel/v1/f
 const wire = name => structuredClone(Object.entries(wires).find(([path]) => path.endsWith(`/${name}.json`))[1]);
 const compiled = payloads[recipe], manifest = compiled.manifest;
 const setupSteps = manifest.recipe.firstRunTasks.map((step, index) => ({ ...step, label: `Current: ${step.label}`, done: index < 2 ? true : index === 2 ? null : false, basis: 'observed' }));
+if (variant === 'no-command') setupSteps[0].commandId = null;
 const recipeState = { setup_tasks: setupSteps.slice(0, 2).map(step => ({ task_key: step.key, completed_at: '2026-10-26T12:00:00Z' })), setup_progress: setupSteps,
   setup_summary: { total: setupSteps.length, done: 2, unknown: 1, remaining: setupSteps.length - 3, steps: setupSteps },
   access_requests: [], channel_grants: [], channel_grants_available: true };
 const data = { commentsMembersOnly: false, rooms: [{ id: 10, name: 'Reading room', topic: 'A place for discussion', channels: [{ id: 20, name: 'general', slug: 'general', topic: 'Welcome', kind: 'text', read_policy: 'members', write_policy: 'members', posting_mode: 'free' }] }] };
-const proof = window.__CP0607_FIXTURE__ = { requests: [], data, recipeState, contract: 'S2-25', account };
+const proof = window.__CP0607_FIXTURE__ = { requests: [], data, recipeState, contract: 'S2-27', account, operations: () => recoveryStore.entries(account, 'command:') };
 axios.defaults.adapter = async config => {
   const url = config.url, method = config.method, body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
   proof.requests.push({ url, method, body, params: config.params });
@@ -59,7 +60,7 @@ axios.defaults.adapter = async config => {
     ] } });
   }
   if (url.endsWith('/engagement-settings')) {
-    if (method === 'patch') { if (variant === 'refused') fail(403, {}); data.commentsMembersOnly = body.commentsMembersOnly; if (variant === 'lost') throw new Error('Lost response'); }
+    if (method === 'patch') { if (variant === 'refused') fail(403, {}); if (variant === 'not-applied') throw new Error('Lost before apply'); data.commentsMembersOnly = body.commentsMembersOnly; if (variant === 'lost') throw new Error('Lost response'); }
     return ok({ commentsMembersOnly: data.commentsMembersOnly });
   }
   if (url.endsWith('/recipeState')) return ok({ recipe_state: recipeState });
@@ -101,7 +102,9 @@ function Fixture() {
   return <AuthContext.Provider value={{ user: { id: account } }}><VerseContext.Provider value={{ verseId: 71, userId: account, verseName: rawPayload.verse.name, verseRuntime: { userId: account }, verseActor: actor, currentUserRole: actor.role, ownerUserId,
     userSubAccount: { user_id: account, membership }, rawPayload, verseManifest: manifest, recipeState: state, verseRooms: data.rooms, routeState: {}, refreshRecipeState,
     refreshVerseRooms: async () => { proof.requests.push({ freshRooms: structuredClone(data.rooms) }); setRevision(revision + 1); }, emitIntent }}>
-    <div className="cp-review-controls"><details><summary>CP-06/07 isolated fixture</summary>{['overview','insights','diagnostics','logs','setup','about','recipe'].map(page => <a key={page} href={`?recipe=${recipe}&page=${page}`}>{page} </a>)}</details></div>
+    <div className="cp-review-controls"><details><summary>CP-06/07 isolated fixture</summary>{['overview','insights','diagnostics','logs','setup','about','recipe'].map(page => <a key={page} style={{display:'inline-block',padding:12}} href={`?recipe=${recipe}&page=${page}`}>{page} </a>)}
+      {Object.entries({ 'Reader overview':'recipe=reader', 'Hub controls':'recipe=channel_hub&page=recipe', 'Showcase controls':'recipe=showcase_wall&page=recipe', 'Visitor About':'tier=visitor&page=about', 'Comments not applied':'variant=not-applied', 'Setup no command':'page=setup&variant=no-command', 'About 200%':'page=about&variant=long&scale=200', 'Hub 130%':'recipe=channel_hub&page=recipe&scale=130', 'Resources carry':'family=cp05', 'Stored draft carry':'family=cp05&variant=stored-no-file', 'Admission states':'family=cp05&variant=admission-states' }).map(([label,params]) => <a key={label} style={{display:'inline-block',padding:12}} href={`?reset=1&${params}`}>{label}</a>)}
+    </details></div>
     <main ref={frame} className="cp-prototype rora-verse-runtime" data-verse-phone="true" data-recipe={recipe === 'channel_hub' ? 'hub' : recipe === 'showcase_wall' ? 'showcase' : 'reader'} style={{ fontSize: `${Number(q.get('scale') || 100) * .16}px` }}>
       {runtimeTask ? <div className="cp-prototype-body"><h2>{runtimeTask}</h2><p>This fixture exercises the panel origin only. Recipe writes are not mocked here.</p><button onClick={() => { setRuntimeTask(null); if (!['new-work','edit-profile','edit-curator','edit-statement'].includes(runtimeTask)) returnToPanel(); }}>Back to panel</button><span data-origin={Boolean(panelOrigin)} /></div>
         : <div className="rd rd-command-page" style={{ minHeight: 0, height: '100%', ...(recipe === 'reader' ? readerPresentationStyle() : recipe === 'channel_hub' ? channelHubCommandStyle() : showcaseCommandStyle()) }}><Panel key={JSON.stringify(payload)} phonePage payload={payload} commandBackRef={back} /></div>}

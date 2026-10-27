@@ -153,6 +153,13 @@ function newForm(mode) {
   };
 }
 
+function pendingUploadLabel(item) {
+  const state = item?._moderation?.admission?.state || item?.admission?.state;
+  return ({ not_queued: "Its check hasn't started", decided: 'Not accepted', refused: 'Not accepted',
+    withdrawn: 'Withdrawn', checking: 'Being checked', queued: 'Awaiting review', awaiting_review: 'Awaiting review' })[state]
+    || 'Check status unavailable';
+}
+
 export default function CommandPanelResourcesSection({
   initialAction = null,
   initialPlacement = null,
@@ -250,6 +257,7 @@ export default function CommandPanelResourcesSection({
   );
 
   const readGeneration = useRef(0);
+  const loadedRange = useRef({ key: null, pages: 1 });
   const cancelReads = useCallback(() => { readGeneration.current++; }, []);
   const loadResources = useCallback(async ({ quiet = false, cursor = null } = {}) => {
     const generation = ++readGeneration.current;
@@ -263,18 +271,33 @@ export default function CommandPanelResourcesSection({
       setNotice("");
     }
     try {
+      const rangeKey = JSON.stringify([verseId, statusFilter, query.trim(), typeFilter, visibilityFilter]);
+      const pagesToRead = !cursor && loadedRange.current.key === rangeKey ? loadedRange.current.pages : 1;
       const data = await verseResourcesClient.listResources(verseId, {
         includeArchived: statusFilter !== "active",
         q: query.trim(), cursor, limit: 50, resource_type: typeFilter || undefined, status: statusFilter, visibility: visibilityFilter || undefined,
       });
       if (generation !== readGeneration.current) return;
+      let lastPage = data, pagesRead = 1;
       const incoming = Array.isArray(data.resources) ? data.resources.filter(item => !item.managedBy) : [];
+      // Refresh the loaded range atomically, using fresh cursors. Keeping old
+      // later-page records would retain stale visibility and deleted items.
+      while (pagesRead < pagesToRead && lastPage.nextCursor) {
+        lastPage = await verseResourcesClient.listResources(verseId, {
+          includeArchived: statusFilter !== 'active', q: query.trim(), cursor: lastPage.nextCursor,
+          limit: 50, resource_type: typeFilter || undefined, status: statusFilter, visibility: visibilityFilter || undefined,
+        });
+        if (generation !== readGeneration.current) return;
+        incoming.push(...(Array.isArray(lastPage.resources) ? lastPage.resources.filter(item => !item.managedBy) : []));
+        pagesRead++;
+      }
+      loadedRange.current = { key: rangeKey, pages: cursor && loadedRange.current.key === rangeKey ? loadedRange.current.pages + 1 : pagesRead };
       setResources(previous => cursor ? [...new Map([...previous, ...incoming].map(item => [String(item.id), item])).values()] : incoming);
       if (!cursor) {
         setPendingMine(Array.isArray(data.pendingMine) ? data.pendingMine : null);
         setPendingMineState(data.pendingMineState || null);
       }
-      setNextCursor(data.nextCursor || null);
+      setNextCursor(lastPage.nextCursor || null);
       setViewer(data.viewer || null);
       setStatus("ready");
     } catch (error) {
@@ -393,6 +416,7 @@ export default function CommandPanelResourcesSection({
     : editOpen && selected ? editForm.title !== (selected.title || "") || editForm.description !== (selected.description || "") || editForm.visibility !== selected.visibility : false;
   const closePage = () => {
     setFormError("");
+    setOperationNotice(null);
     if (editOpen) { setEditOpen(false); setEditForm({ title: selected?.title || "", description: selected?.description || "", visibility: selected?.visibility || "members" }); }
     else { setMode(null); setForm(newForm("link")); setSelectedId(null); setDetail(null); }
     requestAnimationFrame(() => {
@@ -495,6 +519,7 @@ export default function CommandPanelResourcesSection({
 
   const openCreate = (nextMode) => {
     rememberOrigin();
+    setOperationNotice(null);
     setSelectedId(null);
     setMode(nextMode);
     setForm(newForm(nextMode));
@@ -1067,6 +1092,7 @@ export default function CommandPanelResourcesSection({
         {retryState === 'stored_no_file' && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={openStoredUpload}>Open saved upload</button>}
       </div>}
       {(!mode && recoveredDraft || operation.pending?.phase === 'draft_only') && <button className="v-command-panel-resource-btn" type="button" disabled={busy} onClick={async () => {
+        setOperationNotice(null);
         const body = recoveredDraft || operation.pending.body;
         setRecoveredDraft(body);
         if (operation.pending?.phase === 'draft_only') await operation.settle(operation.pending.operationId);
@@ -1165,7 +1191,7 @@ export default function CommandPanelResourcesSection({
         {pendingMineState === "partial" && <p role="status">The review status couldn’t be loaded. Try again to check its progress.</p>}
         {pendingMine.map(item => <div key={item.id} className="v-command-panel-resource-row">
           <strong>{item.title || "Untitled upload"}</strong>
-          <span>{!item._moderation ? "Check status unavailable" : item._moderation?.admission?.state === "refused" ? "Not accepted" : item._moderation?.admission?.state === "checking" ? "Being checked" : "Awaiting review"}</span>
+          <span>{pendingUploadLabel(item)}</span>
         </div>)}
       </section>}
 

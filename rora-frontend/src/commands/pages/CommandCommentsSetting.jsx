@@ -28,6 +28,11 @@ export default function CommandCommentsSetting() {
       refreshVerseEngagement(verseId);
       window.dispatchEvent(new CustomEvent('rora:verse-settings-updated', { detail: verseId }));
       setNotice('Confirmed from the current setting.');
+    } else if (pending && typeof latest?.commentsMembersOnly === 'boolean') {
+      await operation.settle();
+      setNotice(latest.commentsMembersOnly
+        ? 'Main comments still require Verse membership. Your change was not applied.'
+        : 'Main comments still follow the post’s audience. Your change was not applied.');
     } else if (pending) setNotice('The update cannot be confirmed. It has not been sent again.');
   };
   const change = async value => {

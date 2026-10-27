@@ -18,7 +18,7 @@ export default function CommandSetupPage({ commands = [], onRunCommand }) {
       const command = commands.find(row => row.id === step.commandId);
       const state = step.done === true ? 'Complete' : step.done === false ? 'To do' : 'Not checked';
       return <CommandTaskRow key={step.key} label={step.label} value={state}
-        description={command?.disabledReason || (!command ? 'This step has no available action for your access.' : command.description)}
+        description={command?.disabledReason || (!step.commandId ? 'Do this in the Verse.' : !command ? 'This step has no available action for your access.' : command.description)}
         disabled={command?.enabled === false} onOpen={command ? () => onRunCommand?.(command) : undefined}
         data-setup-key={step.key} data-task-state={step.done === true ? 'done' : step.done === false ? 'not_done' : 'unknown'} />;
     })}</CommandTaskGroup>

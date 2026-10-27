@@ -31,10 +31,12 @@ const data = { resources: Array.from({ length: variant === 'empty' ? 0 : 65 }, (
   visuals: { ...wire('design.visuals.read.live').body, showcase: { heroImageUrl: image, backgroundImageUrl: image, browseAnimationUrl: image, heroImagePosition: '50.0% 50.0%', backgroundImagePosition: '50.0% 50.0%' } }, services: wire('services.list.showcase').body.services };
 if (variant === 'long') data.resources[0].title = 'Alexandria Montgomery-Winterbourne — extensive field notes from the community archive and workshop';
 if (variant === 'pending') { data.pending = wire('resources.list.pending-mine').body.pendingMine; data.visuals.pending = wire('design.visuals.read.checking').body.pending; }
+if (variant === 'admission-states') data.pending = ['not_queued','queued','decided','withdrawn',null].map((state,index) => ({id:`admission-${index}`,title:`Upload ${index+1}`, ...(state ? { admission:{state} } : {}) }));
 if (variant === 'refused') data.visuals.pending = wire('design.visuals.read.refused').body.pending;
 data.services.available = data.services.available.map(item => ({ ...item, ownerManaged: true, summary: 'Helps staff review concerns.', classLabels: [] }));
 const proof = window.__CP05_FIXTURE__ = { data, requests: [], events: [], operations: () => recoveryStore.entries(account, 'command:') };
 const operationResults = new Map(); let lostOnce = false;
+if (variant === 'stored-no-file') { const resource = wire('resources.operation.not-queued').body.operation.resource; data.resources.unshift(resource); operationResults.set('fixture-stored', resource); }
 if (variant === 'unknown-verse-restore') data.archived = [{ verse_id: 71, name: 'Fixture community', status: 'archived' }];
 window.addEventListener('rora:resource-changed', event => proof.events.push(event.detail));
 const manager = ['owner','mod','resourceManager'].includes(tier);
@@ -86,7 +88,7 @@ axios.defaults.adapter = async config => {
     const id = url.split('/').at(-1), resource = operationResults.get(id);
     if (variant === 'refused-read') return reply('resources.operation.refused-permission');
     if (variant === 'missing-access') fail(404, { code: 'NOT_FOUND' });
-    if (['admission-failed', 'admission-state', 'admission-retry-failed'].includes(variant) && resource) {
+    if (['admission-failed', 'admission-state', 'admission-retry-failed','stored-no-file'].includes(variant) && resource) {
       const result = wire('resources.operation.not-queued').body; result.operation.id = id;
       return ok(result);
     }
@@ -155,6 +157,7 @@ function Fixture() {
   const ResourcePage = q.has('before') ? BeforeResources : Resources;
   return <AuthContext.Provider value={{ user: { id: account } }}><VerseContext.Provider value={{ verseId: 71, verseName: 'Fixture community', verseRuntime: { userId: account }, verseActor: actor, currentUserRole: actor.role, ownerUserId, userSubAccount: { user_id: account, membership: { status: 'active', role: actor.role } }, rawPayload: { verse: { name: 'Fixture community', governance: { roles: custom } } }, routeState: {}, applyVerseUpdate: () => {}, emitIntent: intent => proof.requests.push({ intent }) }}><CommandPageGuard.Provider value={guard}>
     <div className="cp-review-controls"><details><summary>CP-05 isolated fixture</summary>{['resources','appearance','lifecycle','services','member'].map(value => <button key={value} onClick={() => { if (!guard.current?.()) setPage(value); }}>{value}</button>)}
+      <button onClick={() => window.dispatchEvent(new Event('focus'))}>Quiet refresh</button><a href="?reset=1&page=overview">CP06/07</a>
       {Object.entries({ Reader: '', Hub: 'recipe=hub', Showcase: 'recipe=showcase', 'Large text': 'scale=200', '130% text': 'scale=130', 'Create lost': 'variant=unknown-create', 'Create missing': 'variant=missing-create', 'Create removed': 'variant=removed-create', 'Remove lost': 'variant=unknown-delete', 'Archive lost': 'variant=unknown-archive', 'Restore lost': 'variant=unknown-restore', 'Visual lost': 'page=appearance&variant=unknown-visual', 'Verse Restore lost': 'page=lifecycle&variant=unknown-verse-restore', 'Leave lost': 'page=member&tier=member&variant=unknown-leave', 'CP04 corrections': 'family=cp04', 'Stored held': 'variant=admission-failed', 'Check unknown': 'variant=admission-state', 'Retry unavailable': 'variant=admission-retry-failed', 'Partial placement': 'variant=partial-read', 'Placement unknown': 'variant=placement-unknown', 'Access refused': 'variant=refused-read', 'Access hidden': 'variant=missing-access' }).map(([label, params]) => <a key={label} style={{ display: 'inline-block', padding: 12 }} href={`?reset=1&${params}`}>{label}</a>)}
     </details></div>
     <main ref={viewport} className="cp-prototype rora-verse-runtime" data-verse-phone="true" data-keyboard={keyboard.keyboardOpen ? 'true' : 'false'} data-recipe={recipe} style={{ fontSize: q.get('scale') === '200' ? 32 : q.get('scale') === '130' ? 20.8 : 16 }}>
@@ -170,6 +173,7 @@ function Fixture() {
 }
 void recoveryReady.then(() => { nativeSessionBoundary.reset(account, { reason: 'session_start' });
 if (q.get('reset') === '1') recoveryStore.clearAccount(account);
+if (variant === 'stored-no-file') { recoveryStore.put(account, 'command:verse:71:resources', {operationId:'fixture-stored',phase:'uncertain',action:'create',keyed:true,body:{resource_type:'image',title:'Saved fixture upload',description:'Keep my draft',visibility:'members'},resourceId:String(operationResults.get('fixture-stored').id)}, 'action'); }
 if (!location.pathname.startsWith('/verse/')) history.replaceState(history.state, '', `/verse/71${location.search}`);
 createRoot(document.getElementById('root')).render(<BrowserRouter><Fixture /></BrowserRouter>);
 });
