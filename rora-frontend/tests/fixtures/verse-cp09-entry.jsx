@@ -17,6 +17,8 @@ const links = {
   'Appearance held':'family=cp05&page=appearance&variant=pending','Appearance refused':'family=cp05&page=appearance&variant=refused',
   'Lifecycle':'family=cp05&page=lifecycle','Leave':'family=cp05&page=member&tier=member', 'Add-ons':'family=cp05&page=services',
   'Overview':'family=cp0607&page=overview','Insights':'family=cp0607&page=insights','Health':'family=cp0607&page=diagnostics','Activity':'family=cp0607&page=logs','Setup':'family=cp0607&page=setup','About member':'family=cp0607&page=about&tier=member',
+  'Access unavailable':'family=cp04&page=access&recipe=channel_hub', 'Comments uncertain':'family=cp0607&variant=not-applied&recipe=channel_hub',
+  'Resource admission':'family=cp05&variant=admission-states', 'Report conflict':'family=cp04&page=reports&variant=unknown&recipe=reader',
 };
 for(const [label,params] of Object.entries(links)){const a=document.createElement('a');a.textContent=label;a.href='/?reset=1&'+params;menu.append(a);}
 document.body.append(menu);

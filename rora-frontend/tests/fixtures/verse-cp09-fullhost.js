@@ -22,6 +22,22 @@ axios.defaults.adapter=async c=>{
   const v=data.variants.find(v=>p.startsWith(`/verses/${v.id}/`)||p===`/verses/enter/${v.id}`||p===`/verses/enter/${v.slug}`||p.startsWith(`/rora/main/verses/${v.id}/`));
   if(!v)return prior(c);
   const base=`/verses/${v.id}`,runtime=v.responses[base+(v.showcase?'/showcase/runtime':'/reader/runtime')]?.data.runtime;
+  const workBase=base+(v.showcase?'/showcase':'/reader'), works=v.responses[workBase+'/works']?.data.works;
+  const workMatch=p.match(/\/(reader|showcase)\/works\/(\d+)(?:\/(feature))?$/);
+  if(works&&workMatch){
+    const work=works.find(w=>String(w.id)===workMatch[2]); if(!work)fail(404,{code:'NOT_FOUND'});
+    if(method==='get'&&!workMatch[3])return ok({ok:true,work});
+    if(method==='post'&&workMatch[3]==='feature'){
+      const key=v.showcase?'showcase':'reader',demotedIds=[];
+      if(v.showcase&&body.featured)for(const other of works)if(other!==work&&other[key].featured){other[key].featured=false;demotedIds.push(other.id);}
+      work[key].featured=body.featured;work.updatedAt=new Date().toISOString();
+      if(work.metadata?.reader)work.metadata.reader.featured=body.featured;
+      if(v.showcase)runtime.summary.featuredWorkId=body.featured?work.id:null;
+      return ok({ok:true,work,demotedIds});
+    }
+    if(method==='patch'&&v.showcase){Object.assign(work.showcase,body.changes.showcase);work.visibility=body.changes.visibility;work.updatedAt=new Date().toISOString();return ok({ok:true,work});}
+  }
+  if(works&&p===workBase+'/works'&&method==='get')return ok({...v.responses[p].data,works:c.params?.series?works.filter(w=>w.showcase?.series===c.params.series):works});
   if(p.endsWith('/operational-telemetry')){const telemetry=wire('insights.'+(v.channelHub?'channel-hub':v.showcase?'showcase':'reader')).telemetry;if(c.params?.scope==='diagnostics')telemetry.health={version:1,current:[],history:[],summary:wire('health.summary.stale').summary};return ok({telemetry});}
   if(p.endsWith('/admin/audit'))return ok({audit:{available:true,entries:[{id:1,summary:'Updated the Verse description',activity:{kind:'authored',actor:{kind:'person',userId:1001},target:{type:'verse',id:v.id},at:'2026-10-26T12:00:00Z'}},{id:2,summary:'Recipe configuration checked',activity:{kind:'system',actor:{kind:'system'},at:'2026-10-26T12:00:00Z'}}]}});
   if(p.endsWith('/engagement-settings')){if(method==='patch')v.comments=body.commentsMembersOnly;return ok({commentsMembersOnly:!!v.comments});}
@@ -48,7 +64,8 @@ axios.defaults.adapter=async c=>{
     const channel=p.match(/\/channels\/(\d+)$/),room=p.match(/\/rooms\/(\d+)$/);
     if(p===base+'/rooms'&&method==='get')return ok({rooms});
     if((channel||room)&&method==='patch'){const item=channel?rooms.flatMap(r=>r.channels).find(x=>String(x.id)===channel[1]):rooms.find(r=>String(r.id)===room[1]);if(!item)fail(404,{});Object.assign(item,body);return ok({[channel?'channel':'room']:item});}
-    if(method==='post'&&p===base+'/channels'){const item={id:9991,...body};rooms.find(r=>String(r.id)===String(body.room_id))?.channels.push(item);return ok({channel:item});}
+    const createChannel=p.match(/\/rooms\/(\d+)\/channels$/);
+    if(method==='post'&&createChannel){const room=rooms.find(r=>String(r.id)===createChannel[1]);if(!room)fail(404,{});const item={id:9991,room_id:room.id,...body};room.channels.push(item);return ok({channel:item});}
     if(method==='post'&&p===base+'/rooms'){const item={id:9992,channels:[],...body};rooms.push(item);return ok({room:item});}
   }
   if(p.endsWith('/moderation/reports')&&method==='get')return ok({available:true,reports:[],nextCursor:null});
