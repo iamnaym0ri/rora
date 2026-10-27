@@ -1,0 +1,42 @@
+[
+  {
+    "id": "CP07-IOS-CURATOR-01",
+    "register": [
+      "LG-R-recipe-03",
+      "S2-R-FAV"
+    ],
+    "severity": "P2",
+    "state": "reproduced",
+    "client": "ac94b2ebbb88e879a5bf508e0aac6e415204a1ff",
+    "observed": "Actual Reader curator editor: name PATCH definite422, companion favourites PUT503, both become Neither change could be confirmed. Your edits are kept.",
+    "expected": "Keep per-operation distinction: refused profile with actionable validation reason vs uncertain favourites; preserve edits. No false success observed.",
+    "source": "rora-frontend/src/blocks/features/reader/useReaderRuntime.js:1127-1178 uses fulfilled booleans only",
+    "evidence": [
+      "full-reader-curator-refused.png",
+      "full-reader-curator-refused-receipts.json",
+      "retry3-full-reader-resume.txt",
+      "full-reader-curator-return.png"
+    ],
+    "next": "Android batch with release candidate, no shared edit by iMac"
+  },
+  {
+    "id": "CP07-IOS-HUB-SCROLL-01",
+    "register": [
+      "LG-C-recipe-01",
+      "UX-C-recipe-01",
+      "CP07-AUTOFOCUS-01"
+    ],
+    "severity": "P2",
+    "state": "reproduced",
+    "client": "ac94b2ebbb88e879a5bf508e0aac6e415204a1ff",
+    "observed": "Full-host CSS200 list to #general form: title/current-channel selector/name label are above the clipped viewport on entry. Keyboard correctly stays closed.",
+    "expected": "Open focused task with heading and current target visible; preserve list anchor when returning.",
+    "source": "commandPanelBlock.jsx:543-561 centers entire oversized data-command-id surface, then focuses it preventScroll; CommandTaskPage.jsx:10 heading focus also preventScroll. Source-supported cause, not a measured list-anchor proof.",
+    "evidence": [
+      "full-hub-form-200.png",
+      "full-hub-form-200.json",
+      "retry3-hub-contract-base64.txt"
+    ],
+    "next": "Android batch scoped initial task scroll repair with release candidate; no native change needed"
+  }
+]

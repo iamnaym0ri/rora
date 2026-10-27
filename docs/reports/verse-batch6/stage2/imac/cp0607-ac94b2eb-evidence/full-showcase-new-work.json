@@ -1,0 +1,476 @@
+{
+  "at": "2026-10-27T03:11:03.621Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/gallery-promenade-whitecube-owner-v2",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgba(255, 255, 255, 0.92)",
+    "boxShadow": "none"
+  },
+  "body": "White Cube promenade V2\nNEW WORK\nHang a new work\n\nAn image and a title are all you need to hang a work. Everything else can be added later.\n\nAdd the work image\nPNG, JPG, WEBP or GIF\nTitle\nREQUIRED\n\nStory\nBEHIND THIS WORK\n0/1200\n\nShown in full on the work\u2019s own page, and as a short excerpt on the wall.\nMedium\n\nYear\n\nVisibility\nPublic\nMembers\nPrivate\nON THE PLAQUE\nSeries\nGROUPS WORKS THAT SHARE THE NAME\n\nCredits\nOPTIONAL\n\nSTUDIO MATERIALS\nAttach materials\nFROM THE SHELF\nWall Statement\ntext\nPress Link\nlink\nPress Kit\npdf\nCredits.txt\nfile\nADVANCED DETAILS\nNow showing\nWall",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 4,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 48,
+        "bottom": 98,
+        "left": 4
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 628.765625,
+        "width": 1,
+        "height": 1,
+        "top": 628.765625,
+        "right": 17,
+        "bottom": 629.765625,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 678.140625,
+        "width": 382,
+        "height": 49,
+        "top": 678.140625,
+        "right": 398,
+        "bottom": 727.140625,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 777.859375,
+        "width": 382,
+        "height": 96,
+        "top": 777.859375,
+        "right": 398,
+        "bottom": 873.859375,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 948.796875,
+        "width": 382,
+        "height": 47,
+        "top": 948.796875,
+        "right": 398,
+        "bottom": 995.796875,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 1053.171875,
+        "width": 382,
+        "height": 47,
+        "top": 1053.171875,
+        "right": 398,
+        "bottom": 1100.171875,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Public",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 1149.546875,
+        "width": 58.765625,
+        "height": 44,
+        "top": 1149.546875,
+        "right": 78.765625,
+        "bottom": 1193.546875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 81.765625,
+        "y": 1149.546875,
+        "width": 75.15625,
+        "height": 44,
+        "top": 1149.546875,
+        "right": 156.921875,
+        "bottom": 1193.546875,
+        "left": 81.765625
+      }
+    },
+    {
+      "label": null,
+      "text": "Private",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 159.921875,
+        "y": 1149.546875,
+        "width": 62.03125,
+        "height": 44,
+        "top": 1149.546875,
+        "right": 221.953125,
+        "bottom": 1193.546875,
+        "left": 159.921875
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 1322.640625,
+        "width": 382,
+        "height": 47,
+        "top": 1322.640625,
+        "right": 398,
+        "bottom": 1369.640625,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 1427.015625,
+        "width": 382,
+        "height": 47,
+        "top": 1427.015625,
+        "right": 398,
+        "bottom": 1474.015625,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 30,
+        "y": 1613.5,
+        "width": 16,
+        "height": 16,
+        "top": 1613.5,
+        "right": 46,
+        "bottom": 1629.5,
+        "left": 30
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 30,
+        "y": 1665.296875,
+        "width": 16,
+        "height": 16,
+        "top": 1665.296875,
+        "right": 46,
+        "bottom": 1681.296875,
+        "left": 30
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 30,
+        "y": 1717.09375,
+        "width": 16,
+        "height": 16,
+        "top": 1717.09375,
+        "right": 46,
+        "bottom": 1733.09375,
+        "left": 30
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 30,
+        "y": 1768.890625,
+        "width": 16,
+        "height": 16,
+        "top": 1768.890625,
+        "right": 46,
+        "bottom": 1784.890625,
+        "left": 30
+      }
+    },
+    {
+      "label": null,
+      "text": "Advanced details",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 1836.296875,
+        "width": 160.203125,
+        "height": 44,
+        "top": 1836.296875,
+        "right": 176.203125,
+        "bottom": 1880.296875,
+        "left": 16
+      }
+    },
+    {
+      "label": "Close editor and keep draft",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 1920.296875,
+        "width": 66,
+        "height": 44,
+        "top": 1920.296875,
+        "right": 82,
+        "bottom": 1964.296875,
+        "left": 16
+      }
+    },
+    {
+      "label": "Publish work",
+      "text": "",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 332,
+        "y": 1920.296875,
+        "width": 66,
+        "height": 44,
+        "top": 1920.296875,
+        "right": 398,
+        "bottom": 1964.296875,
+        "left": 332
+      }
+    },
+    {
+      "label": "Sections, now showing Wall",
+      "text": "Now showingWall",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 37,
+        "y": 798,
+        "width": 340,
+        "height": 56,
+        "top": 798,
+        "right": 377,
+        "bottom": 854,
+        "left": 37
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/gallery-promenade-whitecube-owner-v2"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/9702"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/showcase/runtime"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/showcase/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/I-1600x900.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/II-900x1400.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/III-1200x1200.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/IV-1400x1000.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/X-1000x1250.svg"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9702/engagement-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9702/operational-telemetry/command-results"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/I-1600x900.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/II-900x1400.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/III-1200x1200.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/IV-1400x1000.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/X-1000x1250.svg"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/recipeState"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9702/engagement-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9702/operational-telemetry/command-results"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings",
+    "/verses/9702/operational-telemetry",
+    "/rora/main/verses/9702/engagement-settings",
+    "/verses/9702/operational-telemetry",
+    "/rora/main/verses/9702/engagement-settings"
+  ]
+}

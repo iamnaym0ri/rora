@@ -1,0 +1,332 @@
+{
+  "at": "2026-10-27T03:12:27.015Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/gallery-promenade-whitecube-owner-v2?sw=works&work=8101",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 308,
+      "y": 54,
+      "width": 44,
+      "height": 44,
+      "top": 54,
+      "right": 352,
+      "bottom": 98,
+      "left": 308
+    },
+    "outline": "3px none rgb(14, 14, 15)",
+    "boxShadow": "none"
+  },
+  "body": "White Cube promenade V2\nFEATURED WORK\nTidewrack No. 3\n\nMara Vale\n\nOIL ON LINEN \u00b7 2024\nTIDEWRACK\n17 VIEWS\nSTORY\n\nA study of salt and erosion along the north jetty, made across three winters.\n\nCREDITS\nStudio Vey\nPUBLISHED\nJul 31, 2026\nSTUDIO MATERIALS\nPress Link\nLINK\nNow showing\nWorks",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 4,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 48,
+        "bottom": 98,
+        "left": 4
+      }
+    },
+    {
+      "label": "Manage work",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 308,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 352,
+        "bottom": 98,
+        "left": 308
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": "Share work",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 274,
+        "y": 408.671875,
+        "width": 36,
+        "height": 36,
+        "top": 408.671875,
+        "right": 310,
+        "bottom": 444.671875,
+        "left": 274
+      }
+    },
+    {
+      "label": "Open discussion",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 318,
+        "y": 408.671875,
+        "width": 36,
+        "height": 36,
+        "top": 408.671875,
+        "right": 354,
+        "bottom": 444.671875,
+        "left": 318
+      }
+    },
+    {
+      "label": "View full screen",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 362,
+        "y": 408.671875,
+        "width": 36,
+        "height": 36,
+        "top": 408.671875,
+        "right": 398,
+        "bottom": 444.671875,
+        "left": 362
+      }
+    },
+    {
+      "label": null,
+      "text": "Press Linklink",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 795.8125,
+        "width": 382,
+        "height": 60.859375,
+        "top": 795.8125,
+        "right": 398,
+        "bottom": 856.671875,
+        "left": 16
+      }
+    },
+    {
+      "label": "Sections, now showing Works",
+      "text": "Now showingWorks",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 37,
+        "y": 798,
+        "width": 340,
+        "height": 56,
+        "top": 798,
+        "right": 377,
+        "bottom": 854,
+        "left": 37
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/gallery-promenade-whitecube-owner-v2"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/9702"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/showcase/runtime"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/showcase/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/I-1600x900.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/II-900x1400.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/III-1200x1200.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/IV-1400x1000.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/X-1000x1250.svg"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9702/engagement-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9702/operational-telemetry/command-results"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/I-1600x900.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/II-900x1400.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/III-1200x1200.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/IV-1400x1000.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/X-1000x1250.svg"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/recipeState"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9702/engagement-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9702/operational-telemetry/command-results"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/recipeState"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9702/engagement-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9702/operational-telemetry/command-results"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/recipeState"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9702/engagement-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9702/operational-telemetry/command-results"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9702/showcase/works/8101/view"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/showcase/works/8101/discussion"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/showcase/works/8101/discussion"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings",
+    "/verses/9702/operational-telemetry",
+    "/rora/main/verses/9702/engagement-settings",
+    "/verses/9702/operational-telemetry",
+    "/rora/main/verses/9702/engagement-settings",
+    "/verses/9702/operational-telemetry",
+    "/rora/main/verses/9702/engagement-settings",
+    "/verses/9702/operational-telemetry",
+    "/rora/main/verses/9702/engagement-settings"
+  ]
+}

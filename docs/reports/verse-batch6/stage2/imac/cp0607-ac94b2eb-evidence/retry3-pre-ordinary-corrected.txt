@@ -1,0 +1,4 @@
+PASS add material uses the existing Resources link form
+{"capture": "full-showcase-add-material-return", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "DIV", "rect": {"x": 0, "y": 48, "width": 414, "height": 814, "top": 48, "right": 414, "bottom": 862, "left": 0}, "outline": "3px none rgb(14, 14, 15)", "boxShadow": "none"}}
+PASS add material Back returns resource shelf
+{"at": "2026-10-27T03:13:47.187Z", "origin": "capacitor://b6-reader-fixture.local", "path": "/verse/gallery-promenade-whitecube-owner-v2", "visibility": "visible", "outer": 0, "keyboardOpen": false, "focus": "DIV", "nativeForeground": "com.rorasocial.app", "ownFixtureAtSafeStoppingPoint": true, "ownerUseObserved": false}

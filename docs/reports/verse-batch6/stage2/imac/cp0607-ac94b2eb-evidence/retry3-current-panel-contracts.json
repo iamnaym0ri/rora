@@ -1,0 +1,3290 @@
+{
+  "reader": {
+    "contractVersion": 2,
+    "enabled": true,
+    "hotkey": "mod+k",
+    "style": "rora_admin",
+    "recipeKey": "reader",
+    "archetype": "editorial_journal",
+    "groups": [
+      {
+        "key": "navigation",
+        "label": "Navigation",
+        "priority": 10
+      },
+      {
+        "key": "communication",
+        "label": "Communication",
+        "priority": 20
+      },
+      {
+        "key": "resources",
+        "label": "Resources",
+        "priority": 23
+      },
+      {
+        "key": "recipe",
+        "label": "Recipe controls",
+        "priority": 25
+      },
+      {
+        "key": "owner",
+        "label": "Owner controls",
+        "priority": 30
+      },
+      {
+        "key": "moderation",
+        "label": "Moderation",
+        "priority": 40
+      },
+      {
+        "key": "support",
+        "label": "Support",
+        "priority": 50
+      },
+      {
+        "key": "stats",
+        "label": "Stats",
+        "priority": 60
+      },
+      {
+        "key": "design",
+        "label": "Design",
+        "priority": 70
+      },
+      {
+        "key": "setup",
+        "label": "Setup",
+        "priority": 80
+      },
+      {
+        "key": "verse",
+        "label": "Verse",
+        "priority": 90
+      },
+      {
+        "key": "diagnostics",
+        "label": "Diagnostics",
+        "priority": 95
+      }
+    ],
+    "capabilities": {
+      "navigation": true,
+      "communication": false,
+      "resources": true,
+      "recipe": true,
+      "owner": true,
+      "moderation": true,
+      "support": false,
+      "stats": true,
+      "design": true,
+      "setup": true,
+      "verse": true,
+      "diagnostics": true,
+      "rooms": false,
+      "channels": false,
+      "chat": false,
+      "gathering": false,
+      "discovery": false,
+      "countableEntities": [
+        {
+          "key": "works",
+          "singularLabel": "Work",
+          "pluralLabel": "Works"
+        },
+        {
+          "key": "topics",
+          "singularLabel": "Topic",
+          "pluralLabel": "Topics"
+        }
+      ],
+      "attachmentScopes": [
+        {
+          "key": "verse",
+          "label": "Attach Verse",
+          "scopeType": "verse",
+          "transport": "resource_link",
+          "endpoint": null,
+          "target": {
+            "kind": "none"
+          }
+        }
+      ],
+      "optionSources": [
+        {
+          "key": "invite-links",
+          "label": "Invite link",
+          "from": "request",
+          "path": "invites",
+          "endpoint": "/verses/{verseId}/invites",
+          "query": [],
+          "childrenPath": null,
+          "parentLabelPath": null,
+          "valuePath": "id",
+          "labelPath": "token_tail",
+          "emptyReason": "No invite links have been created yet."
+        }
+      ],
+      "operationalControls": [
+        {
+          "key": "publishing",
+          "label": "Publishing controls",
+          "commandIds": [
+            "reader:new-work"
+          ],
+          "section": "recipe",
+          "surfaces": []
+        },
+        {
+          "key": "identity",
+          "label": "Archive identity",
+          "commandIds": [
+            "reader:edit-profile",
+            "reader:edit-curator"
+          ],
+          "section": "recipe",
+          "surfaces": []
+        },
+        {
+          "key": "access",
+          "label": "Access controls",
+          "commandIds": [
+            "comms:invite",
+            "access:invite-links"
+          ],
+          "section": "members",
+          "surfaces": [
+            {
+              "commandId": "comms:invite",
+              "kind": "form",
+              "submitLabel": "Create invite",
+              "busyLabel": "Creating\u2026",
+              "description": "Verse-scoped invite. Anyone with this link can join.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [
+                {
+                  "key": "days",
+                  "type": "number",
+                  "label": "Expires in (days)",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": 7,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": 1,
+                  "max": 30,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": null,
+              "rowActions": [],
+              "actions": [],
+              "submit": {
+                "via": "request",
+                "method": "POST",
+                "endpoint": "/verses/{verseId}/invites",
+                "pathParams": {},
+                "partial": null,
+                "body": {
+                  "expires_in_days": {
+                    "field": "days"
+                  }
+                },
+                "enabledWhenAnyPresent": [],
+                "errorMessages": {},
+                "fallbackErrorMessage": "Failed to create invite"
+              },
+              "onSuccess": {
+                "refresh": null,
+                "completeSetupTask": null,
+                "reset": false,
+                "message": "Invite created.",
+                "show": [
+                  {
+                    "path": "invite_url",
+                    "label": "Share link",
+                    "as": "copyable"
+                  }
+                ]
+              }
+            },
+            {
+              "commandId": "access:invite-links",
+              "kind": "queue",
+              "submitLabel": null,
+              "busyLabel": null,
+              "description": "Every link this Verse has minted, newest first. Revoking one is immediate and cannot be undone \u2014 anyone still holding it simply stops being able to join.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [],
+              "rows": {
+                "source": "invite-links",
+                "query": {},
+                "idPath": "id",
+                "summaryPaths": [
+                  {
+                    "path": "status",
+                    "label": "state"
+                  },
+                  {
+                    "path": "expires_at",
+                    "label": "expires"
+                  },
+                  {
+                    "path": "use_count",
+                    "label": "uses"
+                  },
+                  {
+                    "path": "max_uses",
+                    "label": "max"
+                  },
+                  {
+                    "path": "created_by_name",
+                    "label": "created by"
+                  },
+                  {
+                    "path": "created_at",
+                    "label": "created"
+                  }
+                ],
+                "emptyMessage": "No invite links have been created yet."
+              },
+              "rowActions": [
+                {
+                  "key": "revoke",
+                  "label": "Revoke link",
+                  "tone": "danger",
+                  "confirm": "invite.revoke",
+                  "visibleWhen": {
+                    "rowPath": "revocable",
+                    "equals": true
+                  },
+                  "submit": {
+                    "via": "request",
+                    "method": "DELETE",
+                    "endpoint": "/verses/{verseId}/invites/id/{rowId}",
+                    "pathParams": {},
+                    "partial": null,
+                    "body": {},
+                    "enabledWhenAnyPresent": [],
+                    "errorMessages": {},
+                    "fallbackErrorMessage": "Failed to revoke this invite"
+                  }
+                }
+              ],
+              "actions": [],
+              "submit": null,
+              "onSuccess": null
+            }
+          ]
+        },
+        {
+          "key": "reporting",
+          "label": "Report",
+          "commandIds": [
+            "reader:report-archive"
+          ],
+          "section": "moderation",
+          "surfaces": [
+            {
+              "commandId": "reader:report-archive",
+              "kind": "form",
+              "submitLabel": "Send report",
+              "busyLabel": "Sending\u2026",
+              "description": "A verse moderator will review this.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [
+                {
+                  "key": "reason",
+                  "type": "choice",
+                  "label": "Reason",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": "spam",
+                  "options": [
+                    {
+                      "value": "spam",
+                      "label": "Spam"
+                    },
+                    {
+                      "value": "harassment",
+                      "label": "Harassment"
+                    },
+                    {
+                      "value": "hate",
+                      "label": "Hate"
+                    },
+                    {
+                      "value": "sexual_content",
+                      "label": "Sexual content"
+                    },
+                    {
+                      "value": "violence",
+                      "label": "Violence"
+                    },
+                    {
+                      "value": "scam",
+                      "label": "Scam / fraud"
+                    },
+                    {
+                      "value": "off_topic",
+                      "label": "Off-topic"
+                    },
+                    {
+                      "value": "other",
+                      "label": "Other"
+                    }
+                  ],
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "details",
+                  "type": "longtext",
+                  "label": "Details (optional)",
+                  "placeholder": "Add context for the moderator (optional)",
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 2000,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": 4,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": true,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": null,
+              "rowActions": [],
+              "actions": [],
+              "submit": {
+                "via": "request",
+                "method": "POST",
+                "endpoint": "/verses/{verseId}/moderation/reports",
+                "pathParams": {},
+                "partial": null,
+                "body": {
+                  "target_type": {
+                    "seedFrom": "command.payload.target_type"
+                  },
+                  "reason": {
+                    "field": "reason"
+                  },
+                  "details": {
+                    "field": "details"
+                  }
+                },
+                "enabledWhenAnyPresent": [],
+                "errorMessages": {},
+                "fallbackErrorMessage": "Failed to submit report"
+              },
+              "onSuccess": {
+                "refresh": null,
+                "completeSetupTask": null,
+                "reset": true,
+                "message": "Thanks. Your report has been sent to the verse moderators.",
+                "show": []
+              }
+            }
+          ]
+        }
+      ],
+      "healthSignals": [
+        {
+          "key": "publication-writes",
+          "label": "Publishing work",
+          "kind": "write"
+        },
+        {
+          "key": "archive-reads",
+          "label": "Loading the archive",
+          "kind": "read"
+        },
+        {
+          "key": "reference-dependencies",
+          "label": "What references need",
+          "kind": "dependency"
+        }
+      ],
+      "metricDimensions": [],
+      "memberAccount": {
+        "state": "unavailable",
+        "label": "View account",
+        "intent": null,
+        "reason": "This recipe has no member account surface yet."
+      },
+      "memberMessaging": {
+        "state": "deferred",
+        "reason": "Direct member messaging is reserved for a later version."
+      },
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "groups": [
+            "navigation",
+            "verse",
+            "other"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "groups": [],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": "verse.settings.manage",
+          "audience": "all"
+        },
+        {
+          "key": "logs",
+          "label": "Verse Logs",
+          "groups": [],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": "verse.settings.manage",
+          "audience": "all"
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "groups": [
+            "resources"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "insiders"
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "groups": [
+            "recipe",
+            "owner"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "groups": [
+            "stats"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "support",
+          "label": "Support",
+          "groups": [
+            "support"
+          ],
+          "supply": "commands",
+          "status": "not_applicable",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "groups": [
+            "communication"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "insiders"
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "groups": [
+            "moderation"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "design",
+          "label": "Design",
+          "groups": [
+            "design"
+          ],
+          "supply": "commands",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "groups": [
+            "setup"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "groups": [
+            "diagnostics"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        }
+      ]
+    }
+  },
+  "channel_hub": {
+    "contractVersion": 2,
+    "enabled": true,
+    "hotkey": "mod+k",
+    "style": "rora_admin",
+    "recipeKey": "channel_hub",
+    "archetype": "chat_community",
+    "groups": [
+      {
+        "key": "navigation",
+        "label": "Navigation",
+        "priority": 10
+      },
+      {
+        "key": "communication",
+        "label": "Communication",
+        "priority": 20
+      },
+      {
+        "key": "resources",
+        "label": "Resources",
+        "priority": 23
+      },
+      {
+        "key": "recipe",
+        "label": "Recipe controls",
+        "priority": 25
+      },
+      {
+        "key": "owner",
+        "label": "Owner controls",
+        "priority": 30
+      },
+      {
+        "key": "moderation",
+        "label": "Moderation",
+        "priority": 40
+      },
+      {
+        "key": "support",
+        "label": "Support",
+        "priority": 50
+      },
+      {
+        "key": "stats",
+        "label": "Stats",
+        "priority": 60
+      },
+      {
+        "key": "design",
+        "label": "Design",
+        "priority": 70
+      },
+      {
+        "key": "setup",
+        "label": "Setup",
+        "priority": 80
+      },
+      {
+        "key": "verse",
+        "label": "Verse",
+        "priority": 90
+      },
+      {
+        "key": "diagnostics",
+        "label": "Diagnostics",
+        "priority": 95
+      }
+    ],
+    "capabilities": {
+      "navigation": true,
+      "communication": true,
+      "resources": true,
+      "recipe": true,
+      "owner": true,
+      "moderation": true,
+      "support": false,
+      "stats": true,
+      "design": true,
+      "setup": true,
+      "verse": true,
+      "diagnostics": true,
+      "countableEntities": [
+        {
+          "key": "rooms",
+          "singularLabel": "Room",
+          "pluralLabel": "Rooms"
+        },
+        {
+          "key": "channels",
+          "singularLabel": "Channel",
+          "pluralLabel": "Channels"
+        },
+        {
+          "key": "messages",
+          "singularLabel": "Message",
+          "pluralLabel": "Messages"
+        }
+      ],
+      "attachmentScopes": [
+        {
+          "key": "verse",
+          "label": "Attach Verse",
+          "scopeType": "verse",
+          "transport": "resource_link",
+          "endpoint": null,
+          "target": {
+            "kind": "none"
+          }
+        },
+        {
+          "key": "current-channel",
+          "label": "Attach Current Channel",
+          "scopeType": "channel",
+          "transport": "resource_link",
+          "endpoint": null,
+          "target": {
+            "kind": "route",
+            "path": "activeChannelId"
+          }
+        }
+      ],
+      "optionSources": [
+        {
+          "key": "rooms",
+          "label": "Room",
+          "from": "verseRooms",
+          "path": "",
+          "endpoint": null,
+          "query": [],
+          "childrenPath": null,
+          "parentLabelPath": null,
+          "valuePath": "id",
+          "labelPath": "name",
+          "emptyReason": "This Verse has no rooms yet."
+        },
+        {
+          "key": "channels",
+          "label": "Channel",
+          "from": "verseRooms",
+          "path": "",
+          "endpoint": null,
+          "query": [],
+          "childrenPath": "channels",
+          "parentLabelPath": "name",
+          "valuePath": "id",
+          "labelPath": "name",
+          "emptyReason": "This Verse has no channels yet."
+        },
+        {
+          "key": "pins",
+          "label": "Pin",
+          "from": "recipeState",
+          "path": "pins",
+          "endpoint": null,
+          "query": [],
+          "childrenPath": null,
+          "parentLabelPath": null,
+          "valuePath": "id",
+          "labelPath": "title",
+          "emptyReason": "Nothing pinned in this channel yet."
+        },
+        {
+          "key": "access-requests",
+          "label": "Request",
+          "from": "recipeState",
+          "path": "access_requests",
+          "endpoint": null,
+          "query": [],
+          "childrenPath": null,
+          "parentLabelPath": null,
+          "valuePath": "id",
+          "labelPath": "note",
+          "emptyReason": "No access requests yet."
+        },
+        {
+          "key": "audit-events",
+          "label": "Audit event",
+          "from": "request",
+          "path": "events",
+          "endpoint": "/verses/{verseId}/audit/events",
+          "query": [],
+          "childrenPath": null,
+          "parentLabelPath": null,
+          "valuePath": "id",
+          "labelPath": "summary",
+          "emptyReason": "No audit events yet."
+        },
+        {
+          "key": "invite-links",
+          "label": "Invite link",
+          "from": "request",
+          "path": "invites",
+          "endpoint": "/verses/{verseId}/invites",
+          "query": [],
+          "childrenPath": null,
+          "parentLabelPath": null,
+          "valuePath": "id",
+          "labelPath": "token_tail",
+          "emptyReason": "No invite links have been created yet."
+        },
+        {
+          "key": "restricted-channels",
+          "label": "Restricted channel",
+          "from": "request",
+          "path": "channels",
+          "endpoint": "/verses/{verseId}/channels/restricted",
+          "query": [],
+          "childrenPath": null,
+          "parentLabelPath": null,
+          "valuePath": "id",
+          "labelPath": "label",
+          "emptyReason": "No restricted channels found."
+        },
+        {
+          "key": "moderation-queue",
+          "label": "Report",
+          "from": "request",
+          "path": "reports",
+          "endpoint": "/verses/{verseId}/moderation/reports",
+          "query": [
+            "status"
+          ],
+          "childrenPath": null,
+          "parentLabelPath": null,
+          "valuePath": "id",
+          "labelPath": "reason",
+          "emptyReason": "No reports for this filter."
+        }
+      ],
+      "operationalControls": [
+        {
+          "key": "rooms",
+          "label": "Room and channel controls",
+          "commandIds": [
+            "owner:create-room",
+            "owner:edit-room",
+            "owner:create-channel",
+            "owner:edit-channel"
+          ],
+          "section": "recipe",
+          "surfaces": [
+            {
+              "commandId": "owner:create-room",
+              "kind": "form",
+              "submitLabel": "Create room",
+              "busyLabel": "Creating\u2026",
+              "description": null,
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "label": "Name",
+                  "placeholder": "general",
+                  "required": true,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 40,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "topic",
+                  "type": "text",
+                  "label": "Topic",
+                  "placeholder": "What's this room for?",
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 200,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "isPrivate",
+                  "type": "toggle",
+                  "label": "Private (invite-only)",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": null,
+              "rowActions": [],
+              "actions": [],
+              "submit": {
+                "via": "request",
+                "method": "POST",
+                "endpoint": "/verses/{verseId}/rooms",
+                "pathParams": {},
+                "partial": null,
+                "body": {
+                  "name": {
+                    "field": "name"
+                  },
+                  "topic": {
+                    "field": "topic"
+                  },
+                  "is_private": {
+                    "field": "isPrivate"
+                  }
+                },
+                "enabledWhenAnyPresent": [],
+                "errorMessages": {},
+                "fallbackErrorMessage": "Failed to create room"
+              },
+              "onSuccess": {
+                "refresh": "verseRooms",
+                "completeSetupTask": null,
+                "reset": true,
+                "message": null,
+                "show": []
+              }
+            },
+            {
+              "commandId": "owner:edit-room",
+              "kind": "form",
+              "submitLabel": "Save",
+              "busyLabel": "Saving\u2026",
+              "description": null,
+              "capability": null,
+              "confirm": null,
+              "subject": {
+                "source": "rooms",
+                "seedFrom": "command.payload.room.id",
+                "matchOn": "id",
+                "fallbackFrom": "route.activeRoomId",
+                "selectable": true,
+                "selectLabel": "Room to edit",
+                "placeholder": "Choose a room",
+                "summary": "Editing {label}",
+                "missing": "Choose the room you want to edit."
+              },
+              "fields": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "label": "Room name",
+                  "placeholder": null,
+                  "required": true,
+                  "autoFocus": false,
+                  "seedFrom": "subject.name",
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 40,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "topic",
+                  "type": "text",
+                  "label": "Topic",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": "subject.topic",
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 200,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": null,
+              "rowActions": [],
+              "actions": [
+                {
+                  "key": "archive",
+                  "label": "Archive",
+                  "tone": "danger",
+                  "confirm": "room.archive",
+                  "visibleWhen": null,
+                  "submit": {
+                    "via": "request",
+                    "method": "DELETE",
+                    "endpoint": "/verses/{verseId}/rooms/{subjectId}",
+                    "pathParams": {},
+                    "partial": null,
+                    "body": {},
+                    "enabledWhenAnyPresent": [],
+                    "errorMessages": {},
+                    "fallbackErrorMessage": "Failed to archive room"
+                  }
+                }
+              ],
+              "submit": {
+                "via": "request",
+                "method": "PATCH",
+                "endpoint": "/verses/{verseId}/rooms/{subjectId}",
+                "pathParams": {},
+                "partial": null,
+                "body": {
+                  "name": {
+                    "field": "name"
+                  },
+                  "topic": {
+                    "field": "topic"
+                  }
+                },
+                "enabledWhenAnyPresent": [],
+                "errorMessages": {},
+                "fallbackErrorMessage": "Failed to update room"
+              },
+              "onSuccess": {
+                "refresh": "verseRooms",
+                "completeSetupTask": null,
+                "reset": false,
+                "message": null,
+                "show": []
+              }
+            },
+            {
+              "commandId": "owner:create-channel",
+              "kind": "form",
+              "submitLabel": "Create channel",
+              "busyLabel": "Creating\u2026",
+              "description": null,
+              "capability": null,
+              "confirm": null,
+              "subject": {
+                "source": "rooms",
+                "seedFrom": "command.payload.chatroomSlug",
+                "matchOn": "name",
+                "fallbackFrom": "route.activeRoomId",
+                "selectable": true,
+                "selectLabel": "Room",
+                "placeholder": "Choose a room",
+                "summary": "In room: {label}",
+                "missing": "Choose where the new channel should live."
+              },
+              "fields": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "label": "Name",
+                  "placeholder": "general",
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": "command.payload.seed.name",
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 40,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "slug",
+                  "type": "text",
+                  "label": "Slug",
+                  "placeholder": "general",
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": "command.payload.seed.slug",
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 40,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": "slug",
+                  "deriveFrom": "name",
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": "Slug must be lowercase, start with a letter or digit, and use only a\u2013z 0\u20139 _ -"
+                },
+                {
+                  "key": "topic",
+                  "type": "text",
+                  "label": "Topic",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": "command.payload.seed.topic",
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 200,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": true,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "kind",
+                  "type": "choice",
+                  "label": "Kind",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": "command.payload.seed.kind",
+                  "default": "text",
+                  "options": [
+                    {
+                      "value": "text",
+                      "label": "text"
+                    },
+                    {
+                      "value": "announcements",
+                      "label": "announcements"
+                    },
+                    {
+                      "value": "rules",
+                      "label": "rules"
+                    },
+                    {
+                      "value": "media",
+                      "label": "media"
+                    }
+                  ],
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "writePolicy",
+                  "type": "choice",
+                  "label": "Who can post",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": "members",
+                  "options": [
+                    {
+                      "value": "members",
+                      "label": "members"
+                    },
+                    {
+                      "value": "mod",
+                      "label": "mods only"
+                    },
+                    {
+                      "value": "owner",
+                      "label": "owner only"
+                    }
+                  ],
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "readPolicy",
+                  "type": "choice",
+                  "label": "Who can read",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": "members",
+                  "options": [
+                    {
+                      "value": "members",
+                      "label": "members"
+                    },
+                    {
+                      "value": "mod",
+                      "label": "mods only"
+                    },
+                    {
+                      "value": "owner",
+                      "label": "owner only"
+                    }
+                  ],
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "postingMode",
+                  "type": "choice",
+                  "label": "Posting mode",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": "free",
+                  "options": [
+                    {
+                      "value": "free",
+                      "label": "free"
+                    },
+                    {
+                      "value": "announcements",
+                      "label": "announcements"
+                    }
+                  ],
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": null,
+              "rowActions": [],
+              "actions": [],
+              "submit": {
+                "via": "request",
+                "method": "POST",
+                "endpoint": "/verses/{verseId}/rooms/{subjectId}/channels",
+                "pathParams": {},
+                "partial": null,
+                "body": {
+                  "slug": {
+                    "field": "slug"
+                  },
+                  "name": {
+                    "field": "name",
+                    "fallbackField": "slug"
+                  },
+                  "kind": {
+                    "field": "kind"
+                  },
+                  "topic": {
+                    "field": "topic"
+                  },
+                  "write_policy": {
+                    "field": "writePolicy"
+                  },
+                  "read_policy": {
+                    "field": "readPolicy"
+                  },
+                  "posting_mode": {
+                    "field": "postingMode"
+                  }
+                },
+                "enabledWhenAnyPresent": [
+                  "name",
+                  "slug"
+                ],
+                "errorMessages": {
+                  "CHANNEL_SLUG_TAKEN": "A channel with that slug already exists."
+                },
+                "fallbackErrorMessage": "Failed to create channel"
+              },
+              "onSuccess": {
+                "refresh": "verseRooms",
+                "completeSetupTask": "create-first-channel",
+                "reset": true,
+                "message": null,
+                "show": []
+              }
+            },
+            {
+              "commandId": "owner:edit-channel",
+              "kind": "form",
+              "submitLabel": "Save",
+              "busyLabel": "Saving\u2026",
+              "description": null,
+              "capability": null,
+              "confirm": null,
+              "subject": {
+                "source": "channels",
+                "seedFrom": "command.payload.channel.id",
+                "matchOn": "id",
+                "fallbackFrom": "route.activeChannelId",
+                "selectable": true,
+                "selectLabel": "Channel to edit",
+                "placeholder": "Choose a channel",
+                "summary": "Editing #{label}",
+                "missing": "Choose the channel you want to edit."
+              },
+              "fields": [
+                {
+                  "key": "name",
+                  "type": "text",
+                  "label": "Channel name",
+                  "placeholder": null,
+                  "required": true,
+                  "autoFocus": false,
+                  "seedFrom": "subject.name",
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 40,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "topic",
+                  "type": "text",
+                  "label": "Topic",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": "subject.topic",
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 200,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": true,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "writePolicy",
+                  "type": "choice",
+                  "label": "Who can post",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": "subject.write_policy",
+                  "default": "members",
+                  "options": [
+                    {
+                      "value": "members",
+                      "label": "members"
+                    },
+                    {
+                      "value": "mod",
+                      "label": "mods only"
+                    },
+                    {
+                      "value": "owner",
+                      "label": "owner only"
+                    }
+                  ],
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "readPolicy",
+                  "type": "choice",
+                  "label": "Who can read",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": "subject.read_policy",
+                  "default": "members",
+                  "options": [
+                    {
+                      "value": "members",
+                      "label": "members"
+                    },
+                    {
+                      "value": "mod",
+                      "label": "mods only"
+                    },
+                    {
+                      "value": "owner",
+                      "label": "owner only"
+                    }
+                  ],
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "postingMode",
+                  "type": "choice",
+                  "label": "Posting mode",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": "subject.posting_mode",
+                  "default": "free",
+                  "options": [
+                    {
+                      "value": "free",
+                      "label": "free"
+                    },
+                    {
+                      "value": "announcements",
+                      "label": "announcements"
+                    }
+                  ],
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": null,
+              "rowActions": [],
+              "actions": [
+                {
+                  "key": "archive",
+                  "label": "Archive channel",
+                  "tone": "danger",
+                  "confirm": "channel.archive",
+                  "visibleWhen": null,
+                  "submit": {
+                    "via": "request",
+                    "method": "DELETE",
+                    "endpoint": "/verses/{verseId}/channels/{subjectId}",
+                    "pathParams": {},
+                    "partial": null,
+                    "body": {},
+                    "enabledWhenAnyPresent": [],
+                    "errorMessages": {},
+                    "fallbackErrorMessage": "Failed to archive channel"
+                  }
+                }
+              ],
+              "submit": {
+                "via": "request",
+                "method": "PATCH",
+                "endpoint": "/verses/{verseId}/channels/{subjectId}",
+                "pathParams": {},
+                "partial": null,
+                "body": {
+                  "name": {
+                    "field": "name"
+                  },
+                  "topic": {
+                    "field": "topic"
+                  },
+                  "write_policy": {
+                    "field": "writePolicy"
+                  },
+                  "read_policy": {
+                    "field": "readPolicy"
+                  },
+                  "posting_mode": {
+                    "field": "postingMode"
+                  }
+                },
+                "enabledWhenAnyPresent": [],
+                "errorMessages": {},
+                "fallbackErrorMessage": "Failed to update channel"
+              },
+              "onSuccess": {
+                "refresh": "verseRooms",
+                "completeSetupTask": null,
+                "reset": false,
+                "message": null,
+                "show": []
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "label": "Access controls",
+          "commandIds": [
+            "comms:invite",
+            "access:invite-links"
+          ],
+          "section": "members",
+          "surfaces": [
+            {
+              "commandId": "comms:invite",
+              "kind": "form",
+              "submitLabel": "Create invite",
+              "busyLabel": "Creating\u2026",
+              "description": "Verse-scoped invite. Anyone with this link can join.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [
+                {
+                  "key": "days",
+                  "type": "number",
+                  "label": "Expires in (days)",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": 7,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": 1,
+                  "max": 30,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": null,
+              "rowActions": [],
+              "actions": [],
+              "submit": {
+                "via": "request",
+                "method": "POST",
+                "endpoint": "/verses/{verseId}/invites",
+                "pathParams": {},
+                "partial": null,
+                "body": {
+                  "expires_in_days": {
+                    "field": "days"
+                  }
+                },
+                "enabledWhenAnyPresent": [],
+                "errorMessages": {},
+                "fallbackErrorMessage": "Failed to create invite"
+              },
+              "onSuccess": {
+                "refresh": null,
+                "completeSetupTask": "copy-invite",
+                "reset": false,
+                "message": "Invite created.",
+                "show": [
+                  {
+                    "path": "invite_url",
+                    "label": "Share link",
+                    "as": "copyable"
+                  }
+                ]
+              }
+            },
+            {
+              "commandId": "access:invite-links",
+              "kind": "queue",
+              "submitLabel": null,
+              "busyLabel": null,
+              "description": "Every link this Verse has minted, newest first. Revoking one is immediate and cannot be undone \u2014 anyone still holding it simply stops being able to join.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [],
+              "rows": {
+                "source": "invite-links",
+                "query": {},
+                "idPath": "id",
+                "summaryPaths": [
+                  {
+                    "path": "status",
+                    "label": "state"
+                  },
+                  {
+                    "path": "expires_at",
+                    "label": "expires"
+                  },
+                  {
+                    "path": "use_count",
+                    "label": "uses"
+                  },
+                  {
+                    "path": "max_uses",
+                    "label": "max"
+                  },
+                  {
+                    "path": "created_by_name",
+                    "label": "created by"
+                  },
+                  {
+                    "path": "created_at",
+                    "label": "created"
+                  }
+                ],
+                "emptyMessage": "No invite links have been created yet."
+              },
+              "rowActions": [
+                {
+                  "key": "revoke",
+                  "label": "Revoke link",
+                  "tone": "danger",
+                  "confirm": "invite.revoke",
+                  "visibleWhen": {
+                    "rowPath": "revocable",
+                    "equals": true
+                  },
+                  "submit": {
+                    "via": "request",
+                    "method": "DELETE",
+                    "endpoint": "/verses/{verseId}/invites/id/{rowId}",
+                    "pathParams": {},
+                    "partial": null,
+                    "body": {},
+                    "enabledWhenAnyPresent": [],
+                    "errorMessages": {},
+                    "fallbackErrorMessage": "Failed to revoke this invite"
+                  }
+                }
+              ],
+              "actions": [],
+              "submit": null,
+              "onSuccess": null
+            }
+          ]
+        },
+        {
+          "key": "access-requests",
+          "label": "Access requests",
+          "commandIds": [
+            "owner:access-requests"
+          ],
+          "section": "recipe",
+          "surfaces": [
+            {
+              "commandId": "owner:access-requests",
+              "kind": "queue",
+              "submitLabel": null,
+              "busyLabel": null,
+              "description": "This queue records requests; it cannot grant access. To let someone in, send an Invite or change the channel\u2019s visibility. Dismissing a request only clears it from this list.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [],
+              "rows": {
+                "source": "access-requests",
+                "query": {},
+                "idPath": "id",
+                "summaryPaths": [],
+                "emptyMessage": "No access requests yet."
+              },
+              "rowActions": [
+                {
+                  "key": "dismiss",
+                  "label": "Dismiss request",
+                  "tone": "secondary",
+                  "confirm": null,
+                  "visibleWhen": {
+                    "rowPath": "status",
+                    "equals": "pending"
+                  },
+                  "submit": {
+                    "via": "intent",
+                    "intent": "DENY_ACCESS_REQUEST",
+                    "payload": {
+                      "requestId": {
+                        "seedFrom": "row.id"
+                      },
+                      "channelId": {
+                        "seedFrom": "row.channel_id"
+                      }
+                    },
+                    "partial": null,
+                    "errorMessages": {},
+                    "fallbackErrorMessage": null,
+                    "enabledWhenAnyPresent": []
+                  }
+                }
+              ],
+              "actions": [],
+              "submit": null,
+              "onSuccess": null
+            }
+          ]
+        },
+        {
+          "key": "member-access",
+          "label": "Channel access",
+          "commandIds": [
+            "comms:request-access"
+          ],
+          "section": "members",
+          "surfaces": [
+            {
+              "commandId": "comms:request-access",
+              "kind": "form",
+              "submitLabel": "Send request",
+              "busyLabel": "Sending\u2026",
+              "description": null,
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [
+                {
+                  "key": "note",
+                  "type": "longtext",
+                  "label": "Note for the owner (optional)",
+                  "placeholder": "Why you want access\u2026",
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 240,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": 3,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": null,
+              "rowActions": [],
+              "actions": [],
+              "submit": {
+                "via": "request",
+                "method": "POST",
+                "endpoint": "/verses/{verseId}/channels/{channelId}/accessRequests",
+                "pathParams": {
+                  "channelId": {
+                    "seedFrom": "command.payload.channelId"
+                  }
+                },
+                "partial": null,
+                "body": {
+                  "note": {
+                    "field": "note"
+                  }
+                },
+                "enabledWhenAnyPresent": [],
+                "errorMessages": {},
+                "fallbackErrorMessage": "Failed to send request"
+              },
+              "onSuccess": {
+                "refresh": null,
+                "completeSetupTask": null,
+                "reset": true,
+                "message": "Request sent. The owner has been notified \u2014 they'll need to either invite you or change the channel's visibility before you can post here. We don't auto-grant access.",
+                "show": []
+              }
+            }
+          ]
+        },
+        {
+          "key": "reporting",
+          "label": "Report",
+          "commandIds": [
+            "moderation:report-channel",
+            "moderation:report-verse"
+          ],
+          "section": "moderation",
+          "surfaces": [
+            {
+              "commandId": "moderation:report-channel",
+              "kind": "form",
+              "submitLabel": "Send report",
+              "busyLabel": "Sending\u2026",
+              "description": "A verse moderator will review this.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [
+                {
+                  "key": "reason",
+                  "type": "choice",
+                  "label": "Reason",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": "spam",
+                  "options": [
+                    {
+                      "value": "spam",
+                      "label": "Spam"
+                    },
+                    {
+                      "value": "harassment",
+                      "label": "Harassment"
+                    },
+                    {
+                      "value": "hate",
+                      "label": "Hate"
+                    },
+                    {
+                      "value": "sexual_content",
+                      "label": "Sexual content"
+                    },
+                    {
+                      "value": "violence",
+                      "label": "Violence"
+                    },
+                    {
+                      "value": "scam",
+                      "label": "Scam / fraud"
+                    },
+                    {
+                      "value": "off_topic",
+                      "label": "Off-topic"
+                    },
+                    {
+                      "value": "other",
+                      "label": "Other"
+                    }
+                  ],
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "details",
+                  "type": "longtext",
+                  "label": "Details (optional)",
+                  "placeholder": "Add context for the moderator (optional)",
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 2000,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": 4,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": true,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": null,
+              "rowActions": [],
+              "actions": [],
+              "submit": {
+                "via": "request",
+                "method": "POST",
+                "endpoint": "/verses/{verseId}/moderation/reports",
+                "pathParams": {},
+                "partial": null,
+                "body": {
+                  "target_type": {
+                    "seedFrom": "command.payload.target_type"
+                  },
+                  "reason": {
+                    "field": "reason"
+                  },
+                  "details": {
+                    "field": "details"
+                  },
+                  "channel_id": {
+                    "seedFrom": "command.payload.channel_id"
+                  }
+                },
+                "enabledWhenAnyPresent": [],
+                "errorMessages": {},
+                "fallbackErrorMessage": "Failed to submit report"
+              },
+              "onSuccess": {
+                "refresh": null,
+                "completeSetupTask": null,
+                "reset": true,
+                "message": "Thanks. Your report has been sent to the verse moderators.",
+                "show": []
+              }
+            },
+            {
+              "commandId": "moderation:report-verse",
+              "kind": "form",
+              "submitLabel": "Send report",
+              "busyLabel": "Sending\u2026",
+              "description": "A verse moderator will review this.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [
+                {
+                  "key": "reason",
+                  "type": "choice",
+                  "label": "Reason",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": "spam",
+                  "options": [
+                    {
+                      "value": "spam",
+                      "label": "Spam"
+                    },
+                    {
+                      "value": "harassment",
+                      "label": "Harassment"
+                    },
+                    {
+                      "value": "hate",
+                      "label": "Hate"
+                    },
+                    {
+                      "value": "sexual_content",
+                      "label": "Sexual content"
+                    },
+                    {
+                      "value": "violence",
+                      "label": "Violence"
+                    },
+                    {
+                      "value": "scam",
+                      "label": "Scam / fraud"
+                    },
+                    {
+                      "value": "off_topic",
+                      "label": "Off-topic"
+                    },
+                    {
+                      "value": "other",
+                      "label": "Other"
+                    }
+                  ],
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "details",
+                  "type": "longtext",
+                  "label": "Details (optional)",
+                  "placeholder": "Add context for the moderator (optional)",
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 2000,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": 4,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": true,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": null,
+              "rowActions": [],
+              "actions": [],
+              "submit": {
+                "via": "request",
+                "method": "POST",
+                "endpoint": "/verses/{verseId}/moderation/reports",
+                "pathParams": {},
+                "partial": null,
+                "body": {
+                  "target_type": {
+                    "seedFrom": "command.payload.target_type"
+                  },
+                  "reason": {
+                    "field": "reason"
+                  },
+                  "details": {
+                    "field": "details"
+                  }
+                },
+                "enabledWhenAnyPresent": [],
+                "errorMessages": {},
+                "fallbackErrorMessage": "Failed to submit report"
+              },
+              "onSuccess": {
+                "refresh": null,
+                "completeSetupTask": null,
+                "reset": true,
+                "message": "Thanks. Your report has been sent to the verse moderators.",
+                "show": []
+              }
+            }
+          ]
+        },
+        {
+          "key": "restricted-channels",
+          "label": "Restricted channels",
+          "commandIds": [
+            "moderation:restricted-channels"
+          ],
+          "section": "moderation",
+          "surfaces": [
+            {
+              "commandId": "moderation:restricted-channels",
+              "kind": "read-list",
+              "submitLabel": null,
+              "busyLabel": null,
+              "description": "Channels whose read or write policy is narrower than the member baseline.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [],
+              "rows": {
+                "source": "restricted-channels",
+                "query": {},
+                "idPath": "id",
+                "summaryPaths": [
+                  {
+                    "path": "summary",
+                    "label": null
+                  }
+                ],
+                "emptyMessage": "No restricted channels found."
+              },
+              "rowActions": [],
+              "actions": [],
+              "submit": null,
+              "onSuccess": null
+            }
+          ]
+        },
+        {
+          "key": "moderation-review",
+          "label": "Moderation queue",
+          "commandIds": [
+            "moderation:queue"
+          ],
+          "section": "moderation",
+          "surfaces": [
+            {
+              "commandId": "moderation:queue",
+              "kind": "queue",
+              "submitLabel": null,
+              "busyLabel": null,
+              "description": "Reports filed in this Verse. Resolving one that names a resource can also remove it.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [
+                {
+                  "key": "statusFilter",
+                  "type": "choice",
+                  "label": "Status",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": "open",
+                  "options": [
+                    {
+                      "value": "open",
+                      "label": "Open"
+                    },
+                    {
+                      "value": "reviewing",
+                      "label": "Reviewing"
+                    },
+                    {
+                      "value": "escalated",
+                      "label": "Escalated"
+                    },
+                    {
+                      "value": "resolved",
+                      "label": "Resolved"
+                    },
+                    {
+                      "value": "dismissed",
+                      "label": "Dismissed"
+                    },
+                    {
+                      "value": "all",
+                      "label": "All"
+                    }
+                  ],
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": {
+                "source": "moderation-queue",
+                "query": {
+                  "status": {
+                    "field": "statusFilter"
+                  }
+                },
+                "idPath": "id",
+                "summaryPaths": [
+                  {
+                    "path": "target_type",
+                    "label": "target"
+                  },
+                  {
+                    "path": "status",
+                    "label": "status"
+                  },
+                  {
+                    "path": "severity",
+                    "label": "severity"
+                  },
+                  {
+                    "path": "channel_id",
+                    "label": "channel"
+                  },
+                  {
+                    "path": "reported_user_id",
+                    "label": "user"
+                  },
+                  {
+                    "path": "details",
+                    "label": null
+                  }
+                ],
+                "emptyMessage": "No reports for this filter."
+              },
+              "rowActions": [
+                {
+                  "key": "mark-reviewing",
+                  "label": "Mark reviewing",
+                  "tone": "secondary",
+                  "confirm": null,
+                  "visibleWhen": {
+                    "rowPath": "status",
+                    "equals": "open"
+                  },
+                  "submit": {
+                    "via": "request",
+                    "method": "PATCH",
+                    "endpoint": "/verses/{verseId}/moderation/reports/{rowId}",
+                    "pathParams": {},
+                    "partial": null,
+                    "body": {
+                      "status": {
+                        "value": "reviewing"
+                      }
+                    },
+                    "enabledWhenAnyPresent": [],
+                    "errorMessages": {},
+                    "fallbackErrorMessage": "Action failed"
+                  }
+                },
+                {
+                  "key": "dismiss",
+                  "label": "Dismiss",
+                  "tone": "secondary",
+                  "confirm": "moderation.dismiss",
+                  "visibleWhen": {
+                    "rowPath": "status",
+                    "equals": "open"
+                  },
+                  "submit": {
+                    "via": "request",
+                    "method": "PATCH",
+                    "endpoint": "/verses/{verseId}/moderation/reports/{rowId}",
+                    "pathParams": {},
+                    "partial": null,
+                    "body": {
+                      "status": {
+                        "value": "dismissed"
+                      }
+                    },
+                    "enabledWhenAnyPresent": [],
+                    "errorMessages": {},
+                    "fallbackErrorMessage": "Action failed"
+                  }
+                },
+                {
+                  "key": "escalate",
+                  "label": "Escalate",
+                  "tone": "secondary",
+                  "confirm": null,
+                  "visibleWhen": {
+                    "rowPath": "status",
+                    "equals": "open"
+                  },
+                  "submit": {
+                    "via": "request",
+                    "method": "PATCH",
+                    "endpoint": "/verses/{verseId}/moderation/reports/{rowId}",
+                    "pathParams": {},
+                    "partial": null,
+                    "body": {
+                      "status": {
+                        "value": "escalated"
+                      }
+                    },
+                    "enabledWhenAnyPresent": [],
+                    "errorMessages": {},
+                    "fallbackErrorMessage": "Action failed"
+                  }
+                },
+                {
+                  "key": "resolve",
+                  "label": "Resolve",
+                  "tone": "primary",
+                  "confirm": "moderation.resolve",
+                  "visibleWhen": {
+                    "rowPath": "status",
+                    "equals": "open"
+                  },
+                  "submit": {
+                    "via": "request",
+                    "method": "PATCH",
+                    "endpoint": "/verses/{verseId}/moderation/reports/{rowId}",
+                    "pathParams": {},
+                    "partial": null,
+                    "body": {
+                      "status": {
+                        "value": "resolved"
+                      }
+                    },
+                    "enabledWhenAnyPresent": [],
+                    "errorMessages": {},
+                    "fallbackErrorMessage": "Action failed"
+                  }
+                },
+                {
+                  "key": "resolve-remove-resource",
+                  "label": "Resolve & remove resource",
+                  "tone": "danger",
+                  "confirm": "moderation.remove_target",
+                  "visibleWhen": {
+                    "rowPath": "target_type",
+                    "equals": "resource"
+                  },
+                  "submit": {
+                    "via": "request",
+                    "method": "PATCH",
+                    "endpoint": "/verses/{verseId}/moderation/reports/{rowId}",
+                    "pathParams": {},
+                    "partial": {
+                      "responsePath": "resourceModeration.ok",
+                      "expected": true,
+                      "message": "The report was resolved, but the reported resource could NOT be removed \u2014 it is still live. Remove it from the Resources library, or retry.",
+                      "absentMessage": "The report was resolved, but this Verse's backend did not confirm what happened to the reported resource. Check the Resources library."
+                    },
+                    "body": {
+                      "status": {
+                        "value": "resolved"
+                      },
+                      "resolution_action": {
+                        "value": "remove_target"
+                      }
+                    },
+                    "enabledWhenAnyPresent": [],
+                    "errorMessages": {},
+                    "fallbackErrorMessage": "Action failed"
+                  }
+                },
+                {
+                  "key": "restore-resource",
+                  "label": "Restore resource",
+                  "tone": "secondary",
+                  "confirm": "moderation.restore_target",
+                  "visibleWhen": {
+                    "rowPath": "status",
+                    "equals": "resolved"
+                  },
+                  "submit": {
+                    "via": "request",
+                    "method": "PATCH",
+                    "endpoint": "/verses/{verseId}/moderation/reports/{rowId}",
+                    "pathParams": {},
+                    "partial": {
+                      "responsePath": "resourceModeration.ok",
+                      "expected": true,
+                      "message": "The report was updated, but the reported resource could not be restored.",
+                      "absentMessage": "The report was updated, but this Verse's backend did not confirm what happened to the reported resource."
+                    },
+                    "body": {
+                      "resolution_action": {
+                        "value": "restore_target"
+                      }
+                    },
+                    "enabledWhenAnyPresent": [],
+                    "errorMessages": {},
+                    "fallbackErrorMessage": "Action failed"
+                  }
+                }
+              ],
+              "actions": [],
+              "submit": null,
+              "onSuccess": null
+            }
+          ]
+        },
+        {
+          "key": "pinned",
+          "label": "Pinned",
+          "commandIds": [
+            "nav:open-rules"
+          ],
+          "section": "overview",
+          "surfaces": [
+            {
+              "commandId": "nav:open-rules",
+              "kind": "queue",
+              "submitLabel": null,
+              "busyLabel": null,
+              "description": null,
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [],
+              "rows": {
+                "source": "pins",
+                "query": {},
+                "idPath": "id",
+                "summaryPaths": [],
+                "emptyMessage": "Nothing pinned in this channel yet."
+              },
+              "rowActions": [
+                {
+                  "key": "unpin",
+                  "label": "Unpin",
+                  "tone": "secondary",
+                  "confirm": null,
+                  "visibleWhen": null,
+                  "submit": {
+                    "via": "intent",
+                    "intent": "UNPIN_MESSAGE",
+                    "payload": {
+                      "pinId": {
+                        "seedFrom": "row.id"
+                      }
+                    },
+                    "partial": null,
+                    "errorMessages": {},
+                    "fallbackErrorMessage": null,
+                    "enabledWhenAnyPresent": []
+                  }
+                }
+              ],
+              "actions": [],
+              "submit": null,
+              "onSuccess": null
+            }
+          ]
+        },
+        {
+          "key": "audit",
+          "label": "Audit history",
+          "commandIds": [
+            "audit:history"
+          ],
+          "section": "diagnostics",
+          "surfaces": [
+            {
+              "commandId": "audit:history",
+              "kind": "read-list",
+              "submitLabel": null,
+              "busyLabel": null,
+              "description": "Most recent verse-scoped events first. Records start from when the audit table was migrated; older actions are not backfilled.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [],
+              "rows": {
+                "source": "audit-events",
+                "query": {},
+                "idPath": "id",
+                "summaryPaths": [],
+                "emptyMessage": "No audit events yet."
+              },
+              "rowActions": [],
+              "actions": [],
+              "submit": null,
+              "onSuccess": null
+            }
+          ]
+        }
+      ],
+      "healthSignals": [
+        {
+          "key": "message-writes",
+          "label": "Sending messages",
+          "kind": "write"
+        },
+        {
+          "key": "channel-reads",
+          "label": "Loading channels",
+          "kind": "read"
+        },
+        {
+          "key": "realtime-dependencies",
+          "label": "What live chat needs",
+          "kind": "dependency"
+        }
+      ],
+      "metricDimensions": [
+        {
+          "key": "channel",
+          "label": "Channel",
+          "appliesTo": [
+            "entity.messages.count",
+            "health.message-writes",
+            "platform.access_requests.pending",
+            "platform.access_requests.total",
+            "platform.pins.total"
+          ]
+        }
+      ],
+      "memberAccount": {
+        "state": "available",
+        "label": "View account",
+        "intent": "OPEN_CHANNEL_HUB_ACCOUNT",
+        "reason": null
+      },
+      "memberMessaging": {
+        "state": "deferred",
+        "reason": "Direct member messaging is reserved for a later version."
+      },
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "groups": [
+            "navigation",
+            "verse",
+            "other"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "groups": [],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": "verse.settings.manage",
+          "audience": "all"
+        },
+        {
+          "key": "logs",
+          "label": "Verse Logs",
+          "groups": [],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": "verse.settings.manage",
+          "audience": "all"
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "groups": [
+            "resources"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "insiders"
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "groups": [
+            "recipe",
+            "owner"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "groups": [
+            "stats"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "support",
+          "label": "Support",
+          "groups": [
+            "support"
+          ],
+          "supply": "commands",
+          "status": "not_applicable",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "groups": [
+            "communication"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "insiders"
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "groups": [
+            "moderation"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "design",
+          "label": "Design",
+          "groups": [
+            "design"
+          ],
+          "supply": "commands",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "groups": [
+            "setup"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "groups": [
+            "diagnostics"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        }
+      ]
+    }
+  },
+  "showcase_wall": {
+    "contractVersion": 2,
+    "enabled": true,
+    "hotkey": "mod+k",
+    "style": "rora_admin",
+    "recipeKey": "showcase_wall",
+    "archetype": "gallery_showcase",
+    "groups": [
+      {
+        "key": "navigation",
+        "label": "Navigation",
+        "priority": 10
+      },
+      {
+        "key": "communication",
+        "label": "Communication",
+        "priority": 20
+      },
+      {
+        "key": "resources",
+        "label": "Resources",
+        "priority": 23
+      },
+      {
+        "key": "recipe",
+        "label": "Recipe controls",
+        "priority": 25
+      },
+      {
+        "key": "owner",
+        "label": "Owner controls",
+        "priority": 30
+      },
+      {
+        "key": "moderation",
+        "label": "Moderation",
+        "priority": 40
+      },
+      {
+        "key": "support",
+        "label": "Support",
+        "priority": 50
+      },
+      {
+        "key": "stats",
+        "label": "Stats",
+        "priority": 60
+      },
+      {
+        "key": "design",
+        "label": "Design",
+        "priority": 70
+      },
+      {
+        "key": "setup",
+        "label": "Setup",
+        "priority": 80
+      },
+      {
+        "key": "verse",
+        "label": "Verse",
+        "priority": 90
+      },
+      {
+        "key": "diagnostics",
+        "label": "Diagnostics",
+        "priority": 95
+      }
+    ],
+    "capabilities": {
+      "navigation": true,
+      "communication": false,
+      "resources": true,
+      "recipe": true,
+      "owner": true,
+      "moderation": true,
+      "support": false,
+      "stats": false,
+      "design": true,
+      "setup": true,
+      "verse": true,
+      "diagnostics": true,
+      "rooms": false,
+      "channels": false,
+      "chat": false,
+      "gathering": false,
+      "discovery": false,
+      "countableEntities": [
+        {
+          "key": "works",
+          "singularLabel": "Work",
+          "pluralLabel": "Works"
+        },
+        {
+          "key": "series",
+          "singularLabel": "Series",
+          "pluralLabel": "Series"
+        }
+      ],
+      "attachmentScopes": [
+        {
+          "key": "verse",
+          "label": "Attach Verse",
+          "scopeType": "verse",
+          "transport": "resource_link",
+          "endpoint": null,
+          "target": {
+            "kind": "none"
+          }
+        }
+      ],
+      "optionSources": [
+        {
+          "key": "invite-links",
+          "label": "Invite link",
+          "from": "request",
+          "path": "invites",
+          "endpoint": "/verses/{verseId}/invites",
+          "query": [],
+          "childrenPath": null,
+          "parentLabelPath": null,
+          "valuePath": "id",
+          "labelPath": "token_tail",
+          "emptyReason": "No invite links have been created yet."
+        }
+      ],
+      "operationalControls": [
+        {
+          "key": "publishing",
+          "label": "Publishing controls",
+          "commandIds": [
+            "showcase:new-work"
+          ],
+          "section": "recipe",
+          "surfaces": []
+        },
+        {
+          "key": "wall-identity",
+          "label": "Wall identity",
+          "commandIds": [
+            "showcase:edit-statement",
+            "showcase:share-wall"
+          ],
+          "section": "recipe",
+          "surfaces": []
+        },
+        {
+          "key": "works",
+          "label": "Works, series and featured",
+          "commandIds": [
+            "showcase:open-works",
+            "showcase:open-sets"
+          ],
+          "section": "recipe",
+          "surfaces": []
+        },
+        {
+          "key": "materials",
+          "label": "Materials",
+          "commandIds": [
+            "showcase:open-materials",
+            "showcase:add-material"
+          ],
+          "section": "recipe",
+          "surfaces": []
+        },
+        {
+          "key": "access",
+          "label": "Access controls",
+          "commandIds": [
+            "comms:invite",
+            "access:invite-links"
+          ],
+          "section": "members",
+          "surfaces": [
+            {
+              "commandId": "comms:invite",
+              "kind": "form",
+              "submitLabel": "Create invite",
+              "busyLabel": "Creating\u2026",
+              "description": "Verse-scoped invite. Anyone with this link can join.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [
+                {
+                  "key": "days",
+                  "type": "number",
+                  "label": "Expires in (days)",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": 7,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": 1,
+                  "max": 30,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": null,
+              "rowActions": [],
+              "actions": [],
+              "submit": {
+                "via": "request",
+                "method": "POST",
+                "endpoint": "/verses/{verseId}/invites",
+                "pathParams": {},
+                "partial": null,
+                "body": {
+                  "expires_in_days": {
+                    "field": "days"
+                  }
+                },
+                "enabledWhenAnyPresent": [],
+                "errorMessages": {},
+                "fallbackErrorMessage": "Failed to create invite"
+              },
+              "onSuccess": {
+                "refresh": null,
+                "completeSetupTask": null,
+                "reset": false,
+                "message": "Invite created.",
+                "show": [
+                  {
+                    "path": "invite_url",
+                    "label": "Share link",
+                    "as": "copyable"
+                  }
+                ]
+              }
+            },
+            {
+              "commandId": "access:invite-links",
+              "kind": "queue",
+              "submitLabel": null,
+              "busyLabel": null,
+              "description": "Every link this Verse has minted, newest first. Revoking one is immediate and cannot be undone \u2014 anyone still holding it simply stops being able to join.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [],
+              "rows": {
+                "source": "invite-links",
+                "query": {},
+                "idPath": "id",
+                "summaryPaths": [
+                  {
+                    "path": "status",
+                    "label": "state"
+                  },
+                  {
+                    "path": "expires_at",
+                    "label": "expires"
+                  },
+                  {
+                    "path": "use_count",
+                    "label": "uses"
+                  },
+                  {
+                    "path": "max_uses",
+                    "label": "max"
+                  },
+                  {
+                    "path": "created_by_name",
+                    "label": "created by"
+                  },
+                  {
+                    "path": "created_at",
+                    "label": "created"
+                  }
+                ],
+                "emptyMessage": "No invite links have been created yet."
+              },
+              "rowActions": [
+                {
+                  "key": "revoke",
+                  "label": "Revoke link",
+                  "tone": "danger",
+                  "confirm": "invite.revoke",
+                  "visibleWhen": {
+                    "rowPath": "revocable",
+                    "equals": true
+                  },
+                  "submit": {
+                    "via": "request",
+                    "method": "DELETE",
+                    "endpoint": "/verses/{verseId}/invites/id/{rowId}",
+                    "pathParams": {},
+                    "partial": null,
+                    "body": {},
+                    "enabledWhenAnyPresent": [],
+                    "errorMessages": {},
+                    "fallbackErrorMessage": "Failed to revoke this invite"
+                  }
+                }
+              ],
+              "actions": [],
+              "submit": null,
+              "onSuccess": null
+            }
+          ]
+        },
+        {
+          "key": "reporting",
+          "label": "Report",
+          "commandIds": [
+            "showcase:report-wall"
+          ],
+          "section": "moderation",
+          "surfaces": [
+            {
+              "commandId": "showcase:report-wall",
+              "kind": "form",
+              "submitLabel": "Send report",
+              "busyLabel": "Sending\u2026",
+              "description": "A verse moderator will review this.",
+              "capability": null,
+              "confirm": null,
+              "subject": null,
+              "fields": [
+                {
+                  "key": "reason",
+                  "type": "choice",
+                  "label": "Reason",
+                  "placeholder": null,
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": "spam",
+                  "options": [
+                    {
+                      "value": "spam",
+                      "label": "Spam"
+                    },
+                    {
+                      "value": "harassment",
+                      "label": "Harassment"
+                    },
+                    {
+                      "value": "hate",
+                      "label": "Hate"
+                    },
+                    {
+                      "value": "sexual_content",
+                      "label": "Sexual content"
+                    },
+                    {
+                      "value": "violence",
+                      "label": "Violence"
+                    },
+                    {
+                      "value": "scam",
+                      "label": "Scam / fraud"
+                    },
+                    {
+                      "value": "off_topic",
+                      "label": "Off-topic"
+                    },
+                    {
+                      "value": "other",
+                      "label": "Other"
+                    }
+                  ],
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": null,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": null,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": false,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                },
+                {
+                  "key": "details",
+                  "type": "longtext",
+                  "label": "Details (optional)",
+                  "placeholder": "Add context for the moderator (optional)",
+                  "required": false,
+                  "autoFocus": false,
+                  "seedFrom": null,
+                  "default": null,
+                  "options": null,
+                  "optionsFrom": null,
+                  "omitWhenSingleOption": false,
+                  "maxLength": 2000,
+                  "minLength": null,
+                  "min": null,
+                  "max": null,
+                  "rows": 4,
+                  "format": null,
+                  "deriveFrom": null,
+                  "nullWhenEmpty": true,
+                  "visibleWhen": null,
+                  "invalidMessage": null
+                }
+              ],
+              "rows": null,
+              "rowActions": [],
+              "actions": [],
+              "submit": {
+                "via": "request",
+                "method": "POST",
+                "endpoint": "/verses/{verseId}/moderation/reports",
+                "pathParams": {},
+                "partial": null,
+                "body": {
+                  "target_type": {
+                    "seedFrom": "command.payload.target_type"
+                  },
+                  "reason": {
+                    "field": "reason"
+                  },
+                  "details": {
+                    "field": "details"
+                  }
+                },
+                "enabledWhenAnyPresent": [],
+                "errorMessages": {},
+                "fallbackErrorMessage": "Failed to submit report"
+              },
+              "onSuccess": {
+                "refresh": null,
+                "completeSetupTask": null,
+                "reset": true,
+                "message": "Thanks. Your report has been sent to the verse moderators.",
+                "show": []
+              }
+            }
+          ]
+        }
+      ],
+      "healthSignals": [
+        {
+          "key": "publication-writes",
+          "label": "Publishing work",
+          "kind": "write"
+        },
+        {
+          "key": "gallery-reads",
+          "label": "Loading the gallery",
+          "kind": "read"
+        },
+        {
+          "key": "media-dependencies",
+          "label": "What media needs",
+          "kind": "dependency"
+        }
+      ],
+      "metricDimensions": [],
+      "memberAccount": {
+        "state": "unavailable",
+        "label": "View account",
+        "intent": null,
+        "reason": "This recipe has no member account surface yet."
+      },
+      "memberMessaging": {
+        "state": "deferred",
+        "reason": "Direct member messaging is reserved for a later version."
+      },
+      "sections": [
+        {
+          "key": "overview",
+          "label": "Verse Home",
+          "groups": [
+            "navigation",
+            "verse",
+            "other"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "insights",
+          "label": "Insights",
+          "groups": [],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": "verse.settings.manage",
+          "audience": "all"
+        },
+        {
+          "key": "logs",
+          "label": "Verse Logs",
+          "groups": [],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": "verse.settings.manage",
+          "audience": "all"
+        },
+        {
+          "key": "resources",
+          "label": "Resources",
+          "groups": [
+            "resources"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "insiders"
+        },
+        {
+          "key": "recipe",
+          "label": "Recipe Controls",
+          "groups": [
+            "recipe",
+            "owner"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "analytics",
+          "label": "Analytics",
+          "groups": [
+            "stats"
+          ],
+          "supply": "embedded",
+          "status": "not_applicable",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "support",
+          "label": "Support",
+          "groups": [
+            "support"
+          ],
+          "supply": "commands",
+          "status": "not_applicable",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "members",
+          "label": "Members",
+          "groups": [
+            "communication"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "insiders"
+        },
+        {
+          "key": "moderation",
+          "label": "Moderation",
+          "groups": [
+            "moderation"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "design",
+          "label": "Design",
+          "groups": [
+            "design"
+          ],
+          "supply": "commands",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "setup",
+          "label": "Setup",
+          "groups": [
+            "setup"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        },
+        {
+          "key": "diagnostics",
+          "label": "Diagnostics",
+          "groups": [
+            "diagnostics"
+          ],
+          "supply": "embedded",
+          "status": "available",
+          "actorCapability": null,
+          "audience": "all"
+        }
+      ]
+    }
+  }
+}

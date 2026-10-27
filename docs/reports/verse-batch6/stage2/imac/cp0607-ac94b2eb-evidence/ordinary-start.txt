@@ -1,0 +1,1 @@
+{"origin": "capacitor://app.rorasocial.com", "path": "/main/feed", "fixture": false, "keyboard": false, "dialogs": 0}

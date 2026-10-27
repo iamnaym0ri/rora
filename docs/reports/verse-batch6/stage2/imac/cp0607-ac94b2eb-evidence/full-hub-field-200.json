@@ -1,0 +1,3166 @@
+{
+  "at": "2026-10-27T03:04:10.728Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/foundry-switchboard/messages?room=1001&channel=2010",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 508,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 33,
+      "y": 227.75,
+      "width": 348,
+      "height": 70,
+      "top": 227.75,
+      "right": 381,
+      "bottom": 297.75,
+      "left": 33
+    },
+    "outline": "2px solid rgb(234, 237, 243)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nEdit channel\nCHANNEL TO EDIT\nEditing #general\nCHANNEL NAME\nTOPIC\nWHO CAN POST\nMEMBERS\nWHO CAN READ\nMEMBERS\nPOSTING MODE\nFREE\nArchive channel\nSave\nKiln Assembly\nChannels\nPeople\nMaterial\nReferences\nOpen conversation\nLE\nLena\nOct 21 \u00b7 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 \u00b7 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 \u00b7 02:28 UTC\nMedia study: authorized\nImage preview unavailable\nMedia study: denied\nImage preview unavailable\nMedia study: withheld",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 82.390625,
+        "width": 44,
+        "height": 44,
+        "top": 82.390625,
+        "right": 56,
+        "bottom": 126.390625,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 82.390625,
+        "width": 44,
+        "height": 44,
+        "top": 82.390625,
+        "right": 402,
+        "bottom": 126.390625,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 47.65625,
+        "y": 163.78125,
+        "width": 343.34375,
+        "height": 42,
+        "top": 163.78125,
+        "right": 391,
+        "bottom": 205.78125,
+        "left": 47.65625
+      }
+    },
+    {
+      "label": null,
+      "text": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": -352.21875,
+        "width": 378,
+        "height": 214,
+        "top": -352.21875,
+        "right": 396,
+        "bottom": -138.21875,
+        "left": 18
+      }
+    },
+    {
+      "label": "Channel name",
+      "text": "",
+      "value": "generalIOS",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 227.75,
+        "width": 348,
+        "height": 70,
+        "top": 227.75,
+        "right": 381,
+        "bottom": 297.75,
+        "left": 33
+      }
+    },
+    {
+      "label": "Topic",
+      "text": "",
+      "value": "Open chat.",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 387.34375,
+        "width": 348,
+        "height": 70,
+        "top": 387.34375,
+        "right": 381,
+        "bottom": 457.34375,
+        "left": 33
+      }
+    },
+    {
+      "label": "Who can post",
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 546.9375,
+        "width": 348,
+        "height": 55.59375,
+        "top": 546.9375,
+        "right": 381,
+        "bottom": 602.53125,
+        "left": 33
+      }
+    },
+    {
+      "label": "Who can read",
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 692.125,
+        "width": 348,
+        "height": 55.59375,
+        "top": 692.125,
+        "right": 381,
+        "bottom": 747.71875,
+        "left": 33
+      }
+    },
+    {
+      "label": "Posting mode",
+      "text": "free",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 837.3125,
+        "width": 348,
+        "height": 55.59375,
+        "top": 837.3125,
+        "right": 381,
+        "bottom": 892.90625,
+        "left": 33
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive channel",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 939.90625,
+        "width": 252.9375,
+        "height": 70,
+        "top": 939.90625,
+        "right": 285.9375,
+        "bottom": 1009.90625,
+        "left": 33
+      }
+    },
+    {
+      "label": null,
+      "text": "Save",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 1021.90625,
+        "width": 116.03125,
+        "height": 70,
+        "top": 1021.90625,
+        "right": 149.03125,
+        "bottom": 1091.90625,
+        "left": 33
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 2,
+        "y": 99.1875,
+        "width": 44,
+        "height": 44,
+        "top": 99.1875,
+        "right": 46,
+        "bottom": 143.1875,
+        "left": 2
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 99.1875,
+        "width": 44,
+        "height": 44,
+        "top": 99.1875,
+        "right": 402,
+        "bottom": 143.1875,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "Channels",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 202.375,
+        "width": 98.84375,
+        "height": 32,
+        "top": 202.375,
+        "right": 114.84375,
+        "bottom": 234.375,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "People",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 114.84375,
+        "y": 202.375,
+        "width": 80.71875,
+        "height": 32,
+        "top": 202.375,
+        "right": 195.5625,
+        "bottom": 234.375,
+        "left": 114.84375
+      }
+    },
+    {
+      "label": null,
+      "text": "Material",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 195.5625,
+        "y": 202.375,
+        "width": 89.78125,
+        "height": 32,
+        "top": 202.375,
+        "right": 285.34375,
+        "bottom": 234.375,
+        "left": 195.5625
+      }
+    },
+    {
+      "label": null,
+      "text": "References",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 285.34375,
+        "y": 202.375,
+        "width": 112.65625,
+        "height": 32,
+        "top": 202.375,
+        "right": 398,
+        "bottom": 234.375,
+        "left": 285.34375
+      }
+    },
+    {
+      "label": "Earlier messages",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 185,
+        "y": 347.234375,
+        "width": 44,
+        "height": 44,
+        "top": 347.234375,
+        "right": 229,
+        "bottom": 391.234375,
+        "left": 185
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 582.421875,
+        "width": 182,
+        "height": 54.25,
+        "top": 582.421875,
+        "right": 386,
+        "bottom": 636.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 637.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 637.671875,
+        "right": 386,
+        "bottom": 691.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 812.296875,
+        "width": 182,
+        "height": 54.25,
+        "top": 812.296875,
+        "right": 386,
+        "bottom": 866.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 867.546875,
+        "width": 182,
+        "height": 54.25,
+        "top": 867.546875,
+        "right": 386,
+        "bottom": 921.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1017.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 1017.671875,
+        "right": 386,
+        "bottom": 1071.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1072.921875,
+        "width": 182,
+        "height": 54.25,
+        "top": 1072.921875,
+        "right": 386,
+        "bottom": 1127.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1223.046875,
+        "width": 182,
+        "height": 54.25,
+        "top": 1223.046875,
+        "right": 386,
+        "bottom": 1277.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1278.296875,
+        "width": 182,
+        "height": 54.25,
+        "top": 1278.296875,
+        "right": 386,
+        "bottom": 1332.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1428.421875,
+        "width": 182,
+        "height": 54.25,
+        "top": 1428.421875,
+        "right": 386,
+        "bottom": 1482.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1483.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 1483.671875,
+        "right": 386,
+        "bottom": 1537.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1633.796875,
+        "width": 182,
+        "height": 54.25,
+        "top": 1633.796875,
+        "right": 386,
+        "bottom": 1688.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1689.046875,
+        "width": 182,
+        "height": 54.25,
+        "top": 1689.046875,
+        "right": 386,
+        "bottom": 1743.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1839.171875,
+        "width": 182,
+        "height": 54.25,
+        "top": 1839.171875,
+        "right": 386,
+        "bottom": 1893.421875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1894.421875,
+        "width": 182,
+        "height": 54.25,
+        "top": 1894.421875,
+        "right": 386,
+        "bottom": 1948.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2044.546875,
+        "width": 182,
+        "height": 54.25,
+        "top": 2044.546875,
+        "right": 386,
+        "bottom": 2098.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2099.796875,
+        "width": 182,
+        "height": 54.25,
+        "top": 2099.796875,
+        "right": 386,
+        "bottom": 2154.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2249.921875,
+        "width": 182,
+        "height": 54.25,
+        "top": 2249.921875,
+        "right": 386,
+        "bottom": 2304.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2305.171875,
+        "width": 182,
+        "height": 54.25,
+        "top": 2305.171875,
+        "right": 386,
+        "bottom": 2359.421875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2455.296875,
+        "width": 182,
+        "height": 54.25,
+        "top": 2455.296875,
+        "right": 386,
+        "bottom": 2509.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2510.546875,
+        "width": 182,
+        "height": 54.25,
+        "top": 2510.546875,
+        "right": 386,
+        "bottom": 2564.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2660.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 2660.671875,
+        "right": 386,
+        "bottom": 2714.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2715.921875,
+        "width": 182,
+        "height": 54.25,
+        "top": 2715.921875,
+        "right": 386,
+        "bottom": 2770.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2866.046875,
+        "width": 182,
+        "height": 54.25,
+        "top": 2866.046875,
+        "right": 386,
+        "bottom": 2920.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2921.296875,
+        "width": 182,
+        "height": 54.25,
+        "top": 2921.296875,
+        "right": 386,
+        "bottom": 2975.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3071.421875,
+        "width": 182,
+        "height": 54.25,
+        "top": 3071.421875,
+        "right": 386,
+        "bottom": 3125.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3126.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 3126.671875,
+        "right": 386,
+        "bottom": 3180.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3276.796875,
+        "width": 182,
+        "height": 54.25,
+        "top": 3276.796875,
+        "right": 386,
+        "bottom": 3331.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3332.046875,
+        "width": 182,
+        "height": 54.25,
+        "top": 3332.046875,
+        "right": 386,
+        "bottom": 3386.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3482.171875,
+        "width": 182,
+        "height": 54.25,
+        "top": 3482.171875,
+        "right": 386,
+        "bottom": 3536.421875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3537.421875,
+        "width": 182,
+        "height": 54.25,
+        "top": 3537.421875,
+        "right": 386,
+        "bottom": 3591.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3687.546875,
+        "width": 182,
+        "height": 54.25,
+        "top": 3687.546875,
+        "right": 386,
+        "bottom": 3741.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3742.796875,
+        "width": 182,
+        "height": 54.25,
+        "top": 3742.796875,
+        "right": 386,
+        "bottom": 3797.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3892.921875,
+        "width": 182,
+        "height": 54.25,
+        "top": 3892.921875,
+        "right": 386,
+        "bottom": 3947.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3948.171875,
+        "width": 182,
+        "height": 54.25,
+        "top": 3948.171875,
+        "right": 386,
+        "bottom": 4002.421875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4098.296875,
+        "width": 182,
+        "height": 54.25,
+        "top": 4098.296875,
+        "right": 386,
+        "bottom": 4152.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4153.546875,
+        "width": 182,
+        "height": 54.25,
+        "top": 4153.546875,
+        "right": 386,
+        "bottom": 4207.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4303.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 4303.671875,
+        "right": 386,
+        "bottom": 4357.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4358.921875,
+        "width": 182,
+        "height": 54.25,
+        "top": 4358.921875,
+        "right": 386,
+        "bottom": 4413.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4509.046875,
+        "width": 182,
+        "height": 54.25,
+        "top": 4509.046875,
+        "right": 386,
+        "bottom": 4563.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4564.296875,
+        "width": 182,
+        "height": 54.25,
+        "top": 4564.296875,
+        "right": 386,
+        "bottom": 4618.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4714.421875,
+        "width": 182,
+        "height": 54.25,
+        "top": 4714.421875,
+        "right": 386,
+        "bottom": 4768.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4769.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 4769.671875,
+        "right": 386,
+        "bottom": 4823.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4919.796875,
+        "width": 182,
+        "height": 54.25,
+        "top": 4919.796875,
+        "right": 386,
+        "bottom": 4974.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4975.046875,
+        "width": 182,
+        "height": 54.25,
+        "top": 4975.046875,
+        "right": 386,
+        "bottom": 5029.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 5125.171875,
+        "width": 182,
+        "height": 54.25,
+        "top": 5125.171875,
+        "right": 386,
+        "bottom": 5179.421875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 5180.421875,
+        "width": 182,
+        "height": 54.25,
+        "top": 5180.421875,
+        "right": 386,
+        "bottom": 5234.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 5330.546875,
+        "width": 182,
+        "height": 54.25,
+        "top": 5330.546875,
+        "right": 386,
+        "bottom": 5384.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 5385.796875,
+        "width": 182,
+        "height": 54.25,
+        "top": 5385.796875,
+        "right": 386,
+        "bottom": 5440.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 5535.921875,
+        "width": 182,
+        "height": 54.25,
+        "top": 5535.921875,
+        "right": 386,
+        "bottom": 5590.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 5591.171875,
+        "width": 182,
+        "height": 54.25,
+        "top": 5591.171875,
+        "right": 386,
+        "bottom": 5645.421875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 5741.296875,
+        "width": 182,
+        "height": 54.25,
+        "top": 5741.296875,
+        "right": 386,
+        "bottom": 5795.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 5796.546875,
+        "width": 182,
+        "height": 54.25,
+        "top": 5796.546875,
+        "right": 386,
+        "bottom": 5850.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 5946.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 5946.671875,
+        "right": 386,
+        "bottom": 6000.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 6001.921875,
+        "width": 182,
+        "height": 54.25,
+        "top": 6001.921875,
+        "right": 386,
+        "bottom": 6056.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 6152.046875,
+        "width": 182,
+        "height": 54.25,
+        "top": 6152.046875,
+        "right": 386,
+        "bottom": 6206.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 6207.296875,
+        "width": 182,
+        "height": 54.25,
+        "top": 6207.296875,
+        "right": 386,
+        "bottom": 6261.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 6357.421875,
+        "width": 182,
+        "height": 54.25,
+        "top": 6357.421875,
+        "right": 386,
+        "bottom": 6411.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 6412.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 6412.671875,
+        "right": 386,
+        "bottom": 6466.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 6562.796875,
+        "width": 182,
+        "height": 54.25,
+        "top": 6562.796875,
+        "right": 386,
+        "bottom": 6617.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 6618.046875,
+        "width": 182,
+        "height": 54.25,
+        "top": 6618.046875,
+        "right": 386,
+        "bottom": 6672.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 6768.171875,
+        "width": 182,
+        "height": 54.25,
+        "top": 6768.171875,
+        "right": 386,
+        "bottom": 6822.421875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 6823.421875,
+        "width": 182,
+        "height": 54.25,
+        "top": 6823.421875,
+        "right": 386,
+        "bottom": 6877.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 6973.546875,
+        "width": 182,
+        "height": 54.25,
+        "top": 6973.546875,
+        "right": 386,
+        "bottom": 7027.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 7028.796875,
+        "width": 182,
+        "height": 54.25,
+        "top": 7028.796875,
+        "right": 386,
+        "bottom": 7083.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 7178.921875,
+        "width": 182,
+        "height": 54.25,
+        "top": 7178.921875,
+        "right": 386,
+        "bottom": 7233.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 7234.171875,
+        "width": 182,
+        "height": 54.25,
+        "top": 7234.171875,
+        "right": 386,
+        "bottom": 7288.421875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 7384.296875,
+        "width": 182,
+        "height": 54.25,
+        "top": 7384.296875,
+        "right": 386,
+        "bottom": 7438.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 7439.546875,
+        "width": 182,
+        "height": 54.25,
+        "top": 7439.546875,
+        "right": 386,
+        "bottom": 7493.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 7589.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 7589.671875,
+        "right": 386,
+        "bottom": 7643.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 7644.921875,
+        "width": 182,
+        "height": 54.25,
+        "top": 7644.921875,
+        "right": 386,
+        "bottom": 7699.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 7795.046875,
+        "width": 182,
+        "height": 54.25,
+        "top": 7795.046875,
+        "right": 386,
+        "bottom": 7849.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 7850.296875,
+        "width": 182,
+        "height": 54.25,
+        "top": 7850.296875,
+        "right": 386,
+        "bottom": 7904.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 8000.421875,
+        "width": 182,
+        "height": 54.25,
+        "top": 8000.421875,
+        "right": 386,
+        "bottom": 8054.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 8055.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 8055.671875,
+        "right": 386,
+        "bottom": 8109.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 8205.796875,
+        "width": 182,
+        "height": 54.25,
+        "top": 8205.796875,
+        "right": 386,
+        "bottom": 8260.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 8261.046875,
+        "width": 182,
+        "height": 54.25,
+        "top": 8261.046875,
+        "right": 386,
+        "bottom": 8315.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 8411.171875,
+        "width": 182,
+        "height": 54.25,
+        "top": 8411.171875,
+        "right": 386,
+        "bottom": 8465.421875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 8466.421875,
+        "width": 182,
+        "height": 54.25,
+        "top": 8466.421875,
+        "right": 386,
+        "bottom": 8520.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 8616.546875,
+        "width": 182,
+        "height": 54.25,
+        "top": 8616.546875,
+        "right": 386,
+        "bottom": 8670.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 8671.796875,
+        "width": 182,
+        "height": 54.25,
+        "top": 8671.796875,
+        "right": 386,
+        "bottom": 8726.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 8821.921875,
+        "width": 182,
+        "height": 54.25,
+        "top": 8821.921875,
+        "right": 386,
+        "bottom": 8876.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 8877.171875,
+        "width": 182,
+        "height": 54.25,
+        "top": 8877.171875,
+        "right": 386,
+        "bottom": 8931.421875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 9027.296875,
+        "width": 182,
+        "height": 54.25,
+        "top": 9027.296875,
+        "right": 386,
+        "bottom": 9081.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 9082.546875,
+        "width": 182,
+        "height": 54.25,
+        "top": 9082.546875,
+        "right": 386,
+        "bottom": 9136.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 9232.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 9232.671875,
+        "right": 386,
+        "bottom": 9286.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 9287.921875,
+        "width": 182,
+        "height": 54.25,
+        "top": 9287.921875,
+        "right": 386,
+        "bottom": 9342.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 9438.046875,
+        "width": 182,
+        "height": 54.25,
+        "top": 9438.046875,
+        "right": 386,
+        "bottom": 9492.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 9493.296875,
+        "width": 182,
+        "height": 54.25,
+        "top": 9493.296875,
+        "right": 386,
+        "bottom": 9547.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 9643.421875,
+        "width": 182,
+        "height": 54.25,
+        "top": 9643.421875,
+        "right": 386,
+        "bottom": 9697.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 9698.671875,
+        "width": 182,
+        "height": 54.25,
+        "top": 9698.671875,
+        "right": 386,
+        "bottom": 9752.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 9848.796875,
+        "width": 182,
+        "height": 54.25,
+        "top": 9848.796875,
+        "right": 386,
+        "bottom": 9903.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 9904.046875,
+        "width": 182,
+        "height": 54.25,
+        "top": 9904.046875,
+        "right": 386,
+        "bottom": 9958.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 164,
+        "y": 10098.671875,
+        "width": 222,
+        "height": 54.25,
+        "top": 10098.671875,
+        "right": 386,
+        "bottom": 10152.921875,
+        "left": 164
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 164,
+        "y": 10153.921875,
+        "width": 222,
+        "height": 54.25,
+        "top": 10153.921875,
+        "right": 386,
+        "bottom": 10208.171875,
+        "left": 164
+      }
+    },
+    {
+      "label": null,
+      "text": "Edit message",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 164,
+        "y": 10209.171875,
+        "width": 222,
+        "height": 54.25,
+        "top": 10209.171875,
+        "right": 386,
+        "bottom": 10263.421875,
+        "left": 164
+      }
+    },
+    {
+      "label": null,
+      "text": "Delete message",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 164,
+        "y": 10264.421875,
+        "width": 222,
+        "height": 54.25,
+        "top": 10264.421875,
+        "right": 386,
+        "bottom": 10318.671875,
+        "left": 164
+      }
+    },
+    {
+      "label": "Retry image preview",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 307,
+        "y": 10389.046875,
+        "width": 44,
+        "height": 44,
+        "top": 10389.046875,
+        "right": 351,
+        "bottom": 10433.046875,
+        "left": 307
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 190.5625,
+        "y": 10376.953125,
+        "width": 195.4375,
+        "height": 54.25,
+        "top": 10376.953125,
+        "right": 386,
+        "bottom": 10431.203125,
+        "left": 190.5625
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 190.5625,
+        "y": 10432.203125,
+        "width": 195.4375,
+        "height": 54.25,
+        "top": 10432.203125,
+        "right": 386,
+        "bottom": 10486.453125,
+        "left": 190.5625
+      }
+    },
+    {
+      "label": null,
+      "text": "Save image",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 190.5625,
+        "y": 10487.453125,
+        "width": 195.4375,
+        "height": 54.25,
+        "top": 10487.453125,
+        "right": 386,
+        "bottom": 10541.703125,
+        "left": 190.5625
+      }
+    },
+    {
+      "label": "Retry image preview",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 307,
+        "y": 10552.640625,
+        "width": 44,
+        "height": 44,
+        "top": 10552.640625,
+        "right": 351,
+        "bottom": 10596.640625,
+        "left": 307
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 190.5625,
+        "y": 10589.84375,
+        "width": 195.4375,
+        "height": 54.25,
+        "top": 10589.84375,
+        "right": 386,
+        "bottom": 10644.09375,
+        "left": 190.5625
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 190.5625,
+        "y": 10645.09375,
+        "width": 195.4375,
+        "height": 54.25,
+        "top": 10645.09375,
+        "right": 386,
+        "bottom": 10699.34375,
+        "left": 190.5625
+      }
+    },
+    {
+      "label": null,
+      "text": "Save image",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 190.5625,
+        "y": 10700.34375,
+        "width": 195.4375,
+        "height": 54.25,
+        "top": 10700.34375,
+        "right": 386,
+        "bottom": 10754.59375,
+        "left": 190.5625
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 10724.734375,
+        "width": 182,
+        "height": 54.25,
+        "top": 10724.734375,
+        "right": 386,
+        "bottom": 10778.984375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 10779.984375,
+        "width": 182,
+        "height": 54.25,
+        "top": 10779.984375,
+        "right": 386,
+        "bottom": 10834.234375,
+        "left": 204
+      }
+    },
+    {
+      "label": "Message Open conversation",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 17,
+        "y": 387,
+        "width": 380,
+        "height": 64,
+        "top": 387,
+        "right": 397,
+        "bottom": 451,
+        "left": 17
+      }
+    },
+    {
+      "label": "Attach a file",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 17,
+        "y": 455,
+        "width": 44,
+        "height": 44,
+        "top": 455,
+        "right": 61,
+        "bottom": 499,
+        "left": 17
+      }
+    },
+    {
+      "label": "Choose a GIF",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 67,
+        "y": 455,
+        "width": 44,
+        "height": 44,
+        "top": 455,
+        "right": 111,
+        "bottom": 499,
+        "left": 67
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 476.5,
+        "width": 1,
+        "height": 1,
+        "top": 476.5,
+        "right": 17,
+        "bottom": 477.5,
+        "left": 16
+      }
+    },
+    {
+      "label": "Send message",
+      "text": "",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 353,
+        "y": 455,
+        "width": 44,
+        "height": 44,
+        "top": 455,
+        "right": 397,
+        "bottom": 499,
+        "left": 353
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "v-command-panel-control-surface",
+      "rect": {
+        "x": 18,
+        "y": -48.03125,
+        "width": 378,
+        "height": 1170.9375,
+        "top": -48.03125,
+        "right": 396,
+        "bottom": 1122.90625,
+        "left": 18
+      },
+      "scrollTop": 0,
+      "scrollHeight": 1169,
+      "clientHeight": 1169
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/foundry-switchboard"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/9611"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9611/channels/2010/read"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/access"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000149/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000002/access"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/rooms"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9611/engagement-settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/outreach-drafts/capability"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/metadata"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/likes"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/hub"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/onboarding"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/inbox/v2/unread-count"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/metadata"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/joined-list"
+    },
+    {
+      "method": "POST",
+      "path": "/rora/main/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/engagement"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/foundry-switchboard"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/9611"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9611/channels/2010/read"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/access"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/channel-hub/messages/11111111-1111-4111-8111-000000000149/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000002/access"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9611/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9611/engagement-settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings",
+    "/verses/9611/operational-telemetry",
+    "/rora/main/verses/9611/engagement-settings",
+    "/verses/outreach-drafts/capability",
+    "/rora/main/verses/likes",
+    "/rora/main/onboarding",
+    "/rora/main/inbox/v2/unread-count",
+    "/rora/main/messages/unread-summary",
+    "/verses/9611/operational-telemetry",
+    "/rora/main/verses/9611/engagement-settings"
+  ]
+}

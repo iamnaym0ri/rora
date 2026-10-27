@@ -1,0 +1,338 @@
+{
+  "at": "2026-10-27T03:11:30.232Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/gallery-promenade-whitecube-owner-v2?sw=series",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 814,
+      "top": 48,
+      "right": 414,
+      "bottom": 862,
+      "left": 0
+    },
+    "outline": "3px none rgb(14, 14, 15)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nResults for \"series\"\nRecipe controls\nR\nOpen series\nJump to the works grouped by series name.\nWhite Cube promenade V2\nSERIES\nRooms of work\n\nA series is a name repeated on works \u2014 walk into one to see everything that carries it. There is nothing here to create or delete.\n\n2\nTidewrack\n2 WORKS\n1\nLong Horizons\n1 WORK\nNow showing\nSeries",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "series",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": null,
+      "text": "ROpen seriesJump to the works grouped by series name.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 271.1875,
+        "width": 378,
+        "height": 71.796875,
+        "top": 271.1875,
+        "right": 396,
+        "bottom": 342.984375,
+        "left": 18
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 4,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 48,
+        "bottom": 98,
+        "left": 4
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "2Tidewrack2 works",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 314.3125,
+        "width": 200,
+        "height": 328.140625,
+        "top": 314.3125,
+        "right": 216,
+        "bottom": 642.453125,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "1Long Horizons1 work",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 236,
+        "y": 314.3125,
+        "width": 200,
+        "height": 328.140625,
+        "top": 314.3125,
+        "right": 436,
+        "bottom": 642.453125,
+        "left": 236
+      }
+    },
+    {
+      "label": "Next room",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 344,
+        "y": 425.3125,
+        "width": 44,
+        "height": 44,
+        "top": 425.3125,
+        "right": 388,
+        "bottom": 469.3125,
+        "left": 344
+      }
+    },
+    {
+      "label": "Sections, now showing Series",
+      "text": "Now showingSeries",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 37,
+        "y": 798,
+        "width": 340,
+        "height": 56,
+        "top": 798,
+        "right": 377,
+        "bottom": 854,
+        "left": 37
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/gallery-promenade-whitecube-owner-v2"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/9702"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/showcase/runtime"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/showcase/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/I-1600x900.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/II-900x1400.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/III-1200x1200.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/IV-1400x1000.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/X-1000x1250.svg"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9702/engagement-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9702/operational-telemetry/command-results"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/I-1600x900.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/II-900x1400.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/III-1200x1200.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/IV-1400x1000.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/X-1000x1250.svg"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/recipeState"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9702/engagement-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9702/operational-telemetry/command-results"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/recipeState"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9702/engagement-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9702/operational-telemetry/command-results"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/recipeState"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings",
+    "/verses/9702/operational-telemetry",
+    "/rora/main/verses/9702/engagement-settings",
+    "/verses/9702/operational-telemetry",
+    "/rora/main/verses/9702/engagement-settings",
+    "/verses/9702/operational-telemetry",
+    "/rora/main/verses/9702/engagement-settings"
+  ]
+}

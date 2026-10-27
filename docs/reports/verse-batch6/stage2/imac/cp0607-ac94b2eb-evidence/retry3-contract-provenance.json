@@ -1,0 +1,7 @@
+{
+  "client": "ac94b2ebbb88e879a5bf508e0aac6e415204a1ff",
+  "file": "rora-frontend/tests/fixtures/verse-cp0607-payloads.json",
+  "sha256": "894132c2ba4eb38194f6394281e4ba483f1cee38e1445a9ce2be8f38ca119904",
+  "subset": "manifest.runtime.commandPanel; current compiled contract replaces missing CP00 controls in isolated enter response only",
+  "notProductEdit": true
+}

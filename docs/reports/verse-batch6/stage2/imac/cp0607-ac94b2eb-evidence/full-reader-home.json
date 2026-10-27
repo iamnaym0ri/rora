@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-27T02:23:12.735Z",
+  "at": "2026-10-27T02:52:40.801Z",
   "method": "Native screenshot paired with read-only Web Inspector geometry",
   "origin": "capacitor://b6-reader-fixture.local",
   "path": "/verse/night-margins",
@@ -865,15 +865,15 @@
     },
     {
       "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
       "path": "/verses/990881/recipeState"
     },
     {
       "method": "POST",
       "path": "/verses/enter/990881"
-    },
-    {
-      "method": "GET",
-      "path": "/rora/main/me"
     },
     {
       "method": "GET",

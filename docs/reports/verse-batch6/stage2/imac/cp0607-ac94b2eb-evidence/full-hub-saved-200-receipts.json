@@ -1,0 +1,284 @@
+{
+  "rooms": [
+    {
+      "id": 1000,
+      "name": "Welcome",
+      "topic": "Land here first.",
+      "is_private": false,
+      "status": "active",
+      "glyph": "W",
+      "accent": "#7c5cff",
+      "channels": [
+        {
+          "id": 2000,
+          "room_id": 1000,
+          "slug": "start-here",
+          "name": "start-here",
+          "kind": "text",
+          "topic": "Get oriented.",
+          "write_policy": "owner",
+          "read_policy": "members",
+          "posting_mode": "announcements",
+          "sort_index": 0,
+          "status": "active"
+        },
+        {
+          "id": 2001,
+          "room_id": 1000,
+          "slug": "announcements",
+          "name": "announcements",
+          "kind": "announcements",
+          "topic": "Owner posts only.",
+          "write_policy": "owner",
+          "read_policy": "members",
+          "posting_mode": "announcements",
+          "sort_index": 1,
+          "status": "active"
+        },
+        {
+          "id": 2002,
+          "room_id": 1000,
+          "slug": "rules",
+          "name": "rules",
+          "kind": "rules",
+          "topic": "Read before posting.",
+          "write_policy": "owner",
+          "read_policy": "members",
+          "posting_mode": "announcements",
+          "sort_index": 2,
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": 1001,
+      "name": "Community",
+      "topic": "Daily community life.",
+      "is_private": false,
+      "status": "active",
+      "glyph": "C",
+      "accent": "#3aa9ff",
+      "channels": [
+        {
+          "id": 2010,
+          "room_id": 1001,
+          "slug": "general",
+          "name": "generalIOS",
+          "kind": "text",
+          "topic": "Open chat.",
+          "write_policy": "members",
+          "read_policy": "members",
+          "posting_mode": "free",
+          "sort_index": 0,
+          "status": "active"
+        },
+        {
+          "id": 2011,
+          "room_id": 1001,
+          "slug": "introductions",
+          "name": "introductions",
+          "kind": "text",
+          "topic": "Say hi.",
+          "write_policy": "members",
+          "read_policy": "members",
+          "posting_mode": "free",
+          "sort_index": 1,
+          "status": "active"
+        },
+        {
+          "id": 2012,
+          "room_id": 1001,
+          "slug": "questions",
+          "name": "questions",
+          "kind": "text",
+          "topic": "Ask anything.",
+          "write_policy": "members",
+          "read_policy": "members",
+          "posting_mode": "free",
+          "sort_index": 2,
+          "status": "active"
+        }
+      ]
+    },
+    {
+      "id": 1002,
+      "name": "Media",
+      "topic": "Drops, art, links.",
+      "is_private": false,
+      "status": "active",
+      "glyph": "D",
+      "accent": "#ff6b9a",
+      "channels": [
+        {
+          "id": 2020,
+          "room_id": 1002,
+          "slug": "drops",
+          "name": "drops",
+          "kind": "media",
+          "topic": "Share things.",
+          "write_policy": "members",
+          "read_policy": "members",
+          "posting_mode": "free",
+          "sort_index": 0,
+          "status": "active"
+        }
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "method": "patch",
+      "path": "/verses/9611/channels/2010",
+      "body": {
+        "name": "generalIOS",
+        "topic": "Open chat.",
+        "write_policy": "members",
+        "read_policy": "members",
+        "posting_mode": "free"
+      },
+      "after": {
+        "id": 2010,
+        "room_id": 1001,
+        "slug": "general",
+        "name": "generalIOS",
+        "kind": "text",
+        "topic": "Open chat.",
+        "write_policy": "members",
+        "read_policy": "members",
+        "posting_mode": "free",
+        "sort_index": 0,
+        "status": "active"
+      }
+    },
+    {
+      "method": "get",
+      "path": "/verses/9611/rooms",
+      "freshRooms": [
+        {
+          "id": 1000,
+          "name": "Welcome",
+          "topic": "Land here first.",
+          "is_private": false,
+          "status": "active",
+          "glyph": "W",
+          "accent": "#7c5cff",
+          "channels": [
+            {
+              "id": 2000,
+              "room_id": 1000,
+              "slug": "start-here",
+              "name": "start-here",
+              "kind": "text",
+              "topic": "Get oriented.",
+              "write_policy": "owner",
+              "read_policy": "members",
+              "posting_mode": "announcements",
+              "sort_index": 0,
+              "status": "active"
+            },
+            {
+              "id": 2001,
+              "room_id": 1000,
+              "slug": "announcements",
+              "name": "announcements",
+              "kind": "announcements",
+              "topic": "Owner posts only.",
+              "write_policy": "owner",
+              "read_policy": "members",
+              "posting_mode": "announcements",
+              "sort_index": 1,
+              "status": "active"
+            },
+            {
+              "id": 2002,
+              "room_id": 1000,
+              "slug": "rules",
+              "name": "rules",
+              "kind": "rules",
+              "topic": "Read before posting.",
+              "write_policy": "owner",
+              "read_policy": "members",
+              "posting_mode": "announcements",
+              "sort_index": 2,
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "id": 1001,
+          "name": "Community",
+          "topic": "Daily community life.",
+          "is_private": false,
+          "status": "active",
+          "glyph": "C",
+          "accent": "#3aa9ff",
+          "channels": [
+            {
+              "id": 2010,
+              "room_id": 1001,
+              "slug": "general",
+              "name": "generalIOS",
+              "kind": "text",
+              "topic": "Open chat.",
+              "write_policy": "members",
+              "read_policy": "members",
+              "posting_mode": "free",
+              "sort_index": 0,
+              "status": "active"
+            },
+            {
+              "id": 2011,
+              "room_id": 1001,
+              "slug": "introductions",
+              "name": "introductions",
+              "kind": "text",
+              "topic": "Say hi.",
+              "write_policy": "members",
+              "read_policy": "members",
+              "posting_mode": "free",
+              "sort_index": 1,
+              "status": "active"
+            },
+            {
+              "id": 2012,
+              "room_id": 1001,
+              "slug": "questions",
+              "name": "questions",
+              "kind": "text",
+              "topic": "Ask anything.",
+              "write_policy": "members",
+              "read_policy": "members",
+              "posting_mode": "free",
+              "sort_index": 2,
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "id": 1002,
+          "name": "Media",
+          "topic": "Drops, art, links.",
+          "is_private": false,
+          "status": "active",
+          "glyph": "D",
+          "accent": "#ff6b9a",
+          "channels": [
+            {
+              "id": 2020,
+              "room_id": 1002,
+              "slug": "drops",
+              "name": "drops",
+              "kind": "media",
+              "topic": "Share things.",
+              "write_policy": "members",
+              "read_policy": "members",
+              "posting_mode": "free",
+              "sort_index": 0,
+              "status": "active"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
