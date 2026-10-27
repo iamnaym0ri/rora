@@ -14,7 +14,18 @@ const current = run(['web', 'eval', `({origin:location.origin,fixture:!!(window.
 if (current.value.origin !== 'https://b6-reader-fixture.local' || !current.value.fixture) throw new Error('Refuse: not isolated CP04');
 const [kind, ...args] = process.argv.slice(2);
 let result;
-if (kind === 'tap') result = run(['web','tap',args.join(' '),'--as',holder]);
+if (kind === 'reveal') {
+ const expression = args.join(' ');
+ for (let i=0;i<18;i++) {
+  const sample = run(['web','eval', `(()=>{const e=(${expression}); const r=e?.getBoundingClientRect();return {exists:!!e,top:r?.top,bottom:r?.bottom,h:innerHeight,w:innerWidth}})()`]).value;
+  if (!sample.exists) throw new Error('Reveal target missing');
+  if(sample.top>=180 && sample.bottom<=sample.h-90) {result=sample;break;}
+  const x=Math.round(1080*.45), from=Math.round((sample.top<180?.3:.78)*2340), to=Math.round((sample.top<180?.76:.28)*2340);
+  run(['swipe',String(x),String(from),String(x),String(to),'--as',holder]);
+ }
+ if(!result) throw new Error('Reveal did not reach target');
+}
+else if (kind === 'tap') result = run(['web','tap',args.join(' '),'--as',holder]);
 else if (['button','link','label'].includes(kind)) {
  const selector=kind==='button'?'button':kind==='link'?'a':'label';
  const expr=`[...document.querySelectorAll(${JSON.stringify(selector)})].find(e=>(e.innerText||e.textContent).trim().startsWith(${JSON.stringify(args.join(' '))}))${kind==='label'?"?.querySelector('input,textarea,select')":''}`;

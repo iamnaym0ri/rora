@@ -1,0 +1,137 @@
+{
+  "source": "3babc0ea752ce4f7ecde34bbc06ff8ddae8cbe08",
+  "fixtureSource": "4dab1cf6357e200c1cbd6db42f3d4cb97b649280",
+  "server": "2a31e55ec30759b0eb82c84332f706cba6caec33",
+  "sharedClientTree": "c13ccc3e796d4eba808e42949b8851a4fe4ab1ce",
+  "artifacts": [
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp0607-final.apk",
+      "sha256": "521c24756d72fe1e318bf70566a1f0fe64f1ae914816c81c62ddd2808818ed5f",
+      "bytes": 25116494,
+      "hostname": "localhost",
+      "fixture": false,
+      "source": "3babc0ea752ce4f7ecde34bbc06ff8ddae8cbe08"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp0607-fixture-proof.apk",
+      "sha256": "85143c2cf7cb25dcc98c31496477d4a51b134c14dd2449024135d3c36201d276",
+      "bytes": 102074718,
+      "hostname": "b6-reader-fixture.local",
+      "fixture": true,
+      "source": "4dab1cf6357e200c1cbd6db42f3d4cb97b649280"
+    }
+  ],
+  "installed": {
+    "sha256": "521c24756d72fe1e318bf70566a1f0fe64f1ae914816c81c62ddd2808818ed5f",
+    "lastUpdateTime": "2026-10-26 20:46:24",
+    "fixtureAbsent": true,
+    "signingPreserved": true
+  },
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "rows": 0,
+    "journalEqual": true,
+    "localStorageEqual": true,
+    "sessionEqual": true,
+    "pushCookieEqual": true,
+    "route": "/profile/mr.jj",
+    "cookieChanges": [
+      {
+        "host": "api.rorasocial.com",
+        "name": "XSRF-TOKEN"
+      }
+    ]
+  },
+  "proof": {
+    "nativeInputs": 97,
+    "comments": "one PATCH, GET different current value, settled journal, toggle enabled",
+    "resources": "page2 detail quiet refresh re-fetches both pages; Back item61 same visible anchor; saved upload text draft retains title, stale receipt absent, no resend",
+    "admission": "installed labels from exact supplied S2-26 admission states; not a live admission claim",
+    "hub": "native name edit, one PATCH, freshRooms, hardware Back list shows saved name; keyboard did not autofocus",
+    "information": "Reader Overview, real serializer Insights, stale Health and technical details, authored/technical Activity and hardware Back, Setup count/null command, visitor About no privileged read",
+    "showcase": "statement origin hook return only; Add material opens resource create entry; full editor/write not mounted",
+    "ordinary": "profile/menu/hardware Back; no real business writes"
+  },
+  "screenshots": [
+    {
+      "name": "a16-about-css200.png",
+      "sha256": "daca143a4147f14c849f04614ece3e7a823ab6eb2c2e875d620aabc76962b7f9"
+    },
+    {
+      "name": "a16-activity-technical.png",
+      "sha256": "bcd9d4b51f910e92637f6f3e4f40a6f273bb9c8b9ce909e2938e3775447c745a"
+    },
+    {
+      "name": "a16-admission-visible.png",
+      "sha256": "e0f68cf1594bfb9bd1fac9d2d8a4dcded186c92912a33392ef06a018e09da757"
+    },
+    {
+      "name": "a16-admission.png",
+      "sha256": "00f7eead9865a2a63377338cd915426ca15139501ab38384e9cba897cb97efa1"
+    },
+    {
+      "name": "a16-comments-settled.png",
+      "sha256": "b89690ab65b94089a2e32b0064a4316eb3d7f5068f5b8810551fbb971c88f34f"
+    },
+    {
+      "name": "a16-health-stale.png",
+      "sha256": "b541547aacb855c18f34b41ddb3e03067a0eed3e10084472ce43394930eea332"
+    },
+    {
+      "name": "a16-hub-form-no-keyboard.png",
+      "sha256": "8a557b9a059c91dc1665d6828d8a4e3726c5938f9ba5720a19f8f524a79158a7"
+    },
+    {
+      "name": "a16-hub-list.png",
+      "sha256": "a6947fb89481ae3aebe13f85a91c52d15dddc9aea3a9f24c33dccb3abaad419a"
+    },
+    {
+      "name": "a16-hub-saved-list.png",
+      "sha256": "1409d6255f85e7806fa13ddd09ae25f1fdf50fd2d0744a22d4e015aad77ac2a8"
+    },
+    {
+      "name": "a16-insights.png",
+      "sha256": "b76d1ef3b871991e6e382e02b33a3ace5511f27535690ffcb25d4a18a05e0604"
+    },
+    {
+      "name": "a16-overview.png",
+      "sha256": "048dbc85f0154ddac11e70968df6130f45d04ae1c54c176a69677393a5e0fca5"
+    },
+    {
+      "name": "a16-resource-page2-return.png",
+      "sha256": "1f787bc6bf5b3f65f0e24696918e56f855408017be0a2c88d885011d0dc5736d"
+    },
+    {
+      "name": "a16-setup.png",
+      "sha256": "061143628b70390949ab592bcad1a5f77f4592a2205d71173a873d78667e4e17"
+    },
+    {
+      "name": "a16-showcase-material.png",
+      "sha256": "e5d3b4db91a834d2c46a5c832c9625a8a5182b2968aed1fb00062750e844d470"
+    },
+    {
+      "name": "a16-stored-draft-scoped.png",
+      "sha256": "636841ce527b7934cf3f814cd40ab5aa03a8417ddefbce5a0690cad1f386b70b"
+    },
+    {
+      "name": "a16-visitor-about.png",
+      "sha256": "f1e8614b8133a66715161557205463af5d4afc0683f0220cfee6ee319761108f"
+    }
+  ],
+  "final": {
+    "lock": null,
+    "forwards": null,
+    "keyboardShown": false
+  },
+  "limits": [
+    "Fixture transport is memory-only; no deployed persistence or phone-to-disposable-DB claim.",
+    "CP0607-A16-HARNESS-01: fixture portal uses full viewport, keyboard overlays it; Save required dismissing keyboard. Full-host keyboard proof remains CP09, not certified.",
+    "Full Reader/Showcase editors and Main projections remain source/fixture gaps; return harness is not a full runtime proof.",
+    "Fixture CSS200 request does not certify OS text scaling; no phone setting changed.",
+    "Early fixture launcher attempts were obstructed or hit system Home; successive fixture-only repairs retain identical product tree. Failed attempts remain failures.",
+    "CP06-INFO-LEGACY-01 legacy intent delegation deferred because frozen handler body would change.",
+    "Independent iMac/server review, backend deployment and owner acceptance remain."
+  ]
+}

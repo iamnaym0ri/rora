@@ -1,8 +1,8 @@
 # CP-06/07 increment 4 — Android implementation and proof
 
-26 Oct 2026. Task `android-incorporate-server`, execution `android-mvptw2ky-g9ngd`, retries a2/a3. Client base `755fc0508d7913c6d3e18ad94a4e54aab6281685`; exact server-source #934 `511c70a02ef1f4a527cce81de9d05af6d54a729d`, merged as `4300c908748f20f4bfe63485f8262982f34c3f85`. Family implementation **2ec20a6d4702f65075d6a36c2224b1cada6262c3**, latest product **7817cd69aa7e05e29a088b24f43e75af00ca709c**. Publication adds docs/evidence only. **Current: awaiting server freeze reconciliation CP03-FREEZE-07, not owner-blocked.** The implementation and table are not an installed or owner-accepted claim.
+26 Oct 2026. **Current: CP06/07 client-round ready for independent iMac adaptation and server contract review.** Product `3babc0ea752ce4f7ecde34bbc06ff8ddae8cbe08`, exact server-source `2a31e55ec30759b0eb82c84332f706cba6caec33` (#951). A16 ordinary APK `521c24756d72fe1e318bf70566a1f0fe64f1ae914816c81c62ddd2808818ed5f` installed in place; account30 preserved. Shared client tree `c13ccc3e796d4eba808e42949b8851a4fe4ab1ce`. Publication adds fixtures/evidence/docs only. [Final handoff report](cp0607-installed.md), [per-setting chain](cp0607-setting-proof-table.md), [machine-checked receipt](cp0607-installed-evidence/android-install-receipt.json). The earlier failure records below are historical, not current gates. No owner acceptance or full CP09 closure is claimed.
 
-## Current retry a3 — one family contract request
+## Historical retry a3 — one family contract request (resolved by #951)
 
 The pause lifted; `check_go(android-build)` returned go:true. The ordinary build ran and stopped at isolation before APK production. Recipe identifiers in Overview shortcuts were a product defect, now replaced by selection from existing declared operations. Isolation17 and operations18/18 pass. The final freeze fails9453/9526:73 comparisons, including obsolete setup context and intended About/read inventory changes. The complete request and exact classification are in [cp0607-freeze-request.md](cp0607-freeze-request.md). No freeze regeneration or bypass. This family has not yet produced an APK.
 

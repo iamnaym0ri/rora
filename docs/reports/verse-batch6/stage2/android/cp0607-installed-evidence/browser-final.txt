@@ -1,0 +1,10 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=cp0607final run-code --filename tests/visual/verse-cp0607-final.mjs
+### Error
+Error: locator.waitFor: Error: strict mode violation: getByText(/Remove it here/) resolved to 2 elements:
+    1) <p role="status">This upload is stored and held. Its check has not…</p> aka getByRole('status')
+    2) <span>This upload is stored and held. Its check has not…</span> aka locator('span').filter({ hasText: 'This upload is stored and' })
+
+Call log:
+[2m  - waiting for getByText(/Remove it here/) to be visible[22m
+
