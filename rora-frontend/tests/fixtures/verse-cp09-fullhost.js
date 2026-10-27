@@ -9,6 +9,13 @@ const proof=window.__CP09_FULL__={requests:[],data};
 for(const v of data.variants){
   v.recipe=v.channelHub?'channel_hub':v.showcase?'showcase_wall':'reader';
   const manifest=compiled[v.recipe].manifest, entry=v.responses['/verses/enter/'+v.slug].data;
+  // The inherited layout fixture omitted this canonical identity field.
+  entry.subAcc.user_id=1001;
+  if(q.get('tier')==='member'){
+    entry.verse.owner_user_id=1002;entry.subAcc.membership={role:'member',status:'active'};
+    const runtime=v.responses[`/verses/${v.id}/${v.showcase?'showcase':'reader'}/runtime`]?.data.runtime;
+    if(runtime){runtime.viewer.role='member';for(const key of Object.keys(runtime.capabilities||{}))if(/Manage|Publish|Moderate|Curat|Edit/.test(key))runtime.capabilities[key]=false;}
+  }
   entry.manifest.runtime.commandPanel=structuredClone(manifest.runtime.commandPanel);
   if(entry.verse.manifest)entry.verse.manifest.runtime.commandPanel=structuredClone(manifest.runtime.commandPanel);
   const state=v.responses[`/verses/${v.id}/recipeState`]?.data;
@@ -68,6 +75,9 @@ axios.defaults.adapter=async c=>{
     if(method==='post'&&createChannel){const room=rooms.find(r=>String(r.id)===createChannel[1]);if(!room)fail(404,{});const item={id:9991,room_id:room.id,...body};room.channels.push(item);return ok({channel:item});}
     if(method==='post'&&p===base+'/rooms'){const item={id:9992,channels:[],...body};rooms.push(item);return ok({room:item});}
   }
-  if(p.endsWith('/moderation/reports')&&method==='get')return ok({available:true,reports:[],nextCursor:null});
+  if(p.endsWith('/moderation/reports')){
+    if(method==='get')return ok({available:true,reports:v.fixtureReports||[],nextCursor:null});
+    if(method==='post'){const report={id:900001,status:'open',...body};(v.fixtureReports??=[]).push(report);return ok({available:true,report});}
+  }
   return prior(c);
 };
