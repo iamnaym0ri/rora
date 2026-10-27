@@ -1,0 +1,24 @@
+{
+  "source": "f02d252d59dccdc2b92b4cc285495b340b8ee91f",
+  "candidate": "c0d3fcfe87218dab71cf06289ac8adc9772bcf5c",
+  "nonDocsDelta": [],
+  "trees": {
+    "rora-frontend": {
+      "release": "447840934228d160e0418928097ea390f44c2406",
+      "reviewed": "447840934228d160e0418928097ea390f44c2406"
+    },
+    "rora-frontend/ios": {
+      "release": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "reviewed": "3c19c1672ae73f92c270ef583e5d9100c39490c8"
+    },
+    "shared": {
+      "release": "b3dabd6177d29a3a7d3754dbabb3b77f226f9108",
+      "reviewed": "b3dabd6177d29a3a7d3754dbabb3b77f226f9108"
+    },
+    "backend-logic": {
+      "release": "71a528701efb1c96c8c55d4724a71739c4d76aeb",
+      "reviewed": "71a528701efb1c96c8c55d4724a71739c4d76aeb"
+    }
+  },
+  "proposalSha256": "d49f30f8727c493d33302307892ab2162ef31f912b78129ae40f878c94d87129"
+}
