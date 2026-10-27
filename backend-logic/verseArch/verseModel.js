@@ -4788,6 +4788,11 @@ export const VERSE_CHANNEL_POLICY_VALUES = Object.freeze({
 
 export const VERSE_CHANNEL_POLICY_INVALID = "VERSE_CHANNEL_POLICY_INVALID";
 
+// The channel kinds a Verse creates (the panel's declared form options and the
+// recipe starters). Checked on create (SR-CHANNEL-KIND-01): an unknown kind
+// stored by a direct request would be a channel no client renders.
+export const VERSE_CHANNEL_KINDS = Object.freeze(["text", "announcements", "rules", "media"]);
+
 function assertChannelPolicyValue(column, value) {
   const allowed = VERSE_CHANNEL_POLICY_VALUES[column];
   const normalized = String(value).trim().toLowerCase();

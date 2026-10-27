@@ -84,6 +84,7 @@ process.env.FRONTEND_URL ||= "https://app.rora.test";
 
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
@@ -946,6 +947,30 @@ try {
     body: { posting_mode: "broadcast" } });
   check("G23 an unknown posting mode is refused by field (400), with no write; the row reads back unchanged",
     badPosting.status === 400 && writesIn(mark).length === 0 && JSON.stringify(await gChannelRow()) === JSON.stringify(editedRow), JSON.stringify(badPosting.body));
+
+  // SR-CHANNEL-KIND-01 (turn 36): create checks the kind and the three policies
+  // against their vocabularies before any write, refused by field.
+  const channelCount = async () => Number((await one("SELECT count(*)::int n FROM verse_chat_channels WHERE room_id = $1", [privateRoomId])).n);
+  const countBefore = await channelCount();
+  mark = log.length;
+  const badKind = await call(verseService.createVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(privateRoomId) },
+    body: { slug: "g-voice", name: "Voice", kind: "voice" } });
+  const badCreatePolicy = await call(verseService.createVerseChannelHandler, { user: U.OWNER, params: { id: String(VERSE), roomId: String(privateRoomId) },
+    body: { slug: "g-open", name: "Open", kind: "text", write_policy: "everyone" } });
+  check("SR-CHANNEL-KIND-01 an unknown kind and an unknown policy on create are 400 CHANNEL_FIELD_INVALID naming the field, with no write and no new channel",
+    badKind.status === 400 && badKind.body?.code === "CHANNEL_FIELD_INVALID" && badKind.body?.field === "kind"
+      && badCreatePolicy.status === 400 && badCreatePolicy.body?.field === "write_policy"
+      && writesIn(mark).length === 0 && await channelCount() === countBefore,
+    JSON.stringify({ kind: badKind.body, policy: badCreatePolicy.body?.field }));
+  const hubCompiler = createRequire(import.meta.url)("../verseArch/templateCompiler/index.cjs");
+  const hubSel = hubCompiler.resolveRecipeSelection({ archetype: "chat_community", recipe: "channel_hub" }).resolved;
+  const hubPayload = hubCompiler.compileVersePayload("aesthetic_club", { tone: "expressive", privacy: "public", hero: { type: "palette", value: "#7c5cff" },
+    name: "V", slug: "v", archetype: hubSel.archetype, recipe: hubSel.recipe, variant: hubSel.variant, mode: hubSel.mode, recipeStarter: hubSel.starter }, { verseId: 1 }).payload;
+  const forms = [];
+  (function walk(o) { if (o && typeof o === "object") { if (o.commandId === "owner:create-channel" && Array.isArray(o.fields)) forms.push(o); Object.values(o).forEach(walk); } })(hubPayload.manifest.runtime.commandPanel);
+  const declaredKinds = (forms[0]?.fields || []).find((f) => f.key === "kind")?.options?.map((o) => o.value) || [];
+  check("SR-CHANNEL-KIND-01 the server's kind vocabulary equals the declared create-channel form's options (no drift)",
+    JSON.stringify(declaredKinds) === JSON.stringify([...verseModel.VERSE_CHANNEL_KINDS]), JSON.stringify({ declaredKinds, server: verseModel.VERSE_CHANNEL_KINDS }));
 
   // The lifecycle fixtures, compared with what was just answered.
   const fixtureDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../shared/contracts/verseCommandPanel/v1/fixtures");
