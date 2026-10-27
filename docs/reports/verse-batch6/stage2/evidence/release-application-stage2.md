@@ -1326,3 +1326,91 @@ console.log(JSON.stringify({ at: new Date().toISOString(), call: `service_role (
   status: r.status, rows: Array.isArray(r.data) ? r.data.length : null, count: r.count ?? null, error: r.error ? { code: r.error.code, message: r.error.message } : null, result: ok ? 'PASS' : 'FAIL' }));
 process.exitCode = ok ? 0 : 1;
 ````
+
+## Addendum (19:15Z): E2 at T+30, and the `account_deletion` worker
+
+- **E2 is clear at T+30.** Check 2 (19:09:00Z) read 652 log lines from 18:38:41Z to 19:08:57Z: `earliest-tick read failed` 0, `latest-observation read failed` 0, `Platform heartbeat armed` 1, `writers are DISABLED` 0. R2 has written 7 `platform_heartbeats` rows (from the 18:35 slot). `drift` is now listed `ok`.
+- **`/health` at 19:09Z:** `status=ok`, `deployedSha=R2`. Every worker is `ok` except **`essential.account_deletion: failed`** (15 runs, 13 succeeded; last failure at 19:07:42Z; `processed` 0).
+- **The cause, read only (log attributes and catalog/state reads):**
+  - Two runs (18:43:42Z, 19:07:43Z) logged "Cleanup incomplete; content remains hidden and the claim will retry" with `err.code=copy_review_required` at `runCleanupPrerequisites` (`accountCleanupService.js:36`), for deletion requests **3** and **4**.
+  - That gate requires an `account_copy_reviews` row written by a named reviewer (Track A). The code says it must never be filled in mechanically, and the file is byte-identical between R and R2.
+  - Requests 3 and 4 (requested 23 Sep, `purge_after` 23 Oct) have `status=purging` with 178 and 179 attempts and `last_error_code=copy_review_required`. They failed this way before this release. There are 0 copy reviews for them.
+- **What it means:** this is not a regression of R2 and not a rollback condition. No purge has run. The copy-review gate stops each one before the database purge, so S2-DEL-02's fix and #3's erasure can't be observed until the reviews exist. Proposal §4's "purges due since 19 Oct will run" waits on that owner/Track A action. Nothing automated may write the attestation.
+- **Files:** `release/acctdel-state.sql` (sha256 8f15676cbc278b56641f3ade5ece9d63a1c1bfabfeeadefcef417c867e7c8a71) and `tools/logattrs.mjs` (sha256 ca19b776c6f184f8d77ccd767a288c7b7f9959cdfd6d91a9b834e819870293a5). Logs follow.
+
+### logs/e2-check2.txt
+
+````text
+### E2 check 2 2026-10-27T19:09:00Z (T+30 after the 18:38:41Z start)
+{"at": "2026-10-27T19:09:01.887Z", "error": null, "lines": 652, "first": "2026-10-27T18:38:41.042449793Z", "last": "2026-10-27T19:08:57.882329890Z", "counts": {"earliest-tick read failed": 0, "latest-observation read failed": 0, "Platform heartbeat armed": 1, "writers are DISABLED": 0}}
+   Platform heartbeat armed | 2026-10-27T18:38:42.121786557Z info Platform heartbeat armed
+$ node rel.mjs health
+{"httpStatus": 200, "status": "ok", "deployedSha": "f02d252d59dccdc2b92b4cc285495b340b8ee91f", "workersAllOk": false, "workers": {"poller": "ok", "essential.legal_expired_records": "ok", "essential.signup_eligibility": "ok", "essential.reviewed_admin_records": "ok", "essential.closed_rights_records": "ok", "essential.audience_snapshots": "ok", "essential.safety_media_holds": "ok", "essential.account_deletion": "failed", "essential.blocked_calls": "ok", "essential.learning_cleanup": "ok", "essential.action_receipts": "ok", "essential.push_retention": "ok", "essential.moderation_media": "ok", "drift": "ok"}}
+$ psql.sh -ver heartbeat-r2.sql
+on
+hb R2 rows (release f02d252d…)|t|7 rows; first 2026-10-27 18:35:00+00; writers b2fb3b52-3fbe-4827-8e4e-46f225860f9a.1
+````
+
+### logs/acctdel-health.txt
+
+````text
+{
+ "status": "failed",
+ "lastStartedAt": "2026-10-27T19:07:42.725Z",
+ "lastSucceededAt": "2026-10-27T19:05:43.030Z",
+ "scanned": null,
+ "alertCount": null,
+ "processed": 0,
+ "halted": false,
+ "totalRuns": 15,
+ "successRuns": 13
+}
+````
+
+### logs/acctdel-logattrs.txt
+
+````text
+{"at":"2026-10-27T18:43:42.965275990Z","message":"Cleanup incomplete; content remains hidden and the claim will retry","attributes":{"level":"\"info\"","time":"\"2026-10-27T18:43:42.961Z\"","service":"\"rora-backend\"","err":"{\"type\":\"Error\",\"code\":\"copy_review_required\",\"frames\":[\"at runCleanupPrerequisites (accountCleanupService.js:36:25)\"]}","requestId":"3","context":"\"purgeAccount\""}}
+{"at":"2026-10-27T19:07:43.490949388Z","message":"Cleanup incomplete; content remains hidden and the claim will retry","attributes":{"level":"\"info\"","time":"\"2026-10-27T19:07:42.886Z\"","service":"\"rora-backend\"","err":"{\"type\":\"Error\",\"code\":\"copy_review_required\",\"frames\":[\"at runCleanupPrerequisites (accountCleanupService.js:36:25)\"]}","requestId":"4","context":"\"purgeAccount\""}}
+````
+
+### logs/acctdel-state.txt
+
+````text
+on
+cols account_deletion_requests|t|id,user_id,status,requested_at,purge_after,cancelled_at,purged_at,plan_snapshot,requested_from,reason_code,additional_info,forced,cleanup_user_id,claim_token,lease_until,attempts,last_error_code
+cols account_copy_reviews|t|request_id,inventory_complete,copy_actions_complete,evidence_reference,reviewed_at,exceptions,next_review_at,reviewed_by_account_id,review_task_id,outcome,reason,policy_sha256
+requests by status|t|purging=2
+copy reviews for requests 3,4|t|0 rows
+request 3|t|status=purging requested=2026-09-23 purge_after=2026-10-23 attempts=178 last_error=copy_review_required forced=false
+request 4|t|status=purging requested=2026-09-23 purge_after=2026-10-23 attempts=179 last_error=copy_review_required forced=false
+````
+
+### release/acctdel-state.sql
+
+````sql
+-- Read-only: the state of the pending account-deletion requests and the essential worker (no personal data printed).
+SELECT 'cols account_deletion_requests', true, string_agg(column_name, ',' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema='public' AND table_name='account_deletion_requests';
+SELECT 'cols account_copy_reviews', true, coalesce(string_agg(column_name, ',' ORDER BY ordinal_position), 'table absent') FROM information_schema.columns WHERE table_schema='public' AND table_name='account_copy_reviews';
+SELECT 'requests by status', true, coalesce(string_agg(status || '=' || n, ' '), 'none') FROM (SELECT status, count(*) n FROM public.account_deletion_requests GROUP BY 1) s;
+SELECT 'copy reviews for requests 3,4', true, (SELECT count(*) FROM public.account_copy_reviews WHERE request_id IN (3,4)) || ' rows';
+SELECT 'request ' || id, true, 'status=' || status || ' requested=' || requested_at::date || ' purge_after=' || purge_after::date || ' attempts=' || attempts || ' last_error=' || coalesce(last_error_code, 'none') || ' forced=' || forced FROM public.account_deletion_requests ORDER BY id;
+````
+
+### tools/logattrs.mjs
+
+````js
+// Read-only: the structured attributes of the deployment log lines whose message contains <pattern> (Railway
+// deploymentLogs). Prints only those lines' attributes; values longer than 600 chars are cut. Project token, no secret printed.
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire('/home/iamnaym0ri/projects/rora/backend-logic/package.json');
+const env = require('dotenv').parse(fs.readFileSync('/home/iamnaym0ri/projects/rora/backend-logic/.env'));
+const [id, pattern] = process.argv.slice(2);
+const r = await fetch('https://backboard.railway.com/graphql/v2', { method: 'POST', headers: { 'project-access-token': env.BUILD_RAILWAY_TOKEN, 'content-type': 'application/json', 'user-agent': 'Rora-VerseB6S2-owner-granted-release/1' },
+  body: JSON.stringify({ query: 'query($d:String!,$l:Int){deploymentLogs(deploymentId:$d,limit:$l){timestamp message severity attributes{key value}}}', variables: { d: id, l: 5000 } }) });
+const b = await r.json(); if (b.errors) { console.log(JSON.stringify(b.errors[0].message)); process.exit(1); }
+for (const l of b.data.deploymentLogs.filter((x) => String(x.message || '').includes(pattern))) {
+  console.log(JSON.stringify({ at: l.timestamp, message: l.message, attributes: Object.fromEntries((l.attributes || []).map((a) => [a.key, String(a.value).slice(0, 600)])) }));
+}
+````
