@@ -1,0 +1,40 @@
+{
+  "method": "authenticated own-account API GET, no production database access",
+  "resolve211": {
+    "status": 200,
+    "elapsedMs": 610
+  },
+  "existingOwnerMemberships": [
+    {
+      "verse": 138,
+      "user": 28,
+      "membership": 303,
+      "subaccount": 227,
+      "joinedAt": "2026-04-07T19:46:31.542677+00:00"
+    },
+    {
+      "verse": 211,
+      "user": 28,
+      "membership": 428,
+      "subaccount": 286,
+      "joinedAt": "2026-08-15T05:19:29.168662+00:00"
+    },
+    {
+      "verse": 213,
+      "user": 28,
+      "membership": 430,
+      "subaccount": 288,
+      "joinedAt": "2026-08-16T18:28:12.982803+00:00"
+    },
+    {
+      "verse": 215,
+      "user": 28,
+      "membership": 432,
+      "subaccount": 290,
+      "joinedAt": "2026-08-17T01:54:44.463001+00:00"
+    }
+  ],
+  "allActiveOwnerRowsPredateTurn": true,
+  "source": "verseService.verse creates subaccount only when absent; existing four owner personas established. Runtime entry emits ordinary enter telemetry. No join, role, report or social-control action issued.",
+  "initialHubEntry": "timeout; global notice dismissed; underlying failed-entry page retained; resolve subsequently200 and existing persona confirmed before one read-hydration retry"
+}

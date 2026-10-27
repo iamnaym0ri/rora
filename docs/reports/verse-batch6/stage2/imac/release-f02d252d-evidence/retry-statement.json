@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-27T19:54:02.212Z",
+  "origin": "capacitor://app.rorasocial.com",
+  "path": "/verse/anshow/feed",
+  "chars": 0,
+  "valueHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "equalsInitial": true,
+  "equalsRuntimeModel": true,
+  "saveDisabled": true,
+  "ancestorValueCount": 3,
+  "keyboard": 0,
+  "method": "read-only React props and DOM inspection; editor opened by native input; no typing or save"
+}

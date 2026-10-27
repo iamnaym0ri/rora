@@ -1,0 +1,79 @@
+{
+  "at": "2026-10-27T19:57:10.109615+00:00",
+  "execution": "imac-mvr2a5hh-n8xl3",
+  "attempt": "a2",
+  "task": "ios-release",
+  "source": "f02d252d59dccdc2b92b4cc285495b340b8ee91f",
+  "reviewedCandidate": "c0d3fcfe87218dab71cf06289ac8adc9772bcf5c",
+  "baseDocs": "b5b815dae2405d9a1555dbe54ff54fc5b2898df9",
+  "status": "installed; smoke exceptions retained; standby, not batch-verified",
+  "buildsThisAttempt": 0,
+  "installsThisAttempt": 1,
+  "priorAttemptInstalls": 0,
+  "zipSha256": "f2cda97540b4f12f4067926459b62b858d7cb73f304c6fc9b074136b6da1242e",
+  "executableSha256": "7b03279ab3fb2931d7424c8f20273d7bac69f6438661dace5baea3f0e213cb68",
+  "appFileManifestSha256": "49db720ea21ca76d73416a8acbd93e05910c5923df335deef3e2098eec0af442",
+  "installedAssets": "152/152 exact, no fixture; ordinary-installed-assets.json",
+  "gateRecord": {
+    "method": "check_go responses observed in this attempt, recorded after install",
+    "ios-build": true,
+    "ios-install": true,
+    "state_verified": "Context b5b815da and remote branches/board1018-1020 reconciled; prior attempt build ready/zero installs; current device candidate installed URL 3A4F7594-6CA5-4495-B7D6-082728F1760A matched1010; ordinary ZIP and all app file hashes unchanged; fresh account28 and recovery state exact; phone idle Feed; reuse existing build, one install only."
+  },
+  "preservation": {
+    "before": "2026-10-27T19:33:44.599Z",
+    "after": "2026-10-27T19:55:39.736Z",
+    "account": 28,
+    "counts": {
+      "drafts": 0,
+      "actions": 3,
+      "mutations": 0
+    },
+    "failedActions": 3,
+    "journalSha256": "2d1bd4a73f3e24b840f18dd4a73b6adcc507e5f94bfca283e086c244b20541f8",
+    "allRowsExact": true,
+    "durableExact": true,
+    "pushHashesExact": true,
+    "privateCopiesIndependentlyVerified": true
+  },
+  "wda": {
+    "starts": 1,
+    "successfulStart": 1,
+    "passcodeRequestedOrEntered": false,
+    "stopped": true,
+    "forwardsStopped": true,
+    "lockHolder": null
+  },
+  "cleanup": {
+    "path": "/main/feed",
+    "focus": "BODY",
+    "dialogs": 0,
+    "keyboardCover": 0,
+    "systemSettingsChanged": false
+  },
+  "nativeSmoke": {
+    "tapCount": 82,
+    "swipeCount": 3,
+    "privateCaptureCount": 86,
+    "source": "smoke-step.py, retry-private-capture-index.json",
+    "noTypingOrSave": true,
+    "scope": "Existing owner personas in211 Hub,213 Reader,215 Showcase; early138legacy detour excluded from recipe proof; normal entry/presence/read telemetry may run."
+  },
+  "findings": [
+    "CP10-IOS-READ-FAIL-01",
+    "CP10-IOS-HEALTH-STATE-01"
+  ],
+  "coverageGaps": [
+    "CP10-IOS-RESOURCE-SMOKE-01"
+  ],
+  "carried": [
+    "#1010 candidate physical",
+    "#1008 source/build",
+    "#1001 native completion",
+    "#1000 independent native review",
+    "#983 final server review",
+    "#950/#962/#996 prior phone/OS/CSS"
+  ],
+  "ownerAccepted": false,
+  "batchVerified": false
+}
