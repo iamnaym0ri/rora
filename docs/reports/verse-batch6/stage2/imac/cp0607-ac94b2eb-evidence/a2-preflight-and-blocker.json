@@ -1,0 +1,55 @@
+{
+  "at": "2026-10-27T02:46:21.755115+00:00",
+  "attempt": "a2",
+  "client": "ac94b2ebbb88e879a5bf508e0aac6e415204a1ff",
+  "iosParent": "d09a17945cb2f1deb2e0be7cec250c9329f9bf71",
+  "remoteAndroid": "ac94b2ebbb88e879a5bf508e0aac6e415204a1ff",
+  "remoteIos": "d09a17945cb2f1deb2e0be7cec250c9329f9bf71",
+  "remoteServer": "f5d3f4cb88072199e204f69eda2385487801317f",
+  "boardReadThrough": 960,
+  "installedApp": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/C890EF92-0E2F-4955-8E5C-EB35CA770687/fullhost-bundled.app/",
+    "version": "1.0.0"
+  },
+  "sameInstalledURLAsA1": true,
+  "ordinaryInstallAbsent": true,
+  "preservation": "a2-preservation-preflight.json",
+  "account": 28,
+  "journalRows": 6,
+  "allRowsPushDurableExact": true,
+  "accountPromptResolvedBeforeStart": true,
+  "freshInitialScreenSha256": "9c9c39b8f0ba588908a3c5094044ddd50fd529b23e532fc96b45f8dd2a95b0e9",
+  "nativeCaptureMethod": "pymobiledevice3 DVT screenshot --userspace; read only, no WDA input",
+  "finding": "CP0607-IOS-AUTOMATION-01",
+  "systemPrompt": "Enter iPhone Passcode for XCTest / Enable UI Automation",
+  "screen": "a2-xctest-prerequisite.png",
+  "screenSha256": "7793475928410037403f5b613d5d5cba7a0048242056678c1122ce77c6dcb851",
+  "wdaStartedWithoutBuildingOnce": true,
+  "noRoraBuildOrInstall": true,
+  "noNativeInput": true,
+  "noTestsRepeated": true,
+  "checkGo": "ios-build allowed with state_verified for WDA test-without-building",
+  "cleanup": "Own waiting start helper cancelled after actual prompt observed; test runner had already exited; owned forwards33698/33699 stopped. Status/lock checked below.",
+  "finalAutomationStatus": {
+    "ok": false,
+    "wda": null,
+    "forwards": {
+      "8100": null,
+      "9100": null
+    },
+    "runner_pid": null
+  },
+  "finalLock": {
+    "ok": true,
+    "holder": null
+  }
+}

@@ -1,8 +1,32 @@
 # CP-06/07 iPhone review checkpoint — ac94b2eb
 
+**Latest: retry a2 below supersedes the a1 owner prerequisite. The account prompt is resolved; XCTest now requires the owner’s passcode on the device. Full-app fixture remains installed; no ordinary restoration or final parity verdict.**
+
 26 October 2026 local / 27 October UTC. Task `imac-adapt-round`, execution `imac-mvq1citc-31w0e.a1`, input #955. **Blocked by an iOS account credential prompt. No final round-parity verdict. The full-app fixture remains installed; the ordinary build is built and must be restored in place after the owner dismisses the prompt.** No product changes were authored.
 
 The completed delta checks include both CP-05 corrections, differing-value comments recovery, the information pages, and Hub form interaction in an isolated component fixture. Reader/Showcase full-app editor outcomes, full-app Hub keyboard/Back, and the ordinary restore are still pending. The [per-setting table](../android/cp0607-setting-proof-table.md) has a separate iPhone column for all 72 rows: 49 settings, 18 setup shortcuts and five carry rows. All 587 original Android data cells are preserved exactly; none of its supplied proofs became an independent iMac result.
+
+## Retry a2 — 27 October 2026, 02:42–02:46 UTC
+
+**Blocked: CP0607-IOS-AUTOMATION-01, an observed XCTest UI Automation passcode prerequisite.** CP0607-IOS-PROMPT-01 (the earlier account credential prompt) is resolved by fresh screen evidence. The owner retry did not repeat a build, app installation, test suite, native test gesture or fixture mutation.
+
+Before starting automation, read the execution’s board through #960 and inspected remote heads: Android remains `ac94b2eb`, iOS is `d09a17945`, server is `f5d3f4cb`. The actual installed application URL is unchanged from a1: `C890EF92-0E2F-4955-8E5C-EB35CA770687/fullhost-bundled.app`. The ordinary app is still not installed. A fresh read-only WebKit copy again proves account 28’s three drafts and three failed actions, zero mutations, exact whole journal, push state and durable recovery. Native DVT screenshot shows the expected Reader panel search with the account prompt gone. See [a2 preflight receipt](cp0607-ac94b2eb-evidence/a2-preflight-and-blocker.json) and [a2 preservation](cp0607-ac94b2eb-evidence/a2-preservation-preflight.json).
+
+`check_go(ios-build)` allowed the existing WDA `test-without-building` startup, with this verified state supplied. One startup failed with **“Timed out while enabling automation mode.”** A new read-only native screenshot confirms **“Enter iPhone Passcode for ‘XCTest’ — Enable UI Automation”**: [screen](cp0607-ac94b2eb-evidence/a2-xctest-prerequisite.png), [failure](cp0607-ac94b2eb-evidence/a2-xctest-failure.txt). No prompt control or credential was touched. The local tunneld screenshot route was unavailable; a process-local userspace connection captured the screen without restarting any daemon or changing phone networking.
+
+After observing the prompt, cancelled only this attempt’s waiting start helper; the test runner had already failed. Stopped owned forwards 33698/33699. Final status: WDA absent, runner absent, ports 8100/9100 absent, holder null. The phone remains on the system prerequisite over the same fixture, not Feed. The full-app checks and ordinary restoration remain exactly the outstanding work from a1.
+
+**Owner action:** on the iPhone, enter its passcode into the **XCTest / Enable UI Automation** system prompt, then leave it unlocked and idle in Rora. Run:
+
+```text
+relay admin request VERSE-B6S2 2 iphone-observation imac "XCTest UI Automation authorized; iPhone unlocked and idle in Rora; safe to finish CP-06/07 checks and restore ordinary build in place."
+```
+
+The [rora-iphone skill](/Users/josh/.codex/skills/rora-iphone/SKILL.md) explicitly says: “If the phone is locked or shows an OS passcode/trust prompt, stop and request that one owner prerequisite.” This screenshot establishes that exact condition. The passcode belongs only in the phone’s system prompt.
+
+**Reconciliation:** server #958 independently reports the same line-ending mismatch as **CP0607-LEGAL-EOL-01 (P2)**. Treat CP0607-IOS-BUILD-01 as its duplicate evidence, using that canonical ID/severity for the release candidate. Its table attribution upgrades (CP0607-TABLE-01), G23 D proof and SR-CHANNEL-KIND-01 remain supplied server findings; no server proofs were rerun or promoted by this retry. The 72-row iOS table and all completed a1 observations carry unchanged. The newer standing directive permits normal-range OS text-size checks in the scheduled CP09 phone turn; no phone setting changed here and no OS-scale claim is added.
+
+**Register proposal:** CP0607-IOS-PROMPT-01 resolved as an owner prerequisite; CP0607-IOS-AUTOMATION-01 open owner prerequisite; CP0607-LEGAL-EOL-01 reproduced (duplicate evidence); all other proof states unchanged. **MAIN UI TOUCHED: none. VERSE DIRECTION: none this retry.** Skills: rora-iphone prompt boundary and exclusive cleanup determined the stop; native DVT screen and receipt validate it. Impeccable `08d5b470` adapt.native/audit.native carry the distinction between observed phone state and unperformed interactions; prior 123/123 kit verification carries. No native, shared-client or backend change. No owner acceptance or final review verdict.
 
 ## Exact sources and evidence boundaries
 
@@ -71,7 +95,7 @@ Every build/install was preceded by an allowed `check_go`. Installs were in plac
 
 Real-origin account/session verification **after final ordinary restoration is pending**, because that restoration has not happened. No real save/send/report/invite/upload/role/join/social operation was used. Fixtures have separate origins and synthetic actors. Private storage copies and the system-prompt screenshot are outside Git. WDA and owned forwards were stopped; local status shows no runner/8100/9100 and lock holder null. The phone has not been returned to Feed. `ios-install-checkpoint.json` is a checkpoint, not an install-completion receipt.
 
-## Resume and owner action
+## Historical a1 resume and owner action (superseded by a2)
 
 The [rora-iphone skill](/Users/josh/.codex/skills/rora-iphone/SKILL.md) says: “If the phone is locked or shows an OS passcode/trust prompt, stop and request that one owner prerequisite.” A system credential prompt is treated as that same boundary.
 
