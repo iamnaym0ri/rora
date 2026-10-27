@@ -30,6 +30,11 @@ const template = wire('resources.create.text.confirmed').body.resource;
 const data = { resources: Array.from({ length: variant === 'empty' ? 0 : 65 }, (_, i) => ({ ...template, id: String(i + 1), title: i === 60 ? 'Beyond fifty' : `Field guide ${i + 1}`, description: i === 61 ? 'buried search phrase' : 'A useful reference for this community.', resourceType: 'text', visibility: 'members', status: i === 3 ? 'archived' : 'active', managedBy: null })), links: {}, pending: [], archived: [], imported: false,
   visuals: { ...wire('design.visuals.read.live').body, showcase: { heroImageUrl: image, backgroundImageUrl: image, browseAnimationUrl: image, heroImagePosition: '50.0% 50.0%', backgroundImagePosition: '50.0% 50.0%' } }, services: wire('services.list.showcase').body.services };
 if (variant === 'long') data.resources[0].title = 'Alexandria Montgomery-Winterbourne — extensive field notes from the community archive and workshop';
+if (variant === 'sweep-assets') {
+ Object.assign(data.resources[0],{title:'Local fixture link',resourceType:'link',url:location.origin+'/fixture-art/I-1600x900.svg'});
+ Object.assign(data.resources[1],{title:'Local fixture file',resourceType:'image',url:image});
+ Object.assign(data.resources[2],{title:'Managed fixture hero',resourceType:'image',managedBy:'design'});
+}
 if (variant === 'pending') { data.pending = wire('resources.list.pending-mine').body.pendingMine; data.visuals.pending = wire('design.visuals.read.checking').body.pending; }
 if (variant === 'admission-states') data.pending = ['not_queued','queued','decided','withdrawn',null].map((state,index) => ({id:`admission-${index}`,title:`Upload ${index+1}`, ...(state ? { admission:{state} } : {}) }));
 if (variant === 'refused') data.visuals.pending = wire('design.visuals.read.refused').body.pending;
@@ -38,6 +43,7 @@ if (variant === 'image-empty') data.visuals = { showcase: {}, pending: {} };
 data.services.available = data.services.available.map(item => ({ ...item, ownerManaged: true, summary: 'Helps staff review concerns.', classLabels: [] }));
 const proof = window.__CP05_FIXTURE__ = { data, requests: [], events: [], operations: () => recoveryStore.entries(account, 'command:') };
 const operationResults = new Map(); let lostOnce = false, visualReads = 0;
+const packResources=[0,1].map(i=>({...template,id:`pack-${i}`,title:`Imported reference ${i+1}`,status:'active',resourceType:'text',visibility:'members'}));
 if (variant === 'stored-no-file') { const resource = wire('resources.operation.not-queued').body.operation.resource; data.resources.unshift(resource); operationResults.set('fixture-stored', resource); }
 if (variant === 'unknown-verse-restore') data.archived = [{ verse_id: 71, name: 'Fixture community', status: 'archived' }];
 window.addEventListener('rora:resource-changed', event => proof.events.push(event.detail));
@@ -58,8 +64,14 @@ axios.defaults.adapter = async config => {
   if (variant === 'lost' && method !== 'get') throw new Error('Synthetic lost reply');
   if (url.endsWith('/resource-packs')) return ok({ packs: variant === 'withheld' ? [] : [{ slug: 'guide', title: 'Community reference kit', description: 'Useful starting notes.', itemCount: 2, compatible: true }], withheldIncompatible: 2 });
   if (url.includes('/resource-packs/')) {
-    if (method === 'post') { data.imported = true; data.resources.unshift({ ...template, id: 'pack', title: 'Imported reference', status: 'active' }); return ok({ ok: true, createdResources: [data.resources[0]], createdLinks: [], changedScopes: [{ scopeType: 'verse', scopeId: null }] }); }
-    return ok({ pack: { title: 'Community reference kit' }, items: [], canImport: !data.imported, alreadyImported: data.imported, compatible: true, summary: { resourceCount: 2 }, warnings: [] });
+    if (method === 'post') {
+      if(data.imported)return ok({ok:true,alreadyImported:true,createdResources:[],createdLinks:[],changedScopes:[]});
+      data.imported = true; data.resources.unshift(...structuredClone(packResources));
+      const links=body.mode==='library_only'?[]:packResources.map((r,i)=>({id:`pack-link-${i}`,resourceId:r.id,scopeType:'verse',scopeId:null}));
+      for(const r of packResources)data.links[r.id]=links.filter(l=>l.resourceId===r.id);
+      return ok({ ok: true, createdResources: packResources, createdLinks: links, changedScopes: [{ scopeType: 'verse', scopeId: null }] });
+    }
+    return ok({ pack: { title: 'Community reference kit' }, items:packResources.map(r=>({...r,key:r.id,resolvedPlacements:config.params?.mode==='library_only'?[]:[{scopeType:'verse'}],unresolvedPlacements:[]})), canImport: !data.imported, alreadyImported: data.imported, compatible: true, summary: { resourceCount: 2 }, warnings: [] });
   }
   if (url === '/verses/archived') return ok({ ok: true, verses: data.archived });
   if (url.endsWith('/archive') && !url.includes('/resources/')) { if (tier !== 'owner') return reply('lifecycle.archive.refused-permission'); data.archived = [{ verse_id: 71, name: 'Fixture community', status: 'archived' }]; return ok({ ...wire('lifecycle.archive.confirmed').body, verseId: 71 }); }
@@ -112,7 +124,7 @@ axios.defaults.adapter = async config => {
   if (url.endsWith('/resources')) {
     if (method === 'get') {
       const { status = 'active', q = '', cursor, limit = 50, visibility, resource_type } = config.params || {};
-      const all = data.resources.filter(item => item.status === status && (!visibility || item.visibility === visibility) && (!resource_type || item.resourceType === resource_type) && `${item.title} ${item.description}`.toLowerCase().includes(q.toLowerCase()));
+      const all = data.resources.filter(item => !item.managedBy && item.status === status && (!visibility || item.visibility === visibility) && (!resource_type || item.resourceType === resource_type) && `${item.title} ${item.description}`.toLowerCase().includes(q.toLowerCase()));
       const start = Number(cursor) || 0;
       return ok({ resources: all.slice(start,start + limit), nextCursor: all.length > start + limit ? String(start + limit) : null, pendingMine: data.pending, pendingMineState: 'available', viewer: { canManage: manager, canCreate: manager } });
     }

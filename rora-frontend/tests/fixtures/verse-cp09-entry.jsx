@@ -51,6 +51,7 @@ const links = {
   'Sweep hidden settlement':'family=cp05&variant=missing-access',
   'Sweep held':'family=cp05&variant=admission-failed',
   'Sweep admission unknown':'family=cp05&variant=admission-state',
+  'Sweep assets':'family=cp05&variant=sweep-assets',
 };
 for(const [recipe,verse] of Object.entries({Reader:'reading-room-0',Hub:'foundry-switchboard',Showcase:'gallery-homerail-whitecube-owner-v2'}))
   for(const tier of ['mod','visitor','no_analytics','resource_manager','partial_moderation','revoked'])links[recipe+' '+tier]='verse='+verse+'&tier='+tier;
