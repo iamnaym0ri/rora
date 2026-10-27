@@ -177,6 +177,11 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - `server-complete-statement.md` is final.
   - Freeze 9813/9813 on android `02a61e7b` with this backend.
   - Report `stage2/server/cp-r2-turn38.md`.
+- **Revision 2, turn 40** (2026-10-27): **the final server-source corrected** (code `625ad32b`, iMac #977).
+  - SR-CHANNEL-KIND-01 alias boundary: one resolver per channel-create field, so the checked value is the inserted value.
+  - PW 109/109; the published code gives 106/109.
+  - S2-29; legal re-bound.
+  - Report `stage2/server/cp-r2-turn40.md`.
 - **Next:**
   1. Android's client-candidate.
   2. The final server-source (SR-CHANNEL-KIND-01), then server-complete.

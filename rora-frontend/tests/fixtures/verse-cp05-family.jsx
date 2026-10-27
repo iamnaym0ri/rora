@@ -73,6 +73,8 @@ axios.defaults.adapter = async config => {
   }
   if (url.includes('/design/visuals')) {
     if (tier !== 'owner') return reply('design.visuals.refused.permission');
+    if (method === 'get' && variant === 'image-read-failed') fail(503, { code: 'SERVICE_UNAVAILABLE' });
+    if (method === 'get' && variant === 'image-not-found') fail(404, { code: 'NOT_FOUND' });
     if (method === 'get') return ok(data.visuals);
     if (method === 'patch') {
       if (variant === 'conflict') fail(409, { code: 'VISUAL_SLOT_CHANGED', currentUrl: image });

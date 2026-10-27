@@ -2,41 +2,82 @@
 import axios from 'axios';
 import data from './verse-b6-device-data.json';
 import compiled from './verse-cp0607-payloads.json';
-const q=new URLSearchParams(location.search), variant=q.get('variant'), prior=axios.defaults.adapter;
+const q=new URLSearchParams(location.search), variant=q.get('variant'), tier=q.get('tier')||'owner', prior=axios.defaults.adapter;
 const files=import.meta.glob('../../../shared/contracts/verseCommandPanel/v1/fixtures/*.json',{eager:true,import:'default'});
 const wire=name=>structuredClone(Object.entries(files).find(([p])=>p.endsWith('/'+name+'.json'))[1].body);
 const proof=window.__CP09_FULL__={requests:[],data};
+const customRoles=[
+  {id:'no_analytics',label:'Community helper',capabilities:['verse.members.view']},
+  {id:'resource_manager',label:'Librarian',capabilities:['verse.resources.view','verse.resources.manage']},
+  {id:'partial_moderation',label:'Report reviewer',capabilities:['verse.moderation.review']},
+  {id:'revoked',label:'Revoked helper',capabilities:[]},
+];
 for(const v of data.variants){
   v.recipe=v.channelHub?'channel_hub':v.showcase?'showcase_wall':'reader';
   const manifest=compiled[v.recipe].manifest, entry=v.responses['/verses/enter/'+v.slug].data;
   // The inherited layout fixture omitted this canonical identity field.
   entry.subAcc.user_id=1001;
-  if(q.get('tier')==='member'){
-    entry.verse.owner_user_id=1002;entry.subAcc.membership={role:'member',status:'active'};
+  if(tier!=='owner'){
+    entry.verse.owner_user_id=1002;entry.subAcc.membership=tier==='visitor'?null:{role:customRoles.some(r=>r.id===tier)?tier:tier==='mod'?'mod':'member',status:tier==='revoked'?'left':'active'};
+    entry.verse.governance={roles:customRoles};
     const runtime=v.responses[`/verses/${v.id}/${v.showcase?'showcase':'reader'}/runtime`]?.data.runtime;
-    if(runtime){runtime.viewer.role='member';for(const key of Object.keys(runtime.capabilities||{}))if(/Manage|Publish|Moderate|Curat|Edit/.test(key))runtime.capabilities[key]=false;}
+    if(runtime){runtime.viewer.role=tier==='mod'?'mod':'member';for(const key of Object.keys(runtime.capabilities||{}))if(/Manage|Publish|Moderate|Curat|Edit/.test(key))runtime.capabilities[key]=false;}
   }
   entry.manifest.runtime.commandPanel=structuredClone(manifest.runtime.commandPanel);
   if(entry.verse.manifest)entry.verse.manifest.runtime.commandPanel=structuredClone(manifest.runtime.commandPanel);
   const state=v.responses[`/verses/${v.id}/recipeState`]?.data;
   if(state){const steps=manifest.recipe.firstRunTasks.map((s,i)=>({...s,done:i<2?true:i===2?null:false,basis:'observed'}));Object.assign(state.recipe_state||state,{setup_progress:steps,setup_summary:{total:steps.length,done:2,unknown:1,remaining:steps.length-3,steps}});}
+  if(q.get('layout')&&q.get('verse')===v.slug){
+    const layoutKey=q.get('layout');v.layoutKey=layoutKey;
+    if(state)(state.recipe_state||state).layoutKey=layoutKey;
+    const runtime=v.responses[`/verses/${v.id}/${v.showcase?'showcase':'reader'}/runtime`]?.data.runtime;
+    if(runtime)runtime.layoutKey=layoutKey;
+  }
+  v.fixtureMembers=wire('members.list.operator').members;
+  v.fixtureRoles=[...wire('roles.removed.confirmed').roles,{id:'helper',label:'Helper',capabilities:['verse.members.view','verse.members.moderate'],holderCount:1}];
+  v.fixtureLinks={};
 }
 axios.defaults.adapter=async c=>{
   const p=new URL(c.url,location.href).pathname, method=(c.method||'get').toLowerCase(), body=typeof c.data==='string'?JSON.parse(c.data):c.data;
   proof.requests.push({path:p,method,body,params:c.params});
   const ok=data=>({status:200,data:structuredClone(data),headers:{},config:c});
   const fail=(status,data)=>{throw Object.assign(new Error('Synthetic refusal'),{response:{status,data},config:c});};
-  const v=data.variants.find(v=>p.startsWith(`/verses/${v.id}/`)||p===`/verses/enter/${v.id}`||p===`/verses/enter/${v.slug}`||p.startsWith(`/rora/main/verses/${v.id}/`));
+  const v=data.variants.find(v=>p.startsWith(`/verses/${v.id}/`)||p===`/verses/enter/${v.id}`||p===`/verses/enter/${v.slug}`||p.startsWith(`/rora/main/verses/${v.id}/`)||(['/rora/main/verses/leave','/rora/main/verses/join'].includes(p)&&[v.slug,String(v.id)].includes(String(body?.verseType||body?.verseId))));
   if(!v)return prior(c);
   const base=`/verses/${v.id}`,runtime=v.responses[base+(v.showcase?'/showcase/runtime':'/reader/runtime')]?.data.runtime;
+  if(p.includes('/verses/enter/')&&(tier==='visitor'||tier==='revoked')&&!v.fixtureRejoined)fail(403,{code:'MEMBERSHIP_REQUIRED',message:'Join this Verse to enter.'});
+  if(p==='/rora/main/verses/leave'){
+    v.fixtureLeft=true;v.fixturePersona=structuredClone(v.responses['/verses/enter/'+v.slug].data.subAcc);
+    return ok({...wire('lifecycle.leave.confirmed'),verseId:v.id,verseType:v.slug});
+  }
+  if(p==='/rora/main/verses/join'){
+    v.fixtureLeft=false;v.fixtureRejoined=true;
+    return ok({ok:true,joined:true,restored:true,subAcc:v.fixturePersona||v.responses['/verses/enter/'+v.slug].data.subAcc});
+  }
+  if(p===base+'/members'&&method==='get')return ok({members:v.fixtureMembers,owner_user_id:tier==='owner'?1001:1002});
+  if(p===base+'/roles'&&method==='get')return ok({...wire('roles.removed.confirmed'),roles:v.fixtureRoles});
+  if(p===base+'/audit/events')return ok({available:true,events:[],complete:true,nextCursor:null});
+  if(p===base+'/invites'&&method==='get')return ok(wire('invites.list.owner'));
+  if(p===base+'/design/visuals'&&method==='get')return ok(wire('design.visuals.read.live'));
+  if(p===base+'/services'&&method==='get')return ok(wire('services.list.showcase'));
   // CP09 scoped full-host resource editing: synthetic rows only, fresh reads
   // reflect this memory transport. This is not a database persistence proof.
   const resourceList=v.responses[base+'/resources']?.data;
+  if(resourceList&&p===base+'/resources'){
+    if(method==='get')return ok(resourceList);
+    if(method==='post'){
+      const resource={...wire('resources.create.text.confirmed').resource,...body,id:'cp09-material',resourceType:body.resource_type,status:'active',managedBy:null};
+      resourceList.resources.unshift(resource);return ok({ok:true,resource,changedScopes:[{scopeType:'verse',scopeId:null}]});
+    }
+  }
   const resourceMatch=p.match(/\/resources\/([^/]+)(?:\/(links|access))?$/);
   if(resourceList && resourceMatch){
     const resource=resourceList.resources.find(r=>r.id===resourceMatch[1]);
     if(!resource)fail(404,{error:'Resource not found'});
-    if(resourceMatch[2]==='links'&&method==='get')return ok({links:[]});
+    if(resourceMatch[2]==='links'){
+      if(method==='post')(v.fixtureLinks[resource.id]??=[]).push({id:'cp09-link',scopeType:body.scope_type,scopeId:body.scope_id??null});
+      return ok({links:v.fixtureLinks[resource.id]||[],link:v.fixtureLinks[resource.id]?.at(-1),changedScopes:[{scopeType:'verse',scopeId:null}]});
+    }
     if(resourceMatch[2]==='access'&&method==='get')return ok({url:resource.url});
     if(!resourceMatch[2]&&method==='patch'){Object.assign(resource,body);return ok({resource});}
     if(!resourceMatch[2]&&method==='get')return ok({resource});

@@ -21,7 +21,15 @@ const links = {
   'Access unavailable':'family=cp04&page=access&recipe=channel_hub', 'Comments uncertain':'family=cp0607&variant=not-applied&recipe=channel_hub',
   'Resource admission':'family=cp05&variant=admission-states', 'Report conflict':'family=cp04&page=reports&variant=unknown&recipe=reader',
   'Reader member':'verse=reading-room-0&tier=member', 'Showcase member':'verse=gallery-homerail-whitecube-owner-v2&tier=member',
+  'Reader Ink':'verse=reading-room-0&layout=reader.layout.ink_archive.v1',
+  'Hub Map':'verse=foundry-switchboard&layout=channel_hub.layout.community_map.v1',
+  'Showcase Promenade':'verse=gallery-homerail-whitecube-owner-v2&layout=showcase.layout.promenade.v1',
+  'Roles duplicate':'family=cp04&variant=role-duplicate', 'Role removed':'family=cp04&variant=assignment-unknown',
+  'Images failed':'family=cp05&page=appearance&variant=image-read-failed','Images missing':'family=cp05&page=appearance&variant=image-not-found',
+  'Resource packs':'family=cp05',
 };
+for(const [recipe,verse] of Object.entries({Reader:'reading-room-0',Hub:'foundry-switchboard',Showcase:'gallery-homerail-whitecube-owner-v2'}))
+  for(const tier of ['mod','visitor','no_analytics','resource_manager','partial_moderation','revoked'])links[recipe+' '+tier]='verse='+verse+'&tier='+tier;
 for(const [label,params] of Object.entries(links)){const a=document.createElement('a');a.textContent=label;a.href='/?reset=1&'+params;menu.append(a);}
 document.body.append(menu);
 document.documentElement.style.webkitTextSizeAdjust = `${Number(q.get('scale')||100)}%`;
