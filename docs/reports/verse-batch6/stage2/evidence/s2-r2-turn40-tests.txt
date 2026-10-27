@@ -1,0 +1,25 @@
+VERSE-B6S2 r2 server turn 40 (27 Oct 2026), exec server-mvq8aw2t-jmo5k: final server-source correction (code 625ad32b), iMac #977
+
+== PW (postgres:17, policy CHECKs modelled)
+PASS SR-CHANNEL-KIND-01 an unknown kind and an unknown policy on create are 400 CHANNEL_FIELD_INVALID naming the field, with no write and no new channel
+PASS SR-CHANNEL-KIND-01 the server's kind vocabulary equals the declared create-channel form's options (no drift)
+PASS SR-CHANNEL-KIND-01 an empty read_policy with an invalid readPolicy is 400 CHANNEL_FIELD_INVALID naming read_policy, before any insert; no channel added
+PASS SR-CHANNEL-KIND-01 an empty write_policy with an invalid writePolicy is 400 CHANNEL_FIELD_INVALID naming write_policy, before any insert; no channel added
+PASS SR-CHANNEL-KIND-01 an empty posting_mode with an invalid postingMode is 400 CHANNEL_FIELD_INVALID naming posting_mode, before any insert; no channel added
+PASS SR-CHANNEL-KIND-01 valid aliases and defaults store exactly the checked value: snake only, camel only, both equal, both different (snake wins), empty snake + valid camel, empty alone (default)
+PASS SR-CHANNEL-KIND-01 an invalid snake key is refused even beside a valid alias (the snake key is the effective value): 400, no write
+Command Panel writes PostgreSQL proof: 109 passed, 0 failed
+-- negative control: published 7c4e6cc4 verseService.js in scratch
+FAIL SR-CHANNEL-KIND-01 an empty read_policy with an invalid readPolicy is 400 CHANNEL_FIELD_INVALID naming read_policy, before any insert; no channel added
+FAIL SR-CHANNEL-KIND-01 an empty write_policy with an invalid writePolicy is 400 CHANNEL_FIELD_INVALID naming write_policy, before any insert; no channel added
+FAIL SR-CHANNEL-KIND-01 an empty posting_mode with an invalid postingMode is 400 CHANNEL_FIELD_INVALID naming posting_mode, before any insert; no channel added
+Command Panel writes PostgreSQL proof: 106 passed, 3 failed
+     {"status":500,"body":{"error":"Failed to create channel","traceId":"tr_1793078065019_894cdd7e7de5b"}}
+
+== android 02a61e7b + 625ad32b: isolation 17; operations 18/18; freeze 9813/9813; Execution 150/150; Phase 6 39/39; Phase 8 408/408; setup contract 8/8
+
+== backend vitest (placeholder env)
+tests 2925 / 2931 failed 6
+same 6 inherited failures, none new
+
+== legal: {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch"," (4 inherited); verseService.js re-bound 20955d70; assembly merge by path re-checked: 4 inherited
