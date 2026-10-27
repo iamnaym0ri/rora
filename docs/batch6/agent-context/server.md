@@ -4,12 +4,11 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** t40 `server-address-review` (27 Oct, iMac #977): **the final server-source corrected**, code `625ad32b`. SR-CHANNEL-KIND-01 alias boundary fixed with one resolver per field; PW 109/109 (published code 106/109). Report `stage2/server/cp-r2-turn40.md`.
+- **Last turn:** t41 (27 Oct): **`server-complete` re-declared** on the corrected final server-source `5f938b1e` (code `625ad32b`; statement @ `5f938b1e`, sha `4360453e`). No new source, no code change.
 - **Next:**
-  1. the iMac re-reviews only this delta;
-  2. then re-declare `server-complete` on this source;
-  3. ios-review; a freeze delta only if android's candidate moves a frozen body;
-  4. `server-assemble`, carrying both legal bindings by path: android verseNav `9e10b7e9`; mine verseService `20955d70`, verseModel `40ef8252`.
+  1. if the iMac's delta re-review (7c4e6cc4..5f938b1e) finds anything: one fix, a new source and a re-declaration;
+  2. the ios-review; a freeze delta only if android's candidate moves a frozen body;
+  3. `server-assemble`: R2 on R, carrying both legal bindings by path (android verseNav `9e10b7e9`; mine verseService `20955d70`, verseModel `40ef8252`), then checkLegalRelease = 4 inherited.
 - **Open:** android P2s CP09-SETUP-BACK-01, CP09-A16-REPORT-SAFEAREA-01; deferred items (statement §2). **Blockers:** none.
 
 ## 2. READ FIRST
@@ -74,4 +73,4 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - 10-22 to 10-26 r2 t1–t31: facts, CP-03 guard, contract bundle, CP-04/05/06 server halves, migrations #2/#4/#5, PW and RI proofs, sources `e0854ff5`, `ca65adb0`, `511c70a0`, round-contracts through `755fc050`.
 - 10-27 r2 t32–t35: runbook, item-14 D; source `2a31e55e`; CP-09 table; round-contract `ac94b2eb` pass (LEGAL-EOL P2); G23 D.
 - 10-27 r2 t36–t38: final source prepared, round-contract `02a61e7b` pass, then THE FINAL server-source (code `7fee5a87`).
-- 10-27 r2 t39–t40: server-complete on `7c4e6cc4`; iMac #977 alias P2, final source corrected (`625ad32b`).
+- 10-27 r2 t39–t41: server-complete on `7c4e6cc4`; iMac #977 alias P2 fixed (`625ad32b`); re-declared on `5f938b1e`.
