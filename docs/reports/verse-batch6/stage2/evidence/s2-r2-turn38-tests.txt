@@ -1,0 +1,12 @@
+VERSE-B6S2 r2 server turn 38 (27 Oct 2026), exec server-mvq4njuj-tf5nc: the final server-source (product code 7fee5a87)
+
+== Round 02a61e7b client + this backend (7fee5a87)
+isolation 17 clean; operations 18/18; freeze 9813/9813; Execution 150/150; Phase 4 18/18; Phase 6 39/39; Phase 8 408/408; Interpretation 36/36; setup contract 8/8; parity 7/7
+
+== Assembly pre-check: release.json merged by path (android verseNav 9e10b7e9; server verseService 4170d787, verseModel 40ef8252; no other key differs)
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+(4 inherited issues; activationAllowed=false)
+
+== Carried by source equality from turn 36 (code 7fee5a87): PW 104/104; RI 80/80; item-14 9/9; backend vitest 2925/2931 (same 6 inherited)
+
+== cp09-proof-table: A16 task results (android #966): 39 pass, 1 fail (CP09-SETUP-BACK-01), 2 partial, 9 unverified; gates FT 76, UP 93, DB 22 both

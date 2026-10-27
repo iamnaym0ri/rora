@@ -1,8 +1,9 @@
-# Server-complete statement, VERSE-B6S2 Stage 2 (ready in turn 36, 27 Oct 2026)
+# Server-complete statement, VERSE-B6S2 Stage 2 (ready in turn 36; final source published in turn 38, 27 Oct 2026)
 
-**Status: prepared, not yet declared.**
-- It becomes `review-pass` satisfies `server-complete` with source = **the final server-source commit**: code `7fee5a87`, plus anything the round-contract on android's release candidate finds, published as ONE server-source.
-- I declare it only when that exact source is my complete Stage 2 backend.
+**Status: prepared, declared next.**
+- The final server-source is published in turn 38: product code `7fee5a87`, docs-only after it. The round-contract on android's `02a61e7b` (#969) found nothing for the server: both new P2s are client-only.
+- The `server-complete` declaration (`review-pass` satisfies `server-complete`, source = that exact commit) follows on its own task.
+- After it, the server changes only for a review finding (the iMac's final server review, the ios-review) or one freeze delta from android's candidate (only if CP09-SETUP-BACK-01 or CP06-INFO-LEGACY-01 moves a frozen body). Either would mean a new source and a new declaration.
 - Nothing here is applied to production. Migrations #1–#5 stay unapplied until the owner's written grant at release (`release-proposal-stage2.md`).
 
 ## 1. What the server half proves
@@ -20,9 +21,9 @@ Each item has its strongest evidence:
 | **CP-05** resources, media, appearance, lifecycle | Create, edit, visibility, attach, archive, restore and remove; keyed creates with settlement (#5); held uploads re-queued from stored bytes; design visuals upload → screen → release → live; the admin config route (customize, reset, Reader identity, search image); add-on lifecycle; packs for the recipe only (O10) | **D** RI, DU 31/31, AdminConfig, outlet 17/17, Reader curator 6/6; **I** packs 59/59 |
 | **CP-06/07** information and recipe controls | Insights per recipe, real serializer (N/A kept distinct); Health availability and freshness; Activity authored vs system; the true Setup count (owner only); declarations applied (O13, no `autoFocus`) and carried to existing Verses by item 14; Reader and Showcase work creation; Showcase work mutations; Reader feature; Hub rooms and channels field by field | **I** Increment4, setup-summary contract 8/8 (5/8 on the old client); **D** item 14 K1–K7 9/9, WorkCreate W1–W5, showcaseWorkMutation 26/26, readerWorkMutation 13/13, PW C1–C7, G23 |
 | **CP-08** withheld items | W-1 diagnosed (human-review hold as designed; the author sees `media_held`); W-2 source-fixed, enabled only after #1's live receipt; W-4 recovered fixes consumed once (POS, FAV, NOTES) | the contracts; **D** for W-2's admission chain |
-| **CP-09** proof | The population inventory: the server answers depend on recipe × tier × capability only. The combined 142-row proof table with the three gates | `cp09-population-inventory.md`, `cp09-proof-table.md` |
+| **CP-09** proof | The population inventory: the server answers depend on recipe × tier × capability only. The combined 142-row proof table with the three gates and the A16 task results (#966) | `cp09-population-inventory.md`, `cp09-proof-table.md` |
 | **CP-10** release | The runbook: migrations #1–#5 in order with checks and data-preserving rollbacks, old-client compatibility, item 14, E1/E2, deploy-verified checks, phone smoke, standby | `release-proposal-stage2.md` |
-| **Freeze** | Reconciled with every client round; 9813/9813 on `ac94b2eb` with this backend | Phase 2 and the source contracts on the combined tree |
+| **Freeze** | Reconciled with every client round; 9813/9813 on `ac94b2eb` and on `02a61e7b` with this backend | Phase 2 and the source contracts on the combined tree |
 
 **Baselines:**
 - Backend vitest 2925/2931: 6 inherited failures (SR-TEST-INH-01), none new.

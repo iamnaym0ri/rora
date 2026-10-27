@@ -1,6 +1,6 @@
 # VERSE-B6S2 Stage 2 release proposal: READY TO RUN (bound to R2 at `server-assemble`)
 
-**Status: ready to run under the owner's grant; not yet a `combined-source`** (turn 32, 26 Oct; brought to the exact commits in turn 36, 27 Oct: the **final server-source candidate's code is `7fee5a87`**, published as the final server-source after the round-contract on android's release candidate, together with anything that review finds). Every step, check, rollback and stop condition is written out (§5–§10). At `server-assemble` it is bound to the exact combined R2:
+**Status: ready to run under the owner's grant; not yet a `combined-source`** (turn 32, 26 Oct; brought to the exact commits in turns 36–38, 27 Oct: **the final server-source is published in turn 38, with product code `7fee5a87`**, after the server round-contract on android's `02a61e7b` passed (#969). After this, the server changes only for a review finding (the iMac's final server review, the ios-review) or one freeze delta from android's candidate). Every step, check, rollback and stop condition is written out (§5–§10). At `server-assemble` it is bound to the exact combined R2:
 - R `9a2ca7cc`;
 - plus the reviewed client candidate, this backend (`server/verse-b6-s2`) and the reviewed iOS source.
 
@@ -163,7 +163,8 @@ Each Stage 2 API change was checked against a client built at **R `9a2ca7cc`**.
 ## 6. Runbook (at release, in the owner's direct session; stop at any failed check)
 
 1. **P0, read-only:** `/health` `deployedSha` (expect R `9a2ca7cc`); the Railway deployment list; the rollback target. Today that is `9df352ba`, behind `5a09f517`; re-read it here. **Never `446995f5`, `79b56524` or `4d2327da`.**
-2. **Bind:** confirm R2 = the reviewed combined commit. Its `backend-logic`/`shared` trees equal the server-complete source, and the five migration files hash to §2.
+2. **Bind:** confirm R2 = the reviewed combined commit. Its `backend-logic` tree equals the server-complete source, and the five migration files hash to §2.
+   - **Legal bindings (both branches change `shared/legal/release.json`):** R2 carries every binding by path. That means android's `rora-frontend/src/verseNav.jsx` → `9e10b7e9…`, plus the server's `backend-logic/verseArch/verseService.js` → `4170d787…` and `verseModel.js` → `40ef8252…` (and every earlier Stage 2 re-bind). Then `node scripts/checkLegalRelease.mjs` on an LF checkout must show only the 4 inherited issues, with `activationAllowed=false`.
 3. **Owner's written grant** (#134 D1–D3) for the migrations in steps 4–8 and for item 14 in step 10. E1 (step 9) and the deploy (step 10) stay the operator's own actions.
 4. **#1:** pre-check (drift-guard tokens), apply, then the owner-run checks (§2) and a receipt beside the ledger.
 5. **#2:** the same.
@@ -236,9 +237,9 @@ Acceptance (B6-2.14) is the owner's alone.
 ## 11. Still to settle before `server-assemble`
 
 - **Inputs:**
-  - the reviewed client candidate: after round `ac94b2eb` (server round-contract pass #958; iMac #962), carrying CP0607-LEGAL-EOL-01 (P2), CP07-IOS-CURATOR-01 (P2), CP07-IOS-HUB-SCROLL-01 (P2) and the P3s;
+  - the reviewed client candidate: after round `02a61e7b` (server round-contract pass #969; LEGAL-EOL, CURATOR-01, HUB-SCROLL-01 and TABLE-01 fixed), carrying the client-only P2s CP09-SETUP-BACK-01 and CP09-A16-REPORT-SAFEAREA-01, plus one freeze delta only if a fix moves a frozen body;
   - the iOS source and `ios-complete`;
-  - my final server-source (code `7fee5a87` plus anything the candidate's round-contract finds) and `server-complete` (statement ready: `stage2/server/server-complete-statement.md`);
+  - my final server-source (turn 38; code `7fee5a87`) and `server-complete` on it (statement: `stage2/server/server-complete-statement.md`);
   - the iMac's one cumulative server review, covering S2-25 to S2-28 (#943).
 - **Decided:** ~~Owner decisions~~ **made (#134, §0).** The CP-04 and CP-07 declarations are applied in the source (S2-17, S2-25).
 - **Re-read at P0:** the rollback target; the live function bodies for the drift guards (#2, #3, #4).

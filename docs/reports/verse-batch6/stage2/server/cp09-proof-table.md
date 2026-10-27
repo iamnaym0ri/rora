@@ -1,4 +1,4 @@
-# CP-09 combined per-setting proof table, the three gates and the usability tasks (turn 34, 27 Oct 2026; updated turns 35–36: install columns for CP-06/07, G21–G23, SR-CHANNEL-KIND-01)
+# CP-09 combined per-setting proof table, the three gates and the usability tasks (turn 34, 27 Oct 2026; updated turns 35–38: install columns, G21–G23, SR-CHANNEL-KIND-01, the A16 CP-09 acceptance results)
 
 Coordinator note, turn 34 (chunk D, CP-09):
 1. one combined per-setting table;
@@ -13,9 +13,9 @@ Coordinator note, turn 34 (chunk D, CP-09):
 
 | Family | Table | Rows | Columns used |
 |---|---|---|---|
-| CP-04 | `stage2/android/cp04-setting-proof-table.md` at `ios/verse-b6-s2` `c8c12f9e` | 40 | android's cells plus the iMac's independent iOS column |
-| CP-05 | `cp05-setting-proof-table.md` at android `ac94b2eb` | 53 | android's cells (CP05-TABLE-02 corrections) plus the iMac's iOS column, carried |
-| CP-06/07 | `cp0607-setting-proof-table.md` at `ios/verse-b6-s2` `0384e7fb` (iMac #962 on round `ac94b2eb`) | 49 | android's cells, its **A16 Installed column** and the iMac's **iPhone column** (all 587 android cells unchanged) |
+| CP-04 | `stage2/android/cp04-setting-proof-table.md` at `ios/verse-b6-s2` `c8c12f9e` | 40 | android's cells plus the iMac's independent iOS column (android's `02a61e7b` copy adds only a CP-09 delta note under the rows) |
+| CP-05 | `cp05-setting-proof-table.md` at android `02a61e7b` (#966) | 53 | android's cells with its CP-09 A16 delta, plus the iMac's iOS column, carried |
+| CP-06/07 | `cp0607-setting-proof-table.md` at android `02a61e7b` (#966) | 49 | android's cells with the **A16 column after its CP-09 pass** and the iMac's **iPhone column** (#962), carried exactly |
 
 **Server proofs:** at `2a31e55e` (inventory `cp09-population-inventory.md` §2, §3, §6), plus `readerWorkMutationPgProof` **13/13**, run this turn for the Reader feature row.
 
@@ -340,6 +340,39 @@ The design gate passed on `cc688ebc` for the shell and the page system. CP-04 an
   - row targets of at least 44pt (iOS) or 48dp (Android);
   - screen-reader order equals visual order, and toggles announce their state.
 
+### 3.5 A16 results per task (android #966, round `02a61e7b`, product `c5ec369a`)
+
+Android ran §3's tasks on the A16 against fixtures. Its per-clause results are in `stage2/android/cp09-a16-proof-table.md` §1; this is the summary. The iPhone runs these tasks in its CP-09 turn.
+
+| Task | Pass | Fail | Partial | Unverified | What is open |
+|---|---|---|---|---|---|
+| R1 Setup count → step → Back | 3 | **1** | | | **CP09-SETUP-BACK-01** (P2, client): Back from "Add first reference" lands on Resources, then the panel index, not Setup |
+| R2 Archive name and description | 4 | | | | |
+| R3 Refused note | 2 | | | | |
+| R4 Feature a work | 2 | | | 1 | A fresh reopen of the featured list wasn't captured |
+| R5 Moderator report decision | 1 | | 1 | 1 | The moderator path ran on the owner's fixture; a second-device conflict was not staged |
+| R6 Member report and About | 2 | | | | |
+| R7 Activity and Health | 3 | | | | |
+| H1 Create a channel | 4 | | | | |
+| H2 Read policy and restricted list | 1 | | | 1 | The restricted list fixture is static (the server half is D: PW G8) |
+| H3 Approve and withdraw access | | | | 3 | Not run on the A16 (the server half is D: PW X0–X11) |
+| H4 Timeout and end it | 3 | | | | |
+| H5 Custom role | 2 | | | 1 | An unknown or duplicate change wasn't re-run (F and earlier physical evidence carry) |
+| H6 Comments on Main | 2 | | | | |
+| S1 Wall statement | 3 | | | | |
+| S2 Feature and series | 3 | | | | |
+| S3 Add a material | 1 | | | 1 | No full-host write of the material onto the shelf |
+| S4 Why an image doesn't show | 1 | | 1 | | Only the held and refused states were shown; failed and not-found weren't |
+| S5 Report the wall, Leave | 2 | | | 1 | Landing on Main after Leave not observed (retention and rejoin: D) |
+
+**Totals:** 39 clauses pass, 1 fails (CP09-SETUP-BACK-01), 2 partial, 9 unverified.
+
+**Also found:** **CP09-A16-REPORT-SAFEAREA-01** (P2, client). At OS text 1.08 with the keyboard open, the Reader report sheet's title and close sit under the status bar; Details and Send stay reachable.
+
+**OS text size on the A16:** android set 1.0 → **1.08** → back to 1.0, within the owner's normal range, and checked the listed pages. The safe-area P2 above is the one finding.
+
+**Neither new P2 touches a contract** (server round-contract #969). A fix that moves a frozen body comes to the server as one freeze delta.
+
 ## 4. Register IDs, proposed states
 
 | ID | Proposed |
@@ -347,6 +380,7 @@ The design gate passed on `cc688ebc` for the shell and the page system. CP-04 an
 | CP-09 (assembly) | **delivered (source/doc):** 142 rows with S/F/I/D/P per link, the A16 and iPhone columns, the three gates and the task scripts |
 | CP09-SRV-GAPS-01 | G1–G8, G10, G12, G16 **D** (turn 33). G11, G13–G15, G17–G20 **deferred-with-disposition** |
 | CP09-SRV-GAPS-02 | G23 **D** (turn 35: PW G23 ×4, 102/102; the negative control fails). G21 and G22 **deferred-with-disposition** (Main card loader / enter projection outside the harness; both reads observed on the A16) |
+| CP09-SETUP-BACK-01, CP09-A16-REPORT-SAFEAREA-01 | **reported (P2, android, client-only)** |
 | CP09-PHONE-01 | **reported:** the client halves in §2.1 (1)–(2) and every DB gap in §2.3, for the CP-06/07 phone passes and the CP-09 phone turns |
 | CP09-UP-REVIEW-01 | **reported:** one presentation review per family (CP-04, CP-05, CP-06/07) against §3 |
 | CP09-TEXTSCALE-01 | **owner word given** (27 Oct): normal-range sizes only, restored straight away (§3.4) |

@@ -132,6 +132,12 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - All 14 supplied-D cells match.
   - The new P2s CP09-A16-REPORT-SAFEAREA-01 and CP09-SETUP-BACK-01 are client-only.
   - Report `stage2/server/round-contract-02a61e7b.md`.
+- **Revision 2, turn 38** (2026-10-27): **THE FINAL SERVER-SOURCE** (product code `7fee5a87`).
+  - Carries SR-CHANNEL-KIND-01, G23 and the runbook at the exact commits (both branches' legal bindings by path, pre-checked: 4 inherited).
+  - `cp09-proof-table.md` §3.5 has the A16 task results.
+  - `server-complete-statement.md` is final.
+  - Freeze 9813/9813 on android `02a61e7b` with this backend.
+  - Report `stage2/server/cp-r2-turn38.md`.
 - **Next:**
   1. Android's client-candidate.
   2. The final server-source (SR-CHANNEL-KIND-01), then server-complete.
