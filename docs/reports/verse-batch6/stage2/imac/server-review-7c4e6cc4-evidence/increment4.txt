@@ -1,0 +1,43 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/Users/josh/Projects/rora-main-b4/.b6-builds/server review 7c4e6cc4/backend-logic[39m
+
+[00:00:12.671] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[00:00:12.671] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ [32m✓[39m tests/verseB6S2Increment4.test.mjs [2m([22m[2m8 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+[07:00:00.000] WARN: own pending uploads could not be read
+    service: "rora-backend"
+    verseId: 91
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[07:00:00.000] WARN: own pending uploads: admission state unavailable
+    service: "rora-backend"
+    verseId: 91
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[07:00:00.000] WARN: fetchSubAccountUser Mode-1: ambiguous versetype-only lookup (multiple self-verse subaccounts); refusing to guess an instance — caller must pass verseId (Mode 2)
+    service: "rora-backend"
+    userId: 7
+    versetype: "aesthetic_club"
+    matches: 2
+[07:00:00.000] WARN: fetchSubAccountUser Mode-1: ambiguous versetype-only lookup (multiple self-verse subaccounts); refusing to guess an instance — caller must pass verseId (Mode 2)
+    service: "rora-backend"
+    userId: 7
+    versetype: "aesthetic_club"
+    matches: 2
+ [32m✓[39m tests/verseB6S2ResourcesAndHealth.test.mjs [2m([22m[2m23 tests[22m[2m)[22m[32m 280[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m31 passed[39m[22m[90m (31)[39m
+[2m   Start at [22m 00:00:08
+[2m   Duration [22m 6.02s[2m (transform 6.83s, setup 0ms, import 10.52s, tests 329ms, environment 0ms)[22m
+

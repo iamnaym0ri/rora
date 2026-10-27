@@ -1,0 +1,19 @@
+{
+  "byPathChanges": {
+    "backend-logic/verseArch/verseModel.js": {
+      "server": "40ef8252b3119e4858702434cb1e4139a8f40603045257aa4c55deb0114974dd",
+      "android": "ad4b8a5fa7e73d277555f656681f36a550876c8d06c1e596a49d45c2c821323c"
+    },
+    "backend-logic/verseArch/verseService.js": {
+      "server": "4170d787917ef35e7d09a35ea4d2cfd6512bf8775ad079ea9a4f336cd58b218b",
+      "android": "a4d2733dd0b1d95dfb1f9b8683948a7672185ab5b099d5b1994d8badbb053a9c"
+    },
+    "rora-frontend/src/verseNav.jsx": {
+      "server": "2d8b47fe4ddf9b7bacfa3938cab5c054e3e8bce250eb2a5c9f4a627fa19754db",
+      "android": "9e10b7e90094b0ea84d7767d1e79024d71dca3a3cee01c40e0c1fb66c85724f8"
+    }
+  },
+  "mergedBindings": 349,
+  "allMatch": true,
+  "activationAllowed": false
+}

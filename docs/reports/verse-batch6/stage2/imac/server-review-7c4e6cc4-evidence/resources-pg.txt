@@ -1,0 +1,236 @@
+(node:35732) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35732) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+[00:00:16.166] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C
+  LC_CTYPE:    C
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C
+  LC_NUMERIC:  C
+  LC_TIME:     C
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-cp03-lyzg2Z ... ok
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-cp03-lyzg2Z -l logfile start
+
+
+2026-10-27 00:00:18.906 CDT [35752] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-27 00:00:18.907 CDT [35752] LOG:  listening on IPv4 address "127.0.0.1", port 57651
+
+2026-10-27 00:00:18.908 CDT [35752] LOG:  listening on Unix socket "/tmp/.s.PGSQL.57651"
+
+2026-10-27 00:00:18.913 CDT [35758] LOG:  database system was shut down at 2026-10-27 00:00:18 CDT
+
+2026-10-27 00:00:18.916 CDT [35752] LOG:  database system is ready to accept connections
+
+IMAC ENGINE PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+2026-10-27 00:00:19.037 CDT [35763] ERROR:  null value in column "metadata" of relation "verse_resources" violates not-null constraint
+2026-10-27 00:00:19.037 CDT [35763] DETAIL:  Failing row contains (0d9faae4-02bd-46a2-834e-f667b6066f89, 61, null, link, t, null, https://x.test, null, null, null, null, null, null, null, null, null, members, active, clean, null, 2026-10-27 00:00:19.036737-05, 2026-10-27 00:00:19.036737-05, null, null, public).
+2026-10-27 00:00:19.037 CDT [35763] STATEMENT:  INSERT INTO verse_resources (verse_id, resource_type, title, url, metadata) VALUES (61, 'link', 't', 'https://x.test', NULL)
+
+2026-10-27 00:00:19.061 CDT [35763] ERROR:  relation "media_admissions" does not exist at character 181
+2026-10-27 00:00:19.061 CDT [35763] STATEMENT:  SELECT "id", "subject_type", "subject_id", "revision", "owner_user_id", "state", "hold_reason", "human_decision", "admitted_at", "decided_at", "released_at", "pending_target" FROM "media_admissions" WHERE "subject_type" = $1 AND "subject_id"::text = ANY($2::text[]) ORDER BY "admitted_at" DESC
+
+2026-10-27 00:00:19.310 CDT [35763] ERROR:  column "client_request_hash" does not exist at character 405
+2026-10-27 00:00:19.310 CDT [35763] STATEMENT:  SELECT "id", "verse_id", "recipe_instance_id", "resource_type", "title", "description", "url", "storage_bucket", "storage_object_key", "storage_public_url", "storage_access_mode", "mime_type", "size_bytes", "original_filename", "checksum", "created_by_user_id", "created_by_subaccount_id", "visibility", "status", "moderation_status", "metadata", "created_at", "updated_at", "archived_at", "deleted_at", "client_request_hash", "client_requested_placement" FROM "verse_resources" WHERE "verse_id" = $1 AND "created_by_user_id" = $2 AND "client_operation_id" = $3
+
+2026-10-27 00:00:19.337 CDT [35763] ERROR:  duplicate key value violates unique constraint "verse_resources_client_operation_key"
+2026-10-27 00:00:19.337 CDT [35763] DETAIL:  Key (verse_id, created_by_user_id, client_operation_id)=(61, 7, 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d) already exists.
+2026-10-27 00:00:19.337 CDT [35763] STATEMENT:  INSERT INTO "verse_resources" ("verse_id", "recipe_instance_id", "resource_type", "title", "description", "url", "storage_bucket", "storage_object_key", "storage_public_url", "storage_access_mode", "mime_type", "size_bytes", "original_filename", "checksum", "created_by_user_id", "created_by_subaccount_id", "visibility", "status", "moderation_status", "metadata", "client_operation_id", "client_request_hash", "client_requested_placement") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23) RETURNING "id", "verse_id", "recipe_instance_id", "resource_type", "title", "description", "url", "storage_bucket", "storage_object_key", "storage_public_url", "storage_access_mode", "mime_type", "size_bytes", "original_filename", "checksum", "created_by_user_id", "created_by_subaccount_id", "visibility", "status", "moderation_status", "metadata", "created_at", "updated_at", "archived_at", "deleted_at"
+
+2026-10-27 00:00:19.379 CDT [35763] ERROR:  relation "verse_chat_channels" does not exist at character 51
+2026-10-27 00:00:19.379 CDT [35763] STATEMENT:  SELECT "id", "room_id", "verse_id", "status" FROM "verse_chat_channels" WHERE "id" = $1 AND "verse_id" = $2 AND "status" = $3
+
+[00:00:19.379] WARN: resource channel scope resolution failed
+    service: "rora-backend"
+    verseId: 61
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+[00:00:19.422] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at service.__deps.admitResourceMedia (verseB6S2ResourceIntegrityPgProof.mjs:464:115)",
+        "at admitCreatedResource (verseResourceService.js:1496:35)",
+        "at Module.createResource (verseResourceService.js:1823:27)",
+        "at async (verseB6S2ResourceIntegrityPgProof.mjs:475:21)"
+      ]
+    }
+[00:00:19.431] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 73
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[00:00:19.439] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at service.__deps.admitResourceMedia (verseB6S2ResourceIntegrityPgProof.mjs:464:115)",
+        "at admitCreatedResource (verseResourceService.js:1496:35)",
+        "at Module.createResource (verseResourceService.js:1823:27)",
+        "at async (verseB6S2ResourceIntegrityPgProof.mjs:500:21)"
+      ]
+    }
+[00:00:19.442] ERROR: Held resource admission could not be re-queued; it stays held
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission.requeue"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at service.__deps.admitResourceMedia (verseB6S2ResourceIntegrityPgProof.mjs:464:115)",
+        "at requeueStoredAdmission (verseResourceService.js:1614:35)",
+        "at async (verseB6S2ResourceIntegrityPgProof.mjs:501:22)"
+      ]
+    }
+PASS  P1 metadata is NOT NULL with default '{}'  [{"is_nullable":"NO","column_default":"'{}'::jsonb"}]
+PASS  P1 a NULL metadata insert is refused (23502)
+PASS  P2 the service guards exactly these authorities
+PASS  P2 NOT (metadata @> {authority}) keeps exactly the library rows  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000007]
+PASS  P2 control: metadata->>'authority' NOT IN (…) also drops every library row (the NULL trap)  [0 rows]
+PASS  P3 owner's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 moderator's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 member's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 every library list statement carries the exclusion in SQL (not only a post-filter)  [6/6 list statements with NOT (metadata @> …)]
+PASS  P4 showcase work image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P5 public → members refused with no write  [RESOURCE_VISIBILITY_NARROWING_REFUSED writes=0]
+PASS  P5 public → owner_only refused with no write  [RESOURCE_VISIBILITY_NARROWING_REFUSED writes=0]
+PASS  P6 an ordinary edit saves
+PASS  P6 an ordinary delete soft-deletes and claims its purge  [[{"kind":"resource","id":"00000000-0000-4000-8000-000000000003"}]]
+PASS  P6 a text resource changes visibility freely
+PASS  P7 a link resource is created: the row reads back, and a member's fresh list shows it  [{"title":"Visitor guide","url":"https://example.org/guide","visibility":"members","status":"active","moderation_status":"clean","created_by_user_id":7}]
+PASS  P7 a custom role holding verse.resources.manage creates and edits (S2-7)  [{}]
+PASS  P7 a plain member and a holder of an undefined role are refused 403, with no write statement  [FORBIDDEN/FORBIDDEN writes=0]
+PASS  P8 a member can't archive: 403, no write statement  [FORBIDDEN]
+PASS  P8 the owner archives: the row reads back archived and is gone from the member's fresh list  [{"status":"archived"}]
+PASS  P8b a member can't restore: 403, no write statement  [FORBIDDEN]
+PASS  P8b the owner restores (PATCH status active): the row reads back active, archived_at cleared, and is back in the member's fresh list  [{"row":{"status":"active","archived_at":null}}]
+PASS  P9 a member reports a visible resource: the report reads back open on that resource, with a 'created' action carrying its snapshot title  [{"row":{"id":1,"target_type":"resource","message_id":"00000000-0000-4000-8000-000000000001","status":"open","reporter_user_id":9},"snapshot":"House rules"}]
+PASS  P9 the same report again is the open duplicate: one row  [{"duplicate":true,"reportCount":1}]
+PASS  P10 the moderator resolves with remove_target: the report reads back resolved, the resource removed, and it leaves the member's list  [{"rows":{"report_status":"resolved","resource_status":"removed"}}]
+PASS  P10 the same decision with restore_target: replayed for the report (no new action row), and the resource reads back clean  [{"replayed":true,"status":"clean","actionsBefore":2,"actionsAfter":2}]
+PASS  P11 before migration #5: a keyed create is 503 reliable_operation_unavailable, with no write statement  [reliable_operation_unavailable writes=0]
+PASS  P11 migration #5 applies twice: three nullable columns and a UNIQUE partial index on (verse_id, created_by_user_id, client_operation_id)  [{"cols":[{"column_name":"client_operation_id","is_nullable":"YES"},{"column_name":"client_request_hash","is_nullable":"YES"},{"column_name":"client_requested_placement","is_nullable":"YES"}],"idx":"CREATE UNIQUE INDEX verse_resources_client_operation_key ON public.verse_resources USING btree (verse_id, created_by_user_id, client_operation_id) WHERE (client_operation_id IS NOT NULL)"}]
+PASS  P11 a keyed create commits: one row carries the key  [{"rows":[{"id":"e1dba917-20a5-4f4c-869f-f8c5ded48354","status":"active","client_operation_id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01"}]}]
+PASS  P11 the same key and payload again: `replayed` with the same resource; no write statement; still one row  [{"replayed":true,"writes":0}]
+PASS  P11 the same key with a different payload: 409 idempotency_conflict, no write  [idempotency_conflict writes=0]
+PASS  P11 the settlement read: committed with the resource; an unknown key is not_found; another person reading this key gets not_found  [{"settled":"committed","notFound":"not_found","others":"not_found"}]
+PASS  P11 two concurrent sends of one operation commit ONE row; both answers name it (one replayed)  [{"rows":1,"answers":[[true,null,null],[true,true,null]]}]
+PASS  P11 archiving an archived item is `replayed`: no write statement, archived_at unchanged  [{"replayed":true,"writes":0}]
+PASS  P11 removing a removed item is `replayed`: the row isn't rewritten (deleted_at unchanged), the removal is answered again  [{"replayed":true,"removal":{"state":"removed_from_library","resourceRow":"soft_deleted","storedBytes":"cleanup_retry_required","placementLinks":"cleanup_retry_required","restoreAvailableHere":false},"writes":[]}]
+PASS  P11 a removed item's operation reads committed_removed, and its resend is 409 operation_committed_unavailable (committed: true)  [{"read":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed_removed","resourceId":"e1dba917-20a5-4f4c-869f-f8c5ded48354"},"resend":"operation_committed_unavailable"}]
+PASS  P12 amended #5: client_requested_placement is a nullable jsonb column (applied twice in P11)  [{"data_type":"jsonb","is_nullable":"YES"}]
+PASS  P12 SR-RESOPS-01 a failed placement: the replay and the read stay partially_applied (not attached), with no write statement and no link row  [{"replay":{"state":"partially_applied","applied":["resource_created"],"notApplied":["requested_placement_attached"],"reason":"REQUESTED_PLACEMENT_NOT_ATTACHED","message":"The item is saved to the library, but it isn't placed where you asked."},"read":"partially_applied","writes":0,"stored":{"scopeId":"999","scopeType":"channel"}}]
+PASS  P12 SR-RESOPS-01 an attached placement: the replay is completed with both parts and the shelf to refresh; nothing written again, still one link  [{"replay":{"state":"completed","applied":["resource_created","requested_placement_attached"],"notApplied":[]},"scopes":[{"scopeType":"verse","scopeId":null}],"writes":0}]
+PASS  P12 SR-RESOPS-03 a creator who left: the read is 403 FORBIDDEN and discloses nothing (the ordinary read is 404, a resend 403, no write); back in role, it reads committed  [{"read":[403,"FORBIDDEN"],"ordinary":404,"resend":403,"writes":0,"back":"committed"}]
+PASS  P12 SR-RESOPS-02 admission fails after the upload: 503 MEDIA_ADMISSION_UNAVAILABLE says stored and held (resourceId); the row is held; no ledger row  [{"code":"MEDIA_ADMISSION_UNAVAILABLE","details":{"committed":true,"resourceId":"2edaa9c5-8895-4b0e-aa3e-98c4d04b29d5","held":true}}]
+PASS  P12 SR-RESOPS-02 the settlement read: committed, admission not_queued, partially_applied (media_check_queued not applied); it queues nothing  [{"state":"partially_applied","applied":["resource_created"],"notApplied":["media_check_queued"],"reason":"MEDIA_CHECK_NOT_QUEUED","message":"The file is saved and held, but its check isn't queued. Send the same upload again to queue it, or remove it."}]
+PASS  P12 SR-RESOPS-02 the same upload resent: the check is queued into the real ledger from the STORED bytes; pending; one upload; still held (nothing released)  [{"pending":true,"uploads":1,"reads":1,"ledger":[{"state":"checking","sha":"ed8a255f4e355becdcdd7017d7c6179fb209105b5c67bfd005d133e52b0a0534"}],"storedSha":"ed8a255f4e355becdcdd7017d7c6179fb209105b5c67bfd005d133e52b0a0534"}]
+PASS  P12 SR-RESOPS-02 resent again: the queued check is read, nothing re-queued (one ledger row, no new admission call)  [{"admitCalls":2,"ledger":1}]
+PASS  P12 SR-RESOPS-02 re-queuing fails too: 503 stored-and-held again, never confirmed; one upload for the key; the row stays held  [{"code":"MEDIA_ADMISSION_UNAVAILABLE","uploads":2,"row":{"moderation_status":"removed"}}]
+PASS  G10 the uploader's own held uploads, each with its admission state: P12's re-queued check is queued, the never-recorded one not_queued; pendingMineState ok  [[{"id":"be9a","admission":{"state":"not_queued"}},{"id":"29d5","admission":{"state":"queued"},"moderation":"checking"},{"id":"0007","admission":{"state":"not_queued"}}]]
+PASS  G10 nobody else receives them: the moderator (a resource manager) and a member get an empty pendingMine, and the held rows are in neither list  [{"mod":[],"member":[]}]
+PASS  G12 refused byte reads issue no URL: a member asking for an owner-only file and for someone's held upload (404 RESOURCE_NOT_FOUND), a non-member for a members file (refused)  [{"ownerOnly":"RESOURCE_NOT_FOUND","held":"RESOURCE_NOT_FOUND","outsider":[404,"RESOURCE_NOT_FOUND"]}]
+PASS  G12 a viewer's private file is an API content URL (authority re-checked when fetched), never the storage key; the owner reads the owner-only file; no read writes anything  [{"url":"https://api.rora.test/verses/61/resources/00000000-0000-4000-8000-0000000000a2/content","owner":true,"writes":0}]
+PASS  G16 an action alone on a decided report: the resource reads back removed; the report row is the same version (xmin), status and note unchanged; no history row  [{"before":{"x":"784","status":"resolved","resolved_by":8,"resolution_note":null},"after":{"x":"784","status":"resolved","resolved_by":8,"resolution_note":null},"resource":"removed"}]
+PASS  G16 restore alone: the resource reads back clean; the report is still untouched
+
+VERSE-B6S2 CP-03 resource integrity pgproof: 80/80 passed
+2026-10-27 00:00:19.494 CDT [35752] LOG:  received fast shutdown request
+
+2026-10-27 00:00:19.497 CDT [35752] LOG:  aborting any active transactions
+
+2026-10-27 00:00:19.499 CDT [35752] LOG:  background worker "logical replication launcher" (PID 35761) exited with exit code 1
+
+2026-10-27 00:00:19.499 CDT [35756] LOG:  shutting down
+
+2026-10-27 00:00:19.500 CDT [35756] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-27 00:00:19.546 CDT [35756] LOG:  checkpoint complete: wrote 210 buffers (1.3%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.006 s, sync=0.039 s, total=0.047 s; sync files=111, longest=0.002 s, average=0.001 s; distance=991 kB, estimate=991 kB; lsn=0/187F0D8, redo lsn=0/187F0D8
+
+2026-10-27 00:00:19.556 CDT [35752] LOG:  database system is shut down
+

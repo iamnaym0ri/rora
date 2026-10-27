@@ -1,0 +1,885 @@
+{
+  "command-inventory.json": [
+    {
+      "path": "/commands/40/destinationComponents/0",
+      "old": null,
+      "new": {
+        "component": "CommandPanelBlock",
+        "source": "blocks/features/commandPanelBlock.jsx"
+      }
+    },
+    {
+      "path": "/commands/40/destinationShapes/0",
+      "old": "navigate",
+      "new": "embedded"
+    },
+    {
+      "path": "/commands/40/destinationSheets/0",
+      "old": null,
+      "new": "commandPanel"
+    },
+    {
+      "path": "/commands/40/embeddedSection",
+      "old": null,
+      "new": "about"
+    },
+    {
+      "path": "/commands/40/handlerBodyHash",
+      "old": "2ee2b6230cf504df",
+      "new": "edfb6d6c3198855c"
+    },
+    {
+      "path": "/commands/40/intent",
+      "old": "OPEN_VERSE_INFO",
+      "new": "OPEN_COMMAND_PANEL"
+    },
+    {
+      "path": "/commands/40/payloadShape/initialSection",
+      "old": null,
+      "new": "string"
+    },
+    {
+      "path": "/commands/40/terminalAuthority/enforces",
+      "old": "none \u2014 navigates to a manifest `settings` route the compiler does not emit",
+      "new": "none \u2014 reopens the panel on an embedded section; the section's own API calls carry the authority"
+    },
+    {
+      "path": "/commands/60/destinationComponents/0",
+      "old": null,
+      "new": {
+        "component": "CommandPanelBlock",
+        "source": "blocks/features/commandPanelBlock.jsx"
+      }
+    },
+    {
+      "path": "/commands/60/destinationShapes/0",
+      "old": "navigate",
+      "new": "embedded"
+    },
+    {
+      "path": "/commands/60/destinationSheets/0",
+      "old": null,
+      "new": "commandPanel"
+    },
+    {
+      "path": "/commands/60/embeddedSection",
+      "old": null,
+      "new": "about"
+    },
+    {
+      "path": "/commands/60/handlerBodyHash",
+      "old": "2ee2b6230cf504df",
+      "new": "edfb6d6c3198855c"
+    },
+    {
+      "path": "/commands/60/intent",
+      "old": "OPEN_VERSE_INFO",
+      "new": "OPEN_COMMAND_PANEL"
+    },
+    {
+      "path": "/commands/60/payloadShape/initialSection",
+      "old": null,
+      "new": "string"
+    },
+    {
+      "path": "/commands/60/terminalAuthority/enforces",
+      "old": "none \u2014 navigates to a manifest `settings` route the compiler does not emit",
+      "new": "none \u2014 reopens the panel on an embedded section; the section's own API calls carry the authority"
+    },
+    {
+      "path": "/commands/86/destinationComponents/0",
+      "old": null,
+      "new": {
+        "component": "CommandPanelBlock",
+        "source": "blocks/features/commandPanelBlock.jsx"
+      }
+    },
+    {
+      "path": "/commands/86/destinationShapes/0",
+      "old": "navigate",
+      "new": "embedded"
+    },
+    {
+      "path": "/commands/86/destinationSheets/0",
+      "old": null,
+      "new": "commandPanel"
+    },
+    {
+      "path": "/commands/86/embeddedSection",
+      "old": null,
+      "new": "about"
+    },
+    {
+      "path": "/commands/86/handlerBodyHash",
+      "old": "2ee2b6230cf504df",
+      "new": "edfb6d6c3198855c"
+    },
+    {
+      "path": "/commands/86/intent",
+      "old": "OPEN_VERSE_INFO",
+      "new": "OPEN_COMMAND_PANEL"
+    },
+    {
+      "path": "/commands/86/payloadShape/initialSection",
+      "old": null,
+      "new": "string"
+    },
+    {
+      "path": "/commands/86/terminalAuthority/enforces",
+      "old": "none \u2014 navigates to a manifest `settings` route the compiler does not emit",
+      "new": "none \u2014 reopens the panel on an embedded section; the section's own API calls carry the authority"
+    },
+    {
+      "path": "/commands/119/destinationComponents/0",
+      "old": null,
+      "new": {
+        "component": "CommandPanelBlock",
+        "source": "blocks/features/commandPanelBlock.jsx"
+      }
+    },
+    {
+      "path": "/commands/119/destinationShapes/0",
+      "old": "navigate",
+      "new": "embedded"
+    },
+    {
+      "path": "/commands/119/destinationSheets/0",
+      "old": null,
+      "new": "commandPanel"
+    },
+    {
+      "path": "/commands/119/embeddedSection",
+      "old": null,
+      "new": "about"
+    },
+    {
+      "path": "/commands/119/handlerBodyHash",
+      "old": "2ee2b6230cf504df",
+      "new": "edfb6d6c3198855c"
+    },
+    {
+      "path": "/commands/119/intent",
+      "old": "OPEN_VERSE_INFO",
+      "new": "OPEN_COMMAND_PANEL"
+    },
+    {
+      "path": "/commands/119/payloadShape/initialSection",
+      "old": null,
+      "new": "string"
+    },
+    {
+      "path": "/commands/119/terminalAuthority/enforces",
+      "old": "none \u2014 navigates to a manifest `settings` route the compiler does not emit",
+      "new": "none \u2014 reopens the panel on an embedded section; the section's own API calls carry the authority"
+    },
+    {
+      "path": "/commands/155/destinationComponents/0",
+      "old": null,
+      "new": {
+        "component": "CommandPanelBlock",
+        "source": "blocks/features/commandPanelBlock.jsx"
+      }
+    },
+    {
+      "path": "/commands/155/destinationShapes/0",
+      "old": "navigate",
+      "new": "embedded"
+    },
+    {
+      "path": "/commands/155/destinationSheets/0",
+      "old": null,
+      "new": "commandPanel"
+    },
+    {
+      "path": "/commands/155/embeddedSection",
+      "old": null,
+      "new": "about"
+    },
+    {
+      "path": "/commands/155/handlerBodyHash",
+      "old": "2ee2b6230cf504df",
+      "new": "edfb6d6c3198855c"
+    },
+    {
+      "path": "/commands/155/intent",
+      "old": "OPEN_VERSE_INFO",
+      "new": "OPEN_COMMAND_PANEL"
+    },
+    {
+      "path": "/commands/155/payloadShape/initialSection",
+      "old": null,
+      "new": "string"
+    },
+    {
+      "path": "/commands/155/terminalAuthority/enforces",
+      "old": "none \u2014 navigates to a manifest `settings` route the compiler does not emit",
+      "new": "none \u2014 reopens the panel on an embedded section; the section's own API calls carry the authority"
+    },
+    {
+      "path": "/commands/182/destinationComponents/0",
+      "old": null,
+      "new": {
+        "component": "CommandPanelBlock",
+        "source": "blocks/features/commandPanelBlock.jsx"
+      }
+    },
+    {
+      "path": "/commands/182/destinationShapes/0",
+      "old": "navigate",
+      "new": "embedded"
+    },
+    {
+      "path": "/commands/182/destinationSheets/0",
+      "old": null,
+      "new": "commandPanel"
+    },
+    {
+      "path": "/commands/182/embeddedSection",
+      "old": null,
+      "new": "about"
+    },
+    {
+      "path": "/commands/182/handlerBodyHash",
+      "old": "2ee2b6230cf504df",
+      "new": "edfb6d6c3198855c"
+    },
+    {
+      "path": "/commands/182/intent",
+      "old": "OPEN_VERSE_INFO",
+      "new": "OPEN_COMMAND_PANEL"
+    },
+    {
+      "path": "/commands/182/payloadShape/initialSection",
+      "old": null,
+      "new": "string"
+    },
+    {
+      "path": "/commands/182/terminalAuthority/enforces",
+      "old": "none \u2014 navigates to a manifest `settings` route the compiler does not emit",
+      "new": "none \u2014 reopens the panel on an embedded section; the section's own API calls carry the authority"
+    },
+    {
+      "path": "/commands/206/destinationComponents/0",
+      "old": null,
+      "new": {
+        "component": "CommandPanelBlock",
+        "source": "blocks/features/commandPanelBlock.jsx"
+      }
+    },
+    {
+      "path": "/commands/206/destinationShapes/0",
+      "old": "navigate",
+      "new": "embedded"
+    },
+    {
+      "path": "/commands/206/destinationSheets/0",
+      "old": null,
+      "new": "commandPanel"
+    },
+    {
+      "path": "/commands/206/embeddedSection",
+      "old": null,
+      "new": "about"
+    },
+    {
+      "path": "/commands/206/handlerBodyHash",
+      "old": "2ee2b6230cf504df",
+      "new": "edfb6d6c3198855c"
+    },
+    {
+      "path": "/commands/206/intent",
+      "old": "OPEN_VERSE_INFO",
+      "new": "OPEN_COMMAND_PANEL"
+    },
+    {
+      "path": "/commands/206/payloadShape/initialSection",
+      "old": null,
+      "new": "string"
+    },
+    {
+      "path": "/commands/206/terminalAuthority/enforces",
+      "old": "none \u2014 navigates to a manifest `settings` route the compiler does not emit",
+      "new": "none \u2014 reopens the panel on an embedded section; the section's own API calls carry the authority"
+    }
+  ],
+  "destination-behaviour.json": [
+    {
+      "path": "/embedded/insights/http/viaImportedHelper/0",
+      "old": "metricGridStyle",
+      "new": "can"
+    },
+    {
+      "path": "/embedded/insights/http/viaImportedHelper/1",
+      "old": "useMemo",
+      "new": "declaredMetricBreakdowns"
+    },
+    {
+      "path": "/embedded/insights/http/viaImportedHelper/2",
+      "old": "useOperationalTelemetry",
+      "new": "metricGridStyle"
+    },
+    {
+      "path": "/embedded/insights/http/viaImportedHelper/3",
+      "old": "useState",
+      "new": "useMemo"
+    },
+    {
+      "path": "/embedded/insights/http/viaImportedHelper/4",
+      "old": "useVerse",
+      "new": "useOperationalTelemetry"
+    },
+    {
+      "path": "/embedded/insights/http/viaImportedHelper/5",
+      "old": null,
+      "new": "useState"
+    },
+    {
+      "path": "/embedded/insights/http/viaImportedHelper/6",
+      "old": null,
+      "new": "useVerse"
+    },
+    {
+      "path": "/embedded/logs/http/viaImportedHelper/0",
+      "old": "useCallback",
+      "new": "auditDisplay"
+    },
+    {
+      "path": "/embedded/logs/http/viaImportedHelper/1",
+      "old": "useEffect",
+      "new": "can"
+    },
+    {
+      "path": "/embedded/logs/http/viaImportedHelper/2",
+      "old": "useState",
+      "new": "useCommandPageBack"
+    },
+    {
+      "path": "/embedded/logs/http/viaImportedHelper/3",
+      "old": "useVerse",
+      "new": "useCommandRead"
+    },
+    {
+      "path": "/embedded/logs/http/viaImportedHelper/4",
+      "old": null,
+      "new": "useState"
+    },
+    {
+      "path": "/embedded/logs/http/viaImportedHelper/5",
+      "old": null,
+      "new": "useVerse"
+    },
+    {
+      "path": "/embedded/logs/outcome/busyState",
+      "old": true,
+      "new": false
+    },
+    {
+      "path": "/embedded/logs/outcome/inlineError",
+      "old": false,
+      "new": true
+    },
+    {
+      "path": "/embedded/overview/http/viaImportedHelper/0",
+      "old": "metricGridStyle",
+      "new": "attentionItems"
+    },
+    {
+      "path": "/embedded/overview/http/viaImportedHelper/1",
+      "old": "useMemo",
+      "new": "can"
+    },
+    {
+      "path": "/embedded/overview/http/viaImportedHelper/2",
+      "old": "useOperationalTelemetry",
+      "new": "metricGridStyle"
+    },
+    {
+      "path": "/embedded/overview/http/viaImportedHelper/3",
+      "old": "useVerse",
+      "new": "quickCreateCommands"
+    },
+    {
+      "path": "/embedded/overview/http/viaImportedHelper/4",
+      "old": null,
+      "new": "useOperationalTelemetry"
+    },
+    {
+      "path": "/embedded/overview/http/viaImportedHelper/5",
+      "old": null,
+      "new": "useVerse"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/1/url",
+      "old": "/verses/:x/channels/:x/analytics",
+      "new": "/rora/main/verses/:x/engagement-settings"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/2/url",
+      "old": "/verses/:x/channels/:x/grants/:x",
+      "new": "/verses/:x/channels/:x/analytics"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/3/url",
+      "old": "/verses/:x/channels/restricted",
+      "new": "/verses/:x/channels/:x/grants/:x"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/4/url",
+      "old": "/verses/:x/design/visuals",
+      "new": "/verses/:x/channels/restricted"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/5/url",
+      "old": "/verses/:x/invites",
+      "new": "/verses/:x/design/visuals"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/6/url",
+      "old": "/verses/:x/members",
+      "new": "/verses/:x/invites"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/7/url",
+      "old": "/verses/:x/moderation/reports",
+      "new": "/verses/:x/members"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/8/url",
+      "old": "/verses/:x/moderation/reports/:x",
+      "new": "/verses/:x/moderation/reports"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/9/url",
+      "old": "/verses/:x/rooms",
+      "new": "/verses/:x/moderation/reports/:x"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/10/url",
+      "old": "/verses/archived",
+      "new": "/verses/:x/rooms"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/11/method",
+      "old": "PATCH",
+      "new": "GET"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/11/url",
+      "old": "/verses/:x/accessRequests/:x",
+      "new": "/verses/archived"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/12/url",
+      "old": "/verses/:x/design/visuals/position",
+      "new": "/rora/main/verses/:x/engagement-settings"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/13/url",
+      "old": "/verses/:x/moderation/reports/:x",
+      "new": "/verses/:x/accessRequests/:x"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/14/method",
+      "old": "POST",
+      "new": "PATCH"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/14/url",
+      "old": "/rora/main/verses/leave",
+      "new": "/verses/:x/design/visuals/position"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/15/method",
+      "old": "POST",
+      "new": "PATCH"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/15/url",
+      "old": "/verses/:x/archive",
+      "new": "/verses/:x/moderation/reports/:x"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/16/url",
+      "old": "/verses/:x/design/visuals",
+      "new": "/rora/main/verses/leave"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/17/url",
+      "old": "/verses/:x/operational-telemetry/command-results",
+      "new": "/verses/:x/archive"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/18/url",
+      "old": "/verses/:x/restore",
+      "new": "/verses/:x/design/visuals"
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/19",
+      "old": null,
+      "new": {
+        "method": "POST",
+        "url": "/verses/:x/operational-telemetry/command-results"
+      }
+    },
+    {
+      "path": "/sheets/commandPanel/http/direct/20",
+      "old": null,
+      "new": {
+        "method": "POST",
+        "url": "/verses/:x/restore"
+      }
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/20",
+      "old": "intentOutcome",
+      "new": "informationSections"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/21",
+      "old": "isCommandPanelEnabled",
+      "new": "intentOutcome"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/22",
+      "old": "isPanelExecutable",
+      "new": "isCommandPanelEnabled"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/23",
+      "old": "isRegisteredIntent",
+      "new": "isPanelExecutable"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/24",
+      "old": "isSilentCommandOutcome",
+      "new": "isRegisteredIntent"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/25",
+      "old": "mintCorrelationId",
+      "new": "isSilentCommandOutcome"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/26",
+      "old": "normalizeCommandResult",
+      "new": "mintCorrelationId"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/27",
+      "old": "readAttachmentScopes",
+      "new": "normalizeCommandResult"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/28",
+      "old": "readCommandPanelSections",
+      "new": "readAttachmentScopes"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/29",
+      "old": "readOperationalControls",
+      "new": "readCommandPanelSections"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/30",
+      "old": "readOptionSources",
+      "new": "readOperationalControls"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/31",
+      "old": "readTerminalQuery",
+      "new": "readOptionSources"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/32",
+      "old": "reportCommandResult",
+      "new": "readTerminalQuery"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/33",
+      "old": "resolveAudienceCommandPanelSections",
+      "new": "reportCommandResult"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/34",
+      "old": "resolveCommandPanelSections",
+      "new": "resolveAudienceCommandPanelSections"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/35",
+      "old": "resolveConfirmation",
+      "new": "resolveCommandPanelSections"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/36",
+      "old": "resolvePanelTier",
+      "new": "resolveConfirmation"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/37",
+      "old": "resolveRecipeKeyFromRuntime",
+      "new": "resolvePanelTier"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/38",
+      "old": "resolveTerminalInput",
+      "new": "resolveRecipeKeyFromRuntime"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/39",
+      "old": "resolveVerseActor",
+      "new": "resolveTerminalInput"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/40",
+      "old": "restoreCommandTrigger",
+      "new": "resolveVerseActor"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/41",
+      "old": "sectionForCommandGroup",
+      "new": "restoreCommandTrigger"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/42",
+      "old": "shouldKeepCommandPanelOpen",
+      "new": "sectionForCommandGroup"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/43",
+      "old": "terminalCompletionText",
+      "new": "shouldKeepCommandPanelOpen"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/44",
+      "old": "terminalSuggestions",
+      "new": "terminalCompletionText"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/45",
+      "old": "unavailable",
+      "new": "terminalSuggestions"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/46",
+      "old": "useCallback",
+      "new": "unavailable"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/47",
+      "old": "useEffect",
+      "new": "useCallback"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/48",
+      "old": "useMemo",
+      "new": "useEffect"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/49",
+      "old": "useRef",
+      "new": "useMemo"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/50",
+      "old": "useState",
+      "new": "useRef"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/51",
+      "old": "useVerse",
+      "new": "useState"
+    },
+    {
+      "path": "/sheets/commandPanel/http/viaImportedHelper/52",
+      "old": null,
+      "new": "useVerse"
+    }
+  ],
+  "intent-surface.json": [
+    {
+      "path": "/arms/76/bodyChars",
+      "old": 266,
+      "new": 320
+    },
+    {
+      "path": "/arms/76/bodyHash",
+      "old": "2ee2b6230cf504df",
+      "new": "9ac30f9162af350a"
+    },
+    {
+      "path": "/arms/76/destinationShapes/0",
+      "old": "navigate",
+      "new": "client-state"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/83",
+      "old": "OPEN_VERSE_READER",
+      "new": "OPEN_VERSE_INFO"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/84",
+      "old": "OPEN_VERSE_SETTINGS",
+      "new": "OPEN_VERSE_READER"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/85",
+      "old": "OPEN_VERSE_SETTINGS_SECTION",
+      "new": "OPEN_VERSE_SETTINGS"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/86",
+      "old": "OPEN_VERSE_WATCH",
+      "new": "OPEN_VERSE_SETTINGS_SECTION"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/87",
+      "old": "OPEN_WATCHLIST",
+      "new": "OPEN_VERSE_WATCH"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/88",
+      "old": "OPEN_WATCH_ENTRY",
+      "new": "OPEN_WATCHLIST"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/89",
+      "old": "PIN_ART_ITEM",
+      "new": "OPEN_WATCH_ENTRY"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/90",
+      "old": "PIN_MESSAGE",
+      "new": "PIN_ART_ITEM"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/91",
+      "old": "POSTFOCUS_OPEN_POST",
+      "new": "PIN_MESSAGE"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/92",
+      "old": "POST_CREATED",
+      "new": "POSTFOCUS_OPEN_POST"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/93",
+      "old": "PROFILE_EXPANDED_GO_TO_POST",
+      "new": "POST_CREATED"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/94",
+      "old": "REFRESH_VERSE_MEMBERS",
+      "new": "PROFILE_EXPANDED_GO_TO_POST"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/95",
+      "old": "REMOVE_CHATROOM",
+      "new": "REFRESH_VERSE_MEMBERS"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/96",
+      "old": "REMOVE_JOINED_ROOM",
+      "new": "REMOVE_CHATROOM"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/97",
+      "old": "RETRY_CHAT_CONNECTION",
+      "new": "REMOVE_JOINED_ROOM"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/98",
+      "old": "SAVE_CHATROOMS",
+      "new": "RETRY_CHAT_CONNECTION"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/99",
+      "old": "SAVE_JOINED_ROOMS",
+      "new": "SAVE_CHATROOMS"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/100",
+      "old": "SEND_CHAT_MESSAGE",
+      "new": "SAVE_JOINED_ROOMS"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/101",
+      "old": "SET_AESTHETIC_FILTER",
+      "new": "SEND_CHAT_MESSAGE"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/102",
+      "old": "SET_ANIME_TASTE",
+      "new": "SET_AESTHETIC_FILTER"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/103",
+      "old": "SET_FEED_LANE",
+      "new": "SET_ANIME_TASTE"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/104",
+      "old": "SET_FEED_SEED",
+      "new": "SET_FEED_LANE"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/105",
+      "old": "SET_TECH_INTERESTS",
+      "new": "SET_FEED_SEED"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/106",
+      "old": "SET_TECH_LEVEL",
+      "new": "SET_TECH_INTERESTS"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/107",
+      "old": "SHARE_BOARD",
+      "new": "SET_TECH_LEVEL"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/108",
+      "old": "SHARE_POST",
+      "new": "SHARE_BOARD"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/109",
+      "old": "SHARE_TRACKER",
+      "new": "SHARE_POST"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/110",
+      "old": "SUBSCRIBE_VERSE",
+      "new": "SHARE_TRACKER"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/111",
+      "old": "TOGGLE_VERSE_DRAWER",
+      "new": "SUBSCRIBE_VERSE"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/112",
+      "old": "UNPIN_MESSAGE",
+      "new": "TOGGLE_VERSE_DRAWER"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/113",
+      "old": "UPDATE_VERSE_PREF",
+      "new": "UNPIN_MESSAGE"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/114",
+      "old": "WATCHLIST_UPDATE_STATUS",
+      "new": "UPDATE_VERSE_PREF"
+    },
+    {
+      "path": "/crossReference/intentsWithNoCommand/115",
+      "old": null,
+      "new": "WATCHLIST_UPDATE_STATUS"
+    },
+    {
+      "path": "/emittedIntentCount",
+      "old": 81,
+      "new": 80
+    }
+  ]
+}

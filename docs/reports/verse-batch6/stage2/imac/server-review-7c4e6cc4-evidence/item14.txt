@@ -1,0 +1,80 @@
+[00:02:28.583] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[00:02:28.667] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with locale "en_US.UTF-8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/vl-configcore-pg-A2LqpT ... ok
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/vl-configcore-pg-A2LqpT -l logfile start
+
+
+2026-10-27 00:02:31.944 CDT [35910] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-27 00:02:31.949 CDT [35910] LOG:  listening on IPv4 address "127.0.0.1", port 57841
+2026-10-27 00:02:31.949 CDT [35910] LOG:  listening on IPv6 address "::1", port 57841
+
+2026-10-27 00:02:31.951 CDT [35910] LOG:  listening on Unix socket "/tmp/.s.PGSQL.57841"
+
+2026-10-27 00:02:31.959 CDT [35916] LOG:  database system was shut down at 2026-10-27 00:02:31 CDT
+
+2026-10-27 00:02:31.962 CDT [35910] LOG:  database system is ready to accept connections
+
+2026-10-27 00:02:34.433 CDT [35910] LOG:  received fast shutdown request
+
+2026-10-27 00:02:34.435 CDT [35910] LOG:  aborting any active transactions
+
+2026-10-27 00:02:34.437 CDT [35910] LOG:  background worker "logical replication launcher" (PID 35919) exited with exit code 1
+
+2026-10-27 00:02:34.437 CDT [35914] LOG:  shutting down
+
+2026-10-27 00:02:34.438 CDT [35914] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-27 00:02:34.662 CDT [35914] LOG:  checkpoint complete: wrote 1090 buffers (6.7%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.020 s, sync=0.197 s, total=0.225 s; sync files=362, longest=0.008 s, average=0.001 s; distance=5299 kB, estimate=5299 kB; lsn=0/1CB4118, redo lsn=0/1CB4118
+
+2026-10-27 00:02:34.672 CDT [35910] LOG:  database system is shut down
+
+PASS  K1 seed: three canonical Verses with R-compiled stored payloads; a predefined and an archived Verse beside them  [{"seeded":[{"verseId":91,"recipe":"reader","result":"canonicalized"},{"verseId":92,"recipe":"showcase_wall","result":"canonicalized"},{"verseId":93,"recipe":"channel_hub","result":"canonicalized"}],"canonicalCount":3}]
+PASS  K2 `plan` reports 3 targets and 3 to refresh, and writes nothing  [{"exit":0,"summary":{"targetCount":3,"alreadyCurrent":0,"refreshCount":3,"byRecipe":{"reader":{"verses":1,"controlGroups":4,"commandIds":6,"sections":12},"showcase_wall":{"verses":1,"controlGroups":6,"commandIds":10,"sections":12},"channel_hub":{"verses":1,"controlGroups":9,"commandIds":14,"sections":12}}},"err":""}]
+PASS  K3 `apply` without --yes is refused (exit 1) with its reason, and writes nothing  [{"exit":1,"aborted":"apply requires --yes"}]
+PASS  K4 `apply --yes` commits 3 changes; each stored panel equals the R2 compile; nothing outside the two paths moved; both version stamps +1 together  [{"exit":0,"changed":3,"perVerse":[{"verseId":91,"recipe":"reader","diff":35,"outside":0,"panelIsFresh":true,"versions":[1,2,2]},{"verseId":92,"recipe":"showcase_wall","diff":11,"outside":0,"panelIsFresh":true,"versions":[1,2,2]},{"verseId":93,"recipe":"channel_hub","diff":2,"outside":0,"panelIsFresh":true,"versions":[1,2,2]}],"err":""}]
+PASS  K4 the refreshed declarations: Reader has comms:invite in access; Showcase has wall-identity, works and materials; the Hub forms have no autoFocus  [{"readerAccess":["comms:invite","access:invite-links"],"showcase":["publishing","wall-identity","works","materials","access","reporting"],"hubAutoFocus":0}]
+PASS  K4 the predefined and archived Verses are untouched
+PASS  K5 `plan` again: 3 targets, 0 to refresh  [{"targetCount":3,"alreadyCurrent":3,"refreshCount":0,"byRecipe":{"reader":{"verses":1,"controlGroups":4,"commandIds":6,"sections":12},"showcase_wall":{"verses":1,"controlGroups":6,"commandIds":10,"sections":12},"channel_hub":{"verses":1,"controlGroups":9,"commandIds":14,"sections":12}}}]
+PASS  K6 a stale Verse beside a stored value outside the two paths: only the stale one changes (1); the other value is kept, its row untouched  [{"exit":0,"changed":1,"reader":[2,3]}]
+PASS  K7 one Verse with disagreeing version stamps aborts the whole run (exit 1) before any write, naming the reason; the stale Reader is NOT refreshed either  [{"exit":1,"aborted":"canonical projection version stamps disagree"}]
+
+Item-14 refresh (real script, disposable PG): 9/9 passed

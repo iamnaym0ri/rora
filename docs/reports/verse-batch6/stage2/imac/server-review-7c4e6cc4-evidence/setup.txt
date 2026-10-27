@@ -1,0 +1,10 @@
+PASS  N1 4 of Reader's 6 declared steps recorded: the owner sees "Continue setup (2 remaining)", badge 2, opening Setup  [{"declared":6,"summary":{"total":6,"done":4,"remaining":2},"label":"Continue setup (2 remaining)"}]
+PASS  N2 an old API (setup_tasks completions only, no setup_summary): no command and no invented number
+PASS  N3 every reading unknown (remaining 0, unknown 2): no command, no Overview item  [{"remaining":0,"unknown":2}]
+PASS  N4 a malformed summary (string count, negative count, no steps): no command
+PASS  N5 every step done (remaining 0): no command
+PASS  N6 a non-owner as the server answers it (setup_summary: null): no command
+PASS  N7 a moderator handed an owner's summary anyway: no command (owner only)
+PASS  N8 Overview "Setup steps left": the canonical owner sees 2; a role-only owner (ownership unknown) and a moderator see none  [{"count":2,"roleOnlyOwnerCanonical":false}]
+
+Setup summary contract (client provider × server serializer): 8/8 passed

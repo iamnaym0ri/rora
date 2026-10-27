@@ -1,0 +1,20 @@
+PASS showcase_wall: the patched payload is valid
+PASS channel_hub: the patched payload is valid
+PASS reader: the patched payload is valid
+PASS Showcase gains the O13 controls (wall identity; works, series and featured; materials), before the CP-04 access and report groups  [[["publishing",["showcase:new-work"]],["wall-identity",["showcase:edit-statement","showcase:share-wall"]],["works",["showcase:open-works","showcase:open-sets"]],["materials",["showcase:open-materials","showcase:add-material"]],["access",["comms:invite","access:invite-links"]],["reporting",["showcase:report-wall"]]]]
+PASS Showcase moderation is already true in the source (applied with CP-04, S2-17); the patch leaves it
+PASS Channel Hub: autoFocus declarations removed (LG-C-recipe-05)  [2 -> 0]
+PASS Reader is unchanged
+PASS showcase_wall: the stored recipe hash is unchanged (no drift)
+PASS channel_hub: the stored recipe hash is unchanged (no drift)
+PASS reader: the stored recipe hash is unchanged (no drift)
+PASS the delta is applied to the source (the patch reverse-applies cleanly; no autoFocus left in the catalog's Hub forms)
+PASS P2 showcase_wall: an existing Verse's difference lies only in /manifest/runtime/commandPanel / /manifest/recipe/firstRunTasks (20 paths); the item-14 refresh patch is valid and equals the fresh compile  [{"outside":[],"allowed":["/manifest/runtime/commandPanel","/manifest/recipe/firstRunTasks"]}]
+PASS P2 channel_hub: an existing Verse's difference lies only in /manifest/runtime/commandPanel / /manifest/recipe/firstRunTasks (2 paths); the item-14 refresh patch is valid and equals the fresh compile  [{"outside":[],"allowed":["/manifest/runtime/commandPanel","/manifest/recipe/firstRunTasks"]}]
+PASS F1 the fixture cp07.manifest-capabilities.json matches the real compiler
+Declaration delta check: 14/14
+[00:00:15.644] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000

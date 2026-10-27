@@ -1,0 +1,29 @@
+fatal: pathspec 'backend-logic/package.json' did not match any files
+[00:00:07.965] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[00:00:08.121] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+node:internal/modules/esm/resolve:275
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/item14-r-fOprle/backend-logic/verseArch/configCore/runtimeProjection.js' imported from /Users/josh/Projects/rora-main-b4/.b6-builds/server review 7c4e6cc4/backend-logic/tests/verseB6S2Item14RefreshPgProof.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:989:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)
+    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:680:36)
+    at TracingChannel.tracePromise (node:diagnostics_channel:350:14)
+    at ModuleLoader.import (node:internal/modules/esm/loader:679:21)
+    at defaultImportModuleDynamicallyForModule (node:internal/modules/esm/utils:222:31) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/item14-r-fOprle/backend-logic/verseArch/configCore/runtimeProjection.js'
+}
+
+Node.js v22.23.3

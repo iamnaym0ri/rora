@@ -1,0 +1,19 @@
+  // Independent iMac boundary checks: same exact source/DB, after G23.
+  const imacCases = [
+    ["read-unknown", {read_policy:"everyone"}, "read_policy"],
+    ["posting-unknown", {posting_mode:"broadcast"}, "posting_mode"],
+    ["camel-unknown", {writePolicy:"everyone"}, "write_policy"],
+    ["empty-snake-write", {write_policy:"",writePolicy:"everyone"}, "write_policy"],
+    ["empty-snake-read", {read_policy:"",readPolicy:"everyone"}, "read_policy"],
+    ["empty-snake-posting", {posting_mode:"",postingMode:"broadcast"}, "posting_mode"],
+  ];
+  for (const [name, fields, field] of imacCases) {
+    const rowsBefore = (await client.query("SELECT *,xmin::text AS mvcc FROM verse_chat_channels ORDER BY id")).rows;
+    const start = log.length;
+    const res = await call(verseService.createVerseChannelHandler, {user:U.OWNER, params:{id:String(VERSE),roomId:String(privateRoomId)},body:{slug:"imac-"+name,name:"Boundary",kind:"text",...fields}});
+    const rowsAfter = (await client.query("SELECT *,xmin::text AS mvcc FROM verse_chat_channels ORDER BY id")).rows;
+    check("IMAC SR-CHANNEL-KIND-01 "+name+": typed field refusal before write, all channel rows/xmin unchanged", res.status===400&&res.body?.code==="CHANNEL_FIELD_INVALID"&&res.body?.field===field&&Array.isArray(res.body?.allowed)&&writesIn(start).length===0&&JSON.stringify(rowsBefore)===JSON.stringify(rowsAfter),JSON.stringify({status:res.status,body:res.body,attemptedWrites:writesIn(start).map(x=>({table:x.table,op:x.op})),rowsUnchanged:JSON.stringify(rowsBefore)===JSON.stringify(rowsAfter)}));
+  }
+  const markImac = log.length;
+  const imacDenied = await call(verseService.createVerseChannelHandler,{user:U.MOD,params:{id:String(VERSE),roomId:String(privateRoomId)},body:{slug:"imac-denied",kind:"voice"}});
+  check("IMAC authority precedes field validation: moderator403, no vocabulary/details/write",imacDenied.status===403&&!imacDenied.body?.allowed&&writesIn(markImac).length===0,JSON.stringify(imacDenied.body));

@@ -1,0 +1,7 @@
+  // The published PW stub omits the policy CHECKs. Reproduce the three
+  // measured vocabularies documented at verseModel.js:4754-4786, explicitly
+  // not a new live-catalog claim; no new schema artifact or migration.
+  await client.query(`ALTER TABLE verse_chat_channels
+    ADD CONSTRAINT imac_write_policy CHECK (write_policy IN ('members','mod','owner')),
+    ADD CONSTRAINT imac_read_policy CHECK (read_policy IN ('members','mod','owner')),
+    ADD CONSTRAINT imac_posting_mode CHECK (posting_mode IN ('free','announcements'))`);

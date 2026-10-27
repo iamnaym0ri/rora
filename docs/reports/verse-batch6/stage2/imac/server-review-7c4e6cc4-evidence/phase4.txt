@@ -1,0 +1,24 @@
+PASS the shared read boundary returns Phase 3 envelopes by identity
+PASS a transport failure remains unavailable and cannot become numeric zero
+PASS all seven recipes declare the migrated operational-control volume
+PASS Verse Home, Verse Logs, Recipe Controls, and Setup are compiler-declared embedded sections
+PASS stored manifests normalize Phase 4 embedded sections without a recipe branch
+PASS metric grids select only complete rows
+PASS metric breakdowns exist only for dimensions declared by the recipe contract
+PASS rendering primitives preserve zero, unavailable, not-applicable, and no-history states
+PASS every reason the payload can carry is mapped to one of the four tones
+PASS the freeze classifier follows the shared read route and visible states
+PASS Insights and stats no longer call legacy analytics or moderation summaries
+PASS member history reuses the audit stream and historical roster reads are owner opt-in
+PASS historical roster opt-in returns status while the default remains active-only
+PASS owner notes are bounded, non-empty, and strict
+PASS H14 exposes partial placement while retaining the primary resource
+PASS resource removal semantics name deleted bytes, links, and absent restore
+PASS H32 reset depends on scope identity and both susceptible wrappers stabilize their loaders
+PASS Channel Hub exposes the existing authenticated archive route through its edit control
+Command Panel Phase 4 contract — 18/18 checks passed
+[00:00:11.471] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000

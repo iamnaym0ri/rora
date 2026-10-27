@@ -1,0 +1,26 @@
+[
+  {
+    "label": "increment4",
+    "exit": 0,
+    "args": [
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "tests/verseB6S2Increment4.test.mjs",
+      "tests/verseB6S2ResourcesAndHealth.test.mjs"
+    ]
+  },
+  {
+    "label": "declarations",
+    "exit": 0,
+    "args": [
+      "tests/verseB6S2DeclarationDeltaCheck.mjs"
+    ]
+  },
+  {
+    "label": "legal",
+    "exit": 1,
+    "args": [
+      "scripts/checkLegalRelease.mjs"
+    ]
+  }
+]
