@@ -216,10 +216,10 @@ axios.defaults.adapter=async c=>{
       if(!['owner','mod','partial_moderation'].includes(tier))fail(403,{reason:'not_authorized'});
       return ok({available:true,reports:(v.fixtureReports||[]).filter(r=>!c.params?.status||r.status===c.params.status),nextCursor:null});
     }
-    if(method==='post'){const kind=body.target_type;
-      const member=v.fixtureMembers.find(m=>String(m.user_id)===String(body.reported_user_id));
+    if(method==='post'){const kind=body.target_type==='user'?'member':body.target_type;
+      const member=v.fixtureMembers.find(m=>String(m.id)===String(body.reported_user_id));
       const resource=v.responses[base+'/resources']?.data.resources.find(r=>String(r.id)===String(body.message_id));
-      const target_summary=kind==='member'?{kind,displayName:member?.display_name||member?.displayName||'Member persona'}:kind==='resource'?{kind,title:resource?.title||'Source Link'}:{kind,name:v.name};
+      const target_summary=kind==='member'?member?{kind,displayName:member.display_name}:{kind,gone:true}:kind==='resource'?resource?{kind,title:resource.title}:{kind,gone:true}:{kind,name:v.name};
       const report={id:900001+v.fixtureReports.length,status:'open',...body,target_summary};(v.fixtureReports??=[]).push(report);return ok({available:true,report});}
   }
   const reportMatch=p.match(/\/moderation\/reports\/(\d+)$/);

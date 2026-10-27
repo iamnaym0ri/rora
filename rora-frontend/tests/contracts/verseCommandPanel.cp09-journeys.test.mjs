@@ -81,3 +81,22 @@ test('fixture refuses moderator grant authority and does not expose owner list',
   await assert.rejects(request(base+'/channels/restricted'),e=>e.response.status===403);
   assert.equal(JSON.stringify(hub.fixtureAccess),before);assert.equal(hub.fixtureGrants.length,0);
 });
+
+test('full-host invite create/revoke are visible in fresh reads without rewriting the prior response',async()=>{
+ const {request,reader}=fixture(),p=`/verses/${reader.id}/invites`;
+ const before=(await request(p)).data.invites;
+ const item=(await request(p,'post',{})).data;assert.equal(item.id,1002);
+ assert.ok((await request(p)).data.invites.some(x=>x.id===1002&&x.status==='active'));
+ await request(p+'/id/1002','delete');assert.equal((await request(p)).data.invites.find(x=>x.id===1002).status,'revoked');
+ assert.ok(!before.some(x=>x.id===1002));
+});
+
+test('full-host reports retain their target summary through a fresh detail and list read',async()=>{
+ const {request,reader}=fixture(),base=`/verses/${reader.id}/moderation/reports`;
+ for(const body of [{target_type:'user',reported_user_id:9,reason:'other',details:'Synthetic member'},{target_type:'resource',message_id:'res-link',reason:'other',details:'Synthetic resource'}]){
+  const report=(await request(base,'post',body)).data.report;
+  const fresh=(await request(base+'/'+report.id)).data.report;assert.equal(fresh.target_summary.kind,body.target_type==='user'?'member':body.target_type);
+  assert.ok(fresh.target_summary.title||fresh.target_summary.displayName);
+  assert.equal((await request(base)).data.reports.find(r=>r.id===report.id).details,body.details);
+ }
+});
