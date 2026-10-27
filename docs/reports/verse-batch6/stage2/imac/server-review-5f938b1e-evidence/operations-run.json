@@ -1,0 +1,7 @@
+{
+  "label": "operations",
+  "exit": 0,
+  "args": [
+    "tests/commandPanelOperationsContract.mjs"
+  ]
+}

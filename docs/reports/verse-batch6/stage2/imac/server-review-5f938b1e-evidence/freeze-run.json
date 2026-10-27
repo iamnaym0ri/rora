@@ -1,0 +1,7 @@
+{
+  "label": "freeze",
+  "exit": 0,
+  "args": [
+    "tests/commandPanelFreeze.contract.mjs"
+  ]
+}

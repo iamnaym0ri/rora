@@ -2,13 +2,13 @@
 
 ## 1 RESUME HERE
 
-27Oct2026 **imac-review-server / imac-mvq7plw4-mpd5l.a1**, input#971 `2b85aeb6-3f40-4874-86a2-86ea22606761`. Branchios/verse-b6-s2 parent10ade4c987839e8f8f47b502498c1caaf4a77af8; reviewpublicationcommitinrelay. **CHANGES REQUIRED on finalserver7c4e6cc4: one P2 SR-CHANNEL-KIND-01 alias-precedence gap.** No productedit/phonework; fiveuntrackedgroupspreserved. Clearotherreviewitems; nextserverfixonlydelta.
+27 Oct 2026 **imac-review-server / imac-mvq8gf6l-gc5g3.a1**, input #979 `65b3b7c6-1d44-4856-8538-43d5ffbad29f`. Branch ios/verse-b6-s2, parent58d421ac67d1320f4b313b9262ba526210770e2b; publication commit in relay. **REVIEW PASS on corrected FINAL server5f938b1e404fe4aa74aef1602b747cb0bb70eb19.** No product edits; five inherited untracked groups preserved. Report/context/index/evidence only.
 
-**SERVER REVIEW DONE:** cumulative ca65adb0097007a05613f67f26c7d18d42aa09a6→7c4e6cc45c8d5ab65874c657125518112866cdb1, S2-25..28.7inputhashesmatch. Consumer02a61. I31/31,decl14/14,setup8/8;DpublishedPW104/104,RI80/80,item14script9/9. Freeze9813/isolation17/ops18/execution150/phase4 18/interp36. Tenmigration/rollbackfilesbyteequalca65 andproposalhashes; no newmigration. Legalby-pathmergekeepsclientverseNav9e10/serververseService4170+verseModel40ef;349bindingsmatch/fourinheritedissues/activationfalse. Remainingtestfailurescarriedexact; notwholebackendgreen.
+**SERVER DELTA DONE:** SR-CHANNEL-KIND-01 alias gap from #977 resolved. One effective string per field is checked and inserted: first nonempty snake, then camel, then default. Published constrained PW109/109; exact old7c4 service negative106/109 (three500s); unchanged independent probes111/111 (was108/111), all channel rows/xmin unchanged on refusal. Consumer02a61 freeze9813/9813 + operations18/18. Seven input hashes and2153 backend blobs match before/after. Legal by-path merge349 bindings/four inherited issues/activationfalse; new verseService20955d70, clientverseNav9e10, verseModel40ef. Runbook/statement re-pointed625ad32b. Migrations unchanged/unapplied; all other #977 cumulative passes carry. No broad rerun; supplied2925/2931 remains six inherited failures.
 
-**ONLY SERVER FINDING:** createchannelvalidationuses snake??camel then skips emptystring; insertionuses snake||camel||default. Bodies read_policy:"",readPolicy:"everyone" (andwrite/postingequivalents) bypass400validation. OriginalPWstubwithoutpolicyCHECKsreturns201/invalidrow; withrecorded3policyCHECKsreturns500/attemptedINSERT/rows+xminunchanged. **No productioninvalidrow/privacyclaim**; declaredformunaffected. Twoindependentruns108pass3fail,4newboundariespassinclmod403. Request normalizeeffectivevaluesonce/testall3aliases+defaults/refusebeforeinsert; includeconstraintsinfixture. P2nextservercorrection, noownerblock/migration/freezeexpansion. CanonicalSR-CHANNEL-KIND-01nominalpassbutclosurewithheld. Allotherpassescarry;newsource+redeclarethenonlyaliasdelta review.
+**SERVER NEXT:** re-declare server-complete on exact5f938b1e; coordinator records server contract/freeze milestones. Candidate must postdate final server+ios sources. No required server finding remains. Deferred G cells, production prerequisites and owner acceptance remain open. Review report `stage2/imac/server-review-5f938b1e.md`, evidence sibling; snapshot `.b6-builds/server review 5f938b1e`. run-review.py groups published/negative/independent/legal/freeze/operations. EmbeddedPG18.4/REST subset/injected identity/storage doubles; all engines off. Prior cumulative review58d421ac carries31focused/14declarations/80RI/9item14 and migration sensitivity/runtime proofs.
 
-**SERVER EVIDENCE:** stage2/imac/server-review-7c4e6cc4.md and -evidence/; snapshot `.b6-builds/server review 7c4e6cc4`. readREADME/run-review.py/independent-channel-probes.txt+constraints.txt,rawindependent/constrainedlogs. EmbeddedPG18.4/RESTsubset/authinjected/storage doubles. Item14initialnestedGitandSQLASCIIerrorsretained;GIT_DIR+WORK_TREEandlocaleonlycorrectreviewenvironment;final9pass. No liveenv/DB/build/install/daemon. Broad2925/2931supplied6failuresdistinctfrom6obsolete/timingcontractassertionsclassifiedturn29. Enginesoff. Server#975declared7c4beforethisreview; requirescorrectedexactsource declaration. Report/indexcontextonly.
+**OWNER PHONE STEERING THIS TURN:** asked connected? CoreDevice says connected iPhone11. Asked to raise automation prompt, then said disregard if not required. check_go('ios-automation') was denied: unknown/not allowed action for server-review (allows ios-build/ios-install). No runner start, tap, install or OS change. WDA was off; leave off. This source review needs no phone. Physical CP09 still waits on #974; resume through proper phone task/established gate, never repeat unsupported action. Owner already expressed willingness to enter prompt; no need to ask permission again when phone work resumes.
 
 **PHONE CHECKPOINT (unchanged, separate task):**
 
@@ -22,19 +22,21 @@
 
 **DONE C/I ONLY:** both productdiffsindependentlyread; focusedcp09-parity11/11. All349legalbindingsmatch,verseNavLF9e10b7e9; artifactguardpass/fourinheritedreadinessissues/activationAllowedfalse. No repeatneeded. ProposeLEGAL-EOLsource-reviewedonly, curator/hubretainsource-fixedpendingphone. Kit123/123/readallrequestedtext. No D/Onewproof. No iOStablecellchanged.
 
+**BUILD RETRY (#974 coordinator):** next phone build uses a full exact android git worktree, as for3cb50089, then guard/Vite/cap sync/Xcode. Previous partial snapshot errors are harness failures; do not reuse its incomplete build setup.
+
 **PHONE SNAPSHOT:** `.b6-builds/cp09-round-02a61e7b`; A=`.b6-builds/cp09-02a61e7b-artifacts`; E=`docs/reports/verse-batch6/stage2/imac/cp09-02a61e7b-evidence`. Two failedordinaryattempts(noapp): wrongdependencylinkfixed;VitecloseBundlemissingindex. Boundfiles/rootpackage/scriptsnowpresent349guardpass;buildresolutionpending. GateordinarybuildfirstthenexactCP09fixture(VITE_MOBILE_BUNDLED1); nooldCP00/CRLFworkaround. Helperpreparationonly. See02a61review.
 
-**CURRENT PHONE:** exactpreviousac94ordinaryZIP **3cb500894ef64bcf12c25d0af3669c17cd29947a89f3dba2768ac7d344840d49**, installedURL318F4382-C5F2-42E7-A8A2-98DA5CFE1190/ordinary.app; sameURLfresh. UnderlyingFeed; systemXCTestoverlay. Fresh/me200account28/3draft+3failed/0mutation/all6exact/journaleaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070/push/durableexact. E/preservation-preinstall+storage-checkpoint+checkpoint.json. No newassetreadback; prior152/152carry. WDA/runner/ports/holdernull. Nextinstallfreshpreservationagain; preservedexistingordinary no restorecurrentlyneeded.
+**CURRENT PHONE:** exactpreviousac94ordinaryZIP **3cb500894ef64bcf12c25d0af3669c17cd29947a89f3dba2768ac7d344840d49**, installedURL318F4382-C5F2-42E7-A8A2-98DA5CFE1190/ordinary.app; sameURLfresh. UnderlyingFeed; systemXCTestoverlay. Fresh/me200account28/3draft+3failed/0mutation/all6exact/journaleaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070/push/durableexact. E/preservation-preinstall+storage-checkpoint+checkpoint.json. Prior152/152assetscarry. WDA/runner/ports/holdernull. Nextinstallfreshpreservationagain; preservedexistingordinary no restorecurrentlyneeded.
 
 **CARRIED ac94:** CP05IOS01/02/comments recovery reviewedinstalledscoped. FullhostReaderrefusals/draftguard/return,HubCSS200Save/Backedge (entryclippedfinding),Showcaseoperationsreturn observed. Informationpages/tiers/Health/Activity/About earlierpasses.72iOScells/587Androidcells unchanged; CP0607-IOS-PROOF-01 remainingper-fieldsuccess/shortcuts/Main/OSinventory. CP07CURATOR01,HUBSCROLL01 at02a61source-fixedonly. AndroidCP09newP2report/SetupBacksuppliednotiPhonereproduced. FullCP09/ownerusabilityacceptance remainunclaimed. Unchangedtests58/build17/18/9813carryfromprior; avoidrerun.
 
-**SERVER NEXT:** lastfullpassca65; cumulative7c4review abovehasoneP2. Finalcandidateafterfinalserver+iossources; no batchclosure.
+**SERVER STATUS:** final5f938b1e passes delta plus carried cumulative evidence. Final candidate follows final server and iOS sources; no batch closure.
 
 **Untracked preserved:** `.b6-builds/`; docs/reports/main-batch5/ios/device-readiness-20261020.md; docs/reports/verse-batch6/imac/device-reconnect-20261021T050619Z.md,20261022T013205Z.md,20261022T031549Z.md.
 
 ## 2 READ FIRST
 
-- Current `stage2/imac/server-review-7c4e6cc4.md`, `server-review-7c4e6cc4-evidence/`: independent failures, run-review.py, assembly-legal-merge.json, migration-hashes.json; context report paths relative to docs/reports/verse-batch6.
+- Current `stage2/imac/server-review-5f938b1e.md` and evidence; previous cumulative `stage2/imac/server-review-7c4e6cc4.md`, `server-review-7c4e6cc4-evidence/`: independent failures, run-review.py, assembly-legal-merge.json, migration-hashes.json; context report paths relative to docs/reports/verse-batch6.
 
 - Current `docs/reports/verse-batch6/stage2/imac/cp09-02a61e7b-review.md`, E/checkpoint.json,source-verification.json,legal-guard.json,tests-parity.txt; scriptsarepreparationnotexecutedphysicalproof.
 - Previous `stage2/imac/cp0607-ac94b2eb-review.md` and evidence(fullflow.py/phone.py/retry3-*),72rowstage2/android/cp0607-setting-proof-table.md.
@@ -59,6 +61,8 @@ Keyboardcontract anchoredsheetstays, field/actionfloat. EarlierReader/Showcase/G
 
 ## 4 TURN LOG
 
+-27Oct #9795f938delta PASS: PW109/109, negative106/109, own111/111, freeze9813/ops18; legal349/four inherited. No required server finding remains. Owner connected/prompt query; denied unsupported gate, owner withdrew unnecessary prompt; WDAoff.
+
 -27Oct #9717c4finalserver: CHANGESREQUIREDoneP2aliasprecedence;104PW/80RI/9item14/31focusedpass;independent108pass3failbothshapes;legal349/fourinherited;no phone. Othercumulativepassescarry.
 
 -27Oct #96602a61CP09: source11/11/legal349pass/fourinherited. Zero installs/nativeinputs; repeated XCTestpasscode prompt stopsphysical. Oldordinary3cb50089 remains/account28/all6exact. WDAoff/locknull; ownerauthorize thenresume entire approvedchunk. Two localbuildfailures retained.
@@ -66,10 +70,5 @@ Keyboardcontract anchoredsheetstays, field/actionfloat. EarlierReader/Showcase/G
 -27Oct #955directretry3: XCTestauthorized; fullhostReader/HubCSS200/Showcase returns observed; CURATOR01+HUBSCROLL01P2candidate. Ordinary3cb50089 restored152/152/account28/all6exact/Feed/WDAoff.72rowtable587Androidcells exact. CHANGESREQUIREDac94; no productedits/owneracceptance.
 
 
--27Oct #955a2: accountpromptresolved; freshsamefixtureURL/account28/all6rows/push/durable. WDAfailedautomationtimeout; DVTactualXCTestpasscodeprompt. Zero appbuild/install/testinput;WDAoff/locknull. Ownerpasscode prerequisite. BUILD01aliasLEGAL-EOL01P2.
 
--26Oct #921ca65PASS:RESOPS01/02/03+PHASE602;PG74+4/HTTP9/fixtures152/freeze9813.
--26Oct #913e085CHANGES:RESOPSprivacy/held/partial;HTTP1/4;rawfailsretained.
--26Oct #905000327PASS cumulative8952;packs59/readiness109/PG88/resource55/design31.
--26Oct #8993c2fCP04CHANGES:IOS01offscreenroles/02discardednote;ordinary21f2installed;6rowpreserved.
 -Prior reports/index/git retain full history; never repeat unchanged proofs.

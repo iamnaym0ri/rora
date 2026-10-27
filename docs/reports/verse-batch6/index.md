@@ -121,6 +121,8 @@ Order of operations:
 
 ## iMac
 
+- **27 Oct corrected final server5f938b1e: REVIEW PASS.** SR-CHANNEL-KIND-01 alias boundary closed by one effective-value resolver. PW109/109; old-service negative106/109; unchanged independent probes111/111. Freeze9813/ops18; legal349 bindings/four inherited issues. All other #977 passes carry; server-complete can be re-declared on exact5f938b1e. [Review](stage2/imac/server-review-5f938b1e.md), [evidence](stage2/imac/server-review-5f938b1e-evidence/).
+
 - **27Oct finalserver7c4e6cc4: CHANGES REQUIRED, one P2 alias boundary.** Cumulativeca65→S2-25..28:31focused,14declaration,104PW/80RI/9item14 pass; freeze9813/18/17/150/18/36/8. Legal349bindings/fourinherited;tenSQLhashesunchanged. SR-CHANNEL-KIND-01 checks snake??camel but writes snake||camel: empty snake/invalidcamel gives500 with documentedconstraints; rows unchanged. Independent108/111 retains3failures. Otherpassescarry; sourcecorrection/redeclarationneeded. No phone/product edits. [Review](stage2/imac/server-review-7c4e6cc4.md), [evidence](stage2/imac/server-review-7c4e6cc4-evidence/).
 
 - **27Oct02a61e7b #966 CP09 checkpoint: owner XCTest prerequisite, no verdict.** Source11/11 and legal349 bindings pass/four inherited issues. Two incomplete local builds; zero install/native input/OS change. Prior ordinary3cb50089 remains, account28/all6rows/push/durable exact, underlyingFeed; WDAoff/locknull. Finish the approved CP09 chunk after owner authorization; finalios-source pending. [Checkpoint](stage2/imac/cp09-02a61e7b-review.md), [receipt](stage2/imac/cp09-02a61e7b-evidence/checkpoint.json).

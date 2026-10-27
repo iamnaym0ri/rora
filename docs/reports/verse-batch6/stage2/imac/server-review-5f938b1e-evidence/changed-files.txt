@@ -1,0 +1,10 @@
+backend-logic/tests/verseB6S2CommandPanelWritesPgProof.mjs
+backend-logic/verseArch/verseService.js
+docs/batch6/agent-context/server.md
+docs/reports/verse-batch6/contracts.md
+docs/reports/verse-batch6/index.md
+docs/reports/verse-batch6/stage2/evidence/s2-r2-turn40-tests.txt
+docs/reports/verse-batch6/stage2/release-proposal-stage2.md
+docs/reports/verse-batch6/stage2/server/cp-r2-turn40.md
+docs/reports/verse-batch6/stage2/server/server-complete-statement.md
+shared/legal/release.json
