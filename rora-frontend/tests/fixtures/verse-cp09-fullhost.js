@@ -1,0 +1,56 @@
+// Synthetic app-host transport. No production fetches; predecessor is deny-default.
+import axios from 'axios';
+import data from './verse-b6-device-data.json';
+import compiled from './verse-cp0607-payloads.json';
+const q=new URLSearchParams(location.search), variant=q.get('variant'), prior=axios.defaults.adapter;
+const files=import.meta.glob('../../../shared/contracts/verseCommandPanel/v1/fixtures/*.json',{eager:true,import:'default'});
+const wire=name=>structuredClone(Object.entries(files).find(([p])=>p.endsWith('/'+name+'.json'))[1].body);
+const proof=window.__CP09_FULL__={requests:[],data};
+for(const v of data.variants){
+  v.recipe=v.channelHub?'channel_hub':v.showcase?'showcase_wall':'reader';
+  const manifest=compiled[v.recipe].manifest, entry=v.responses['/verses/enter/'+v.slug].data;
+  entry.manifest.runtime.commandPanel=structuredClone(manifest.runtime.commandPanel);
+  if(entry.verse.manifest)entry.verse.manifest.runtime.commandPanel=structuredClone(manifest.runtime.commandPanel);
+  const state=v.responses[`/verses/${v.id}/recipeState`]?.data;
+  if(state){const steps=manifest.recipe.firstRunTasks.map((s,i)=>({...s,done:i<2?true:i===2?null:false,basis:'observed'}));Object.assign(state.recipe_state||state,{setup_progress:steps,setup_summary:{total:steps.length,done:2,unknown:1,remaining:steps.length-3,steps}});}
+}
+axios.defaults.adapter=async c=>{
+  const p=new URL(c.url,location.href).pathname, method=(c.method||'get').toLowerCase(), body=typeof c.data==='string'?JSON.parse(c.data):c.data;
+  proof.requests.push({path:p,method,body,params:c.params});
+  const ok=data=>({status:200,data:structuredClone(data),headers:{},config:c});
+  const fail=(status,data)=>{throw Object.assign(new Error('Synthetic refusal'),{response:{status,data},config:c});};
+  const v=data.variants.find(v=>p.startsWith(`/verses/${v.id}/`)||p===`/verses/enter/${v.id}`||p===`/verses/enter/${v.slug}`||p.startsWith(`/rora/main/verses/${v.id}/`));
+  if(!v)return prior(c);
+  const base=`/verses/${v.id}`,runtime=v.responses[base+(v.showcase?'/showcase/runtime':'/reader/runtime')]?.data.runtime;
+  if(p.endsWith('/operational-telemetry')){const telemetry=wire('insights.'+(v.channelHub?'channel-hub':v.showcase?'showcase':'reader')).telemetry;if(c.params?.scope==='diagnostics')telemetry.health={version:1,current:[],history:[],summary:wire('health.summary.stale').summary};return ok({telemetry});}
+  if(p.endsWith('/admin/audit'))return ok({audit:{available:true,entries:[{id:1,summary:'Updated the Verse description',activity:{kind:'authored',actor:{kind:'person',userId:1001},target:{type:'verse',id:v.id},at:'2026-10-26T12:00:00Z'}},{id:2,summary:'Recipe configuration checked',activity:{kind:'system',actor:{kind:'system'},at:'2026-10-26T12:00:00Z'}}]}});
+  if(p.endsWith('/engagement-settings')){if(method==='patch')v.comments=body.commentsMembersOnly;return ok({commentsMembersOnly:!!v.comments});}
+  if(p.endsWith('/admin/config')&&method==='patch'){
+    const b=body.builder_config||{};
+    if(b.reader)Object.assign(runtime.identity,{title:b.reader.displayName,description:b.reader.description});
+    if(b.tagline!==undefined)runtime.identity.statement=b.tagline;
+    return ok({ok:true,builder_config:b});
+  }
+  if(p.endsWith('/reader/notes')&&method==='put'){
+    if(variant==='note-refused')fail(422,{code:'content_refused',details:{noteId:body.notes[1]?.id}});
+    runtime.identity.notes=body.notes;return ok({notes:body.notes});
+  }
+  if(p.endsWith('/reader/curator/me')&&method==='patch'){
+    if(variant==='curator-refused')fail(422,{code:'content_refused'});
+    Object.assign(runtime.identity.curator,body);return ok({curator:runtime.identity.curator});
+  }
+  if(p.endsWith('/reader/curator/favourites')&&method==='put'){
+    if(variant==='curator-refused')fail(503,{});
+    runtime.identity.curator.favouriteWorkIds=body.workIds;return ok({favouriteWorkIds:body.workIds});
+  }
+  if(v.channelHub){
+    const rooms=v.responses[base+'/rooms'].data.rooms;
+    const channel=p.match(/\/channels\/(\d+)$/),room=p.match(/\/rooms\/(\d+)$/);
+    if(p===base+'/rooms'&&method==='get')return ok({rooms});
+    if((channel||room)&&method==='patch'){const item=channel?rooms.flatMap(r=>r.channels).find(x=>String(x.id)===channel[1]):rooms.find(r=>String(r.id)===room[1]);if(!item)fail(404,{});Object.assign(item,body);return ok({[channel?'channel':'room']:item});}
+    if(method==='post'&&p===base+'/channels'){const item={id:9991,...body};rooms.find(r=>String(r.id)===String(body.room_id))?.channels.push(item);return ok({channel:item});}
+    if(method==='post'&&p===base+'/rooms'){const item={id:9992,channels:[],...body};rooms.push(item);return ok({room:item});}
+  }
+  if(p.endsWith('/moderation/reports')&&method==='get')return ok({available:true,reports:[],nextCursor:null});
+  return prior(c);
+};

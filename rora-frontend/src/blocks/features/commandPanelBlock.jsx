@@ -547,9 +547,14 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       const target = Array.from(root?.querySelectorAll?.("[data-command-id]") || [])
         .find((element) => element.getAttribute("data-command-id") === String(commandId));
       if (!target) return;
-      target.scrollIntoView?.({ behavior: "smooth", block: "center" });
-      target.setAttribute("tabindex", "-1");
-      try { target.focus?.({ preventScroll: true }); } catch { /* best effort */ }
+      // A long phone form must enter at its task heading, not the centre of
+      // the whole form (which can hide the title and first label at large text).
+      const entry = phonePage
+        ? target.closest('.cp-task-page')?.querySelector('.cp-task-heading h2') || target
+        : target;
+      entry.scrollIntoView?.({ behavior: "auto", block: phonePage ? "start" : "center" });
+      entry.setAttribute("tabindex", "-1");
+      try { entry.focus?.({ preventScroll: true }); } catch { /* best effort */ }
     };
     const frame = typeof requestAnimationFrame === "function"
       ? requestAnimationFrame(focusSurface)
@@ -558,7 +563,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
       else clearTimeout(frame);
     };
-  }, [activeSectionPayload?.focusCommandId, effectiveActiveSection, query]);
+  }, [activeSectionPayload?.focusCommandId, effectiveActiveSection, query, phonePage]);
 
   // Autofocus input on mount.
   useEffect(() => {

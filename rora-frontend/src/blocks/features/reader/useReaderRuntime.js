@@ -1169,11 +1169,17 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         setCuratorEditor(null);
         raiseNotice("Curator profile saved.", "success");
       } else {
+        const describe = (result, label) => {
+          if (result.status === "fulfilled") return `${label} saved.`;
+          const status = Number(result.reason?.response?.status || 0);
+          if ([400, 401, 403, 404, 409, 413, 415, 422, 429].includes(status)) {
+            return `${label} not saved. ${errorMessage(result.reason, "This change was not accepted. Check the details and try again.")}`;
+          }
+          return `${label} couldn't be confirmed.`;
+        };
         setCuratorEditor(value => ({ ...value, busy: false,
           ...(profileSaved ? { avatarChanged: false, stagedAvatarResourceId: null } : {}),
-          error: profileSaved ? "Profile saved. Favourite works could not be confirmed; your choices are kept."
-            : favouritesSaved ? "Favourite works saved. Profile changes could not be confirmed; your edits are kept."
-            : "Neither change could be confirmed. Your edits are kept.",
+          error: `${describe(response, "Profile")} ${describe(favouritesResponse, "Favourite works")} Your edits are kept.`,
         }));
       }
     } catch (err) {
