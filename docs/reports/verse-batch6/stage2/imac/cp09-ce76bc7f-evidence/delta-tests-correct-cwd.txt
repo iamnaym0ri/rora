@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: pending access receipt describes approval without claiming notification or a grant (created)
+ok 1 - pending access receipt describes approval without claiming notification or a grant (created)
+  ---
+  duration_ms: 116.896514
+  type: 'test'
+  ...
+# Subtest: pending access receipt describes approval without claiming notification or a grant (REQUEST_PENDING)
+ok 2 - pending access receipt describes approval without claiming notification or a grant (REQUEST_PENDING)
+  ---
+  duration_ms: 3.684534
+  type: 'test'
+  ...
+# Subtest: permission refusal stays in the form and cannot produce a sent receipt
+ok 3 - permission refusal stays in the form and cannot produce a sent receipt
+  ---
+  duration_ms: 3.024616
+  type: 'test'
+  ...
+# Subtest: no channel produces a truthful destination refusal and no request
+ok 4 - no channel produces a truthful destination refusal and no request
+  ---
+  duration_ms: 3.233793
+  type: 'test'
+  ...
+# Subtest: Setup launches an editor with a return origin; returning restores the task and consumes that origin
+ok 5 - Setup launches an editor with a return origin; returning restores the task and consumes that origin
+  ---
+  duration_ms: 498.115463
+  type: 'test'
+  ...
+# Subtest: Resource Back returns to Setup without a library stop
+ok 6 - Resource Back returns to Setup without a library stop
+  ---
+  duration_ms: 97.902555
+  type: 'test'
+  ...
+# Subtest: Resource Back leaves edit for detail
+ok 7 - Resource Back leaves edit for detail
+  ---
+  duration_ms: 59.78624
+  type: 'test'
+  ...
+# Subtest: Resource Back preserves pending/draft guards (busy=true, dirty=false)
+ok 8 - Resource Back preserves pending/draft guards (busy=true, dirty=false)
+  ---
+  duration_ms: 47.978198
+  type: 'test'
+  ...
+# Subtest: Resource Back preserves pending/draft guards (busy=false, dirty=true)
+ok 9 - Resource Back preserves pending/draft guards (busy=false, dirty=true)
+  ---
+  duration_ms: 54.60819
+  type: 'test'
+  ...
+# Subtest: Resource Back preserves pending/draft guards (busy=false, dirty=false)
+ok 10 - Resource Back preserves pending/draft guards (busy=false, dirty=false)
+  ---
+  duration_ms: 70.963169
+  type: 'test'
+  ...
+# Subtest: S2-28 CHANNEL_FIELD_INVALID is a refusal with the server reason, never saved
+ok 11 - S2-28 CHANNEL_FIELD_INVALID is a refusal with the server reason, never saved
+  ---
+  duration_ms: 0.548772
+  type: 'test'
+  ...
+# Subtest: S2-28 declared kind values and default stay in the server vocabulary
+ok 12 - S2-28 declared kind values and default stay in the server vocabulary
+  ---
+  duration_ms: 0.21694
+  type: 'test'
+  ...
+# Subtest: S2-28 declared writePolicy values and default stay in the server vocabulary
+ok 13 - S2-28 declared writePolicy values and default stay in the server vocabulary
+  ---
+  duration_ms: 0.297867
+  type: 'test'
+  ...
+# Subtest: S2-28 declared readPolicy values and default stay in the server vocabulary
+ok 14 - S2-28 declared readPolicy values and default stay in the server vocabulary
+  ---
+  duration_ms: 0.368771
+  type: 'test'
+  ...
+# Subtest: S2-28 declared postingMode values and default stay in the server vocabulary
+ok 15 - S2-28 declared postingMode values and default stay in the server vocabulary
+  ---
+  duration_ms: 0.148659
+  type: 'test'
+  ...
+# Subtest: Image read 503 remains unknown until explicit successful retry
+ok 16 - Image read 503 remains unknown until explicit successful retry
+  ---
+  duration_ms: 421.94119
+  type: 'test'
+  ...
+# Subtest: Image read 404 remains unknown until explicit successful retry
+ok 17 - Image read 404 remains unknown until explicit successful retry
+  ---
+  duration_ms: 112.454425
+  type: 'test'
+  ...
+# Subtest: Image read 403 remains unknown until explicit successful retry
+ok 18 - Image read 403 remains unknown until explicit successful retry
+  ---
+  duration_ms: 56.355699
+  type: 'test'
+  ...
+# Subtest: Image read 429 remains unknown until explicit successful retry
+ok 19 - Image read 429 remains unknown until explicit successful retry
+  ---
+  duration_ms: 90.467731
+  type: 'test'
+  ...
+# Subtest: Image read network remains unknown until explicit successful retry
+ok 20 - Image read network remains unknown until explicit successful retry
+  ---
+  duration_ms: 53.848163
+  type: 'test'
+  ...
+# Subtest: Malformed successful read is not an empty set: {}
+ok 21 - Malformed successful read is not an empty set: {}
+  ---
+  duration_ms: 93.972568
+  type: 'test'
+  ...
+# Subtest: Malformed successful read is not an empty set: {"showcase":null}
+ok 22 - Malformed successful read is not an empty set: {"showcase":null}
+  ---
+  duration_ms: 27.134766
+  type: 'test'
+  ...
+# Subtest: Malformed successful read is not an empty set: {"showcase":[]}
+ok 23 - Malformed successful read is not an empty set: {"showcase":[]}
+  ---
+  duration_ms: 84.582528
+  type: 'test'
+  ...
+# Subtest: Malformed successful read is not an empty set: {"showcase":"unknown"}
+ok 24 - Malformed successful read is not an empty set: {"showcase":"unknown"}
+  ---
+  duration_ms: 36.138782
+  type: 'test'
+  ...
+# Subtest: An explicit valid empty image envelope is empty, not a read failure
+ok 25 - An explicit valid empty image envelope is empty, not a read failure
+  ---
+  duration_ms: 38.564195
+  type: 'test'
+  ...
+# Subtest: Lifecycle request names its action: verse.leave
+ok 26 - Lifecycle request names its action: verse.leave
+  ---
+  duration_ms: 0.551919
+  type: 'test'
+  ...
+# Subtest: Lifecycle request names its action: verse.archive
+ok 27 - Lifecycle request names its action: verse.archive
+  ---
+  duration_ms: 0.139116
+  type: 'test'
+  ...
+# Subtest: Unchanged confirmation callers retain their prior defaults
+ok 28 - Unchanged confirmation callers retain their prior defaults
+  ---
+  duration_ms: 0.168225
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2027.306883

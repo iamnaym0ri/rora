@@ -1,0 +1,698 @@
+{
+  "fullRequests": [
+    {
+      "path": "/rora/main/me",
+      "method": "get"
+    },
+    {
+      "path": "/rora/main/legal/consent-status",
+      "method": "get"
+    },
+    {
+      "path": "/rora/main/settings",
+      "method": "get"
+    },
+    {
+      "path": "/verses/resolve/gallery-homerail-whitecube-owner-v2",
+      "method": "get"
+    },
+    {
+      "path": "/rora/main/me",
+      "method": "get"
+    },
+    {
+      "path": "/verses/9700/recipeState",
+      "method": "get"
+    },
+    {
+      "path": "/verses/enter/9700",
+      "method": "post",
+      "body": {
+        "verseName": "gallery-homerail-whitecube-owner-v2"
+      }
+    },
+    {
+      "path": "/verses/9700/showcase/runtime",
+      "method": "get"
+    },
+    {
+      "path": "/verses/9700/showcase/works",
+      "method": "get",
+      "params": {
+        "limit": 24
+      },
+      "response": {
+        "ok": true,
+        "works": [
+          {
+            "id": "8101",
+            "showcase": {
+              "kind": "work",
+              "title": "Tidewrack No. 3",
+              "statement": "A study of salt and erosion along the north jetty, made across three winters.",
+              "medium": "Oil on linen",
+              "year": "2024",
+              "series": "Tidewrack",
+              "credits": "Studio Vey",
+              "featured": true,
+              "displayOrder": null,
+              "publishedAt": "2026-08-01T04:00:00.000Z",
+              "resourceIds": [
+                "res-press"
+              ],
+              "coverResourceId": null,
+              "client": "",
+              "location": "",
+              "dimensions": "",
+              "processNote": ""
+            },
+            "visibility": "public",
+            "image": {
+              "kind": "legacy_public",
+              "src": "/fixture-art/I-1600x900.svg",
+              "width": 1600,
+              "height": 900
+            },
+            "caption": "",
+            "createdAt": "2026-08-01T04:00:00.000Z",
+            "updatedAt": "2026-08-09T01:00:00.123456Z",
+            "viewCount": 17,
+            "artist": {
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "subaccountId": "9601"
+            }
+          },
+          {
+            "id": "8102",
+            "showcase": {
+              "kind": "work",
+              "title": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+              "statement": "This work began as a set of tidal rubbings taken on the north jetty over three winters. The surface was built up in thin glazes and then scraped back until only the salt line remained, which is the part of the story the picture keeps and the notebooks do not. It was finished in a borrowed studio during a week of storms, and the last mark was made with the flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed. ",
+              "medium": "Mixed media on panel",
+              "year": "2025",
+              "series": "Long Horizons",
+              "credits": "Studio Vey, with printing by North Atelier and framing by Coastline Editions",
+              "featured": false,
+              "displayOrder": null,
+              "publishedAt": "2026-08-01T04:00:00.000Z",
+              "resourceIds": [],
+              "coverResourceId": null,
+              "client": "A commissioning body with a very long institutional name indeed",
+              "location": "Shown at the North Atelier project space, second floor east gallery",
+              "dimensions": "220 \u00d7 180 cm (framed)",
+              "processNote": "A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. "
+            },
+            "visibility": "public",
+            "image": {
+              "kind": "legacy_public",
+              "src": "/fixture-art/II-900x1400.svg",
+              "width": 900,
+              "height": 1400
+            },
+            "caption": "",
+            "createdAt": "2026-07-28T04:00:00.000Z",
+            "updatedAt": "2026-08-09T01:00:00.123456Z",
+            "viewCount": 17,
+            "artist": {
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "subaccountId": "9601"
+            }
+          },
+          {
+            "id": "8103",
+            "showcase": {
+              "kind": "work",
+              "title": "Untitled (Green Field)",
+              "statement": "",
+              "medium": "Gouache",
+              "year": "2025",
+              "series": "",
+              "credits": "",
+              "featured": false,
+              "displayOrder": null,
+              "publishedAt": "2026-08-01T04:00:00.000Z",
+              "resourceIds": [],
+              "coverResourceId": null,
+              "client": "",
+              "location": "",
+              "dimensions": "",
+              "processNote": ""
+            },
+            "visibility": "public",
+            "image": {
+              "kind": "legacy_public",
+              "src": "/fixture-art/III-1200x1200.svg",
+              "width": 1200,
+              "height": 1200
+            },
+            "caption": "",
+            "createdAt": "2026-07-24T04:00:00.000Z",
+            "updatedAt": "2026-08-09T01:00:00.123456Z",
+            "viewCount": 17,
+            "artist": {
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "subaccountId": "9601"
+            }
+          },
+          {
+            "id": "8104",
+            "showcase": {
+              "kind": "work",
+              "title": "Winter Ledger",
+              "statement": "A page from the studio ledger, kept every winter since 2019.",
+              "medium": "Ink on paper",
+              "year": "2023",
+              "series": "Tidewrack",
+              "credits": "",
+              "featured": false,
+              "displayOrder": null,
+              "publishedAt": "2026-08-01T04:00:00.000Z",
+              "resourceIds": [],
+              "coverResourceId": null,
+              "client": "",
+              "location": "",
+              "dimensions": "",
+              "processNote": ""
+            },
+            "visibility": "public",
+            "image": {
+              "kind": "unavailable",
+              "reason": "legacy_protected",
+              "width": null,
+              "height": null
+            },
+            "caption": "",
+            "createdAt": "2026-07-20T04:00:00.000Z",
+            "updatedAt": "2026-08-09T01:00:00.123456Z",
+            "viewCount": 17,
+            "artist": {
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "subaccountId": "9601"
+            }
+          },
+          {
+            "id": "8105",
+            "showcase": {
+              "kind": "work",
+              "title": "Members Preview",
+              "statement": "Shown to members first.",
+              "medium": "Gouache",
+              "year": "2025",
+              "series": "",
+              "credits": "",
+              "featured": false,
+              "displayOrder": null,
+              "publishedAt": "2026-08-01T04:00:00.000Z",
+              "resourceIds": [],
+              "coverResourceId": null,
+              "client": "",
+              "location": "",
+              "dimensions": "",
+              "processNote": ""
+            },
+            "visibility": "followers",
+            "image": {
+              "kind": "legacy_public",
+              "src": "/fixture-art/IV-1400x1000.svg",
+              "width": 1400,
+              "height": 1000
+            },
+            "caption": "",
+            "createdAt": "2026-07-16T04:00:00.000Z",
+            "updatedAt": "2026-08-09T01:00:00.123456Z",
+            "viewCount": 17,
+            "artist": {
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "subaccountId": "9601"
+            }
+          },
+          {
+            "id": "8106",
+            "showcase": {
+              "kind": "work",
+              "title": "Unreleased Draft",
+              "statement": "Not for release.",
+              "medium": "Ink",
+              "year": "2025",
+              "series": "",
+              "credits": "",
+              "featured": false,
+              "displayOrder": null,
+              "publishedAt": "2026-08-01T04:00:00.000Z",
+              "resourceIds": [],
+              "coverResourceId": null,
+              "client": "",
+              "location": "",
+              "dimensions": "",
+              "processNote": ""
+            },
+            "visibility": "private",
+            "image": {
+              "kind": "legacy_public",
+              "src": "/fixture-art/X-1000x1250.svg",
+              "width": 1000,
+              "height": 1250
+            },
+            "caption": "",
+            "createdAt": "2026-07-12T04:00:00.000Z",
+            "updatedAt": "2026-08-09T01:00:00.123456Z",
+            "viewCount": 17,
+            "artist": {
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "subaccountId": "9601"
+            }
+          }
+        ],
+        "nextCursor": null,
+        "meta": {
+          "loaded": 6,
+          "pageSize": 24,
+          "series": null
+        }
+      }
+    },
+    {
+      "path": "/verses/9700/resources",
+      "method": "get",
+      "params": {
+        "scope_type": "verse"
+      },
+      "response": {
+        "ok": true,
+        "resources": [
+          {
+            "id": "res-statement",
+            "resource_type": "text",
+            "title": "Wall Statement",
+            "description": "Exhibition statement.",
+            "url": null,
+            "visibility": "owner_only",
+            "metadata": {
+              "body": "Statement body for the wall."
+            }
+          },
+          {
+            "id": "res-press",
+            "resource_type": "link",
+            "title": "Press Link",
+            "description": "A public press link.",
+            "url": "https://example.com/press",
+            "visibility": "public",
+            "metadata": {}
+          },
+          {
+            "id": "res-kit",
+            "resource_type": "pdf",
+            "title": "Press Kit",
+            "description": "Images, captions and a short biography.",
+            "url": null,
+            "visibility": "public",
+            "metadata": {}
+          },
+          {
+            "id": "res-cred",
+            "resource_type": "file",
+            "title": "Credits.txt",
+            "description": "Full credit list.",
+            "url": null,
+            "visibility": "followers",
+            "metadata": {}
+          }
+        ],
+        "viewer": {
+          "viewerCanManage": true,
+          "canManage": true,
+          "canCreate": true
+        }
+      }
+    },
+    {
+      "path": "/verses/settings",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9700
+      }
+    },
+    {
+      "path": "/verses/9700/moderation/reports",
+      "method": "post",
+      "body": {
+        "target_type": "verse",
+        "reason": "spam",
+        "details": "Isolated Showcase report destination."
+      },
+      "response": {
+        "available": true,
+        "report": {
+          "id": 900001,
+          "status": "open",
+          "target_type": "verse",
+          "reason": "spam",
+          "details": "Isolated Showcase report destination."
+        }
+      }
+    }
+  ],
+  "textAdjust": "auto",
+  "at": "2026-10-27T10:27:40.435Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/gallery-homerail-whitecube-owner-v2?reset=1&verse=gallery-homerail-whitecube-owner-v2&tier=member",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgba(255, 255, 255, 0.92)",
+    "boxShadow": "none"
+  },
+  "body": "White Cube homeRail V2\nFeatured Work\nTidewrack No. 3\nOil on linen \u00b7 2024\nMara Vale\n\nPaintings and works on paper from a coastal studio.\n\nWorks\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel \u00b7 2025\nMara Vale\nUntitled (Green Field)\nGouache \u00b7 2025\nMara Vale\nThis work's image is being moved to protected storage.\nWinter Ledger\nInk on paper \u00b7 2023\nMara Vale\nMembers Preview\nGouache \u00b7 2025\nMara Vale\nUnreleased Draft\nInk \u00b7 2025\nMara Vale\nSeries\nTidewrack\n2 works\nLong Horizons\n1 works",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": "Open Tidewrack No. 3",
+      "text": "Tidewrack No. 3Oil on linen \u00b7 2024Mara Vale",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 170,
+        "width": 414,
+        "height": 322.65625,
+        "top": 170,
+        "right": 414,
+        "bottom": 492.65625,
+        "left": 0
+      }
+    },
+    {
+      "label": "All works",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 354,
+        "y": 526.953125,
+        "width": 44,
+        "height": 44,
+        "top": 526.953125,
+        "right": 398,
+        "bottom": 570.953125,
+        "left": 354
+      }
+    },
+    {
+      "label": "Open An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+      "text": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking LayoutMixed media on panel \u00b7 2025Mara Vale",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 580.953125,
+        "width": 185,
+        "height": 371.03125,
+        "top": 580.953125,
+        "right": 201,
+        "bottom": 951.984375,
+        "left": 16
+      }
+    },
+    {
+      "label": "Open Untitled (Green Field)",
+      "text": "Untitled (Green Field)Gouache \u00b7 2025Mara Vale",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 213,
+        "y": 580.953125,
+        "width": 185,
+        "height": 371.03125,
+        "top": 580.953125,
+        "right": 398,
+        "bottom": 951.984375,
+        "left": 213
+      }
+    },
+    {
+      "label": "Open Winter Ledger",
+      "text": "This work's image is being moved to protected storage.Winter LedgerInk on paper \u00b7 2023Mara Vale",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 963.984375,
+        "width": 185,
+        "height": 226.21875,
+        "top": 963.984375,
+        "right": 201,
+        "bottom": 1190.203125,
+        "left": 16
+      }
+    },
+    {
+      "label": "Open Members Preview",
+      "text": "Members PreviewGouache \u00b7 2025Mara Vale",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 213,
+        "y": 963.984375,
+        "width": 185,
+        "height": 226.21875,
+        "top": 963.984375,
+        "right": 398,
+        "bottom": 1190.203125,
+        "left": 213
+      }
+    },
+    {
+      "label": "Open Unreleased Draft",
+      "text": "Unreleased DraftInk \u00b7 2025Mara Vale",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 1202.203125,
+        "width": 185,
+        "height": 226.21875,
+        "top": 1202.203125,
+        "right": 201,
+        "bottom": 1428.421875,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Tidewrack2 works",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 1478.8125,
+        "width": 382,
+        "height": 46,
+        "top": 1478.8125,
+        "right": 398,
+        "bottom": 1524.8125,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Long Horizons1 works",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 1524.8125,
+        "width": 382,
+        "height": 46,
+        "top": 1524.8125,
+        "right": 398,
+        "bottom": 1570.8125,
+        "left": 16
+      }
+    },
+    {
+      "label": "Wall",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 812,
+        "width": 71.59375,
+        "height": 44,
+        "top": 812,
+        "right": 83.59375,
+        "bottom": 856,
+        "left": 12
+      }
+    },
+    {
+      "label": "Works",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 91.59375,
+        "y": 812,
+        "width": 71.59375,
+        "height": 44,
+        "top": 812,
+        "right": 163.1875,
+        "bottom": 856,
+        "left": 91.59375
+      }
+    },
+    {
+      "label": "Series",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 171.1875,
+        "y": 812,
+        "width": 71.59375,
+        "height": 44,
+        "top": 812,
+        "right": 242.78125,
+        "bottom": 856,
+        "left": 171.1875
+      }
+    },
+    {
+      "label": "Studio Materials",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 250.78125,
+        "y": 812,
+        "width": 71.59375,
+        "height": 44,
+        "top": 812,
+        "right": 322.375,
+        "bottom": 856,
+        "left": 250.78125
+      }
+    },
+    {
+      "label": "Artist",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 330.375,
+        "y": 812,
+        "width": 71.59375,
+        "height": 44,
+        "top": 812,
+        "right": 401.96875,
+        "bottom": 856,
+        "left": 330.375
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/gallery-homerail-whitecube-owner-v2"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9700/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/9700"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9700/showcase/runtime"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/I-1600x900.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/II-900x1400.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/III-1200x1200.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/IV-1400x1000.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/X-1000x1250.svg"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings"
+  ]
+}

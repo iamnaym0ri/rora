@@ -1,0 +1,3 @@
+{"capture": "r2-r4-fresh-runtime", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgba(255, 255, 255, 0.92)", "boxShadow": "none"}}
+{"capture": "r4-fresh-feature-visible", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BUTTON", "rect": {"x": 351, "y": 503, "width": 44, "height": 44, "top": 503, "right": 395, "bottom": 547, "left": 351}, "outline": "3px none rgb(81, 79, 75)", "boxShadow": "none"}}
+{"check": "fresh work remains featured", "pass": true}

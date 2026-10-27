@@ -1,0 +1,1223 @@
+{
+  "textAdjust": "auto",
+  "at": "2026-10-27T10:15:41.780Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&family=cp04&recipe=channel_hub&tier=mod",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "H2",
+    "rect": {
+      "x": 76,
+      "y": 170.703125,
+      "width": 318,
+      "height": 28.59375,
+      "top": 170.703125,
+      "right": 394,
+      "bottom": 199.296875,
+      "left": 76
+    },
+    "outline": "3px none rgb(240, 245, 244)",
+    "boxShadow": "none"
+  },
+  "body": "\u2039\nCommand Panel\n>_\n\nFixture community\n\nMod persona\n\nModerator\n\nModerators cannot act on peers or the owner.\n\nReport member",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 52,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "right": 60,
+        "bottom": 96,
+        "left": 16
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 163,
+        "width": 44,
+        "height": 44,
+        "top": 163,
+        "right": 64,
+        "bottom": 207,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Report member",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 313,
+        "width": 374,
+        "height": 64,
+        "top": 313,
+        "right": 394,
+        "bottom": 377,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 109,
+        "width": 414,
+        "height": 787,
+        "top": 109,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 787,
+      "clientHeight": 787
+    }
+  ],
+  "requests": [
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "response": {
+        "members": [
+          {
+            "id": 7,
+            "membership_id": 701,
+            "subaccount_id": 9701,
+            "role": "owner",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-01T00:00:00Z",
+            "display_name": "Owner persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-7"
+            },
+            "restriction": null
+          },
+          {
+            "id": 8,
+            "membership_id": 702,
+            "subaccount_id": 9702,
+            "role": "mod",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-02T00:00:00Z",
+            "display_name": "Mod persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-8"
+            },
+            "restriction": null
+          },
+          {
+            "id": 9,
+            "membership_id": 703,
+            "subaccount_id": 9703,
+            "role": "member",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-03T00:00:00Z",
+            "display_name": "Member persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-9"
+            },
+            "restriction": null
+          },
+          {
+            "id": 10,
+            "membership_id": 704,
+            "subaccount_id": 9704,
+            "role": "member",
+            "custom_role": "helper",
+            "status": "active",
+            "joined_at": "2026-10-04T00:00:00Z",
+            "display_name": "Helper persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-10"
+            },
+            "restriction": null
+          },
+          {
+            "id": 11,
+            "membership_id": 705,
+            "subaccount_id": 9705,
+            "role": "member",
+            "custom_role": "curator",
+            "status": "active",
+            "joined_at": "2026-10-05T00:00:00Z",
+            "display_name": "Curator persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-11"
+            },
+            "restriction": {
+              "mutedUntil": "2026-10-26T10:00:00.000Z"
+            }
+          },
+          {
+            "id": 12,
+            "membership_id": 706,
+            "subaccount_id": 9706,
+            "role": "mod",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-06T00:00:00Z",
+            "display_name": "Mod2 persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-12"
+            },
+            "restriction": null
+          }
+        ],
+        "owner_user_id": 7
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get",
+      "response": {
+        "roles": [
+          {
+            "id": "curator",
+            "label": "Curator",
+            "capabilities": [
+              "verse.resources.manage",
+              "verse.resources.view"
+            ]
+          },
+          {
+            "id": "helper",
+            "label": "Helper",
+            "capabilities": [
+              "verse.members.view",
+              "verse.members.moderate"
+            ],
+            "holderCount": 1
+          }
+        ],
+        "removedRoleIds": [
+          "helper"
+        ],
+        "clearedHolders": {
+          "helper": 1
+        },
+        "outcome": {
+          "state": "completed",
+          "applied": [
+            "roles_saved",
+            "removed_role_cleared_from_holders"
+          ],
+          "notApplied": []
+        },
+        "limit": 8,
+        "grantableCapabilities": [
+          {
+            "key": "verse.access.manage",
+            "label": "Create and revoke invite links",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.analytics.view",
+            "label": "Read Verse analytics",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.chat.write",
+            "label": "Post in Verse chat",
+            "grantedByStanding": false,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.diagnostics.view",
+            "label": "Read this Verse's health and diagnostics",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.members.moderate",
+            "label": "Mute, unmute and remove members",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.members.view",
+            "label": "See the member roster",
+            "grantedByStanding": true,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.moderation.report",
+            "label": "Report content",
+            "grantedByStanding": true,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.moderation.resolve",
+            "label": "Resolve moderation reports",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.moderation.review",
+            "label": "Read the moderation queue",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.recipe.configure",
+            "label": "Configure recipe controls",
+            "grantedByStanding": false,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.resources.manage",
+            "label": "Create, edit and remove Verse resources",
+            "grantedByStanding": false,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.resources.view",
+            "label": "Read Verse resources",
+            "grantedByStanding": true,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.services.view",
+            "label": "See attached services",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          }
+        ],
+        "rolesRevision": "1111111111111111",
+        "traceId": "<trace id>"
+      }
+    },
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "response": {
+        "members": [
+          {
+            "id": 7,
+            "membership_id": 701,
+            "subaccount_id": 9701,
+            "role": "owner",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-01T00:00:00Z",
+            "display_name": "Owner persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-7"
+            },
+            "restriction": null
+          },
+          {
+            "id": 8,
+            "membership_id": 702,
+            "subaccount_id": 9702,
+            "role": "mod",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-02T00:00:00Z",
+            "display_name": "Mod persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-8"
+            },
+            "restriction": null
+          },
+          {
+            "id": 9,
+            "membership_id": 703,
+            "subaccount_id": 9703,
+            "role": "member",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-03T00:00:00Z",
+            "display_name": "Member persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-9"
+            },
+            "restriction": null
+          },
+          {
+            "id": 10,
+            "membership_id": 704,
+            "subaccount_id": 9704,
+            "role": "member",
+            "custom_role": "helper",
+            "status": "active",
+            "joined_at": "2026-10-04T00:00:00Z",
+            "display_name": "Helper persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-10"
+            },
+            "restriction": null
+          },
+          {
+            "id": 11,
+            "membership_id": 705,
+            "subaccount_id": 9705,
+            "role": "member",
+            "custom_role": "curator",
+            "status": "active",
+            "joined_at": "2026-10-05T00:00:00Z",
+            "display_name": "Curator persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-11"
+            },
+            "restriction": {
+              "mutedUntil": "2026-10-26T10:00:00.000Z"
+            }
+          },
+          {
+            "id": 12,
+            "membership_id": 706,
+            "subaccount_id": 9706,
+            "role": "mod",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-06T00:00:00Z",
+            "display_name": "Mod2 persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-12"
+            },
+            "restriction": null
+          }
+        ],
+        "owner_user_id": 7
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get",
+      "response": {
+        "roles": [
+          {
+            "id": "curator",
+            "label": "Curator",
+            "capabilities": [
+              "verse.resources.manage",
+              "verse.resources.view"
+            ]
+          },
+          {
+            "id": "helper",
+            "label": "Helper",
+            "capabilities": [
+              "verse.members.view",
+              "verse.members.moderate"
+            ],
+            "holderCount": 1
+          }
+        ],
+        "removedRoleIds": [
+          "helper"
+        ],
+        "clearedHolders": {
+          "helper": 1
+        },
+        "outcome": {
+          "state": "completed",
+          "applied": [
+            "roles_saved",
+            "removed_role_cleared_from_holders"
+          ],
+          "notApplied": []
+        },
+        "limit": 8,
+        "grantableCapabilities": [
+          {
+            "key": "verse.access.manage",
+            "label": "Create and revoke invite links",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.analytics.view",
+            "label": "Read Verse analytics",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.chat.write",
+            "label": "Post in Verse chat",
+            "grantedByStanding": false,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.diagnostics.view",
+            "label": "Read this Verse's health and diagnostics",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.members.moderate",
+            "label": "Mute, unmute and remove members",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.members.view",
+            "label": "See the member roster",
+            "grantedByStanding": true,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.moderation.report",
+            "label": "Report content",
+            "grantedByStanding": true,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.moderation.resolve",
+            "label": "Resolve moderation reports",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.moderation.review",
+            "label": "Read the moderation queue",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.recipe.configure",
+            "label": "Configure recipe controls",
+            "grantedByStanding": false,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.resources.manage",
+            "label": "Create, edit and remove Verse resources",
+            "grantedByStanding": false,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.resources.view",
+            "label": "Read Verse resources",
+            "grantedByStanding": true,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.services.view",
+            "label": "See attached services",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          }
+        ],
+        "rolesRevision": "1111111111111111",
+        "traceId": "<trace id>"
+      }
+    },
+    {
+      "url": "/verses/71/members/9703/moderate",
+      "method": "post",
+      "body": {
+        "action": "mute",
+        "durationMinutes": 30
+      },
+      "response": {
+        "ok": true,
+        "membership": {
+          "id": 9,
+          "membership_id": 703,
+          "subaccount_id": 9703,
+          "role": "member",
+          "custom_role": null,
+          "status": "active",
+          "joined_at": "2026-10-03T00:00:00Z",
+          "display_name": "Member persona",
+          "username": null,
+          "avatar_url": null,
+          "banner_url": null,
+          "bio": "",
+          "links": [],
+          "metadata": {
+            "identifier": "ch-71-9"
+          },
+          "restriction": {
+            "mutedUntil": "2026-10-27T10:45:29.025Z"
+          }
+        },
+        "auditEventId": 1
+      }
+    },
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "response": {
+        "members": [
+          {
+            "id": 7,
+            "membership_id": 701,
+            "subaccount_id": 9701,
+            "role": "owner",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-01T00:00:00Z",
+            "display_name": "Owner persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-7"
+            },
+            "restriction": null
+          },
+          {
+            "id": 8,
+            "membership_id": 702,
+            "subaccount_id": 9702,
+            "role": "mod",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-02T00:00:00Z",
+            "display_name": "Mod persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-8"
+            },
+            "restriction": null
+          },
+          {
+            "id": 9,
+            "membership_id": 703,
+            "subaccount_id": 9703,
+            "role": "member",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-03T00:00:00Z",
+            "display_name": "Member persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-9"
+            },
+            "restriction": {
+              "mutedUntil": "2026-10-27T10:45:29.025Z"
+            }
+          },
+          {
+            "id": 10,
+            "membership_id": 704,
+            "subaccount_id": 9704,
+            "role": "member",
+            "custom_role": "helper",
+            "status": "active",
+            "joined_at": "2026-10-04T00:00:00Z",
+            "display_name": "Helper persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-10"
+            },
+            "restriction": null
+          },
+          {
+            "id": 11,
+            "membership_id": 705,
+            "subaccount_id": 9705,
+            "role": "member",
+            "custom_role": "curator",
+            "status": "active",
+            "joined_at": "2026-10-05T00:00:00Z",
+            "display_name": "Curator persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-11"
+            },
+            "restriction": {
+              "mutedUntil": "2026-10-26T10:00:00.000Z"
+            }
+          },
+          {
+            "id": 12,
+            "membership_id": 706,
+            "subaccount_id": 9706,
+            "role": "mod",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-06T00:00:00Z",
+            "display_name": "Mod2 persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-12"
+            },
+            "restriction": null
+          }
+        ],
+        "owner_user_id": 7
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get",
+      "response": {
+        "roles": [
+          {
+            "id": "curator",
+            "label": "Curator",
+            "capabilities": [
+              "verse.resources.manage",
+              "verse.resources.view"
+            ]
+          },
+          {
+            "id": "helper",
+            "label": "Helper",
+            "capabilities": [
+              "verse.members.view",
+              "verse.members.moderate"
+            ],
+            "holderCount": 1
+          }
+        ],
+        "removedRoleIds": [
+          "helper"
+        ],
+        "clearedHolders": {
+          "helper": 1
+        },
+        "outcome": {
+          "state": "completed",
+          "applied": [
+            "roles_saved",
+            "removed_role_cleared_from_holders"
+          ],
+          "notApplied": []
+        },
+        "limit": 8,
+        "grantableCapabilities": [
+          {
+            "key": "verse.access.manage",
+            "label": "Create and revoke invite links",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.analytics.view",
+            "label": "Read Verse analytics",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.chat.write",
+            "label": "Post in Verse chat",
+            "grantedByStanding": false,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.diagnostics.view",
+            "label": "Read this Verse's health and diagnostics",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.members.moderate",
+            "label": "Mute, unmute and remove members",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.members.view",
+            "label": "See the member roster",
+            "grantedByStanding": true,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.moderation.report",
+            "label": "Report content",
+            "grantedByStanding": true,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.moderation.resolve",
+            "label": "Resolve moderation reports",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.moderation.review",
+            "label": "Read the moderation queue",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.recipe.configure",
+            "label": "Configure recipe controls",
+            "grantedByStanding": false,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.resources.manage",
+            "label": "Create, edit and remove Verse resources",
+            "grantedByStanding": false,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.resources.view",
+            "label": "Read Verse resources",
+            "grantedByStanding": true,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.services.view",
+            "label": "See attached services",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          }
+        ],
+        "rolesRevision": "1111111111111111",
+        "traceId": "<trace id>"
+      }
+    },
+    {
+      "intent": "REFRESH_VERSE_MEMBERS",
+      "payload": {
+        "verseId": 71,
+        "subaccount_id": 9703
+      }
+    },
+    {
+      "url": "/verses/71/members/9703/moderate",
+      "method": "post",
+      "body": {
+        "action": "unmute"
+      },
+      "response": {
+        "ok": true,
+        "membership": {
+          "id": 9,
+          "membership_id": 703,
+          "subaccount_id": 9703,
+          "role": "member",
+          "custom_role": null,
+          "status": "active",
+          "joined_at": "2026-10-03T00:00:00Z",
+          "display_name": "Member persona",
+          "username": null,
+          "avatar_url": null,
+          "banner_url": null,
+          "bio": "",
+          "links": [],
+          "metadata": {
+            "identifier": "ch-71-9"
+          },
+          "restriction": null
+        },
+        "auditEventId": 2
+      }
+    },
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "response": {
+        "members": [
+          {
+            "id": 7,
+            "membership_id": 701,
+            "subaccount_id": 9701,
+            "role": "owner",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-01T00:00:00Z",
+            "display_name": "Owner persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-7"
+            },
+            "restriction": null
+          },
+          {
+            "id": 8,
+            "membership_id": 702,
+            "subaccount_id": 9702,
+            "role": "mod",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-02T00:00:00Z",
+            "display_name": "Mod persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-8"
+            },
+            "restriction": null
+          },
+          {
+            "id": 9,
+            "membership_id": 703,
+            "subaccount_id": 9703,
+            "role": "member",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-03T00:00:00Z",
+            "display_name": "Member persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-9"
+            },
+            "restriction": null
+          },
+          {
+            "id": 10,
+            "membership_id": 704,
+            "subaccount_id": 9704,
+            "role": "member",
+            "custom_role": "helper",
+            "status": "active",
+            "joined_at": "2026-10-04T00:00:00Z",
+            "display_name": "Helper persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-10"
+            },
+            "restriction": null
+          },
+          {
+            "id": 11,
+            "membership_id": 705,
+            "subaccount_id": 9705,
+            "role": "member",
+            "custom_role": "curator",
+            "status": "active",
+            "joined_at": "2026-10-05T00:00:00Z",
+            "display_name": "Curator persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-11"
+            },
+            "restriction": {
+              "mutedUntil": "2026-10-26T10:00:00.000Z"
+            }
+          },
+          {
+            "id": 12,
+            "membership_id": 706,
+            "subaccount_id": 9706,
+            "role": "mod",
+            "custom_role": null,
+            "status": "active",
+            "joined_at": "2026-10-06T00:00:00Z",
+            "display_name": "Mod2 persona",
+            "username": null,
+            "avatar_url": null,
+            "banner_url": null,
+            "bio": "",
+            "links": [],
+            "metadata": {
+              "identifier": "ch-71-12"
+            },
+            "restriction": null
+          }
+        ],
+        "owner_user_id": 7
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get",
+      "response": {
+        "roles": [
+          {
+            "id": "curator",
+            "label": "Curator",
+            "capabilities": [
+              "verse.resources.manage",
+              "verse.resources.view"
+            ]
+          },
+          {
+            "id": "helper",
+            "label": "Helper",
+            "capabilities": [
+              "verse.members.view",
+              "verse.members.moderate"
+            ],
+            "holderCount": 1
+          }
+        ],
+        "removedRoleIds": [
+          "helper"
+        ],
+        "clearedHolders": {
+          "helper": 1
+        },
+        "outcome": {
+          "state": "completed",
+          "applied": [
+            "roles_saved",
+            "removed_role_cleared_from_holders"
+          ],
+          "notApplied": []
+        },
+        "limit": 8,
+        "grantableCapabilities": [
+          {
+            "key": "verse.access.manage",
+            "label": "Create and revoke invite links",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.analytics.view",
+            "label": "Read Verse analytics",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.chat.write",
+            "label": "Post in Verse chat",
+            "grantedByStanding": false,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.diagnostics.view",
+            "label": "Read this Verse's health and diagnostics",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.members.moderate",
+            "label": "Mute, unmute and remove members",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.members.view",
+            "label": "See the member roster",
+            "grantedByStanding": true,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.moderation.report",
+            "label": "Report content",
+            "grantedByStanding": true,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.moderation.resolve",
+            "label": "Resolve moderation reports",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.moderation.review",
+            "label": "Read the moderation queue",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.recipe.configure",
+            "label": "Configure recipe controls",
+            "grantedByStanding": false,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.resources.manage",
+            "label": "Create, edit and remove Verse resources",
+            "grantedByStanding": false,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.resources.view",
+            "label": "Read Verse resources",
+            "grantedByStanding": true,
+            "requiresActiveMembership": true,
+            "recipeApplicable": true
+          },
+          {
+            "key": "verse.services.view",
+            "label": "See attached services",
+            "grantedByStanding": false,
+            "requiresActiveMembership": false,
+            "recipeApplicable": true
+          }
+        ],
+        "rolesRevision": "1111111111111111",
+        "traceId": "<trace id>"
+      }
+    },
+    {
+      "intent": "REFRESH_VERSE_MEMBERS",
+      "payload": {
+        "verseId": 71,
+        "subaccount_id": 9703
+      }
+    }
+  ],
+  "operations": []
+}

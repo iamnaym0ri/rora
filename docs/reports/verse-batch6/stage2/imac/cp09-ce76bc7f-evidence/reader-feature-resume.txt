@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/reader-feature-resume.py", line 2, in <module>
+    command('feature','reader:feature-work');snap('r4-works');brief()
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/flow.py", line 43, in command
+    if actual!=query:raise Exception('Native query edit differs: '+repr(actual))
+Exception: Native query edit differs: ''

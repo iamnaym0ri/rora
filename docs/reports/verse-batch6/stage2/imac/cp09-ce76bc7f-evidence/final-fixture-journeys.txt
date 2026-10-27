@@ -1,0 +1,7 @@
+{"capture": "h1-listproof-created", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BUTTON", "rect": {"x": 50, "y": 523.71875, "width": 152, "height": 46, "top": 523.71875, "right": 202, "bottom": 569.71875, "left": 50}, "outline": "3px none rgb(255, 255, 255)", "boxShadow": "none"}}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/hub-complete.py", line 2, in <module>
+    scene('verse=foundry-stage-forward-rail');tap(label('Open Verse menu'));page('recipe');tap(text('Create channel'));tap(selector('input[aria-label="Name"]'));type_text('iPhone list proof');dismiss();tap(text('Create channel'));snap('h1-listproof-created');receipts('h1-listproof-created');tap(label('Back to Command Panel'));snap('h1-listproof-back');receipts('h1-listproof-back');check('created channel fresh rooms and visible Back list',"return document.body.innerText.includes('#iPhone list proof')&&window.__CP09_FULL__.requests.filter(r=>r.path.endsWith('/rooms')&&r.method==='get').at(-1).response.rooms.some(r=>r.channels.some(c=>c.name==='iPhone list proof'));")
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/phone.py", line 34, in tap
+    if target.get('origin')!='capacitor://b6-reader-fixture.local' and not (ALLOW_LIVE and target.get('origin')=='capacitor://app.rorasocial.com'):raise Exception('fixture required')
+Exception: fixture required

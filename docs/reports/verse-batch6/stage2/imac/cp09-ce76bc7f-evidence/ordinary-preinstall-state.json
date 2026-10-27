@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-27T10:38:06.184Z",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71",
+  "visibility": "visible",
+  "outer": 0,
+  "keyboardOpen": false,
+  "focus": "H2",
+  "nativeForeground": "com.rorasocial.app",
+  "ownFixtureAtSafeStoppingPoint": true,
+  "ownerUseObserved": false
+}

@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/ordinary-final.py", line 8, in <module>
+    assert v['path'].startswith('/main/')
+AssertionError

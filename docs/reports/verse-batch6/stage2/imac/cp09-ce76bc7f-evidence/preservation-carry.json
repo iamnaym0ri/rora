@@ -1,0 +1,8 @@
+{
+  "account": true,
+  "journalHash": true,
+  "rows": true,
+  "durable": true,
+  "push": true,
+  "counts": true
+}

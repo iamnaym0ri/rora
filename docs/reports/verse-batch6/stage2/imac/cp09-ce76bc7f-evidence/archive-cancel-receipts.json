@@ -1,0 +1,22 @@
+{
+  "cp05": [
+    {
+      "method": "get",
+      "url": "/verses/archived",
+      "body": {},
+      "response": {
+        "ok": true,
+        "verses": []
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/archived",
+      "body": {},
+      "response": {
+        "ok": true,
+        "verses": []
+      }
+    }
+  ]
+}

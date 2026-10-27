@@ -1,0 +1,57 @@
+{
+  "method": "Exact-source recoveryStore.retainAccount on private checkpoint, in-memory only",
+  "source": "ce76bc7ff753c75d5f06b543e165030d8a78ba29",
+  "TTL": 604800000,
+  "at": "2026-10-27T10:42:48.547Z",
+  "expectedHash": "2d1bd4a73f3e24b840f18dd4a73b6adcc507e5f94bfca283e086c244b20541f8",
+  "observedHash": "2d1bd4a73f3e24b840f18dd4a73b6adcc507e5f94bfca283e086c244b20541f8",
+  "exactProjectionMatch": true,
+  "removed": [
+    {
+      "key": "draft:comment:214:showcase_wall:2898",
+      "type": "draft",
+      "expiry": "2026-10-27T04:18:15.990Z",
+      "alreadyExpiredAtInitialBoundary": true,
+      "expiredBeforeRestore": true,
+      "empty": true,
+      "valueShape": "string"
+    },
+    {
+      "key": "draft:comment:214:showcase_wall:2898:reply",
+      "type": "draft",
+      "expiry": "2026-10-27T04:18:19.830Z",
+      "alreadyExpiredAtInitialBoundary": true,
+      "expiredBeforeRestore": true,
+      "empty": true,
+      "valueShape": "boolean"
+    },
+    {
+      "key": "draft:message:main:211",
+      "type": "draft",
+      "expiry": "2026-10-27T09:58:14.794Z",
+      "alreadyExpiredAtInitialBoundary": false,
+      "expiredBeforeRestore": true,
+      "empty": true,
+      "valueShape": [
+        "text",
+        "reply",
+        "files",
+        "selection"
+      ]
+    }
+  ],
+  "retainedRowsExact": true,
+  "accountUnchanged": true,
+  "pushUnchanged": true,
+  "beforeCounts": {
+    "drafts": 3,
+    "actions": 3,
+    "mutations": 0
+  },
+  "afterCounts": {
+    "drafts": 0,
+    "actions": 3,
+    "mutations": 0
+  },
+  "durablePostMatches": true
+}

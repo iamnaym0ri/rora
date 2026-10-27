@@ -1,0 +1,27 @@
+{
+  "cp05": [
+    {
+      "method": "get",
+      "url": "/verses/71/design/visuals",
+      "body": {},
+      "response": {
+        "ok": true,
+        "showcase": {
+          "heroImageUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E",
+          "backgroundImageUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E",
+          "browseAnimationUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E",
+          "heroImagePosition": "50.0% 50.0%",
+          "backgroundImagePosition": "50.0% 50.0%"
+        },
+        "pending": {
+          "hero": {
+            "admission": {
+              "state": "awaiting_review"
+            }
+          }
+        },
+        "traceId": "<trace id>"
+      }
+    }
+  ]
+}

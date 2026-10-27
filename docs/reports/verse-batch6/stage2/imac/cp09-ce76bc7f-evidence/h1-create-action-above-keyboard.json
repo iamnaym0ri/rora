@@ -1,0 +1,6020 @@
+{
+  "fullRequests": [
+    {
+      "path": "/rora/main/me",
+      "method": "get"
+    },
+    {
+      "path": "/rora/main/legal/consent-status",
+      "method": "get"
+    },
+    {
+      "path": "/rora/main/settings",
+      "method": "get"
+    },
+    {
+      "path": "/verses/resolve/foundry-stage-forward-rail",
+      "method": "get"
+    },
+    {
+      "path": "/verses/9625/recipeState",
+      "method": "get"
+    },
+    {
+      "path": "/verses/enter/9625",
+      "method": "post",
+      "body": {
+        "verseName": "foundry-stage-forward-rail"
+      }
+    },
+    {
+      "path": "/rora/main/me",
+      "method": "get"
+    },
+    {
+      "path": "/verses/settings",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/9625/channels/2000/read",
+      "method": "post",
+      "body": {
+        "last_read_at": "2026-10-27T10:06:17.731Z"
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/access",
+      "method": "get"
+    },
+    {
+      "path": "/verses/9625/channel-hub/messages/11111111-1111-4111-8111-000000000149/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000002/access",
+      "method": "get"
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9625/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "analytics",
+        "window": "7d"
+      },
+      "response": {
+        "telemetry": {
+          "available": true,
+          "scope": "analytics",
+          "window": "7d",
+          "historyStartsAt": "2026-10-26T12:00:00.000Z",
+          "retention": {
+            "eventsDays": 90,
+            "hourlyDays": 400,
+            "dailyDays": 1095,
+            "slicedDays": 400
+          },
+          "dimensions": [
+            {
+              "key": "channel",
+              "label": "Channel",
+              "appliesTo": [
+                "entity.messages.count",
+                "health.message-writes",
+                "platform.access_requests.pending",
+                "platform.access_requests.total",
+                "platform.pins.total"
+              ],
+              "values": {}
+            }
+          ],
+          "rows": [
+            {
+              "metricKey": "activity.requests",
+              "label": "Recorded activity",
+              "family": "activity",
+              "kind": "counter",
+              "bucket": {
+                "kind": "hour",
+                "start": "2026-10-26T12:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "events": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "unique_actors": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "succeeded": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "failed": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "degraded": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "unavailable": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "last_successful_at": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "last_failure_at": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                }
+              },
+              "sampleCount": {
+                "state": "unavailable",
+                "reason": "not_computed"
+              },
+              "firstEventAt": null,
+              "lastEventAt": null,
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2027-11-30T12:00:00.000Z"
+            },
+            {
+              "metricKey": "entity.channels.count",
+              "label": "Channels",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "entity.channels.count",
+              "label": "Channels",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "entity.messages.count",
+              "label": "Messages",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "none"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "entity.messages.count",
+              "label": "Messages",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "entity.messages.count",
+              "label": "Messages",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "none"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2027-11-30T00:00:00.000Z"
+            },
+            {
+              "metricKey": "entity.messages.count",
+              "label": "Messages",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "entity.rooms.count",
+              "label": "Rooms",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "entity.rooms.count",
+              "label": "Rooms",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.actionable",
+              "label": "Reports needing you",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.actionable",
+              "label": "Reports needing you",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.escalated",
+              "label": "Reports passed up",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.escalated",
+              "label": "Reports passed up",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.open",
+              "label": "Reports waiting",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.open",
+              "label": "Reports waiting",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.resolved",
+              "label": "Reports dealt with",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.resolved",
+              "label": "Reports dealt with",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.reviewing",
+              "label": "Reports being looked at",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.reviewing",
+              "label": "Reports being looked at",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.access_requests.pending",
+              "label": "Channel requests waiting",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "12"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.access_requests.pending",
+              "label": "Channel requests waiting",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.access_requests.pending",
+              "label": "Channel requests waiting",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "12"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2027-11-30T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.access_requests.pending",
+              "label": "Channel requests waiting",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.access_requests.total",
+              "label": "Requests to join a channel",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "12"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 2
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.access_requests.total",
+              "label": "Requests to join a channel",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 2
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.access_requests.total",
+              "label": "Requests to join a channel",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "12"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 2
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2027-11-30T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.access_requests.total",
+              "label": "Requests to join a channel",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 2
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.activity.last_at",
+              "label": "Last time something happened",
+              "family": "platform",
+              "kind": "timestamp",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1793005200000
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.activity.last_at",
+              "label": "Last time something happened",
+              "family": "platform",
+              "kind": "timestamp",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1793005200000
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.members.active",
+              "label": "People here",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.members.active",
+              "label": "People here",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.pins.total",
+              "label": "Pinned items",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "11"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.pins.total",
+              "label": "Pinned items",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.pins.total",
+              "label": "Pinned items",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "11"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2027-11-30T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.pins.total",
+              "label": "Pinned items",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.posts.likes",
+              "label": "Likes on posts",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.posts.likes",
+              "label": "Likes on posts",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.posts.total",
+              "label": "Posts",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.posts.total",
+              "label": "Posts",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.rooms.active",
+              "label": "Rooms open",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.rooms.active",
+              "label": "Rooms open",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/rora/main/verses/9625/engagement-settings",
+      "method": "get",
+      "response": {
+        "commentsMembersOnly": false
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9625/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9625,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    }
+  ],
+  "textAdjust": "auto",
+  "at": "2026-10-27T10:12:01.493Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/foundry-stage-forward-rail/messages?room=1000&channel=2000",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 508,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 33,
+      "y": -357.015625,
+      "width": 348,
+      "height": 46,
+      "top": -357.015625,
+      "right": 381,
+      "bottom": -311.015625,
+      "left": 33
+    },
+    "outline": "2px solid rgb(234, 237, 243)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nCreate channel\nROOM\nIn room: Welcome\nNAME\nSLUG\nTOPIC\nKIND\nTEXT\nWHO CAN POST\nMEMBERS\nWHO CAN READ\nMEMBERS\nPOSTING MODE\nFREE\nCreate channel\nKiln Assembly\nChannels\nPeople\nMaterial\nReferences\nOpen conversation\nLE\nLena\nOct 21 \u00b7 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 \u00b7 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 \u00b7 02:28 UTC\nMedia study: authorized\nImage preview unavailable\nMedia study: denied\nImage preview unavailable\nMedia study: withheld",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 44,
+        "top": 107,
+        "right": 391,
+        "bottom": 151,
+        "left": 50
+      }
+    },
+    {
+      "label": null,
+      "text": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": -738,
+        "width": 378,
+        "height": 100,
+        "top": -738,
+        "right": 396,
+        "bottom": -638,
+        "left": 18
+      }
+    },
+    {
+      "label": "Name",
+      "text": "",
+      "value": "iPhone channel",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": -357.015625,
+        "width": 348,
+        "height": 46,
+        "top": -357.015625,
+        "right": 381,
+        "bottom": -311.015625,
+        "left": 33
+      }
+    },
+    {
+      "label": "Slug",
+      "text": "",
+      "value": "iphone-channel",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": -238.21875,
+        "width": 348,
+        "height": 46,
+        "top": -238.21875,
+        "right": 381,
+        "bottom": -192.21875,
+        "left": 33
+      }
+    },
+    {
+      "label": "Topic",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": -119.421875,
+        "width": 348,
+        "height": 46,
+        "top": -119.421875,
+        "right": 381,
+        "bottom": -73.421875,
+        "left": 33
+      }
+    },
+    {
+      "label": "Kind",
+      "text": "text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": -0.625,
+        "width": 348,
+        "height": 44,
+        "top": -0.625,
+        "right": 381,
+        "bottom": 43.375,
+        "left": 33
+      }
+    },
+    {
+      "label": "Who can post",
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 116.171875,
+        "width": 348,
+        "height": 44,
+        "top": 116.171875,
+        "right": 381,
+        "bottom": 160.171875,
+        "left": 33
+      }
+    },
+    {
+      "label": "Who can read",
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 232.96875,
+        "width": 348,
+        "height": 44,
+        "top": 232.96875,
+        "right": 381,
+        "bottom": 276.96875,
+        "left": 33
+      }
+    },
+    {
+      "label": "Posting mode",
+      "text": "free",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 349.765625,
+        "width": 348,
+        "height": 44,
+        "top": 349.765625,
+        "right": 381,
+        "bottom": 393.765625,
+        "left": 33
+      }
+    },
+    {
+      "label": null,
+      "text": "Create channel",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 440.765625,
+        "width": 152.9375,
+        "height": 46,
+        "top": 440.765625,
+        "right": 185.9375,
+        "bottom": 486.765625,
+        "left": 33
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 2,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 46,
+        "bottom": 98,
+        "left": 2
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "Channels",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 112,
+        "width": 98.109375,
+        "height": 32,
+        "top": 112,
+        "right": 114.109375,
+        "bottom": 144,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "People",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 114.109375,
+        "y": 112,
+        "width": 85.359375,
+        "height": 32,
+        "top": 112,
+        "right": 199.46875,
+        "bottom": 144,
+        "left": 114.109375
+      }
+    },
+    {
+      "label": null,
+      "text": "Material",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 199.46875,
+        "y": 112,
+        "width": 90.5625,
+        "height": 32,
+        "top": 112,
+        "right": 290.03125,
+        "bottom": 144,
+        "left": 199.46875
+      }
+    },
+    {
+      "label": null,
+      "text": "References",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 290.03125,
+        "y": 112,
+        "width": 107.953125,
+        "height": 32,
+        "top": 112,
+        "right": 397.984375,
+        "bottom": 144,
+        "left": 290.03125
+      }
+    },
+    {
+      "label": "Earlier messages",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 185,
+        "y": 205,
+        "width": 44,
+        "height": 44,
+        "top": 205,
+        "right": 229,
+        "bottom": 249,
+        "left": 185
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 337.796875,
+        "width": 182,
+        "height": 44,
+        "top": 337.796875,
+        "right": 386,
+        "bottom": 381.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 382.796875,
+        "width": 182,
+        "height": 44,
+        "top": 382.796875,
+        "right": 386,
+        "bottom": 426.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 408.390625,
+        "width": 182,
+        "height": 44,
+        "top": 408.390625,
+        "right": 386,
+        "bottom": 452.390625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 453.390625,
+        "width": 182,
+        "height": 44,
+        "top": 453.390625,
+        "right": 386,
+        "bottom": 497.390625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 464.984375,
+        "width": 182,
+        "height": 44,
+        "top": 464.984375,
+        "right": 386,
+        "bottom": 508.984375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 509.984375,
+        "width": 182,
+        "height": 44,
+        "top": 509.984375,
+        "right": 386,
+        "bottom": 553.984375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 521.578125,
+        "width": 182,
+        "height": 44,
+        "top": 521.578125,
+        "right": 386,
+        "bottom": 565.578125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 566.578125,
+        "width": 182,
+        "height": 44,
+        "top": 566.578125,
+        "right": 386,
+        "bottom": 610.578125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 578.171875,
+        "width": 182,
+        "height": 44,
+        "top": 578.171875,
+        "right": 386,
+        "bottom": 622.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 623.171875,
+        "width": 182,
+        "height": 44,
+        "top": 623.171875,
+        "right": 386,
+        "bottom": 667.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 634.765625,
+        "width": 182,
+        "height": 44,
+        "top": 634.765625,
+        "right": 386,
+        "bottom": 678.765625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 679.765625,
+        "width": 182,
+        "height": 44,
+        "top": 679.765625,
+        "right": 386,
+        "bottom": 723.765625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 691.359375,
+        "width": 182,
+        "height": 44,
+        "top": 691.359375,
+        "right": 386,
+        "bottom": 735.359375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 736.359375,
+        "width": 182,
+        "height": 44,
+        "top": 736.359375,
+        "right": 386,
+        "bottom": 780.359375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 747.953125,
+        "width": 182,
+        "height": 44,
+        "top": 747.953125,
+        "right": 386,
+        "bottom": 791.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 792.953125,
+        "width": 182,
+        "height": 44,
+        "top": 792.953125,
+        "right": 386,
+        "bottom": 836.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 804.546875,
+        "width": 182,
+        "height": 44,
+        "top": 804.546875,
+        "right": 386,
+        "bottom": 848.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 849.546875,
+        "width": 182,
+        "height": 44,
+        "top": 849.546875,
+        "right": 386,
+        "bottom": 893.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 861.140625,
+        "width": 182,
+        "height": 44,
+        "top": 861.140625,
+        "right": 386,
+        "bottom": 905.140625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 906.140625,
+        "width": 182,
+        "height": 44,
+        "top": 906.140625,
+        "right": 386,
+        "bottom": 950.140625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 917.734375,
+        "width": 182,
+        "height": 44,
+        "top": 917.734375,
+        "right": 386,
+        "bottom": 961.734375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 962.734375,
+        "width": 182,
+        "height": 44,
+        "top": 962.734375,
+        "right": 386,
+        "bottom": 1006.734375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 974.328125,
+        "width": 182,
+        "height": 44,
+        "top": 974.328125,
+        "right": 386,
+        "bottom": 1018.328125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1019.328125,
+        "width": 182,
+        "height": 44,
+        "top": 1019.328125,
+        "right": 386,
+        "bottom": 1063.328125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1030.921875,
+        "width": 182,
+        "height": 44,
+        "top": 1030.921875,
+        "right": 386,
+        "bottom": 1074.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1075.921875,
+        "width": 182,
+        "height": 44,
+        "top": 1075.921875,
+        "right": 386,
+        "bottom": 1119.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1087.515625,
+        "width": 182,
+        "height": 44,
+        "top": 1087.515625,
+        "right": 386,
+        "bottom": 1131.515625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1132.515625,
+        "width": 182,
+        "height": 44,
+        "top": 1132.515625,
+        "right": 386,
+        "bottom": 1176.515625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1144.109375,
+        "width": 182,
+        "height": 44,
+        "top": 1144.109375,
+        "right": 386,
+        "bottom": 1188.109375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1189.109375,
+        "width": 182,
+        "height": 44,
+        "top": 1189.109375,
+        "right": 386,
+        "bottom": 1233.109375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1200.703125,
+        "width": 182,
+        "height": 44,
+        "top": 1200.703125,
+        "right": 386,
+        "bottom": 1244.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1245.703125,
+        "width": 182,
+        "height": 44,
+        "top": 1245.703125,
+        "right": 386,
+        "bottom": 1289.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1257.296875,
+        "width": 182,
+        "height": 44,
+        "top": 1257.296875,
+        "right": 386,
+        "bottom": 1301.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1302.296875,
+        "width": 182,
+        "height": 44,
+        "top": 1302.296875,
+        "right": 386,
+        "bottom": 1346.296875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1313.890625,
+        "width": 182,
+        "height": 44,
+        "top": 1313.890625,
+        "right": 386,
+        "bottom": 1357.890625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1358.890625,
+        "width": 182,
+        "height": 44,
+        "top": 1358.890625,
+        "right": 386,
+        "bottom": 1402.890625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1370.484375,
+        "width": 182,
+        "height": 44,
+        "top": 1370.484375,
+        "right": 386,
+        "bottom": 1414.484375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1415.484375,
+        "width": 182,
+        "height": 44,
+        "top": 1415.484375,
+        "right": 386,
+        "bottom": 1459.484375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1427.078125,
+        "width": 182,
+        "height": 44,
+        "top": 1427.078125,
+        "right": 386,
+        "bottom": 1471.078125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1472.078125,
+        "width": 182,
+        "height": 44,
+        "top": 1472.078125,
+        "right": 386,
+        "bottom": 1516.078125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1483.671875,
+        "width": 182,
+        "height": 44,
+        "top": 1483.671875,
+        "right": 386,
+        "bottom": 1527.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1528.671875,
+        "width": 182,
+        "height": 44,
+        "top": 1528.671875,
+        "right": 386,
+        "bottom": 1572.671875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1540.265625,
+        "width": 182,
+        "height": 44,
+        "top": 1540.265625,
+        "right": 386,
+        "bottom": 1584.265625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1585.265625,
+        "width": 182,
+        "height": 44,
+        "top": 1585.265625,
+        "right": 386,
+        "bottom": 1629.265625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1596.859375,
+        "width": 182,
+        "height": 44,
+        "top": 1596.859375,
+        "right": 386,
+        "bottom": 1640.859375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1641.859375,
+        "width": 182,
+        "height": 44,
+        "top": 1641.859375,
+        "right": 386,
+        "bottom": 1685.859375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1653.453125,
+        "width": 182,
+        "height": 44,
+        "top": 1653.453125,
+        "right": 386,
+        "bottom": 1697.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1698.453125,
+        "width": 182,
+        "height": 44,
+        "top": 1698.453125,
+        "right": 386,
+        "bottom": 1742.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1710.046875,
+        "width": 182,
+        "height": 44,
+        "top": 1710.046875,
+        "right": 386,
+        "bottom": 1754.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1755.046875,
+        "width": 182,
+        "height": 44,
+        "top": 1755.046875,
+        "right": 386,
+        "bottom": 1799.046875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1766.640625,
+        "width": 182,
+        "height": 44,
+        "top": 1766.640625,
+        "right": 386,
+        "bottom": 1810.640625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1811.640625,
+        "width": 182,
+        "height": 44,
+        "top": 1811.640625,
+        "right": 386,
+        "bottom": 1855.640625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1823.234375,
+        "width": 182,
+        "height": 44,
+        "top": 1823.234375,
+        "right": 386,
+        "bottom": 1867.234375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1868.234375,
+        "width": 182,
+        "height": 44,
+        "top": 1868.234375,
+        "right": 386,
+        "bottom": 1912.234375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1879.828125,
+        "width": 182,
+        "height": 44,
+        "top": 1879.828125,
+        "right": 386,
+        "bottom": 1923.828125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1924.828125,
+        "width": 182,
+        "height": 44,
+        "top": 1924.828125,
+        "right": 386,
+        "bottom": 1968.828125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1936.421875,
+        "width": 182,
+        "height": 44,
+        "top": 1936.421875,
+        "right": 386,
+        "bottom": 1980.421875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1981.421875,
+        "width": 182,
+        "height": 44,
+        "top": 1981.421875,
+        "right": 386,
+        "bottom": 2025.421875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1993.015625,
+        "width": 182,
+        "height": 44,
+        "top": 1993.015625,
+        "right": 386,
+        "bottom": 2037.015625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2038.015625,
+        "width": 182,
+        "height": 44,
+        "top": 2038.015625,
+        "right": 386,
+        "bottom": 2082.015625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2049.609375,
+        "width": 182,
+        "height": 44,
+        "top": 2049.609375,
+        "right": 386,
+        "bottom": 2093.609375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2094.609375,
+        "width": 182,
+        "height": 44,
+        "top": 2094.609375,
+        "right": 386,
+        "bottom": 2138.609375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2106.203125,
+        "width": 182,
+        "height": 44,
+        "top": 2106.203125,
+        "right": 386,
+        "bottom": 2150.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2151.203125,
+        "width": 182,
+        "height": 44,
+        "top": 2151.203125,
+        "right": 386,
+        "bottom": 2195.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2162.796875,
+        "width": 182,
+        "height": 44,
+        "top": 2162.796875,
+        "right": 386,
+        "bottom": 2206.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2207.796875,
+        "width": 182,
+        "height": 44,
+        "top": 2207.796875,
+        "right": 386,
+        "bottom": 2251.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2219.390625,
+        "width": 182,
+        "height": 44,
+        "top": 2219.390625,
+        "right": 386,
+        "bottom": 2263.390625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2264.390625,
+        "width": 182,
+        "height": 44,
+        "top": 2264.390625,
+        "right": 386,
+        "bottom": 2308.390625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2275.984375,
+        "width": 182,
+        "height": 44,
+        "top": 2275.984375,
+        "right": 386,
+        "bottom": 2319.984375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2320.984375,
+        "width": 182,
+        "height": 44,
+        "top": 2320.984375,
+        "right": 386,
+        "bottom": 2364.984375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2332.578125,
+        "width": 182,
+        "height": 44,
+        "top": 2332.578125,
+        "right": 386,
+        "bottom": 2376.578125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2377.578125,
+        "width": 182,
+        "height": 44,
+        "top": 2377.578125,
+        "right": 386,
+        "bottom": 2421.578125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2389.171875,
+        "width": 182,
+        "height": 44,
+        "top": 2389.171875,
+        "right": 386,
+        "bottom": 2433.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2434.171875,
+        "width": 182,
+        "height": 44,
+        "top": 2434.171875,
+        "right": 386,
+        "bottom": 2478.171875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2445.765625,
+        "width": 182,
+        "height": 44,
+        "top": 2445.765625,
+        "right": 386,
+        "bottom": 2489.765625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2490.765625,
+        "width": 182,
+        "height": 44,
+        "top": 2490.765625,
+        "right": 386,
+        "bottom": 2534.765625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2502.359375,
+        "width": 182,
+        "height": 44,
+        "top": 2502.359375,
+        "right": 386,
+        "bottom": 2546.359375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2547.359375,
+        "width": 182,
+        "height": 44,
+        "top": 2547.359375,
+        "right": 386,
+        "bottom": 2591.359375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2558.953125,
+        "width": 182,
+        "height": 44,
+        "top": 2558.953125,
+        "right": 386,
+        "bottom": 2602.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2603.953125,
+        "width": 182,
+        "height": 44,
+        "top": 2603.953125,
+        "right": 386,
+        "bottom": 2647.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2615.546875,
+        "width": 182,
+        "height": 44,
+        "top": 2615.546875,
+        "right": 386,
+        "bottom": 2659.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2660.546875,
+        "width": 182,
+        "height": 44,
+        "top": 2660.546875,
+        "right": 386,
+        "bottom": 2704.546875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2672.140625,
+        "width": 182,
+        "height": 44,
+        "top": 2672.140625,
+        "right": 386,
+        "bottom": 2716.140625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2717.140625,
+        "width": 182,
+        "height": 44,
+        "top": 2717.140625,
+        "right": 386,
+        "bottom": 2761.140625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2728.734375,
+        "width": 182,
+        "height": 44,
+        "top": 2728.734375,
+        "right": 386,
+        "bottom": 2772.734375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2773.734375,
+        "width": 182,
+        "height": 44,
+        "top": 2773.734375,
+        "right": 386,
+        "bottom": 2817.734375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2785.328125,
+        "width": 182,
+        "height": 44,
+        "top": 2785.328125,
+        "right": 386,
+        "bottom": 2829.328125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2830.328125,
+        "width": 182,
+        "height": 44,
+        "top": 2830.328125,
+        "right": 386,
+        "bottom": 2874.328125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2841.921875,
+        "width": 182,
+        "height": 44,
+        "top": 2841.921875,
+        "right": 386,
+        "bottom": 2885.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2886.921875,
+        "width": 182,
+        "height": 44,
+        "top": 2886.921875,
+        "right": 386,
+        "bottom": 2930.921875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2898.515625,
+        "width": 182,
+        "height": 44,
+        "top": 2898.515625,
+        "right": 386,
+        "bottom": 2942.515625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2943.515625,
+        "width": 182,
+        "height": 44,
+        "top": 2943.515625,
+        "right": 386,
+        "bottom": 2987.515625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2969.109375,
+        "width": 182,
+        "height": 44,
+        "top": 2969.109375,
+        "right": 386,
+        "bottom": 3013.109375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3014.109375,
+        "width": 182,
+        "height": 44,
+        "top": 3014.109375,
+        "right": 386,
+        "bottom": 3058.109375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Edit message",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3059.109375,
+        "width": 182,
+        "height": 44,
+        "top": 3059.109375,
+        "right": 386,
+        "bottom": 3103.109375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Delete message",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3104.109375,
+        "width": 182,
+        "height": 44,
+        "top": 3104.109375,
+        "right": 386,
+        "bottom": 3148.109375,
+        "left": 204
+      }
+    },
+    {
+      "label": "Retry image preview",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 233.09375,
+        "y": 3063.703125,
+        "width": 44,
+        "height": 44,
+        "top": 3063.703125,
+        "right": 277.09375,
+        "bottom": 3107.703125,
+        "left": 233.09375
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3081.796875,
+        "width": 182,
+        "height": 44,
+        "top": 3081.796875,
+        "right": 386,
+        "bottom": 3125.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3126.796875,
+        "width": 182,
+        "height": 44,
+        "top": 3126.796875,
+        "right": 386,
+        "bottom": 3170.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Save image",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3171.796875,
+        "width": 182,
+        "height": 44,
+        "top": 3171.796875,
+        "right": 386,
+        "bottom": 3215.796875,
+        "left": 204
+      }
+    },
+    {
+      "label": "Retry image preview",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 233.09375,
+        "y": 3176.5,
+        "width": 44,
+        "height": 44,
+        "top": 3176.5,
+        "right": 277.09375,
+        "bottom": 3220.5,
+        "left": 233.09375
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3208.59375,
+        "width": 182,
+        "height": 44,
+        "top": 3208.59375,
+        "right": 386,
+        "bottom": 3252.59375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3253.59375,
+        "width": 182,
+        "height": 44,
+        "top": 3253.59375,
+        "right": 386,
+        "bottom": 3297.59375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Save image",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3298.59375,
+        "width": 182,
+        "height": 44,
+        "top": 3298.59375,
+        "right": 386,
+        "bottom": 3342.59375,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3280.890625,
+        "width": 182,
+        "height": 44,
+        "top": 3280.890625,
+        "right": 386,
+        "bottom": 3324.890625,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3325.890625,
+        "width": 182,
+        "height": 44,
+        "top": 3325.890625,
+        "right": 386,
+        "bottom": 3369.890625,
+        "left": 204
+      }
+    },
+    {
+      "label": "Message Open conversation",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 17,
+        "y": 403,
+        "width": 380,
+        "height": 44,
+        "top": 403,
+        "right": 397,
+        "bottom": 447,
+        "left": 17
+      }
+    },
+    {
+      "label": "Attach a file",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 17,
+        "y": 451,
+        "width": 44,
+        "height": 44,
+        "top": 451,
+        "right": 61,
+        "bottom": 495,
+        "left": 17
+      }
+    },
+    {
+      "label": "Choose a GIF",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 67,
+        "y": 451,
+        "width": 44,
+        "height": 44,
+        "top": 451,
+        "right": 111,
+        "bottom": 495,
+        "left": 67
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 472.5,
+        "width": 1,
+        "height": 1,
+        "top": 472.5,
+        "right": 17,
+        "bottom": 473.5,
+        "left": 16
+      }
+    },
+    {
+      "label": "Send message",
+      "text": "",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 353,
+        "y": 451,
+        "width": 44,
+        "height": 44,
+        "top": 451,
+        "right": 397,
+        "bottom": 495,
+        "left": 353
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "v-command-panel-control-surface",
+      "rect": {
+        "x": 18,
+        "y": -576.40625,
+        "width": 378,
+        "height": 1094.171875,
+        "top": -576.40625,
+        "right": 396,
+        "bottom": 517.765625,
+        "left": 18
+      },
+      "scrollTop": 0,
+      "scrollHeight": 1092,
+      "clientHeight": 1092
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/foundry-stage-forward-rail"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/9625"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9625/channels/2000/read"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/access"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/messages/11111111-1111-4111-8111-000000000149/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000002/access"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9625/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings"
+  ]
+}

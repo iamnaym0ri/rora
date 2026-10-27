@@ -1,0 +1,13 @@
+{
+  "cp05": [
+    {
+      "method": "get",
+      "url": "/verses/71/design/visuals",
+      "body": {},
+      "response": {
+        "showcase": {},
+        "pending": {}
+      }
+    }
+  ]
+}

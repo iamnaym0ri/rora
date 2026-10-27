@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/rejoin-preview.py", line 2, in <module>
+    tap(text('Preview'));snap('s5-public-preview');brief()
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/phone.py", line 48, in tap
+    raise Exception('Target not reached')
+Exception: Target not reached

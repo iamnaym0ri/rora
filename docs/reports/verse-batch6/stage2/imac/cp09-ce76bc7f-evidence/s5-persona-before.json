@@ -1,0 +1,17 @@
+{
+  "id": 9601,
+  "user_id": 1001,
+  "verse_id": 9700,
+  "versetype": "self_verse",
+  "username": "mara_vale",
+  "membership": {
+    "role": "member",
+    "status": "active",
+    "metadata": {}
+  },
+  "profiledata": {
+    "username": "mara_vale",
+    "name": "Mara Vale",
+    "displayName": "Mara Vale"
+  }
+}
