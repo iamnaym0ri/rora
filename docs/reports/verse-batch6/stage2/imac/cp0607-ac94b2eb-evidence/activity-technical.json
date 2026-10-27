@@ -1,0 +1,125 @@
+{
+  "at": "2026-10-27T02:10:10.064Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&page=logs",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "H2",
+    "rect": {
+      "x": 74,
+      "y": 230.484375,
+      "width": 266,
+      "height": 25.015625,
+      "top": 230.484375,
+      "right": 340,
+      "bottom": 255.5,
+      "left": 74
+    },
+    "outline": "3px none rgb(241, 236, 224)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nActivity\nTechnical activity\n\nRora\u2019s setup, resource and recipe checks.\n\nRora\n\nRecipe configuration checked\n\nverse\n10/26/2026, 7:00:01 AM\nowner.recipe.drift.detected\n\nShowing the latest 2 recorded events, up to 100. This is not a complete history.",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 221,
+        "width": 44,
+        "height": 44,
+        "top": 221,
+        "right": 62,
+        "bottom": 265,
+        "left": 18
+      }
+    },
+    {
+      "label": "Refresh activity",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 352,
+        "y": 221,
+        "width": 44,
+        "height": 44,
+        "top": 221,
+        "right": 396,
+        "bottom": 265,
+        "left": 352
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "url": "/verses/71/admin/audit",
+      "method": "get",
+      "params": {
+        "limit": 100
+      }
+    }
+  ],
+  "operations": []
+}

@@ -1,0 +1,28 @@
+{
+  "source": "4c74528cf5d9b8c6e1ac0395f2f84d4ea7a89986",
+  "nativeSource": "cb2b729eb9accb6c53013d38825948e0e31ae30f",
+  "nativeEqual": true,
+  "checks": [
+    {
+      "path": "docs/reports/verse-batch6/stage2/android/cp-increment1-round.md",
+      "sha256": "292b3faed0f84fc5d25f16b530610501f7ba2d2c55727b2283875ab85e84869d",
+      "expected": "292b3faed0f84fc5d25f16b530610501f7ba2d2c55727b2283875ab85e84869d"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/android/cp-increment1-round-evidence/android-install-receipt.json",
+      "sha256": "faf4959d94df7bba6e250aa7c9ff44d616be4a1ac84dc62b9da773f6988759e9",
+      "expected": "faf4959d94df7bba6e250aa7c9ff44d616be4a1ac84dc62b9da773f6988759e9"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/android/cp-increment1-round-evidence/prototype-browser.json",
+      "sha256": "ad720b6088c5d63a879fe84ca4d2f2b35845ce18760ddf508344f9245816143f",
+      "expected": "ad720b6088c5d63a879fe84ca4d2f2b35845ce18760ddf508344f9245816143f"
+    },
+    {
+      "path": "docs/batch6/agent-context/android.md",
+      "sha256": "3b6c6b2b02cb9e42dcffbfb378a19608d42e03672941d20e4ec6652dbb0355bd",
+      "expected": "3b6c6b2b02cb9e42dcffbfb378a19608d42e03672941d20e4ec6652dbb0355bd"
+    }
+  ],
+  "dependencyManifestsEqual": true
+}

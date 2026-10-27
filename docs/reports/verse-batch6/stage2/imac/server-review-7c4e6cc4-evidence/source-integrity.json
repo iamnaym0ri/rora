@@ -1,0 +1,18 @@
+{
+  "server": "7c4e6cc45c8d5ab65874c657125518112866cdb1",
+  "base": "ca65adb0097007a05613f67f26c7d18d42aa09a6",
+  "clientConsumer": "02a61e7bdfe86b416e817beea5ac01bd928b51a7",
+  "backendFilesChecked": 2153,
+  "method": "git blob SHA1 of on-disk original files vs exact source ls-tree; no per-file git show subprocess",
+  "backendOriginalsUnchanged": true,
+  "fiveMigrationsAndFiveRollbacksEqualPriorPass": true,
+  "allTenHashesMatchProposal": true,
+  "nativeOrClientEdits": false,
+  "compositionDelta": "shared/legal/release.json by-path merge only",
+  "reviewOnlyAdditions": [
+    "imac-pg-loader.mjs",
+    "imac-embedded-pg.mjs",
+    "imacFinalChannelFieldsPgProof.mjs",
+    "imacFinalChannelConstrainedPgProof.mjs"
+  ]
+}

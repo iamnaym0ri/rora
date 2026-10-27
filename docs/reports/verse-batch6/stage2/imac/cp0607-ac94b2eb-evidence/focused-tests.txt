@@ -1,0 +1,358 @@
+TAP version 13
+# Subtest: CP07-COMMENTS-STUCK-01 current read true
+ok 1 - CP07-COMMENTS-STUCK-01 current read true
+  ---
+  duration_ms: 454.700308
+  type: 'test'
+  ...
+# Subtest: CP07-COMMENTS-STUCK-01 current read false
+ok 2 - CP07-COMMENTS-STUCK-01 current read false
+  ---
+  duration_ms: 76.39012
+  type: 'test'
+  ...
+# Subtest: CP07-COMMENTS-STUCK-01 current read null
+ok 3 - CP07-COMMENTS-STUCK-01 current read null
+  ---
+  duration_ms: 10.350232
+  type: 'test'
+  ...
+# Subtest: CP05-IOS-01 refresh preserves the loaded range and replaces revoked/deleted records
+ok 4 - CP05-IOS-01 refresh preserves the loaded range and replaces revoked/deleted records
+  ---
+  duration_ms: 366.023062
+  type: 'test'
+  ...
+# Subtest: CP05-IOS-01 a filter change starts a fresh range; a denied refresh clears data
+ok 5 - CP05-IOS-01 a filter change starts a fresh range; a denied refresh clears data
+  ---
+  duration_ms: 433.417524
+  type: 'test'
+  ...
+# Subtest: CP05-IOS-02 Back clears the prior task receipt
+ok 6 - CP05-IOS-02 Back clears the prior task receipt
+  ---
+  duration_ms: 92.380237
+  type: 'test'
+  ...
+# Subtest: S2-26 pending admission not_queued
+ok 7 - S2-26 pending admission not_queued
+  ---
+  duration_ms: 47.86356
+  type: 'test'
+  ...
+# Subtest: S2-26 pending admission queued
+ok 8 - S2-26 pending admission queued
+  ---
+  duration_ms: 29.131121
+  type: 'test'
+  ...
+# Subtest: S2-26 pending admission decided
+ok 9 - S2-26 pending admission decided
+  ---
+  duration_ms: 41.475243
+  type: 'test'
+  ...
+# Subtest: S2-26 pending admission withdrawn
+ok 10 - S2-26 pending admission withdrawn
+  ---
+  duration_ms: 65.331967
+  type: 'test'
+  ...
+# Subtest: S2-26 pending admission unknown
+ok 11 - S2-26 pending admission unknown
+  ---
+  duration_ms: 31.322922
+  type: 'test'
+  ...
+# Subtest: CP06-SETUP-NOCMD-01 no-command text does not blame access
+ok 12 - CP06-SETUP-NOCMD-01 no-command text does not blame access
+  ---
+  duration_ms: 66.619471
+  type: 'test'
+  ...
+# Subtest: CP05-RESOPS-CLIENT-05: human review is awaiting review, not automated checking
+ok 13 - CP05-RESOPS-CLIENT-05: human review is awaiting review, not automated checking
+  ---
+  duration_ms: 1.831972
+  type: 'test'
+  ...
+# Subtest: CP05-RESOPS-CLIENT-05: a decided refusal settles as refusal
+ok 14 - CP05-RESOPS-CLIENT-05: a decided refusal settles as refusal
+  ---
+  duration_ms: 0.298672
+  type: 'test'
+  ...
+# Subtest: setup badge counts remaining, never completion records
+ok 15 - setup badge counts remaining, never completion records
+  ---
+  duration_ms: 0.348201
+  type: 'test'
+  ...
+# Subtest: unknown setup is not a count: null
+ok 16 - unknown setup is not a count: null
+  ---
+  duration_ms: 0.133641
+  type: 'test'
+  ...
+# Subtest: unknown setup is not a count: undefined
+ok 17 - unknown setup is not a count: undefined
+  ---
+  duration_ms: 0.106805
+  type: 'test'
+  ...
+# Subtest: unknown setup is not a count: {}
+ok 18 - unknown setup is not a count: {}
+  ---
+  duration_ms: 0.115547
+  type: 'test'
+  ...
+# Subtest: unknown setup is not a count: {"total":5,"done":2,"remaining":-1,"unknown":1,"steps":[]}
+ok 19 - unknown setup is not a count: {"total":5,"done":2,"remaining":-1,"unknown":1,"steps":[]}
+  ---
+  duration_ms: 0.095056
+  type: 'test'
+  ...
+# Subtest: unknown setup is not a count: {"total":5,"done":2,"remaining":"2","unknown":1,"steps":[]}
+ok 20 - unknown setup is not a count: {"total":5,"done":2,"remaining":"2","unknown":1,"steps":[]}
+  ---
+  duration_ms: 0.093647
+  type: 'test'
+  ...
+# Subtest: no invented count from old API completions
+ok 21 - no invented count from old API completions
+  ---
+  duration_ms: 0.367117
+  type: 'test'
+  ...
+# Subtest: moderator receives no setup even with stray summary
+ok 22 - moderator receives no setup even with stray summary
+  ---
+  duration_ms: 0.433021
+  type: 'test'
+  ...
+# Subtest: unknown setup does not become remaining
+ok 23 - unknown setup does not become remaining
+  ---
+  duration_ms: 0.18391
+  type: 'test'
+  ...
+# Subtest: reader real compiled sections expose one Insights to an analytics-only custom role
+ok 24 - reader real compiled sections expose one Insights to an analytics-only custom role
+  ---
+  duration_ms: 97.762518
+  type: 'test'
+  ...
+# Subtest: reader serializer metrics keep not-applicable separate
+ok 25 - reader serializer metrics keep not-applicable separate
+  ---
+  duration_ms: 0.271324
+  type: 'test'
+  ...
+# Subtest: reader About uses its compiled projection, no recipe boilerplate
+ok 26 - reader About uses its compiled projection, no recipe boilerplate
+  ---
+  duration_ms: 0.385928
+  type: 'test'
+  ...
+# Subtest: reader/owner information exposure
+ok 27 - reader/owner information exposure
+  ---
+  duration_ms: 0.241345
+  type: 'test'
+  ...
+# Subtest: reader/mod information exposure
+ok 28 - reader/mod information exposure
+  ---
+  duration_ms: 0.127426
+  type: 'test'
+  ...
+# Subtest: reader/member information exposure
+ok 29 - reader/member information exposure
+  ---
+  duration_ms: 0.100409
+  type: 'test'
+  ...
+# Subtest: reader/visitor information exposure
+ok 30 - reader/visitor information exposure
+  ---
+  duration_ms: 0.08745
+  type: 'test'
+  ...
+# Subtest: reader real command setup and About are reachable
+ok 31 - reader real command setup and About are reachable
+  ---
+  duration_ms: 4.45823
+  type: 'test'
+  ...
+# Subtest: channel_hub real compiled sections expose one Insights to an analytics-only custom role
+ok 32 - channel_hub real compiled sections expose one Insights to an analytics-only custom role
+  ---
+  duration_ms: 0.403634
+  type: 'test'
+  ...
+# Subtest: channel_hub serializer metrics keep not-applicable separate
+ok 33 - channel_hub serializer metrics keep not-applicable separate
+  ---
+  duration_ms: 0.083825
+  type: 'test'
+  ...
+# Subtest: channel_hub About uses its compiled projection, no recipe boilerplate
+ok 34 - channel_hub About uses its compiled projection, no recipe boilerplate
+  ---
+  duration_ms: 0.162557
+  type: 'test'
+  ...
+# Subtest: channel_hub/owner information exposure
+ok 35 - channel_hub/owner information exposure
+  ---
+  duration_ms: 0.123543
+  type: 'test'
+  ...
+# Subtest: channel_hub/mod information exposure
+ok 36 - channel_hub/mod information exposure
+  ---
+  duration_ms: 0.087018
+  type: 'test'
+  ...
+# Subtest: channel_hub/member information exposure
+ok 37 - channel_hub/member information exposure
+  ---
+  duration_ms: 0.08398
+  type: 'test'
+  ...
+# Subtest: channel_hub/visitor information exposure
+ok 38 - channel_hub/visitor information exposure
+  ---
+  duration_ms: 0.08468
+  type: 'test'
+  ...
+# Subtest: channel_hub real command setup and About are reachable
+ok 39 - channel_hub real command setup and About are reachable
+  ---
+  duration_ms: 2.918427
+  type: 'test'
+  ...
+# Subtest: showcase_wall real compiled sections expose one Insights to an analytics-only custom role
+ok 40 - showcase_wall real compiled sections expose one Insights to an analytics-only custom role
+  ---
+  duration_ms: 0.193428
+  type: 'test'
+  ...
+# Subtest: showcase_wall serializer metrics keep not-applicable separate
+ok 41 - showcase_wall serializer metrics keep not-applicable separate
+  ---
+  duration_ms: 0.069877
+  type: 'test'
+  ...
+# Subtest: showcase_wall About uses its compiled projection, no recipe boilerplate
+ok 42 - showcase_wall About uses its compiled projection, no recipe boilerplate
+  ---
+  duration_ms: 0.090117
+  type: 'test'
+  ...
+# Subtest: showcase_wall/owner information exposure
+ok 43 - showcase_wall/owner information exposure
+  ---
+  duration_ms: 0.149071
+  type: 'test'
+  ...
+# Subtest: showcase_wall/mod information exposure
+ok 44 - showcase_wall/mod information exposure
+  ---
+  duration_ms: 0.081081
+  type: 'test'
+  ...
+# Subtest: showcase_wall/member information exposure
+ok 45 - showcase_wall/member information exposure
+  ---
+  duration_ms: 13.159229
+  type: 'test'
+  ...
+# Subtest: showcase_wall/visitor information exposure
+ok 46 - showcase_wall/visitor information exposure
+  ---
+  duration_ms: 0.112957
+  type: 'test'
+  ...
+# Subtest: showcase_wall real command setup and About are reachable
+ok 47 - showcase_wall real command setup and About are reachable
+  ---
+  duration_ms: 0.824279
+  type: 'test'
+  ...
+# Subtest: Verse info opens About in the current panel
+ok 48 - Verse info opens About in the current panel
+  ---
+  duration_ms: 0.135499
+  type: 'test'
+  ...
+# Subtest: attention rows require value, capability AND an existing destination
+ok 49 - attention rows require value, capability AND an existing destination
+  ---
+  duration_ms: 0.59537
+  type: 'test'
+  ...
+# Subtest: system and actorless legacy audit entries never appear as authored
+ok 50 - system and actorless legacy audit entries never appear as authored
+  ---
+  duration_ms: 0.529107
+  type: 'test'
+  ...
+# Subtest: Reader identity 400 refusal keeps independent results and draft
+ok 51 - Reader identity 400 refusal keeps independent results and draft
+  ---
+  duration_ms: 996.744265
+  type: 'test'
+  ...
+# Subtest: Reader identity 403 refusal keeps independent results and draft
+ok 52 - Reader identity 403 refusal keeps independent results and draft
+  ---
+  duration_ms: 301.437058
+  type: 'test'
+  ...
+# Subtest: Reader identity 422 refusal keeps independent results and draft
+ok 53 - Reader identity 422 refusal keeps independent results and draft
+  ---
+  duration_ms: 105.445711
+  type: 'test'
+  ...
+# Subtest: Main comment adapter confirmed: exact payload and truthful receipt
+ok 54 - Main comment adapter confirmed: exact payload and truthful receipt
+  ---
+  duration_ms: 49.777507
+  type: 'test'
+  ...
+# Subtest: Main comment adapter 403: exact payload and truthful receipt
+ok 55 - Main comment adapter 403: exact payload and truthful receipt
+  ---
+  duration_ms: 28.229248
+  type: 'test'
+  ...
+# Subtest: Main comment adapter 503: exact payload and truthful receipt
+ok 56 - Main comment adapter 503: exact payload and truthful receipt
+  ---
+  duration_ms: 21.902578
+  type: 'test'
+  ...
+# Subtest: Main comment recovery confirmed refreshes dependents only after confirmation, without resend
+ok 57 - Main comment recovery confirmed refreshes dependents only after confirmation, without resend
+  ---
+  duration_ms: 4.52338
+  type: 'test'
+  ...
+# Subtest: Main comment recovery unknown refreshes dependents only after confirmation, without resend
+ok 58 - Main comment recovery unknown refreshes dependents only after confirmation, without resend
+  ---
+  duration_ms: 14.556564
+  type: 'test'
+  ...
+1..58
+# tests 58
+# suites 0
+# pass 58
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3549.212501

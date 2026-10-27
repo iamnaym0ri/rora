@@ -1,0 +1,68 @@
+{
+  "at": "2026-10-27T03:18:54.731371+00:00",
+  "kind": "development round adaptation; not release install",
+  "client": "ac94b2ebbb88e879a5bf508e0aac6e415204a1ff",
+  "baseClient": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+  "serverBinding": "2a31e55ec30759b0eb82c84332f706cba6caec33",
+  "sharedTree": "c13ccc3e796d4eba808e42949b8851a4fe4ab1ce",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "ordinaryZipSha256": "3cb500894ef64bcf12c25d0af3669c17cd29947a89f3dba2768ac7d344840d49",
+  "installedApplication": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/318F4382-C5F2-42E7-A8A2-98DA5CFE1190/ordinary.app/",
+    "version": "1.0.0"
+  },
+  "installedAssets": {
+    "count": 152,
+    "matching": 152,
+    "fixture": false,
+    "origin": "capacitor://app.rorasocial.com"
+  },
+  "preservation": {
+    "before": "ordinary-preinstall-preservation.json",
+    "after": "preservation-final.json",
+    "copiedStorageAfter": "ordinary-final-storage-copy.json",
+    "account": 28,
+    "meStatus": 200,
+    "counts": {
+      "drafts": 3,
+      "actions": 3,
+      "mutations": 0
+    },
+    "journalSha256": "eaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070",
+    "allSixRowsExact": true,
+    "pushUnchanged": true,
+    "durableUnchanged": true
+  },
+  "finalScreen": {
+    "path": "/main/feed",
+    "keyboardOpen": false,
+    "dialogs": 0,
+    "realScreenshotPrivate": true
+  },
+  "checkGo": [
+    "ios-build allowed reuse, no rebuild",
+    "ios-install allowed, actual state verified"
+  ],
+  "oneOrdinaryInstallThisRetry": true,
+  "realBusinessSocialWrites": false,
+  "systemTextSizeChanged": false,
+  "ownerAcceptance": false,
+  "fixtureInstalledNow": false,
+  "cleanup": {
+    "wda": null,
+    "runner": null,
+    "forward8100": null,
+    "forward9100": null,
+    "holder": null,
+    "verified": true
+  }
+}

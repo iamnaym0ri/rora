@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: room and channel reads compare every submitted field, including a leftover submitting operation
+ok 1 - room and channel reads compare every submitted field, including a leftover submitting operation
+  ---
+  duration_ms: 2.403432
+  type: 'test'
+  ...
+# Subtest: room/channel retry reads first, resends exact payload once, and reads after a D conflict
+ok 2 - room/channel retry reads first, resends exact payload once, and reads after a D conflict
+  ---
+  duration_ms: 1.110301
+  type: 'test'
+  ...
+# Subtest: failed status read, changed account and other Verse never resend
+ok 3 - failed status read, changed account and other Verse never resend
+  ---
+  duration_ms: 0.665939
+  type: 'test'
+  ...
+# Subtest: archive checks active list; invite creation lists without minting or recovering a secret
+ok 4 - archive checks active list; invite creation lists without minting or recovering a secret
+  ---
+  duration_ms: 0.347234
+  type: 'test'
+  ...
+# Subtest: an archive still present in the active list is unconfirmed; empty DELETE body is not a match
+ok 5 - an archive still present in the active list is unconfirmed; empty DELETE body is not a match
+  ---
+  duration_ms: 0.461665
+  type: 'test'
+  ...
+# Subtest: report recovery distinguishes another actor and never asserts a content effect
+ok 6 - report recovery distinguishes another actor and never asserts a content effect
+  ---
+  duration_ms: 0.406197
+  type: 'test'
+  ...
+# Subtest: report missing is a finished unknown outcome; unavailable 404 is not missing
+ok 7 - report missing is a finished unknown outcome; unavailable 404 is not missing
+  ---
+  duration_ms: 0.698666
+  type: 'test'
+  ...
+# Subtest: report status-first explicit retry returns replay or conflict; remove effect stays partial
+ok 8 - report status-first explicit retry returns replay or conflict; remove effect stays partial
+  ---
+  duration_ms: 1.019814
+  type: 'test'
+  ...
+# Subtest: S2-15 decision null summary preserves the loaded target, status words never invent a role
+ok 9 - S2-15 decision null summary preserves the loaded target, status words never invent a role
+  ---
+  duration_ms: 0.616545
+  type: 'test'
+  ...
+# Subtest: real surface recovery settles legacy submitting row and uses scoped success copy
+ok 10 - real surface recovery settles legacy submitting row and uses scoped success copy
+  ---
+  duration_ms: 241.963071
+  type: 'test'
+  ...
+# Subtest: real surface legacy unsupported row has an explicit unconfirmed exit, never a false success
+ok 11 - real surface legacy unsupported row has an explicit unconfirmed exit, never a false success
+  ---
+  duration_ms: 84.123467
+  type: 'test'
+  ...
+# Subtest: RC-REC-01 production recovery: own resolved
+ok 12 - RC-REC-01 production recovery: own resolved
+  ---
+  duration_ms: 204.265009
+  type: 'test'
+  ...
+# Subtest: RC-REC-01 production recovery: own dismissed
+ok 13 - RC-REC-01 production recovery: own dismissed
+  ---
+  duration_ms: 128.749329
+  type: 'test'
+  ...
+# Subtest: RC-REC-01 production recovery: own final different note
+ok 14 - RC-REC-01 production recovery: own final different note
+  ---
+  duration_ms: 69.247916
+  type: 'test'
+  ...
+# Subtest: RC-REC-01 production recovery: owner final
+ok 15 - RC-REC-01 production recovery: owner final
+  ---
+  duration_ms: 49.306405
+  type: 'test'
+  ...
+# Subtest: RC-REC-01 production recovery: other final
+ok 16 - RC-REC-01 production recovery: other final
+  ---
+  duration_ms: 29.231406
+  type: 'test'
+  ...
+# Subtest: RC-REC-01 production recovery: escalation matches
+ok 17 - RC-REC-01 production recovery: escalation matches
+  ---
+  duration_ms: 30.623576
+  type: 'test'
+  ...
+# Subtest: RC-REC-01 production recovery: review matches
+ok 18 - RC-REC-01 production recovery: review matches
+  ---
+  duration_ms: 27.678476
+  type: 'test'
+  ...
+# Subtest: RC-REC-01 production recovery: escalation different note
+ok 19 - RC-REC-01 production recovery: escalation different note
+  ---
+  duration_ms: 17.553922
+  type: 'test'
+  ...
+# Subtest: RC-REC-01 production recovery: review different note
+ok 20 - RC-REC-01 production recovery: review different note
+  ---
+  duration_ms: 25.227087
+  type: 'test'
+  ...
+# Subtest: actor takes precedence when the deciding actor is also the owner; non-final status never attributes
+ok 21 - actor takes precedence when the deciding actor is also the owner; non-final status never attributes
+  ---
+  duration_ms: 0.774168
+  type: 'test'
+  ...
+# Subtest: SR-S214-01 exact server refusal is not saved, not an uncertain decision
+ok 22 - SR-S214-01 exact server refusal is not saved, not an uncertain decision
+  ---
+  duration_ms: 9.251593
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1630.009672

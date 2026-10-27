@@ -1,0 +1,215 @@
+{
+  "at": "2026-10-26T22:46:48.093Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&page=member&tier=member&variant=unknown-leave",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "CP-05 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nYour Verse profile\n\nThe identity attached to your membership in this space.\n\nYour account\nMEMBERSHIP\nActive\nROLE\nMember\nPROFILE\nThis Verse only\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nF\nFixture community\nShared Verse\nYour access\n\nWhat your current Verse role allows you to do.\n\nMember\n4 permissions available\nSee the member roster\nRead Verse resources\nPost in Verse chat\nReport content\nMembership controls\n\nReport a concern or manage your place in this Verse.\n\nLeave this Verse\nDeactivate your membership and return to your Verse list.\nLeave this Verse\n\nLeaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.\n\nYou have already left this Verse.\n\nReturn to your Verses",
+  "statuses": [
+    {
+      "text": "You have already left this Verse.\n\nReturn to your Verses",
+      "rect": {
+        "x": 20,
+        "y": 776.34375,
+        "width": 374,
+        "height": 74,
+        "top": 776.34375,
+        "right": 394,
+        "bottom": 850.34375,
+        "left": 20
+      }
+    }
+  ],
+  "controls": [
+    {
+      "label": null,
+      "text": "resources",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 44,
+        "width": 75.796875,
+        "height": 20,
+        "top": 44,
+        "right": 75.796875,
+        "bottom": 64,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "appearance",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 75.796875,
+        "y": 44,
+        "width": 85.625,
+        "height": 20,
+        "top": 44,
+        "right": 161.421875,
+        "bottom": 64,
+        "left": 75.796875
+      }
+    },
+    {
+      "label": null,
+      "text": "lifecycle",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 161.421875,
+        "y": 44,
+        "width": 67.25,
+        "height": 20,
+        "top": 44,
+        "right": 228.671875,
+        "bottom": 64,
+        "left": 161.421875
+      }
+    },
+    {
+      "label": null,
+      "text": "services",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 228.671875,
+        "y": 44,
+        "width": 67.6875,
+        "height": 20,
+        "top": 44,
+        "right": 296.359375,
+        "bottom": 64,
+        "left": 228.671875
+      }
+    },
+    {
+      "label": null,
+      "text": "member",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 296.359375,
+        "y": 44,
+        "width": 67.046875,
+        "height": 20,
+        "top": 44,
+        "right": 363.40625,
+        "bottom": 64,
+        "left": 296.359375
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Leave this Verse",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 49,
+        "y": 604.953125,
+        "width": 316,
+        "height": 40,
+        "top": 604.953125,
+        "right": 365,
+        "bottom": 644.953125,
+        "left": 49
+      }
+    },
+    {
+      "label": null,
+      "text": "Return to your Verses",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 830.34375,
+        "width": 137.40625,
+        "height": 20,
+        "top": 830.34375,
+        "right": 157.40625,
+        "bottom": 850.34375,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 783,
+        "top": 113,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "scrollTop": 623,
+      "scrollHeight": 1406,
+      "clientHeight": 783
+    }
+  ],
+  "requests": [
+    {
+      "method": "post",
+      "url": "/rora/main/verses/leave",
+      "body": {
+        "verseKey": "reader",
+        "verseId": 71,
+        "reason": "left_from_command_panel"
+      }
+    },
+    {
+      "method": "post",
+      "url": "/rora/main/verses/leave",
+      "body": {
+        "verseKey": "reader",
+        "verseId": 71,
+        "reason": "left_from_command_panel"
+      }
+    }
+  ],
+  "operations": []
+}

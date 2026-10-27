@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-27T02:03:38.938574+00:00",
+  "locate": "[...document.querySelectorAll(\"button\")].find(e=>e.getAttribute(\"aria-label\")===\"Back to Command Panel\"&&e.getBoundingClientRect().height&&!e.closest(\"[inert]\"))",
+  "target": {
+    "ok": false,
+    "missing": false,
+    "x": 34,
+    "y": 28,
+    "top": 80,
+    "bottom": 872,
+    "width": 414,
+    "disabled": false,
+    "text": "",
+    "label": "Back to Command Panel",
+    "origin": "capacitor://b6-reader-fixture.local",
+    "path": "/verse/71",
+    "rect": {
+      "x": 12,
+      "y": 6,
+      "width": 44,
+      "height": 44,
+      "top": 6,
+      "right": 56,
+      "bottom": 50,
+      "left": 12
+    }
+  }
+}

@@ -1,0 +1,445 @@
+{
+  "at": "2026-10-26T22:25:50.401Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&family=cp04&variant=role-refused&recipe=reader",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "CP-04 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nHelper\nRole name\n\nThese permissions replace their usual role permissions. \u201cEvery member\u201d permissions stay available to all active members.\n\nAccess and participation\nCreate and revoke invite links\nConfigure recipe controls\nSee attached services\nInformation\nRead Verse analytics\nRead this Verse's health and diagnostics\nPeople and reports\nMute, unmute and remove members\nSee the member roster\nEvery member\nReport content\nEvery member\nResolve moderation reports\nRead the moderation queue\nContent\nCreate, edit and remove Verse resources\nRead Verse resources\nEvery member\n\n\u201cCurator\u201d: The Verse has reached its custom role limit; remove an unused role before adding another. \u201cCurator\u201d: A permission is no longer recognised; refresh the roles and review the selected permissions. \u201cCurator\u201d: A selected permission belongs only to the owner and cannot be granted to a role.\n\nSave role\nRemove role",
+  "statuses": [
+    {
+      "text": "\u201cCurator\u201d: The Verse has reached its custom role limit; remove an unused role before adding another. \u201cCurator\u201d: A permission is no longer recognised; refresh the roles and review the selected permissions. \u201cCurator\u201d: A selected permission belongs only to the owner and cannot be granted to a role.",
+      "rect": {
+        "x": 20,
+        "y": 727.5,
+        "width": 374,
+        "height": 168,
+        "top": 727.5,
+        "right": 394,
+        "bottom": 895.5,
+        "left": 20
+      }
+    }
+  ],
+  "controls": [
+    {
+      "label": null,
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 56,
+        "width": 72.765625,
+        "height": 20,
+        "top": 56,
+        "right": 72.765625,
+        "bottom": 76,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "reports",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 72.765625,
+        "y": 56,
+        "width": 61.921875,
+        "height": 20,
+        "top": 56,
+        "right": 134.6875,
+        "bottom": 76,
+        "left": 72.765625
+      }
+    },
+    {
+      "label": null,
+      "text": "invites",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 134.6875,
+        "y": 56,
+        "width": 58.015625,
+        "height": 20,
+        "top": 56,
+        "right": 192.703125,
+        "bottom": 76,
+        "left": 134.6875
+      }
+    },
+    {
+      "label": null,
+      "text": "access",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 192.703125,
+        "y": 56,
+        "width": 60.46875,
+        "height": 20,
+        "top": 56,
+        "right": 253.171875,
+        "bottom": 76,
+        "left": 192.703125
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -406,
+        "width": 44,
+        "height": 44,
+        "top": -406,
+        "right": 64,
+        "bottom": -362,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "HelperXYZ",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -312,
+        "width": 374,
+        "height": 46,
+        "top": -312,
+        "right": 394,
+        "bottom": -266,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -108,
+        "width": 24,
+        "height": 24,
+        "top": -108,
+        "right": 44,
+        "bottom": -84,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -59,
+        "width": 24,
+        "height": 24,
+        "top": -59,
+        "right": 44,
+        "bottom": -35,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": -10,
+        "width": 24,
+        "height": 24,
+        "top": -10,
+        "right": 44,
+        "bottom": 14,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 95,
+        "width": 24,
+        "height": 24,
+        "top": 95,
+        "right": 44,
+        "bottom": 119,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 144,
+        "width": 24,
+        "height": 24,
+        "top": 144,
+        "right": 44,
+        "bottom": 168,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 249,
+        "width": 24,
+        "height": 24,
+        "top": 249,
+        "right": 44,
+        "bottom": 273,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 309.25,
+        "width": 24,
+        "height": 24,
+        "top": 309.25,
+        "right": 44,
+        "bottom": 333.25,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 380.75,
+        "width": 24,
+        "height": 24,
+        "top": 380.75,
+        "right": 44,
+        "bottom": 404.75,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 441,
+        "width": 24,
+        "height": 24,
+        "top": 441,
+        "right": 44,
+        "bottom": 465,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 490,
+        "width": 24,
+        "height": 24,
+        "top": 490,
+        "right": 44,
+        "bottom": 514,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 595,
+        "width": 24,
+        "height": 24,
+        "top": 595,
+        "right": 44,
+        "bottom": 619,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 655.25,
+        "width": 24,
+        "height": 24,
+        "top": 655.25,
+        "right": 44,
+        "bottom": 679.25,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Save role",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 911.5,
+        "width": 111.328125,
+        "height": 48,
+        "top": 911.5,
+        "right": 131.328125,
+        "bottom": 959.5,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Remove role",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 143.328125,
+        "y": 911.5,
+        "width": 115.484375,
+        "height": 48,
+        "top": 911.5,
+        "right": 258.8125,
+        "bottom": 959.5,
+        "left": 143.328125
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 783,
+        "top": 113,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "scrollTop": 573,
+      "scrollHeight": 1476,
+      "clientHeight": 783
+    }
+  ],
+  "requests": [
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "put",
+      "body": {
+        "roles": [
+          {
+            "id": "curator",
+            "label": "Curator",
+            "capabilities": [
+              "verse.resources.manage",
+              "verse.resources.view"
+            ]
+          },
+          {
+            "id": "helper",
+            "label": "HelperXYZ",
+            "capabilities": [
+              "verse.members.moderate",
+              "verse.members.view"
+            ]
+          }
+        ],
+        "expectedRolesRevision": "1111111111111111"
+      }
+    }
+  ],
+  "operations": []
+}

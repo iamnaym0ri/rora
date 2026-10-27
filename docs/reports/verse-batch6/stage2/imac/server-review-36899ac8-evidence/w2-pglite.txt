@@ -1,0 +1,49 @@
+PASS  M1 before: the allocator refuses slot 1
+PASS  M1 before: a slot-1 stage row violates the CHECK (23514)
+PASS  M2 the migration is idempotent (second run changes nothing and doesn't fail)
+PASS  M2 stage CHECK is 0–15, binding CHECK is 0–4, no `ordinal = 0` left
+PASS  M2 receipts.attachment_stage_ids is a nullable uuid[]
+PASS  M2 the allocator accepts slots 0–15 (patched token present, old one gone)
+PASS  M2 the access target also serves a listed stage
+PASS  M2 v2 executes for service_role only; v1's grant is unchanged
+PASS  M2 the allocator now stages slot 7
+PASS  M3 v1: one attachment at ordinal 0; the receipt list stays NULL
+PASS  M4 v2 binds three in request order at positions 0, 1, 2
+PASS  M4 the receipt keeps the first stage and the ordered list; all three stages committed
+PASS  M5 the same list replays the same message, all three rows, replayed=true
+PASS  M5 another order of the same stages → R4A01 conflict
+PASS  M5 a v1 resend with the first stage only → R4A01 conflict (different intent)
+PASS  M6 six attachments → R4A03
+PASS  M6 a repeated stage → R4A03
+PASS  M6 another action's stage → R4B04
+PASS  M6 an unverified stage → R4B04
+PASS  M6 a committed stage → R4B04
+PASS  M6 no message, receipt or binding was written by any refusal; the stages are untouched
+PASS  M4 v2 with no attachment sends text
+PASS  M7 the access target answers for every one of the three attachments
+PASS  M9 an empty list, legacy id NULL: refused (23514)
+PASS  M9 an empty list, legacy id set: refused (23514)
+PASS  M9 a duplicate pair: refused (23514)
+PASS  M9 a pair with a NULL legacy first id: refused (23514)
+PASS  M9 a pair whose first isn't the legacy id: refused (23514)
+PASS  M9 a NULL entry: refused (23514)
+PASS  M9 a non-1-based array: refused (23514)
+PASS  M9 six ids: refused (23514)
+PASS  M9 controls: a valid distinct pair and a legacy single (NULL list) are accepted
+PASS  M10 v1 refuses the stage left in slot 1 (R4B04): why the API routes it to v2
+PASS  M10 v2 commits it at position 0; the receipt keeps it as the legacy id with a NULL list
+PASS  M10 the same send replays the same message
+PASS  M10 its bytes are served (no open admission in this database)
+PASS  M8 rollback refuses while multi-attachment rows exist (P0001)
+PASS  M8 rollback on a database without multi rows: v2 gone, allocator token and `= 0` CHECK back, the column kept
+PASS  A1 the real triggers are installed: hold + record on messages, the attachment hold, job + supersede + write guard on admissions, the release guard
+PASS  A2 three bindings → ONE open cumulative admission naming all three objects; the two partial ones superseded
+PASS  A3 the message waits unseen: envelope names the open admission, first delivery, visible_at NULL, state soft_hidden / pending_review
+PASS  A3 a screening job exists for the open admission (one job per admission written; the superseded ones' jobs are noted, not claimed here)
+PASS  A4 while checking, NONE of the three attachments' bytes are served
+PASS  A4 refused: none of its three attachments' bytes are served
+PASS  A5 a refused message can't be made visible except through release (release guard RMS01)
+PASS  A6 the real release: outcome released, first delivery, visible_at set, one outbox row
+PASS  A6 after release ALL three attachments' bytes are served; the refused message still serves none
+
+VERSE-B6S2 W-2 multi-attachment pgproof: 47/47 passed

@@ -1,0 +1,5 @@
+from phone import *
+b=json.loads((E/'preservation-preinstall.json').read_text());a=read((E/'preservation.js').read_text());(E/'preservation-final.json').write_text(json.dumps(a,indent=2)+'\n')
+checks={'sameAuthenticatedAccount':a['account']==b['account']==28 and a['meStatus']==200,'allRowsExact':a['rows']==b['rows'],'journalExact':a['journalHash']==b['journalHash'],'durableExact':a['durable']['matchesWorking'] and a['durable']['hash']==b['journalHash'],'pushUnchanged':a['push']==b['push'],'ordinaryOrigin':a['origin']=='capacitor://app.rorasocial.com','safeFeed':a['path']=='/main/feed' and a['dialogs']==0,'keyboardDismissed':a['viewport']['height']==a['viewport']['vvHeight'] and a['viewport']['offsetTop']==0}
+r={'at':a['at'],'beforeAt':b['at'],'checks':checks,'pass':all(checks.values()),'account':a['account'],'counts':a['counts'],'journalSha256':a['journalHash'],'path':a['path'],'viewport':a['viewport']}
+(E/'preservation-final-receipt.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r,indent=2));assert r['pass']

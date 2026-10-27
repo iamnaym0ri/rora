@@ -1,0 +1,140 @@
+(node:14442) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14442) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+[01:52:29.882] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+(node:14442) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-ad8a093d/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[01:52:30.670] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-reader-curator-ZZdPsT ... ok
+creating subdirectories ... 
+ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-reader-curator-ZZdPsT -l logfile start
+
+
+2026-10-26 01:52:35.806 CDT [14550] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-26 01:52:35.807 CDT [14550] LOG:  listening on IPv4 address "127.0.0.1", port 57794
+
+2026-10-26 01:52:35.819 CDT [14550] LOG:  listening on Unix socket "/tmp/.s.PGSQL.57794"
+
+2026-10-26 01:52:35.855 CDT [14558] LOG:  database system was shut down at 2026-10-26 01:52:35 CDT
+
+2026-10-26 01:52:35.864 CDT [14550] LOG:  database system is ready to accept connections
+
+IMAC ENGINE PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+2026-10-26 01:52:36.171 CDT [14563] ERROR:  relation "moderation_policy_versions" does not exist at character 15
+2026-10-26 01:52:36.171 CDT [14563] STATEMENT:  SELECT * FROM "moderation_policy_versions" WHERE "is_active" = $1
+
+2026-10-26 01:52:36.173 CDT [14563] ERROR:  relation "moderation_policy_versions" does not exist at character 15
+2026-10-26 01:52:36.173 CDT [14563] STATEMENT:  SELECT * FROM "moderation_policy_versions" WHERE "is_active" = $1
+
+[01:52:36.173] ERROR: Moderation hook failed
+    service: "rora-backend"
+    context: "moderationHooks.moderateVerseProfile"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+2026-10-26 01:52:36.192 CDT [14563] ERROR:  relation "moderation_policy_versions" does not exist at character 15
+2026-10-26 01:52:36.192 CDT [14563] STATEMENT:  SELECT * FROM "moderation_policy_versions" WHERE "is_active" = $1
+
+2026-10-26 01:52:36.193 CDT [14563] ERROR:  relation "moderation_policy_versions" does not exist at character 15
+2026-10-26 01:52:36.193 CDT [14563] STATEMENT:  SELECT * FROM "moderation_policy_versions" WHERE "is_active" = $1
+
+[01:52:36.193] ERROR: Moderation hook failed
+    service: "rora-backend"
+    context: "moderationHooks.moderateVerseProfile"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+2026-10-26 01:52:36.214 CDT [14563] ERROR:  relation "moderation_policy_versions" does not exist at character 15
+2026-10-26 01:52:36.214 CDT [14563] STATEMENT:  SELECT * FROM "moderation_policy_versions" WHERE "is_active" = $1
+
+2026-10-26 01:52:36.215 CDT [14563] ERROR:  relation "moderation_policy_versions" does not exist at character 15
+2026-10-26 01:52:36.215 CDT [14563] STATEMENT:  SELECT * FROM "moderation_policy_versions" WHERE "is_active" = $1
+
+[01:52:36.215] ERROR: Moderation hook failed
+    service: "rora-backend"
+    context: "moderationHooks.moderateVerseProfile"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+2026-10-26 01:52:36.221 CDT [14550] LOG:  received fast shutdown request
+
+2026-10-26 01:52:36.239 CDT [14550] LOG:  aborting any active transactions
+
+2026-10-26 01:52:36.241 CDT [14550] LOG:  background worker "logical replication launcher" (PID 14561) exited with exit code 1
+
+2026-10-26 01:52:36.242 CDT [14556] LOG:  shutting down
+
+2026-10-26 01:52:36.245 CDT [14556] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-26 01:52:36.615 CDT [14556] LOG:  checkpoint complete: wrote 82 buffers (0.5%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.365 s, total=0.374 s; sync files=62, longest=0.266 s, average=0.006 s; distance=352 kB, estimate=352 kB; lsn=0/17DF228, redo lsn=0/17DF228
+
+2026-10-26 01:52:36.624 CDT [14550] LOG:  database system is shut down
+
+PASS C1 the owner saves the curator profile: 200; display name, bio and links read back on the persona; the notes are kept
+     {"status":200,"profile":{"bio":"I keep the harbour letters.","links":[{"url":"https://example.org/ada","label":"Site"}],"displayName":"Ada, curator","readerNotes":[{"id":"11111111-1111-4111-8111-111111111111","text":"Welcome","createdAt":"2026-10-20T00:00:00Z"}]}}
+PASS C2 a member can't edit the curator: 403 READER_PUBLICATION_FORBIDDEN, no write
+     {"ok":false,"error":"Only the Reader owner can change published works.","code":"READER_PUBLICATION_FORBIDDEN"}
+PASS C3 an over-long bio (400 READER_CURATOR_BIO_TOO_LONG) and an unsafe link (400 READER_CURATOR_LINK_INVALID) write nothing
+     {"longBio":"READER_CURATOR_BIO_TOO_LONG","badLink":"READER_CURATOR_LINK_INVALID"}
+PASS C4 favourites: one live work → 200; the stored list reads back
+     {"status":200,"body":{"ok":true,"favouriteWorkIds":["1"]}}
+PASS C4 an archived work (409) and four works (400) are refused, with no write
+     {"archived":"READER_FAVOURITES_INVALID","tooMany":"READER_FAVOURITES_INVALID"}
+PASS C5 S2-R-FAV: after the favourite is archived, a curator save answers no stale favourite; the stored list is kept (restoring it restores the favourite)
+     {"status":200,"answer":[]}
+Reader curator PostgreSQL proof: 6 passed, 0 failed

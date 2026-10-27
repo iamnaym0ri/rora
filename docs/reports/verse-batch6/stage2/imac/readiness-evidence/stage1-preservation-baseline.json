@@ -1,0 +1,17 @@
+{
+  "sourceReceiptCommit": "86284074e9a07d90282d0a860daa0a3e966d8648",
+  "sourceReceipt": "docs/reports/verse-batch6/imac/evidence/release-9a2ca7cc/phone/preservation-after.json",
+  "account": 28,
+  "counts": {
+    "drafts": 19,
+    "actions": 3,
+    "mutations": 0
+  },
+  "journalHash": "7cf019f54586aa314eee681546199a7d51d608694feee5e184e6dc95545cc73b",
+  "push": {
+    "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+    "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+    "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+  }
+}

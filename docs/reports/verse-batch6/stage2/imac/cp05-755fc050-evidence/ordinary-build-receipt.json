@@ -1,0 +1,9 @@
+{
+  "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "zipSha256": "5888683640539917183880857304250ea64b0724458db2785cf5dc2b42bf150c",
+  "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0",
+  "host": "app.rorasocial.com",
+  "fixtureAbsent": true,
+  "assets": 152
+}

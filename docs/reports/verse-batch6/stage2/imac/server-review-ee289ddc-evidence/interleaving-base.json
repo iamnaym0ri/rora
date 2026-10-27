@@ -1,0 +1,36 @@
+[
+  {
+    "case": "delayed-resolved",
+    "committedStatus": 200,
+    "lateStatus": 200,
+    "replayed": false,
+    "expected": {
+      "status": "resolved",
+      "resolved_by": 7,
+      "actionCount": 1
+    },
+    "observed": {
+      "status": "resolved",
+      "resolved_by": 8,
+      "actionCount": 2
+    },
+    "unchanged": false
+  },
+  {
+    "case": "delayed-dismissed",
+    "committedStatus": 200,
+    "lateStatus": 200,
+    "replayed": false,
+    "expected": {
+      "status": "resolved",
+      "resolved_by": 7,
+      "actionCount": 1
+    },
+    "observed": {
+      "status": "dismissed",
+      "resolved_by": 8,
+      "actionCount": 2
+    },
+    "unchanged": false
+  }
+]

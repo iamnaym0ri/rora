@@ -1,0 +1,17 @@
+{
+  "source": "ac94b2ebbb88e879a5bf508e0aac6e415204a1ff",
+  "sourceSha256": "a2dbd41abf99c05cc4b380b9b1b9b03051bb951f57a37c8d5504028b85cb81dd",
+  "dataRows": 72,
+  "settingRows": 49,
+  "setupMappings": 18,
+  "carryRows": 5,
+  "originalAndroidCells": 587,
+  "allOriginalDataCellsExact": true,
+  "tableColumnCounts": [
+    11,
+    5,
+    11,
+    6
+  ],
+  "iOSCellsFilled": 72
+}

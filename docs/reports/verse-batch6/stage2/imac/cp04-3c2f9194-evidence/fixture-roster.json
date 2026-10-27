@@ -1,0 +1,305 @@
+{
+  "at": "2026-10-26T19:41:40.944Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "H2",
+    "rect": {
+      "x": 20,
+      "y": 174.703125,
+      "width": 318,
+      "height": 28.59375,
+      "top": 174.703125,
+      "right": 338,
+      "bottom": 203.296875,
+      "left": 20
+    },
+    "outline": "3px none rgb(48, 43, 36)",
+    "boxShadow": "none"
+  },
+  "body": "CP-04 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nMembers\nSearch members\nRoles\nChoose what each role can do\nInvite someone\nCreate a link to share\n6 members\nOwner persona\nOwner\nMod persona\nModerator\nMember persona\nMember\nHelper persona\nHelper\nCurator persona\nCurator\nTimeout until 10/26/2026, 5:00:00 AM\nMod2 persona\nModerator",
+  "controls": [
+    {
+      "label": null,
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 56,
+        "width": 72.765625,
+        "height": 20,
+        "top": 56,
+        "right": 72.765625,
+        "bottom": 76,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "reports",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 72.765625,
+        "y": 56,
+        "width": 61.921875,
+        "height": 20,
+        "top": 56,
+        "right": 134.6875,
+        "bottom": 76,
+        "left": 72.765625
+      }
+    },
+    {
+      "label": null,
+      "text": "invites",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 134.6875,
+        "y": 56,
+        "width": 58.015625,
+        "height": 20,
+        "top": 56,
+        "right": 192.703125,
+        "bottom": 76,
+        "left": 134.6875
+      }
+    },
+    {
+      "label": null,
+      "text": "access",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 192.703125,
+        "y": 56,
+        "width": 60.46875,
+        "height": 20,
+        "top": 56,
+        "right": 253.171875,
+        "bottom": 76,
+        "left": 192.703125
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": "Refresh members",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 350,
+        "y": 167,
+        "width": 44,
+        "height": 44,
+        "top": 167,
+        "right": 394,
+        "bottom": 211,
+        "left": 350
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 261,
+        "width": 374,
+        "height": 46,
+        "top": 261,
+        "right": 394,
+        "bottom": 307,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "RolesChoose what each role can do",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 332,
+        "width": 374,
+        "height": 78.5,
+        "top": 332,
+        "right": 394,
+        "bottom": 410.5,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Invite someoneCreate a link to share",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 410.5,
+        "width": 374,
+        "height": 77.5,
+        "top": 410.5,
+        "right": 394,
+        "bottom": 488,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Owner personaOwner",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 543,
+        "width": 374,
+        "height": 80,
+        "top": 543,
+        "right": 394,
+        "bottom": 623,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Mod personaModerator",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 623,
+        "width": 374,
+        "height": 80,
+        "top": 623,
+        "right": 394,
+        "bottom": 703,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Member personaMember",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 703,
+        "width": 374,
+        "height": 80,
+        "top": 703,
+        "right": 394,
+        "bottom": 783,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Helper personaHelper",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 783,
+        "width": 374,
+        "height": 80,
+        "top": 783,
+        "right": 394,
+        "bottom": 863,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Curator personaCuratorTimeout until 10/26/2026, 5:00:00 AM",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 863,
+        "width": 374,
+        "height": 105.5,
+        "top": 863,
+        "right": 394,
+        "bottom": 968.5,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Mod2 personaModerator",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 968.5,
+        "width": 374,
+        "height": 79,
+        "top": 968.5,
+        "right": 394,
+        "bottom": 1047.5,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 783,
+        "top": 113,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 1000,
+      "clientHeight": 783
+    }
+  ],
+  "requests": [
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    }
+  ],
+  "operations": []
+}

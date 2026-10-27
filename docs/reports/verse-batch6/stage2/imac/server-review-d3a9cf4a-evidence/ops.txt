@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d3a9cf4a/backend-logic
+
+[01:03:33.523] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "storage.b6-panel.invalid"
+    requestTimeoutMs: 10000
+[01:03:34.411] WARN: report duplicate check failed; nothing filed
+    service: "rora-backend"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[01:03:34.414] WARN: report conflict could not be resolved; nothing filed
+    service: "rora-backend"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R1: the queue projection > a member's report never carries the reporter's id or raw metadata 4ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R1: the queue projection > the member who filed it is told it is theirs 0ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R1: the queue projection > a service report is attributed to the service, never to a blank 0ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R1: the queue projection > the list, by-id (D-RECOVERY-01), resolve and create routes all answer through the projection 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > a retry with the same target answers with the open report and files nothing new 3ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > another member reporting the same target is a second report 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > a different target is a different report 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > a resolved or dismissed report does not block a new one 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04: if the prior-report check can't be read, nothing is filed and the answer says so 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04: two overlapping filings with the index in place file once; both answers name that report 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04 limit until the index is applied: the same overlap files twice (why the client must not auto-resend) 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04: a conflict whose winner can't be read is an unknown, never a second filing or a fake success 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > SR6-04: the index key and predicate are exactly the service's duplicate read 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > R2: a member's report is filed once > the create route answers a duplicate with 200 and the flag 0ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > M1: every row in the C6-CMD maps reaches a handler > every intent the Channel Hub provider emits has a router case or a registry handler 2ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > M1: every row in the C6-CMD maps reaches a handler > every Showcase panel action has a case in the wall host 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > L: CH-L1 approvals are truthful (owner Q6, C6-CH-GRANT) > approval goes through the atomic grant function, never a bare status flip; without it, the typed 409 remains 3ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > a muted member cannot comment; the refusal names when it lifts 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > an expired mute no longer applies 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > an unmuted member comments as before 0ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > the owner is never muted 0ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > SH-1: a member mute silences native discussions in every recipe > Reader and Showcase discussion reads close the composer and say until when; edits are refused while muted 1ms
+ ✓ tests/verseB6CommandPanelOps.test.mjs > 1.23: a repeated pin is a definitive answer, not a server error > the unique (channel_id, message_id) violation answers 409 PIN_EXISTS 3ms
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  01:03:33
+   Duration  1.43s (transform 771ms, setup 0ms, import 1.16s, tests 32ms, environment 0ms)
+

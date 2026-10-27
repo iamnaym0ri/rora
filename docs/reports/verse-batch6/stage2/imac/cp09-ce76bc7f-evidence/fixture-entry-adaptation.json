@@ -1,0 +1,6 @@
+{
+  "scope": "isolated build fixture only; shared product unmodified",
+  "beforeSha256": "ed251f4e7304bfd711e41d60fdc3e00920efa3df7548500aa2caf168093dc8d7",
+  "afterSha256": "66eaddb38ccbe2dfd70dd8d00285e9cff279ea45f6cc2d14e8b81946fac47f3d",
+  "reason": "native OS text size must not be replaced by fixture default100 on each reload"
+}

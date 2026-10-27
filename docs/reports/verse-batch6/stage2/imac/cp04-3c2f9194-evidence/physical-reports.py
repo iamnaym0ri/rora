@@ -1,0 +1,30 @@
+from cp04flow import *
+scenario('recipe=showcase_wall&page=reports')
+snapshot('reports-queue');tap(row('Price list'));snapshot('report-detail')
+for labelName,status in [('Review report','reviewing'),('Escalate report','escalated'),('Resolve report','resolved')]:
+ tap(text(labelName))
+ if status=='reviewing':
+  tap(selector('textarea'));type_text('Fixture review note');snapshot('report-note-keyboard')
+ snapshot('report-'+status+'-confirmation')
+ if status=='reviewing':
+  tap(label('Cancel report decision'))
+  check('report cancel sends no PATCH',"return !window.__CP04_FIXTURE__.requests.some(r=>r.method==='patch');")
+  tap(text(labelName))
+ tap(text(labelName));time.sleep(.3)
+ check('report '+status+' fresh value',"return window.__CP04_FIXTURE__.data.reports.find(r=>r.id===7).status==="+json.dumps(status)+';')
+ snapshot('report-'+status+'-result')
+for action in ['Remove resource','Restore resource']:
+ tap(text(action));snapshot('report-'+action.split()[0].lower()+'-confirmation');tap(text('Confirm content change'));time.sleep(.3)
+ check('decided report content action omits status and note',"const b=window.__CP04_FIXTURE__.requests.filter(r=>r.method==='patch').at(-1).body;return !!b.resolution_action&&!('status'in b)&&!('resolution_note'in b);")
+ snapshot('report-'+action.split()[0].lower()+'-result')
+receipts('reports-decisions')
+swipe_area('document.querySelector(".cp-prototype")','right',edge=True)
+check('report edge Back returns queue',"return document.querySelector('.cp-task-heading h2').textContent==='Reports';")
+tap(row('Another Lay'));tap(text('Dismiss report'));tap(text('Dismiss report'));snapshot('report-dismissed');receipts('report-dismissed')
+scenario('recipe=reader&page=reports&tier=reviewOnly')
+tap(row('Price list'));snapshot('report-review-only')
+check('review-only cannot decide or remove',"return ![...document.querySelectorAll('button')].some(e=>['Resolve report','Review report','Dismiss report','Remove resource','Restore resource'].includes(e.textContent.trim()));")
+scenario('recipe=channel_hub&page=access')
+snapshot('access-unknown');tap(text('Try loading access again'));snapshot('access-unknown-retry')
+check('unknown grants never become empty access',"return document.body.innerText.includes('Current access is unknown')&&!document.body.innerText.includes('No individual channel grants');")
+receipts('access-unknown')

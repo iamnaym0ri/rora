@@ -1,0 +1,67 @@
+2026-10-16 03:13:26.782046-0500 WebDriverAgentRunner-Runner[67012:7898314] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (67012) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+** TEST EXECUTE FAILED **
+2026-10-17 19:02:37.129542-0500 WebDriverAgentRunner-Runner[76306:9885511] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (76306) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-17 19:47:57.194838-0500 WebDriverAgentRunner-Runner[76509:9908110] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (76509) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-17 20:00:59.359469-0500 WebDriverAgentRunner-Runner[76584:9914785] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (76584) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+** TEST EXECUTE FAILED **
+** TEST EXECUTE FAILED **
+2026-10-20 13:42:53.249020-0500 WebDriverAgentRunner-Runner[91432:11774637] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (91432) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+** TEST EXECUTE FAILED **
+2026-10-20 19:22:14.495995-0500 WebDriverAgentRunner-Runner[93683:11944752] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (93683) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-21 04:51:07.407309-0500 WebDriverAgentRunner-Runner[96884:12244964] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (96884) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-21 04:54:35.974790-0500 WebDriverAgentRunner-Runner[96897:12247002] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (96897) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-21 08:27:44.146860-0500 WebDriverAgentRunner-Runner[97565:12343537] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (97565) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-21 20:57:52.343115-0500 WebDriverAgentRunner-Runner[184:12723111] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (184) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-21 21:00:49.533674-0500 WebDriverAgentRunner-Runner[200:12724661] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (200) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-21 21:51:12.515498-0500 WebDriverAgentRunner-Runner[529:12757738] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (529) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-22 01:13:33.522100-0500 WebDriverAgentRunner-Runner[1578:12890721] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (1578) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-22 02:32:51.443196-0500 WebDriverAgentRunner-Runner[2176:12944522] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (2176) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-25 16:19:28.426707-0500 WebDriverAgentRunner-Runner[16243:14613589] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (16243) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-25 17:59:50.218169-0500 WebDriverAgentRunner-Runner[17106:14686065] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (17106) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-25 19:50:51.647989-0500 WebDriverAgentRunner-Runner[17756:14754214] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (17756) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-25 22:49:06.351223-0500 WebDriverAgentRunner-Runner[18758:14854598] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (18758) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-26 02:06:28.724162-0500 WebDriverAgentRunner-Runner[19559:14956039] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (19559) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-26 17:13:35.648769-0500 WebDriverAgentRunner-Runner[22060:15407913] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (22060) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+2026-10-26 21:44:18.760154-0500 WebDriverAgentRunner-Runner[23079:15543170] [Default] Failed to initialize for UI testing: Error Domain=com.apple.dt.XCTest.XCTFuture Code=1000 "Timed out while enabling automation mode." UserInfo={NSLocalizedDescription=Timed out while enabling automation mode.}
+	WebDriverAgentRunner-Runner (23079) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **

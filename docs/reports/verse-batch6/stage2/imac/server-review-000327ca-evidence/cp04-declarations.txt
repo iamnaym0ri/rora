@@ -1,0 +1,23 @@
+PASS D1 reader: valid before and after
+PASS D1 showcase_wall: valid before and after
+PASS D1 channel_hub: valid before and after
+PASS D2 Reader: the invite mint and ledger in Members (existing endpoints, its own option source, no setup step)
+PASS D2 Reader: communication, rooms, channels and chat stay off; its report control is unchanged
+PASS D3 Showcase: moderation false -> true; the moderation section becomes available
+PASS D3 Showcase: the same invite group in Members
+PASS D3 Showcase: the member report entry showcase:report-wall on the shared intake (POST /verses/:id/moderation/reports, target_type from the command payload)
+PASS D3 Showcase: communication, rooms, channels and chat stay off
+PASS D4 Channel Hub is byte-identical before and after
+PASS D5 reader: the stored recipe hash is unchanged (no drift)
+PASS D5 showcase_wall: the stored recipe hash is unchanged (no drift)
+PASS D5 channel_hub: the stored recipe hash is unchanged (no drift)
+PASS P1 new Verses carry the declarations at creation (the compile above)
+PASS P2 reader: an existing Verse's difference lies only in /manifest/runtime/commandPanel / /manifest/recipe/firstRunTasks (35 paths); the refresh patch is valid and equals the fresh compile
+PASS P2 showcase_wall: an existing Verse's difference lies only in /manifest/runtime/commandPanel / /manifest/recipe/firstRunTasks (8 paths); the refresh patch is valid and equals the fresh compile
+PASS F1 the fixture cp04.manifest-capabilities.json matches the real compiler
+CP-04 declarations contract: 17 passed, 0 failed
+[15:14:32.363] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000

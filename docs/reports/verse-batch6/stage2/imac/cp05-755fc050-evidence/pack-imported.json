@@ -1,0 +1,330 @@
+{
+  "at": "2026-10-26T22:44:01.570Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=showcase",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "CP-05 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nStarter packs\nImport starter pack\nRefresh\n\nAll packs\nCommunity reference kit\nv \u00b7 0 items \u00b7 Rora\n\nIMPORT MODE\nDefault\nLibrary only\n\nImports resources and places them where this Verse supports them.\n\nThis pack version is already imported into this Verse.\nImported 1 resource and 0 placements.\nCancel\nImported",
+  "statuses": [],
+  "controls": [
+    {
+      "label": null,
+      "text": "resources",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 44,
+        "width": 75.796875,
+        "height": 20,
+        "top": 44,
+        "right": 75.796875,
+        "bottom": 64,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "appearance",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 75.796875,
+        "y": 44,
+        "width": 85.625,
+        "height": 20,
+        "top": 44,
+        "right": 161.421875,
+        "bottom": 64,
+        "left": 75.796875
+      }
+    },
+    {
+      "label": null,
+      "text": "lifecycle",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 161.421875,
+        "y": 44,
+        "width": 67.25,
+        "height": 20,
+        "top": 44,
+        "right": 228.671875,
+        "bottom": 64,
+        "left": 161.421875
+      }
+    },
+    {
+      "label": null,
+      "text": "services",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 228.671875,
+        "y": 44,
+        "width": 67.6875,
+        "height": 20,
+        "top": 44,
+        "right": 296.359375,
+        "bottom": 64,
+        "left": 228.671875
+      }
+    },
+    {
+      "label": null,
+      "text": "member",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 296.359375,
+        "y": 44,
+        "width": 67.046875,
+        "height": 20,
+        "top": 44,
+        "right": 363.40625,
+        "bottom": 64,
+        "left": 296.359375
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 191,
+        "width": 44,
+        "height": 44,
+        "top": 191,
+        "right": 64,
+        "bottom": 235,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Refresh",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 243.25,
+        "y": 243,
+        "width": 72.375,
+        "height": 46,
+        "top": 243,
+        "right": 315.625,
+        "bottom": 289,
+        "left": 243.25
+      }
+    },
+    {
+      "label": "Close pack import",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 321.625,
+        "y": 243,
+        "width": 72.375,
+        "height": 46,
+        "top": 243,
+        "right": 394,
+        "bottom": 289,
+        "left": 321.625
+      }
+    },
+    {
+      "label": null,
+      "text": "All packs",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 289,
+        "width": 111.859375,
+        "height": 46,
+        "top": 289,
+        "right": 131.859375,
+        "bottom": 335,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Default",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 442.78125,
+        "width": 78.15625,
+        "height": 46,
+        "top": 442.78125,
+        "right": 98.15625,
+        "bottom": 488.78125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Library only",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 105.15625,
+        "y": 442.78125,
+        "width": 110.921875,
+        "height": 46,
+        "top": 442.78125,
+        "right": 216.078125,
+        "bottom": 488.78125,
+        "left": 105.15625
+      }
+    },
+    {
+      "label": null,
+      "text": "Cancel",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 702.21875,
+        "width": 75.890625,
+        "height": 46,
+        "top": 702.21875,
+        "right": 95.890625,
+        "bottom": 748.21875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Imported",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 107.890625,
+        "y": 702.21875,
+        "width": 112.84375,
+        "height": 46,
+        "top": 702.21875,
+        "right": 220.734375,
+        "bottom": 748.21875,
+        "left": 107.890625
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 783,
+        "top": 113,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 783,
+      "clientHeight": 783
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resource-packs",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resource-packs/guide/preview",
+      "body": {},
+      "params": {
+        "mode": "default"
+      }
+    },
+    {
+      "method": "post",
+      "url": "/verses/71/resource-packs/guide/import",
+      "body": {
+        "mode": "default"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resource-packs",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resource-packs/guide/preview",
+      "body": {},
+      "params": {
+        "mode": "default"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    }
+  ],
+  "operations": []
+}

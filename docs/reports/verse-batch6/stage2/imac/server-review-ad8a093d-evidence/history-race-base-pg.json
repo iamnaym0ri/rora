@@ -1,0 +1,71 @@
+[
+  {
+    "scenario": "note-compensation",
+    "pass": false,
+    "firstState": "advisory",
+    "secondState": "completed",
+    "snapshotStable": false,
+    "failedCode": 500,
+    "winnerOk": true,
+    "replayed": false,
+    "before": {
+      "status": "resolved",
+      "resolved_by": 8,
+      "resolution_note": "original",
+      "xmin": "759"
+    },
+    "during": {
+      "status": "resolved",
+      "resolved_by": 8,
+      "resolution_note": "first edit",
+      "xmin": "761"
+    },
+    "after": {
+      "status": "resolved",
+      "resolved_by": 8,
+      "resolution_note": "original",
+      "xmin": "764"
+    },
+    "history": [
+      {
+        "action": "resolved",
+        "actor_user_id": 8,
+        "note": "original"
+      },
+      {
+        "action": "note_added",
+        "actor_user_id": 7,
+        "note": "committed second edit"
+      }
+    ]
+  },
+  {
+    "scenario": "replay-before-history-failure",
+    "pass": false,
+    "firstState": "advisory",
+    "secondState": "completed",
+    "snapshotStable": false,
+    "failedCode": 500,
+    "winnerOk": true,
+    "replayed": true,
+    "before": {
+      "status": "open",
+      "resolved_by": null,
+      "resolution_note": null,
+      "xmin": "765"
+    },
+    "during": {
+      "status": "resolved",
+      "resolved_by": 8,
+      "resolution_note": null,
+      "xmin": "766"
+    },
+    "after": {
+      "status": "open",
+      "resolved_by": null,
+      "resolution_note": null,
+      "xmin": "767"
+    },
+    "history": []
+  }
+]

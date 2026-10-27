@@ -1,0 +1,105 @@
+{
+  "pass": true,
+  "recordsPerSource": 246,
+  "httpReadsPerSource": 738,
+  "builtinRecordsUnchanged": 186,
+  "reportQueueRecordsUnchanged": 246,
+  "changedRows": [
+    {
+      "recipe": "reader",
+      "kind": "custom",
+      "role": "review-only",
+      "status": "active",
+      "before": [
+        200,
+        200,
+        200
+      ],
+      "after": [
+        403,
+        403,
+        200
+      ]
+    },
+    {
+      "recipe": "reader",
+      "kind": "custom",
+      "role": "analytics-only",
+      "status": "active",
+      "before": [
+        403,
+        403,
+        403
+      ],
+      "after": [
+        200,
+        200,
+        403
+      ]
+    },
+    {
+      "recipe": "channel_hub",
+      "kind": "custom",
+      "role": "review-only",
+      "status": "active",
+      "before": [
+        200,
+        200,
+        200
+      ],
+      "after": [
+        403,
+        403,
+        200
+      ]
+    },
+    {
+      "recipe": "channel_hub",
+      "kind": "custom",
+      "role": "analytics-only",
+      "status": "active",
+      "before": [
+        403,
+        403,
+        403
+      ],
+      "after": [
+        200,
+        200,
+        403
+      ]
+    },
+    {
+      "recipe": "showcase_wall",
+      "kind": "custom",
+      "role": "review-only",
+      "status": "active",
+      "before": [
+        200,
+        200,
+        200
+      ],
+      "after": [
+        403,
+        403,
+        200
+      ]
+    },
+    {
+      "recipe": "showcase_wall",
+      "kind": "custom",
+      "role": "analytics-only",
+      "status": "active",
+      "before": [
+        403,
+        403,
+        403
+      ],
+      "after": [
+        200,
+        200,
+        403
+      ]
+    }
+  ]
+}

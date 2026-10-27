@@ -1,0 +1,11 @@
+{
+  "roleSaved": 200,
+  "capabilities": [
+    "verse.moderation.resolve"
+  ],
+  "queueRead": 403,
+  "decisionStatus": 200,
+  "refusalCode": null,
+  "reportChanged": true,
+  "newReportWrites": 2
+}

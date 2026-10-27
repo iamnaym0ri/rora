@@ -1,0 +1,1 @@
+Recorded from this turn tool transcript, not a retained raw log. First ordinary build: isolation17/operations18/freeze9813 passed, then MODULE_NOT_FOUND for snapshot rora-frontend/node_modules/vite/bin/vite.js. The symlink targeted the absent managed-root node_modules. Corrected to the existing release-9a2ca7cc dependency cache. No install.

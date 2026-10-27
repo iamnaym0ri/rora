@@ -1,0 +1,22 @@
+PASS P1 a base constant and a conditional segment resolve to the real routes (GET members; POST …/moderate and …/notes)
+PASS P2 a URL passed as an identifier resolves through its constant (GET/PUT /verses/:x/roles)
+PASS P3 the in-page review steps are a confirmation (reviewStep: setConfirm, setRemoving)
+PASS P4 a catch block that sets a visible notice, and an in-place task state, are inline errors
+PASS P4 the in-place task state alone counts
+PASS P5 an optional emitIntent call with single quotes is an emission
+PASS P5 the original double-quoted form still counts
+PASS N1 a destructive submit with no review step (only setConfirm(false)) is still mechanism none
+PASS N2 a catch that only logs (a success notice elsewhere) is still inlineError false
+PASS N3 a URL identifier with no constant is not invented
+PASS N4 an unrelated call with a type field is not an intent emission
+PASS N5 a lowercase type value is not an intent
+PASS W1 win32: an import with its extension resolves to the "/"-path inside src
+PASS W2 win32: an import without its extension finds .jsx; a sibling import resolves
+PASS W3 win32: an import that leaves src, or names nothing, is null (never a drive-rooted or invented path)
+PASS W1 posix: an import with its extension resolves to the "/"-path inside src
+PASS W2 posix: an import without its extension finds .jsx; a sibling import resolves
+PASS W3 posix: an import that leaves src, or names nothing, is null (never a drive-rooted or invented path)
+PASS W4 the frozen emittedFrom shape: a file under the repo is the same "/"-path on win32 and posix; outside is null
+PASS W5 negative control: the replaced slice leaves \commands\… on win32, which resolves to C:\commands\… (android's ENOENT)
+PASS W6 no freeze module or command-panel contract slices a root path or imports a raw filesystem path
+Command freeze scanner contract: 21 passed, 0 failed

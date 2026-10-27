@@ -1,0 +1,9 @@
+{"check": "original OS size restored in app", "pass": false}
+{"check": "channel creation no autofocus", "pass": true}
+{"capture": "h1-create-keyboard", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 33, "y": 414.984375, "width": 348, "height": 46, "top": 414.984375, "right": 381, "bottom": 460.984375, "left": 33}, "outline": "2px solid rgb(234, 237, 243)", "boxShadow": "none"}}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/hub-create-save.py", line 5, in <module>
+    tap(text('Save'),False);snap('h1-create-save-above-keyboard');tap(text('Save'));snap('h1-created');receipts('h1-created');brief()
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/phone.py", line 34, in tap
+    if target.get('origin')!='capacitor://b6-reader-fixture.local' and not (ALLOW_LIVE and target.get('origin')=='capacitor://app.rorasocial.com'):raise Exception('fixture required')
+Exception: fixture required

@@ -1,0 +1,69 @@
+{
+  "at": "2026-10-27T02:09:04.182Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=showcase_wall&page=about&tier=visitor",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 40,
+      "width": 414,
+      "height": 896,
+      "top": 40,
+      "right": 414,
+      "bottom": 936,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nAbout\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nF\nFixture community\nShowcase Wall\n\nA place for careful conversations.\n\nACCESS\nPublic\n\nYou\u2019re visiting. Only public information is shown here.",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [],
+  "operations": []
+}

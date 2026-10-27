@@ -1,0 +1,161 @@
+(node:26724) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26724) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+[15:52:17.338] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-cp03-WJNCZ3 ... ok
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... posix
+
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-cp03-WJNCZ3 -l logfile start
+
+
+2026-10-26 15:52:20.117 CDT [26743] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-26 15:52:20.119 CDT [26743] LOG:  listening on IPv4 address "127.0.0.1", port 59243
+
+2026-10-26 15:52:20.120 CDT [26743] LOG:  listening on Unix socket "/tmp/.s.PGSQL.59243"
+
+2026-10-26 15:52:20.129 CDT [26749] LOG:  database system was shut down at 2026-10-26 15:52:19 CDT
+
+2026-10-26 15:52:20.132 CDT [26743] LOG:  database system is ready to accept connections
+
+IMAC ENGINE PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+2026-10-26 15:52:20.247 CDT [26754] ERROR:  null value in column "metadata" of relation "verse_resources" violates not-null constraint
+2026-10-26 15:52:20.247 CDT [26754] DETAIL:  Failing row contains (553be572-b7e4-45fc-9929-b769001dc494, 61, null, link, t, null, https://x.test, null, null, null, null, null, null, null, null, null, members, active, clean, null, 2026-10-26 15:52:20.246832-05, 2026-10-26 15:52:20.246832-05, null, null, public).
+2026-10-26 15:52:20.247 CDT [26754] STATEMENT:  INSERT INTO verse_resources (verse_id, resource_type, title, url, metadata) VALUES (61, 'link', 't', 'https://x.test', NULL)
+
+2026-10-26 15:52:20.272 CDT [26754] ERROR:  relation "media_admissions" does not exist at character 181
+2026-10-26 15:52:20.272 CDT [26754] STATEMENT:  SELECT "id", "subject_type", "subject_id", "revision", "owner_user_id", "state", "hold_reason", "human_decision", "admitted_at", "decided_at", "released_at", "pending_target" FROM "media_admissions" WHERE "subject_type" = $1 AND "subject_id"::text = ANY($2::text[]) ORDER BY "admitted_at" DESC
+
+2026-10-26 15:52:20.522 CDT [26754] ERROR:  column "client_request_hash" does not exist at character 405
+2026-10-26 15:52:20.522 CDT [26754] STATEMENT:  SELECT "id", "verse_id", "recipe_instance_id", "resource_type", "title", "description", "url", "storage_bucket", "storage_object_key", "storage_public_url", "storage_access_mode", "mime_type", "size_bytes", "original_filename", "checksum", "created_by_user_id", "created_by_subaccount_id", "visibility", "status", "moderation_status", "metadata", "created_at", "updated_at", "archived_at", "deleted_at", "client_request_hash" FROM "verse_resources" WHERE "verse_id" = $1 AND "created_by_user_id" = $2 AND "client_operation_id" = $3
+
+2026-10-26 15:52:20.552 CDT [26754] ERROR:  duplicate key value violates unique constraint "verse_resources_client_operation_key"
+2026-10-26 15:52:20.552 CDT [26754] DETAIL:  Key (verse_id, created_by_user_id, client_operation_id)=(61, 7, 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d) already exists.
+2026-10-26 15:52:20.552 CDT [26754] STATEMENT:  INSERT INTO "verse_resources" ("verse_id", "recipe_instance_id", "resource_type", "title", "description", "url", "storage_bucket", "storage_object_key", "storage_public_url", "storage_access_mode", "mime_type", "size_bytes", "original_filename", "checksum", "created_by_user_id", "created_by_subaccount_id", "visibility", "status", "moderation_status", "metadata", "client_operation_id", "client_request_hash") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22) RETURNING "id", "verse_id", "recipe_instance_id", "resource_type", "title", "description", "url", "storage_bucket", "storage_object_key", "storage_public_url", "storage_access_mode", "mime_type", "size_bytes", "original_filename", "checksum", "created_by_user_id", "created_by_subaccount_id", "visibility", "status", "moderation_status", "metadata", "created_at", "updated_at", "archived_at", "deleted_at"
+
+PASS  P1 metadata is NOT NULL with default '{}'  [{"is_nullable":"NO","column_default":"'{}'::jsonb"}]
+PASS  P1 a NULL metadata insert is refused (23502)
+PASS  P2 the service guards exactly these authorities
+PASS  P2 NOT (metadata @> {authority}) keeps exactly the library rows  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000007]
+PASS  P2 control: metadata->>'authority' NOT IN (…) also drops every library row (the NULL trap)  [0 rows]
+PASS  P3 owner's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 moderator's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 member's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 every library list statement carries the exclusion in SQL (not only a post-filter)  [6/6 list statements with NOT (metadata @> …)]
+PASS  P4 showcase work image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P5 public → members refused with no write  [RESOURCE_VISIBILITY_NARROWING_REFUSED writes=0]
+PASS  P5 public → owner_only refused with no write  [RESOURCE_VISIBILITY_NARROWING_REFUSED writes=0]
+PASS  P6 an ordinary edit saves
+PASS  P6 an ordinary delete soft-deletes and claims its purge  [[{"kind":"resource","id":"00000000-0000-4000-8000-000000000003"}]]
+PASS  P6 a text resource changes visibility freely
+PASS  P7 a link resource is created: the row reads back, and a member's fresh list shows it  [{"title":"Visitor guide","url":"https://example.org/guide","visibility":"members","status":"active","moderation_status":"clean","created_by_user_id":7}]
+PASS  P7 a custom role holding verse.resources.manage creates and edits (S2-7)  [{}]
+PASS  P7 a plain member and a holder of an undefined role are refused 403, with no write statement  [FORBIDDEN/FORBIDDEN writes=0]
+PASS  P8 a member can't archive: 403, no write statement  [FORBIDDEN]
+PASS  P8 the owner archives: the row reads back archived and is gone from the member's fresh list  [{"status":"archived"}]
+PASS  P8b a member can't restore: 403, no write statement  [FORBIDDEN]
+PASS  P8b the owner restores (PATCH status active): the row reads back active, archived_at cleared, and is back in the member's fresh list  [{"row":{"status":"active","archived_at":null}}]
+PASS  P9 a member reports a visible resource: the report reads back open on that resource, with a 'created' action carrying its snapshot title  [{"row":{"id":1,"target_type":"resource","message_id":"00000000-0000-4000-8000-000000000001","status":"open","reporter_user_id":9},"snapshot":"House rules"}]
+PASS  P9 the same report again is the open duplicate: one row  [{"duplicate":true,"reportCount":1}]
+PASS  P10 the moderator resolves with remove_target: the report reads back resolved, the resource removed, and it leaves the member's list  [{"rows":{"report_status":"resolved","resource_status":"removed"}}]
+PASS  P10 the same decision with restore_target: replayed for the report (no new action row), and the resource reads back clean  [{"replayed":true,"status":"clean","actionsBefore":2,"actionsAfter":2}]
+PASS  P11 before migration #5: a keyed create is 503 reliable_operation_unavailable, with no write statement  [reliable_operation_unavailable writes=0]
+PASS  P11 migration #5 applies twice: two nullable columns and a UNIQUE partial index on (verse_id, created_by_user_id, client_operation_id)  [{"cols":[{"column_name":"client_operation_id","is_nullable":"YES"},{"column_name":"client_request_hash","is_nullable":"YES"}],"idx":"CREATE UNIQUE INDEX verse_resources_client_operation_key ON public.verse_resources USING btree (verse_id, created_by_user_id, client_operation_id) WHERE (client_operation_id IS NOT NULL)"}]
+PASS  P11 a keyed create commits: one row carries the key  [{"rows":[{"id":"82c508f0-fe79-438c-9e8e-538ac0dd6f3a","status":"active","client_operation_id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01"}]}]
+PASS  P11 the same key and payload again: `replayed` with the same resource; no write statement; still one row  [{"replayed":true,"writes":0}]
+PASS  P11 the same key with a different payload: 409 idempotency_conflict, no write  [idempotency_conflict writes=0]
+PASS  P11 the settlement read: committed with the resource; an unknown key is not_found; another person reading this key gets not_found  [{"settled":"committed","notFound":"not_found","others":"not_found"}]
+PASS  P11 two concurrent sends of one operation commit ONE row; both answers name it (one replayed)  [{"rows":1,"answers":[[true,null,null],[true,true,null]]}]
+PASS  P11 archiving an archived item is `replayed`: no write statement, archived_at unchanged  [{"replayed":true,"writes":0}]
+PASS  P11 removing a removed item is `replayed`: the row isn't rewritten (deleted_at unchanged), the removal is answered again  [{"replayed":true,"removal":{"state":"removed_from_library","resourceRow":"soft_deleted","storedBytes":"cleanup_retry_required","placementLinks":"cleanup_retry_required","restoreAvailableHere":false},"writes":[]}]
+PASS  P11 a removed item's operation reads committed_removed, and its resend is 409 operation_committed_unavailable (committed: true)  [{"read":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed_removed","resourceId":"82c508f0-fe79-438c-9e8e-538ac0dd6f3a"},"resend":"operation_committed_unavailable"}]
+
+VERSE-B6S2 CP-03 resource integrity pgproof: 65/65 passed
+2026-10-26 15:52:20.599 CDT [26743] LOG:  received fast shutdown request
+
+2026-10-26 15:52:20.602 CDT [26743] LOG:  aborting any active transactions
+
+2026-10-26 15:52:20.604 CDT [26743] LOG:  background worker "logical replication launcher" (PID 26752) exited with exit code 1
+
+2026-10-26 15:52:20.609 CDT [26747] LOG:  shutting down
+
+2026-10-26 15:52:20.609 CDT [26747] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-26 15:52:20.647 CDT [26747] LOG:  checkpoint complete: wrote 190 buffers (1.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.031 s, total=0.038 s; sync files=106, longest=0.001 s, average=0.001 s; distance=905 kB, estimate=905 kB; lsn=0/18696A8, redo lsn=0/18696A8
+
+2026-10-26 15:52:20.654 CDT [26743] LOG:  database system is shut down
+

@@ -1,0 +1,202 @@
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/verse-service-outlet-pg-QybyTo ... ok
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/verse-service-outlet-pg-QybyTo -l logfile start
+
+
+2026-10-26 01:04:50.006 CDT [13747] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-26 01:04:50.009 CDT [13747] LOG:  listening on IPv4 address "127.0.0.1", port 59704
+2026-10-26 01:04:50.009 CDT [13747] LOG:  listening on IPv6 address "::1", port 59704
+
+2026-10-26 01:04:50.010 CDT [13747] LOG:  listening on Unix socket "/tmp/.s.PGSQL.59704"
+
+2026-10-26 01:04:50.015 CDT [13753] LOG:  database system was shut down at 2026-10-26 01:04:49 CDT
+
+2026-10-26 01:04:50.018 CDT [13747] LOG:  database system is ready to accept connections
+
+  ✓ the artifact applies, and re-applies with no drift
+  ✓ only service_role reaches the tables; anon and authenticated get nothing
+  ✓ the lifecycle authority is SECURITY DEFINER, search-path pinned, service_role only
+  ✓ attach writes the binding and its audit row in one transaction
+  ✓ an identical re-attach is a replay: it returns replayed and writes nothing
+2026-10-26 01:04:50.275 CDT [13759] ERROR:  service binding state changed
+2026-10-26 01:04:50.275 CDT [13759] CONTEXT:  PL/pgSQL function apply_verse_service_binding_lifecycle(bigint,text,text,text,text,text,integer,text,text[],text,bigint,text) line 51 at RAISE
+2026-10-26 01:04:50.275 CDT [13759] STATEMENT:  SELECT * FROM public.apply_verse_service_binding_lifecycle(
+	  $1::bigint, $2::text, $3::text, $4::text, $5::text,
+	  $6::text, $7::integer, $8::text, $9::text[], $10::text, $11::bigint, $12::text
+	)
+
+2026-10-26 01:04:50.277 CDT [13759] ERROR:  service binding already exists
+2026-10-26 01:04:50.277 CDT [13759] CONTEXT:  PL/pgSQL function apply_verse_service_binding_lifecycle(bigint,text,text,text,text,text,integer,text,text[],text,bigint,text) line 44 at RAISE
+2026-10-26 01:04:50.277 CDT [13759] STATEMENT:  SELECT * FROM public.apply_verse_service_binding_lifecycle(
+	  $1::bigint, $2::text, $3::text, $4::text, $5::text,
+	  $6::text, $7::integer, $8::text, $9::text[], $10::text, $11::bigint, $12::text
+	)
+
+2026-10-26 01:04:50.278 CDT [13759] ERROR:  service binding not found
+2026-10-26 01:04:50.278 CDT [13759] CONTEXT:  PL/pgSQL function apply_verse_service_binding_lifecycle(bigint,text,text,text,text,text,integer,text,text[],text,bigint,text) line 48 at RAISE
+2026-10-26 01:04:50.278 CDT [13759] STATEMENT:  SELECT * FROM public.apply_verse_service_binding_lifecycle(
+	  $1::bigint, $2::text, $3::text, $4::text, $5::text,
+	  $6::text, $7::integer, $8::text, $9::text[], $10::text, $11::bigint, $12::text
+	)
+
+  ✓ compare-and-set refuses a transition whose expected state has moved underneath it
+  ✓ pause then resume an active binding: each reads back from verse_service_bindings, with one audit row each
+2026-10-26 01:04:50.287 CDT [13759] ERROR:  binding target is ineligible
+2026-10-26 01:04:50.287 CDT [13759] CONTEXT:  PL/pgSQL function apply_verse_service_binding_lifecycle(bigint,text,text,text,text,text,integer,text,text[],text,bigint,text) line 29 at RAISE
+2026-10-26 01:04:50.287 CDT [13759] STATEMENT:  SELECT * FROM public.apply_verse_service_binding_lifecycle(
+	  $1::bigint, $2::text, $3::text, $4::text, $5::text,
+	  $6::text, $7::integer, $8::text, $9::text[], $10::text, $11::bigint, $12::text
+	)
+
+2026-10-26 01:04:50.288 CDT [13759] ERROR:  binding target not found
+2026-10-26 01:04:50.288 CDT [13759] CONTEXT:  PL/pgSQL function apply_verse_service_binding_lifecycle(bigint,text,text,text,text,text,integer,text,text[],text,bigint,text) line 26 at RAISE
+2026-10-26 01:04:50.288 CDT [13759] STATEMENT:  SELECT * FROM public.apply_verse_service_binding_lifecycle(
+	  $1::bigint, $2::text, $3::text, $4::text, $5::text,
+	  $6::text, $7::integer, $8::text, $9::text[], $10::text, $11::bigint, $12::text
+	)
+
+  ✓ a predefined or inactive Verse is not a binding target
+  ✓ detach clears the cursors and keeps the results
+  ✓ re-attaching a detached binding is allowed and starts a fresh position
+2026-10-26 01:04:50.296 CDT [13759] ERROR:  new row for relation "verse_service_results" violates check constraint "verse_service_results_state_shape"
+2026-10-26 01:04:50.296 CDT [13759] DETAIL:  Failing row contains (5101, pulse, pulse.items_seen, counter, current, 1969-12-31 18:00:00-06, unavailable, read_failed, 0, null, 2026-10-26 01:04:50.296441-05, null, null, null, 2026-10-26 01:04:50.296441-05, 2026-10-26 01:04:50.296441-05).
+2026-10-26 01:04:50.296 CDT [13759] STATEMENT:  INSERT INTO public.verse_service_results
+	        (verse_id, service_key, result_key, result_kind, bucket_kind, bucket_start,
+	         value_state, reason, value_numeric, computed_at)
+	        VALUES (5101, 'pulse', 'pulse.items_seen', 'counter', 'current', to_timestamp(0),
+	                'unavailable', 'read_failed', 0, now())
+
+2026-10-26 01:04:50.297 CDT [13759] ERROR:  new row for relation "verse_service_results" violates check constraint "verse_service_results_value_coherence"
+2026-10-26 01:04:50.297 CDT [13759] DETAIL:  Failing row contains (5101, pulse, pulse.items_seen, counter, current, 1969-12-31 18:00:00-06, ok, null, null, null, 2026-10-26 01:04:50.297148-05, null, null, null, 2026-10-26 01:04:50.297148-05, 2026-10-26 01:04:50.297148-05).
+2026-10-26 01:04:50.297 CDT [13759] STATEMENT:  INSERT INTO public.verse_service_results
+	        (verse_id, service_key, result_key, result_kind, bucket_kind, bucket_start,
+	         value_state, computed_at)
+	        VALUES (5101, 'pulse', 'pulse.items_seen', 'counter', 'current', to_timestamp(0), 'ok', now())
+
+  ✓ a result may not carry a value unless it is `ok`
+2026-10-26 01:04:50.298 CDT [13759] ERROR:  new row for relation "verse_service_results" violates check constraint "verse_service_results_value_coherence"
+2026-10-26 01:04:50.298 CDT [13759] DETAIL:  Failing row contains (5101, pulse, pulse.posture, state, current, 1969-12-31 18:00:00-06, ok, null, 1, null, 2026-10-26 01:04:50.298774-05, null, null, null, 2026-10-26 01:04:50.298774-05, 2026-10-26 01:04:50.298774-05).
+2026-10-26 01:04:50.298 CDT [13759] STATEMENT:  INSERT INTO public.verse_service_results
+	        (verse_id, service_key, result_key, result_kind, bucket_kind, bucket_start,
+	         value_state, value_numeric, computed_at)
+	        VALUES (5101, 'pulse', 'pulse.posture', 'state', 'current', to_timestamp(0), 'ok', 1, now())
+
+  ✓ a `state` result stores a token and a numeric result does not
+2026-10-26 01:04:50.300 CDT [13759] ERROR:  new row for relation "verse_service_results" violates check constraint "verse_service_results_retention_shape"
+2026-10-26 01:04:50.300 CDT [13759] DETAIL:  Failing row contains (5102, pulse, pulse.items_seen, counter, current, 1969-12-31 18:00:00-06, ok, null, 1, null, 2026-10-26 01:04:50.300398-05, null, null, 2026-10-26 01:04:50.300398-05, 2026-10-26 01:04:50.300398-05, 2026-10-26 01:04:50.300398-05).
+2026-10-26 01:04:50.300 CDT [13759] STATEMENT:  INSERT INTO public.verse_service_results
+	        (verse_id, service_key, result_key, result_kind, bucket_kind, bucket_start,
+	         value_state, value_numeric, computed_at, retain_until)
+	        VALUES (5102, 'pulse', 'pulse.items_seen', 'counter', 'current', to_timestamp(0), 'ok', 1, now(), now())
+
+2026-10-26 01:04:50.301 CDT [13759] ERROR:  new row for relation "verse_service_results" violates check constraint "verse_service_results_retention_shape"
+2026-10-26 01:04:50.301 CDT [13759] DETAIL:  Failing row contains (5102, pulse, pulse.items_seen, counter, day, 2026-10-26 01:04:50.301239-05, ok, null, 1, null, 2026-10-26 01:04:50.301239-05, null, null, null, 2026-10-26 01:04:50.301239-05, 2026-10-26 01:04:50.301239-05).
+2026-10-26 01:04:50.301 CDT [13759] STATEMENT:  INSERT INTO public.verse_service_results
+	        (verse_id, service_key, result_key, result_kind, bucket_kind, bucket_start,
+	         value_state, value_numeric, computed_at)
+	        VALUES (5102, 'pulse', 'pulse.items_seen', 'counter', 'day', now(), 'ok', 1, now())
+
+  ✓ retention shape: a current row carries no expiry and a bucketed row must
+2026-10-26 01:04:50.302 CDT [13759] ERROR:  new row for relation "verse_service_bindings" violates check constraint "verse_service_bindings_granted_classes_shape"
+2026-10-26 01:04:50.302 CDT [13759] DETAIL:  Failing row contains (5102, pulse, 1.0.0, 1, owner, active, {Operations}, 2026-10-26 01:04:50.302435-05, user:7, 2026-10-26 01:04:50.302435-05, user:7, null, null, null, null, 0, 2026-10-26 01:04:50.302299-05, 2026-10-26 01:04:50.302435-05).
+2026-10-26 01:04:50.302 CDT [13759] CONTEXT:  SQL statement "insert into public.verse_service_bindings as b (
+	      verse_id, service_key, service_version, outlet_schema_version,
+	      attachment_mode, state, granted_classes,
+	      attached_at, attached_by, state_changed_at, state_changed_by, updated_at
+	    ) values (
+	      p_verse_id, p_service_key, p_service_version, p_outlet_schema_version,
+	      p_attachment_mode, p_next_state, p_granted_classes,
+	      v_now, btrim(p_actor), v_now, btrim(p_actor), v_now
+	    )
+	    on conflict (verse_id, service_key) do update
+	       set service_version = excluded.service_version,
+	           outlet_schema_version = excluded.outlet_schema_version,
+	           attachment_mode = excluded.attachment_mode,
+	           state = excluded.state,
+	           granted_classes = excluded.granted_classes,
+	           attached_at = v_now,
+	           attached_by = btrim(p_actor),
+	           state_changed_at = v_now,
+	           state_changed_by = btrim(p_actor),
+	           updated_at = v_now"
+	PL/pgSQL function apply_verse_service_binding_lifecycle(bigint,text,text,text,text,text,integer,text,text[],text,bigint,text) line 84 at SQL statement
+2026-10-26 01:04:50.302 CDT [13759] STATEMENT:  SELECT * FROM public.apply_verse_service_binding_lifecycle(
+	  $1::bigint, $2::text, $3::text, $4::text, $5::text,
+	  $6::text, $7::integer, $8::text, $9::text[], $10::text, $11::bigint, $12::text
+	)
+
+2026-10-26 01:04:50.303 CDT [13759] ERROR:  attach requires a version, mode and at least one granted class
+2026-10-26 01:04:50.303 CDT [13759] CONTEXT:  PL/pgSQL function apply_verse_service_binding_lifecycle(bigint,text,text,text,text,text,integer,text,text[],text,bigint,text) line 59 at RAISE
+2026-10-26 01:04:50.303 CDT [13759] STATEMENT:  SELECT * FROM public.apply_verse_service_binding_lifecycle(
+	  $1::bigint, $2::text, $3::text, $4::text, $5::text,
+	  $6::text, $7::integer, $8::text, $9::text[], $10::text, $11::bigint, $12::text
+	)
+
+  ✓ the granted-class array is shape-checked without naming a single class
+  ✓ a binding carries no recipe coordinate at all
+  ✓ the tap cursor columns are nullable, so `never pulled` is not a sentinel
+2026-10-26 01:04:50.334 CDT [13760] ERROR:  permission denied for function apply_verse_service_binding_lifecycle
+2026-10-26 01:04:50.334 CDT [13760] STATEMENT:  SELECT * FROM public.apply_verse_service_binding_lifecycle(
+	  $1::bigint, $2::text, $3::text, $4::text, $5::text,
+	  $6::text, $7::integer, $8::text, $9::text[], $10::text, $11::bigint, $12::text
+	)
+
+2026-10-26 01:04:50.335 CDT [13760] ERROR:  permission denied for table verse_service_bindings
+2026-10-26 01:04:50.335 CDT [13760] STATEMENT:  SELECT * FROM public.verse_service_bindings
+
+  ✓ an authenticated client cannot execute the authority or read a binding through RLS
+2026-10-26 01:04:50.345 CDT [13747] LOG:  received fast shutdown request
+
+2026-10-26 01:04:50.346 CDT [13747] LOG:  aborting any active transactions
+
+2026-10-26 01:04:50.348 CDT [13747] LOG:  background worker "logical replication launcher" (PID 13756) exited with exit code 1
+
+2026-10-26 01:04:50.348 CDT [13751] LOG:  shutting down
+
+2026-10-26 01:04:50.349 CDT [13751] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-26 01:04:50.610 CDT [13751] LOG:  checkpoint complete: wrote 1010 buffers (6.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.018 s, sync=0.242 s, total=0.262 s; sync files=333, longest=0.018 s, average=0.001 s; distance=4705 kB, estimate=4705 kB; lsn=0/1C1F990, redo lsn=0/1C1F990
+
+2026-10-26 01:04:50.620 CDT [13747] LOG:  database system is shut down
+
+
+Verse service outlet PostgreSQL proof: 17 passed, 0 failed

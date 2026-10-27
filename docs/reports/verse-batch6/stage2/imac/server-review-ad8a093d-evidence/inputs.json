@@ -1,0 +1,46 @@
+{
+  "source": "ad8a093df89cf2b45cce5ee623f1af63f8e9460d",
+  "base": "d3a9cf4afc92ea7391dbd2df062e7f040c65a0d8",
+  "checks": [
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/cp-r2-turn15.md",
+      "sha256": "5c4ee1923a84f2805cdd0201bf06cf17fd714d656d870454bc0a9ac57d0bddea",
+      "expected": "5c4ee1923a84f2805cdd0201bf06cf17fd714d656d870454bc0a9ac57d0bddea"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn15-tests.txt",
+      "sha256": "4264d2a8a7ca21ac6555f2618f53daa16ac245e7294f40de4dd4634cc433048b",
+      "expected": "4264d2a8a7ca21ac6555f2618f53daa16ac245e7294f40de4dd4634cc433048b"
+    },
+    {
+      "path": "backend-logic/scripts/sql/B6S2_2026-10-26_moderation_report_decision.sql",
+      "sha256": "feaa1fa994f119a6e8d9a94e3a9152941741d222b49d74b3fef5deaec4208991",
+      "expected": "feaa1fa994f119a6e8d9a94e3a9152941741d222b49d74b3fef5deaec4208991"
+    },
+    {
+      "path": "backend-logic/scripts/sql/B6S2_2026-10-26_moderation_report_decision.rollback.sql",
+      "sha256": "4ab007f467d1038e073728a0b9ad24c8cc5624d30b96b7ac9e4617bae6b566bd",
+      "expected": "4ab007f467d1038e073728a0b9ad24c8cc5624d30b96b7ac9e4617bae6b566bd"
+    },
+    {
+      "path": "backend-logic/tests/verseB6S2ReportDecisionPgProof.mjs",
+      "sha256": "f85bf29ea5037f50aca341fa5d450aa2e4dd2143ddca5a577099f998accf013b",
+      "expected": "f85bf29ea5037f50aca341fa5d450aa2e4dd2143ddca5a577099f998accf013b"
+    },
+    {
+      "path": "docs/reports/verse-batch6/contracts.md",
+      "sha256": "70e61dddc55d64c78773043fc74269b88dfd0c8815803d0af212138779570290",
+      "expected": "70e61dddc55d64c78773043fc74269b88dfd0c8815803d0af212138779570290"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/migrations-stage2.md",
+      "sha256": "0364fddfc8611939f7615c927b979fca34e8a6e292197c3ffc3c87b8174683c8",
+      "expected": "0364fddfc8611939f7615c927b979fca34e8a6e292197c3ffc3c87b8174683c8"
+    },
+    {
+      "path": "docs/batch6/agent-context/server.md",
+      "sha256": "a924a791713af5b82909d01428f66907a009d3c34005b996fbfaa1eff2ea09b2",
+      "expected": "a924a791713af5b82909d01428f66907a009d3c34005b996fbfaa1eff2ea09b2"
+    }
+  ]
+}

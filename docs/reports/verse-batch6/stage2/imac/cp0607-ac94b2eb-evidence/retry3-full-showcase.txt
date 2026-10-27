@@ -1,0 +1,7 @@
+{"capture": "full-showcase-statement-open", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgba(255, 255, 255, 0.92)", "boxShadow": "none"}}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/retry3-full-showcase.py", line 4, in <module>
+    fullcheck('statement Back label targets panel',"return !!document.querySelector('[aria-label=\"Back to Command Panel\"]');")
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/fullflow.py", line 15, in fullcheck
+    v=read(js);log({'fullAppAssertion':name,'value':v});assert v,name;print('PASS '+name,flush=True)
+AssertionError: statement Back label targets panel

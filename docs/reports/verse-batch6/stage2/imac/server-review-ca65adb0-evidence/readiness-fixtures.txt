@@ -1,0 +1,259 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server review ca65adb0/backend-logic
+
+[16:28:45.828] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[16:28:46.187] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[16:28:46.995] WARN: resource operation: placements unavailable
+    service: "rora-backend"
+    resourceId: "00000000-0000-4000-8000-000000000001"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "frames": []
+    }
+[16:28:47.003] WARN: resource operation: placements unavailable
+    service: "rora-backend"
+    resourceId: "00000000-0000-4000-8000-000000000001"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "frames": []
+    }
+[16:28:47.034] WARN: resource operation: placements unavailable
+    service: "rora-backend"
+    resourceId: "00000000-0000-4000-8000-000000000001"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "frames": []
+    }
+[16:28:47.072] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[16:28:47.084] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[16:28:47.092] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 73
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[16:28:47.102] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[16:28:47.107] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 73
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[16:28:47.117] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[16:28:47.131] ERROR: Held resource admission could not be re-queued; it stays held
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission.requeue"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[16:28:47.138] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[16:28:47.152] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[16:28:47.158] WARN: resource operation: admission state unavailable
+    service: "rora-backend"
+    resourceId: "00000000-0000-4000-8000-000000000001"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "frames": []
+    }
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 66
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[16:28:47.161] WARN: resource operation: admission state unavailable
+    service: "rora-backend"
+    resourceId: "00000000-0000-4000-8000-000000000001"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "frames": []
+    }
+[16:28:47.166] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 66
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 66
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 45
+    mime: [
+      "application/pdf"
+    ]
+    outcome: "admitted"
+    held: true
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 66
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[07:00:00.000] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[07:00:00.000] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 66
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[07:00:00.000] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[07:00:00.000] WARN: channel messages count failed
+    service: "rora-backend"
+    verseId: 61
+    channelId: 31
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[07:00:00.000] WARN: countTable failed
+    service: "rora-backend"
+    table: "verse_channel_pins"
+    verseId: 61
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+
+ Test Files  3 passed (3)
+      Tests  152 passed (152)
+   Start at  16:28:45
+   Duration  2.30s (transform 2.43s, setup 0ms, import 5.05s, tests 675ms, environment 0ms)
+

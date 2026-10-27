@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-25T23:17:19.271929+00:00",
+  "method": "read-only devicectl copy; SQLite mode=ro; hash-only publication",
+  "accounts": [
+    28
+  ],
+  "counts": {
+    "drafts": 4,
+    "actions": 3,
+    "mutations": 0
+  },
+  "rows": 7,
+  "journalHash": "ed578bc8205ea87c87294b02aa4f3729fb81dfb8354b6c37282a944b8e60b1d2",
+  "allRowsUnchangedByExactWholeJournal": true,
+  "pushHashes": {
+    "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e",
+    "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+    "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3"
+  },
+  "pushUnchanged": true,
+  "durableRecords": [
+    {
+      "recordSha256": "b00aadca1e62d01d6ea06be8541ec0cfa0c3945406d28cf6afb581ccdde447ae",
+      "containsExactWorkingJournal": true,
+      "matchingEncodings": [
+        "utf-8"
+      ]
+    }
+  ],
+  "privateSnapshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/cp00-parity-artifacts/private/webkit-before-restore"
+}

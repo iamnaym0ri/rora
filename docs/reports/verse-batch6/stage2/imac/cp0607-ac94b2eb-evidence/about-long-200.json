@@ -1,0 +1,85 @@
+{
+  "at": "2026-10-27T02:11:11.291Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&page=about&variant=long&scale=200",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 40,
+      "width": 414,
+      "height": 896,
+      "top": 40,
+      "right": 414,
+      "bottom": 936,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nAbout\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nT\nThe extraordinarily long community name for very careful readers and makers\nReader\n\nA place for careful conversations.\n\nRUN BY\nAlexandria Montgomery-Winterbourne\nACCESS\nPublic\nYour Verse profile\n\nThe identity attached to your membership in this space.\n\nYour account\nMEMBERSHIP\nActive\nROLE\nOwner\nPROFILE\nThis Verse only\nYour access\n\nWhat your current Verse role allows you to do.\n\nOwner\n19 permissions available\nSee the member roster\nRead Verse resources\nPost in Verse chat\nReport content\nManage invites and access requests\nRead Verse analytics\nPublish and edit Verse works\nRead audit history and diagnostics\nChange a member's role\nBan and unban members\nMute, unmute and remove members\nResolve moderation reports\nRead the moderation queue\nConfigure recipe controls\nCreate, edit and remove Verse resources\nCreate and edit rooms and channels\nAttach and detach services\nSee attached services\nChange Verse settings and configuration",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [],
+  "operations": []
+}

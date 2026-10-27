@@ -1,0 +1,71 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server review e0854ff5/backend-logic
+
+{"case":"partial","first":{"ok":true,"resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"text","title":"Pinned rules","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"clean","metadata":{"body":"Rules."},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"effectiveVisibility":"members","viewerCanManage":true},"permissions":{"canManage":true},"links":[],"changedScopes":[],"outcome":{"state":"partially_applied","reason":"CHANNEL_SCOPE_NOT_FOUND","message":"channel scope not found in this verse","applied":["resource_created"],"notApplied":["requested_placement_attached"]}},"replay":{"ok":true,"replayed":true,"resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"text","title":"Pinned rules","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"clean","metadata":{"body":"Rules."},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"effectiveVisibility":"members","viewerCanManage":true},"permissions":{"canManage":true},"links":[],"changedScopes":[],"outcome":{"state":"completed","applied":["resource_created"],"notApplied":[]}},"read":{"ok":true,"operation":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed","resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"text","title":"Pinned rules","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"clean","metadata":{"body":"Rules."},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"effectiveVisibility":"members","viewerCanManage":true}}}}
+[07:00:00.000] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+{"case":"admission-failure","firstStatus":503,"first":{"error":"The file was stored but could not be queued for checking. Please retry.","code":"MEDIA_ADMISSION_UNAVAILABLE"},"replay":{"ok":true,"replayed":true,"resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"image","title":"Held image","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"pending","metadata":{"mediaAdmission":{"state":"pending","since":"2026-10-25T12:00:00.000Z"}},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"storage":{"bucket":null,"objectKey":null,"publicUrl":null,"accessMode":"private","isPrivate":true,"mimeType":"image/png","sizeBytes":66,"originalFilename":"held.png","publicSafe":false},"effectiveVisibility":"members","viewerCanManage":true},"permissions":{"canManage":true},"links":[],"changedScopes":[],"outcome":{"state":"completed","applied":["resource_created"],"notApplied":[]}},"read":{"ok":true,"operation":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed","resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"image","title":"Held image","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"pending","metadata":{"mediaAdmission":{"state":"pending","since":"2026-10-25T12:00:00.000Z"}},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"storage":{"bucket":null,"objectKey":null,"publicUrl":null,"accessMode":"private","isPrivate":true,"mimeType":"image/png","sizeBytes":66,"originalFilename":"held.png","publicSafe":false},"effectiveVisibility":"members","viewerCanManage":true}}},"classification":"confirmed","uploads":1,"admissionCalls":1}
+{"case":"revoked","directStatus":404,"direct":{"error":"resource not found in this verse","code":"RESOURCE_NOT_FOUND"},"operationStatus":200,"operation":{"ok":true,"operation":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed","resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"text","title":"Private staff note","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"clean","metadata":{"body":"Private Verse content"},"createdByUserId":8,"createdBySubaccountId":9702,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"effectiveVisibility":"members","viewerCanManage":false}}}}
+ ❯ tests/imacResourceReplay.test.mjs (4 tests | 3 failed) 120ms
+     × SR-RESOPS-01 partial placement stays partial on identical replay 54ms
+     × SR-RESOPS-02 a held upload with admission unavailable never replays as confirmed 35ms
+     × SR-RESOPS-03 revoked creator cannot retrieve private Verse content through an operation key 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/imacResourceReplay.test.mjs > Independent replay receipt boundaries > SR-RESOPS-01 partial placement stays partial on identical replay
+AssertionError: expected 'completed' to be 'partially_applied' // Object.is equality
+
+Expected: "partially_applied"
+Received: "completed"
+
+ ❯ tests/imacResourceReplay.test.mjs:250:38
+    248|    expect(second.body.resource.id).toBe(first.body.resource.id);
+    249|    expect(second.body.links).toHaveLength(0);
+    250|    expect(second.body.outcome.state).toBe("partially_applied");
+       |                                      ^
+    251|  });
+    252|  test("SR-RESOPS-02 a held upload with admission unavailable never rep…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/imacResourceReplay.test.mjs > Independent replay receipt boundaries > SR-RESOPS-02 a held upload with admission unavailable never replays as confirmed
+AssertionError: expected 'confirmed' not to be 'confirmed' // Object.is equality
+ ❯ tests/imacResourceReplay.test.mjs:268:54
+    266|      expect(second.body.resource.moderationStatus).toBe("pending");
+    267|      expect(mocks.uploads).toBe(1);
+    268|      expect(classify(second.status,second.body)).not.toBe("confirmed");
+       |                                                      ^
+    269|    } finally {service.__deps.admitResourceMedia=prior;}
+    270|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/imacResourceReplay.test.mjs > Independent replay receipt boundaries > SR-RESOPS-03 revoked creator cannot retrieve private Verse content through an operation key
+AssertionError: expected '{"ok":true,"operation":{"id":"4d2f7a1…' not to contain 'Private Verse content'
+
+Expected: "Private Verse content"
+Received: "{"ok":true,"operation":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed","resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"text","title":"Private staff note","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"clean","metadata":{"body":"Private Verse content"},"createdByUserId":8,"createdBySubaccountId":9702,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"effectiveVisibility":"members","viewerCanManage":false}}}"
+
+ ❯ tests/imacResourceReplay.test.mjs:300:45
+    298|    process.stdout.write(JSON.stringify({case:"revoked",directStatus:di…
+    299|    expect(direct.status).toBe(404);
+    300|    expect(JSON.stringify(settled.body)).not.toContain("Private Verse c…
+       |                                             ^
+    301|  });
+    302|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  15:53:32
+   Duration  1.81s (transform 897ms, setup 0ms, import 1.47s, tests 120ms, environment 0ms)
+

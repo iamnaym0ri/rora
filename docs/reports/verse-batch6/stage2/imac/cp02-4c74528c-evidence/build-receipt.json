@@ -1,0 +1,33 @@
+{
+  "ordinary": {
+    "zipSha256": "fb69d3235048d309ce21327577c046abb24fc6e4e65a3c1e19a943e49057c662",
+    "assets": 152,
+    "deepStrictSigning": true,
+    "sameEntitlementsAsPriorOrdinary": true,
+    "hasCP02Marker": false,
+    "hasCP02Route": false,
+    "privateDataPlaneGuard": {
+      "textAssets": 67,
+      "forbiddenFindings": 0
+    }
+  },
+  "fixture": {
+    "zipSha256": "1d0f8e8697951399ebbeecb2c1117c06077be6fdf5c6498e9a38d30544fe5b05",
+    "assets": 98,
+    "deepStrictSigning": true,
+    "sameEntitlementsAsPriorOrdinary": true,
+    "hasCP02Marker": true,
+    "hasCP02Route": true,
+    "packagedAssetsMatchBuiltDist": true
+  },
+  "source": "4c74528cf5d9b8c6e1ac0395f2f84d4ea7a89986",
+  "native": "cb2b729eb9accb6c53013d38825948e0e31ae30f",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "sharedTree": "11ad77ca0995a7ddcda1a1e2ccd957245b490fde",
+  "installed": false,
+  "noIOSProductChange": true,
+  "focusedTests": {
+    "pass": 58,
+    "fail": 0
+  }
+}

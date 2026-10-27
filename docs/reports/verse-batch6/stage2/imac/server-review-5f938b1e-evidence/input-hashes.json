@@ -1,0 +1,37 @@
+[
+  {
+    "path": "docs/reports/verse-batch6/stage2/server/cp-r2-turn40.md",
+    "sha256": "48593e00a6188e3e5c966bdac011cd2575fbb306c5f390a53076cc3fd40d452e",
+    "match": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/server/server-complete-statement.md",
+    "sha256": "4360453e5759c1fa8201a4c4eca77f28e6c72d8ac95354caedafbbec6b70928d",
+    "match": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/release-proposal-stage2.md",
+    "sha256": "4ffceee8ba9a3b87a4dc26e4758a45cfdddd1200d654802d360aca55d1c1c12a",
+    "match": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn40-tests.txt",
+    "sha256": "5655dfb148f88143903af9646aab5194bc82a862ecf2d951ca1b2dd2e28d9f54",
+    "match": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/contracts.md",
+    "sha256": "47e56c85e6ea8124f507c48212ba23f83cca6f5b69012f6ad256683301534594",
+    "match": true
+  },
+  {
+    "path": "backend-logic/tests/verseB6S2CommandPanelWritesPgProof.mjs",
+    "sha256": "42585089cd4acea88c328a2893b04f82e56a101b4b6bdbfa3f45f4bf09ca3f44",
+    "match": true
+  },
+  {
+    "path": "docs/batch6/agent-context/server.md",
+    "sha256": "04ebeeedc2bfd3157742add461f85d59e88c99f0f80a670cca9d25ad2de38d7d",
+    "match": true
+  }
+]

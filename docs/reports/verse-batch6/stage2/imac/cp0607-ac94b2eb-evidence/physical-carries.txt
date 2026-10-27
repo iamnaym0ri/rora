@@ -1,0 +1,8 @@
+{"capture": "resource-page2-detail-before-refresh", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 106.703125, "width": 318, "height": 28.59375, "top": 106.703125, "right": 394, "bottom": 135.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+{"capture": "resource-page2-detail-after-refresh", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 106.703125, "width": 318, "height": 28.59375, "top": 106.703125, "right": 394, "bottom": 135.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/physical-carries.py", line 7, in <module>
+    check('later-page detail retained after quiet range refresh',"return document.querySelector('[data-role=resource-detail]')?.innerText.includes('Reference 61')&&window.__CP05_FIXTURE__.requests.filter(r=>r.method==='get'&&r.url.endsWith('/resources')&&r.params?.cursor==='50').length>=2;")
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/flow.py", line 15, in check
+    value=read(condition);log({'assertion':name,'value':value});assert value,name;print('PASS '+name,flush=True)
+AssertionError: later-page detail retained after quiet range refresh

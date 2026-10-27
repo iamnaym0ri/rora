@@ -1,0 +1,10 @@
+{
+  "origin": "capacitor://b6-reader-fixture.local",
+  "fixture": true,
+  "scale": "1",
+  "route": "/verse/gallery-promenade-whitecube-owner-v2",
+  "focus": "BODY",
+  "dialogs": 0,
+  "outer": 0,
+  "viewport": 896
+}

@@ -1,0 +1,1006 @@
+{
+  "at": "2026-10-25T23:11:23.158Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/night-margins",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BODY",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 414,
+      "h": 896,
+      "bottom": 896
+    }
+  },
+  "fixture": true,
+  "textScale": "100%",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rd-chrome",
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "w": 414,
+        "h": 125,
+        "bottom": 173
+      },
+      "text": "Night MarginsArchiveSavedReferencesCurator New work Share",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 124,
+      "scrollHeight": 124,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "16px",
+      "bg": "rgb(19, 24, 32)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rd-chrome .nm",
+      "rect": {
+        "x": 20,
+        "y": 59.203125,
+        "w": 330,
+        "h": 33.59375,
+        "bottom": 92.796875
+      },
+      "text": "Night Margins",
+      "clientWidth": 330,
+      "scrollWidth": 330,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 34,
+      "scrollHeight": 34,
+      "inert": false,
+      "font": "Source Serif Pro, Georgia, serif",
+      "fontSize": "28px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Skip to the archiveNight MarginsArchiveSavedReferencesCurator New work ShareThe working archiveA quiet archive of essays, papers and the sou",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-ink",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Skip to the archiveNight MarginsArchiveSavedReferencesCurator New work ShareThe working archiveA quiet archive of essays, papers and the sou",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "16px",
+      "bg": "rgb(13, 16, 20)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 173,
+        "w": 414,
+        "h": 689,
+        "bottom": 862
+      },
+      "text": "The working archiveA quiet archive of essays, papers and the sources behind them.Curated by E. Marchetti NotesReturn to the sources before r",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 689,
+      "scrollHeight": 4139,
+      "inert": false,
+      "font": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#0D1014",
+        "--rdz-bg": "#0D1014"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "A",
+      "label": null,
+      "text": "Skip to the archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": -52,
+        "w": 180.203125,
+        "h": 44,
+        "bottom": -8
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Archive",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 110,
+        "w": 93.984375,
+        "h": 44,
+        "bottom": 154
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Saved",
+      "placeholder": null,
+      "rect": {
+        "x": 107.984375,
+        "y": 110,
+        "w": 77.78125,
+        "h": 44,
+        "bottom": 154
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "References",
+      "placeholder": null,
+      "rect": {
+        "x": 187.765625,
+        "y": 110,
+        "w": 118.28125,
+        "h": 44,
+        "bottom": 154
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Curator",
+      "placeholder": null,
+      "rect": {
+        "x": 308.046875,
+        "y": 110,
+        "w": 93.984375,
+        "h": 44,
+        "bottom": 154
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Curated by E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 276,
+        "w": 177.609375,
+        "h": 44,
+        "bottom": 320
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "FeaturedThe shape of a quiet morningA short abstract introducing \u201cThe shape of a quiet morning\u201d.Para",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 398.1875,
+        "w": 374,
+        "h": 244.359375,
+        "bottom": 642.546875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "All 18",
+      "placeholder": null,
+      "rect": {
+        "x": 25,
+        "y": 741.734375,
+        "w": 88.21875,
+        "h": 44,
+        "bottom": 785.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Papers 0",
+      "placeholder": null,
+      "rect": {
+        "x": 121.21875,
+        "y": 741.734375,
+        "w": 91.8125,
+        "h": 44,
+        "bottom": 785.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Sources 0",
+      "placeholder": null,
+      "rect": {
+        "x": 221.03125,
+        "y": 741.734375,
+        "w": 99.609375,
+        "h": 44,
+        "bottom": 785.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Notes 0",
+      "placeholder": null,
+      "rect": {
+        "x": 328.640625,
+        "y": 741.734375,
+        "w": 84,
+        "h": 44,
+        "bottom": 785.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Literature 0",
+      "placeholder": null,
+      "rect": {
+        "x": 420.640625,
+        "y": 741.734375,
+        "w": 123,
+        "h": 44,
+        "bottom": 785.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reports 0",
+      "placeholder": null,
+      "rect": {
+        "x": 551.640625,
+        "y": 741.734375,
+        "w": 99.609375,
+        "h": 44,
+        "bottom": 785.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Essays 18",
+      "placeholder": null,
+      "rect": {
+        "x": 659.25,
+        "y": 741.734375,
+        "w": 97.8125,
+        "h": 44,
+        "bottom": 785.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "The shape of a quiet morning",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 838.234375,
+        "w": 339.1875,
+        "h": 44,
+        "bottom": 882.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 947.734375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 991.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 2",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1052.234375,
+        "w": 247.0625,
+        "h": 44,
+        "bottom": 1096.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1138.484375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 1182.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 3",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1242.984375,
+        "w": 247.328125,
+        "h": 44,
+        "bottom": 1286.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1329.234375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 1373.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 4",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1433.734375,
+        "w": 247.953125,
+        "h": 44,
+        "bottom": 1477.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1519.984375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 1563.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 5",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1624.484375,
+        "w": 247.15625,
+        "h": 44,
+        "bottom": 1668.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1710.734375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 1754.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 6",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1815.234375,
+        "w": 247.5625,
+        "h": 44,
+        "bottom": 1859.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 1901.484375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 1945.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 7",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 2005.984375,
+        "w": 246.109375,
+        "h": 44,
+        "bottom": 2049.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 2092.234375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 2136.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 8",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 2196.734375,
+        "w": 247.296875,
+        "h": 44,
+        "bottom": 2240.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 2282.984375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 2326.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 9",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 2387.484375,
+        "w": 247.5625,
+        "h": 44,
+        "bottom": 2431.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 2473.734375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 2517.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 10",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 2578.234375,
+        "w": 258.921875,
+        "h": 44,
+        "bottom": 2622.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 2664.484375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 2708.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 11",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 2768.984375,
+        "w": 254.046875,
+        "h": 44,
+        "bottom": 2812.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 2855.234375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 2899.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 12",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 2959.734375,
+        "w": 257.71875,
+        "h": 44,
+        "bottom": 3003.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 3045.984375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 3089.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 13",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 3150.484375,
+        "w": 257.984375,
+        "h": 44,
+        "bottom": 3194.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 3236.734375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 3280.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 14",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 3341.234375,
+        "w": 258.609375,
+        "h": 44,
+        "bottom": 3385.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 3427.484375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 3471.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 15",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 3531.984375,
+        "w": 257.796875,
+        "h": 44,
+        "bottom": 3575.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 3618.234375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 3662.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 16",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 3722.734375,
+        "w": 258.203125,
+        "h": 44,
+        "bottom": 3766.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 3808.984375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 3852.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 17",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 3913.484375,
+        "w": 256.765625,
+        "h": 44,
+        "bottom": 3957.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 3999.734375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 4043.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "A place for thought 18",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 4104.234375,
+        "w": 257.9375,
+        "h": 44,
+        "bottom": 4148.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 20,
+        "y": 4190.484375,
+        "w": 86.40625,
+        "h": 44,
+        "bottom": 4234.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Fixture 100%",
+      "text": "100%",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 776,
+        "w": 94.5,
+        "h": 44,
+        "bottom": 820
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Fixture 130%",
+      "text": "130%",
+      "placeholder": null,
+      "rect": {
+        "x": 110.5,
+        "y": 776,
+        "w": 94.5,
+        "h": 44,
+        "bottom": 820
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Fixture 200%",
+      "text": "200%",
+      "placeholder": null,
+      "rect": {
+        "x": 209,
+        "y": 776,
+        "w": 94.5,
+        "h": 44,
+        "bottom": 820
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Next fixture",
+      "placeholder": null,
+      "rect": {
+        "x": 307.5,
+        "y": 776,
+        "w": 94.5,
+        "h": 44,
+        "bottom": 820
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

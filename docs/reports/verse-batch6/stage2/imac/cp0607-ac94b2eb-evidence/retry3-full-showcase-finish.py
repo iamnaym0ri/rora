@@ -1,0 +1,12 @@
+from fullflow import *
+tap("[...document.querySelectorAll('button')].find(e=>e.textContent.trim().startsWith('FeaturedTidewrack No. 3'))")
+fullcapture('full-showcase-work-detail');tap(label('Manage work'));fullcapture('full-showcase-work-options')
+tap(text('Edit work'));fullcapture('full-showcase-work-editor')
+fullcheck('existing work editor reached',"return !!document.querySelector('[aria-label=\"Save changes\"]');")
+tap(label('Close editor and keep draft'));fullcapture('full-showcase-work-editor-return')
+tap(selector('.sw-phone-chrome [aria-label="Back"]'));fullcapture('full-showcase-work-detail-return')
+fullcheck('work Back returns owning section before panel',"return !!document.querySelector('.sw-phone-chrome [aria-label=\"Back to Command Panel\"]')&&!document.querySelector('[data-role=command-panel-input]');")
+swipe_area(selector('.sw-phone-chrome'),'right',edge=True);fullcapture('full-showcase-works-edge-return')
+fullcheck('works edge Back returns panel',"return !!document.querySelector('[data-role=command-panel-input]');")
+tap(label('Close Command Panel'));fullcommand('add material','showcase:add-material');fullcapture('full-showcase-add-material');brief()
+fullrequests('full-showcase-final')

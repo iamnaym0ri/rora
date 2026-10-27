@@ -1,0 +1,11 @@
+{
+  "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+  "rows": 53,
+  "originalAndroidCellsRetained": true,
+  "iOSCells": 53,
+  "verification": "Actual git-show source rows checked as exact prefixes of amended rows; no source cell modified",
+  "productFilesChanged": 0,
+  "credentialPatternScan": "0 findings",
+  "evidenceFiles": 279,
+  "ordinaryInstalled": false
+}

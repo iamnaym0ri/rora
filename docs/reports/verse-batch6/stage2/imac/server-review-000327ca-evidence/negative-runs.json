@@ -1,0 +1,14 @@
+[
+  {
+    "label": "packs-base",
+    "exit": 1
+  },
+  {
+    "label": "readiness-base",
+    "exit": 1
+  },
+  {
+    "label": "panel-base",
+    "exit": 1
+  }
+]

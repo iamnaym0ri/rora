@@ -1,0 +1,51 @@
+[
+  {
+    "label": "setup",
+    "exit": 0,
+    "args": [
+      "tests/commandPanelSetupSummary.contract.mjs"
+    ]
+  },
+  {
+    "label": "isolation",
+    "exit": 0,
+    "args": [
+      "tests/commandPanelOperationsIsolation.mjs"
+    ]
+  },
+  {
+    "label": "operations",
+    "exit": 0,
+    "args": [
+      "tests/commandPanelOperationsContract.mjs"
+    ]
+  },
+  {
+    "label": "freeze",
+    "exit": 0,
+    "args": [
+      "tests/commandPanelFreeze.contract.mjs"
+    ]
+  },
+  {
+    "label": "execution",
+    "exit": 0,
+    "args": [
+      "tests/commandPanelExecution.contract.mjs"
+    ]
+  },
+  {
+    "label": "phase4",
+    "exit": 0,
+    "args": [
+      "tests/commandPanelPhase4.contract.mjs"
+    ]
+  },
+  {
+    "label": "interpretation",
+    "exit": 0,
+    "args": [
+      "tests/interpretationLayerContract.mjs"
+    ]
+  }
+]

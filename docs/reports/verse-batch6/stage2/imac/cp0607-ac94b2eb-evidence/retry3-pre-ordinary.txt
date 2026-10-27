@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/retry3-pre-ordinary.py", line 3, in <module>
+    fullcheck('add material uses the existing Resources link form',"return document.body.innerText.includes('Add a link')&&!!document.querySelector('input[placeholder=\"https://...\"]');")
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/fullflow.py", line 15, in fullcheck
+    v=read(js);log({'fullAppAssertion':name,'value':v});assert v,name;print('PASS '+name,flush=True)
+AssertionError: add material uses the existing Resources link form

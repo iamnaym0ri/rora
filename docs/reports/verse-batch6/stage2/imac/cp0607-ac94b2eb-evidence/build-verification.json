@@ -1,0 +1,75 @@
+{
+  "client": "ac94b2ebbb88e879a5bf508e0aac6e415204a1ff",
+  "focusedTests": {
+    "count": 58,
+    "pass": 58,
+    "fail": 0,
+    "file": "focused-tests.txt"
+  },
+  "ordinaryBuildGates": [
+    "Command Panel operations isolation \u2014 17 files clean; resources are contract-driven and member accounts are recipe-neutral",
+    "Command Panel operations contract \u2014 18/18 checks passed",
+    "Command Panel freeze (Phase 0a) \u2014 9813/9813 passed",
+    "Private-data-plane bundle assertion passed: 67 text assets, 8412742 bytes, 0 forbidden findings."
+  ],
+  "legalGuardInitialFailure": "ordinary-mobile-initial-failure.txt",
+  "lineEndingWorkaround": "legal-binding-check.json",
+  "threeXcodeBuildsSucceeded": true,
+  "buildLogs": [
+    {
+      "file": ".b6-builds/cp0607-ac94b2eb-artifacts/fixture-bundled-cap.log",
+      "sha256": "ff762082a2ff3d3adb2b519f19720f6edc3b2eac2379def7c5b8292d3ddd7503",
+      "bytes": 617,
+      "buildSucceeded": null
+    },
+    {
+      "file": ".b6-builds/cp0607-ac94b2eb-artifacts/fixture-bundled-vite.log",
+      "sha256": "5bca706782ce0d3d6d813b8e73b887c0ba3d13971555e93a395c701b43be43a3",
+      "bytes": 1657,
+      "buildSucceeded": null
+    },
+    {
+      "file": ".b6-builds/cp0607-ac94b2eb-artifacts/fixture-bundled-xcode.log",
+      "sha256": "931b8c6f7a9d6f16c36d2613bd86fbe4cd23d4c8c7f393720164c9d87c02020e",
+      "bytes": 517839,
+      "buildSucceeded": true
+    },
+    {
+      "file": ".b6-builds/cp0607-ac94b2eb-artifacts/fullhost-bundled-cap.log",
+      "sha256": "e94c4a04e510e96ce21fffae4bcc2d2b4aec133826f052513d1365d8f9cbbe67",
+      "bytes": 616,
+      "buildSucceeded": null
+    },
+    {
+      "file": ".b6-builds/cp0607-ac94b2eb-artifacts/fullhost-bundled-vite.log",
+      "sha256": "238f912b2c5c6fa79bae318d4f5b702c0e6bba3189c75042d8e448441d231668",
+      "bytes": 7892,
+      "buildSucceeded": null
+    },
+    {
+      "file": ".b6-builds/cp0607-ac94b2eb-artifacts/fullhost-bundled-xcode.log",
+      "sha256": "a5d7263b5e3b63106ed0908e8cfa3293dc707ec929dfccd05b0a2cf5f926dc29",
+      "bytes": 30005,
+      "buildSucceeded": true
+    },
+    {
+      "file": ".b6-builds/cp0607-ac94b2eb-artifacts/ordinary-cap.log",
+      "sha256": "15a92355bb441e004c0f21a1b18edab59bf581f26de22952813a281b54f417c3",
+      "bytes": 614,
+      "buildSucceeded": null
+    },
+    {
+      "file": ".b6-builds/cp0607-ac94b2eb-artifacts/ordinary-mobile.log",
+      "sha256": "247511ccdcffed94919529455979bab61e92ddaa247e975ad3b0ac7393060536",
+      "bytes": 9258,
+      "buildSucceeded": null
+    },
+    {
+      "file": ".b6-builds/cp0607-ac94b2eb-artifacts/ordinary-xcode.log",
+      "sha256": "e06ed2c13481d86bdf2e2e9acfe168b2a78910ee0102abd2ae1d8cfa94164d70",
+      "bytes": 29995,
+      "buildSucceeded": true
+    }
+  ],
+  "ordinaryNotInstalled": true
+}

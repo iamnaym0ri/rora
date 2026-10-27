@@ -1,0 +1,56 @@
+{
+  "requests": [
+    {
+      "url": "/verses/71/rooms/10",
+      "method": "patch",
+      "body": {
+        "name": "Reading room updated",
+        "topic": "A place for discussion"
+      }
+    },
+    {
+      "freshRooms": [
+        {
+          "id": 10,
+          "name": "Reading room updated",
+          "topic": "A place for discussion",
+          "channels": [
+            {
+              "id": 20,
+              "name": "general",
+              "slug": "general",
+              "topic": "Welcome",
+              "kind": "text",
+              "read_policy": "members",
+              "write_policy": "members",
+              "posting_mode": "free"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "data": {
+    "commentsMembersOnly": false,
+    "rooms": [
+      {
+        "id": 10,
+        "name": "Reading room updated",
+        "topic": "A place for discussion",
+        "channels": [
+          {
+            "id": 20,
+            "name": "general",
+            "slug": "general",
+            "topic": "Welcome",
+            "kind": "text",
+            "read_policy": "members",
+            "write_policy": "members",
+            "posting_mode": "free"
+          }
+        ]
+      }
+    ]
+  },
+  "operations": []
+}

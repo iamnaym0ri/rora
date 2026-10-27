@@ -1,0 +1,8 @@
+Read from android be8ec9bf4de71ce2c5e3f7ef3ccbc9c416255dc1; coordinator owns changes.
+| LG-ALL-mod-01 | — | logic | P1 safety/truth | Report form in the panel | MISLEADING Dev (owner self-report) · UNREACHABLE on phone · — | O2, A | reproduced |
+| LG-R-mod-06 | — | logic | P1 safety/truth | Reader report queue | UNREACHABLE · — · — | A, O2 | reported |
+| LG-S-mod-07 | — | logic | P1 safety/truth | Showcase queue | — · — · UNREACHABLE + MISLEADING receipt | O1, Srv (catalog), A | reported |
+| LG-ALL-members-10 | — | logic | P1 truth | Report member | MISLEADING · SW · MISLEADING | O1/O2, A | reported |
+| LG-ALL-members-11 | — | logic | UX | "+ Invite" / invite form | hidden · SW (form) · hidden | A, O3 | reported |
+| LG-C-mod-03 | — | logic | UX | Report decisions | — · SW · — | — | reported |
+| UX-ALL-members-06 | — | ux | UX | Report member | score 2.7 | needs LG-ALL-members-10 | reported |

@@ -1,0 +1,11 @@
+[
+  {
+    "label": "independent-pg",
+    "exit": 0,
+    "args": [
+      "--loader",
+      "./tests/helpers/imac-pg-loader.mjs",
+      "tests/imacResourceOperationPgProof.mjs"
+    ]
+  }
+]

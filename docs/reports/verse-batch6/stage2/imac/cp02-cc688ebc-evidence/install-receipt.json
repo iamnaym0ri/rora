@@ -1,0 +1,44 @@
+{
+  "source": "cc688ebc8c7c3e79c0fe5a8be4549bce8afda64f",
+  "base": "33f64105f47bd1da724fb3c9b5e4a4b1751d117a",
+  "nativeSource": "38b9bd2209642751d7bd55bf78df9ba857bb0445",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "sharedClientTree": "e829b63acea4706007b9f7870387cd2aa84dddee",
+  "installs": {
+    "fixture": {
+      "outcome": "success",
+      "zipSha256": "4bb8f6ce8282d56b48a3a50730738c6365dcbba46292187cbc13f63283e1cda4",
+      "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0",
+      "inPlace": true,
+      "bundle": "com.rorasocial.app",
+      "receiptFileWrittenAt": "2026-10-26T08:22:21.387633+00:00"
+    },
+    "fixture-bundled": {
+      "outcome": "success",
+      "zipSha256": "28c7310f938c09d78dfc9e2d534035e788662e8bad81ce715d9b6066de7b1c1d",
+      "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0",
+      "inPlace": true,
+      "bundle": "com.rorasocial.app",
+      "receiptFileWrittenAt": "2026-10-26T08:26:08.046013+00:00"
+    },
+    "ordinary": {
+      "outcome": "success",
+      "zipSha256": "5891d5746a22c2a034a6c1a705d9d2042b3057f5f4e606696529719bf784c741",
+      "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0",
+      "inPlace": true,
+      "bundle": "com.rorasocial.app",
+      "receiptFileWrittenAt": "2026-10-26T08:34:43.276070+00:00"
+    }
+  },
+  "leftInstalled": "ordinary",
+  "preservation": "preservation-final-receipt.json",
+  "ordinaryFilesMatching": 152,
+  "ordinaryFixtureAbsent": true,
+  "fixtureReadback": "97/98; extensionless website association resolves exact index.html; all executable assets exact",
+  "lastScreen": "/main/feed; keyboard closed; no dialog",
+  "nativeOrSharedProductEdits": false,
+  "wdaStopped": true,
+  "ownedForwardsStopped": true,
+  "lockReleased": true,
+  "reviewVerdict": "review-pass: scoped round-parity; owner design gate separate"
+}

@@ -1,0 +1,115 @@
+(node:22266) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-roles-zFtzAk ... ok
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-roles-zFtzAk -l logfile start
+
+
+2026-10-26 14:06:52.795 CDT [22287] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-26 14:06:52.796 CDT [22287] LOG:  listening on IPv4 address "127.0.0.1", port 58431
+
+2026-10-26 14:06:52.797 CDT [22287] LOG:  listening on Unix socket "/tmp/.s.PGSQL.58431"
+
+2026-10-26 14:06:52.804 CDT [22293] LOG:  database system was shut down at 2026-10-26 14:06:52 CDT
+
+2026-10-26 14:06:52.807 CDT [22287] LOG:  database system is ready to accept connections
+
+IMAC ENGINE PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+2026-10-26 14:06:52.975 CDT [22298] ERROR:  verse not found
+2026-10-26 14:06:52.975 CDT [22298] CONTEXT:  PL/pgSQL function apply_verse_custom_roles_v1(bigint,bigint,jsonb,text[],jsonb) line 30 at RAISE
+2026-10-26 14:06:52.975 CDT [22298] STATEMENT:  SELECT public.apply_verse_custom_roles_v1($1,$2,$3::jsonb,$4::text[]) r
+
+2026-10-26 14:06:52.997 CDT [22298] ERROR:  only the owner changes role definitions
+2026-10-26 14:06:52.997 CDT [22298] CONTEXT:  PL/pgSQL function apply_verse_custom_roles_v1(bigint,bigint,jsonb,text[],jsonb) line 33 at RAISE
+2026-10-26 14:06:52.997 CDT [22298] STATEMENT:  SELECT public.apply_verse_custom_roles_v1($1,$2,$3::jsonb,$4::text[]) r
+
+2026-10-26 14:06:54.358 CDT [22299] ERROR:  custom_role_undefined
+2026-10-26 14:06:54.358 CDT [22299] CONTEXT:  PL/pgSQL function mutate_self_verse_membership_v1(bigint,text,text,jsonb) line 36 at RAISE
+2026-10-26 14:06:54.358 CDT [22299] STATEMENT:  SELECT * FROM public.mutate_self_verse_membership_v1($1,$2,$3,$4::jsonb)
+
+2026-10-26 14:06:54.376 CDT [22298] ERROR:  custom_role_undefined
+2026-10-26 14:06:54.376 CDT [22298] CONTEXT:  PL/pgSQL function mutate_self_verse_membership_v1(bigint,text,text,jsonb) line 36 at RAISE
+2026-10-26 14:06:54.376 CDT [22298] STATEMENT:  SELECT * FROM public.mutate_self_verse_membership_v1($1,$2,$3,$4::jsonb)
+
+2026-10-26 14:06:54.387 CDT [22298] ERROR:  only the owner changes role definitions
+2026-10-26 14:06:54.387 CDT [22298] CONTEXT:  PL/pgSQL function apply_verse_custom_roles_v1(bigint,bigint,jsonb,text[],jsonb) line 33 at RAISE
+2026-10-26 14:06:54.387 CDT [22298] STATEMENT:  SELECT public.apply_verse_custom_roles_v1($1,$2,$3::jsonb,$4::text[],$5::jsonb) r
+
+PASS  R1 the migration is idempotent
+PASS  R1 the draft 4-argument overload is replaced: one function (5 arguments), and a 4-argument call resolves to it
+PASS  R1 apply_verse_custom_roles_v1: service_role only; the RPC reads the Verse FOR SHARE and refuses an undefined role
+PASS  R2 removing a held role unconfirmed → ROLE_IN_USE with the ACTIVE holder count; nothing written
+PASS  R2 removeRoleIds naming a kept role → REMOVE_ROLE_ID_NOT_REMOVED
+PASS  R2 a new role taking an id a member still carries → ROLE_ID_HAS_HOLDERS
+PASS  R2 a non-owner → 42501
+PASS  R2 confirmed removal: governance keeps its other keys; both holders (active and left) cleared, notes kept
+PASS  R3 the only helper holder sits after 1,001 others: still ROLE_IN_USE (holderCount 1)
+PASS  R3 removing curator clears all 1,002 holders (1,001 + the seed holder)
+PASS  R3 re-creating curator afterwards is allowed (nobody carries it any more)
+PASS  R4 the removal waited for the timeout's row, then kept the timeout and cleared only the role
+PASS  R5 the stale assignment waited, then was refused RL001; nobody carries helper
+PASS  R6 the reassigned holder keeps curator; only the left helper holder was cleared
+PASS  R7 keeping a dangling id is allowed; setting one is refused RL001
+PASS  R9 a save from the current list lands
+PASS  R9 a save from a stale list (it never saw greeter) → REVISION_CONFLICT with the stored list; nothing written
+PASS  R9 a non-owner is still refused 42501 before any comparison
+PASS  R9 without p_expected_roles the earlier behaviour is unchanged (the unheld greeter is removed)
+PASS  R10 with p_expected_roles: the second save waited, then got REVISION_CONFLICT; the first's role is kept
+PASS  R10 negative control, without p_expected_roles: the second save overwrites the first (the lost update SR-ROLES-CAS-01 names)
+PASS  R8 rollback: the function is gone and the RPC body is the original again
+
+VERSE-B6S2 SR-D55 custom role identity pgproof: 22/22 passed
+2026-10-26 14:06:54.440 CDT [22287] LOG:  received fast shutdown request
+
+2026-10-26 14:06:54.441 CDT [22287] LOG:  aborting any active transactions
+
+2026-10-26 14:06:54.443 CDT [22287] LOG:  background worker "logical replication launcher" (PID 22296) exited with exit code 1
+
+2026-10-26 14:06:54.444 CDT [22291] LOG:  shutting down
+
+2026-10-26 14:06:54.444 CDT [22291] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-26 14:06:55.073 CDT [22291] LOG:  checkpoint complete: wrote 145 buffers (0.9%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.577 s, total=0.629 s; sync files=66, longest=0.333 s, average=0.009 s; distance=1353 kB, estimate=1353 kB; lsn=0/18D9798, redo lsn=0/18D9798
+
+2026-10-26 14:06:55.085 CDT [22287] LOG:  database system is shut down
+

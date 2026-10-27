@@ -1,0 +1,15 @@
+{"capture": "r5-decision-keyboard", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "TEXTAREA", "rect": {"x": 36, "y": 430.03125, "width": 342, "height": 70, "top": 430.03125, "right": 378, "bottom": 500.03125, "left": 36}, "outline": "2px solid rgb(239, 220, 174)", "boxShadow": "none"}}
+{"capture": "r5-resolved", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "DIV", "rect": {"x": 0, "y": 48, "width": 414, "height": 814, "top": 48, "right": 414, "bottom": 862, "left": 0}, "outline": "3px none rgb(13, 13, 12)", "boxShadow": "none"}}
+{"capture": "r5-open-queue-after", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 18, "y": 430.40625, "width": 378, "height": 28.59375, "top": 430.40625, "right": 396, "bottom": 459, "left": 18}, "outline": "3px none rgb(13, 13, 12)", "boxShadow": "none"}}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/report-resolve.py", line 4, in <module>
+    tap(label('Back'));snap('r5-open-queue-after');tap(selector('select[aria-label="Report status"]'));native_label('Resolved');snap('r5-resolved-queue');receipts('r5-resolved-queue')
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/flow.py", line 52, in native_label
+    log({'nativePickerTap':run(I,'tap-element','--label',value)});time.sleep(.25)
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/phone.py", line 8, in run
+    def run(*args):return json.loads(subprocess.check_output(args,text=True,timeout=55))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 424, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('/Users/josh/.local/share/rora-ios-device/bin/iphone', 'tap-element', '--label', 'Resolved')' returned non-zero exit status 1.

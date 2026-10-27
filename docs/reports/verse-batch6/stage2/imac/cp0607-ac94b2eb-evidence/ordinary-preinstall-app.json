@@ -1,0 +1,47 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "info",
+      "apps",
+      "--device",
+      "2DC98319-C439-5E32-8993-AB992FE43FB9",
+      "--bundle-id",
+      "com.rorasocial.app",
+      "--json-output",
+      "docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/ordinary-preinstall-app.json",
+      "--quiet"
+    ],
+    "commandType" : "devicectl.device.info.apps",
+    "environment" : {
+      "TERM" : "xterm-256color"
+    },
+    "jsonVersion" : 3,
+    "outcome" : "success",
+    "version" : "506.7"
+  },
+  "result" : {
+    "apps" : [
+      {
+        "appClip" : false,
+        "builtByDeveloper" : true,
+        "bundleIdentifier" : "com.rorasocial.app",
+        "bundleVersion" : "1",
+        "defaultApp" : false,
+        "hidden" : false,
+        "internalApp" : false,
+        "name" : "Rora",
+        "removable" : true,
+        "url" : "file:///private/var/containers/Bundle/Application/C890EF92-0E2F-4955-8E5C-EB35CA770687/fullhost-bundled.app/",
+        "version" : "1.0.0"
+      }
+    ],
+    "defaultAppsIncluded" : false,
+    "deviceIdentifier" : "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "hiddenAppsIncluded" : false,
+    "internalAppsIncluded" : false,
+    "matchingBundleIdentifier" : "com.rorasocial.app",
+    "removableAppsIncluded" : true
+  }
+}

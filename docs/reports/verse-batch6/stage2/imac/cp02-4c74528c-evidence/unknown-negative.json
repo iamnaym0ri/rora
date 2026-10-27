@@ -1,0 +1,35 @@
+{
+  "evidence": "I/browser fixture; no physical input or database proof",
+  "source": "4c74528cf5d9b8c6e1ac0395f2f84d4ea7a89986",
+  "before": {
+    "text": "We couldn’t confirm this change. Keep your input and check its status before trying again.",
+    "disabled": true,
+    "requests": 1
+  },
+  "afterEdit": {
+    "disabled": false,
+    "errors": 0
+  },
+  "requests": [
+    {
+      "method": "patch",
+      "url": "/__cp02/role",
+      "body": {
+        "name": "Community helper",
+        "resources": true,
+        "reports": false
+      }
+    },
+    {
+      "method": "patch",
+      "url": "/__cp02/role",
+      "body": {
+        "name": "Community helper",
+        "resources": true,
+        "reports": false
+      }
+    }
+  ],
+  "samePayload": true,
+  "externalRequests": []
+}

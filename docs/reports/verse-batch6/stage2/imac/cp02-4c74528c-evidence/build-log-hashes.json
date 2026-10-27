@@ -1,0 +1,28 @@
+{
+  "privateArtifactDirectory": "/Users/josh/Projects/rora-main-b4/.b6-builds/cp02-round-artifacts",
+  "logs": {
+    "ordinary-mobile.log": "9a7bc15767742420fd7149a1b5ae07bcb24d646881d1645ff6134275e59e4550",
+    "ordinary-cap.log": "3110ae13ed4c330f439798432fc5eb40e631befd84acf1934784773124de8bd0",
+    "ordinary-xcode.log": "1115afa08b9d2e42f0cebc224697c9015081835b99237fe0dd9bc06e5c080cf4",
+    "fixture-vite.log": "b34a42243495067c6240eed5511776f613bb9248c8420af794928d99dbd10488",
+    "fixture-cap.log": "225f9680ef9d91e1db75c9cbdf1e3956876fd5cb8731a3ee137b4afe9c5486cd",
+    "fixture-xcode.log": "4ea2f93811b93b9a944a8b7474a1d4a00d268094d3dca74a93531e4252806cd5"
+  },
+  "goChecks": [
+    {
+      "action": "ios-build",
+      "allowed": true,
+      "purpose": "ordinary composition"
+    },
+    {
+      "action": "ios-build",
+      "allowed": true,
+      "purpose": "WDA readiness"
+    },
+    {
+      "action": "ios-build",
+      "allowed": true,
+      "purpose": "isolated fixture composition"
+    }
+  ]
+}

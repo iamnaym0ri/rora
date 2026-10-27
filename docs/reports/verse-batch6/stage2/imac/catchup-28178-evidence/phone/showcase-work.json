@@ -1,0 +1,244 @@
+{
+  "at": "2026-10-25T21:50:06.093Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/gallery-homerail-whitecube-owner-v2",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BODY",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 414,
+      "h": 896,
+      "bottom": 896
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "White Cube homeRail V2Home RailWallFeatured \u00b7 Tidewrack No. 3Works6 worksSeries2 groupsStudio Materials4 itemsMArtistMara Vale \u00b7 6 worksWall",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 8,
+        "y": 54,
+        "w": 36,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Manage work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 308,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 274,
+        "y": 408.671875,
+        "w": 36,
+        "h": 36,
+        "bottom": 444.671875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open discussion",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 318,
+        "y": 408.671875,
+        "w": 36,
+        "h": 36,
+        "bottom": 444.671875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "View full screen",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 362,
+        "y": 408.671875,
+        "w": 36,
+        "h": 36,
+        "bottom": 444.671875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Press Linklink",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 795.8125,
+        "w": 382,
+        "h": 60.859375,
+        "bottom": 856.671875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Wall",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 812,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 856
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Works",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 91.59375,
+        "y": 812,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 856
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Series",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 171.1875,
+        "y": 812,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 856
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Studio Materials",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 250.78125,
+        "y": 812,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 856
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Artist",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 330.375,
+        "y": 812,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 856
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

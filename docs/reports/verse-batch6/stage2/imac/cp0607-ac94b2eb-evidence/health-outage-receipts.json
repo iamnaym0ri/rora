@@ -1,0 +1,35 @@
+{
+  "requests": [
+    {
+      "url": "/verses/71/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "diagnostics",
+        "window": "24h"
+      }
+    }
+  ],
+  "data": {
+    "commentsMembersOnly": false,
+    "rooms": [
+      {
+        "id": 10,
+        "name": "Reading room",
+        "topic": "A place for discussion",
+        "channels": [
+          {
+            "id": 20,
+            "name": "general",
+            "slug": "general",
+            "topic": "Welcome",
+            "kind": "text",
+            "read_policy": "members",
+            "write_policy": "members",
+            "posting_mode": "free"
+          }
+        ]
+      }
+    ]
+  },
+  "operations": []
+}

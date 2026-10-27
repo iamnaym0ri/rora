@@ -1,0 +1,703 @@
+{
+  "at": "2026-10-27T02:54:25.709Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/night-margins?section=curator",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 508,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 19,
+      "y": 227.5,
+      "width": 376,
+      "height": 50,
+      "top": 227.5,
+      "right": 395,
+      "bottom": 277.5,
+      "left": 19
+    },
+    "outline": "2px solid rgb(239, 220, 174)",
+    "boxShadow": "none"
+  },
+  "body": "Skip to the archive\nNight Margins\nArchive\nSaved\nReferences\nCurator\nE\nCURATOR\nE. Marchetti\n\nThe working archive\n\nShare archive\nEdit archive identity\nEdit curator profile\n\nYou have not written a curator biography yet. Add one from Edit curator profile.\n\nCurator favourites\n1\nThe shape of a quiet morning\n2\nA place for thought 2\n18\nWORKS LOADED\n1\nTOPICS LOADED\n5\nREFERENCES LOADED\n1\nFEATURED LOADED\nEdit curator profile\n\nThis is your curator profile in this Verse. It is separate from the archive\u2019s own name and description.\n\nDisplay name\n\nE\nProfile picture\n\nAdd an image for this Reader profile.\n\nAdd picture\nBiography\n0/400\n\nLinks up to 5\n\nAdd a link\n\nLinks open in a new tab. Only web addresses starting with http:// or https:// can be saved.\n\nFavourite works rank up to 3\nThe shape of a quiet morning\n#1\nA place for thought 2\n#2\nA place for thought 3\nA place for thought 4\nA place for thought 5\nA place for thought 6\nA place for thought 7\nA place for thought 8\nA place for thought 9\nA place for thought 10\nA place for thought 11\nA place for thought 12\nA place for thought 13\nA place for thought 14\nA place for thought 15\nA place for thought 16\nA place for thought 17\nA place for thought 18\nCancel\nSave curator profile",
+  "statuses": [
+    {
+      "text": "",
+      "rect": {
+        "x": 20,
+        "y": 193,
+        "width": 1,
+        "height": 1,
+        "top": 193,
+        "right": 21,
+        "bottom": 194,
+        "left": 20
+      }
+    }
+  ],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 2,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 46,
+        "bottom": 98,
+        "left": 2
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 110,
+        "width": 93.984375,
+        "height": 44,
+        "top": 110,
+        "right": 105.984375,
+        "bottom": 154,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Saved",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 107.984375,
+        "y": 110,
+        "width": 77.78125,
+        "height": 44,
+        "top": 110,
+        "right": 185.765625,
+        "bottom": 154,
+        "left": 107.984375
+      }
+    },
+    {
+      "label": null,
+      "text": "References",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 187.765625,
+        "y": 110,
+        "width": 118.28125,
+        "height": 44,
+        "top": 110,
+        "right": 306.046875,
+        "bottom": 154,
+        "left": 187.765625
+      }
+    },
+    {
+      "label": null,
+      "text": "Curator",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 308.046875,
+        "y": 110,
+        "width": 93.984375,
+        "height": 44,
+        "top": 110,
+        "right": 402.03125,
+        "bottom": 154,
+        "left": 308.046875
+      }
+    },
+    {
+      "label": null,
+      "text": "Share archive",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 39,
+        "y": 453.6875,
+        "width": 44,
+        "height": 44,
+        "top": 453.6875,
+        "right": 83,
+        "bottom": 497.6875,
+        "left": 39
+      }
+    },
+    {
+      "label": null,
+      "text": "Edit archive identity",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 91,
+        "y": 453.6875,
+        "width": 44,
+        "height": 44,
+        "top": 453.6875,
+        "right": 135,
+        "bottom": 497.6875,
+        "left": 91
+      }
+    },
+    {
+      "label": null,
+      "text": "Edit curator profile",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 143,
+        "y": 453.6875,
+        "width": 197,
+        "height": 44,
+        "top": 453.6875,
+        "right": 340,
+        "bottom": 497.6875,
+        "left": 143
+      }
+    },
+    {
+      "label": null,
+      "text": "1The shape of a quiet morning",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 39,
+        "y": 631.46875,
+        "width": 336,
+        "height": 46,
+        "top": 631.46875,
+        "right": 375,
+        "bottom": 677.46875,
+        "left": 39
+      }
+    },
+    {
+      "label": null,
+      "text": "2A place for thought 2",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 39,
+        "y": 685.46875,
+        "width": 336,
+        "height": 46,
+        "top": 685.46875,
+        "right": 375,
+        "bottom": 731.46875,
+        "left": 39
+      }
+    },
+    {
+      "label": "Close Edit curator profile",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 351,
+        "y": 65,
+        "width": 44,
+        "height": 44,
+        "top": 65,
+        "right": 395,
+        "bottom": 109,
+        "left": 351
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "E. Marchetti IOS",
+      "disabled": false,
+      "rect": {
+        "x": 19,
+        "y": 227.5,
+        "width": 376,
+        "height": 50,
+        "top": 227.5,
+        "right": 395,
+        "bottom": 277.5,
+        "left": 19
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 117,
+        "y": 310.5,
+        "width": 1,
+        "height": 1,
+        "top": 310.5,
+        "right": 118,
+        "bottom": 311.5,
+        "left": 117
+      }
+    },
+    {
+      "label": "Add picture",
+      "text": "Add picture",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 117,
+        "y": 367.859375,
+        "width": 50,
+        "height": 44,
+        "top": 367.859375,
+        "right": 167,
+        "bottom": 411.859375,
+        "left": 117
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 19,
+        "y": 453.484375,
+        "width": 376,
+        "height": 76,
+        "top": 453.484375,
+        "right": 395,
+        "bottom": 529.484375,
+        "left": 19
+      }
+    },
+    {
+      "label": null,
+      "text": "Add a link",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 19,
+        "y": 583.328125,
+        "width": 122,
+        "height": 44,
+        "top": 583.328125,
+        "right": 141,
+        "bottom": 627.328125,
+        "left": 19
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 738.015625,
+        "width": 18,
+        "height": 18,
+        "top": 738.015625,
+        "right": 52,
+        "bottom": 756.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 791.015625,
+        "width": 18,
+        "height": 18,
+        "top": 791.015625,
+        "right": 52,
+        "bottom": 809.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 844.015625,
+        "width": 18,
+        "height": 18,
+        "top": 844.015625,
+        "right": 52,
+        "bottom": 862.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 897.015625,
+        "width": 18,
+        "height": 18,
+        "top": 897.015625,
+        "right": 52,
+        "bottom": 915.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 950.015625,
+        "width": 18,
+        "height": 18,
+        "top": 950.015625,
+        "right": 52,
+        "bottom": 968.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1003.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1003.015625,
+        "right": 52,
+        "bottom": 1021.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1056.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1056.015625,
+        "right": 52,
+        "bottom": 1074.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1109.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1109.015625,
+        "right": 52,
+        "bottom": 1127.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1162.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1162.015625,
+        "right": 52,
+        "bottom": 1180.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1215.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1215.015625,
+        "right": 52,
+        "bottom": 1233.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1268.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1268.015625,
+        "right": 52,
+        "bottom": 1286.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1321.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1321.015625,
+        "right": 52,
+        "bottom": 1339.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1374.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1374.015625,
+        "right": 52,
+        "bottom": 1392.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1427.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1427.015625,
+        "right": 52,
+        "bottom": 1445.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1480.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1480.015625,
+        "right": 52,
+        "bottom": 1498.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1533.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1533.015625,
+        "right": 52,
+        "bottom": 1551.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1586.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1586.015625,
+        "right": 52,
+        "bottom": 1604.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 34,
+        "y": 1639.015625,
+        "width": 18,
+        "height": 18,
+        "top": 1639.015625,
+        "right": 52,
+        "bottom": 1657.015625,
+        "left": 34
+      }
+    },
+    {
+      "label": null,
+      "text": "Cancel",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 19,
+        "y": 1698.015625,
+        "width": 64,
+        "height": 44,
+        "top": 1698.015625,
+        "right": 83,
+        "bottom": 1742.015625,
+        "left": 19
+      }
+    },
+    {
+      "label": null,
+      "text": "Save curator profile",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 331,
+        "y": 1698.015625,
+        "width": 64,
+        "height": 44,
+        "top": 1698.015625,
+        "right": 395,
+        "bottom": 1742.015625,
+        "left": 331
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/night-margins"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/990881"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/runtime"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/operational-telemetry"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/990881/operational-telemetry/command-results"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings",
+    "/verses/990881/operational-telemetry"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "source": ".b6-builds/cp00-parity-01b9/rora-frontend/tests/fixtures/verse-b6-de-data.json",
+  "sha256": "ad58db5baba03ce569b9d80e1c721571e7c4b6b6799d064eb2739faad54dc42c",
+  "kind": "Existing synthetic CP00 data, not live or updated contract proof",
+  "copy": ".b6-builds/cp0607-round-ac94b2eb/rora-frontend/tests/fixtures/verse-b6-de-data.json",
+  "retrievableInput": "fullhost-synthetic-input.json.gz",
+  "gzSha256": "21f0195aa9ed977fd7f298f7a3dd4c57e31c61c0261832c9a6a3caf3fe78fdd4"
+}

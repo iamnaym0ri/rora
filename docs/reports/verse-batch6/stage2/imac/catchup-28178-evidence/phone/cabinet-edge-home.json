@@ -1,0 +1,362 @@
+{
+  "at": "2026-10-25T21:56:26.071Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/gallery-cabinet-whitecube-owner-v2",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "H1",
+    "label": null,
+    "rect": {
+      "x": 16,
+      "y": 180,
+      "w": 382,
+      "h": 30.234375,
+      "bottom": 210.234375
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".sw-phone-chrome",
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "w": 414,
+        "h": 57,
+        "bottom": 105
+      },
+      "text": "White Cube cabinet V2",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 56,
+      "scrollHeight": 56,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(234, 238, 242)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".sw-phone-title",
+      "rect": {
+        "x": 16,
+        "y": 59.203125,
+        "w": 334,
+        "h": 33.59375,
+        "bottom": 92.796875
+      },
+      "text": "White Cube cabinet V2",
+      "clientWidth": 334,
+      "scrollWidth": 334,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 34,
+      "scrollHeight": 34,
+      "inert": false,
+      "font": "Space Grotesk, Segoe UI, system-ui, sans-serif",
+      "fontSize": "28px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".sc-canvas",
+      "rect": {
+        "x": 0,
+        "y": 162,
+        "w": 414,
+        "h": 700,
+        "bottom": 862
+      },
+      "text": "CataloguePaintings and works on paper from a coastal studio.Tidewrack No. 3Oil on linen \u00b7 2024TidewrackMara ValeAn Extremely Long Work Title",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 700,
+      "scrollHeight": 1317,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(234, 238, 242)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "White Cube cabinet V2White Cube cabinet V2Mara Vale6 works2 series4 materialsPaintings and works on paper from a coastal studio. New work Sh",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Wall",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 111,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 155
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Works",
+      "text": "6",
+      "placeholder": null,
+      "rect": {
+        "x": 91.59375,
+        "y": 111,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 155
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Series",
+      "text": "2",
+      "placeholder": null,
+      "rect": {
+        "x": 171.1875,
+        "y": 111,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 155
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Studio Materials",
+      "text": "4",
+      "placeholder": null,
+      "rect": {
+        "x": 250.78125,
+        "y": 111,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 155
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Artist",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 330.375,
+        "y": 111,
+        "w": 71.59375,
+        "h": 44,
+        "bottom": 155
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Tidewrack No. 3",
+      "text": "Tidewrack No. 3Oil on linen \u00b7 2024TidewrackMara Vale",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 254.53125,
+        "w": 382,
+        "h": 166.6875,
+        "bottom": 421.21875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+      "text": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Trunc",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 421.21875,
+        "w": 382,
+        "h": 224.296875,
+        "bottom": 645.515625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Untitled (Green Field)",
+      "text": "Untitled (Green Field)Gouache \u00b7 2025Mara Vale",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 645.515625,
+        "w": 382,
+        "h": 166.6875,
+        "bottom": 812.203125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Winter Ledger",
+      "text": "This work's image is being moved to protected storage.Winter LedgerInk on paper \u00b7 2023TidewrackMara ",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 812.203125,
+        "w": 382,
+        "h": 166.6875,
+        "bottom": 978.890625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Members Preview",
+      "text": "Members PreviewGouache \u00b7 2025Mara Vale",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 978.890625,
+        "w": 382,
+        "h": 166.6875,
+        "bottom": 1145.578125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Unreleased Draft",
+      "text": "Unreleased DraftInk \u00b7 2025Mara Vale",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 1145.578125,
+        "w": 382,
+        "h": 166.6875,
+        "bottom": 1312.265625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Tidewrack2 works",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 1362.65625,
+        "w": 382,
+        "h": 46,
+        "bottom": 1408.65625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Long Horizons1 works",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 1408.65625,
+        "w": 382,
+        "h": 46,
+        "bottom": 1454.65625
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+
+Command Panel Phase 6 contract — 38 passed, 1 FAILED
+
+  ✗ [definition] every rejection reason the authoring surface can receive has copy
+    no owner-facing copy for rejection "invalid_id", "reserved_id", "unknown_capability", "owner_exclusive_capability", "empty_bundle", "duplicate_id", "over_limit"
++ actual - expected
+
++ [
++   'invalid_id',
++   'reserved_id',
++   'unknown_capability',
++   'owner_exclusive_capability',
++   'empty_bundle',
++   'duplicate_id',
++   'over_limit'
++ ]
+- []
+
+

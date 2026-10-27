@@ -1,0 +1,11 @@
+{
+  "ownerRequest": "Prompt code and I will enter to enable automation",
+  "coreDeviceStatus": "connected",
+  "wdaBeforeRequest": "off; no forwards; no runner",
+  "checkGoAction": "ios-automation",
+  "go": false,
+  "reason": "action ios-automation is not in task imac-review-server.allowed_side_effects [ios-build, ios-install]",
+  "actionTaken": "Stopped phone attempt; no start, install, UI input, or further phone action. Server source review completed independently.",
+  "next": "Resume through the later phone task; do not repeat the unsupported gate action name.",
+  "ownerFollowup": "Disregard if not required; automation left off. Remaining phone task still needs it later."
+}

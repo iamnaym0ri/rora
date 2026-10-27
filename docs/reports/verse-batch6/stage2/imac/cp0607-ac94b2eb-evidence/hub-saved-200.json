@@ -1,0 +1,277 @@
+{
+  "at": "2026-10-27T02:15:26.659Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=channel_hub&page=recipe",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "DIV",
+    "rect": {
+      "x": 18,
+      "y": -315.421875,
+      "width": 378,
+      "height": 1152.53125,
+      "top": -315.421875,
+      "right": 396,
+      "bottom": 837.109375,
+      "left": 18
+    },
+    "outline": "3px none rgb(234, 237, 243)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nEdit channel\nCHANNEL TO EDIT\nEditing #generalXYZ\nCHANNEL NAME\nTOPIC\nWHO CAN POST\nMEMBERS\nWHO CAN READ\nMEMBERS\nPOSTING MODE\nFREE\nArchive channel\nSave\nSaved.",
+  "statuses": [
+    {
+      "text": "Saved.",
+      "rect": {
+        "x": 33,
+        "y": 764.515625,
+        "width": 348,
+        "height": 57.59375,
+        "top": 764.515625,
+        "right": 381,
+        "bottom": 822.109375,
+        "left": 33
+      }
+    }
+  ],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 82.390625,
+        "width": 44,
+        "height": 44,
+        "top": 82.390625,
+        "right": 56,
+        "bottom": 126.390625,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 82.390625,
+        "width": 44,
+        "height": 44,
+        "top": 82.390625,
+        "right": 402,
+        "bottom": 126.390625,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 47.65625,
+        "y": 163.78125,
+        "width": 343.34375,
+        "height": 42,
+        "top": 163.78125,
+        "right": 391,
+        "bottom": 205.78125,
+        "left": 47.65625
+      }
+    },
+    {
+      "label": null,
+      "text": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": -550.21875,
+        "width": 378,
+        "height": 151.75,
+        "top": -550.21875,
+        "right": 396,
+        "bottom": -398.46875,
+        "left": 18
+      }
+    },
+    {
+      "label": "Channel name",
+      "text": "",
+      "value": "generalXYZ",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": -39.640625,
+        "width": 348,
+        "height": 70,
+        "top": -39.640625,
+        "right": 381,
+        "bottom": 30.359375,
+        "left": 33
+      }
+    },
+    {
+      "label": "Topic",
+      "text": "",
+      "value": "Welcome",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 119.953125,
+        "width": 348,
+        "height": 70,
+        "top": 119.953125,
+        "right": 381,
+        "bottom": 189.953125,
+        "left": 33
+      }
+    },
+    {
+      "label": "Who can post",
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 279.546875,
+        "width": 348,
+        "height": 55.59375,
+        "top": 279.546875,
+        "right": 381,
+        "bottom": 335.140625,
+        "left": 33
+      }
+    },
+    {
+      "label": "Who can read",
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 424.734375,
+        "width": 348,
+        "height": 55.59375,
+        "top": 424.734375,
+        "right": 381,
+        "bottom": 480.328125,
+        "left": 33
+      }
+    },
+    {
+      "label": "Posting mode",
+      "text": "free",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 569.921875,
+        "width": 348,
+        "height": 55.59375,
+        "top": 569.921875,
+        "right": 381,
+        "bottom": 625.515625,
+        "left": 33
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive channel",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 672.515625,
+        "width": 225.234375,
+        "height": 64,
+        "top": 672.515625,
+        "right": 258.234375,
+        "bottom": 736.515625,
+        "left": 33
+      }
+    },
+    {
+      "label": null,
+      "text": "Save",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 270.234375,
+        "y": 672.515625,
+        "width": 107.40625,
+        "height": 64,
+        "top": 672.515625,
+        "right": 377.640625,
+        "bottom": 736.515625,
+        "left": 270.234375
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "v-command-panel-control-surface",
+      "rect": {
+        "x": 18,
+        "y": -315.421875,
+        "width": 378,
+        "height": 1152.53125,
+        "top": -315.421875,
+        "right": 396,
+        "bottom": 837.109375,
+        "left": 18
+      },
+      "scrollTop": 0,
+      "scrollHeight": 1151,
+      "clientHeight": 1151
+    }
+  ],
+  "requests": [
+    {
+      "url": "/verses/71/channels/20",
+      "method": "patch",
+      "body": {
+        "name": "generalXYZ",
+        "topic": "Welcome",
+        "write_policy": "members",
+        "read_policy": "members",
+        "posting_mode": "free"
+      }
+    },
+    {
+      "freshRooms": [
+        {
+          "id": 10,
+          "name": "Reading room",
+          "topic": "A place for discussion",
+          "channels": [
+            {
+              "id": 20,
+              "name": "generalXYZ",
+              "slug": "general",
+              "topic": "Welcome",
+              "kind": "text",
+              "read_policy": "members",
+              "write_policy": "members",
+              "posting_mode": "free"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "operations": []
+}

@@ -1,0 +1,11 @@
+{"capture": "full-reader-home", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgba(255, 255, 255, 0.92)", "boxShadow": "none"}}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/physical-full-reader.py", line 3, in <module>
+    fullcommand('edit archive','reader:edit-profile');fullcapture('full-reader-identity-open')
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/fullflow.py", line 21, in fullcommand
+    command(query,id)
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/phone.py", line 85, in command
+    tap(selector('[data-role="command-panel-input"]'));type_text(s);dismiss();tap(selector('[data-command-id="'+id+'"]'));time.sleep(.5)
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/phone.py", line 40, in tap
+    if active!='com.rorasocial.app':raise Exception('Visible native app is not Rora; no input sent')
+Exception: Visible native app is not Rora; no input sent

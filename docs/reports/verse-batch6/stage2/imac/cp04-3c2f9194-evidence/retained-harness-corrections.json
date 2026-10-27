@@ -1,0 +1,3 @@
+{
+  "fixtureMetadataProbe": "initial probe used nonexistent RoraLinkHost key; actual unchanged Swift reads RoraWebViewHost; correct key equals b6-reader-fixture.local. No install before verified."
+}

@@ -1,0 +1,9 @@
+{
+  "tests/verseB6S2ReportDecisionPgProof.mjs": "f85bf29ea5037f50aca341fa5d450aa2e4dd2143ddca5a577099f998accf013b",
+  "tests/verseB6S2WorkCreatePgProof.mjs": "55789149491b55033e897ebec7b0dc82fa70f50f1da06e1ef443838d7fee1224",
+  "tests/verseB6S2ReaderCuratorPgProof.mjs": "c75395cfdd26edf3bcefa0bac709bcbd514226305119133c239a7380ab15a474",
+  "tests/verseB6S2DesignVisualUploadPgProof.mjs": "6e25b285b867ac8666df921e54ca9d5f7effb34417838fe76fa01abf4970561c",
+  "tests/verseB6S2CommandPanelWritesPgProof.mjs": "0624c6881ae59d9739e13379bba8fe7ca5388654044c2b8809ffebef56bb0944",
+  "tests/verseB6S2ResourceIntegrityPgProof.mjs": "d71274811ad932d20e5b5bb45d0186050aab5d9b38109c4f53781b93b3d1c855",
+  "tests/helpers/pgRestSubset.mjs": "8ee57e50b76a854edb081b2d55b2c797b907045e2c574a813856f9ab3d35ac26"
+}

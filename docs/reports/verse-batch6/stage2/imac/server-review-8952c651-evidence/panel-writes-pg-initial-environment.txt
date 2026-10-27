@@ -1,0 +1,38 @@
+(node:22239) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22239) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22239) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-8952c651/combined/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[14:06:00.526] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:06:01.353] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[STDERR] dyld[22250]: Library not loaded: @loader_path/../lib/libicudata.77.dylib
+  Referenced from: <6182BED4-7071-3067-8702-A29A3A054D38> /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/lib/libicuuc.77.1.dylib
+  Reason: tried: '/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/lib/../lib/libicudata.77.dylib' (no such file)
+
+file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/node_modules/embedded-postgres/dist/index.js:176
+                            reject(new Error(`Postgres init script failed (code: ${code !== null && code !== void 0 ? code : 'null'}, signal: ${signal !== null && signal !== void 0 ? signal : 'null'}). ERROR OUTPUT: ${stderrOutput}`));
+                                   ^
+
+Error: Postgres init script failed (code: null, signal: SIGABRT). ERROR OUTPUT: dyld[22250]: Library not loaded: @loader_path/../lib/libicudata.77.dylib
+  Referenced from: <6182BED4-7071-3067-8702-A29A3A054D38> /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/lib/libicuuc.77.1.dylib
+  Reason: tried: '/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/lib/../lib/libicudata.77.dylib' (no such file)
+
+    at ChildProcess.<anonymous> (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/node_modules/embedded-postgres/dist/index.js:176:36)
+    at ChildProcess.emit (node:events:519:28)
+    at maybeClose (node:internal/child_process:1101:16)
+    at Socket.<anonymous> (node:internal/child_process:456:11)
+    at Socket.emit (node:events:519:28)
+    at Pipe.<anonymous> (node:net:347:12)
+
+Node.js v22.23.3

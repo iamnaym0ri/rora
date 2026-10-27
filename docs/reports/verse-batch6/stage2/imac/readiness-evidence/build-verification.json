@@ -1,0 +1,40 @@
+{
+  "at": "2026-10-23T04:04:55.753959+00:00",
+  "source": "9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "profile": "ordinary signed Debug, release channel, unchanged R4 profile",
+  "siteOrigin": "https://rorasocial.com",
+  "appHost": "app.rorasocial.com",
+  "buildOnly": true,
+  "checkGo": {
+    "action": "ios-build",
+    "execution": "imac-mvkftxsy-2nqkj",
+    "go": true
+  },
+  "checks": {
+    "all152AssetsEqualStage1": true,
+    "signerEqualStage1": true,
+    "entitlementsEqualStage1": true,
+    "codesignStrict": true,
+    "buildSuccess": true,
+    "noFixture": true,
+    "trackedBuildTreeClean": true
+  },
+  "zipSha256": "ed923a8069c93306df0f313db059f268160c6c823ec5fc9671b1e2a08796c82e",
+  "appSha256": "1846831c3ed8bf26f837c5b6dab24bd90658d00bf6b4048726a372833e5d48a5",
+  "dylibSha256": "17e9aa93edf147e7ca7f9f67fb59f612c7e420d8571c8c7205b11a911b984cf0",
+  "certificateSha256": "f71de1dfe647d06427af07b9539859dfbfe73f1a5f98ba142ff9f476ff37edc4",
+  "assetsCount": 152,
+  "logHashes": {
+    "mobile-build.log": "2b2445b57d6137292eb6ba73c67b2373a7d97efd1cfca29fb450f93107c94958",
+    "cap-sync.log": "62d50d777933b4ce8134265af81b90e6c1be41ec1a4804c74fa2cb8f4f1a469c",
+    "xcode-build.log": "44b3313578e8c37a184487eff586f4d27756d2758946dd2d9d7d39cb8e3b075c",
+    "fixture-absence.json": "68c64d57a97a727ddc73e64cd74f6cd68f7d59e3fd96d426affd7ddee021006a"
+  },
+  "identity": {
+    "CFBundleIdentifier": "com.rorasocial.app",
+    "CFBundleShortVersionString": "1.0.0",
+    "CFBundleVersion": "1",
+    "RoraWebViewHost": "app.rorasocial.com"
+  }
+}

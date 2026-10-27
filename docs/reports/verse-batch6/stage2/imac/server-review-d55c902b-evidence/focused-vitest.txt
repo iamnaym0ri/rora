@@ -1,0 +1,95 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d55c902b/backend-logic[39m
+
+[17:23:14.493] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ [32m✓[39m tests/verseB6S2ResourceIntegrity.test.mjs [2m([22m[2m63 tests[22m[2m)[22m[33m 346[2mms[22m[39m
+[17:23:16.297] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[17:23:17.240] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ [32m✓[39m tests/verseB6S2CommandPanelSettings.test.mjs [2m([22m[2m17 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+[17:23:18.167] WARN: Reader favourites could not be checked
+    service: "rora-backend"
+    verseId: 41
+    where: "reader.favourites.project"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+ [32m✓[39m tests/channelHubMemberModeration.test.mjs [2m([22m[2m20 tests[22m[2m)[22m[32m 118[2mms[22m[39m
+[17:23:18.378] WARN: Role holders unreadable; refusing a change that depends on them
+    service: "rora-backend"
+    verseId: 71
+    where: "verseRolesRoutes.holderRows"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[17:23:18.387] WARN: report target summary read failed
+    service: "rora-backend"
+    verseId: 71
+    label: "messages"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+ [32m✓[39m tests/verseB6S2Governance.test.mjs [2m([22m[2m50 tests[22m[2m)[22m[32m 209[2mms[22m[39m
+[17:23:18.886] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 45
+    mime: [
+      "application/pdf"
+    ]
+    outcome: "admitted"
+    held: true
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 66
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+ [32m✓[39m tests/verseB6S2ContractFixtures.test.mjs [2m([22m[2m12 tests[22m[2m)[22m[32m 109[2mms[22m[39m
+[07:00:00.000] WARN: channel messages count failed
+    service: "rora-backend"
+    verseId: 61
+    channelId: 31
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[07:00:00.000] WARN: countTable failed
+    service: "rora-backend"
+    table: "verse_channel_pins"
+    verseId: 61
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+ [32m✓[39m tests/verseB6S2ShowcaseWallImage.test.mjs [2m([22m[2m2 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m164 passed[39m[22m[90m (164)[39m
+[2m   Start at [22m 17:23:11
+[2m   Duration [22m 7.60s[2m (transform 9.13s, setup 0ms, import 18.66s, tests 844ms, environment 1ms)[22m
+

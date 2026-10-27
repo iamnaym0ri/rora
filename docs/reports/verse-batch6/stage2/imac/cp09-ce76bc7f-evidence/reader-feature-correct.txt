@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/reader-feature-correct.py", line 2, in <module>
+    tap(selector('[data-command-id="reader:feature-work"]'));snap('r4-works');brief()
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/phone.py", line 34, in tap
+    if target.get('origin')!='capacitor://b6-reader-fixture.local' and not (ALLOW_LIVE and target.get('origin')=='capacitor://app.rorasocial.com'):raise Exception('fixture required')
+Exception: fixture required

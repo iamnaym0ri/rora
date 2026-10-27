@@ -1,0 +1,2 @@
+{"capture": "invite-revoked", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS confirmed revoke sends one DELETE and reloads

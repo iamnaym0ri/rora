@@ -1,0 +1,214 @@
+{
+  "at": "2026-10-27T03:10:03.257Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/gallery-promenade-whitecube-owner-v2",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgba(255, 255, 255, 0.92)",
+    "boxShadow": "none"
+  },
+  "body": "White Cube promenade V2\nWall statement\n\nIntroduce this gallery. Leaving this blank uses your Verse description.\n\nStatement\n\n51/100 \u00b7 Closing keeps your draft.\n\nNow showing\nWall",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 4,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 48,
+        "bottom": 98,
+        "left": 4
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "Paintings and works on paper from a coastal studio.",
+      "value": "Paintings and works on paper from a coastal studio.",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 268.0625,
+        "width": 382,
+        "height": 96,
+        "top": 268.0625,
+        "right": 398,
+        "bottom": 364.0625,
+        "left": 16
+      }
+    },
+    {
+      "label": "Close statement and keep draft",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 419.75,
+        "width": 66,
+        "height": 44,
+        "top": 419.75,
+        "right": 82,
+        "bottom": 463.75,
+        "left": 16
+      }
+    },
+    {
+      "label": "Save statement",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 92,
+        "y": 419.75,
+        "width": 66,
+        "height": 44,
+        "top": 419.75,
+        "right": 158,
+        "bottom": 463.75,
+        "left": 92
+      }
+    },
+    {
+      "label": "Sections, now showing Wall",
+      "text": "Now showingWall",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 37,
+        "y": 798,
+        "width": 340,
+        "height": 56,
+        "top": 798,
+        "right": 377,
+        "bottom": 854,
+        "left": 37
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/gallery-promenade-whitecube-owner-v2"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/9702"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/showcase/runtime"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/showcase/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/I-1600x900.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/II-900x1400.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/III-1200x1200.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/IV-1400x1000.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/X-1000x1250.svg"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9702/engagement-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9702/operational-telemetry/command-results"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings",
+    "/verses/9702/operational-telemetry",
+    "/rora/main/verses/9702/engagement-settings"
+  ]
+}

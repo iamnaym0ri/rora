@@ -1,0 +1,150 @@
+{
+  "at": "2026-10-27T02:20:10.331Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=channel_hub",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 806.390625,
+      "top": 48,
+      "right": 414,
+      "bottom": 854.390625,
+      "left": 0
+    },
+    "outline": "3px none rgb(234, 237, 243)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nModeration\nAdd-ons\nCouldn't load this\nThis information could not be loaded. Try again in a moment.\nChannel access\n\nApprove a request to admit that member to its channel. Their membership, role and mute still apply.\n\nRequests\n\nNo access requests yet.\n\nWho has access\n\nNo individual channel grants.\n\nModeration\nR\nOpen moderation queue\n0\nMOD\nLive queue: review, resolve, dismiss, escalate.\nR\nReview restricted channels\nOWNER\nChannels whose reading or posting is limited to owners or moderators.\nR\nReport this verse",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": "Try again",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 185,
+        "y": 376.78125,
+        "width": 44,
+        "height": 44,
+        "top": 376.78125,
+        "right": 229,
+        "bottom": 420.78125,
+        "left": 185
+      }
+    },
+    {
+      "label": null,
+      "text": "ROpen moderation queue0modLive queue: review, resolve, dismiss, escalate.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 863.78125,
+        "width": 378,
+        "height": 71.796875,
+        "top": 863.78125,
+        "right": 396,
+        "bottom": 935.578125,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "RReview restricted channelsownerChannels whose reading or posting is limited to owners or moderators.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 943.578125,
+        "width": 378,
+        "height": 88.59375,
+        "top": 943.578125,
+        "right": 396,
+        "bottom": 1032.171875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "RReport this verse",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 1040.171875,
+        "width": 378,
+        "height": 54,
+        "top": 1040.171875,
+        "right": 396,
+        "bottom": 1094.171875,
+        "left": 18
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "url": "/verses/71/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "analytics",
+        "window": "7d"
+      }
+    },
+    {
+      "url": "/rora/main/verses/71/engagement-settings",
+      "method": "get"
+    },
+    {
+      "url": "/verses/71/services",
+      "method": "get"
+    }
+  ],
+  "operations": []
+}

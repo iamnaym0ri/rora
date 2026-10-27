@@ -1,0 +1,71 @@
+[00:01:09.105] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[00:01:09.188] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C
+  LC_CTYPE:    C
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C
+  LC_NUMERIC:  C
+  LC_TIME:     C
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/vl-configcore-pg-A3ZveW ... ok
+creating subdirectories ... 
+ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/vl-configcore-pg-A3ZveW -l logfile start
+
+
+
+2026-10-27 00:01:12.509 CDT [35804] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-27 00:01:12.511 CDT [35804] LOG:  listening on IPv4 address "127.0.0.1", port 58458
+2026-10-27 00:01:12.511 CDT [35804] LOG:  listening on IPv6 address "::1", port 58458
+
+2026-10-27 00:01:12.512 CDT [35804] LOG:  listening on Unix socket "/tmp/.s.PGSQL.58458"
+
+2026-10-27 00:01:12.518 CDT [35810] LOG:  database system was shut down at 2026-10-27 00:01:12 CDT
+
+2026-10-27 00:01:12.521 CDT [35804] LOG:  database system is ready to accept connections
+
+file:///Users/josh/Projects/rora-main-b4/.b6-builds/server%20review%207c4e6cc4/backend-logic/tests/support/configCoreEphemeralPg.mjs:105
+    throw new Error(`ephemeral PG is not UTF8 (${enc.rows[0].server_encoding})`);
+          ^
+
+Error: ephemeral PG is not UTF8 (SQL_ASCII)
+    at startConfigCorePg (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server%20review%207c4e6cc4/backend-logic/tests/support/configCoreEphemeralPg.mjs:105:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/josh/Projects/rora-main-b4/.b6-builds/server%20review%207c4e6cc4/backend-logic/tests/verseB6S2Item14RefreshPgProof.mjs:80:17
+
+Node.js v22.23.3

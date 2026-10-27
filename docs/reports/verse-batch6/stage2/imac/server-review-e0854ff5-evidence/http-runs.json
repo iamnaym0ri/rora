@@ -1,0 +1,11 @@
+[
+  {
+    "label": "independent-http",
+    "exit": 1,
+    "args": [
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "tests/imacResourceReplay.test.mjs"
+    ]
+  }
+]

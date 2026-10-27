@@ -1,0 +1,131 @@
+{
+  "at": "2026-10-25T23:13:38.529Z",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/gallery-promenade-whitecube-owner-v2?work=8101",
+  "fixture": true,
+  "scale": "1",
+  "textSizeAdjust": "auto",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "offsetTop": 0
+  },
+  "header": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 57,
+    "top": 48,
+    "right": 414,
+    "bottom": 105,
+    "left": 0
+  },
+  "title": "White Cube promenade V2",
+  "font": "28px",
+  "titleBox": {
+    "x": 50,
+    "y": 59.203125,
+    "width": 252,
+    "height": 33.59375,
+    "top": 59.203125,
+    "right": 302,
+    "bottom": 92.796875,
+    "left": 50
+  },
+  "fragments": [
+    {
+      "x": 50,
+      "y": 57.5,
+      "width": 355.86175537109375,
+      "height": 37,
+      "top": 57.5,
+      "right": 405.86175537109375,
+      "bottom": 94.5,
+      "left": 50
+    }
+  ],
+  "back": {
+    "x": 4,
+    "y": 54,
+    "width": 44,
+    "height": 44,
+    "top": 54,
+    "right": 48,
+    "bottom": 98,
+    "left": 4
+  },
+  "glyph": {
+    "x": 12,
+    "y": 62,
+    "width": 28,
+    "height": 28,
+    "top": 62,
+    "right": 40,
+    "bottom": 90,
+    "left": 12
+  },
+  "menu": {
+    "x": 308,
+    "y": 54,
+    "width": 44,
+    "height": 44,
+    "top": 54,
+    "right": 352,
+    "bottom": 98,
+    "left": 308
+  },
+  "edgeHits": [
+    true,
+    true
+  ],
+  "outer": {
+    "x": 0,
+    "y": 0,
+    "overflow": 0
+  },
+  "controls": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 4,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 48,
+        "bottom": 98,
+        "left": 4
+      }
+    },
+    {
+      "label": "Manage work",
+      "text": "",
+      "rect": {
+        "x": 308,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 352,
+        "bottom": 98,
+        "left": 308
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "at": "2026-10-27T02:11:48.644078+00:00",
+  "locate": "[...document.querySelectorAll(\"button,[role=tab]\")].find(e=>e.textContent.trim()===\"Save\"&&e.getBoundingClientRect().height&&!e.closest(\"[inert]\"))",
+  "target": {
+    "ok": false,
+    "missing": false,
+    "x": 207.9765625,
+    "y": 877.28125,
+    "top": 157,
+    "bottom": 484,
+    "width": 414,
+    "scroller": "v-command-panel-content",
+    "scrollTop": 298,
+    "disabled": false,
+    "text": "Save",
+    "label": null,
+    "origin": "capacitor://b6-reader-fixture.local",
+    "path": "/verse/71",
+    "rect": {
+      "x": 170.625,
+      "y": 853.28125,
+      "width": 74.703125,
+      "height": 48,
+      "top": 853.28125,
+      "right": 245.328125,
+      "bottom": 901.28125,
+      "left": 170.625
+    }
+  }
+}

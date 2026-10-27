@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: the scale is what a 16 px probe measured, to two decimals
+ok 1 - the scale is what a 16 px probe measured, to two decimals
+  ---
+  duration_ms: 2.059962
+  type: 'test'
+  ...
+# Subtest: only text clearly above the design size counts as larger
+ok 2 - only text clearly above the design size counts as larger
+  ---
+  duration_ms: 0.232158
+  type: 'test'
+  ...
+# Subtest: <html> is marked with the scale while text is larger, and unmarked at the design size
+ok 3 - <html> is marked with the scale while text is larger, and unmarked at the design size
+  ---
+  duration_ms: 0.369068
+  type: 'test'
+  ...
+# Subtest: marking writes only the attribute and the custom property, and only when they change; never a font size
+ok 4 - marking writes only the attribute and the custom property, and only when they change; never a font size
+  ---
+  duration_ms: 1.14148
+  type: 'test'
+  ...
+# Subtest: measuring reads the probe the platform drew
+ok 5 - measuring reads the probe the platform drew
+  ---
+  duration_ms: 0.400132
+  type: 'test'
+  ...
+# Subtest: iOS: the inline text-size-adjust percentage is the scale
+ok 6 - iOS: the inline text-size-adjust percentage is the scale
+  ---
+  duration_ms: 0.353687
+  type: 'test'
+  ...
+# Subtest: the scale is counted once: a declared size is not multiplied by the probe that already measures it
+ok 7 - the scale is counted once: a declared size is not multiplied by the probe that already measures it
+  ---
+  duration_ms: 0.296729
+  type: 'test'
+  ...
+# Subtest: iOS: a live size change on <html>'s style is followed, and back to the default unmarks
+ok 8 - iOS: a live size change on <html>'s style is followed, and back to the default unmarks
+  ---
+  duration_ms: 0.641733
+  type: 'test'
+  ...
+# Subtest: a size declared before the page's scripts (cold launch) is marked at install
+ok 9 - a size declared before the page's scripts (cold launch) is marked at install
+  ---
+  duration_ms: 0.514039
+  type: 'test'
+  ...
+# Subtest: Android: the probe is measured at install and again on resize and on return to the app
+ok 10 - Android: the probe is measured at install and again on resize and on return to the app
+  ---
+  duration_ms: 0.612985
+  type: 'test'
+  ...
+# Subtest: no custom event hook: nothing listens for an event no platform sends
+ok 11 - no custom event hook: nothing listens for an event no platform sends
+  ---
+  duration_ms: 0.658406
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186.148519

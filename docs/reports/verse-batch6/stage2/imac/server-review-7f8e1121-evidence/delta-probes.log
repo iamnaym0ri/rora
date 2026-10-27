@@ -1,0 +1,14 @@
+PASS real member task page meets the exact execution predicate
+PASS execution rejects review button sends directly
+PASS execution rejects a third send site
+PASS execution rejects confirmation render loses its guard
+PASS execution rejects member row skips action page
+PASS execution rejects confirm button no longer submits
+PASS split members retains the exact six real request templates
+PASS the parent panel does not absorb members role writes/confirmation
+PASS catch with a direct visible notice is seen without CommandTaskState
+PASS success-only notice plus logged error is not classified as inline error
+PASS history opt-in rejects an unguarded true flag
+PASS review and resolve are both required for custom-role report decisions
+PASS final-report resource action excludes status/note rewrite
+13 pure delta probes passed. No UI/runtime writes, network, database or device.

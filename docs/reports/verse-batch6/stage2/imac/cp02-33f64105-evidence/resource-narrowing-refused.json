@@ -1,0 +1,147 @@
+{
+  "at": "2026-10-26T07:22:24.710Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?recipe=reader&tier=owner&variant=normal&page=resources",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Prototype review controls\nCommand Panel\n\nThe Reading Room\n\nEdit resource\nTitle\nWho can see this\nMembers\nNot saved. This file was shared publicly, so it can't be limited now. Upload it again for members only, then remove this copy. Current value: Anyone with the link.\nSave",
+  "controls": [
+    {
+      "label": "Back to previous page",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 105,
+        "width": 44,
+        "height": 44,
+        "top": 105,
+        "right": 60,
+        "bottom": 149,
+        "left": 16
+      }
+    },
+    {
+      "label": "Title",
+      "text": "",
+      "value": "Reading notes",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 295.59375,
+        "width": 374,
+        "height": 46,
+        "top": 295.59375,
+        "right": 394,
+        "bottom": 341.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": "Who can see this",
+      "text": "Members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 391.59375,
+        "width": 374,
+        "height": 46,
+        "top": 391.59375,
+        "right": 394,
+        "bottom": 437.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Save",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 595.09375,
+        "width": 78.46875,
+        "height": 48,
+        "top": 595.09375,
+        "right": 98.46875,
+        "bottom": 643.09375,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "width": 414,
+        "height": 699,
+        "top": 163,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 699,
+      "clientHeight": 699
+    },
+    {
+      "class": "v-command-panel-control-surface",
+      "rect": {
+        "x": 20,
+        "y": 263.59375,
+        "width": 374,
+        "height": 395.5,
+        "top": 263.59375,
+        "right": 394,
+        "bottom": 659.09375,
+        "left": 20
+      },
+      "scrollTop": 0,
+      "scrollHeight": 396,
+      "clientHeight": 396
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "patch",
+      "url": "/__cp02/resource",
+      "body": {
+        "title": "Reading notes",
+        "visibility": "members"
+      }
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

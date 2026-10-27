@@ -1,0 +1,19 @@
+{
+  "beforeAt": "2026-10-26T07:17:24.400Z",
+  "restoredAt": "2026-10-26T07:27:00.615Z",
+  "checks": {
+    "authenticatedAccountPreserved": true,
+    "rowsExact": true,
+    "journalExact": true,
+    "durableExact": true,
+    "pushExact": true
+  },
+  "account": 28,
+  "counts": {
+    "drafts": 3,
+    "actions": 3,
+    "mutations": 0
+  },
+  "journalSha256": "eaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070",
+  "boundary": "after ordinary restore, before read-only Resources navigation; no final Feed claim"
+}

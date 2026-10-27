@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-25T21:28:08.380281+00:00",
+  "root": "/Users/josh/rora-verse-design/kit-2026-10-18/rora-verse-claude-design-kit",
+  "manifestSha256": "d68a789dbf4e4d387b238ea3f902a6562c8c37740bb5097e1eb0c0702d44a3a6",
+  "files": 123,
+  "passed": 123,
+  "failures": [],
+  "textGuidanceOnly": true,
+  "launchersInstallersHooksRun": false,
+  "impeccablePin": "08d5b470495d242ca0470f4aeae1956c3a074f83"
+}

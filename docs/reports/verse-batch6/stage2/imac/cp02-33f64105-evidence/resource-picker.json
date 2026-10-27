@@ -1,0 +1,219 @@
+{
+  "at": "2026-10-26T07:21:51.684Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?recipe=reader&tier=owner&variant=normal&page=resources",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 21,
+      "y": 643,
+      "width": 372,
+      "height": 44,
+      "top": 643,
+      "right": 393,
+      "bottom": 687,
+      "left": 21
+    },
+    "outline": "3px none rgb(48, 43, 36)",
+    "boxShadow": "none"
+  },
+  "body": "Prototype review controls\nCommand Panel\n\nThe Reading Room\n\nEdit resource\nTitle\nWho can see this\nAnyone with the link\nWho can see this\nAnyone with the link\nMembers\nSave",
+  "controls": [
+    {
+      "label": "Back to previous page",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 105,
+        "width": 44,
+        "height": 44,
+        "top": 105,
+        "right": 60,
+        "bottom": 149,
+        "left": 16
+      }
+    },
+    {
+      "label": "Title",
+      "text": "",
+      "value": "Reading notes",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 295.59375,
+        "width": 374,
+        "height": 46,
+        "top": 295.59375,
+        "right": 394,
+        "bottom": 341.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": "Who can see this",
+      "text": "Anyone with the link",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 391.59375,
+        "width": 374,
+        "height": 46,
+        "top": 391.59375,
+        "right": 394,
+        "bottom": 437.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": "Close overlay",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "top": 0,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      }
+    },
+    {
+      "label": "Close overlay",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 21,
+        "y": 643,
+        "width": 372,
+        "height": 44,
+        "top": 643,
+        "right": 393,
+        "bottom": 687,
+        "left": 21
+      }
+    },
+    {
+      "label": "Close",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 349,
+        "y": 695,
+        "width": 44,
+        "height": 44,
+        "top": 695,
+        "right": 393,
+        "bottom": 739,
+        "left": 349
+      }
+    },
+    {
+      "label": null,
+      "text": "Anyone with the link",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 21,
+        "y": 755,
+        "width": 372,
+        "height": 53,
+        "top": 755,
+        "right": 393,
+        "bottom": 808,
+        "left": 21
+      }
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 21,
+        "y": 808,
+        "width": 372,
+        "height": 53,
+        "top": 808,
+        "right": 393,
+        "bottom": 861,
+        "left": 21
+      }
+    },
+    {
+      "label": null,
+      "text": "Save",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 20,
+        "y": 471.59375,
+        "width": 78.46875,
+        "height": 48,
+        "top": 471.59375,
+        "right": 98.46875,
+        "bottom": 519.59375,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "width": 414,
+        "height": 699,
+        "top": 163,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 699,
+      "clientHeight": 699
+    },
+    {
+      "class": "v-command-panel-control-surface",
+      "rect": {
+        "x": 20,
+        "y": 263.59375,
+        "width": 374,
+        "height": 272,
+        "top": 263.59375,
+        "right": 394,
+        "bottom": 535.59375,
+        "left": 20
+      },
+      "scrollTop": 0,
+      "scrollHeight": 272,
+      "clientHeight": 272
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

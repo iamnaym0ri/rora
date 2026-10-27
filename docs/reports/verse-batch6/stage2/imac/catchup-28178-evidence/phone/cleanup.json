@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-25T22:06:51.861118+00:00",
+  "wdaStop": {
+    "ok": true,
+    "stopped": {
+      "wda-runner": 3656,
+      "forward-8100": 3654,
+      "forward-9100": 3655
+    }
+  },
+  "lock": "imac-managed hold released when this process exits",
+  "finalRoute": "/main/feed"
+}

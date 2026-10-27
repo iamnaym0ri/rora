@@ -1,0 +1,17 @@
+[
+  {
+    "label": "role-identity-pg",
+    "exit": 0,
+    "tree": "combined"
+  },
+  {
+    "label": "panel-writes-pg",
+    "exit": 0,
+    "tree": "combined"
+  },
+  {
+    "label": "panel-writes-base-pg",
+    "exit": 1,
+    "tree": "base"
+  }
+]

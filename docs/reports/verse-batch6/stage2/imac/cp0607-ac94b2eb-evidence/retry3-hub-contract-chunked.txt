@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/retry3-hub-contract-chunked.py", line 9, in <module>
+    assert read('if(window.__CP0607_CONTRACT_TEXT__.length!=='+str(offset)+')throw Error("length mismatch");window.__CP0607_CONTRACT_TEXT__+='+json.dumps(chunk)+';return window.__CP0607_CONTRACT_TEXT__.length;')==offset+len(chunk)
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/phone.py", line 19, in read
+    raise TimeoutError('Inspector transport stalled; no native action replayed')
+TimeoutError: Inspector transport stalled; no native action replayed

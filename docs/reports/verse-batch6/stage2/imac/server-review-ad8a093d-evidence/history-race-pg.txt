@@ -1,0 +1,188 @@
+[01:52:30.061] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-history-ad8-CTPUDS ... ok
+creating subdirectories ... 
+ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-history-ad8-CTPUDS -l logfile start
+
+
+2026-10-26 01:52:35.334 CDT [14525] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-26 01:52:35.335 CDT [14525] LOG:  listening on IPv4 address "127.0.0.1", port 59005
+
+2026-10-26 01:52:35.372 CDT [14525] LOG:  listening on Unix socket "/tmp/.s.PGSQL.59005"
+
+2026-10-26 01:52:35.399 CDT [14538] LOG:  database system was shut down at 2026-10-26 01:52:34 CDT
+
+2026-10-26 01:52:35.405 CDT [14525] LOG:  database system is ready to accept connections
+
+PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+2026-10-26 01:52:35.547 CDT [14547] ERROR:  independent injected history refusal
+2026-10-26 01:52:35.547 CDT [14547] CONTEXT:  PL/pgSQL function imac_pause_history() line 5 at RAISE
+	SQL statement "INSERT INTO public.verse_moderation_actions
+	    (report_id, verse_id, actor_user_id, actor_type, actor_ref, action, from_status, to_status, note, metadata)
+	  VALUES
+	    (r.id, r.verse_id, (p_action ->> 'actor_user_id')::bigint, coalesce(p_action ->> 'actor_type', 'user'), p_action ->> 'actor_ref',
+	     p_action ->> 'action', p_action ->> 'from_status', p_action ->> 'to_status', p_action ->> 'note',
+	     coalesce(p_action -> 'metadata', '{}'::jsonb))
+	  RETURNING id"
+	PL/pgSQL function decide_verse_moderation_report_v1(bigint,bigint,text,jsonb,jsonb) line 24 at SQL statement
+2026-10-26 01:52:35.547 CDT [14547] STATEMENT:  SELECT * FROM "decide_verse_moderation_report_v1"("p_report_id" => $1, "p_verse_id" => $2, "p_expected_status" => $3, "p_updates" => $4, "p_action" => $5)
+
+[01:52:35.548] ERROR: patchReport decision failed
+    service: "rora-backend"
+    reportId: 1
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+2026-10-26 01:52:35.734 CDT [14547] ERROR:  independent injected history refusal
+2026-10-26 01:52:35.734 CDT [14547] CONTEXT:  PL/pgSQL function imac_pause_history() line 5 at RAISE
+	SQL statement "INSERT INTO public.verse_moderation_actions
+	    (report_id, verse_id, actor_user_id, actor_type, actor_ref, action, from_status, to_status, note, metadata)
+	  VALUES
+	    (r.id, r.verse_id, (p_action ->> 'actor_user_id')::bigint, coalesce(p_action ->> 'actor_type', 'user'), p_action ->> 'actor_ref',
+	     p_action ->> 'action', p_action ->> 'from_status', p_action ->> 'to_status', p_action ->> 'note',
+	     coalesce(p_action -> 'metadata', '{}'::jsonb))
+	  RETURNING id"
+	PL/pgSQL function decide_verse_moderation_report_v1(bigint,bigint,text,jsonb,jsonb) line 24 at SQL statement
+2026-10-26 01:52:35.734 CDT [14547] STATEMENT:  SELECT * FROM "decide_verse_moderation_report_v1"("p_report_id" => $1, "p_verse_id" => $2, "p_expected_status" => $3, "p_updates" => $4, "p_action" => $5)
+
+[01:52:35.734] ERROR: patchReport decision failed
+    service: "rora-backend"
+    reportId: 2
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "frames": []
+    }
+2026-10-26 01:52:35.756 CDT [14525] LOG:  received fast shutdown request
+
+2026-10-26 01:52:35.765 CDT [14525] LOG:  aborting any active transactions
+
+2026-10-26 01:52:35.767 CDT [14525] LOG:  background worker "logical replication launcher" (PID 14545) exited with exit code 1
+
+2026-10-26 01:52:35.769 CDT [14534] LOG:  shutting down
+
+2026-10-26 01:52:35.779 CDT [14534] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-26 01:52:36.269 CDT [14534] LOG:  checkpoint complete: wrote 114 buffers (0.7%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.477 s, total=0.500 s; sync files=78, longest=0.211 s, average=0.007 s; distance=432 kB, estimate=432 kB; lsn=0/17F3240, redo lsn=0/17F3240
+
+2026-10-26 01:52:36.278 CDT [14525] LOG:  database system is shut down
+
+[
+  {
+    "scenario": "note-compensation",
+    "pass": true,
+    "firstState": "advisory",
+    "secondState": "transactionid",
+    "snapshotStable": true,
+    "failedCode": 500,
+    "winnerOk": true,
+    "replayed": false,
+    "before": {
+      "status": "resolved",
+      "resolved_by": 8,
+      "resolution_note": "original",
+      "xmin": "759"
+    },
+    "during": {
+      "status": "resolved",
+      "resolved_by": 8,
+      "resolution_note": "original",
+      "xmin": "759"
+    },
+    "after": {
+      "status": "resolved",
+      "resolved_by": 8,
+      "resolution_note": "committed second edit",
+      "xmin": "761"
+    },
+    "history": [
+      {
+        "action": "resolved",
+        "actor_user_id": 8,
+        "note": "original"
+      },
+      {
+        "action": "note_added",
+        "actor_user_id": 7,
+        "note": "committed second edit"
+      }
+    ]
+  },
+  {
+    "scenario": "replay-before-history-failure",
+    "pass": true,
+    "firstState": "advisory",
+    "secondState": "transactionid",
+    "snapshotStable": true,
+    "failedCode": 500,
+    "winnerOk": true,
+    "replayed": false,
+    "before": {
+      "status": "open",
+      "resolved_by": null,
+      "resolution_note": null,
+      "xmin": "762"
+    },
+    "during": {
+      "status": "open",
+      "resolved_by": null,
+      "resolution_note": null,
+      "xmin": "762"
+    },
+    "after": {
+      "status": "resolved",
+      "resolved_by": 8,
+      "resolution_note": null,
+      "xmin": "764"
+    },
+    "history": [
+      {
+        "action": "resolved",
+        "actor_user_id": 8,
+        "note": null
+      }
+    ]
+  }
+]

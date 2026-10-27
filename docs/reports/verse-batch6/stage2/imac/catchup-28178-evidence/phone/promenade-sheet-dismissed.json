@@ -1,0 +1,229 @@
+{
+  "at": "2026-10-25T21:54:50.533Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/gallery-promenade-whitecube-owner-v2",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BUTTON",
+    "label": "Sections, now showing Wall",
+    "rect": {
+      "x": 37,
+      "y": 798,
+      "w": 340,
+      "h": 56,
+      "bottom": 854
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "White Cube promenade V2 Rooms5The wallFeatured WorkTidewrack No. 3Oil on linen \u00b7 2024Mara ValePaintings and works on paper from a coastal st",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Tidewrack No. 3",
+      "text": "Tidewrack No. 3Oil on linen \u00b7 2024Mara Vale",
+      "placeholder": null,
+      "rect": {
+        "x": 0,
+        "y": 170,
+        "w": 414,
+        "h": 322.65625,
+        "bottom": 492.65625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "All works",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 354,
+        "y": 526.953125,
+        "w": 44,
+        "h": 44,
+        "bottom": 570.953125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+      "text": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Trunc",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 580.953125,
+        "w": 236.828125,
+        "h": 368.515625,
+        "bottom": 949.46875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Untitled (Green Field)",
+      "text": "Untitled (Green Field)Gouache \u00b7 2025Mara Vale",
+      "placeholder": null,
+      "rect": {
+        "x": 270.828125,
+        "y": 580.953125,
+        "w": 236.828125,
+        "h": 368.515625,
+        "bottom": 949.46875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Winter Ledger",
+      "text": "This work's image is being moved to protected storage.Winter LedgerInk on paper \u00b7 2023Mara Vale",
+      "placeholder": null,
+      "rect": {
+        "x": 525.65625,
+        "y": 580.953125,
+        "w": 236.828125,
+        "h": 368.515625,
+        "bottom": 949.46875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Members Preview",
+      "text": "Members PreviewGouache \u00b7 2025Mara Vale",
+      "placeholder": null,
+      "rect": {
+        "x": 780.484375,
+        "y": 580.953125,
+        "w": 236.828125,
+        "h": 368.515625,
+        "bottom": 949.46875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Unreleased Draft",
+      "text": "Unreleased DraftInk \u00b7 2025Mara Vale",
+      "placeholder": null,
+      "rect": {
+        "x": 1035.3125,
+        "y": 580.953125,
+        "w": 236.828125,
+        "h": 368.515625,
+        "bottom": 949.46875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Tidewrack2 works",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 999.859375,
+        "w": 382,
+        "h": 46,
+        "bottom": 1045.859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Long Horizons1 works",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 1045.859375,
+        "w": 382,
+        "h": 46,
+        "bottom": 1091.859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Sections, now showing Wall",
+      "text": "Now showingWall",
+      "placeholder": null,
+      "rect": {
+        "x": 37,
+        "y": 798,
+        "w": 340,
+        "h": 56,
+        "bottom": 854
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

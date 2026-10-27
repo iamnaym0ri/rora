@@ -1,0 +1,290 @@
+{
+  "at": "2026-10-27T02:08:10.655Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=channel_hub&page=overview",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 40,
+      "width": 414,
+      "height": 896,
+      "top": 40,
+      "right": 414,
+      "bottom": 936,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nOverview\nOverview\n\nYour Verse at a glance.\n\nNeeds your attention\nReports needing you\n1\nChannel requests waiting\n1\nSetup steps left\n2\nIn this Verse\n0\nCHANNELS\n3\nMESSAGES\n1\nROOMS\n1\nREPORTS NEEDING YOU\n1\nCHANNEL REQUESTS WAITING\nOct 26, 2026 at 4:00 AM\nLAST TIME SOMETHING HAPPENED\n3\nPEOPLE HERE\nCreate\nCreate room\nCreate channel\nManage\nResources\nContent and identity\nMembers\nAbout\nComments on Main\n\nApplies to comments on this Verse\u2019s posts in Rora Main. Reader and Showcase discussions keep their own access rules.\n\nRequire Verse membership\nSettings\nPinned\nOpen rules / pinned\nPick a room first.",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": null,
+      "text": "Reports needing you1",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 326.390625,
+        "width": 378,
+        "height": 74,
+        "top": 326.390625,
+        "right": 396,
+        "bottom": 400.390625,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Channel requests waiting1",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 400.390625,
+        "width": 378,
+        "height": 74,
+        "top": 400.390625,
+        "right": 396,
+        "bottom": 474.390625,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Setup steps left2",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 474.390625,
+        "width": 378,
+        "height": 73,
+        "top": 474.390625,
+        "right": 396,
+        "bottom": 547.390625,
+        "left": 18
+      }
+    },
+    {
+      "label": "Refresh overview",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 185,
+        "y": 623.953125,
+        "width": 44,
+        "height": 44,
+        "top": 623.953125,
+        "right": 229,
+        "bottom": 667.953125,
+        "left": 185
+      }
+    },
+    {
+      "label": null,
+      "text": "Create room",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 1084.3125,
+        "width": 378,
+        "height": 64,
+        "top": 1084.3125,
+        "right": 396,
+        "bottom": 1148.3125,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Create channel",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 1148.3125,
+        "width": 378,
+        "height": 64,
+        "top": 1148.3125,
+        "right": 396,
+        "bottom": 1212.3125,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Resources",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 1264.6875,
+        "width": 378,
+        "height": 64,
+        "top": 1264.6875,
+        "right": 396,
+        "bottom": 1328.6875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Content and identity",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 1328.6875,
+        "width": 378,
+        "height": 64,
+        "top": 1328.6875,
+        "right": 396,
+        "bottom": 1392.6875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 1392.6875,
+        "width": 378,
+        "height": 64,
+        "top": 1392.6875,
+        "right": 396,
+        "bottom": 1456.6875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "About",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 1456.6875,
+        "width": 378,
+        "height": 64,
+        "top": 1456.6875,
+        "right": 396,
+        "bottom": 1520.6875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 1660.0625,
+        "width": 24,
+        "height": 24,
+        "top": 1660.0625,
+        "right": 42,
+        "bottom": 1684.0625,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Open rules / pinnedPick a room first.",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 18,
+        "y": 1831.109375,
+        "width": 378,
+        "height": 71.6875,
+        "top": 1831.109375,
+        "right": 396,
+        "bottom": 1902.796875,
+        "left": 18
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "url": "/verses/71/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "analytics",
+        "window": "7d"
+      }
+    },
+    {
+      "url": "/rora/main/verses/71/engagement-settings",
+      "method": "get"
+    }
+  ],
+  "operations": []
+}

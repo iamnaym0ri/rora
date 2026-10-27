@@ -1,0 +1,349 @@
+{
+  "at": "2026-10-27T02:18:07.815Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&family=cp05",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 40,
+      "width": 414,
+      "height": 896,
+      "top": 40,
+      "right": 414,
+      "bottom": 936,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "CP-05 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nResource\nBeyond fifty\n\nText note \u00b7 Members\n\nA useful reference for this community.\nStatus\nactive\nModeration\nclean\nCreated\nOct 25, 2026\nUpdated\nOct 25, 2026\nWhere it\u2019s used\nThis isn\u2019t placed anywhere in the Verse yet.\nAttach to shared shelf\nArchive\nRemove from library\nArchive hides this resource and keeps its file for Restore. Remove from library deletes the stored file and its placements and cannot be undone.",
+  "statuses": [],
+  "controls": [
+    {
+      "label": null,
+      "text": "resources",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 370,
+        "y": 169,
+        "width": 75.796875,
+        "height": 20,
+        "top": 169,
+        "right": 445.796875,
+        "bottom": 189,
+        "left": 370
+      }
+    },
+    {
+      "label": null,
+      "text": "appearance",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 370,
+        "y": 189,
+        "width": 85.625,
+        "height": 20,
+        "top": 189,
+        "right": 455.625,
+        "bottom": 209,
+        "left": 370
+      }
+    },
+    {
+      "label": null,
+      "text": "lifecycle",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 370,
+        "y": 209,
+        "width": 67.25,
+        "height": 20,
+        "top": 209,
+        "right": 437.25,
+        "bottom": 229,
+        "left": 370
+      }
+    },
+    {
+      "label": null,
+      "text": "services",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 370,
+        "y": 229,
+        "width": 67.6875,
+        "height": 20,
+        "top": 229,
+        "right": 437.6875,
+        "bottom": 249,
+        "left": 370
+      }
+    },
+    {
+      "label": null,
+      "text": "member",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 370,
+        "y": 249,
+        "width": 67.046875,
+        "height": 20,
+        "top": 249,
+        "right": 437.046875,
+        "bottom": 269,
+        "left": 370
+      }
+    },
+    {
+      "label": null,
+      "text": "Quiet refresh",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 370,
+        "y": 269,
+        "width": 61.296875,
+        "height": 30,
+        "top": 269,
+        "right": 431.296875,
+        "bottom": 299,
+        "left": 370
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 52,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "right": 60,
+        "bottom": 96,
+        "left": 16
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 99,
+        "width": 44,
+        "height": 44,
+        "top": 99,
+        "right": 64,
+        "bottom": 143,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Attach to shared shelf",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 500.109375,
+        "width": 185.125,
+        "height": 46,
+        "top": 500.109375,
+        "right": 205.125,
+        "bottom": 546.109375,
+        "left": 20
+      }
+    },
+    {
+      "label": "Edit resource",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 217.125,
+        "y": 501.109375,
+        "width": 44,
+        "height": 44,
+        "top": 501.109375,
+        "right": 261.125,
+        "bottom": 545.109375,
+        "left": 217.125
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 273.125,
+        "y": 500.109375,
+        "width": 101.28125,
+        "height": 46,
+        "top": 500.109375,
+        "right": 374.40625,
+        "bottom": 546.109375,
+        "left": 273.125
+      }
+    },
+    {
+      "label": null,
+      "text": "Remove from library",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 558.109375,
+        "width": 192.625,
+        "height": 46,
+        "top": 558.109375,
+        "right": 212.625,
+        "bottom": 604.109375,
+        "left": 20
+      }
+    },
+    {
+      "label": "Report resource",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 700.109375,
+        "width": 44,
+        "height": 44,
+        "top": 700.109375,
+        "right": 64,
+        "bottom": 744.109375,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 109,
+        "width": 414,
+        "height": 687,
+        "top": 109,
+        "right": 414,
+        "bottom": 796,
+        "left": 0
+      },
+      "scrollTop": 88,
+      "scrollHeight": 775,
+      "clientHeight": 687
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50,
+        "cursor": "50"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50,
+        "cursor": "50"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources/61",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources/61/links",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50,
+        "cursor": "50"
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50,
+        "cursor": "50"
+      }
+    }
+  ],
+  "operations": []
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "file": "backend-logic/tests/commandPanelExecution.contract.mjs",
+    "assertions_and_other_source_identical_after_import_only_normalization": true
+  },
+  {
+    "file": "backend-logic/tests/commandPanelPhase4.contract.mjs",
+    "assertions_and_other_source_identical_after_import_only_normalization": true
+  },
+  {
+    "file": "backend-logic/tests/commandPanelPhase6.contract.mjs",
+    "assertions_and_other_source_identical_after_import_only_normalization": true
+  }
+]

@@ -1,0 +1,16 @@
+M	backend-logic/tests/commandPanelExecution.contract.mjs
+M	backend-logic/tests/commandPanelFreeze/destinations.mjs
+M	backend-logic/tests/commandPanelFreeze/frozen/command-inventory.json
+M	backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json
+M	backend-logic/tests/commandPanelFreeze/intentSurface.mjs
+A	backend-logic/tests/commandPanelFreezeScanner.contract.mjs
+M	backend-logic/tests/commandPanelPhase4.contract.mjs
+M	backend-logic/tests/commandPanelPhase6.contract.mjs
+M	docs/batch6/agent-context/server.md
+M	docs/reports/verse-batch6/contracts.md
+M	docs/reports/verse-batch6/index.md
+A	docs/reports/verse-batch6/stage2/evidence/cp03-freeze-04/classification.json
+A	docs/reports/verse-batch6/stage2/evidence/cp03-freeze-04/classify.py
+A	docs/reports/verse-batch6/stage2/evidence/s2-r2-turn20-tests.txt
+M	docs/reports/verse-batch6/stage2/release-proposal-stage2.md
+A	docs/reports/verse-batch6/stage2/server/cp-r2-turn20.md

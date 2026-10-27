@@ -1,0 +1,22 @@
+[
+  {
+    "kind": "review-build environment",
+    "stage": "initial unbundled fixture",
+    "observed": "edge x=3 ignored; then missing Keep editing target refused by helper",
+    "cause": "VITE_MOBILE_BUNDLED omitted so browser-edge exclusion applies",
+    "disposition": "corrected report-owned build script; new gated build/install; native focus and clean/dirty/nested edge rerun passed; initial captures retained"
+  },
+  {
+    "kind": "transient native banner",
+    "stage": "pending room reentry picker",
+    "observed": "native activeApp=com.apple.springboard; helper refused tap",
+    "disposition": "no notification interaction; later fresh native screen Rora; continued once current target re-located; private image not published"
+  },
+  {
+    "kind": "fixture URL audit assumption",
+    "stage": "physical-consumers.py asset readback",
+    "observed": "all-files assertion fails:97/98 exact",
+    "cause": "extensionless website association path serves exact SPA index200 text/html; cache:no-store confirms",
+    "disposition": "raw mismatching result retained; all executable files exact; ordinary independent152/152 pass"
+  }
+]

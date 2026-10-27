@@ -1,0 +1,194 @@
+{
+  "at": "2026-10-26T19:46:42.967Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=showcase_wall",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 508,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "TEXTAREA",
+    "rect": {
+      "x": 20,
+      "y": 341,
+      "width": 374,
+      "height": 118,
+      "top": 341,
+      "right": 394,
+      "bottom": 459,
+      "left": 20
+    },
+    "outline": "2px solid rgb(48, 46, 42)",
+    "boxShadow": "none"
+  },
+  "body": "CP-04 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nOwner note\n\nMember persona \u00b7 Member\n\nOnly you, the owner, can read this note. It is saved in this member\u2019s history.\n\nPrivate owner note\nSave owner note",
+  "statuses": [],
+  "controls": [
+    {
+      "label": null,
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 56,
+        "width": 72.765625,
+        "height": 20,
+        "top": 56,
+        "right": 72.765625,
+        "bottom": 76,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "reports",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 72.765625,
+        "y": 56,
+        "width": 61.921875,
+        "height": 20,
+        "top": 56,
+        "right": 134.6875,
+        "bottom": 76,
+        "left": 72.765625
+      }
+    },
+    {
+      "label": null,
+      "text": "invites",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 134.6875,
+        "y": 56,
+        "width": 58.015625,
+        "height": 20,
+        "top": 56,
+        "right": 192.703125,
+        "bottom": 76,
+        "left": 134.6875
+      }
+    },
+    {
+      "label": null,
+      "text": "access",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 192.703125,
+        "y": 56,
+        "width": 60.46875,
+        "height": 20,
+        "top": 56,
+        "right": 253.171875,
+        "bottom": 76,
+        "left": 192.703125
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 167,
+        "width": 44,
+        "height": 44,
+        "top": 167,
+        "right": 64,
+        "bottom": 211,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "iPhone fixture note",
+      "value": "iPhone fixture note",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 341,
+        "width": 374,
+        "height": 118,
+        "top": 341,
+        "right": 394,
+        "bottom": 459,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Save owner note",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 477,
+        "width": 167.328125,
+        "height": 48,
+        "top": 477,
+        "right": 187.328125,
+        "bottom": 525,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 395,
+        "top": 113,
+        "right": 414,
+        "bottom": 508,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 436,
+      "clientHeight": 395
+    }
+  ],
+  "requests": [
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    }
+  ],
+  "operations": []
+}

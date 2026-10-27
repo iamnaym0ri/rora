@@ -1,0 +1,30 @@
+[
+  {
+    "case": "note-compensation",
+    "pass": false,
+    "winnerOk": true,
+    "failedCode": 500,
+    "committedNote": "committed second edit",
+    "finalNote": "original",
+    "history": [
+      {
+        "action": "resolved",
+        "note": "original"
+      },
+      {
+        "action": "note_added",
+        "note": "committed second edit"
+      }
+    ]
+  },
+  {
+    "case": "replay-before-history-failure",
+    "pass": false,
+    "failedCode": 500,
+    "duplicateOk": true,
+    "replayed": true,
+    "returnedStatus": "resolved",
+    "finalStatus": "open",
+    "history": []
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "source": "000327ca7723fc848729078531b5e8db14fc0867",
+  "base": "8952c651ebfa1cb74326304c8f929cf4f1ac2646",
+  "inputHashCount": 9,
+  "legalDiff": [
+    {
+      "path": "/sourceBindings/backend-logic/roraArch/services/verseHubService.js",
+      "before": "a6a7294daba3677d3dff0ae1b77b619e298121aa0e54c4314532cd74374b4892",
+      "after": "690bdafd0ba9b7a407318f0373eecc23a668d58c6e2929b2c013e13bb61f0b64"
+    }
+  ],
+  "activationAllowed": false,
+  "publicationDelta": [
+    "docs/batch6/agent-context/server.md",
+    "docs/reports/verse-batch6/contracts.md",
+    "docs/reports/verse-batch6/index.md",
+    "docs/reports/verse-batch6/stage2/evidence/s2-cp09-panel-writes-pgproof.txt",
+    "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn25-tests.txt",
+    "docs/reports/verse-batch6/stage2/server/cp-r2-turn25.md",
+    "docs/reports/verse-batch6/stage2/server/cp05-contract-map.md"
+  ],
+  "migrationDelta": [],
+  "frozenDelta": [],
+  "snapshotOriginalFilesChecked": 2236,
+  "snapshotMismatches": [],
+  "snapshotVerification": "one git ls-tree plus local Git blob hashes",
+  "codePinTreesEqual": {
+    "backend-logic": true,
+    "shared/contracts": true
+  }
+}

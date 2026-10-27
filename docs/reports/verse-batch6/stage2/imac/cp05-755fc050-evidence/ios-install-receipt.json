@@ -1,0 +1,149 @@
+{
+  "at": "2026-10-27T00:52:18.440262+00:00",
+  "attempt": "a4",
+  "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+  "base": "3c2f91942895f242e59778b71b66d96ba0c0dd0d",
+  "sharedClientTree": "e3f87d826bcf133fe7b98a287a37cdc6cf80a64d",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "backend": "ca65adb0097007a05613f67f26c7d18d42aa09a6",
+  "ordinary": {
+    "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+    "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "zipSha256": "5888683640539917183880857304250ea64b0724458db2785cf5dc2b42bf150c",
+    "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0",
+    "host": "app.rorasocial.com",
+    "fixtureAbsent": true,
+    "assets": 152
+  },
+  "fixture": {
+    "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+    "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "zipSha256": "3399567e8ee18dc3cabcd4e6b78b8a285733e3c4c1fbff8c70af1ab43b9f6030",
+    "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0",
+    "host": "b6-reader-fixture.local",
+    "config": {
+      "appId": "com.rorasocial.app",
+      "appName": "Rora",
+      "webDir": "dist-mobile",
+      "zoomEnabled": false,
+      "server": {
+        "hostname": "localhost",
+        "androidScheme": "https",
+        "iosScheme": "capacitor",
+        "cleartext": false
+      },
+      "android": {
+        "allowMixedContent": false
+      },
+      "ios": {
+        "contentInset": "never"
+      },
+      "plugins": {
+        "CapacitorCookies": {
+          "enabled": false
+        },
+        "CapacitorHttp": {
+          "enabled": false
+        },
+        "PushNotifications": {
+          "presentationOptions": [
+            "badge",
+            "sound",
+            "banner",
+            "list"
+          ]
+        },
+        "SystemBars": {
+          "insetsHandling": "disable"
+        }
+      },
+      "packageClassList": [
+        "AppPlugin",
+        "CAPBrowserPlugin",
+        "CAPCameraPlugin",
+        "FilesystemPlugin",
+        "PushNotificationsPlugin",
+        "SharePlugin"
+      ]
+    },
+    "assets": 107,
+    "hostNote": "SceneDelegate uses RoraWebViewHost; initial assertion that generic cap config hostname should match was incorrect; no device install preceded correction."
+  },
+  "installedApp": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/9A7A9305-B72D-4AF0-9E0A-9BB8FFC5B0C6/ordinary.app/",
+    "version": "1.0.0"
+  },
+  "ordinaryInstalled": true,
+  "fixtureAbsent": true,
+  "installedAssets": {
+    "count": 152,
+    "matching": 152,
+    "receipt": "ordinary-installed-assets.json"
+  },
+  "buildReused": true,
+  "buildsThisAttempt": 0,
+  "installsThisAttempt": 1,
+  "installMode": "in place, no uninstall or data clearing",
+  "iosBuildGo": true,
+  "iosInstallGo": true,
+  "signingEntitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0",
+  "preservation": {
+    "account": 28,
+    "liveMeStatus": 200,
+    "counts": {
+      "drafts": 3,
+      "actions": 3,
+      "mutations": 0
+    },
+    "journalHash": "eaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070",
+    "allSixRowsExact": true,
+    "durableExact": true,
+    "pushExact": true,
+    "freshPreInstall": "preservation-real-origin-a4-before-ordinary.json",
+    "postInstall": "preservation-a4-ordinary.json"
+  },
+  "smoke": {
+    "ordinaryStart": "own profile restored",
+    "nativeNavigation": "one fresh-target Feed tap",
+    "finalPath": "/main/feed",
+    "keyboardClosed": true,
+    "dialogs": 0,
+    "finalNativeScreenSha256": "5d817e34df3742febc703b069f9ac4169b36ecdfc35de718b41e7853b75e1a1a",
+    "finalScreen": "Main Joined Feed loaded; no overlay or keyboard",
+    "imageFallback": "One work image showed Image unavailable; no media action or cause diagnosis, outside this CP05 delta",
+    "privateScreenshot": "outside git .b6-builds/cp05-755fc050-artifacts/private/retry-a4-final-feed.png"
+  },
+  "cleanup": {
+    "wdaRunnerStopped": 30833,
+    "ownedForwardsStopped": [
+      30831,
+      30832
+    ],
+    "lockHolder": null,
+    "wda": null,
+    "ports8100and9100": null
+  },
+  "completedPrerequisites": [
+    "CP05-IOS-AUTH-01",
+    "CP05-IOS-OWNER-USE-01"
+  ],
+  "remainingFindings": [
+    "CP05-IOS-01",
+    "CP05-IOS-02",
+    "CP05-IOS-PROOF-01",
+    "CP04-IOS-PROOF-01"
+  ],
+  "verdict": "changes-required; P2/P3 ride increment4",
+  "ownerAcceptance": null,
+  "productionActions": false,
+  "fixtureTestsRepeated": false
+}

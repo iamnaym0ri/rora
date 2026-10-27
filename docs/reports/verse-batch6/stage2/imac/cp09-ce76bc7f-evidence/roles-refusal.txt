@@ -1,0 +1,3 @@
+{"capture": "h5-unknown-role-refused", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 40, "width": 414, "height": 896, "top": 40, "right": 414, "bottom": 936, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+{"check": "unknown role refused without member change", "pass": true}
+{"capture": "h5-duplicate-refused", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 40, "width": 414, "height": 896, "top": 40, "right": 414, "bottom": 936, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}

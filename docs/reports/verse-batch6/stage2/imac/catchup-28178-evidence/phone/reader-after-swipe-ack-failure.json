@@ -1,0 +1,346 @@
+{
+  "at": "2026-10-25T22:01:29.556Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/reading-room-0",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "MAIN",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": -872.8125,
+      "w": 414,
+      "h": 4867.375,
+      "bottom": 3994.5625
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rd-chrome",
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "w": 414,
+        "h": 79.1875,
+        "bottom": 127.1875
+      },
+      "text": "Daylight RoomsInkPaper",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 79,
+      "scrollHeight": 79,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(230, 221, 203)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": ".rd-chrome .nm",
+      "rect": {
+        "x": 48,
+        "y": 54,
+        "w": 137.53125,
+        "h": 67.1875,
+        "bottom": 121.1875
+      },
+      "text": "Daylight Rooms",
+      "clientWidth": 138,
+      "scrollWidth": 138,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 67,
+      "scrollHeight": 67,
+      "inert": false,
+      "font": "Source Serif Pro, Georgia, serif",
+      "fontSize": "28px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": ".rd-phone-paper",
+      "rect": {
+        "x": 191.53125,
+        "y": 65.59375,
+        "w": 110.46875,
+        "h": 44,
+        "bottom": 109.59375
+      },
+      "text": "InkPaper",
+      "clientWidth": 108,
+      "scrollWidth": 108,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 42,
+      "scrollHeight": 42,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(227, 221, 209)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Daylight RoomsInkPaperEssaysThe shape of a quiet morningA short abstract introducing \u201cThe shape of a quiet morning\u201d.E. MarchettiJun 20, 2026",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "scrollLeft": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 127.1875,
+        "w": 414,
+        "h": 734.8125,
+        "bottom": 862
+      },
+      "text": "EssaysThe shape of a quiet morningA short abstract introducing \u201cThe shape of a quiet morning\u201d.E. MarchettiJun 20, 20265 min readParagraph 1.",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 1000,
+      "scrollLeft": 0,
+      "clientHeight": 735,
+      "scrollHeight": 4867,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 6,
+        "y": 65.59375,
+        "w": 36,
+        "h": 44,
+        "bottom": 109.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Ink",
+      "placeholder": null,
+      "rect": {
+        "x": 195.53125,
+        "y": 69.59375,
+        "w": 42.453125,
+        "h": 36,
+        "bottom": 105.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Paper",
+      "placeholder": null,
+      "rect": {
+        "x": 240.984375,
+        "y": 69.59375,
+        "w": 57.015625,
+        "h": 36,
+        "bottom": 105.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Work options",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 308,
+        "y": 65.59375,
+        "w": 44,
+        "h": 44,
+        "bottom": 109.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 65.59375,
+        "w": 44,
+        "h": 44,
+        "bottom": 109.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open discussion",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 224,
+        "y": -787.734375,
+        "w": 36,
+        "h": 36,
+        "bottom": -751.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Save work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 266,
+        "y": -787.734375,
+        "w": 36,
+        "h": 36,
+        "bottom": -751.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 308,
+        "y": -787.734375,
+        "w": 36,
+        "h": 36,
+        "bottom": -751.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Focus",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": -787.734375,
+        "w": 36,
+        "h": 36,
+        "bottom": -751.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 43,
+        "y": -622.15625,
+        "w": 71.375,
+        "h": 44,
+        "bottom": -578.15625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Advance fixture time 28 minutes",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 771,
+        "w": 286.984375,
+        "h": 45,
+        "bottom": 816
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

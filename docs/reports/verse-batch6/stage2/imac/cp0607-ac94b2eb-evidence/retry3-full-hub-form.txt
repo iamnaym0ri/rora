@@ -1,0 +1,7 @@
+PASS full Hub list200 has no autofocus
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/retry3-full-hub-form.py", line 6, in <module>
+    tap(row('#general'));fullcapture('full-hub-form-200')
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/phone.py", line 34, in tap
+    if target.get('origin')!='capacitor://b6-reader-fixture.local' and not (ALLOW_LIVE and target.get('origin')=='capacitor://app.rorasocial.com'):raise Exception('fixture required')
+Exception: fixture required

@@ -1,0 +1,41 @@
+{
+  "method": "isolated memory proof using exact unchanged recoveryStore.js retainAccount; no device write",
+  "source": "01b9bddb438bc9c93deabe2e228ffde253009617",
+  "ttl": 604800000,
+  "at": "2026-10-25T23:18:15.882Z",
+  "beforeAt": "2026-10-25T23:08:39.031Z",
+  "beforeCounts": {
+    "drafts": 4,
+    "actions": 3,
+    "mutations": 0
+  },
+  "afterCounts": {
+    "drafts": 3,
+    "actions": 3,
+    "mutations": 0
+  },
+  "beforeRawHash": "ed578bc8205ea87c87294b02aa4f3729fb81dfb8354b6c37282a944b8e60b1d2",
+  "expectedAfterHash": "eaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070",
+  "actualAfterHash": "eaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070",
+  "checks": {
+    "sameAccount": true,
+    "exactSourceProjectionMatchesActual": true,
+    "oneExpiredDraftOnly": true,
+    "allRemainingRowsExact": true,
+    "noUnresolvedActionLoss": true,
+    "durableMatchesProjected": true,
+    "pushUnchanged": true
+  },
+  "expired": [
+    {
+      "type": "draft",
+      "at": "2026-10-18T22:38:52.536Z",
+      "expiresAt": "2026-10-25T22:38:52.536Z",
+      "expiredBeforeBaseline": true,
+      "rowHash": "05deb31454fc565f84161bdced59dd09d4e7ec3a0c586302cafa9ffaf01fa990",
+      "keyHash": "d0a57dee97fb7f0982d85e78f38213bafbc623f44f75fd65739f34a80e45c214"
+    }
+  ],
+  "strictEqualityPassed": false,
+  "pass": true
+}

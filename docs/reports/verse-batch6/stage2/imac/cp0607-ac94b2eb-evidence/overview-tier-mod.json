@@ -1,0 +1,190 @@
+{
+  "at": "2026-10-27T02:09:14.835Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&page=overview&tier=mod",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 40,
+      "width": 414,
+      "height": 896,
+      "top": 40,
+      "right": 414,
+      "bottom": 936,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nOverview\nOverview\n\nYour Verse at a glance.\n\nNeeds your attention\nReports needing you\n1\nIn this Verse\n2\nTOPICS\n2\nWORKS\n1\nREPORTS NEEDING YOU\nOct 22, 2026 at 4:00 AM\nLAST TIME SOMETHING HAPPENED\n3\nPEOPLE HERE\nManage\nResources\nContent and identity\nMembers\nAbout",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": null,
+      "text": "Reports needing you1",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 326.390625,
+        "width": 378,
+        "height": 73,
+        "top": 326.390625,
+        "right": 396,
+        "bottom": 399.390625,
+        "left": 18
+      }
+    },
+    {
+      "label": "Refresh overview",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 185,
+        "y": 475.953125,
+        "width": 44,
+        "height": 44,
+        "top": 475.953125,
+        "right": 229,
+        "bottom": 519.953125,
+        "left": 185
+      }
+    },
+    {
+      "label": null,
+      "text": "Resources",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 851.71875,
+        "width": 378,
+        "height": 64,
+        "top": 851.71875,
+        "right": 396,
+        "bottom": 915.71875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Content and identity",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 915.71875,
+        "width": 378,
+        "height": 64,
+        "top": 915.71875,
+        "right": 396,
+        "bottom": 979.71875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 979.71875,
+        "width": 378,
+        "height": 64,
+        "top": 979.71875,
+        "right": 396,
+        "bottom": 1043.71875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "About",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 1043.71875,
+        "width": 378,
+        "height": 64,
+        "top": 1043.71875,
+        "right": 396,
+        "bottom": 1107.71875,
+        "left": 18
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "url": "/verses/71/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "analytics",
+        "window": "7d"
+      }
+    }
+  ],
+  "operations": []
+}

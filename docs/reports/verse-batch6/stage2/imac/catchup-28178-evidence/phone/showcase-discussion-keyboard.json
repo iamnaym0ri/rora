@@ -1,0 +1,403 @@
+{
+  "at": "2026-10-25T21:52:09.030Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/gallery-homerail-whitecube-owner-v2",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 508,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "TEXTAREA",
+    "label": "Add to the discussion",
+    "rect": {
+      "x": 14,
+      "y": 456,
+      "w": 334,
+      "h": 44,
+      "bottom": 500
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "White Cube homeRail V2Home RailWallFeatured \u00b7 Tidewrack No. 3Works6 worksSeries2 groupsStudio Materials4 itemsMArtistMara Vale \u00b7 6 worksWall",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "388px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "[role=dialog]",
+      "rect": {
+        "x": 0,
+        "y": 472,
+        "w": 414,
+        "h": 424,
+        "bottom": 896
+      },
+      "text": "White Cube homeRail V2 discussion boardGGallery memberOct 21, 2026Another perspective.MMara ValeOct 21, 2026A careful look at this work.",
+      "clientWidth": 412,
+      "scrollWidth": 412,
+      "scrollTop": 0,
+      "clientHeight": 423,
+      "scrollHeight": 423,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(226, 230, 234)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "form",
+      "rect": {
+        "x": 14,
+        "y": 456,
+        "w": 386,
+        "h": 44,
+        "bottom": 500
+      },
+      "text": "",
+      "clientWidth": 386,
+      "scrollWidth": 386,
+      "scrollTop": 0,
+      "clientHeight": 44,
+      "scrollHeight": 44,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "textarea",
+      "rect": {
+        "x": 14,
+        "y": 456,
+        "w": 334,
+        "h": 44,
+        "bottom": 500
+      },
+      "text": "",
+      "clientWidth": 332,
+      "scrollWidth": 332,
+      "scrollTop": 0,
+      "clientHeight": 42,
+      "scrollHeight": 44,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(234, 238, 242)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "508px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 8,
+        "y": 54,
+        "w": 36,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Manage work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 308,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 274,
+        "y": 244.671875,
+        "w": 36,
+        "h": 36,
+        "bottom": 280.671875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open discussion",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 318,
+        "y": 244.671875,
+        "w": 36,
+        "h": 36,
+        "bottom": 280.671875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "View full screen",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 362,
+        "y": 244.671875,
+        "w": 36,
+        "h": 36,
+        "bottom": 280.671875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Press Linklink",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 631.8125,
+        "w": 382,
+        "h": 60.859375,
+        "bottom": 692.671875
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close overlay",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Expand discussion",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 155,
+        "y": 473,
+        "w": 104,
+        "h": 28,
+        "bottom": 501
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 351,
+        "y": 501.09375,
+        "w": 44,
+        "h": 44,
+        "bottom": 545.09375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Reply",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 17,
+        "y": 634.375,
+        "w": 44,
+        "h": 44,
+        "bottom": 678.375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Report",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 68,
+        "y": 634.375,
+        "w": 44,
+        "h": 44,
+        "bottom": 678.375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Reply",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 17,
+        "y": 784.5625,
+        "w": 44,
+        "h": 44,
+        "bottom": 828.5625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Edit",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 68,
+        "y": 784.5625,
+        "w": 44,
+        "h": 44,
+        "bottom": 828.5625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Delete",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 119,
+        "y": 784.5625,
+        "w": 44,
+        "h": 44,
+        "bottom": 828.5625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "text": "",
+      "placeholder": "Say something about this work\u2026",
+      "rect": {
+        "x": 14,
+        "y": 456,
+        "w": 334,
+        "h": 44,
+        "bottom": 500
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Send discussion entry",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 356,
+        "y": 456,
+        "w": 44,
+        "h": 44,
+        "bottom": 500
+      },
+      "disabled": true,
+      "inert": false
+    }
+  ]
+}

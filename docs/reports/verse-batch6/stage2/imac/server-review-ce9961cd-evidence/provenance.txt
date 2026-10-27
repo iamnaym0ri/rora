@@ -1,0 +1,18 @@
+cc40d412c70f753850f27de8d877f66c2e1d93a0106015720b4a215e66235cc1  docs/reports/verse-batch6/stage2/server/cp-r2-turn6.md
+c18ad670006bc4f4492da1ea1b2c0ace2d81a63261bd16cdf00421378ec5bbe3  docs/reports/verse-batch6/stage2/release-proposal-stage2.md
+2f627cfe1c20d69e12cd9a9f44597cb6b6ae0fc14d482611e52828b9cccf8f3b  docs/reports/verse-batch6/contracts.md
+e30a750343fdc635f5d6b661281815e3b4a5d3d0c7db1095a800f34538cda136  docs/reports/verse-batch6/stage2/server/migrations-stage2.md
+e2fd9245064ce7e200031b2dfcefd51608fdfc60674b52542ca8f717608ddd9d  backend-logic/scripts/sql/B6S2_2026-10-26_account_purge_verse_member_records.sql
+0e5034779a8c4b67c174053f804b9d04e252b5acd6ef7de511b57812ce800c25  docs/reports/verse-batch6/stage2/evidence/s2-del-account-purge-pgproof.txt
+54dc129744e8f381700be63691febd436aeb4f9d3135c8305ba60b53824c75b2  docs/reports/verse-batch6/stage2/evidence/s2-cp09-panel-writes-pgproof.txt
+f0c09da6069e7a749e97bd125a63045a995ba0d2682883b6f66088bdeaa404e0  docs/reports/verse-batch6/stage2/evidence/s2-r2-turn6-tests.txt
+f7232d83626a56fb25542bb9b078e7bc6c6360d4f3a72e4d561e27c646c99c20  docs/batch6/agent-context/server.md
+dependency manifest equality with prior reviewed 36899ac8: PASS; reuse existing dependency directory; no install
+activationAllowed=False
+legal binding verified backend-logic/roraArch/contracts/accountDeletion.js 7498dc2a0c2b00dc100e72c33745cfc11a5d8a762269fa5f18179ac8310838f5
+legal binding verified backend-logic/verseArch/recipes/showcaseRuntimeService.js 798802b02bfc3284dbd132ca62d6895419a5e4df5dd05e1bfaf2c6b6cbbd9ac3
+unchanged SR-D55-01 path backend-logic/verseArch/verseModel.js True
+actual governance route unchanged: backend-logic/verseArch/governance/verseRolesRoutes.js PASS
+invite log issue already present at36899 (source equality): backend-logic/verseArch/verseService.js PASS
+invite log issue already present at36899 (source equality): backend-logic/shared/logPrivacy.js PASS
+invite log issue already present at36899 (source equality): backend-logic/verseArch/verseController.js PASS

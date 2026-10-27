@@ -1,0 +1,32 @@
+{
+  "source": "ee289ddcd7b880909931f262bf6bf01fd7dfef6e",
+  "base": "fb33769f644258913637b24703deca2ccea73210",
+  "checks": [
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/cp-r2-turn8.md",
+      "expected": "251523f678578f47370ddb2c967b5b4c8a4900c61ee9f86d759eab40fb7c5493",
+      "sha256": "251523f678578f47370ddb2c967b5b4c8a4900c61ee9f86d759eab40fb7c5493"
+    },
+    {
+      "path": "docs/reports/verse-batch6/contracts.md",
+      "expected": "b403714d340104256bed70ac9f2d60a6ab7841ca15a979d5a506d0d4a4efc026",
+      "sha256": "b403714d340104256bed70ac9f2d60a6ab7841ca15a979d5a506d0d4a4efc026"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn8-tests.txt",
+      "expected": "38018caf03045d56c86a533ac667a176f06cfcf5aa676e69f87f086feea3523b",
+      "sha256": "38018caf03045d56c86a533ac667a176f06cfcf5aa676e69f87f086feea3523b"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/release-proposal-stage2.md",
+      "expected": "d5667073787d5bd2c2a74d10c2adb0dd40015c1157844f243ad5f767bce54c48",
+      "sha256": "d5667073787d5bd2c2a74d10c2adb0dd40015c1157844f243ad5f767bce54c48"
+    },
+    {
+      "path": "docs/batch6/agent-context/server.md",
+      "expected": "4b7ca79e318a5c0e99d002e6f93eeff4a7b81a865359adc36b26d02c64645cb0",
+      "sha256": "4b7ca79e318a5c0e99d002e6f93eeff4a7b81a865359adc36b26d02c64645cb0"
+    }
+  ],
+  "dependencyManifestsEqual": true
+}

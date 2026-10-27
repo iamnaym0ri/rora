@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp05-755fc050-evidence/inspector-stream.py", line 25, in <module>
+    asyncio.run(main())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/runners.py", line 44, in run
+    return loop.run_until_complete(main)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/asyncio/base_events.py", line 642, in run_until_complete
+    return future.result()
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp05-755fc050-evidence/inspector-stream.py", line 17, in main
+    await session.runtime_evaluate(f"window.{key}=undefined;(async()=>{{ {js} }})().then(v=>window.{key}={{ok:true,result:v===undefined?null:v}},e=>window.{key}={{ok:false,error:String(e)}});0")
+  File "/Users/josh/.cache/rora-ios-tooling/venv/lib/python3.9/site-packages/pymobiledevice3/services/web_protocol/inspector_session.py", line 198, in runtime_evaluate
+    return await self._parse_runtime_evaluate(response)
+  File "/Users/josh/.cache/rora-ios-tooling/venv/lib/python3.9/site-packages/pymobiledevice3/services/web_protocol/inspector_session.py", line 266, in _parse_runtime_evaluate
+    raise InspectorEvaluateError(
+pymobiledevice3.exceptions.InspectorEvaluateError: SyntaxError: Unexpected number '62'. Expected ')' to end an argument list..
+Line: 1 Column: None
+Stack: 	 - 
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp05-755fc050-evidence/physical-resources-continue.py", line 4, in <module>
+    check('server search beyond first50','return document.querySelectorAll("[data-role=resource-row]").length===1&&document.querySelector("[data-resource-id=\"62\"]")!==null;')
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp05-755fc050-evidence/cp05flow.py", line 13, in check
+    value=read(condition);log({'assertion':name,'value':value});assert value,name;print('PASS '+name,flush=True)
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp05-755fc050-evidence/phone.py", line 20, in read
+    out=json.loads(_bridge.stdout.readline())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)

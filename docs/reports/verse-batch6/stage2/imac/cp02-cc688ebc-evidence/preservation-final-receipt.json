@@ -1,0 +1,30 @@
+{
+  "at": "2026-10-26T08:40:53.968Z",
+  "beforeAt": "2026-10-26T08:21:52.404Z",
+  "checks": {
+    "sameAuthenticatedAccount": true,
+    "allRowsExact": true,
+    "journalExact": true,
+    "durableExact": true,
+    "pushUnchanged": true,
+    "ordinaryOrigin": true,
+    "safeFeed": true,
+    "keyboardDismissed": true
+  },
+  "pass": true,
+  "account": 28,
+  "counts": {
+    "drafts": 3,
+    "actions": 3,
+    "mutations": 0
+  },
+  "journalSha256": "eaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070",
+  "path": "/main/feed",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "vvHeight": 896,
+    "offsetTop": 0
+  }
+}

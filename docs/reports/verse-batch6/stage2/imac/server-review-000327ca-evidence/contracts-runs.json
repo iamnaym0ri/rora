@@ -1,0 +1,61 @@
+[
+  {
+    "label": "scanner-space",
+    "exit": 0,
+    "args": [
+      "tests/commandPanelFreezeScanner.contract.mjs"
+    ]
+  },
+  {
+    "label": "packs",
+    "exit": 0,
+    "args": [
+      "tests/resourcePacksContract.mjs"
+    ]
+  },
+  {
+    "label": "readiness-fixtures",
+    "exit": 0,
+    "args": [
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "tests/verseB6S2Cp05Readiness.test.mjs",
+      "tests/verseB6S2ContractFixtures.test.mjs"
+    ]
+  },
+  {
+    "label": "cp04-declarations",
+    "exit": 0,
+    "args": [
+      "tests/verseB6S2Cp04Declarations.contract.mjs"
+    ]
+  },
+  {
+    "label": "operations-isolation",
+    "exit": 0,
+    "args": [
+      "tests/commandPanelOperationsIsolation.mjs"
+    ]
+  },
+  {
+    "label": "operations",
+    "exit": 0,
+    "args": [
+      "tests/commandPanelOperationsContract.mjs"
+    ]
+  },
+  {
+    "label": "freeze",
+    "exit": 0,
+    "args": [
+      "tests/commandPanelFreeze.contract.mjs"
+    ]
+  },
+  {
+    "label": "phase6",
+    "exit": 0,
+    "args": [
+      "tests/commandPanelPhase6.contract.mjs"
+    ]
+  }
+]

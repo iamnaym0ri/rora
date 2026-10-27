@@ -1,0 +1,17 @@
+PASS showcase_wall: the patched payload is valid
+PASS channel_hub: the patched payload is valid
+PASS reader: the patched payload is valid
+PASS Showcase gains the O13 controls (wall identity; works, series and featured; materials), before the CP-04 access and report groups  [[["publishing",["showcase:new-work"]],["wall-identity",["showcase:edit-statement","showcase:share-wall"]],["works",["showcase:open-works","showcase:open-sets"]],["materials",["showcase:open-materials","showcase:add-material"]],["access",["comms:invite","access:invite-links"]],["reporting",["showcase:report-wall"]]]]
+PASS Showcase moderation is already true in the source (applied with CP-04, S2-17); the patch leaves it
+PASS Channel Hub: autoFocus declarations removed (LG-C-recipe-05)  [2 -> 0]
+PASS Reader is unchanged
+PASS showcase_wall: the stored recipe hash is unchanged (no drift)
+PASS channel_hub: the stored recipe hash is unchanged (no drift)
+PASS reader: the stored recipe hash is unchanged (no drift)
+PASS the delta is not applied to the source (prepared only)
+Declaration delta check: 11/11
+[12:06:56.147] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000

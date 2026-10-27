@@ -1,0 +1,52 @@
+[
+  {
+    "path": "backend-logic/scripts/sql/B6S2_2026-10-26_account_purge_verse_member_records.rollback.sql",
+    "sha256": "043f8a55b0f43985ff0f311e3fd556c4d79bb067fc18facbb4e9c9e05da9324d",
+    "unchangedSinceCa65": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/B6S2_2026-10-26_account_purge_verse_member_records.sql",
+    "sha256": "e2fd9245064ce7e200031b2dfcefd51608fdfc60674b52542ca8f717608ddd9d",
+    "unchangedSinceCa65": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.rollback.sql",
+    "sha256": "69d4f820e05aa205aa63bb53df70d4d32078bb2372de7fc9dc594b328db3ca6e",
+    "unchangedSinceCa65": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql",
+    "sha256": "4c0c76cf5704bd20f598ea499d49d3e58fd6294773fc636bcb55f974a12fa777",
+    "unchangedSinceCa65": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/B6S2_2026-10-26_moderation_report_decision.rollback.sql",
+    "sha256": "4ab007f467d1038e073728a0b9ad24c8cc5624d30b96b7ac9e4617bae6b566bd",
+    "unchangedSinceCa65": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/B6S2_2026-10-26_moderation_report_decision.sql",
+    "sha256": "feaa1fa994f119a6e8d9a94e3a9152941741d222b49d74b3fef5deaec4208991",
+    "unchangedSinceCa65": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/B6S2_2026-10-26_verse_custom_role_identity.rollback.sql",
+    "sha256": "efa74cbafbca9c59178f544b5923bc28ae16a98eba00bc31fa63a0c399df0306",
+    "unchangedSinceCa65": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/B6S2_2026-10-26_verse_custom_role_identity.sql",
+    "sha256": "f0b74f2b882cdaa1be906809c990f0021630a457d856c9d1b9dc53f2d3c82fc1",
+    "unchangedSinceCa65": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/B6S2_2026-10-26_verse_resource_operation_identity.rollback.sql",
+    "sha256": "ae7d54364fd288d7643fd936c3871ed12072d0aca682b78501d91181e5414e78",
+    "unchangedSinceCa65": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/B6S2_2026-10-26_verse_resource_operation_identity.sql",
+    "sha256": "7d5509f1cf731b889699e2fc8c42dcff963252581b44cce904e9074ea9b40aff",
+    "unchangedSinceCa65": true
+  }
+]

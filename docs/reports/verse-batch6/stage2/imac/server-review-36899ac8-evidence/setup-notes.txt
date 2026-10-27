@@ -1,0 +1,2 @@
+Initial extraction stopped before extracting: system Python tarfile.extractall does not accept filter. Retried after rejecting absolute/parent traversal paths.
+Initial test launch stopped before running: redirected output directory was created in the isolated checkout rather than the managed root. Corrected the output path. Neither is a product test result.

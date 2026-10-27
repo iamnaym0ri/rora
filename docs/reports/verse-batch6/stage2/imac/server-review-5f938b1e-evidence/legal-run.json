@@ -1,0 +1,7 @@
+{
+  "label": "legal",
+  "exit": 1,
+  "args": [
+    "../scripts/checkLegalRelease.mjs"
+  ]
+}

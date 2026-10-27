@@ -1,0 +1,47 @@
+{
+  "at": "2026-10-26T22:52:41.016555+00:00",
+  "attempt": "a3",
+  "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+  "remoteIosAtStart": "fefb644396bf90cb92b9cea6529b624ef99e2414",
+  "remoteAndroidAtStart": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+  "installedApp": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/FBD29D71-8152-4EE2-B9EC-1FF3B8E3C262/fixture-bundled.app/",
+    "version": "1.0.0"
+  },
+  "ordinaryInstallReceiptExists": false,
+  "firstScreen": "unchanged CP05 isolated fixture; matches last a2 leave-already-left capture",
+  "firstAppState": 4,
+  "nextFreshActiveApp": "com.burbn.instagram",
+  "nextRoraState": 2,
+  "nativeInputThisAttempt": 0,
+  "buildsThisAttempt": 0,
+  "installsThisAttempt": 0,
+  "ownerUseDetected": true,
+  "action": "STOP before check_go/install; no activate or touch; ordinary restoration awaits owner safe stopping point",
+  "cleanup": {
+    "wdaRunnerStopped": 27892,
+    "ownedForwardsStopped": [
+      27890,
+      27891
+    ],
+    "lockHolder": null
+  },
+  "preservationReceipt": "preservation-real-origin-before-ordinary.json",
+  "privateScreens": [
+    ".b6-builds/cp05-755fc050-artifacts/private/retry-a3-current.png",
+    ".b6-builds/cp05-755fc050-artifacts/private/retry-a3-foreground-guard.png"
+  ],
+  "privateScreenSha256": [
+    "2d8bd8a5ae66fc6e5c33093a83b361a8e25601d54b853ceb21ee878233ea534a",
+    "32f66937a5030e5007337401be4cc28a51792382a8e3fa3867ab7b98a3ec403d"
+  ]
+}

@@ -1,0 +1,551 @@
+{
+  "at": "2026-10-25T21:38:53.823Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/broadsheet-0/feed",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BUTTON",
+    "label": "Expand discussion",
+    "rect": {
+      "x": 155,
+      "y": 473,
+      "w": 104,
+      "h": 28,
+      "bottom": 501
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Daylight EditionInkPaperEditionSavedReferencesCuratorEssaysThe shape of a quiet morningA short abstract introducing \u201cThe shape of a quiet mo",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": ".rd-scroll",
+      "rect": {
+        "x": 0,
+        "y": 187.1875,
+        "w": 414,
+        "h": 674.8125,
+        "bottom": 862
+      },
+      "text": "EssaysThe shape of a quiet morningA short abstract introducing \u201cThe shape of a quiet morning\u201d.E. MarchettiJun 20, 20265 min readParagraph 1.",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 675,
+      "scrollHeight": 4867,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "[role=dialog]",
+      "rect": {
+        "x": 0,
+        "y": 472,
+        "w": 414,
+        "h": 424,
+        "bottom": 896
+      },
+      "text": "Daylight Edition discussion boardE E. MarchettiAug 5, 2026The footnotes make the method clearer.R Reader GuestAug 5, 2026A careful first res",
+      "clientWidth": 412,
+      "scrollWidth": 412,
+      "scrollTop": 0,
+      "clientHeight": 423,
+      "scrollHeight": 423,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(224, 214, 194)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "form",
+      "rect": {
+        "x": 17,
+        "y": 818,
+        "w": 380,
+        "h": 44,
+        "bottom": 862
+      },
+      "text": "",
+      "clientWidth": 380,
+      "scrollWidth": 380,
+      "scrollTop": 0,
+      "clientHeight": 44,
+      "scrollHeight": 44,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    },
+    {
+      "selector": "textarea",
+      "rect": {
+        "x": 17,
+        "y": 818,
+        "w": 328,
+        "h": 44,
+        "bottom": 862
+      },
+      "text": "",
+      "clientWidth": 326,
+      "scrollWidth": 326,
+      "scrollTop": 0,
+      "clientHeight": 42,
+      "scrollHeight": 44,
+      "inert": false,
+      "font": "IBM Plex Sans, system-ui, -apple-system, Segoe UI, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(239, 233, 220)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "#EFE9DC",
+        "--rdz-bg": "#EFE9DC"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 6,
+        "y": 65.59375,
+        "w": 36,
+        "h": 44,
+        "bottom": 109.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Ink",
+      "placeholder": null,
+      "rect": {
+        "x": 195.53125,
+        "y": 69.59375,
+        "w": 42.453125,
+        "h": 36,
+        "bottom": 105.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Paper",
+      "placeholder": null,
+      "rect": {
+        "x": 240.984375,
+        "y": 69.59375,
+        "w": 57.015625,
+        "h": 36,
+        "bottom": 105.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Work options",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 308,
+        "y": 65.59375,
+        "w": 44,
+        "h": 44,
+        "bottom": 109.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 65.59375,
+        "w": 44,
+        "h": 44,
+        "bottom": 109.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edition",
+      "placeholder": null,
+      "rect": {
+        "x": 12,
+        "y": 133.1875,
+        "w": 90.125,
+        "h": 44,
+        "bottom": 177.1875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Saved",
+      "placeholder": null,
+      "rect": {
+        "x": 104.125,
+        "y": 133.1875,
+        "w": 84.421875,
+        "h": 44,
+        "bottom": 177.1875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "References",
+      "placeholder": null,
+      "rect": {
+        "x": 190.546875,
+        "y": 133.1875,
+        "w": 116.265625,
+        "h": 44,
+        "bottom": 177.1875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Curator",
+      "placeholder": null,
+      "rect": {
+        "x": 308.8125,
+        "y": 133.1875,
+        "w": 93.203125,
+        "h": 44,
+        "bottom": 177.1875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open discussion",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 224,
+        "y": 272.265625,
+        "w": 36,
+        "h": 36,
+        "bottom": 308.265625
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Save work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 266,
+        "y": 272.265625,
+        "w": 36,
+        "h": 36,
+        "bottom": 308.265625
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Share work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 308,
+        "y": 272.265625,
+        "w": 36,
+        "h": 36,
+        "bottom": 308.265625
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Focus",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 272.265625,
+        "w": 36,
+        "h": 36,
+        "bottom": 308.265625
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 43,
+        "y": 437.84375,
+        "w": 71.375,
+        "h": 44,
+        "bottom": 481.84375
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close overlay",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Expand discussion",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 155,
+        "y": 473,
+        "w": 104,
+        "h": 28,
+        "bottom": 501
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 351,
+        "y": 501,
+        "w": 44,
+        "h": 44,
+        "bottom": 545
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "E. Marchetti",
+      "placeholder": null,
+      "rect": {
+        "x": 57,
+        "y": 578,
+        "w": 75.984375,
+        "h": 44,
+        "bottom": 622
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Reply",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 17,
+        "y": 653.75,
+        "w": 46,
+        "h": 44,
+        "bottom": 697.75
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Report",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 73,
+        "y": 653.75,
+        "w": 46,
+        "h": 44,
+        "bottom": 697.75
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reader Guest",
+      "placeholder": null,
+      "rect": {
+        "x": 57,
+        "y": 730.75,
+        "w": 83.921875,
+        "h": 44,
+        "bottom": 774.75
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Reply",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 17,
+        "y": 806.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 850.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Report",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 73,
+        "y": 806.5,
+        "w": 46,
+        "h": 44,
+        "bottom": 850.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "TEXTAREA",
+      "label": "Add to the discussion",
+      "text": "",
+      "placeholder": "Write a thoughtful response\u2026",
+      "rect": {
+        "x": 17,
+        "y": 818,
+        "w": 328,
+        "h": 44,
+        "bottom": 862
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Send discussion entry",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": 818,
+        "w": 44,
+        "h": 44,
+        "bottom": 862
+      },
+      "disabled": true,
+      "inert": false
+    }
+  ]
+}

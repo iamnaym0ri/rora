@@ -1,0 +1,42 @@
+[
+  {
+    "label": "role-identity-pg",
+    "tree": "combined",
+    "command": [
+      "--loader",
+      "./tests/helpers/imac-pg-loader.mjs",
+      "tests/verseCustomRoleIdentityPgProof.mjs"
+    ],
+    "exit": 1
+  },
+  {
+    "label": "panel-writes-pg",
+    "tree": "combined",
+    "command": [
+      "--loader",
+      "./tests/helpers/imac-pg-loader.mjs",
+      "tests/verseB6S2CommandPanelWritesPgProof.mjs"
+    ],
+    "exit": 1
+  },
+  {
+    "label": "panel-writes-base-pg",
+    "tree": "base",
+    "command": [
+      "--loader",
+      "./tests/helpers/imac-pg-loader.mjs",
+      "tests/imac-current-panel-proof.mjs"
+    ],
+    "exit": 1
+  },
+  {
+    "label": "governance",
+    "tree": "combined",
+    "command": [
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "tests/verseB6S2Governance.test.mjs"
+    ],
+    "exit": 0
+  }
+]

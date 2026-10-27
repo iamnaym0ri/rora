@@ -1,0 +1,97 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/gallery-promenade-whitecube-owner-v2"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/9702"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/showcase/runtime"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/showcase/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/I-1600x900.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/II-900x1400.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/III-1200x1200.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/IV-1400x1000.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/X-1000x1250.svg"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9702/operational-telemetry"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/verses/9702/engagement-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9702/operational-telemetry/command-results"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings",
+    "/verses/9702/operational-telemetry",
+    "/rora/main/verses/9702/engagement-settings"
+  ],
+  "isolatedWrites": [
+    {
+      "path": "/verses/9702/admin/config",
+      "method": "patch",
+      "body": {
+        "builder_config": {
+          "tagline": "Paintings and works on paper from a coastal studio. IOS"
+        },
+        "idempotencyKey": "f6ef5acd-869c-41d5-b04d-d0afe5be6d40"
+      }
+    }
+  ]
+}

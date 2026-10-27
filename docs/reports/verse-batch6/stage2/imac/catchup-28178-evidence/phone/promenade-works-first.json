@@ -1,0 +1,229 @@
+{
+  "at": "2026-10-25T21:54:55.001Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/gallery-promenade-whitecube-owner-v2",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BODY",
+    "label": null,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 414,
+      "h": 896,
+      "bottom": 896
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "White Cube promenade V2 Rooms5Mara Vale\u2019s WorksWorksMara Vale\u2019s WorksEvery framed work on this wall, walked end to end. New workFeaturedTide",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 8,
+        "y": 54,
+        "w": 36,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "New work",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 227.3125,
+        "w": 112.65625,
+        "h": 44,
+        "bottom": 271.3125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "FeaturedTidewrack No. 3Oil on linen \u00b7 2024Tidewrack17",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 308.3125,
+        "w": 382,
+        "h": 287.265625,
+        "bottom": 595.578125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Trunc",
+      "placeholder": null,
+      "rect": {
+        "x": 414,
+        "y": 308.3125,
+        "w": 382,
+        "h": 465.6875,
+        "bottom": 774
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Untitled (Green Field)Gouache \u00b7 202517",
+      "placeholder": null,
+      "rect": {
+        "x": 812,
+        "y": 308.3125,
+        "w": 382,
+        "h": 441.390625,
+        "bottom": 749.703125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "This work's image is being moved to protected storage.Winter LedgerInk on paper \u00b7 2023Tidewrack17",
+      "placeholder": null,
+      "rect": {
+        "x": 1210,
+        "y": 308.3125,
+        "w": 382,
+        "h": 357.828125,
+        "bottom": 666.140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "MembersMembers PreviewGouache \u00b7 202517",
+      "placeholder": null,
+      "rect": {
+        "x": 1608,
+        "y": 308.3125,
+        "w": 382,
+        "h": 352.625,
+        "bottom": 660.9375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "PrivateUnreleased DraftInk \u00b7 202517",
+      "placeholder": null,
+      "rect": {
+        "x": 2006,
+        "y": 308.3125,
+        "w": 382,
+        "h": 465.6875,
+        "bottom": 774
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Next work",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 344,
+        "y": 393.3125,
+        "w": 44,
+        "h": 44,
+        "bottom": 437.3125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Sections, now showing Works",
+      "text": "Now showingWorks",
+      "placeholder": null,
+      "rect": {
+        "x": 37,
+        "y": 798,
+        "w": 340,
+        "h": 56,
+        "bottom": 854
+      },
+      "disabled": false,
+      "inert": false
+    }
+  ]
+}

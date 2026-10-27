@@ -1,0 +1,286 @@
+{
+  "at": "2026-10-27T02:19:52.351Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=reader&tier=owner",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 48,
+      "width": 414,
+      "height": 806.390625,
+      "top": 48,
+      "right": 414,
+      "bottom": 854.390625,
+      "left": 0
+    },
+    "outline": "3px none rgb(241, 236, 224)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nOverview\nInsights\nActivity\nResources\nContent and identity\nMembers\nModeration\nDesign\nHealth\nSetup\nAbout\nExit Verse",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": null,
+      "text": "Overview",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 169,
+        "width": 390,
+        "height": 56,
+        "top": 169,
+        "right": 402,
+        "bottom": 225,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Insights",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 229,
+        "width": 390,
+        "height": 56,
+        "top": 229,
+        "right": 402,
+        "bottom": 285,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Activity",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 289,
+        "width": 390,
+        "height": 56,
+        "top": 289,
+        "right": 402,
+        "bottom": 345,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Resources",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 349,
+        "width": 390,
+        "height": 56,
+        "top": 349,
+        "right": 402,
+        "bottom": 405,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Content and identity",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 409,
+        "width": 390,
+        "height": 56,
+        "top": 409,
+        "right": 402,
+        "bottom": 465,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 469,
+        "width": 390,
+        "height": 56,
+        "top": 469,
+        "right": 402,
+        "bottom": 525,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Moderation",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 529,
+        "width": 390,
+        "height": 56,
+        "top": 529,
+        "right": 402,
+        "bottom": 585,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Design",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 589,
+        "width": 390,
+        "height": 56,
+        "top": 589,
+        "right": 402,
+        "bottom": 645,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Health",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 649,
+        "width": 390,
+        "height": 56,
+        "top": 649,
+        "right": 402,
+        "bottom": 705,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Setup",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 709,
+        "width": 390,
+        "height": 56,
+        "top": 709,
+        "right": 402,
+        "bottom": 765,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "About",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 769,
+        "width": 390,
+        "height": 56,
+        "top": 769,
+        "right": 402,
+        "bottom": 825,
+        "left": 12
+      }
+    },
+    {
+      "label": "Exit Verse",
+      "text": "Exit Verse",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 841,
+        "width": 390,
+        "height": 56,
+        "top": 841,
+        "right": 402,
+        "bottom": 897,
+        "left": 12
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "url": "/verses/71/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "analytics",
+        "window": "7d"
+      }
+    },
+    {
+      "url": "/rora/main/verses/71/engagement-settings",
+      "method": "get"
+    },
+    {
+      "url": "/verses/71/services",
+      "method": "get"
+    },
+    {
+      "url": "/verses/71/moderation/reports",
+      "method": "get",
+      "params": {
+        "status": "open",
+        "limit": 25
+      }
+    }
+  ],
+  "operations": []
+}

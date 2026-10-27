@@ -1,0 +1,139 @@
+(node:14585) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14585) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+[01:53:10.595] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-cp03-W7UtCY ... ok
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-cp03-W7UtCY -l logfile start
+
+
+2026-10-26 01:53:13.915 CDT [14618] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-26 01:53:13.916 CDT [14618] LOG:  listening on IPv4 address "127.0.0.1", port 60417
+
+2026-10-26 01:53:13.917 CDT [14618] LOG:  listening on Unix socket "/tmp/.s.PGSQL.60417"
+
+2026-10-26 01:53:13.929 CDT [14624] LOG:  database system was shut down at 2026-10-26 01:53:13 CDT
+
+2026-10-26 01:53:13.936 CDT [14618] LOG:  database system is ready to accept connections
+
+IMAC ENGINE PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+2026-10-26 01:53:14.115 CDT [14629] ERROR:  null value in column "metadata" of relation "verse_resources" violates not-null constraint
+2026-10-26 01:53:14.115 CDT [14629] DETAIL:  Failing row contains (8c38b116-a752-48a4-a132-6fe1600574ef, 61, null, link, t, null, https://x.test, null, null, null, null, null, null, null, null, null, members, active, clean, null, 2026-10-26 01:53:14.115527-05, 2026-10-26 01:53:14.115527-05, null, null, public).
+2026-10-26 01:53:14.115 CDT [14629] STATEMENT:  INSERT INTO verse_resources (verse_id, resource_type, title, url, metadata) VALUES (61, 'link', 't', 'https://x.test', NULL)
+
+2026-10-26 01:53:14.154 CDT [14629] ERROR:  relation "media_admissions" does not exist at character 181
+2026-10-26 01:53:14.154 CDT [14629] STATEMENT:  SELECT "id", "subject_type", "subject_id", "revision", "owner_user_id", "state", "hold_reason", "human_decision", "admitted_at", "decided_at", "released_at", "pending_target" FROM "media_admissions" WHERE "subject_type" = $1 AND "subject_id"::text = ANY($2::text[]) ORDER BY "admitted_at" DESC
+
+PASS  P1 metadata is NOT NULL with default '{}'  [{"is_nullable":"NO","column_default":"'{}'::jsonb"}]
+PASS  P1 a NULL metadata insert is refused (23502)
+PASS  P2 the service guards exactly these authorities
+PASS  P2 NOT (metadata @> {authority}) keeps exactly the library rows  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000007]
+PASS  P2 control: metadata->>'authority' NOT IN (…) also drops every library row (the NULL trap)  [0 rows]
+PASS  P3 owner's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 moderator's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 member's library list has no managed image  [00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003]
+PASS  P3 every library list statement carries the exclusion in SQL (not only a post-filter)  [6/6 list statements with NOT (metadata @> …)]
+PASS  P4 showcase work image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 showcase work image: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 profile image: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: edit as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: edit as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: visibility as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: visibility as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: archive as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: archive as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: delete as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: delete as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: attach as owner → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P4 design visual: attach as moderator → 409, no write statement, xmin and content unchanged, no purge  [RESOURCE_MANAGED_ELSEWHERE writes=0]
+PASS  P5 public → members refused with no write  [RESOURCE_VISIBILITY_NARROWING_REFUSED writes=0]
+PASS  P5 public → owner_only refused with no write  [RESOURCE_VISIBILITY_NARROWING_REFUSED writes=0]
+PASS  P6 an ordinary edit saves
+PASS  P6 an ordinary delete soft-deletes and claims its purge  [[{"kind":"resource","id":"00000000-0000-4000-8000-000000000003"}]]
+PASS  P6 a text resource changes visibility freely
+PASS  P7 a link resource is created: the row reads back, and a member's fresh list shows it  [{"title":"Visitor guide","url":"https://example.org/guide","visibility":"members","status":"active","moderation_status":"clean","created_by_user_id":7}]
+PASS  P7 a custom role holding verse.resources.manage creates and edits (S2-7)  [{}]
+PASS  P7 a plain member and a holder of an undefined role are refused 403, with no write statement  [FORBIDDEN/FORBIDDEN writes=0]
+PASS  P8 a member can't archive: 403, no write statement  [FORBIDDEN]
+PASS  P8 the owner archives: the row reads back archived and is gone from the member's fresh list  [{"status":"archived"}]
+PASS  P9 a member reports a visible resource: the report reads back open on that resource, with a 'created' action carrying its snapshot title  [{"row":{"id":1,"target_type":"resource","message_id":"00000000-0000-4000-8000-000000000001","status":"open","reporter_user_id":9},"snapshot":"House rules"}]
+PASS  P9 the same report again is the open duplicate: one row  [{"duplicate":true,"reportCount":1}]
+PASS  P10 the moderator resolves with remove_target: the report reads back resolved, the resource removed, and it leaves the member's list  [{"rows":{"report_status":"resolved","resource_status":"removed"}}]
+PASS  P10 the same decision with restore_target: replayed for the report (no new action row), and the resource reads back clean  [{"replayed":true,"status":"clean","actionsBefore":2,"actionsAfter":2}]
+
+VERSE-B6S2 CP-03 resource integrity pgproof: 53/53 passed
+2026-10-26 01:53:14.540 CDT [14618] LOG:  received fast shutdown request
+2026-10-26 01:53:14.541 CDT [14618] LOG:  aborting any active transactions
+
+2026-10-26 01:53:14.545 CDT [14618] LOG:  background worker "logical replication launcher" (PID 14627) exited with exit code 1
+
+2026-10-26 01:53:14.546 CDT [14622] LOG:  shutting down
+
+2026-10-26 01:53:14.547 CDT [14622] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-26 01:53:14.583 CDT [14622] LOG:  checkpoint complete: wrote 188 buffers (1.1%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.006 s, sync=0.029 s, total=0.037 s; sync files=105, longest=0.001 s, average=0.001 s; distance=894 kB, estimate=894 kB; lsn=0/1866B18, redo lsn=0/1866B18
+
+2026-10-26 01:53:14.590 CDT [14618] LOG:  database system is shut down
+

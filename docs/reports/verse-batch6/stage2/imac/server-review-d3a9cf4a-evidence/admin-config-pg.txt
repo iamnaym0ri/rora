@@ -1,0 +1,141 @@
+(node:13683) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-d3a9cf4a/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[01:03:32.799] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[01:03:33.136] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with this locale configuration:
+  locale provider:   libc
+  LC_COLLATE:  C.UTF-8
+  LC_CTYPE:    C.UTF-8
+  LC_MESSAGES: en_US.UTF-8
+  LC_MONETARY: C.UTF-8
+  LC_NUMERIC:  C.UTF-8
+  LC_TIME:     C.UTF-8
+
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/vl-configcore-pg-JMib6M ... 
+ok
+
+creating subdirectories ... 
+ok
+
+selecting dynamic shared memory implementation ... posix
+
+selecting default "max_connections" ... 
+100
+selecting default "shared_buffers" ... 
+128MB
+selecting default time zone ... 
+America/Chicago
+creating configuration files ... 
+ok
+running bootstrap script ... 
+ok
+
+performing post-bootstrap initialization ... 
+ok
+syncing data to disk ... 
+ok
+
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/vl-configcore-pg-JMib6M -l logfile start
+
+
+2026-10-26 01:03:36.842 CDT [13705] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-26 01:03:36.845 CDT [13705] LOG:  listening on IPv4 address "127.0.0.1", port 61039
+
+2026-10-26 01:03:36.845 CDT [13705] LOG:  listening on IPv6 address "::1", port 61039
+
+2026-10-26 01:03:36.846 CDT [13705] LOG:  listening on Unix socket "/tmp/.s.PGSQL.61039"
+
+2026-10-26 01:03:36.851 CDT [13711] LOG:  database system was shut down at 2026-10-26 01:03:36 CDT
+
+2026-10-26 01:03:36.853 CDT [13705] LOG:  database system is ready to accept connections
+
+2026-10-26 01:03:38.181 CDT [13717] ERROR:  relation "moderation_policy_versions" does not exist at character 15
+2026-10-26 01:03:38.181 CDT [13717] STATEMENT:  SELECT * FROM "moderation_policy_versions" WHERE "is_active" = $1
+
+2026-10-26 01:03:38.182 CDT [13717] ERROR:  relation "moderation_policy_versions" does not exist at character 15
+2026-10-26 01:03:38.182 CDT [13717] STATEMENT:  SELECT * FROM "moderation_policy_versions" WHERE "is_active" = $1
+
+2026-10-26 01:03:38.183 CDT [13717] ERROR:  relation "moderation_policy_versions" does not exist at character 15
+2026-10-26 01:03:38.183 CDT [13717] STATEMENT:  SELECT * FROM "moderation_policy_versions" WHERE "is_active" = $1
+
+2026-10-26 01:03:38.183 CDT [13717] ERROR:  relation "moderation_policy_versions" does not exist at character 15
+2026-10-26 01:03:38.183 CDT [13717] STATEMENT:  SELECT * FROM "moderation_policy_versions" WHERE "is_active" = $1
+
+[01:03:38.182] ERROR: Moderation hook failed
+    service: "rora-backend"
+    context: "moderationHooks.moderateVerseIdentityField"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+[01:03:38.183] ERROR: Moderation hook failed
+    service: "rora-backend"
+    context: "moderationHooks.moderateVerseIdentityField"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+2026-10-26 01:03:38.507 CDT [13705] LOG:  received fast shutdown request
+
+2026-10-26 01:03:38.508 CDT [13705] LOG:  aborting any active transactions
+
+2026-10-26 01:03:38.509 CDT [13705] LOG:  background worker "logical replication launcher" (PID 13714) exited with exit code 1
+
+2026-10-26 01:03:38.510 CDT [13709] LOG:  shutting down
+
+2026-10-26 01:03:38.510 CDT [13709] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-26 01:03:38.779 CDT [13709] LOG:  checkpoint complete: wrote 1101 buffers (6.7%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.018 s, sync=0.251 s, total=0.270 s; sync files=376, longest=0.012 s, average=0.001 s; distance=5382 kB, estimate=5382 kB; lsn=0/1CC89C0, redo lsn=0/1CC89C0
+
+2026-10-26 01:03:38.787 CDT [13705] LOG:  database system is shut down
+
+PASS seed: the Hub Verse is made canonical by the production cutover (revision 1)
+     {"result":"canonicalized","authority":"canonical"}
+PASS D1 customize: 200; a fresh read shows revision 2 with builderSurface.designProfile.accent, and the projection's theme accent
+     {"status":200,"revision":"2","accent":"#ff6600"}
+PASS D1 the frozen builder_config column is not written (canonical lane); exactly one owner.config.patched row by the owner (beside Rora's recipe-recompile bookkeeping row)
+     [{"action_type":"owner.recipe.instance.migrated","actor_user_id":"7"},{"action_type":"owner.config.patched","actor_user_id":"7"}]
+PASS D2 reset: 200; revision 3 with an empty designProfile, and the projection's accent back to the recipe default
+     {"status":200,"revision":"3","accent":"#3DD1B3","defaultAccent":"#3DD1B3"}
+PASS D3 the same reset again with its idempotency key: no new revision (the config reads back unchanged)
+     {"status":200,"revision":"3"}
+PASS D4 a non-owner: 403 NOT_VERSE_OWNER, no write statement, revision unchanged
+     {"status":403,"writes":0}
+PASS V1 the released search image is applied through the route: a new revision whose config carries showcase.browseAnimationUrl; the projection carries it
+     {"released":{"applied":true,"status":200},"revision":"4","searchPaths":["routes.feed.features.0.props.ui.browseAnimationUrl","manifest.builderSurface.showcase.browseAnimationUrl"]}
+PASS V2 an image URL with no released admission is refused (400 external_media_unverified), no write
+     {"code":"external_media_unverified","error":"That image can't be used here. Upload it from the Verse design settings instead.","field":"showcase.browseAnimationUrl","traceId":"tr_1792994618157_999c647fb2651"}
+PASS V3 a release whose slot changed meanwhile isn't applied (slot_changed); the live image stays
+     {"applied":false,"reason":"slot_changed"}
+PASS seed: the Reader Verse is made canonical by the production cutover
+     {"result":"canonicalized"}
+PASS R1 archive identity: 200; revision 2 whose config carries reader.displayName and reader.description; the projection carries the archive name
+     {"status":200,"revision":"2","namePaths":["routes.feed.features.0.props.ui.archiveDisplayName","manifest.builderSurface.reader.displayName"]}
+PASS R1 the official Verse name is unchanged (V5): the archive name is not the Verse name
+     {"before":"The Reading Room","after":"The Reading Room"}
+PASS R2 a non-owner can't change the archive identity: 403, no write
+     {"status":403}
+Admin config route PostgreSQL proof: 13 passed, 0 failed

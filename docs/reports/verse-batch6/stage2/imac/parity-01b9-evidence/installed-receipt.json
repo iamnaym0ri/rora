@@ -1,0 +1,43 @@
+{
+  "clientSource": "01b9bddb438bc9c93deabe2e228ffde253009617",
+  "nativeSourceBuilt": "e827dae526a798144d1d8264beecd3449d9d7a46",
+  "nativeEqualsCurrent": "1ebbd3997de7131dda071781f2507fa336fc5835",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "sharedTree": "a650986c00481e2139aeb19cb8bde14dcfa8f472",
+  "app": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/047B6E85-AC9E-4ED7-884E-337E4003B637/ordinary.app/",
+    "version": "1.0.0"
+  },
+  "ordinaryZipSha256": "69304ea7b064caeb88804095081e86df3090714b7ef0fef3894e049ccf926214",
+  "fixtureZipSha256": "3189b0bb2d95b830876a160543b50fc7cf0f6c1e75352f02f00fb60ddfbc096f",
+  "ordinaryAssetsMatch": 152,
+  "fixtureAbsent": true,
+  "origin": "capacitor://app.rorasocial.com",
+  "finalRoute": "/main/feed",
+  "finalPreservationReceipt": "phone/preservation-final-receipt.json",
+  "strictPreservationFailureRetained": "phone/preservation-strict-failure.json",
+  "expiryProof": "phone/expiry-proof.json",
+  "newBuildsThisAttempt": 0,
+  "installsThisAttempt": [
+    "fixture",
+    "ordinary"
+  ],
+  "priorAttemptInstalled": false,
+  "inPlaceOnly": true,
+  "automationStopped": true,
+  "fixtureEventCount": 301,
+  "fixtureNativeTapCount": 70,
+  "fixtureCaptureCount": 36,
+  "initialOrdinaryFeedScreenshotDuringLoadHash": "57fb1edfd882882af0ce958f7529f3d82cdb1b487d2ca9f15c59bf81d6d5cf64",
+  "settledOrdinaryFeedScreenshotHash": "1452a477fa4d49822ac6fe893421f34b112b8e0efa21b37345ccdb8a5668abfc",
+  "settledFeedCheck": "phone/ordinary-settled.json"
+}

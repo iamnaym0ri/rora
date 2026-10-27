@@ -1,0 +1,194 @@
+{
+  "at": "2026-10-27T02:08:13.240Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=channel_hub&page=overview",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "H2",
+    "rect": {
+      "x": 18,
+      "y": 230.484375,
+      "width": 322,
+      "height": 25.015625,
+      "top": 230.484375,
+      "right": 340,
+      "bottom": 255.5,
+      "left": 18
+    },
+    "outline": "3px none rgb(234, 237, 243)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nSetup\nSetup\n\n2 of 5 complete \u00b7 2 remaining \u00b7 1 not checked\n\nCurrent: Add a channel of your own\nComplete\nCurrent: Post the first message\nComplete\nPick a channel first.\nCurrent: Give a channel a topic\nNot checked\nCurrent: Pin a welcome\nTo do\nPick a room first.\nCurrent: Create an invite link\nTo do",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": "Refresh setup",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 352,
+        "y": 221,
+        "width": 44,
+        "height": 44,
+        "top": 221,
+        "right": 396,
+        "bottom": 265,
+        "left": 352
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Add a channel of your ownComplete",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 319,
+        "width": 378,
+        "height": 74,
+        "top": 319,
+        "right": 396,
+        "bottom": 393,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Post the first messageCompletePick a channel first.",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 18,
+        "y": 393,
+        "width": 378,
+        "height": 96.6875,
+        "top": 393,
+        "right": 396,
+        "bottom": 489.6875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Give a channel a topicNot checked",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 489.6875,
+        "width": 378,
+        "height": 74,
+        "top": 489.6875,
+        "right": 396,
+        "bottom": 563.6875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Pin a welcomeTo doPick a room first.",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 18,
+        "y": 563.6875,
+        "width": 378,
+        "height": 96.6875,
+        "top": 563.6875,
+        "right": 396,
+        "bottom": 660.375,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Current: Create an invite linkTo do",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 660.375,
+        "width": 378,
+        "height": 73,
+        "top": 660.375,
+        "right": 396,
+        "bottom": 733.375,
+        "left": 18
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "url": "/verses/71/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "analytics",
+        "window": "7d"
+      }
+    },
+    {
+      "url": "/rora/main/verses/71/engagement-settings",
+      "method": "get"
+    }
+  ],
+  "operations": []
+}

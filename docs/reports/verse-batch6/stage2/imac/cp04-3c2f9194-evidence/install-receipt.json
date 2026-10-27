@@ -1,0 +1,149 @@
+{
+  "at": "2026-10-26T20:04:30.040Z",
+  "source": "3c2f91942895f242e59778b71b66d96ba0c0dd0d",
+  "product": "ff4525b8990aa0fa5422b4254e25ffefb7e6e2c9",
+  "sharedClientTree": "ddbc855f03a05d779465a583bea4b51d169c5609",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "serverContracts": "8952c651ebfa1cb74326304c8f929cf4f1ac2646",
+  "builds": {
+    "ordinary": {
+      "zipSha256": "21f2f0dc9c023391280e325faff97e5f29ea5b64160858b7c74708322bedbbcf",
+      "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0",
+      "entitlements": {
+        "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+        "aps-environment": "development",
+        "com.apple.developer.associated-domains": [
+          "applinks:app.rorasocial.com",
+          "applinks:rorasocial.com"
+        ],
+        "com.apple.developer.team-identifier": "9W8CN9V8NR",
+        "com.apple.developer.usernotifications.communication": true,
+        "get-task-allow": true,
+        "keychain-access-groups": [
+          "9W8CN9V8NR.com.rorasocial.app",
+          "9W8CN9V8NR.com.rorasocial.app.notifications"
+        ]
+      },
+      "bundleId": "com.rorasocial.app",
+      "version": "1.0.0",
+      "build": "1",
+      "host": "app.rorasocial.com",
+      "xcodeBuildSucceeded": true
+    },
+    "fixture-bundled": {
+      "zipSha256": "eb2e64f480890ea1f815e3e34658d107a2fb03b3d5b4466341fea97690ba9696",
+      "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0",
+      "entitlements": {
+        "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+        "aps-environment": "development",
+        "com.apple.developer.associated-domains": [
+          "applinks:app.rorasocial.com",
+          "applinks:rorasocial.com"
+        ],
+        "com.apple.developer.team-identifier": "9W8CN9V8NR",
+        "com.apple.developer.usernotifications.communication": true,
+        "get-task-allow": true,
+        "keychain-access-groups": [
+          "9W8CN9V8NR.com.rorasocial.app",
+          "9W8CN9V8NR.com.rorasocial.app.notifications"
+        ]
+      },
+      "bundleId": "com.rorasocial.app",
+      "version": "1.0.0",
+      "build": "1",
+      "host": "b6-reader-fixture.local",
+      "xcodeBuildSucceeded": true
+    }
+  },
+  "inPlaceInstalls": [
+    "fixture-bundled",
+    "ordinary"
+  ],
+  "ordinaryFinal": true,
+  "ordinaryAssets": {
+    "count": 152,
+    "matching": 152,
+    "fixture": false,
+    "origin": "capacitor://app.rorasocial.com"
+  },
+  "fixtureAssets": {
+    "count": 98,
+    "matching": 97,
+    "limit": "extensionless website apple-app-site-association is SPA index; all executable assets match"
+  },
+  "preservation": {
+    "at": "2026-10-26T20:04:30.040Z",
+    "beforeAt": "2026-10-26T19:40:46.796Z",
+    "checks": {
+      "sameAuthenticatedAccount": true,
+      "allRowsExact": true,
+      "journalExact": true,
+      "durableExact": true,
+      "pushUnchanged": true,
+      "ordinaryOrigin": true,
+      "safeFeed": true,
+      "keyboardDismissed": true
+    },
+    "pass": true,
+    "account": 28,
+    "counts": {
+      "drafts": 3,
+      "actions": 3,
+      "mutations": 0
+    },
+    "journalSha256": "eaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070",
+    "path": "/main/feed",
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "scale": 1,
+      "vvHeight": 896,
+      "offsetTop": 0
+    }
+  },
+  "noRealAccountWrites": true,
+  "allBuildsAndInstallsCheckGoAllowed": true,
+  "ownerAcceptance": false,
+  "rawInstallReceiptHashes": {
+    "fixture-install.json": "89b949156e6d1a632b8f61ba2404b2aaf4b3f53af477e237a31d1d7ab3c99b23",
+    "ordinary-install.json": "7f1da82a5da92a4634d45a7d343d932bf42c42a61caf40d5782ead8f3a393e3b"
+  },
+  "phoneProof": {
+    "nativeInputCounts": {
+      "nativeTap": 114,
+      "nativeType": 12,
+      "nativeSwipe": 34,
+      "nativeKeyboardDone": 8,
+      "nativeSaveRevealSwipe": 1,
+      "nativeCancelInviteConfirmation": 1,
+      "nativeConfirmInviteRevoke": 1
+    },
+    "totalLoggedNativeInputs": 171,
+    "pairedCaptureCount": 67,
+    "allPairedCapturesOuterZero": true,
+    "syntheticAccount": 999071,
+    "fixtureOrigin": "capacitor://b6-reader-fixture.local",
+    "androidNativeInputsSuppliedNotPerformedHere": 100,
+    "CSSScaleIsNotOSDynamicType": true,
+    "includesOneReadOnlyOrdinaryFeedNavigation": true
+  },
+  "android": {
+    "source": "3c2f91942895f242e59778b71b66d96ba0c0dd0d",
+    "ordinaryApkSha256": "f24ee79bbfee677c63e190edee217dc66618f5874fcb8db46720cf44b3fb2f0e",
+    "fixtureApkSha256": "c98abf6608ade885210d7f9ff5ee82ca2350425010fc8fda2e8dd4ef04800c7a",
+    "sameSharedTree": true,
+    "supplied26CaptureHashesVerified": true,
+    "inspectedCaptures": [
+      "a16-hub-role-200-keyboard.png",
+      "a16-custom-role-assigned.png"
+    ]
+  },
+  "cleanup": {
+    "wdaAndOwnedForwardsStopped": true,
+    "lockHolder": null,
+    "evidence": [
+      "phone-stop.json",
+      "phone-lock-final.json"
+    ]
+  }
+}

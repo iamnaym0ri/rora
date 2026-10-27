@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server review ca65adb0/backend-logic
+
+{"case":"partial","first":{"ok":true,"resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"text","title":"Pinned rules","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"clean","metadata":{"body":"Rules."},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"effectiveVisibility":"members","viewerCanManage":true},"permissions":{"canManage":true},"links":[],"changedScopes":[],"outcome":{"state":"partially_applied","reason":"CHANNEL_SCOPE_NOT_FOUND","message":"channel scope not found in this verse","applied":["resource_created"],"notApplied":["requested_placement_attached"]}},"replay":{"ok":true,"replayed":true,"resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"text","title":"Pinned rules","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"clean","metadata":{"body":"Rules."},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"effectiveVisibility":"members","viewerCanManage":true},"permissions":{"canManage":true},"links":[],"changedScopes":[],"outcome":{"state":"partially_applied","applied":["resource_created"],"notApplied":["requested_placement_attached"],"reason":"REQUESTED_PLACEMENT_NOT_ATTACHED","message":"The item is saved to the library, but it isn't placed where you asked."}},"read":{"ok":true,"operation":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed","resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"text","title":"Pinned rules","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"clean","metadata":{"body":"Rules."},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"effectiveVisibility":"members","viewerCanManage":true},"links":[],"changedScopes":[],"outcome":{"state":"partially_applied","applied":["resource_created"],"notApplied":["requested_placement_attached"],"reason":"REQUESTED_PLACEMENT_NOT_ATTACHED","message":"The item is saved to the library, but it isn't placed where you asked."}}}}
+[07:00:00.000] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[07:00:00.000] ERROR: Held resource admission could not be re-queued; it stays held
+    service: "rora-backend"
+    verseId: 61
+    context: "resource.admission.requeue"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+{"case":"admission-failure","firstStatus":503,"first":{"error":"The file was stored but could not be queued for checking. Please retry.","code":"MEDIA_ADMISSION_UNAVAILABLE","details":{"committed":true,"resourceId":"00000000-0000-4000-8000-000000000001","held":true}},"replay":{"error":"The file was stored but could not be queued for checking. Please retry.","code":"MEDIA_ADMISSION_UNAVAILABLE","details":{"committed":true,"resourceId":"00000000-0000-4000-8000-000000000001","held":true}},"read":{"ok":true,"operation":{"id":"4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01","state":"committed","resource":{"id":"00000000-0000-4000-8000-000000000001","verseId":61,"recipeInstanceId":null,"resourceType":"image","title":"Held image","description":null,"url":null,"visibility":"members","status":"active","moderationStatus":"pending","metadata":{"mediaAdmission":{"state":"pending","since":"2026-10-25T12:00:00.000Z"}},"createdByUserId":7,"createdBySubaccountId":9701,"createdAt":"2026-10-25T12:00:00.000Z","updatedAt":"2026-10-25T12:00:00.000Z","archivedAt":null,"deletedAt":null,"managedBy":null,"storage":{"bucket":null,"objectKey":null,"publicUrl":null,"accessMode":"private","isPrivate":true,"mimeType":"image/png","sizeBytes":66,"originalFilename":"held.png","publicSafe":false},"effectiveVisibility":"members","viewerCanManage":true},"admission":{"state":"not_queued"},"links":[],"changedScopes":[],"outcome":{"state":"partially_applied","applied":["resource_created"],"notApplied":["media_check_queued"],"reason":"MEDIA_CHECK_NOT_QUEUED","message":"The file is saved and held, but its check isn't queued. Send the same upload again to queue it, or remove it."}}},"classification":"unavailable","uploads":1,"admissionCalls":2}
+{"case":"revoked","directStatus":404,"direct":{"error":"resource not found in this verse","code":"RESOURCE_NOT_FOUND"},"operationStatus":403,"operation":{"error":"owner, cohost, or mod role required to create resources","code":"FORBIDDEN"}}
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  16:29:29
+   Duration  1.93s (transform 980ms, setup 0ms, import 1.57s, tests 133ms, environment 0ms)
+

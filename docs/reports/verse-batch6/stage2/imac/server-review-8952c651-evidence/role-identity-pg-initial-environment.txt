@@ -1,0 +1,23 @@
+(node:22236) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+[STDERR] dyld[22238]: Library not loaded: @loader_path/../lib/libicudata.77.dylib
+  Referenced from: <6182BED4-7071-3067-8702-A29A3A054D38> /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/lib/libicuuc.77.1.dylib
+  Reason: tried: '/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/lib/../lib/libicudata.77.dylib' (no such file)
+
+file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/node_modules/embedded-postgres/dist/index.js:176
+                            reject(new Error(`Postgres init script failed (code: ${code !== null && code !== void 0 ? code : 'null'}, signal: ${signal !== null && signal !== void 0 ? signal : 'null'}). ERROR OUTPUT: ${stderrOutput}`));
+                                   ^
+
+Error: Postgres init script failed (code: null, signal: SIGABRT). ERROR OUTPUT: dyld[22238]: Library not loaded: @loader_path/../lib/libicudata.77.dylib
+  Referenced from: <6182BED4-7071-3067-8702-A29A3A054D38> /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/lib/libicuuc.77.1.dylib
+  Reason: tried: '/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/lib/../lib/libicudata.77.dylib' (no such file)
+
+    at ChildProcess.<anonymous> (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a8c3ee5a/backend-logic/node_modules/embedded-postgres/dist/index.js:176:36)
+    at ChildProcess.emit (node:events:519:28)
+    at maybeClose (node:internal/child_process:1101:16)
+    at Socket.<anonymous> (node:internal/child_process:456:11)
+    at Socket.emit (node:events:519:28)
+    at Pipe.<anonymous> (node:net:347:12)
+
+Node.js v22.23.3

@@ -1,0 +1,22 @@
+[
+  {
+    "path": "docs/reports/verse-batch6/stage2/android/cp04-installed.md",
+    "sha256": "d348e27ef17b7b2dd535aca7a0ac1fd4fc813d1606d64c7f5f6e092374ff7de9",
+    "match": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/android/cp04-setting-proof-table.md",
+    "sha256": "69b7076f6653169ba1629f3a57b5ca8c103500439dd48de553a15bf757bafb44",
+    "match": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/android/cp04-installed-evidence/android-install-receipt.json",
+    "sha256": "6f9292a9bf91a6601fdd686b6f9fa50d8f2bb1caee445b837e5aa46d9df73d7f",
+    "match": true
+  },
+  {
+    "path": "docs/batch6/agent-context/android.md",
+    "sha256": "93019e11b46bdbc6cde55a02206d06ced89d9fe4e044cf3300b86fbbcc00c7f9",
+    "match": true
+  }
+]

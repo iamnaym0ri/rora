@@ -1,0 +1,17 @@
+{
+  "client": "02a61e7bdfe86b416e817beea5ac01bd928b51a7",
+  "ios": "0384e7fbd372316993de945397e734e74d01cf62",
+  "trees": {
+    "02a61e7b:rora-frontend/ios": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "02a61e7b:rora-frontend/src": "00d76cdeb6063b88914420afe48377c8fe06721f",
+    "HEAD:rora-frontend/ios": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "HEAD:rora-frontend/src": "cff5e2ae128a0dcec3bb1538960071d335292a50"
+  },
+  "inputHashes": {
+    "docs/reports/verse-batch6/stage2/android/cp09-a16.md": "deb0a628b4b5a1569644d367b70013ecc156bc951271472e3df07b4326f86449",
+    "docs/reports/verse-batch6/stage2/android/cp09-a16-proof-table.md": "b7fdfe108307f87e36a5c12b40de47f4728f842dc89521ddf7ad670823a74ed6",
+    "docs/reports/verse-batch6/stage2/android/cp09-a16-evidence/android-install-receipt.json": "9efa2b1d89dfb1ceb2a2777b98c27fe4cfe29846158c8488a202df00c00d5a41",
+    "docs/reports/verse-batch6/stage2/android/cp0607-setting-proof-table.md": "70e428272f8ec6a9945c7c1a6c7747c209ce68db3e1b5b82581ef144a2be9fee",
+    "docs/batch6/agent-context/android.md": "43d138e84aa4249a4f4c56bfac1dd77106464da2c4d4b452f6179e685fae6431"
+  }
+}

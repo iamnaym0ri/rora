@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-27T03:13:47.187Z",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/gallery-promenade-whitecube-owner-v2",
+  "visibility": "visible",
+  "outer": 0,
+  "keyboardOpen": false,
+  "focus": "DIV",
+  "nativeForeground": "com.rorasocial.app",
+  "ownFixtureAtSafeStoppingPoint": true,
+  "ownerUseObserved": false
+}

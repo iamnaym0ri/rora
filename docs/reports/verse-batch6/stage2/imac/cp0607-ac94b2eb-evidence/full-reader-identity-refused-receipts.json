@@ -1,0 +1,99 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/night-margins"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/990881"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/runtime"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/operational-telemetry"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/990881/operational-telemetry/command-results"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/works"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings",
+    "/verses/990881/operational-telemetry"
+  ],
+  "isolatedWrites": [
+    {
+      "path": "/verses/990881/admin/config",
+      "method": "patch",
+      "body": {
+        "builder_config": {
+          "reader": {
+            "displayName": "The working archive IOS",
+            "description": "A quiet archive of essays, papers and the sources behind them."
+          }
+        },
+        "idempotencyKey": "554dc0f3-dee6-4514-8f85-9150b5ecd3b1"
+      }
+    },
+    {
+      "path": "/verses/990881/reader/notes",
+      "method": "put",
+      "body": {
+        "notes": [
+          {
+            "id": "note-2",
+            "text": "Return to the sources before revising.Synthetic iPhone review note."
+          },
+          {
+            "id": "note-1",
+            "text": "Read slowly; keep the margins open."
+          }
+        ]
+      }
+    }
+  ]
+}

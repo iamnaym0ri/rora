@@ -1,0 +1,34 @@
+{
+  "base": "33f64105f47bd1da724fb3c9b5e4a4b1751d117a",
+  "source": "cc688ebc8c7c3e79c0fe5a8be4549bce8afda64f",
+  "changed": [
+    "rora-frontend/src/blocks/features/commandPanelControlSurface.jsx",
+    "rora-frontend/src/blocks/features/commandPanelDiagnostics.jsx",
+    "rora-frontend/src/blocks/features/commandPanelOperationalSections.jsx",
+    "rora-frontend/src/commands/controlRecovery.js",
+    "rora-frontend/src/commands/governanceContract.js",
+    "rora-frontend/src/commands/pages/ChannelAccessPage.jsx",
+    "rora-frontend/src/commands/pages/ModerationReportsPage.jsx",
+    "rora-frontend/src/commands/pages/useCommandOperation.js",
+    "rora-frontend/src/commands/providers/channelHubCommands.js",
+    "rora-frontend/src/verse-reader.css"
+  ],
+  "nativeUnchanged": true,
+  "dependencyManifestsUnchanged": true,
+  "mainUIFilesChanged": [],
+  "kit": {
+    "pin": "08d5b470495d242ca0470f4aeae1956c3a074f83",
+    "filesVerified": 123,
+    "manifestSha256": "d68a789dbf4e4d387b238ea3f902a6562c8c37740bb5097e1eb0c0702d44a3a6"
+  },
+  "checks": {
+    "deltaTests": {
+      "pass": 22,
+      "fail": 0
+    },
+    "buildIsolationFiles": 17,
+    "buildOperationChecks": 18,
+    "buildFreezeChecks": 9603,
+    "ordinaryPrivateDataFindings": 0
+  }
+}

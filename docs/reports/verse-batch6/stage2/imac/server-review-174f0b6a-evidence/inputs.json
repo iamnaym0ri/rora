@@ -1,0 +1,44 @@
+[
+  {
+    "path": "docs/reports/verse-batch6/stage2/server/cp-r2-turn19.md",
+    "expected": "8c464e3a18f2eb17b44ac1937c736090ecdd456c519eb7a69894aebaeb5fc4f5",
+    "actual": "8c464e3a18f2eb17b44ac1937c736090ecdd456c519eb7a69894aebaeb5fc4f5",
+    "match": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn19-tests.txt",
+    "expected": "39415382ef7b4113608b4c9a48ab2dfd832a024e915b7c6d34b1e61897e84cf2",
+    "actual": "39415382ef7b4113608b4c9a48ab2dfd832a024e915b7c6d34b1e61897e84cf2",
+    "match": true
+  },
+  {
+    "path": "backend-logic/verseArch/templateCompiler/diversityCatalog.cjs",
+    "expected": "02c3f9ec61be3bcec497535549392672110a0632cd9b9a5b562df9bad58f51e8",
+    "actual": "02c3f9ec61be3bcec497535549392672110a0632cd9b9a5b562df9bad58f51e8",
+    "match": true
+  },
+  {
+    "path": "shared/contracts/verseCommandPanel/v1/fixtures/cp04.manifest-capabilities.json",
+    "expected": "0ba7d4e23531b08f25b81f574adc9909bab06386f7f33e17b36a87e600da5659",
+    "actual": "0ba7d4e23531b08f25b81f574adc9909bab06386f7f33e17b36a87e600da5659",
+    "match": true
+  },
+  {
+    "path": "backend-logic/tests/verseB6S2Cp04Declarations.contract.mjs",
+    "expected": "db6822be8359beffe7504cd1008f56d3769d90530077c663b25805d2c09b502c",
+    "actual": "db6822be8359beffe7504cd1008f56d3769d90530077c663b25805d2c09b502c",
+    "match": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/contracts.md",
+    "expected": "317bdf9b5edf5da6a537781661496693f15712823f00fe03d90705cb7e6e47ce",
+    "actual": "317bdf9b5edf5da6a537781661496693f15712823f00fe03d90705cb7e6e47ce",
+    "match": true
+  },
+  {
+    "path": "docs/batch6/agent-context/server.md",
+    "expected": "9fd53087b6a12c1e1d4a35378667d28f635da30ee34798ad5bb8b4a0700d5a1a",
+    "actual": "9fd53087b6a12c1e1d4a35378667d28f635da30ee34798ad5bb8b4a0700d5a1a",
+    "match": true
+  }
+]

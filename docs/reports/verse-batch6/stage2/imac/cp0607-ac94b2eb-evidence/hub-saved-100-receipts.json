@@ -1,0 +1,59 @@
+{
+  "requests": [
+    {
+      "url": "/verses/71/channels/20",
+      "method": "patch",
+      "body": {
+        "name": "generalXYZ",
+        "topic": "Welcome",
+        "write_policy": "members",
+        "read_policy": "members",
+        "posting_mode": "free"
+      }
+    },
+    {
+      "freshRooms": [
+        {
+          "id": 10,
+          "name": "Reading room",
+          "topic": "A place for discussion",
+          "channels": [
+            {
+              "id": 20,
+              "name": "generalXYZ",
+              "slug": "general",
+              "topic": "Welcome",
+              "kind": "text",
+              "read_policy": "members",
+              "write_policy": "members",
+              "posting_mode": "free"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "data": {
+    "commentsMembersOnly": false,
+    "rooms": [
+      {
+        "id": 10,
+        "name": "Reading room",
+        "topic": "A place for discussion",
+        "channels": [
+          {
+            "id": 20,
+            "name": "generalXYZ",
+            "slug": "general",
+            "topic": "Welcome",
+            "kind": "text",
+            "read_policy": "members",
+            "write_policy": "members",
+            "posting_mode": "free"
+          }
+        ]
+      }
+    ]
+  },
+  "operations": []
+}

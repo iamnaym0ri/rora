@@ -1,0 +1,40 @@
+{
+  "restored": true,
+  "left": false,
+  "persona": {
+    "id": 9601,
+    "user_id": 1001,
+    "verse_id": 9700,
+    "versetype": "self_verse",
+    "username": "mara_vale",
+    "membership": {
+      "role": "member",
+      "status": "active",
+      "metadata": {}
+    },
+    "profiledata": {
+      "username": "mara_vale",
+      "name": "Mara Vale",
+      "displayName": "Mara Vale"
+    }
+  },
+  "entryPersona": {
+    "id": 9601,
+    "user_id": 1001,
+    "verse_id": 9700,
+    "versetype": "self_verse",
+    "username": "mara_vale",
+    "membership": {
+      "role": "member",
+      "status": "active",
+      "metadata": {}
+    },
+    "profiledata": {
+      "username": "mara_vale",
+      "name": "Mara Vale",
+      "displayName": "Mara Vale"
+    }
+  },
+  "path": "/verse/gallery-homerail-whitecube-owner-v2/feed",
+  "samePersona": true
+}

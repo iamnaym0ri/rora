@@ -1,0 +1,267 @@
+{
+  "at": "2026-10-27T02:03:30.937Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&variant=not-applied",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "2px solid rgb(239, 220, 174)",
+    "boxShadow": "none"
+  },
+  "body": "CP-06/07 isolated fixture\nCommand Panel\nOverview\nOverview\n\nYour Verse at a glance.\n\nNeeds your attention\nReports needing you\n1\nSetup steps left\n3\nIn this Verse\n2\nTOPICS\n2\nWORKS\n1\nREPORTS NEEDING YOU\nOct 22, 2026 at 4:00 AM\nLAST TIME SOMETHING HAPPENED\n3\nPEOPLE HERE\nCreate\nPublish a new work\nOpen the work composer to publish an essay, paper, note, or archive record.\nManage\nResources\nContent and identity\nMembers\nAbout\nComments on Main\n\nApplies to comments on this Verse\u2019s posts in Rora Main. Reader and Showcase discussions keep their own access rules.\n\nRequire Verse membership\n\nMain comments still follow the post\u2019s audience. Your change was not applied.",
+  "statuses": [
+    {
+      "text": "Main comments still follow the post\u2019s audience. Your change was not applied.",
+      "rect": {
+        "x": 18,
+        "y": 810.5,
+        "width": 378,
+        "height": 42,
+        "top": 810.5,
+        "right": 396,
+        "bottom": 852.5,
+        "left": 18
+      }
+    }
+  ],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 6,
+        "width": 44,
+        "height": 44,
+        "top": 6,
+        "right": 56,
+        "bottom": 50,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 6,
+        "width": 44,
+        "height": 44,
+        "top": 6,
+        "right": 402,
+        "bottom": 50,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 59,
+        "width": 341,
+        "height": 42,
+        "top": 59,
+        "right": 391,
+        "bottom": 101,
+        "left": 50
+      }
+    },
+    {
+      "label": null,
+      "text": "Reports needing you1",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": -397.609375,
+        "width": 378,
+        "height": 74,
+        "top": -397.609375,
+        "right": 396,
+        "bottom": -323.609375,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Setup steps left3",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": -323.609375,
+        "width": 378,
+        "height": 73,
+        "top": -323.609375,
+        "right": 396,
+        "bottom": -250.609375,
+        "left": 18
+      }
+    },
+    {
+      "label": "Refresh overview",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 185,
+        "y": -174.046875,
+        "width": 44,
+        "height": 44,
+        "top": -174.046875,
+        "right": 229,
+        "bottom": -130.046875,
+        "left": 185
+      }
+    },
+    {
+      "label": null,
+      "text": "Publish a new workOpen the work composer to publish an essay, paper, note, or archive record.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 201.71875,
+        "width": 378,
+        "height": 91.375,
+        "top": 201.71875,
+        "right": 396,
+        "bottom": 293.09375,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Resources",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 345.46875,
+        "width": 378,
+        "height": 64,
+        "top": 345.46875,
+        "right": 396,
+        "bottom": 409.46875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Content and identity",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 409.46875,
+        "width": 378,
+        "height": 64,
+        "top": 409.46875,
+        "right": 396,
+        "bottom": 473.46875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 473.46875,
+        "width": 378,
+        "height": 64,
+        "top": 473.46875,
+        "right": 396,
+        "bottom": 537.46875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "About",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 537.46875,
+        "width": 378,
+        "height": 64,
+        "top": 537.46875,
+        "right": 396,
+        "bottom": 601.46875,
+        "left": 18
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 740.84375,
+        "width": 24,
+        "height": 24,
+        "top": 740.84375,
+        "right": 42,
+        "bottom": 764.84375,
+        "left": 18
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "url": "/verses/71/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "analytics",
+        "window": "7d"
+      }
+    },
+    {
+      "url": "/rora/main/verses/71/engagement-settings",
+      "method": "get"
+    },
+    {
+      "url": "/rora/main/verses/71/engagement-settings",
+      "method": "patch",
+      "body": {
+        "commentsMembersOnly": true
+      }
+    },
+    {
+      "url": "/rora/main/verses/71/engagement-settings",
+      "method": "get"
+    }
+  ],
+  "operations": []
+}

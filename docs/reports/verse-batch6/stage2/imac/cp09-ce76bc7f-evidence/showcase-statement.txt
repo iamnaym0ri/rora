@@ -1,0 +1,9 @@
+{"capture": "s1-current-statement", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgba(255, 255, 255, 0.92)", "boxShadow": "none"}}
+{"capture": "s1-statement-keyboard", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "TEXTAREA", "rect": {"x": 16, "y": 268.0625, "width": 382, "height": 96, "top": 268.0625, "right": 398, "bottom": 364.0625, "left": 16}, "outline": "3px none rgb(14, 14, 15)", "boxShadow": "rgba(232, 234, 240, 0.16) 0px 0px 0px 3px"}}
+{"capture": "s1-statement-saved", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "DIV", "rect": {"x": 0, "y": 48, "width": 414, "height": 814, "top": 48, "right": 414, "bottom": 862, "left": 0}, "outline": "3px none rgb(14, 14, 15)", "boxShadow": "none"}}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/showcase-statement.py", line 6, in <module>
+    command('statement','showcase:edit-statement');snap('s1-statement-reopen');check('statement retained on reopen',"return document.querySelector('#sw-wall-statement').value.includes('iPhone checked.');")
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/flow.py", line 45, in command
+    if actual!=query:raise Exception('Native query edit differs: '+repr(actual))
+Exception: Native query edit differs: ''

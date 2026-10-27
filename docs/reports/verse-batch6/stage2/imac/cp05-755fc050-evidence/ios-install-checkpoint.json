@@ -1,0 +1,108 @@
+{
+  "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+  "base": "3c2f91942895f242e59778b71b66d96ba0c0dd0d",
+  "ordinary": {
+    "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+    "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "zipSha256": "5888683640539917183880857304250ea64b0724458db2785cf5dc2b42bf150c",
+    "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0",
+    "host": "app.rorasocial.com",
+    "fixtureAbsent": true,
+    "assets": 152
+  },
+  "fixture": {
+    "client": "755fc0508d7913c6d3e18ad94a4e54aab6281685",
+    "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "zipSha256": "3399567e8ee18dc3cabcd4e6b78b8a285733e3c4c1fbff8c70af1ab43b9f6030",
+    "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0",
+    "host": "b6-reader-fixture.local",
+    "config": {
+      "appId": "com.rorasocial.app",
+      "appName": "Rora",
+      "webDir": "dist-mobile",
+      "zoomEnabled": false,
+      "server": {
+        "hostname": "localhost",
+        "androidScheme": "https",
+        "iosScheme": "capacitor",
+        "cleartext": false
+      },
+      "android": {
+        "allowMixedContent": false
+      },
+      "ios": {
+        "contentInset": "never"
+      },
+      "plugins": {
+        "CapacitorCookies": {
+          "enabled": false
+        },
+        "CapacitorHttp": {
+          "enabled": false
+        },
+        "PushNotifications": {
+          "presentationOptions": [
+            "badge",
+            "sound",
+            "banner",
+            "list"
+          ]
+        },
+        "SystemBars": {
+          "insetsHandling": "disable"
+        }
+      },
+      "packageClassList": [
+        "AppPlugin",
+        "CAPBrowserPlugin",
+        "CAPCameraPlugin",
+        "FilesystemPlugin",
+        "PushNotificationsPlugin",
+        "SharePlugin"
+      ]
+    },
+    "assets": 107,
+    "hostNote": "SceneDelegate uses RoraWebViewHost; initial assertion that generic cap config hostname should match was incorrect; no device install preceded correction."
+  },
+  "installed": "fixture-bundled.app from retry a2; confirmed devicectl URL equal fixture-install.json",
+  "ordinaryInstalled": false,
+  "ordinaryInstallOutstanding": true,
+  "nativeReviewCompletedOnFixture": true,
+  "reviewHandoffOutstanding": true,
+  "preservation": {
+    "at": "2026-10-26T22:50:39.362314+00:00",
+    "method": "read-only devicectl copy; SQLite mode=ro; hash-only publication",
+    "accounts": [
+      28
+    ],
+    "counts": {
+      "drafts": 3,
+      "actions": 3,
+      "mutations": 0
+    },
+    "rows": 6,
+    "journalHash": "eaa5cfb7a44a336be376c9f0e20ee00ae96a9cd707c7409aaf6c708c43747070",
+    "allRowsUnchangedByExactWholeJournal": true,
+    "pushHashes": {
+      "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e",
+      "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+      "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+      "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3"
+    },
+    "pushUnchanged": true,
+    "durableRecords": [
+      {
+        "recordSha256": "7a0fe58419c13d005186f14ed6af6a3fa5881c64a6b8de27af680bf98d854c04",
+        "containsExactWorkingJournal": true,
+        "matchingEncodings": [
+          "utf-8"
+        ]
+      }
+    ],
+    "privateSnapshot": ".b6-builds/cp05-755fc050-artifacts/private/webkit-a3-before-ordinary"
+  },
+  "blocker": "CP05-IOS-OWNER-USE-01",
+  "automationStopped": true,
+  "lockHolder": null,
+  "acceptance": null
+}

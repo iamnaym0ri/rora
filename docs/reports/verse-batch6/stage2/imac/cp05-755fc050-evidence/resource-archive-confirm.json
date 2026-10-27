@@ -1,0 +1,348 @@
+{
+  "at": "2026-10-26T22:36:41.715Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=hub",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 30,
+      "y": 463.6875,
+      "width": 354,
+      "height": 26.5,
+      "top": 463.6875,
+      "right": 384,
+      "bottom": 490.1875,
+      "left": 30
+    },
+    "outline": "3px none rgb(255, 255, 255)",
+    "boxShadow": "none"
+  },
+  "body": "CP-05 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nResource\n\nSaved in the library.\n\nPhone notes\n\nText note \u00b7 Members\n\nA synthetic note retained across the task.\nStatus\nactive\nModeration\nclean\nCreated\nOct 25, 2026\nUpdated\nOct 25, 2026\nWhere it\u2019s used\nThis isn\u2019t placed anywhere in the Verse yet.\nAttach to shared shelf\nArchive\nRemove from library\nArchive hides this resource and keeps its file for Restore. Remove from library deletes the stored file and its placements and cannot be undone.\nArchive this resource?\n\nIt leaves the library and its shelves. Its file is kept; use Archived resources to restore it.\n\nCancel\nConfirm",
+  "statuses": [
+    {
+      "text": "Saved in the library.",
+      "rect": {
+        "x": 20,
+        "y": 243,
+        "width": 374,
+        "height": 24,
+        "top": 243,
+        "right": 394,
+        "bottom": 267,
+        "left": 20
+      }
+    }
+  ],
+  "controls": [
+    {
+      "label": null,
+      "text": "resources",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 44,
+        "width": 75.796875,
+        "height": 20,
+        "top": 44,
+        "right": 75.796875,
+        "bottom": 64,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "appearance",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 75.796875,
+        "y": 44,
+        "width": 85.625,
+        "height": 20,
+        "top": 44,
+        "right": 161.421875,
+        "bottom": 64,
+        "left": 75.796875
+      }
+    },
+    {
+      "label": null,
+      "text": "lifecycle",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 161.421875,
+        "y": 44,
+        "width": 67.25,
+        "height": 20,
+        "top": 44,
+        "right": 228.671875,
+        "bottom": 64,
+        "left": 161.421875
+      }
+    },
+    {
+      "label": null,
+      "text": "services",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 228.671875,
+        "y": 44,
+        "width": 67.6875,
+        "height": 20,
+        "top": 44,
+        "right": 296.359375,
+        "bottom": 64,
+        "left": 228.671875
+      }
+    },
+    {
+      "label": null,
+      "text": "member",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 296.359375,
+        "y": 44,
+        "width": 67.046875,
+        "height": 20,
+        "top": 44,
+        "right": 363.40625,
+        "bottom": 64,
+        "left": 296.359375
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 191,
+        "width": 44,
+        "height": 44,
+        "top": 191,
+        "right": 64,
+        "bottom": 235,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Attach to shared shelf",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 616.109375,
+        "width": 185.125,
+        "height": 46,
+        "top": 616.109375,
+        "right": 205.125,
+        "bottom": 662.109375,
+        "left": 20
+      }
+    },
+    {
+      "label": "Edit resource",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 217.125,
+        "y": 617.109375,
+        "width": 44,
+        "height": 44,
+        "top": 617.109375,
+        "right": 261.125,
+        "bottom": 661.109375,
+        "left": 217.125
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 273.125,
+        "y": 616.109375,
+        "width": 101.28125,
+        "height": 46,
+        "top": 616.109375,
+        "right": 374.40625,
+        "bottom": 662.109375,
+        "left": 273.125
+      }
+    },
+    {
+      "label": null,
+      "text": "Remove from library",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 674.109375,
+        "width": 192.625,
+        "height": 46,
+        "top": 674.109375,
+        "right": 212.625,
+        "bottom": 720.109375,
+        "left": 20
+      }
+    },
+    {
+      "label": "Report resource",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 816.109375,
+        "width": 44,
+        "height": 44,
+        "top": 816.109375,
+        "right": 64,
+        "bottom": 860.109375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Cancel",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 30,
+        "y": 498.1875,
+        "width": 354,
+        "height": 26.5,
+        "top": 498.1875,
+        "right": 384,
+        "bottom": 524.6875,
+        "left": 30
+      }
+    },
+    {
+      "label": null,
+      "text": "Confirm",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 30,
+        "y": 463.6875,
+        "width": 354,
+        "height": 26.5,
+        "top": 463.6875,
+        "right": 384,
+        "bottom": 490.1875,
+        "left": 30
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 783,
+        "top": 113,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 799,
+      "clientHeight": 783
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "post",
+      "url": "/verses/71/resources",
+      "body": {
+        "resource_type": "text",
+        "title": "Phone notes",
+        "visibility": "members",
+        "description": "A synthetic note retained across the task.",
+        "metadata": {
+          "body": "A synthetic note retained across the task."
+        },
+        "scope_type": "verse"
+      },
+      "operationId": "5248dd2b-c86b-42fc-9302-0006a535e9fb"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources/165",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources/165/links",
+      "body": {}
+    },
+    {
+      "method": "post",
+      "url": "/verses/71/resources/165/links",
+      "body": {
+        "scope_type": "verse"
+      }
+    },
+    {
+      "method": "delete",
+      "url": "/verses/71/resources/165/links/link-1",
+      "body": {}
+    }
+  ],
+  "operations": []
+}

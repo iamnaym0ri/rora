@@ -1,0 +1,404 @@
+{
+  "at": "2026-10-27T02:56:13.947Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/night-margins?section=curator",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BUTTON",
+    "rect": {
+      "x": 50,
+      "y": 523.71875,
+      "width": 152,
+      "height": 46,
+      "top": 523.71875,
+      "right": 202,
+      "bottom": 569.71875,
+      "left": 50
+    },
+    "outline": "3px none rgb(255, 255, 255)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nResults for \"edit curator\"\nRecipe controls\nR\nEdit curator profile\nOWNER\nWrite the curator biography and links shown on the Curator page.\nSkip to the archive\nNight Margins\nArchive\nSaved\nReferences\nCurator\nE\nCURATOR\nE. Marchetti\n\nThe working archive\n\nShare archive\nEdit archive identity\nEdit curator profile\n\nYou have not written a curator biography yet. Add one from Edit curator profile.\n\nCurator favourites\n1\nThe shape of a quiet morning\n2\nA place for thought 2\n18\nWORKS LOADED\n1\nTOPICS LOADED\n5\nREFERENCES LOADED\n1\nFEATURED LOADED\nRora is temporarily unavailable\n\nWe\u2019re having trouble on our side. Please try again shortly.\n\nTry again\nClose",
+  "statuses": [
+    {
+      "text": "",
+      "rect": {
+        "x": 20,
+        "y": 193,
+        "width": 1,
+        "height": 1,
+        "top": 193,
+        "right": 21,
+        "bottom": 194,
+        "left": 20
+      }
+    },
+    {
+      "text": "",
+      "rect": {
+        "x": 207,
+        "y": 569.71875,
+        "width": 1,
+        "height": 1,
+        "top": 569.71875,
+        "right": 208,
+        "bottom": 570.71875,
+        "left": 207
+      }
+    }
+  ],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "edit curator",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": null,
+      "text": "REdit curator profileownerWrite the curator biography and links shown on the Curator page.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 271.1875,
+        "width": 378,
+        "height": 88.59375,
+        "top": 271.1875,
+        "right": 396,
+        "bottom": 359.78125,
+        "left": 18
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 2,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 46,
+        "bottom": 98,
+        "left": 2
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 110,
+        "width": 93.984375,
+        "height": 44,
+        "top": 110,
+        "right": 105.984375,
+        "bottom": 154,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Saved",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 107.984375,
+        "y": 110,
+        "width": 77.78125,
+        "height": 44,
+        "top": 110,
+        "right": 185.765625,
+        "bottom": 154,
+        "left": 107.984375
+      }
+    },
+    {
+      "label": null,
+      "text": "References",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 187.765625,
+        "y": 110,
+        "width": 118.28125,
+        "height": 44,
+        "top": 110,
+        "right": 306.046875,
+        "bottom": 154,
+        "left": 187.765625
+      }
+    },
+    {
+      "label": null,
+      "text": "Curator",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 308.046875,
+        "y": 110,
+        "width": 93.984375,
+        "height": 44,
+        "top": 110,
+        "right": 402.03125,
+        "bottom": 154,
+        "left": 308.046875
+      }
+    },
+    {
+      "label": null,
+      "text": "Share archive",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 39,
+        "y": 453.6875,
+        "width": 44,
+        "height": 44,
+        "top": 453.6875,
+        "right": 83,
+        "bottom": 497.6875,
+        "left": 39
+      }
+    },
+    {
+      "label": null,
+      "text": "Edit archive identity",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 91,
+        "y": 453.6875,
+        "width": 44,
+        "height": 44,
+        "top": 453.6875,
+        "right": 135,
+        "bottom": 497.6875,
+        "left": 91
+      }
+    },
+    {
+      "label": null,
+      "text": "Edit curator profile",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 143,
+        "y": 453.6875,
+        "width": 197,
+        "height": 44,
+        "top": 453.6875,
+        "right": 340,
+        "bottom": 497.6875,
+        "left": 143
+      }
+    },
+    {
+      "label": null,
+      "text": "1The shape of a quiet morning",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 39,
+        "y": 631.46875,
+        "width": 336,
+        "height": 46,
+        "top": 631.46875,
+        "right": 375,
+        "bottom": 677.46875,
+        "left": 39
+      }
+    },
+    {
+      "label": null,
+      "text": "2A place for thought 2",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 39,
+        "y": 685.46875,
+        "width": 336,
+        "height": 46,
+        "top": 685.46875,
+        "right": 375,
+        "bottom": 731.46875,
+        "left": 39
+      }
+    },
+    {
+      "label": null,
+      "text": "Try again",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 523.71875,
+        "width": 152,
+        "height": 46,
+        "top": 523.71875,
+        "right": 202,
+        "bottom": 569.71875,
+        "left": 50
+      }
+    },
+    {
+      "label": null,
+      "text": "Close",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 212,
+        "y": 523.71875,
+        "width": 152,
+        "height": 46,
+        "top": 523.71875,
+        "right": 364,
+        "bottom": 569.71875,
+        "left": 212
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/night-margins"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/990881"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/runtime"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/operational-telemetry"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/990881/operational-telemetry/command-results"
+    },
+    {
+      "method": "PUT",
+      "path": "/verses/990881/reader/curator/favourites"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/recipeState"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings",
+    "/verses/990881/operational-telemetry"
+  ]
+}

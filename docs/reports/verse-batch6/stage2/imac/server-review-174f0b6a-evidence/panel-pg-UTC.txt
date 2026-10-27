@@ -1,0 +1,333 @@
+(node:21014) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21014) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("./tests/helpers/imac-pg-loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+[17:07:28.839] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+(node:21014) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-174f0b6a/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[17:07:29.251] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+The files belonging to this database system will be owned by user "josh".
+This user must also own the server process.
+
+
+The database cluster will be initialized with locale "en_US.UTF-8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-cp09-a8X5xd ... ok
+creating subdirectories ...
+ok
+
+selecting dynamic shared memory implementation ...
+posix
+selecting default "max_connections" ...
+100
+selecting default "shared_buffers" ...
+128MB
+selecting default time zone ...
+UTC
+creating configuration files ...
+ok
+running bootstrap script ...
+ok
+
+performing post-bootstrap initialization ...
+ok
+syncing data to disk ...
+ok
+
+Success. You can now start the database server using:
+
+    '/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/@embedded-postgres/darwin-x64/native/bin/pg_ctl' -D /var/folders/k8/wwx6650x7478h9n59pvzg3f00000gp/T/imac-ad8-b6s2-cp09-a8X5xd -l logfile start
+
+
+2026-10-26 17:07:31.746 UTC [21027] LOG:  starting PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+
+2026-10-26 17:07:31.747 UTC [21027] LOG:  listening on IPv4 address "127.0.0.1", port 58988
+
+2026-10-26 17:07:31.748 UTC [21027] LOG:  listening on Unix socket "/tmp/.s.PGSQL.58988"
+
+2026-10-26 17:07:31.753 UTC [21033] LOG:  database system was shut down at 2026-10-26 17:07:31 UTC
+
+2026-10-26 17:07:31.756 UTC [21027] LOG:  database system is ready to accept connections
+
+IMAC ENGINE PostgreSQL 18.4 on x86_64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+2026-10-26 17:07:31.902 UTC [21038] ERROR:  relation "verse_hub_events" does not exist at character 13
+2026-10-26 17:07:31.902 UTC [21038] STATEMENT:  INSERT INTO "verse_hub_events" ("user_id", "verse_key", "event_type", "surface", "context", "created_at") VALUES ($1, $2, $3, $4, $5, $6)
+
+[17:07:31.902] ERROR: verseEventModel insertEvent failed
+    service: "rora-backend"
+    userId: 21
+    verseKey: "cp09_hub"
+    eventType: "leave"
+    surface: "leaveVerse"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+[17:07:31.902] WARN: Verse event partial write failure
+    service: "rora-backend"
+    context: "recordEvent.partialWrite"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+[17:07:31.903] WARN: Verse event side-write suppressed
+    service: "rora-backend"
+    context: "recordEventSafe"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+[17:07:31.903] WARN: Verse leave recommendation signal was not recorded
+    service: "rora-backend"
+    userId: 21
+    verseId: 81
+    verseType: "cp09_hub"
+[17:07:31.921] WARN: Lifecycle notice fan-out failed
+    service: "rora-backend"
+    verseId: 81
+    nextStatus: "archived"
+    where: "verseLifecycle.notice"
+    err: {
+      "type": "TypeError",
+      "frames": [
+        "at emitVerseLifecycleChanged (inboxService.js:1184:6)",
+        "at writeStatus (verseLifecycleService.js:254:17)",
+        "at async (verseLifecycleRoutes.js:103:20)"
+      ]
+    }
+[17:07:31.924] ERROR: Failed to resolve verse ID by name
+    service: "rora-backend"
+    context: "resolveVerseIdByName"
+    err: {
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+    }
+[17:07:31.924] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793034451923_3966fc640b43c"
+    where: "verse.validateVerseIdName"
+    userId: 7
+    extra: {
+      "verseId": "81",
+      "verseName": "cp09hub"
+    }
+    ts: "2026-10-26T17:07:31.924Z"
+    err: {
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+    }
+[17:07:31.925] ERROR: Failed to resolve verse ID by name
+    service: "rora-backend"
+    context: "resolveVerseIdByName"
+    err: {
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+    }
+[17:07:31.925] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793034451924_9e3007b0d3bb3"
+    where: "verse.validateVerseIdName"
+    userId: 22
+    extra: {
+      "verseId": "81",
+      "verseName": "cp09hub"
+    }
+    ts: "2026-10-26T17:07:31.925Z"
+    err: {
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+    }
+[17:07:31.926] ERROR: Failed to resolve verse ID by name
+    service: "rora-backend"
+    context: "resolveVerseIdByName"
+    err: {
+      "type": "Error",
+      "code": "PGRST116",
+      "frames": []
+    }
+[17:07:31.932] WARN: Lifecycle notice fan-out failed
+    service: "rora-backend"
+    verseId: 81
+    nextStatus: "active"
+    where: "verseLifecycle.notice"
+    err: {
+      "type": "TypeError",
+      "frames": [
+        "at emitVerseLifecycleChanged (inboxService.js:1184:6)",
+        "at writeStatus (verseLifecycleService.js:254:17)",
+        "at async (verseLifecycleRoutes.js:118:20)"
+      ]
+    }
+2026-10-26 17:07:31.958 UTC [21038] ERROR:  relation "user_profiles" does not exist at character 42
+2026-10-26 17:07:31.958 UTC [21038] STATEMENT:  SELECT "user_id", "profile_picture" FROM "user_profiles" WHERE "user_id"::text = ANY($1::text[])
+
+[17:07:31.959] WARN: Invite creator lookup failed; list falls back to ids
+    service: "rora-backend"
+    verseId: 81
+    context: "listVerseInvites.creators"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "frames": []
+    }
+2026-10-26 17:07:32.059 UTC [21038] ERROR:  relation "moderation_subject_state" does not exist at character 50
+2026-10-26 17:07:32.059 UTC [21038] STATEMENT:  SELECT "visibility_state", "decision_state" FROM "moderation_subject_state" WHERE "subject_type" = $1 AND "subject_id" = $2
+
+2026-10-26 17:07:32.060 UTC [21038] ERROR:  relation "moderation_subject_state" does not exist at character 13
+2026-10-26 17:07:32.060 UTC [21038] STATEMENT:  INSERT INTO "moderation_subject_state" ("subject_type", "subject_id", "origin_architecture", "verse_type", "owner_user_id", "visibility_state", "decision_state", "reason_codes", "confidence_scores", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT ("subject_type", "subject_id") DO UPDATE SET "origin_architecture" = EXCLUDED."origin_architecture", "verse_type" = EXCLUDED."verse_type", "owner_user_id" = EXCLUDED."owner_user_id", "visibility_state" = EXCLUDED."visibility_state", "decision_state" = EXCLUDED."decision_state", "reason_codes" = EXCLUDED."reason_codes", "confidence_scores" = EXCLUDED."confidence_scores", "updated_at" = EXCLUDED."updated_at"
+
+2026-10-26 17:07:32.082 UTC [21038] ERROR:  relation "verse_resource_links" does not exist at character 13
+2026-10-26 17:07:32.082 UTC [21038] STATEMENT:  DELETE FROM "verse_resource_links" WHERE "verse_id" = $1 AND "scope_type" = $2 AND "scope_id" = $3 RETURNING "id"
+
+2026-10-26 17:07:32.115 UTC [21027] LOG:  received fast shutdown request
+
+2026-10-26 17:07:32.118 UTC [21027] LOG:  aborting any active transactions
+
+2026-10-26 17:07:32.119 UTC [21027] LOG:  background worker "logical replication launcher" (PID 21036) exited with exit code 1
+
+2026-10-26 17:07:32.120 UTC [21031] LOG:  shutting down
+
+2026-10-26 17:07:32.120 UTC [21031] LOG:  checkpoint starting: shutdown immediate
+
+2026-10-26 17:07:32.188 UTC [21031] LOG:  checkpoint complete: wrote 265 buffers (1.6%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.007 s, sync=0.057 s, total=0.069 s; sync files=167, longest=0.003 s, average=0.001 s; distance=1295 kB, estimate=1295 kB; lsn=0/18CB1E8, redo lsn=0/18CB1E8
+
+2026-10-26 17:07:32.194 UTC [21027] LOG:  database system is shut down
+
+PASS L1 the owner can't leave: 403 VERSE_OWNER_CANNOT_LEAVE, no write
+     {"message":"Verse owners cannot leave their own verse.","code":"VERSE_OWNER_CANNOT_LEAVE"}
+PASS L2 a member leaves: 200; the answer's purgeAfter / canRejoinBefore are the stored purge_after
+     {"message":"Verse left successfully","verseKey":"cp09_hub","deactivatedAt":"2026-10-26T17:07:31.894Z","purgeAfter":"2026-11-25T17:07:31.894Z","canRejoinBefore":"2026-11-25T17:07:31.894Z"}
+PASS L3 fresh read: membership inactive; persona dormant with purge_after = left + exactly 30 days; reason kept
+     30 calendar days: true; 720 h in session zone UTC
+PASS L4 the persona's profile and settings are kept while dormant
+PASS L5 a second Leave: 400 already deactivated, no write
+     {"message":"This verse is already deactivated"}
+PASS L6 the purge script's selection: not on day 29, yes on day 31
+PASS L7 rejoin inside the window (live ensure_self_verse_identity_v1): the same persona 721, timer cleared, profile kept, membership active
+PASS A1 a moderator can't archive: 403 not_verse_owner, no write, still active
+     {"ok":false,"code":"not_verse_owner","error":"Only the Verse owner can change its lifecycle state"}
+PASS A2 the owner archives: 200 archived (from active, changed); fresh read archived
+     {"ok":true,"verseId":81,"slug":"cp09hub","status":"archived","previousStatus":"active","changed":true}
+PASS A3 archive changes one column: memberships, personas and every other Verse column read back identical
+PASS A4 one owner audit row: active → archived, actor the owner
+     [{"action_type":"owner.lifecycle.archived","actor_user_id":7,"before_state":{"status":"active"},"after_state":{"status":"archived"}}]
+PASS A5 enter after archive is refused for the owner AND a member, with no write
+     owner 400 "Invalid verse name"; member 400 "Invalid verse name"
+PASS A6 the slug no longer resolves (routing excludes archived Verses)
+PASS A7 the archived list: the owner sees it; a member's list is empty
+PASS A8 restore: 200 active (from archived); fresh read active; the slug resolves again
+     {"ok":true,"verseId":81,"slug":"cp09hub","status":"active","previousStatus":"archived","changed":true}
+PASS A9 a repeated restore is idempotent: 200 changed=false, no write, no second audit row
+     {"ok":true,"verseId":81,"slug":"cp09hub","status":"active","previousStatus":"active","changed":false}
+PASS R1 removing a held role unconfirmed: 409 ROLE_IN_USE (helper, 1 holder) through apply_verse_custom_roles_v1; nothing written
+     {"error":"Members hold this role. Confirm removing it; they stay in the Verse as members.","code":"ROLE_IN_USE","roles":[{"id":"helper","label":"Helper","holderCount":1}],"traceId":"tr_1793034451936_cdb382d5ca551"}
+PASS R2 confirmed: 200 completed, clearedHolders {helper: 1}
+     {"roles":[{"id":"curator","label":"Curator","capabilities":["verse.resources.manage"]}],"removedRoleIds":["helper"],"clearedHolders":{"helper":1},"outcome":{"state":"completed","applied":["roles_saved","removed_role_cleared_from_holders"],"notApplied":[]},"limit":8,"grantableCapabilities":[{"key":"verse.access.manage","label":"Create and revoke invite links","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.analytics.view","label":"Read Verse analytics","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.chat.write","label":"Post in Verse chat","grantedByStanding":false,"requiresActiveMembership":true,"recipeApplicable":true},{"key":"verse.diagnostics.view","label":"Read this Verse's health and diagnostics","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.members.moderate","label":"Mute, unmute and remove members","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.members.view","label":"See the member roster","grantedByStanding":true,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.moderation.report","label":"Report content","grantedByStanding":true,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.moderation.resolve","label":"Resolve moderation reports","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.moderation.review","label":"Read the moderation queue","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true},{"key":"verse.recipe.configure","label":"Configure recipe controls","grantedByStanding":false,"requiresActiveMembership":true,"recipeApplicable":true},{"key":"verse.resources.manage","label":"Create, edit and remove Verse resources","grantedByStanding":false,"requiresActiveMembership":true,"recipeApplicable":true},{"key":"verse.resources.view","label":"Read Verse resources","grantedByStanding":true,"requiresActiveMembership":true,"recipeApplicable":true},{"key":"verse.services.view","label":"See attached services","grantedByStanding":false,"requiresActiveMembership":false,"recipeApplicable":true}],"traceId":"tr_1793034451941_48800e3607454"}
+PASS R3 fresh read: governance roles = [curator], other governance keys kept
+PASS R4 fresh read: the holder stays an active member; custom_role cleared in place; the owner-only note kept
+     {"mute_note":"owner-only note","role_changed_at":"2026-10-26T17:07:31.945608+00:00","role_changed_by":7,"custom_role_previous":"helper"}
+PASS R5 one owner audit row for the saved change (none for the refused one), naming the removed id and the cleared holder
+     [{"action_type":"owner.governance.changed","actor_user_id":7,"metadata":{"cleared_holders":{"helper":1},"removed_role_ids":["helper"],"uncleared_holders":{}}}]
+PASS R6 GET /roles reads back [curator] with a counted holderCount (0), not unknown
+     [{"id":"curator","label":"Curator","capabilities":["verse.resources.manage"],"holderCount":0}]
+PASS I1 the owner mints an invite: 201 with the link; the row stores only the hash and tail (token NULL), expiring in ~7 days
+     {"status":201,"row":{"id":1,"token":null,"token_tail":"H9DObE","expires_at":"2026-11-02T17:07:31.953Z","revoked_at":null}}
+PASS I2 the owner's fresh list shows it, and carries no token or hash
+     {"status":200,"n":1}
+PASS I3 a plain member can't mint: 403, no write
+     {"error":"You do not have permission to manage invites for this verse","traceId":"tr_1793034451959_97f68e508d157"}
+PASS I4 revoke: 200 and revoked_at reads back; revoking again is idempotent (already revoked, no write)
+     {"first":"Invite revoked","again":"Invite already revoked"}
+PASS I5 an invite of another Verse can't be revoked from this one: 404, no write
+     {"error":"Invite not found","traceId":"tr_1793034451966_43767c0c3c224"}
+PASS D1 the review-only custom role reads the queue (200) and sees the report
+     {"status":200,"n":1}
+PASS D2 it can't decide: 403 MODERATION_RESOLVE_REQUIRED, no write, the row reads back unchanged
+     {"error":"Only owner or mod can update reports","code":"MODERATION_RESOLVE_REQUIRED","reason":"not_authorized","traceId":"tr_1793034451974_a9ec8a590dbfa"}
+PASS D3 the moderator resolves it: 200; the row reads back resolved, by the moderator, with the note; one action row
+     {"status":200,"row":{"status":"resolved","resolved_at":"2026-10-26T17:07:31.977Z","resolved_by":23,"resolution_note":"Spoke to them.","updated_at":"2026-10-26T17:07:31.969Z"}}
+PASS D4 the same decision again by the same moderator (a lost answer): 200 replayed, no write; who and when are kept; still one action row
+     {"status":200,"replayed":true,"writes":[]}
+PASS D4b the same status from another person is not a replay of their decision: 409 REVISION_CONFLICT with the committed report, no write (iMac SR-EE2-02)
+     {"status":409,"code":"REVISION_CONFLICT"}
+PASS D5 a resolved report can't be reopened: 409 invalid_transition, the row unchanged
+     {"error":"Cannot transition resolved → reviewing","reason":"invalid_transition","available":true,"traceId":"tr_1793034451987_3b7bd5940c9a2"}
+PASS D6 the owner's note is saved (201) and reads back in that member's history only; the page is complete
+     {"note":201,"n":1,"complete":true,"error":null}
+PASS D7 notes and history are the owner's: a moderator can't read the history (403) or write a note (403, no write)
+     {"history":403,"note":403}
+PASS D8 a delayed 'resolved' after the owner's committed resolution: 409 REVISION_CONFLICT; the row reads back resolved by the owner with one action
+     {"winner":200,"late":409,"code":"REVISION_CONFLICT","row":{"status":"resolved","resolved_by":7},"actions":1}
+PASS D9 a delayed 'dismissed' after the owner's committed resolution: 409 REVISION_CONFLICT; the row reads back resolved by the owner with one action
+     {"winner":200,"late":409,"code":"REVISION_CONFLICT","row":{"status":"resolved","resolved_by":7},"actions":1}
+PASS D10 a resolve-only custom role (no review) can't decide: 403 MODERATION_REVIEW_REQUIRED, no write
+     {"error":"Only owner or mod can update reports","code":"MODERATION_REVIEW_REQUIRED","reason":"not_authorized","traceId":"tr_1793034452016_5a828b1b91241"}
+PASS M1 the owner times a member out: the membership reads back muted_until (~30 min) and stays active; one audit row
+     {"metadata":{"muted_at":"2026-10-26T17:07:32.020Z","muted_by":7,"muted_until":"2026-10-26T17:37:32.020Z"}}
+PASS M2 O7: a moderator acting on another moderator is refused 403 rank_peer_or_higher, with no write
+     {"ok":false,"code":403,"error":"Moderators can't act on other moderators. Ask the owner.","reason":"rank_peer_or_higher"}
+PASS M3 the owner kicks the member: the membership reads back removed (not active)
+     {"status":"left"}
+PASS M4 kicking the departed member again: 400 member_not_active, no write
+     {"ok":false,"code":400,"error":"Member is not active","reason":"member_not_active"}
+PASS M5 the owner ends a timeout: muted_until/muted_by/muted_at are gone on a fresh read; the row's other metadata (R5's role history) stays
+     {"metadata":{"role_changed_at":"2026-10-26T17:07:31.945608+00:00","role_changed_by":7,"custom_role_previous":"helper"}}
+PASS M6 the owner bans the departed member: the membership reads back banned, with banned_by and the owner-only note
+     {"status":"banned"}
+PASS M7 unban: the membership reads back active (as the handler documents), the ban fields gone, unbanned_by recorded
+     {"status":"active","metadata":{"muted_at":"2026-10-26T17:07:32.020Z","muted_by":7,"removed_at":"2026-10-26T17:07:32.029Z","removed_by":7,"muted_until":"2026-10-26T17:37:32.020Z","unbanned_at":"2026-10-26T17:07:32.049Z","unbanned_by":7,"removal_reason":"kick"}}
+PASS F1 a member reports a member: 201; the row reads back open, with the reporter, target, reason and details
+     {"status":201,"rows":1}
+PASS F2 the same report again: 200 duplicate with the same report, still one row
+     {"status":200,"n":1}
+PASS C1 the owner creates a room: 201; the row reads back (name, topic, public, active, creator); one audit row
+     {"status":201,"row":{"id":1,"verse_id":81,"name":"Events","topic":"Meetups and calls","is_private":false,"status":"active","created_by":7}}
+PASS C2 the owner renames it: 200; the name reads back, the topic is kept
+     {"error":null,"row":{"name":"Gatherings","topic":"Meetups and calls"}}
+PASS C3 the owner creates a channel in it: 201; the row reads back in that room with the default policies, stamped owner-created on the active instance
+     {"status":201,"row":{"id":1,"room_id":1,"verse_id":81,"slug":"meetups","name":"Meetups","read_policy":"members","write_policy":"members","posting_mode":"free","status":"active","recipe_instance_id":1,"recipe_origin_kind":"owner_created"}}
+PASS C4 the owner changes who may post: 200; write_policy, posting_mode and topic read back, read_policy unchanged
+     {"status":200,"row":{"write_policy":"mod","posting_mode":"announcements","topic":"Plans and dates","read_policy":"members"}}
+PASS C4b an unknown policy value is a 400 naming the field; the row is unchanged
+     {"error":"Invalid write_policy: expected one of members, mod, owner","traceId":"tr_1793034452077_dbb5e050a0fb7"}
+PASS C5 a moderator can't create a room or change a channel: 403 each, no write
+     {"room":403,"channel":403}
+PASS C6 the owner archives the channel: 200; the row reads back archived (kept as history); one audit row
+     {"status":200}
+PASS C7 archiving the only public room is refused (409), no write
+     {"error":"Cannot delete the last public room","traceId":"tr_1793034452084_3d6382a5626e4"}
+PASS C7 with another public room, the owner archives it: 200; the row reads back archived (kept)
+     null
+PASS P1 the owner pins a note in a channel: 201; the pin reads back (channel, kind, title, body, pinner)
+     {"status":201}
+PASS P2 a moderator is refused (403) and an empty message pin is refused (400 PIN_EMPTY), no write
+     {"mod":403,"empty":400}
+PASS P3 the owner removes the pin: 200; it is gone on a fresh read
+     null
+PASS S1 the owner completes a declared task: 200 persisted; the row reads back
+     {"status":200,"rows":1}
+PASS S2 completing it again is one row (upsert)
+PASS S3 an undeclared task (400 SETUP_TASK_UNKNOWN) and a member (403 NOT_VERSE_OWNER) are refused with no write
+     {"unknown":400,"member":403}
+Command Panel writes PostgreSQL proof: 62 passed, 0 failed

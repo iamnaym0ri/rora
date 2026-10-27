@@ -1,0 +1,14 @@
+PASS  R1 the migration is idempotent
+PASS  R1 apply_verse_custom_roles_v1: service_role only; the RPC reads the Verse FOR SHARE and refuses an undefined role
+PASS  R2 removing a held role unconfirmed → ROLE_IN_USE with the ACTIVE holder count; nothing written
+PASS  R2 removeRoleIds naming a kept role → REMOVE_ROLE_ID_NOT_REMOVED
+PASS  R2 a new role taking an id a member still carries → ROLE_ID_HAS_HOLDERS
+PASS  R2 a non-owner → 42501
+PASS  R2 confirmed removal: governance keeps its other keys; both holders (active and left) cleared, notes kept
+PASS  R3 the only helper holder sits after 1,001 others: still ROLE_IN_USE (holderCount 1)
+PASS  R3 removing curator clears all 1,002 holders (1,001 + the seed holder)
+PASS  R3 re-creating curator afterwards is allowed (nobody carries it any more)
+PASS  R7 keeping a dangling id is allowed; setting one is refused RL001
+PASS  R8 rollback: the function is gone and the RPC body is the original again
+
+VERSE-B6S2 SR-D55 custom role identity pgproof: 12/12 passed

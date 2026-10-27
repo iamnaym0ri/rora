@@ -1,0 +1,255 @@
+{
+  "at": "2026-10-26T19:52:29.068Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=showcase_wall&page=reports",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "H2",
+    "rect": {
+      "x": 20,
+      "y": 167,
+      "width": 374,
+      "height": 28.59375,
+      "top": 167,
+      "right": 394,
+      "bottom": 195.59375,
+      "left": 20
+    },
+    "outline": "3px none rgb(48, 46, 42)",
+    "boxShadow": "none"
+  },
+  "body": "CP-04 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nReports\nStatus\nPrice list\nOther\nopen\nAnother Lay\nOther\nopen\ngeneral\nOther\nopen\nNight Market\nOther\nopen\nContent awaiting review\nSpam\nopen\nBuy followers now xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\u2026\nSpam\nopen\nMember persona\nHarassment\nopen",
+  "statuses": [],
+  "controls": [
+    {
+      "label": null,
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 56,
+        "width": 72.765625,
+        "height": 20,
+        "top": 56,
+        "right": 72.765625,
+        "bottom": 76,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "reports",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 72.765625,
+        "y": 56,
+        "width": 61.921875,
+        "height": 20,
+        "top": 56,
+        "right": 134.6875,
+        "bottom": 76,
+        "left": 72.765625
+      }
+    },
+    {
+      "label": null,
+      "text": "invites",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 134.6875,
+        "y": 56,
+        "width": 58.015625,
+        "height": 20,
+        "top": 56,
+        "right": 192.703125,
+        "bottom": 76,
+        "left": 134.6875
+      }
+    },
+    {
+      "label": null,
+      "text": "access",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 192.703125,
+        "y": 56,
+        "width": 60.46875,
+        "height": 20,
+        "top": 56,
+        "right": 253.171875,
+        "bottom": 76,
+        "left": 192.703125
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Price listOtheropen",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 338.59375,
+        "width": 374,
+        "height": 105.5,
+        "top": 338.59375,
+        "right": 394,
+        "bottom": 444.09375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Another LayOtheropen",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 444.09375,
+        "width": 374,
+        "height": 105.5,
+        "top": 444.09375,
+        "right": 394,
+        "bottom": 549.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "generalOtheropen",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 549.59375,
+        "width": 374,
+        "height": 105.5,
+        "top": 549.59375,
+        "right": 394,
+        "bottom": 655.09375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Night MarketOtheropen",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 655.09375,
+        "width": 374,
+        "height": 105.5,
+        "top": 655.09375,
+        "right": 394,
+        "bottom": 760.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Content awaiting reviewSpamopen",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 760.59375,
+        "width": 374,
+        "height": 105.5,
+        "top": 760.59375,
+        "right": 394,
+        "bottom": 866.09375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Buy followers now xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\u2026Spamopen",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 866.09375,
+        "width": 374,
+        "height": 201.5,
+        "top": 866.09375,
+        "right": 394,
+        "bottom": 1067.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Member personaHarassmentopen",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 1067.59375,
+        "width": 374,
+        "height": 104.5,
+        "top": 1067.59375,
+        "right": 394,
+        "bottom": 1172.09375,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 783,
+        "top": 113,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 1124,
+      "clientHeight": 783
+    }
+  ],
+  "requests": [
+    {
+      "url": "/verses/71/moderation/reports",
+      "method": "get",
+      "params": {
+        "status": "open",
+        "limit": 25
+      }
+    }
+  ],
+  "operations": []
+}

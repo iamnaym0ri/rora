@@ -1,0 +1,68 @@
+
+  ✓ [declaration] valid, under the catalog's own name, owner-attached because the catalog says opt_in
+  ✓ [declaration] it asks for rollups and NOTHING else — a class that carries no actor
+  ✓ [declaration] every sentence the service can ever say is authored in the declaration, with declared evidence
+  ✓ [declaration] a statement cannot hang off a number, carry prose in its token, or cite evidence that does not exist
+  ✓ [declaration] the rollups class declares its settle, and the producer reads it from the contract
+  ✓ [fold] only the whole-Verse row is folded; slices — including the reserved 'none' — never add to it
+  ✓ [fold] unique_actors is never read, and a gauge never becomes a series
+  ✓ [fold] two generations in one hour add, and the day is marked mixed; one generation is marked by token
+  ✓ [fold] an unavailable hour stays unavailable with its reason, never a zero
+  ✓ [fold] write-kind signals are recognised from the platform vocabulary, one per recipe, never by the Verse's recipe
+  ✓ [baseline] the last complete day is derived from the pull's horizon and the declared settle, never the wall clock
+  ✓ [baseline] a missing hour on a COVERED day is zero; an UNCOVERED day is unknown, not zero
+  ✓ [exit] a Verse with enough history and a quiet week produces ONE statement, traceable to the rollup rows the real fold wrote
+  ✓ [exit] a Verse with three days of history produces NO statements and says why
+  ✓ [exit] a Verse behaving normally produces NOTHING — silence is the intended output, not a bug
+  ✓ [exit] a busier week says busier; a merely different week says nothing
+  ✓ [distinction] quiet-because-new and quiet-because-dead are opposite statements from similar numbers
+  ✓ [distinction] absent is not zero: an unattested silent fortnight is a GAP, an attested one is zero
+  ✓ [distinction] a hole in the baseline blocks every comparison until the hole is covered
+  ✓ [distinction] two recipe generations are two Verses wearing one name — no trend crosses the boundary
+  ✓ [distinction] slices do not sum: the writes series equals the whole with message writes sliced by channel
+  ✓ [distinction] an unavailable (source_truncated) hour makes its window unusable — never a zero
+  ✓ [trend] writes falling week over week to a quarter says slowing, with high confidence
+  ✓ [profile] activity concentrated in four evening hours is described, with the window start as a timestamp
+  ✓ [stream] a failed series publish acknowledges nothing, and the same buckets are served again
+  ✓ [stream] while catching up no statement is computed; once caught up, it is
+  ✓ [stream] a replay gap is acknowledged, withdraws every statement, and says history_gap
+  ✓ [stream] the cursor advances by bucket, the daily attestation is written even for an empty pull, and every row is a declared key
+  ✓ [read] the panel read lists current rows only and carries the statement's prose from the declaration
+  ✓ [read] a service reads back its own rows through the hydrant, and is refused by name when paused or detached
+  ✓ [read] a tap for activity is refused by name — the service cannot obtain actor identity by asking differently
+  ✓ [scheduler] start is idempotent, arms one boot sweep and one daily interval, and stop disarms both
+  ✓ [scheduler] a sweep drains a Verse through throttle and catch-up, and reports binding_list_failed honestly
+[00:00:12.240] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[00:00:17.680] WARN: Failed to read system setting — using default
+    service: "rora-backend"
+    key: "scheduler_pause.interpretation"
+    context: "systemSettings.getSetting"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+  ✓ [isolation] the service names no recipe, no dimension, no member, and no channel
+  ✓ [isolation] service reads are frozen separately and their declared placement hosts contain no service identity
+  ✓ [artifact] this phase ships no migration — a data class is a registration, a service is a declaration
+
+Interpretation layer (Phase 5d) — 36/36 passed
+[00:00:17.686] WARN: Failed to read system setting — using default
+    service: "rora-backend"
+    key: "scheduler_pause.interpretation"
+    context: "systemSettings.getSetting"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+[00:00:17.687] WARN: Failed to read system setting — using default
+    service: "rora-backend"
+    key: "scheduler_pause.interpretation"
+    context: "systemSettings.getSetting"
+    err: {
+      "type": "Error",
+      "frames": []
+    }

@@ -1,0 +1,2021 @@
+{
+  "at": "2026-10-25T21:48:13.996Z",
+  "method": "Web Inspector read-only, not native input",
+  "path": "/verse/foundry-switchboard/messages",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "visibleHeight": 896,
+    "top": 0,
+    "scale": 1,
+    "cover": 0
+  },
+  "outer": {
+    "x": 0,
+    "y": 0
+  },
+  "active": {
+    "tag": "BUTTON",
+    "label": "Close overlay",
+    "rect": {
+      "x": 155,
+      "y": 473,
+      "w": 104,
+      "h": 28,
+      "bottom": 501
+    }
+  },
+  "fixture": true,
+  "textScale": "",
+  "rootClass": "",
+  "elements": [
+    {
+      "selector": ".rora-verse-runtime",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "text": "Kiln AssemblyChannelsPeopleMaterialReferencesOpen conversationA place for thoughtful conversation.TalkLELenaOct 21 \u00b7 01:41 UTCObservation 10",
+      "clientWidth": 414,
+      "scrollWidth": 414,
+      "scrollTop": 0,
+      "clientHeight": 896,
+      "scrollHeight": 896,
+      "inert": false,
+      "font": "Sora, Space Grotesk, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "[role=dialog]",
+      "rect": {
+        "x": 0,
+        "y": 472,
+        "w": 414,
+        "h": 424,
+        "bottom": 896
+      },
+      "text": "GIF PickerNo GIFs right now.Powered by GIPHY",
+      "clientWidth": 412,
+      "scrollWidth": 412,
+      "scrollTop": 0,
+      "clientHeight": 423,
+      "scrollHeight": 423,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "14px",
+      "bg": "rgb(32, 30, 27)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "textarea",
+      "rect": {
+        "x": 17,
+        "y": 757,
+        "w": 380,
+        "h": 44,
+        "bottom": 801
+      },
+      "text": "",
+      "clientWidth": 380,
+      "scrollWidth": 380,
+      "scrollTop": 0,
+      "clientHeight": 44,
+      "scrollHeight": 44,
+      "inert": true,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(32, 30, 27)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 16,
+        "y": 826.5,
+        "w": 1,
+        "h": 1,
+        "bottom": 827.5
+      },
+      "text": "",
+      "clientWidth": 1,
+      "scrollWidth": 85,
+      "scrollTop": 0,
+      "clientHeight": 1,
+      "scrollHeight": 20,
+      "inert": true,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "11px",
+      "bg": "rgba(0, 0, 0, 0)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    },
+    {
+      "selector": "input",
+      "rect": {
+        "x": 17,
+        "y": 553,
+        "w": 380,
+        "h": 44,
+        "bottom": 597
+      },
+      "text": "",
+      "clientWidth": 378,
+      "scrollWidth": 378,
+      "scrollTop": 0,
+      "clientHeight": 42,
+      "scrollHeight": 41,
+      "inert": false,
+      "font": "Archivo, system-ui, sans-serif",
+      "fontSize": "16px",
+      "bg": "rgb(17, 15, 13)",
+      "vars": {
+        "--verse-safe-top": "48px",
+        "--verse-safe-bottom": "34px",
+        "--mobile-keyboard-inset": "0px",
+        "--mobile-visible-height": "896px",
+        "--rd-bg": "",
+        "--rdz-bg": ""
+      }
+    }
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 6,
+        "y": 54,
+        "w": 36,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "w": 44,
+        "h": 44,
+        "bottom": 98
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Channels",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 112,
+        "w": 98,
+        "h": 32,
+        "bottom": 144
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "People",
+      "placeholder": null,
+      "rect": {
+        "x": 114,
+        "y": 112,
+        "w": 84.421875,
+        "h": 32,
+        "bottom": 144
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Material",
+      "placeholder": null,
+      "rect": {
+        "x": 198.421875,
+        "y": 112,
+        "w": 91.21875,
+        "h": 32,
+        "bottom": 144
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "References",
+      "placeholder": null,
+      "rect": {
+        "x": 289.640625,
+        "y": 112,
+        "w": 108.34375,
+        "h": 32,
+        "bottom": 144
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Earlier messages",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 185,
+        "y": 240,
+        "w": 44,
+        "h": 44,
+        "bottom": 284
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 372.796875,
+        "w": 182,
+        "h": 44,
+        "bottom": 416.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 417.796875,
+        "w": 182,
+        "h": 44,
+        "bottom": 461.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 443.390625,
+        "w": 182,
+        "h": 44,
+        "bottom": 487.390625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 488.390625,
+        "w": 182,
+        "h": 44,
+        "bottom": 532.390625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 499.984375,
+        "w": 182,
+        "h": 44,
+        "bottom": 543.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 544.984375,
+        "w": 182,
+        "h": 44,
+        "bottom": 588.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 556.578125,
+        "w": 182,
+        "h": 44,
+        "bottom": 600.578125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 601.578125,
+        "w": 182,
+        "h": 44,
+        "bottom": 645.578125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 613.171875,
+        "w": 182,
+        "h": 44,
+        "bottom": 657.171875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 658.171875,
+        "w": 182,
+        "h": 44,
+        "bottom": 702.171875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 669.765625,
+        "w": 182,
+        "h": 44,
+        "bottom": 713.765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 714.765625,
+        "w": 182,
+        "h": 44,
+        "bottom": 758.765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 726.359375,
+        "w": 182,
+        "h": 44,
+        "bottom": 770.359375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 771.359375,
+        "w": 182,
+        "h": 44,
+        "bottom": 815.359375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 782.953125,
+        "w": 182,
+        "h": 44,
+        "bottom": 826.953125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 827.953125,
+        "w": 182,
+        "h": 44,
+        "bottom": 871.953125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 839.546875,
+        "w": 182,
+        "h": 44,
+        "bottom": 883.546875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 884.546875,
+        "w": 182,
+        "h": 44,
+        "bottom": 928.546875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 896.140625,
+        "w": 182,
+        "h": 44,
+        "bottom": 940.140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 941.140625,
+        "w": 182,
+        "h": 44,
+        "bottom": 985.140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 952.734375,
+        "w": 182,
+        "h": 44,
+        "bottom": 996.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 997.734375,
+        "w": 182,
+        "h": 44,
+        "bottom": 1041.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1009.328125,
+        "w": 182,
+        "h": 44,
+        "bottom": 1053.328125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1054.328125,
+        "w": 182,
+        "h": 44,
+        "bottom": 1098.328125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1065.921875,
+        "w": 182,
+        "h": 44,
+        "bottom": 1109.921875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1110.921875,
+        "w": 182,
+        "h": 44,
+        "bottom": 1154.921875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1122.515625,
+        "w": 182,
+        "h": 44,
+        "bottom": 1166.515625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1167.515625,
+        "w": 182,
+        "h": 44,
+        "bottom": 1211.515625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1179.109375,
+        "w": 182,
+        "h": 44,
+        "bottom": 1223.109375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1224.109375,
+        "w": 182,
+        "h": 44,
+        "bottom": 1268.109375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1235.703125,
+        "w": 182,
+        "h": 44,
+        "bottom": 1279.703125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1280.703125,
+        "w": 182,
+        "h": 44,
+        "bottom": 1324.703125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1292.296875,
+        "w": 182,
+        "h": 44,
+        "bottom": 1336.296875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1337.296875,
+        "w": 182,
+        "h": 44,
+        "bottom": 1381.296875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1348.890625,
+        "w": 182,
+        "h": 44,
+        "bottom": 1392.890625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1393.890625,
+        "w": 182,
+        "h": 44,
+        "bottom": 1437.890625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1405.484375,
+        "w": 182,
+        "h": 44,
+        "bottom": 1449.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1450.484375,
+        "w": 182,
+        "h": 44,
+        "bottom": 1494.484375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1462.078125,
+        "w": 182,
+        "h": 44,
+        "bottom": 1506.078125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1507.078125,
+        "w": 182,
+        "h": 44,
+        "bottom": 1551.078125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1518.671875,
+        "w": 182,
+        "h": 44,
+        "bottom": 1562.671875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1563.671875,
+        "w": 182,
+        "h": 44,
+        "bottom": 1607.671875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1575.265625,
+        "w": 182,
+        "h": 44,
+        "bottom": 1619.265625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1620.265625,
+        "w": 182,
+        "h": 44,
+        "bottom": 1664.265625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1631.859375,
+        "w": 182,
+        "h": 44,
+        "bottom": 1675.859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1676.859375,
+        "w": 182,
+        "h": 44,
+        "bottom": 1720.859375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1688.453125,
+        "w": 182,
+        "h": 44,
+        "bottom": 1732.453125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1733.453125,
+        "w": 182,
+        "h": 44,
+        "bottom": 1777.453125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1745.046875,
+        "w": 182,
+        "h": 44,
+        "bottom": 1789.046875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1790.046875,
+        "w": 182,
+        "h": 44,
+        "bottom": 1834.046875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1801.640625,
+        "w": 182,
+        "h": 44,
+        "bottom": 1845.640625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1846.640625,
+        "w": 182,
+        "h": 44,
+        "bottom": 1890.640625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1858.234375,
+        "w": 182,
+        "h": 44,
+        "bottom": 1902.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1903.234375,
+        "w": 182,
+        "h": 44,
+        "bottom": 1947.234375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1914.828125,
+        "w": 182,
+        "h": 44,
+        "bottom": 1958.828125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1959.828125,
+        "w": 182,
+        "h": 44,
+        "bottom": 2003.828125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 1971.421875,
+        "w": 182,
+        "h": 44,
+        "bottom": 2015.421875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2016.421875,
+        "w": 182,
+        "h": 44,
+        "bottom": 2060.421875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2028.015625,
+        "w": 182,
+        "h": 44,
+        "bottom": 2072.015625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2073.015625,
+        "w": 182,
+        "h": 44,
+        "bottom": 2117.015625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2084.609375,
+        "w": 182,
+        "h": 44,
+        "bottom": 2128.609375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2129.609375,
+        "w": 182,
+        "h": 44,
+        "bottom": 2173.609375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2141.203125,
+        "w": 182,
+        "h": 44,
+        "bottom": 2185.203125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2186.203125,
+        "w": 182,
+        "h": 44,
+        "bottom": 2230.203125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2197.796875,
+        "w": 182,
+        "h": 44,
+        "bottom": 2241.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2242.796875,
+        "w": 182,
+        "h": 44,
+        "bottom": 2286.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2254.390625,
+        "w": 182,
+        "h": 44,
+        "bottom": 2298.390625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2299.390625,
+        "w": 182,
+        "h": 44,
+        "bottom": 2343.390625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2310.984375,
+        "w": 182,
+        "h": 44,
+        "bottom": 2354.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2355.984375,
+        "w": 182,
+        "h": 44,
+        "bottom": 2399.984375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2367.578125,
+        "w": 182,
+        "h": 44,
+        "bottom": 2411.578125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2412.578125,
+        "w": 182,
+        "h": 44,
+        "bottom": 2456.578125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2424.171875,
+        "w": 182,
+        "h": 44,
+        "bottom": 2468.171875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2469.171875,
+        "w": 182,
+        "h": 44,
+        "bottom": 2513.171875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2480.765625,
+        "w": 182,
+        "h": 44,
+        "bottom": 2524.765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2525.765625,
+        "w": 182,
+        "h": 44,
+        "bottom": 2569.765625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2537.359375,
+        "w": 182,
+        "h": 44,
+        "bottom": 2581.359375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2582.359375,
+        "w": 182,
+        "h": 44,
+        "bottom": 2626.359375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2593.953125,
+        "w": 182,
+        "h": 44,
+        "bottom": 2637.953125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2638.953125,
+        "w": 182,
+        "h": 44,
+        "bottom": 2682.953125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2650.546875,
+        "w": 182,
+        "h": 44,
+        "bottom": 2694.546875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2695.546875,
+        "w": 182,
+        "h": 44,
+        "bottom": 2739.546875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2707.140625,
+        "w": 182,
+        "h": 44,
+        "bottom": 2751.140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2752.140625,
+        "w": 182,
+        "h": 44,
+        "bottom": 2796.140625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2763.734375,
+        "w": 182,
+        "h": 44,
+        "bottom": 2807.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2808.734375,
+        "w": 182,
+        "h": 44,
+        "bottom": 2852.734375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2820.328125,
+        "w": 182,
+        "h": 44,
+        "bottom": 2864.328125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2865.328125,
+        "w": 182,
+        "h": 44,
+        "bottom": 2909.328125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2876.921875,
+        "w": 182,
+        "h": 44,
+        "bottom": 2920.921875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2921.921875,
+        "w": 182,
+        "h": 44,
+        "bottom": 2965.921875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2933.515625,
+        "w": 182,
+        "h": 44,
+        "bottom": 2977.515625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 2978.515625,
+        "w": 182,
+        "h": 44,
+        "bottom": 3022.515625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 3004.109375,
+        "w": 182,
+        "h": 44,
+        "bottom": 3048.109375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 3049.109375,
+        "w": 182,
+        "h": 44,
+        "bottom": 3093.109375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Edit message",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 3094.109375,
+        "w": 182,
+        "h": 44,
+        "bottom": 3138.109375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Delete message",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 3139.109375,
+        "w": 182,
+        "h": 44,
+        "bottom": 3183.109375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Retry image preview",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 233.09375,
+        "y": 3098.703125,
+        "w": 44,
+        "h": 44,
+        "bottom": 3142.703125
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 3116.796875,
+        "w": 182,
+        "h": 44,
+        "bottom": 3160.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 3161.796875,
+        "w": 182,
+        "h": 44,
+        "bottom": 3205.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Save image",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 3206.796875,
+        "w": 182,
+        "h": 44,
+        "bottom": 3250.796875
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Retry image preview",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 233.09375,
+        "y": 3211.5,
+        "w": 44,
+        "h": 44,
+        "bottom": 3255.5
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 3243.59375,
+        "w": 182,
+        "h": 44,
+        "bottom": 3287.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 3288.59375,
+        "w": 182,
+        "h": 44,
+        "bottom": 3332.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Save image",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 3333.59375,
+        "w": 182,
+        "h": 44,
+        "bottom": 3377.59375
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Reply",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 3315.890625,
+        "w": 182,
+        "h": 44,
+        "bottom": 3359.890625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Copy text",
+      "placeholder": null,
+      "rect": {
+        "x": 204,
+        "y": 3360.890625,
+        "w": 182,
+        "h": 44,
+        "bottom": 3404.890625
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "TEXTAREA",
+      "label": "Message Open conversation",
+      "text": "",
+      "placeholder": "Message Open conversation\u2026",
+      "rect": {
+        "x": 17,
+        "y": 757,
+        "w": 380,
+        "h": 44,
+        "bottom": 801
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Attach a file",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 17,
+        "y": 805,
+        "w": 44,
+        "h": 44,
+        "bottom": 849
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Choose a GIF",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 67,
+        "y": 805,
+        "w": 44,
+        "h": 44,
+        "bottom": 849
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 16,
+        "y": 826.5,
+        "w": 1,
+        "h": 1,
+        "bottom": 827.5
+      },
+      "disabled": false,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Send message",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 353,
+        "y": 805,
+        "w": 44,
+        "h": 44,
+        "bottom": 849
+      },
+      "disabled": true,
+      "inert": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close overlay",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 414,
+        "h": 896,
+        "bottom": 896
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close overlay",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 155,
+        "y": 473,
+        "w": 104,
+        "h": 28,
+        "bottom": 501
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 351,
+        "y": 501,
+        "w": 44,
+        "h": 44,
+        "bottom": 545
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "INPUT",
+      "label": "Search GIFs",
+      "text": "",
+      "placeholder": "Search GIFs",
+      "rect": {
+        "x": 17,
+        "y": 553,
+        "w": 380,
+        "h": 44,
+        "bottom": 597
+      },
+      "disabled": false,
+      "inert": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Load more GIFs",
+      "text": "",
+      "placeholder": null,
+      "rect": {
+        "x": 17,
+        "y": 818,
+        "w": 44,
+        "h": 44,
+        "bottom": 862
+      },
+      "disabled": true,
+      "inert": false
+    }
+  ]
+}

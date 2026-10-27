@@ -1,0 +1,79 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/night-margins"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/990881"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/runtime"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/resources"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/reader/works"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/990881/operational-telemetry"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/990881/operational-telemetry/command-results"
+    },
+    {
+      "method": "PUT",
+      "path": "/verses/990881/reader/curator/favourites"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings",
+    "/verses/990881/operational-telemetry"
+  ],
+  "isolatedWrites": [
+    {
+      "path": "/verses/990881/reader/curator/me",
+      "method": "patch",
+      "body": {
+        "displayName": "E. Marchetti IOS",
+        "bio": "",
+        "links": []
+      }
+    }
+  ]
+}

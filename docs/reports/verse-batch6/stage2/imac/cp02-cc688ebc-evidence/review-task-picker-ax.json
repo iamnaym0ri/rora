@@ -1,0 +1,2480 @@
+{
+ "customActions": null,
+ "nativeFrame": "{{0, 0}, {414, 896}}",
+ "label": "Rora",
+ "rawIdentifier": null,
+ "traits": "",
+ "frame": "{{0, 0}, {414, 896}}",
+ "isVisible": "1",
+ "type": "Application",
+ "value": null,
+ "isEnabled": "1",
+ "children": [
+  {
+   "customActions": null,
+   "nativeFrame": "{{0, 0}, {414, 896}}",
+   "label": null,
+   "rawIdentifier": null,
+   "traits": "",
+   "frame": "{{0, 0}, {414, 896}}",
+   "isVisible": "1",
+   "type": "Window",
+   "value": null,
+   "isEnabled": "1",
+   "children": [
+    {
+     "customActions": null,
+     "nativeFrame": "{{0, 0}, {414, 896}}",
+     "label": null,
+     "rawIdentifier": null,
+     "traits": "",
+     "frame": "{{0, 0}, {414, 896}}",
+     "isVisible": "0",
+     "type": "Other",
+     "value": null,
+     "isEnabled": "1",
+     "isAccessible": "0",
+     "isNativeAccessibilityElement": "0",
+     "isFocused": "0",
+     "name": null,
+     "rect": {
+      "y": 0,
+      "x": 0,
+      "width": 414,
+      "height": 896
+     }
+    },
+    {
+     "customActions": null,
+     "nativeFrame": "{{0, 0}, {414, 896}}",
+     "label": null,
+     "rawIdentifier": null,
+     "traits": "",
+     "frame": "{{0, 0}, {414, 896}}",
+     "isVisible": "0",
+     "type": "Other",
+     "value": null,
+     "isEnabled": "1",
+     "children": [
+      {
+       "customActions": null,
+       "nativeFrame": "{{0, 0}, {414, 896}}",
+       "label": null,
+       "rawIdentifier": null,
+       "traits": "",
+       "frame": "{{0, 0}, {414, 896}}",
+       "isVisible": "0",
+       "type": "Other",
+       "value": null,
+       "isEnabled": "1",
+       "children": [
+        {
+         "customActions": null,
+         "nativeFrame": "{{0, 0}, {414, 896}}",
+         "label": null,
+         "rawIdentifier": null,
+         "traits": "",
+         "frame": "{{0, 0}, {414, 896}}",
+         "isVisible": "0",
+         "type": "WebView",
+         "value": null,
+         "isEnabled": "1",
+         "children": [
+          {
+           "customActions": null,
+           "nativeFrame": "{{0, 0}, {414, 896}}",
+           "label": null,
+           "rawIdentifier": null,
+           "traits": "",
+           "frame": "{{0, 0}, {414, 896}}",
+           "isVisible": "0",
+           "type": "WebView",
+           "value": null,
+           "isEnabled": "1",
+           "children": [
+            {
+             "customActions": null,
+             "nativeFrame": "{{0, 0}, {414, 896}}",
+             "label": null,
+             "rawIdentifier": null,
+             "traits": "",
+             "frame": "{{0, 0}, {414, 896}}",
+             "isVisible": "0",
+             "type": "WebView",
+             "value": null,
+             "isEnabled": "1",
+             "children": [
+              {
+               "customActions": null,
+               "nativeFrame": "{{0, 0}, {414, 896}}",
+               "label": null,
+               "rawIdentifier": null,
+               "traits": "",
+               "frame": "{{0, 0}, {414, 896}}",
+               "isVisible": "1",
+               "type": "Other",
+               "value": null,
+               "isEnabled": "1",
+               "children": [
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{0, 0}, {414, 896}}",
+                 "label": null,
+                 "rawIdentifier": null,
+                 "traits": "",
+                 "frame": "{{0, 0}, {414, 896}}",
+                 "isVisible": "0",
+                 "type": "Other",
+                 "value": null,
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{0, 0}, {414, 896}}",
+                   "label": null,
+                   "rawIdentifier": null,
+                   "traits": "",
+                   "frame": "{{0, 0}, {414, 896}}",
+                   "isVisible": "1",
+                   "type": "Other",
+                   "value": null,
+                   "isEnabled": "1",
+                   "children": [
+                    {
+                     "customActions": null,
+                     "nativeFrame": "{{0, 0}, {414, 1094}}",
+                     "label": "Rora",
+                     "rawIdentifier": null,
+                     "traits": "",
+                     "frame": "{{0, 0}, {414, 1094}}",
+                     "isVisible": "1",
+                     "type": "Other",
+                     "value": null,
+                     "isEnabled": "1",
+                     "children": [
+                      {
+                       "customActions": null,
+                       "nativeFrame": "{{0, 48}, {414, 262}}",
+                       "label": null,
+                       "rawIdentifier": null,
+                       "traits": "",
+                       "frame": "{{0, 48}, {414, 262}}",
+                       "isVisible": "1",
+                       "type": "Other",
+                       "value": null,
+                       "isEnabled": "1",
+                       "children": [
+                        {
+                         "customActions": null,
+                         "nativeFrame": "{{0, 48}, {414, 44}}",
+                         "label": "Prototype review controls, Prototype review controls",
+                         "rawIdentifier": null,
+                         "traits": "Button",
+                         "frame": "{{0, 48}, {414, 44}}",
+                         "isVisible": "1",
+                         "type": "Button",
+                         "value": null,
+                         "isEnabled": "1",
+                         "children": [
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{34, 60}, {166, 18}}",
+                           "label": "Prototype review controls",
+                           "rawIdentifier": null,
+                           "traits": "StaticText, Button",
+                           "frame": "{{34, 60}, {166, 18}}",
+                           "isVisible": "1",
+                           "type": "Button",
+                           "value": "\u25bc Prototype review controls",
+                           "isEnabled": "1",
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "0",
+                           "name": "Prototype review controls",
+                           "rect": {
+                            "y": 60,
+                            "x": 34,
+                            "width": 166,
+                            "height": 18
+                           }
+                          }
+                         ],
+                         "isAccessible": "0",
+                         "isNativeAccessibilityElement": "0",
+                         "isFocused": "0",
+                         "name": "Prototype review controls, Prototype review controls",
+                         "rect": {
+                          "y": 48,
+                          "x": 0,
+                          "width": 414,
+                          "height": 44
+                         }
+                        },
+                        {
+                         "customActions": null,
+                         "nativeFrame": "{{0, 92}, {111, 63}}",
+                         "label": null,
+                         "rawIdentifier": null,
+                         "traits": "",
+                         "frame": "{{0, 92}, {111, 63}}",
+                         "isVisible": "1",
+                         "type": "Other",
+                         "value": null,
+                         "isEnabled": "1",
+                         "children": [
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{8, 100}, {44, 18}}",
+                           "label": "Recipe",
+                           "rawIdentifier": null,
+                           "traits": "StaticText",
+                           "frame": "{{8, 100}, {44, 18}}",
+                           "isVisible": "1",
+                           "type": "StaticText",
+                           "value": "Recipe",
+                           "isEnabled": "1",
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "0",
+                           "name": "Recipe",
+                           "rect": {
+                            "y": 100,
+                            "x": 8,
+                            "width": 44,
+                            "height": 18
+                           }
+                          },
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{8, 122}, {95, 25}}",
+                           "label": "Recipe",
+                           "rawIdentifier": null,
+                           "traits": "Button",
+                           "frame": "{{8, 122}, {95, 25}}",
+                           "isVisible": "1",
+                           "type": "Button",
+                           "value": "hub",
+                           "isEnabled": "1",
+                           "children": [
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{0, 0}, {0, 0}}",
+                             "label": null,
+                             "rawIdentifier": null,
+                             "traits": "NotEnabled",
+                             "frame": "{{0, 0}, {0, 0}}",
+                             "isVisible": "0",
+                             "type": "Other",
+                             "value": null,
+                             "isEnabled": "0",
+                             "isAccessible": "0",
+                             "isNativeAccessibilityElement": "0",
+                             "isFocused": "0",
+                             "name": null,
+                             "rect": {
+                              "y": 0,
+                              "x": 0,
+                              "width": 0,
+                              "height": 0
+                             }
+                            }
+                           ],
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "0",
+                           "name": "Recipe",
+                           "rect": {
+                            "y": 122,
+                            "x": 8,
+                            "width": 95,
+                            "height": 25
+                           }
+                          }
+                         ],
+                         "isAccessible": "0",
+                         "isNativeAccessibilityElement": "0",
+                         "isFocused": "0",
+                         "name": null,
+                         "rect": {
+                          "y": 92,
+                          "x": 0,
+                          "width": 111,
+                          "height": 63
+                         }
+                        },
+                        {
+                         "customActions": null,
+                         "nativeFrame": "{{111, 92}, {115, 63}}",
+                         "label": null,
+                         "rawIdentifier": null,
+                         "traits": "",
+                         "frame": "{{111, 92}, {115, 63}}",
+                         "isVisible": "1",
+                         "type": "Other",
+                         "value": null,
+                         "isEnabled": "1",
+                         "children": [
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{119, 100}, {47, 18}}",
+                           "label": "Access",
+                           "rawIdentifier": null,
+                           "traits": "StaticText",
+                           "frame": "{{119, 100}, {47, 18}}",
+                           "isVisible": "1",
+                           "type": "StaticText",
+                           "value": "Access",
+                           "isEnabled": "1",
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "0",
+                           "name": "Access",
+                           "rect": {
+                            "y": 100,
+                            "x": 119,
+                            "width": 47,
+                            "height": 18
+                           }
+                          },
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{119, 122}, {99, 25}}",
+                           "label": "Access",
+                           "rawIdentifier": null,
+                           "traits": "Button",
+                           "frame": "{{119, 122}, {99, 25}}",
+                           "isVisible": "1",
+                           "type": "Button",
+                           "value": "owner",
+                           "isEnabled": "1",
+                           "children": [
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{0, 0}, {0, 0}}",
+                             "label": null,
+                             "rawIdentifier": null,
+                             "traits": "NotEnabled",
+                             "frame": "{{0, 0}, {0, 0}}",
+                             "isVisible": "0",
+                             "type": "Other",
+                             "value": null,
+                             "isEnabled": "0",
+                             "isAccessible": "0",
+                             "isNativeAccessibilityElement": "0",
+                             "isFocused": "0",
+                             "name": null,
+                             "rect": {
+                              "y": 0,
+                              "x": 0,
+                              "width": 0,
+                              "height": 0
+                             }
+                            }
+                           ],
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "0",
+                           "name": "Access",
+                           "rect": {
+                            "y": 122,
+                            "x": 119,
+                            "width": 99,
+                            "height": 25
+                           }
+                          }
+                         ],
+                         "isAccessible": "0",
+                         "isNativeAccessibilityElement": "0",
+                         "isFocused": "0",
+                         "name": null,
+                         "rect": {
+                          "y": 92,
+                          "x": 111,
+                          "width": 115,
+                          "height": 63
+                         }
+                        },
+                        {
+                         "customActions": null,
+                         "nativeFrame": "{{226, 92}, {163, 63}}",
+                         "label": null,
+                         "rawIdentifier": null,
+                         "traits": "",
+                         "frame": "{{226, 92}, {163, 63}}",
+                         "isVisible": "1",
+                         "type": "Other",
+                         "value": null,
+                         "isEnabled": "1",
+                         "children": [
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{234, 100}, {30, 18}}",
+                           "label": "Task",
+                           "rawIdentifier": null,
+                           "traits": "StaticText",
+                           "frame": "{{234, 100}, {30, 18}}",
+                           "isVisible": "1",
+                           "type": "StaticText",
+                           "value": "Task",
+                           "isEnabled": "1",
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "0",
+                           "name": "Task",
+                           "rect": {
+                            "y": 100,
+                            "x": 234,
+                            "width": 30,
+                            "height": 18
+                           }
+                          },
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{234, 122}, {147, 25}}",
+                           "label": "Review task",
+                           "rawIdentifier": null,
+                           "traits": "Button",
+                           "frame": "{{234, 122}, {147, 25}}",
+                           "isVisible": "1",
+                           "type": "Button",
+                           "value": "overview",
+                           "isEnabled": "1",
+                           "children": [
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{0, 0}, {0, 0}}",
+                             "label": null,
+                             "rawIdentifier": null,
+                             "traits": "NotEnabled",
+                             "frame": "{{0, 0}, {0, 0}}",
+                             "isVisible": "0",
+                             "type": "Other",
+                             "value": null,
+                             "isEnabled": "0",
+                             "isAccessible": "0",
+                             "isNativeAccessibilityElement": "0",
+                             "isFocused": "0",
+                             "name": null,
+                             "rect": {
+                              "y": 0,
+                              "x": 0,
+                              "width": 0,
+                              "height": 0
+                             }
+                            }
+                           ],
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "1",
+                           "name": "Review task",
+                           "rect": {
+                            "y": 122,
+                            "x": 234,
+                            "width": 147,
+                            "height": 25
+                           }
+                          }
+                         ],
+                         "isAccessible": "0",
+                         "isNativeAccessibilityElement": "0",
+                         "isFocused": "0",
+                         "name": null,
+                         "rect": {
+                          "y": 92,
+                          "x": 226,
+                          "width": 163,
+                          "height": 63
+                         }
+                        },
+                        {
+                         "customActions": null,
+                         "nativeFrame": "{{0, 155}, {174, 63}}",
+                         "label": null,
+                         "rawIdentifier": null,
+                         "traits": "",
+                         "frame": "{{0, 155}, {174, 63}}",
+                         "isVisible": "1",
+                         "type": "Other",
+                         "value": null,
+                         "isEnabled": "1",
+                         "children": [
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{8, 163}, {49, 18}}",
+                           "label": "Sample",
+                           "rawIdentifier": null,
+                           "traits": "StaticText",
+                           "frame": "{{8, 163}, {49, 18}}",
+                           "isVisible": "1",
+                           "type": "StaticText",
+                           "value": "Sample",
+                           "isEnabled": "1",
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "0",
+                           "name": "Sample",
+                           "rect": {
+                            "y": 163,
+                            "x": 8,
+                            "width": 49,
+                            "height": 18
+                           }
+                          },
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{8, 185}, {158, 25}}",
+                           "label": "Sample",
+                           "rawIdentifier": null,
+                           "traits": "Button",
+                           "frame": "{{8, 185}, {158, 25}}",
+                           "isVisible": "1",
+                           "type": "Button",
+                           "value": "unknown",
+                           "isEnabled": "1",
+                           "children": [
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{0, 0}, {0, 0}}",
+                             "label": null,
+                             "rawIdentifier": null,
+                             "traits": "NotEnabled",
+                             "frame": "{{0, 0}, {0, 0}}",
+                             "isVisible": "0",
+                             "type": "Other",
+                             "value": null,
+                             "isEnabled": "0",
+                             "isAccessible": "0",
+                             "isNativeAccessibilityElement": "0",
+                             "isFocused": "0",
+                             "name": null,
+                             "rect": {
+                              "y": 0,
+                              "x": 0,
+                              "width": 0,
+                              "height": 0
+                             }
+                            }
+                           ],
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "0",
+                           "name": "Sample",
+                           "rect": {
+                            "y": 185,
+                            "x": 8,
+                            "width": 158,
+                            "height": 25
+                           }
+                          }
+                         ],
+                         "isAccessible": "0",
+                         "isNativeAccessibilityElement": "0",
+                         "isFocused": "0",
+                         "name": null,
+                         "rect": {
+                          "y": 155,
+                          "x": 0,
+                          "width": 174,
+                          "height": 63
+                         }
+                        },
+                        {
+                         "customActions": null,
+                         "nativeFrame": "{{0, 232}, {414, 78}}",
+                         "label": null,
+                         "rawIdentifier": null,
+                         "traits": "",
+                         "frame": "{{0, 232}, {414, 78}}",
+                         "isVisible": "1",
+                         "type": "Other",
+                         "value": null,
+                         "isEnabled": "1",
+                         "children": [
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{12, 244}, {374, 54}}",
+                           "label": "Isolated design fixture. No account or network writes. The report decision and role editor are synthetic contract examples.",
+                           "rawIdentifier": null,
+                           "traits": "StaticText",
+                           "frame": "{{12, 244}, {374, 54}}",
+                           "isVisible": "1",
+                           "type": "StaticText",
+                           "value": "Isolated design fixture. No account or network writes. The report decision and role editor are synthetic contract examples.",
+                           "isEnabled": "1",
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "0",
+                           "name": "Isolated design fixture. No account or network writes. The report decision and role editor are synthetic contract examples.",
+                           "rect": {
+                            "y": 244,
+                            "x": 12,
+                            "width": 374,
+                            "height": 54
+                           }
+                          }
+                         ],
+                         "isAccessible": "0",
+                         "isNativeAccessibilityElement": "0",
+                         "isFocused": "0",
+                         "name": null,
+                         "rect": {
+                          "y": 232,
+                          "x": 0,
+                          "width": 414,
+                          "height": 78
+                         }
+                        }
+                       ],
+                       "isAccessible": "0",
+                       "isNativeAccessibilityElement": "0",
+                       "isFocused": "0",
+                       "name": null,
+                       "rect": {
+                        "y": 48,
+                        "x": 0,
+                        "width": 414,
+                        "height": 262
+                       }
+                      },
+                      {
+                       "customActions": null,
+                       "nativeFrame": "{{0, 324}, {414, 770}}",
+                       "label": "main",
+                       "rawIdentifier": null,
+                       "traits": "",
+                       "frame": "{{0, 324}, {414, 770}}",
+                       "isVisible": "1",
+                       "type": "Other",
+                       "value": null,
+                       "isEnabled": "1",
+                       "children": [
+                        {
+                         "customActions": null,
+                         "nativeFrame": "{{16, 337}, {44, 44}}",
+                         "label": "Back to previous page",
+                         "rawIdentifier": null,
+                         "traits": "Button",
+                         "frame": "{{16, 337}, {44, 44}}",
+                         "isVisible": "1",
+                         "type": "Button",
+                         "value": null,
+                         "isEnabled": "1",
+                         "isAccessible": "1",
+                         "isNativeAccessibilityElement": "1",
+                         "isFocused": "0",
+                         "name": "Back to previous page",
+                         "rect": {
+                          "y": 337,
+                          "x": 16,
+                          "width": 44,
+                          "height": 44
+                         }
+                        },
+                        {
+                         "customActions": null,
+                         "nativeFrame": "{{72, 349}, {270, 20}}",
+                         "label": null,
+                         "rawIdentifier": null,
+                         "traits": "",
+                         "frame": "{{72, 349}, {270, 20}}",
+                         "isVisible": "1",
+                         "type": "Other",
+                         "value": null,
+                         "isEnabled": "1",
+                         "children": [
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{144, 349}, {126, 20}}",
+                           "label": "Command Panel",
+                           "rawIdentifier": null,
+                           "traits": "StaticText",
+                           "frame": "{{144, 349}, {126, 20}}",
+                           "isVisible": "1",
+                           "type": "StaticText",
+                           "value": "Command Panel",
+                           "isEnabled": "1",
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "0",
+                           "name": "Command Panel",
+                           "rect": {
+                            "y": 349,
+                            "x": 144,
+                            "width": 126,
+                            "height": 20
+                           }
+                          }
+                         ],
+                         "isAccessible": "0",
+                         "isNativeAccessibilityElement": "0",
+                         "isFocused": "0",
+                         "name": null,
+                         "rect": {
+                          "y": 349,
+                          "x": 72,
+                          "width": 270,
+                          "height": 20
+                         }
+                        },
+                        {
+                         "customActions": null,
+                         "nativeFrame": "{{354, 336}, {46, 46}}",
+                         "label": "Command Panel open",
+                         "rawIdentifier": null,
+                         "traits": "",
+                         "frame": "{{354, 336}, {46, 46}}",
+                         "isVisible": "0",
+                         "type": "Other",
+                         "value": null,
+                         "isEnabled": "1",
+                         "isAccessible": "0",
+                         "isNativeAccessibilityElement": "0",
+                         "isFocused": "0",
+                         "name": "Command Panel open",
+                         "rect": {
+                          "y": 336,
+                          "x": 354,
+                          "width": 46,
+                          "height": 46
+                         }
+                        },
+                        {
+                         "customActions": null,
+                         "nativeFrame": "{{20, 419}, {374, 18}}",
+                         "label": null,
+                         "rawIdentifier": null,
+                         "traits": "",
+                         "frame": "{{20, 419}, {374, 18}}",
+                         "isVisible": "1",
+                         "type": "Other",
+                         "value": null,
+                         "isEnabled": "1",
+                         "children": [
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{20, 419}, {73, 18}}",
+                           "label": "Field Notes",
+                           "rawIdentifier": null,
+                           "traits": "StaticText",
+                           "frame": "{{20, 419}, {73, 18}}",
+                           "isVisible": "1",
+                           "type": "StaticText",
+                           "value": "Field Notes",
+                           "isEnabled": "1",
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "0",
+                           "name": "Field Notes",
+                           "rect": {
+                            "y": 419,
+                            "x": 20,
+                            "width": 73,
+                            "height": 18
+                           }
+                          }
+                         ],
+                         "isAccessible": "0",
+                         "isNativeAccessibilityElement": "0",
+                         "isFocused": "0",
+                         "name": null,
+                         "rect": {
+                          "y": 419,
+                          "x": 20,
+                          "width": 374,
+                          "height": 18
+                         }
+                        },
+                        {
+                         "customActions": null,
+                         "nativeFrame": "{{20, 449}, {374, 732}}",
+                         "label": "Overview, region",
+                         "rawIdentifier": null,
+                         "traits": "",
+                         "frame": "{{20, 449}, {374, 732}}",
+                         "isVisible": "1",
+                         "type": "Other",
+                         "value": null,
+                         "isEnabled": "1",
+                         "children": [
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{20, 449}, {374, 29}}",
+                           "label": "section header",
+                           "rawIdentifier": null,
+                           "traits": "",
+                           "frame": "{{20, 449}, {374, 29}}",
+                           "isVisible": "1",
+                           "type": "Other",
+                           "value": null,
+                           "isEnabled": "1",
+                           "children": [
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{20, 449}, {374, 29}}",
+                             "label": "Overview",
+                             "rawIdentifier": null,
+                             "traits": "Header",
+                             "frame": "{{20, 449}, {374, 29}}",
+                             "isVisible": "1",
+                             "type": "Other",
+                             "value": "2",
+                             "isEnabled": "1",
+                             "children": [
+                              {
+                               "customActions": null,
+                               "nativeFrame": "{{20, 449}, {95, 28}}",
+                               "label": "Overview",
+                               "rawIdentifier": null,
+                               "traits": "Header, StaticText",
+                               "frame": "{{20, 449}, {95, 28}}",
+                               "isVisible": "1",
+                               "type": "StaticText",
+                               "value": "Overview",
+                               "isEnabled": "1",
+                               "isAccessible": "1",
+                               "isNativeAccessibilityElement": "1",
+                               "isFocused": "0",
+                               "name": "Overview",
+                               "rect": {
+                                "y": 449,
+                                "x": 20,
+                                "width": 95,
+                                "height": 28
+                               }
+                              }
+                             ],
+                             "isAccessible": "0",
+                             "isNativeAccessibilityElement": "0",
+                             "isFocused": "0",
+                             "name": "Overview",
+                             "rect": {
+                              "y": 449,
+                              "x": 20,
+                              "width": 374,
+                              "height": 29
+                             }
+                            }
+                           ],
+                           "isAccessible": "0",
+                           "isNativeAccessibilityElement": "0",
+                           "isFocused": "0",
+                           "name": "section header",
+                           "rect": {
+                            "y": 449,
+                            "x": 20,
+                            "width": 374,
+                            "height": 29
+                           }
+                          },
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{20, 485}, {374, 49}}",
+                           "label": null,
+                           "rawIdentifier": null,
+                           "traits": "",
+                           "frame": "{{20, 485}, {374, 49}}",
+                           "isVisible": "1",
+                           "type": "Other",
+                           "value": null,
+                           "isEnabled": "1",
+                           "children": [
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{20, 487}, {292, 45}}",
+                             "label": "Keep your channels welcoming and your community connected.",
+                             "rawIdentifier": null,
+                             "traits": "StaticText",
+                             "frame": "{{20, 487}, {292, 45}}",
+                             "isVisible": "1",
+                             "type": "StaticText",
+                             "value": "Keep your channels welcoming and your community connected.",
+                             "isEnabled": "1",
+                             "isAccessible": "1",
+                             "isNativeAccessibilityElement": "1",
+                             "isFocused": "0",
+                             "name": "Keep your channels welcoming and your community connected.",
+                             "rect": {
+                              "y": 487,
+                              "x": 20,
+                              "width": 292,
+                              "height": 45
+                             }
+                            }
+                           ],
+                           "isAccessible": "0",
+                           "isNativeAccessibilityElement": "0",
+                           "isFocused": "0",
+                           "name": null,
+                           "rect": {
+                            "y": 485,
+                            "x": 20,
+                            "width": 374,
+                            "height": 49
+                           }
+                          },
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{20, 557}, {374, 242}}",
+                           "label": "Needs your attention, region",
+                           "rawIdentifier": null,
+                           "traits": "",
+                           "frame": "{{20, 557}, {374, 242}}",
+                           "isVisible": "1",
+                           "type": "Other",
+                           "value": null,
+                           "isEnabled": "1",
+                           "children": [
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{20, 557}, {374, 22}}",
+                             "label": "Needs your attention",
+                             "rawIdentifier": null,
+                             "traits": "Header",
+                             "frame": "{{20, 557}, {374, 22}}",
+                             "isVisible": "1",
+                             "type": "Other",
+                             "value": "3",
+                             "isEnabled": "1",
+                             "children": [
+                              {
+                               "customActions": null,
+                               "nativeFrame": "{{20, 558}, {147, 20}}",
+                               "label": "Needs your attention",
+                               "rawIdentifier": null,
+                               "traits": "Header, StaticText",
+                               "frame": "{{20, 558}, {147, 20}}",
+                               "isVisible": "1",
+                               "type": "StaticText",
+                               "value": "Needs your attention",
+                               "isEnabled": "1",
+                               "isAccessible": "1",
+                               "isNativeAccessibilityElement": "1",
+                               "isFocused": "0",
+                               "name": "Needs your attention",
+                               "rect": {
+                                "y": 558,
+                                "x": 20,
+                                "width": 147,
+                                "height": 20
+                               }
+                              }
+                             ],
+                             "isAccessible": "0",
+                             "isNativeAccessibilityElement": "0",
+                             "isFocused": "0",
+                             "name": "Needs your attention",
+                             "rect": {
+                              "y": 557,
+                              "x": 20,
+                              "width": 374,
+                              "height": 22
+                             }
+                            },
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{20, 587}, {374, 107}}",
+                             "label": "Reports 7 open Review concerns from members",
+                             "rawIdentifier": null,
+                             "traits": "Button",
+                             "frame": "{{20, 587}, {374, 107}}",
+                             "isVisible": "1",
+                             "type": "Button",
+                             "value": null,
+                             "isEnabled": "1",
+                             "isAccessible": "1",
+                             "isNativeAccessibilityElement": "1",
+                             "isFocused": "0",
+                             "name": "Reports 7 open Review concerns from members",
+                             "rect": {
+                              "y": 587,
+                              "x": 20,
+                              "width": 374,
+                              "height": 107
+                             }
+                            },
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{20, 693}, {374, 105}}",
+                             "label": "Health Checks are out of date Newest check: 26 Sep 2026",
+                             "rawIdentifier": null,
+                             "traits": "Button",
+                             "frame": "{{20, 693}, {374, 105}}",
+                             "isVisible": "1",
+                             "type": "Button",
+                             "value": null,
+                             "isEnabled": "1",
+                             "isAccessible": "1",
+                             "isNativeAccessibilityElement": "1",
+                             "isFocused": "0",
+                             "name": "Health Checks are out of date Newest check: 26 Sep 2026",
+                             "rect": {
+                              "y": 693,
+                              "x": 20,
+                              "width": 374,
+                              "height": 105
+                             }
+                            }
+                           ],
+                           "isAccessible": "0",
+                           "isNativeAccessibilityElement": "0",
+                           "isFocused": "0",
+                           "name": "Needs your attention, region",
+                           "rect": {
+                            "y": 557,
+                            "x": 20,
+                            "width": 374,
+                            "height": 242
+                           }
+                          },
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{20, 822}, {374, 271}}",
+                           "label": "Manage this Verse, region",
+                           "rawIdentifier": null,
+                           "traits": "",
+                           "frame": "{{20, 822}, {374, 271}}",
+                           "isVisible": "0",
+                           "type": "Other",
+                           "value": null,
+                           "isEnabled": "1",
+                           "children": [
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{20, 822}, {374, 22}}",
+                             "label": "Manage this Verse",
+                             "rawIdentifier": null,
+                             "traits": "Header",
+                             "frame": "{{20, 822}, {374, 22}}",
+                             "isVisible": "1",
+                             "type": "Other",
+                             "value": "3",
+                             "isEnabled": "1",
+                             "children": [
+                              {
+                               "customActions": null,
+                               "nativeFrame": "{{20, 823}, {130, 20}}",
+                               "label": "Manage this Verse",
+                               "rawIdentifier": null,
+                               "traits": "Header, StaticText",
+                               "frame": "{{20, 823}, {130, 20}}",
+                               "isVisible": "1",
+                               "type": "StaticText",
+                               "value": "Manage this Verse",
+                               "isEnabled": "1",
+                               "isAccessible": "1",
+                               "isNativeAccessibilityElement": "1",
+                               "isFocused": "0",
+                               "name": "Manage this Verse",
+                               "rect": {
+                                "y": 823,
+                                "x": 20,
+                                "width": 130,
+                                "height": 20
+                               }
+                              }
+                             ],
+                             "isAccessible": "0",
+                             "isNativeAccessibilityElement": "0",
+                             "isFocused": "0",
+                             "name": "Manage this Verse",
+                             "rect": {
+                              "y": 822,
+                              "x": 20,
+                              "width": 374,
+                              "height": 22
+                             }
+                            },
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{20, 852}, {374, 81}}",
+                             "label": "Members 6 members",
+                             "rawIdentifier": null,
+                             "traits": "Button",
+                             "frame": "{{20, 852}, {374, 81}}",
+                             "isVisible": "1",
+                             "type": "Button",
+                             "value": null,
+                             "isEnabled": "1",
+                             "isAccessible": "1",
+                             "isNativeAccessibilityElement": "1",
+                             "isFocused": "0",
+                             "name": "Members 6 members",
+                             "rect": {
+                              "y": 852,
+                              "x": 20,
+                              "width": 374,
+                              "height": 81
+                             }
+                            },
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{20, 932}, {374, 81}}",
+                             "label": "Resources Links, notes and files",
+                             "rawIdentifier": null,
+                             "traits": "Button",
+                             "frame": "{{20, 932}, {374, 81}}",
+                             "isVisible": "0",
+                             "type": "Button",
+                             "value": null,
+                             "isEnabled": "1",
+                             "isAccessible": "1",
+                             "isNativeAccessibilityElement": "1",
+                             "isFocused": "0",
+                             "name": "Resources Links, notes and files",
+                             "rect": {
+                              "y": 932,
+                              "x": 20,
+                              "width": 374,
+                              "height": 81
+                             }
+                            },
+                            {
+                             "customActions": null,
+                             "nativeFrame": "{{20, 1012}, {374, 80}}",
+                             "label": "About Visibility: public introduction",
+                             "rawIdentifier": null,
+                             "traits": "Button",
+                             "frame": "{{20, 1012}, {374, 80}}",
+                             "isVisible": "0",
+                             "type": "Button",
+                             "value": null,
+                             "isEnabled": "1",
+                             "isAccessible": "1",
+                             "isNativeAccessibilityElement": "1",
+                             "isFocused": "0",
+                             "name": "About Visibility: public introduction",
+                             "rect": {
+                              "y": 1012,
+                              "x": 20,
+                              "width": 374,
+                              "height": 80
+                             }
+                            }
+                           ],
+                           "isAccessible": "0",
+                           "isNativeAccessibilityElement": "0",
+                           "isFocused": "0",
+                           "name": "Manage this Verse, region",
+                           "rect": {
+                            "y": 822,
+                            "x": 20,
+                            "width": 374,
+                            "height": 271
+                           }
+                          },
+                          {
+                           "customActions": null,
+                           "nativeFrame": "{{20, 1116}, {374, 65}}",
+                           "label": "Exit Verse",
+                           "rawIdentifier": null,
+                           "traits": "Button",
+                           "frame": "{{20, 1116}, {374, 65}}",
+                           "isVisible": "0",
+                           "type": "Button",
+                           "value": null,
+                           "isEnabled": "1",
+                           "isAccessible": "1",
+                           "isNativeAccessibilityElement": "1",
+                           "isFocused": "0",
+                           "name": "Exit Verse",
+                           "rect": {
+                            "y": 1116,
+                            "x": 20,
+                            "width": 374,
+                            "height": 65
+                           }
+                          }
+                         ],
+                         "isAccessible": "0",
+                         "isNativeAccessibilityElement": "0",
+                         "isFocused": "0",
+                         "name": "Overview, region",
+                         "rect": {
+                          "y": 449,
+                          "x": 20,
+                          "width": 374,
+                          "height": 732
+                         }
+                        }
+                       ],
+                       "isAccessible": "0",
+                       "isNativeAccessibilityElement": "0",
+                       "isFocused": "0",
+                       "name": "main",
+                       "rect": {
+                        "y": 324,
+                        "x": 0,
+                        "width": 414,
+                        "height": 770
+                       }
+                      }
+                     ],
+                     "isAccessible": "0",
+                     "isNativeAccessibilityElement": "0",
+                     "isFocused": "0",
+                     "name": "Rora",
+                     "rect": {
+                      "y": 0,
+                      "x": 0,
+                      "width": 414,
+                      "height": 1094
+                     }
+                    }
+                   ],
+                   "isAccessible": "0",
+                   "isNativeAccessibilityElement": "0",
+                   "isFocused": "0",
+                   "name": null,
+                   "rect": {
+                    "y": 0,
+                    "x": 0,
+                    "width": 414,
+                    "height": 896
+                   }
+                  }
+                 ],
+                 "isAccessible": "0",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": null,
+                 "rect": {
+                  "y": 0,
+                  "x": 0,
+                  "width": 414,
+                  "height": 896
+                 }
+                }
+               ],
+               "isAccessible": "0",
+               "isNativeAccessibilityElement": "0",
+               "isFocused": "0",
+               "name": null,
+               "rect": {
+                "y": 0,
+                "x": 0,
+                "width": 414,
+                "height": 896
+               }
+              }
+             ],
+             "isAccessible": "0",
+             "isNativeAccessibilityElement": "0",
+             "isFocused": "0",
+             "name": null,
+             "rect": {
+              "y": 0,
+              "x": 0,
+              "width": 414,
+              "height": 896
+             }
+            },
+            {
+             "customActions": null,
+             "nativeFrame": "{{381, 41.5}, {30, 813}}",
+             "label": "Vertical scroll bar, 2 pages",
+             "rawIdentifier": null,
+             "traits": "Adjustable",
+             "frame": "{{381, 41}, {30, 814}}",
+             "isVisible": "0",
+             "type": "Other",
+             "value": "0%",
+             "isEnabled": "1",
+             "children": [
+              {
+               "customActions": null,
+               "nativeFrame": "{{408, 44.5}, {3, 807}}",
+               "label": null,
+               "rawIdentifier": null,
+               "traits": "",
+               "frame": "{{408, 44}, {3, 808}}",
+               "isVisible": "0",
+               "type": "Other",
+               "value": null,
+               "isEnabled": "1",
+               "isAccessible": "0",
+               "isNativeAccessibilityElement": "0",
+               "isFocused": "0",
+               "name": null,
+               "rect": {
+                "y": 44,
+                "x": 408,
+                "width": 3,
+                "height": 808
+               }
+              }
+             ],
+             "isAccessible": "0",
+             "isNativeAccessibilityElement": "0",
+             "isFocused": "0",
+             "name": "Vertical scroll bar, 2 pages",
+             "rect": {
+              "y": 41,
+              "x": 381,
+              "width": 30,
+              "height": 814
+             }
+            },
+            {
+             "customActions": null,
+             "nativeFrame": "{{41.5, 863}, {331, 30}}",
+             "label": "Horizontal scroll bar, 1 page",
+             "rawIdentifier": null,
+             "traits": "Adjustable",
+             "frame": "{{41, 863}, {332, 30}}",
+             "isVisible": "0",
+             "type": "Other",
+             "value": "0%",
+             "isEnabled": "1",
+             "children": [
+              {
+               "customActions": null,
+               "nativeFrame": "{{44.5, 890}, {325, 3}}",
+               "label": null,
+               "rawIdentifier": null,
+               "traits": "",
+               "frame": "{{44, 890}, {326, 3}}",
+               "isVisible": "0",
+               "type": "Other",
+               "value": null,
+               "isEnabled": "1",
+               "isAccessible": "0",
+               "isNativeAccessibilityElement": "0",
+               "isFocused": "0",
+               "name": null,
+               "rect": {
+                "y": 890,
+                "x": 44,
+                "width": 326,
+                "height": 3
+               }
+              }
+             ],
+             "isAccessible": "0",
+             "isNativeAccessibilityElement": "0",
+             "isFocused": "0",
+             "name": "Horizontal scroll bar, 1 page",
+             "rect": {
+              "y": 863,
+              "x": 41,
+              "width": 332,
+              "height": 30
+             }
+            },
+            {
+             "customActions": null,
+             "nativeFrame": "{{381, 41.5}, {30, 813}}",
+             "label": "Vertical scroll bar, 2 pages",
+             "rawIdentifier": null,
+             "traits": "Adjustable",
+             "frame": "{{381, 41}, {30, 814}}",
+             "isVisible": "0",
+             "type": "Other",
+             "value": "0%",
+             "isEnabled": "1",
+             "children": [
+              {
+               "customActions": null,
+               "nativeFrame": "{{408, 44.5}, {3, 807}}",
+               "label": null,
+               "rawIdentifier": null,
+               "traits": "",
+               "frame": "{{408, 44}, {3, 808}}",
+               "isVisible": "0",
+               "type": "Other",
+               "value": null,
+               "isEnabled": "1",
+               "isAccessible": "0",
+               "isNativeAccessibilityElement": "0",
+               "isFocused": "0",
+               "name": null,
+               "rect": {
+                "y": 44,
+                "x": 408,
+                "width": 3,
+                "height": 808
+               }
+              }
+             ],
+             "isAccessible": "0",
+             "isNativeAccessibilityElement": "0",
+             "isFocused": "0",
+             "name": "Vertical scroll bar, 2 pages",
+             "rect": {
+              "y": 41,
+              "x": 381,
+              "width": 30,
+              "height": 814
+             }
+            },
+            {
+             "customActions": null,
+             "nativeFrame": "{{41.5, 863}, {331, 30}}",
+             "label": "Horizontal scroll bar, 1 page",
+             "rawIdentifier": null,
+             "traits": "Adjustable",
+             "frame": "{{41, 863}, {332, 30}}",
+             "isVisible": "0",
+             "type": "Other",
+             "value": "0%",
+             "isEnabled": "1",
+             "children": [
+              {
+               "customActions": null,
+               "nativeFrame": "{{44.5, 890}, {325, 3}}",
+               "label": null,
+               "rawIdentifier": null,
+               "traits": "",
+               "frame": "{{44, 890}, {326, 3}}",
+               "isVisible": "0",
+               "type": "Other",
+               "value": null,
+               "isEnabled": "1",
+               "isAccessible": "0",
+               "isNativeAccessibilityElement": "0",
+               "isFocused": "0",
+               "name": null,
+               "rect": {
+                "y": 890,
+                "x": 44,
+                "width": 326,
+                "height": 3
+               }
+              }
+             ],
+             "isAccessible": "0",
+             "isNativeAccessibilityElement": "0",
+             "isFocused": "0",
+             "name": "Horizontal scroll bar, 1 page",
+             "rect": {
+              "y": 863,
+              "x": 41,
+              "width": 332,
+              "height": 30
+             }
+            }
+           ],
+           "isAccessible": "0",
+           "isNativeAccessibilityElement": "0",
+           "isFocused": "0",
+           "name": null,
+           "rect": {
+            "y": 0,
+            "x": 0,
+            "width": 414,
+            "height": 896
+           }
+          }
+         ],
+         "isAccessible": "0",
+         "isNativeAccessibilityElement": "0",
+         "isFocused": "0",
+         "name": null,
+         "rect": {
+          "y": 0,
+          "x": 0,
+          "width": 414,
+          "height": 896
+         }
+        }
+       ],
+       "isAccessible": "0",
+       "isNativeAccessibilityElement": "0",
+       "isFocused": "0",
+       "name": null,
+       "rect": {
+        "y": 0,
+        "x": 0,
+        "width": 414,
+        "height": 896
+       }
+      }
+     ],
+     "isAccessible": "0",
+     "isNativeAccessibilityElement": "0",
+     "isFocused": "0",
+     "name": null,
+     "rect": {
+      "y": 0,
+      "x": 0,
+      "width": 414,
+      "height": 896
+     }
+    },
+    {
+     "customActions": null,
+     "nativeFrame": "{{0, 0}, {414, 896}}",
+     "label": null,
+     "rawIdentifier": null,
+     "traits": "",
+     "frame": "{{0, 0}, {414, 896}}",
+     "isVisible": "1",
+     "type": "Other",
+     "value": null,
+     "isEnabled": "1",
+     "children": [
+      {
+       "customActions": null,
+       "nativeFrame": "{{0, 0}, {414, 896}}",
+       "label": null,
+       "rawIdentifier": null,
+       "traits": "",
+       "frame": "{{0, 0}, {414, 896}}",
+       "isVisible": "0",
+       "type": "Other",
+       "value": null,
+       "isEnabled": "1",
+       "children": [
+        {
+         "customActions": null,
+         "nativeFrame": "{{156, 122}, {250, 314}}",
+         "label": null,
+         "rawIdentifier": null,
+         "traits": "",
+         "frame": "{{156, 122}, {250, 314}}",
+         "isVisible": "1",
+         "type": "Other",
+         "value": null,
+         "isEnabled": "1",
+         "children": [
+          {
+           "customActions": null,
+           "nativeFrame": "{{156, 122}, {250, 314}}",
+           "label": null,
+           "rawIdentifier": null,
+           "traits": "",
+           "frame": "{{156, 122}, {250, 314}}",
+           "isVisible": "1",
+           "type": "Other",
+           "value": null,
+           "isEnabled": "1",
+           "children": [
+            {
+             "customActions": null,
+             "nativeFrame": "{{156, 122}, {250, 314}}",
+             "label": null,
+             "rawIdentifier": null,
+             "traits": "",
+             "frame": "{{156, 122}, {250, 314}}",
+             "isVisible": "1",
+             "type": "Other",
+             "value": null,
+             "isEnabled": "1",
+             "children": [
+              {
+               "customActions": null,
+               "nativeFrame": "{{156, 122}, {250, 314}}",
+               "label": null,
+               "rawIdentifier": null,
+               "traits": "",
+               "frame": "{{156, 122}, {250, 314}}",
+               "isVisible": "0",
+               "type": "Other",
+               "value": null,
+               "isEnabled": "1",
+               "isAccessible": "0",
+               "isNativeAccessibilityElement": "0",
+               "isFocused": "0",
+               "name": null,
+               "rect": {
+                "y": 122,
+                "x": 156,
+                "width": 250,
+                "height": 314
+               }
+              },
+              {
+               "customActions": null,
+               "nativeFrame": "{{156, 122}, {250, 896}}",
+               "label": null,
+               "rawIdentifier": null,
+               "traits": "",
+               "frame": "{{156, 122}, {250, 896}}",
+               "isVisible": "1",
+               "type": "CollectionView",
+               "value": null,
+               "isEnabled": "1",
+               "children": [
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{156, 132}, {250, 42}}",
+                 "label": null,
+                 "rawIdentifier": null,
+                 "traits": "",
+                 "frame": "{{156, 132}, {250, 42}}",
+                 "isVisible": "1",
+                 "type": "Cell",
+                 "value": null,
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{156, 132}, {250, 42}}",
+                   "label": "overview",
+                   "rawIdentifier": null,
+                   "traits": "Selected, Button",
+                   "frame": "{{156, 132}, {250, 42}}",
+                   "isVisible": "1",
+                   "type": "Button",
+                   "value": "1",
+                   "isEnabled": "1",
+                   "children": [
+                    {
+                     "customActions": null,
+                     "nativeFrame": "{{177, 147}, {13.5, 12.5}}",
+                     "label": "selected",
+                     "rawIdentifier": "checkmark",
+                     "traits": "Image",
+                     "frame": "{{177, 147}, {14, 13}}",
+                     "isVisible": "1",
+                     "type": "Image",
+                     "value": null,
+                     "isEnabled": "1",
+                     "isAccessible": "0",
+                     "isNativeAccessibilityElement": "0",
+                     "isFocused": "0",
+                     "name": "checkmark",
+                     "rect": {
+                      "y": 147,
+                      "x": 177,
+                      "width": 14,
+                      "height": 13
+                     }
+                    }
+                   ],
+                   "isAccessible": "1",
+                   "isNativeAccessibilityElement": "1",
+                   "isFocused": "0",
+                   "name": "overview",
+                   "rect": {
+                    "y": 132,
+                    "x": 156,
+                    "width": 250,
+                    "height": 42
+                   }
+                  }
+                 ],
+                 "isAccessible": "1",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": null,
+                 "rect": {
+                  "y": 132,
+                  "x": 156,
+                  "width": 250,
+                  "height": 42
+                 }
+                },
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{156, 174}, {250, 42}}",
+                 "label": null,
+                 "rawIdentifier": null,
+                 "traits": "",
+                 "frame": "{{156, 174}, {250, 42}}",
+                 "isVisible": "1",
+                 "type": "Cell",
+                 "value": null,
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{156, 174}, {250, 42}}",
+                   "label": "role",
+                   "rawIdentifier": null,
+                   "traits": "Button",
+                   "frame": "{{156, 174}, {250, 42}}",
+                   "isVisible": "1",
+                   "type": "Button",
+                   "value": null,
+                   "isEnabled": "1",
+                   "isAccessible": "1",
+                   "isNativeAccessibilityElement": "1",
+                   "isFocused": "0",
+                   "name": "role",
+                   "rect": {
+                    "y": 174,
+                    "x": 156,
+                    "width": 250,
+                    "height": 42
+                   }
+                  }
+                 ],
+                 "isAccessible": "1",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": null,
+                 "rect": {
+                  "y": 174,
+                  "x": 156,
+                  "width": 250,
+                  "height": 42
+                 }
+                },
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{156, 216}, {250, 42}}",
+                 "label": null,
+                 "rawIdentifier": null,
+                 "traits": "",
+                 "frame": "{{156, 216}, {250, 42}}",
+                 "isVisible": "1",
+                 "type": "Cell",
+                 "value": null,
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{156, 216}, {250, 42}}",
+                   "label": "report",
+                   "rawIdentifier": null,
+                   "traits": "Button",
+                   "frame": "{{156, 216}, {250, 42}}",
+                   "isVisible": "1",
+                   "type": "Button",
+                   "value": null,
+                   "isEnabled": "1",
+                   "isAccessible": "1",
+                   "isNativeAccessibilityElement": "1",
+                   "isFocused": "0",
+                   "name": "report",
+                   "rect": {
+                    "y": 216,
+                    "x": 156,
+                    "width": 250,
+                    "height": 42
+                   }
+                  }
+                 ],
+                 "isAccessible": "1",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": null,
+                 "rect": {
+                  "y": 216,
+                  "x": 156,
+                  "width": 250,
+                  "height": 42
+                 }
+                },
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{156, 258}, {250, 42}}",
+                 "label": null,
+                 "rawIdentifier": null,
+                 "traits": "",
+                 "frame": "{{156, 258}, {250, 42}}",
+                 "isVisible": "1",
+                 "type": "Cell",
+                 "value": null,
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{156, 258}, {250, 42}}",
+                   "label": "recovery",
+                   "rawIdentifier": null,
+                   "traits": "Button",
+                   "frame": "{{156, 258}, {250, 42}}",
+                   "isVisible": "1",
+                   "type": "Button",
+                   "value": null,
+                   "isEnabled": "1",
+                   "isAccessible": "1",
+                   "isNativeAccessibilityElement": "1",
+                   "isFocused": "0",
+                   "name": "recovery",
+                   "rect": {
+                    "y": 258,
+                    "x": 156,
+                    "width": 250,
+                    "height": 42
+                   }
+                  }
+                 ],
+                 "isAccessible": "1",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": null,
+                 "rect": {
+                  "y": 258,
+                  "x": 156,
+                  "width": 250,
+                  "height": 42
+                 }
+                },
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{156, 300}, {250, 42}}",
+                 "label": null,
+                 "rawIdentifier": null,
+                 "traits": "",
+                 "frame": "{{156, 300}, {250, 42}}",
+                 "isVisible": "1",
+                 "type": "Cell",
+                 "value": null,
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{156, 300}, {250, 42}}",
+                   "label": "reportRecovery",
+                   "rawIdentifier": null,
+                   "traits": "Button",
+                   "frame": "{{156, 300}, {250, 42}}",
+                   "isVisible": "1",
+                   "type": "Button",
+                   "value": null,
+                   "isEnabled": "1",
+                   "isAccessible": "1",
+                   "isNativeAccessibilityElement": "1",
+                   "isFocused": "0",
+                   "name": "reportRecovery",
+                   "rect": {
+                    "y": 300,
+                    "x": 156,
+                    "width": 250,
+                    "height": 42
+                   }
+                  }
+                 ],
+                 "isAccessible": "1",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": null,
+                 "rect": {
+                  "y": 300,
+                  "x": 156,
+                  "width": 250,
+                  "height": 42
+                 }
+                },
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{156, 342}, {250, 42}}",
+                 "label": null,
+                 "rawIdentifier": null,
+                 "traits": "",
+                 "frame": "{{156, 342}, {250, 42}}",
+                 "isVisible": "1",
+                 "type": "Cell",
+                 "value": null,
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{156, 342}, {250, 42}}",
+                   "label": "health",
+                   "rawIdentifier": null,
+                   "traits": "Button",
+                   "frame": "{{156, 342}, {250, 42}}",
+                   "isVisible": "1",
+                   "type": "Button",
+                   "value": null,
+                   "isEnabled": "1",
+                   "isAccessible": "1",
+                   "isNativeAccessibilityElement": "1",
+                   "isFocused": "0",
+                   "name": "health",
+                   "rect": {
+                    "y": 342,
+                    "x": 156,
+                    "width": 250,
+                    "height": 42
+                   }
+                  }
+                 ],
+                 "isAccessible": "1",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": null,
+                 "rect": {
+                  "y": 342,
+                  "x": 156,
+                  "width": 250,
+                  "height": 42
+                 }
+                },
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{156, 384}, {250, 42}}",
+                 "label": null,
+                 "rawIdentifier": null,
+                 "traits": "",
+                 "frame": "{{156, 384}, {250, 42}}",
+                 "isVisible": "1",
+                 "type": "Cell",
+                 "value": null,
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{156, 384}, {250, 42}}",
+                   "label": "accessProduction",
+                   "rawIdentifier": null,
+                   "traits": "Button",
+                   "frame": "{{156, 384}, {250, 42}}",
+                   "isVisible": "1",
+                   "type": "Button",
+                   "value": null,
+                   "isEnabled": "1",
+                   "isAccessible": "1",
+                   "isNativeAccessibilityElement": "1",
+                   "isFocused": "0",
+                   "name": "accessProduction",
+                   "rect": {
+                    "y": 384,
+                    "x": 156,
+                    "width": 250,
+                    "height": 42
+                   }
+                  }
+                 ],
+                 "isAccessible": "1",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": null,
+                 "rect": {
+                  "y": 384,
+                  "x": 156,
+                  "width": 250,
+                  "height": 42
+                 }
+                },
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{373, 152}, {30, 254}}",
+                 "label": "Vertical scroll bar, 1 page",
+                 "rawIdentifier": null,
+                 "traits": "Adjustable",
+                 "frame": "{{373, 152}, {30, 254}}",
+                 "isVisible": "1",
+                 "type": "Other",
+                 "value": "0%",
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{400, 155}, {3, 248}}",
+                   "label": null,
+                   "rawIdentifier": null,
+                   "traits": "",
+                   "frame": "{{400, 155}, {3, 248}}",
+                   "isVisible": "1",
+                   "type": "Other",
+                   "value": null,
+                   "isEnabled": "1",
+                   "isAccessible": "0",
+                   "isNativeAccessibilityElement": "0",
+                   "isFocused": "0",
+                   "name": null,
+                   "rect": {
+                    "y": 155,
+                    "x": 400,
+                    "width": 3,
+                    "height": 248
+                   }
+                  }
+                 ],
+                 "isAccessible": "0",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": "Vertical scroll bar, 1 page",
+                 "rect": {
+                  "y": 152,
+                  "x": 373,
+                  "width": 30,
+                  "height": 254
+                 }
+                },
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{156, 373}, {216.5, 30}}",
+                 "label": "Horizontal scroll bar, 1 page",
+                 "rawIdentifier": null,
+                 "traits": "Adjustable",
+                 "frame": "{{156, 373}, {217, 30}}",
+                 "isVisible": "1",
+                 "type": "Other",
+                 "value": "0%",
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{159, 400}, {210.5, 3}}",
+                   "label": null,
+                   "rawIdentifier": null,
+                   "traits": "",
+                   "frame": "{{159, 400}, {211, 3}}",
+                   "isVisible": "1",
+                   "type": "Other",
+                   "value": null,
+                   "isEnabled": "1",
+                   "isAccessible": "0",
+                   "isNativeAccessibilityElement": "0",
+                   "isFocused": "0",
+                   "name": null,
+                   "rect": {
+                    "y": 400,
+                    "x": 159,
+                    "width": 211,
+                    "height": 3
+                   }
+                  }
+                 ],
+                 "isAccessible": "0",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": "Horizontal scroll bar, 1 page",
+                 "rect": {
+                  "y": 373,
+                  "x": 156,
+                  "width": 217,
+                  "height": 30
+                 }
+                },
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{373, 152}, {30, 254}}",
+                 "label": "Vertical scroll bar, 1 page",
+                 "rawIdentifier": null,
+                 "traits": "Adjustable",
+                 "frame": "{{373, 152}, {30, 254}}",
+                 "isVisible": "1",
+                 "type": "Other",
+                 "value": "0%",
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{400, 155}, {3, 248}}",
+                   "label": null,
+                   "rawIdentifier": null,
+                   "traits": "",
+                   "frame": "{{400, 155}, {3, 248}}",
+                   "isVisible": "1",
+                   "type": "Other",
+                   "value": null,
+                   "isEnabled": "1",
+                   "isAccessible": "0",
+                   "isNativeAccessibilityElement": "0",
+                   "isFocused": "0",
+                   "name": null,
+                   "rect": {
+                    "y": 155,
+                    "x": 400,
+                    "width": 3,
+                    "height": 248
+                   }
+                  }
+                 ],
+                 "isAccessible": "0",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": "Vertical scroll bar, 1 page",
+                 "rect": {
+                  "y": 152,
+                  "x": 373,
+                  "width": 30,
+                  "height": 254
+                 }
+                },
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{156, 373}, {216.5, 30}}",
+                 "label": "Horizontal scroll bar, 1 page",
+                 "rawIdentifier": null,
+                 "traits": "Adjustable",
+                 "frame": "{{156, 373}, {217, 30}}",
+                 "isVisible": "1",
+                 "type": "Other",
+                 "value": "0%",
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{159, 400}, {210.5, 3}}",
+                   "label": null,
+                   "rawIdentifier": null,
+                   "traits": "",
+                   "frame": "{{159, 400}, {211, 3}}",
+                   "isVisible": "1",
+                   "type": "Other",
+                   "value": null,
+                   "isEnabled": "1",
+                   "isAccessible": "0",
+                   "isNativeAccessibilityElement": "0",
+                   "isFocused": "0",
+                   "name": null,
+                   "rect": {
+                    "y": 400,
+                    "x": 159,
+                    "width": 211,
+                    "height": 3
+                   }
+                  }
+                 ],
+                 "isAccessible": "0",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": "Horizontal scroll bar, 1 page",
+                 "rect": {
+                  "y": 373,
+                  "x": 156,
+                  "width": 217,
+                  "height": 30
+                 }
+                }
+               ],
+               "isAccessible": "0",
+               "isNativeAccessibilityElement": "0",
+               "isFocused": "0",
+               "name": null,
+               "rect": {
+                "y": 122,
+                "x": 156,
+                "width": 250,
+                "height": 896
+               }
+              }
+             ],
+             "isAccessible": "0",
+             "isNativeAccessibilityElement": "0",
+             "isFocused": "0",
+             "name": null,
+             "rect": {
+              "y": 122,
+              "x": 156,
+              "width": 250,
+              "height": 314
+             }
+            },
+            {
+             "customActions": null,
+             "nativeFrame": "{{156, 122}, {250, 314}}",
+             "label": null,
+             "rawIdentifier": null,
+             "traits": "",
+             "frame": "{{156, 122}, {250, 314}}",
+             "isVisible": "1",
+             "type": "Other",
+             "value": null,
+             "isEnabled": "1",
+             "children": [
+              {
+               "customActions": null,
+               "nativeFrame": "{{156, 122}, {250, 314}}",
+               "label": null,
+               "rawIdentifier": null,
+               "traits": "",
+               "frame": "{{156, 122}, {250, 314}}",
+               "isVisible": "1",
+               "type": "Other",
+               "value": null,
+               "isEnabled": "1",
+               "children": [
+                {
+                 "customActions": null,
+                 "nativeFrame": "{{156, 122}, {250, 314}}",
+                 "label": null,
+                 "rawIdentifier": null,
+                 "traits": "",
+                 "frame": "{{156, 122}, {250, 314}}",
+                 "isVisible": "1",
+                 "type": "Other",
+                 "value": null,
+                 "isEnabled": "1",
+                 "children": [
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{156, 122}, {250, 314}}",
+                   "label": null,
+                   "rawIdentifier": null,
+                   "traits": "",
+                   "frame": "{{156, 122}, {250, 314}}",
+                   "isVisible": "1",
+                   "type": "Other",
+                   "value": null,
+                   "isEnabled": "1",
+                   "children": [
+                    {
+                     "customActions": null,
+                     "nativeFrame": "{{156, 122}, {250, 314}}",
+                     "label": null,
+                     "rawIdentifier": null,
+                     "traits": "",
+                     "frame": "{{156, 122}, {250, 314}}",
+                     "isVisible": "1",
+                     "type": "Other",
+                     "value": null,
+                     "isEnabled": "1",
+                     "children": [
+                      {
+                       "customActions": null,
+                       "nativeFrame": "{{156, 122}, {250, 44}}",
+                       "label": null,
+                       "rawIdentifier": null,
+                       "traits": "",
+                       "frame": "{{156, 122}, {250, 44}}",
+                       "isVisible": "1",
+                       "type": "Other",
+                       "value": null,
+                       "isEnabled": "1",
+                       "isAccessible": "0",
+                       "isNativeAccessibilityElement": "0",
+                       "isFocused": "0",
+                       "name": null,
+                       "rect": {
+                        "y": 122,
+                        "x": 156,
+                        "width": 250,
+                        "height": 44
+                       }
+                      }
+                     ],
+                     "isAccessible": "0",
+                     "isNativeAccessibilityElement": "0",
+                     "isFocused": "0",
+                     "name": null,
+                     "rect": {
+                      "y": 122,
+                      "x": 156,
+                      "width": 250,
+                      "height": 314
+                     }
+                    }
+                   ],
+                   "isAccessible": "0",
+                   "isNativeAccessibilityElement": "0",
+                   "isFocused": "0",
+                   "name": null,
+                   "rect": {
+                    "y": 122,
+                    "x": 156,
+                    "width": 250,
+                    "height": 314
+                   }
+                  },
+                  {
+                   "customActions": null,
+                   "nativeFrame": "{{156, 122}, {250, 314}}",
+                   "label": null,
+                   "rawIdentifier": null,
+                   "traits": "",
+                   "frame": "{{156, 122}, {250, 314}}",
+                   "isVisible": "1",
+                   "type": "Other",
+                   "value": null,
+                   "isEnabled": "1",
+                   "children": [
+                    {
+                     "customActions": null,
+                     "nativeFrame": "{{156, 122}, {250, 44}}",
+                     "label": null,
+                     "rawIdentifier": null,
+                     "traits": "",
+                     "frame": "{{156, 122}, {250, 44}}",
+                     "isVisible": "1",
+                     "type": "Other",
+                     "value": null,
+                     "isEnabled": "1",
+                     "isAccessible": "0",
+                     "isNativeAccessibilityElement": "0",
+                     "isFocused": "0",
+                     "name": null,
+                     "rect": {
+                      "y": 122,
+                      "x": 156,
+                      "width": 250,
+                      "height": 44
+                     }
+                    }
+                   ],
+                   "isAccessible": "0",
+                   "isNativeAccessibilityElement": "0",
+                   "isFocused": "0",
+                   "name": null,
+                   "rect": {
+                    "y": 122,
+                    "x": 156,
+                    "width": 250,
+                    "height": 314
+                   }
+                  }
+                 ],
+                 "isAccessible": "0",
+                 "isNativeAccessibilityElement": "0",
+                 "isFocused": "0",
+                 "name": null,
+                 "rect": {
+                  "y": 122,
+                  "x": 156,
+                  "width": 250,
+                  "height": 314
+                 }
+                }
+               ],
+               "isAccessible": "0",
+               "isNativeAccessibilityElement": "0",
+               "isFocused": "0",
+               "name": null,
+               "rect": {
+                "y": 122,
+                "x": 156,
+                "width": 250,
+                "height": 314
+               }
+              }
+             ],
+             "isAccessible": "0",
+             "isNativeAccessibilityElement": "0",
+             "isFocused": "0",
+             "name": null,
+             "rect": {
+              "y": 122,
+              "x": 156,
+              "width": 250,
+              "height": 314
+             }
+            }
+           ],
+           "isAccessible": "0",
+           "isNativeAccessibilityElement": "0",
+           "isFocused": "0",
+           "name": null,
+           "rect": {
+            "y": 122,
+            "x": 156,
+            "width": 250,
+            "height": 314
+           }
+          }
+         ],
+         "isAccessible": "0",
+         "isNativeAccessibilityElement": "0",
+         "isFocused": "0",
+         "name": null,
+         "rect": {
+          "y": 122,
+          "x": 156,
+          "width": 250,
+          "height": 314
+         }
+        }
+       ],
+       "isAccessible": "0",
+       "isNativeAccessibilityElement": "0",
+       "isFocused": "0",
+       "name": null,
+       "rect": {
+        "y": 0,
+        "x": 0,
+        "width": 414,
+        "height": 896
+       }
+      }
+     ],
+     "isAccessible": "0",
+     "isNativeAccessibilityElement": "0",
+     "isFocused": "0",
+     "name": null,
+     "rect": {
+      "y": 0,
+      "x": 0,
+      "width": 414,
+      "height": 896
+     }
+    }
+   ],
+   "isAccessible": "0",
+   "isNativeAccessibilityElement": "0",
+   "isFocused": "0",
+   "name": null,
+   "rect": {
+    "y": 0,
+    "x": 0,
+    "width": 414,
+    "height": 896
+   }
+  },
+  {
+   "customActions": null,
+   "nativeFrame": "{{0, 0}, {414, 896}}",
+   "label": null,
+   "rawIdentifier": null,
+   "traits": "",
+   "frame": "{{0, 0}, {414, 896}}",
+   "isVisible": "0",
+   "type": "Window",
+   "value": null,
+   "isEnabled": "1",
+   "children": [
+    {
+     "customActions": null,
+     "nativeFrame": "{{0, 0}, {414, 896}}",
+     "label": null,
+     "rawIdentifier": null,
+     "traits": "",
+     "frame": "{{0, 0}, {414, 896}}",
+     "isVisible": "0",
+     "type": "Other",
+     "value": null,
+     "isEnabled": "1",
+     "children": [
+      {
+       "customActions": null,
+       "nativeFrame": "{{0, 0}, {414, 896}}",
+       "label": null,
+       "rawIdentifier": null,
+       "traits": "",
+       "frame": "{{0, 0}, {414, 896}}",
+       "isVisible": "0",
+       "type": "Other",
+       "value": null,
+       "isEnabled": "1",
+       "isAccessible": "0",
+       "isNativeAccessibilityElement": "0",
+       "isFocused": "0",
+       "name": null,
+       "rect": {
+        "y": 0,
+        "x": 0,
+        "width": 414,
+        "height": 896
+       }
+      }
+     ],
+     "isAccessible": "0",
+     "isNativeAccessibilityElement": "0",
+     "isFocused": "0",
+     "name": null,
+     "rect": {
+      "y": 0,
+      "x": 0,
+      "width": 414,
+      "height": 896
+     }
+    }
+   ],
+   "isAccessible": "0",
+   "isNativeAccessibilityElement": "0",
+   "isFocused": "0",
+   "name": null,
+   "rect": {
+    "y": 0,
+    "x": 0,
+    "width": 414,
+    "height": 896
+   }
+  }
+ ],
+ "isAccessible": "0",
+ "isNativeAccessibilityElement": "0",
+ "isFocused": "0",
+ "name": "Rora",
+ "rect": {
+  "y": 0,
+  "x": 0,
+  "width": 414,
+  "height": 896
+ }
+}

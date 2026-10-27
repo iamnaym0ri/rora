@@ -1,0 +1,3 @@
+from flow import *
+tap(selector('.cp-task-page input:not([type=checkbox])'));type_text('iPhone studio reference');tap(selector('input[placeholder="https://..."]'));type_text('https://example.invalid/studio');snap('s3-fields-keyboard');tap(text('Create resource'),False);snap('s3-create-above-keyboard');tap(text('Create resource'));snap('s3-created-detail');receipts('s3-created-detail')
+back_task();snap('s3-library-return');tap(label('Close Command Panel'));tap(label('Studio Materials'));snap('s3-wall-shelf');receipts('s3-wall-shelf');check('material on owning wall shelf',"return document.body.innerText.includes('iPhone studio reference');")

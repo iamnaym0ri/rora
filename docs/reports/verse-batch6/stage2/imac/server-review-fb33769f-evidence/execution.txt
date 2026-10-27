@@ -1,0 +1,5 @@
+✗ [registry] APPROVE_ACCESS_REQUEST and DENY_ACCESS_REQUEST no longer share an arm
+✗ [executor] attention states do not auto-dismiss
+✗ [defects] H09: Deny survives
+✗ [defects] H09: the intent refuses locally instead of sending a doomed request
+Command Panel execution contract (Phase 0) — 145/149 passed

@@ -1,0 +1,49 @@
+{
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "patch",
+      "url": "/__cp02/role",
+      "body": {
+        "name": "Helper Review",
+        "resources": true,
+        "reports": false,
+        "decide": false
+      }
+    }
+  ],
+  "blocked": [],
+  "operations": [
+    {
+      "key": "command:verse:71:control:fixture:reader:owner:unknown:role",
+      "at": 1792999133974,
+      "value": {
+        "operationId": "ddfee43a-9b15-4b79-8f5b-757c2fce53c0",
+        "phase": "uncertain",
+        "method": "patch",
+        "url": "/__cp02/role",
+        "body": {
+          "name": "Helper Review",
+          "resources": true,
+          "reports": false,
+          "decide": false
+        },
+        "fields": {
+          "name": "Helper Review",
+          "resources": true,
+          "reports": false,
+          "decide": false
+        },
+        "previousValues": {
+          "name": "Helper",
+          "resources": true,
+          "reports": false,
+          "decide": false
+        }
+      }
+    }
+  ]
+}

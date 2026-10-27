@@ -1,0 +1,230 @@
+{
+  "at": "2026-10-27T02:14:48.699Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=channel_hub&page=recipe",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 508,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 33,
+      "y": -121.90625,
+      "width": 348,
+      "height": 46,
+      "top": -121.90625,
+      "right": 381,
+      "bottom": -75.90625,
+      "left": 33
+    },
+    "outline": "2px solid rgb(234, 237, 243)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nEdit channel\nCHANNEL TO EDIT\nEditing #general\nCHANNEL NAME\nTOPIC\nWHO CAN POST\nMEMBERS\nWHO CAN READ\nMEMBERS\nPOSTING MODE\nFREE\nArchive channel\nSave",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 42,
+        "top": 107,
+        "right": 391,
+        "bottom": 149,
+        "left": 50
+      }
+    },
+    {
+      "label": null,
+      "text": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": -465,
+        "width": 378,
+        "height": 71.6875,
+        "top": -465,
+        "right": 396,
+        "bottom": -393.3125,
+        "left": 18
+      }
+    },
+    {
+      "label": "Channel name",
+      "text": "",
+      "value": "generalXYZ",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": -121.90625,
+        "width": 348,
+        "height": 46,
+        "top": -121.90625,
+        "right": 381,
+        "bottom": -75.90625,
+        "left": 33
+      }
+    },
+    {
+      "label": "Topic",
+      "text": "",
+      "value": "Welcome",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": -3.109375,
+        "width": 348,
+        "height": 46,
+        "top": -3.109375,
+        "right": 381,
+        "bottom": 42.890625,
+        "left": 33
+      }
+    },
+    {
+      "label": "Who can post",
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 115.6875,
+        "width": 348,
+        "height": 44,
+        "top": 115.6875,
+        "right": 381,
+        "bottom": 159.6875,
+        "left": 33
+      }
+    },
+    {
+      "label": "Who can read",
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 232.484375,
+        "width": 348,
+        "height": 44,
+        "top": 232.484375,
+        "right": 381,
+        "bottom": 276.484375,
+        "left": 33
+      }
+    },
+    {
+      "label": "Posting mode",
+      "text": "free",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 349.28125,
+        "width": 348,
+        "height": 44,
+        "top": 349.28125,
+        "right": 381,
+        "bottom": 393.28125,
+        "left": 33
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive channel",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 442.28125,
+        "width": 125.625,
+        "height": 44,
+        "top": 442.28125,
+        "right": 158.625,
+        "bottom": 486.28125,
+        "left": 33
+      }
+    },
+    {
+      "label": null,
+      "text": "Save",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 170.625,
+        "y": 440.28125,
+        "width": 74.703125,
+        "height": 48,
+        "top": 440.28125,
+        "right": 245.328125,
+        "bottom": 488.28125,
+        "left": 170.625
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "v-command-panel-control-surface",
+      "rect": {
+        "x": 18,
+        "y": -335.296875,
+        "width": 378,
+        "height": 854.578125,
+        "top": -335.296875,
+        "right": 396,
+        "bottom": 519.28125,
+        "left": 18
+      },
+      "scrollTop": 0,
+      "scrollHeight": 853,
+      "clientHeight": 853
+    }
+  ],
+  "requests": [],
+  "operations": []
+}

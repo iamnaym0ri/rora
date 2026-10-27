@@ -1,0 +1,6 @@
+{
+  "reviewPostgresProcesses": [],
+  "allThreeDatabaseRunsExited": true,
+  "noRoraInstallOrBuild": true,
+  "phone": "CoreDevice connected; owner asked to raise prompt; check_go ios-automation denied (not an allowed action for this task); no runner start or phone input."
+}

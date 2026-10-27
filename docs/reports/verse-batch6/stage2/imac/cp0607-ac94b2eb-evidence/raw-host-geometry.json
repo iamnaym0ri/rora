@@ -1,0 +1,116 @@
+[
+  {
+    "tag": "DIV",
+    "cls": "v-command-panel v-command-panel--admin",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "position": "relative",
+    "inset": "0px",
+    "height": "896px",
+    "overflow": "hidden",
+    "visible": "896px"
+  },
+  {
+    "tag": "DIV",
+    "cls": "rd rd-command-page",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "position": "relative",
+    "inset": "0px",
+    "height": "896px",
+    "overflow": "visible",
+    "visible": "896px"
+  },
+  {
+    "tag": "MAIN",
+    "cls": "cp-prototype rora-verse-runtime",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "position": "static",
+    "inset": "auto",
+    "height": "756px",
+    "overflow": "visible",
+    "visible": "896px"
+  },
+  {
+    "tag": "DIV",
+    "cls": "",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "position": "static",
+    "inset": "auto",
+    "height": "896px",
+    "overflow": "visible",
+    "visible": ""
+  },
+  {
+    "tag": "BODY",
+    "cls": "",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "position": "static",
+    "inset": "auto",
+    "height": "896px",
+    "overflow": "visible",
+    "visible": ""
+  },
+  {
+    "tag": "HTML",
+    "cls": "",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "position": "static",
+    "inset": "auto",
+    "height": "896px",
+    "overflow": "visible",
+    "visible": ""
+  }
+]

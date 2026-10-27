@@ -1,0 +1,37 @@
+[
+  {
+    "path": "docs/reports/verse-batch6/stage2/server/cp-r2-turn20.md",
+    "sha256": "3da7e6cc026e656369aa0e8ba5074388160945916240e208f89b505b1d8e4201",
+    "matches": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn20-tests.txt",
+    "sha256": "e53cb85b755a75899e08b3197a08fe5b28107276bb708dde11712e39d63456e3",
+    "matches": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/evidence/cp03-freeze-04/classification.json",
+    "sha256": "888f7d071ce8fd573cf6c9b6e352884875ddc91b89942b14b6e137b23e40b03a",
+    "matches": true
+  },
+  {
+    "path": "backend-logic/tests/commandPanelFreeze/frozen/command-inventory.json",
+    "sha256": "c9444c0b5cce8249f6cd3e24129d25fe756cff93879f56316c32250cacc797de",
+    "matches": true
+  },
+  {
+    "path": "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+    "sha256": "8fe9bee57f4a4a79cefe82901ae3d2c61a965d5eb5884b65549c54107e715e80",
+    "matches": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/release-proposal-stage2.md",
+    "sha256": "c28c274e745a053f7b06997c986645f4a37791144ddfea864c35b03757bcd188",
+    "matches": true
+  },
+  {
+    "path": "docs/batch6/agent-context/server.md",
+    "sha256": "11289f43a16b44332a782273ae151417cf7409c4da17377b6b7e579f62ba7d39",
+    "matches": true
+  }
+]

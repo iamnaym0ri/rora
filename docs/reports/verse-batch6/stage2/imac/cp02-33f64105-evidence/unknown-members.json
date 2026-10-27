@@ -1,0 +1,171 @@
+{
+  "at": "2026-10-26T07:18:32.438Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/?recipe=reader&tier=owner&variant=unknown",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "H2",
+    "rect": {
+      "x": 20,
+      "y": 217,
+      "width": 374,
+      "height": 28.59375,
+      "top": 217,
+      "right": 394,
+      "bottom": 245.59375,
+      "left": 20
+    },
+    "outline": "3px none rgb(48, 43, 36)",
+    "boxShadow": "none"
+  },
+  "body": "Prototype review controls\nCommand Panel\n\nThe Reading Room\n\nMembers\nPeople in this Verse\nAlex Morgan\nOwner\nSam Rivera\nModerator\nJordan Lee\nMember\nTaylor Brooks\nHelper\nCasey Chen\nCurator\nPosting is temporarily restricted\nMorgan Ellis\nMember",
+  "controls": [
+    {
+      "label": "Back to previous page",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 105,
+        "width": 44,
+        "height": 44,
+        "top": 105,
+        "right": 60,
+        "bottom": 149,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Alex MorganOwner",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 299.59375,
+        "width": 374,
+        "height": 88,
+        "top": 299.59375,
+        "right": 394,
+        "bottom": 387.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Sam RiveraModerator",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 387.59375,
+        "width": 374,
+        "height": 88,
+        "top": 387.59375,
+        "right": 394,
+        "bottom": 475.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Jordan LeeMember",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 475.59375,
+        "width": 374,
+        "height": 88,
+        "top": 475.59375,
+        "right": 394,
+        "bottom": 563.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Taylor BrooksHelper",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 563.59375,
+        "width": 374,
+        "height": 88,
+        "top": 563.59375,
+        "right": 394,
+        "bottom": 651.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Casey ChenCuratorPosting is temporarily restricted",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 651.59375,
+        "width": 374,
+        "height": 113.5,
+        "top": 651.59375,
+        "right": 394,
+        "bottom": 765.09375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Morgan EllisMember",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 765.09375,
+        "width": 374,
+        "height": 87,
+        "top": 765.09375,
+        "right": 394,
+        "bottom": 852.09375,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "width": 414,
+        "height": 699,
+        "top": 163,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 788,
+      "clientHeight": 699
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

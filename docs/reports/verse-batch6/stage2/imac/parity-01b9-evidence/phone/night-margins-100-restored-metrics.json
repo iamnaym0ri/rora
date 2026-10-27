@@ -1,0 +1,273 @@
+{
+  "at": "2026-10-25T23:11:19.836Z",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/night-margins?section=archive&work=9001",
+  "fixture": true,
+  "scale": "1",
+  "textSizeAdjust": "100%",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "offsetTop": 0
+  },
+  "header": {
+    "x": 0,
+    "y": 48,
+    "width": 414,
+    "height": 148.1875,
+    "top": 48,
+    "right": 414,
+    "bottom": 196.1875,
+    "left": 0
+  },
+  "title": "Night Margins",
+  "font": "28px",
+  "titleBox": {
+    "x": 48,
+    "y": 54,
+    "width": 130.59375,
+    "height": 67.1875,
+    "top": 54,
+    "right": 178.59375,
+    "bottom": 121.1875,
+    "left": 48
+  },
+  "fragments": [
+    {
+      "x": 48,
+      "y": 54.296875,
+      "width": 82.236328125,
+      "height": 33,
+      "top": 54.296875,
+      "right": 130.236328125,
+      "bottom": 87.296875,
+      "left": 48
+    },
+    {
+      "x": 48,
+      "y": 87.890625,
+      "width": 124.578125,
+      "height": 33,
+      "top": 87.890625,
+      "right": 172.578125,
+      "bottom": 120.890625,
+      "left": 48
+    }
+  ],
+  "back": {
+    "x": 2,
+    "y": 65.59375,
+    "width": 44,
+    "height": 44,
+    "top": 65.59375,
+    "right": 46,
+    "bottom": 109.59375,
+    "left": 2
+  },
+  "glyph": {
+    "x": 10,
+    "y": 73.59375,
+    "width": 28,
+    "height": 28,
+    "top": 73.59375,
+    "right": 38,
+    "bottom": 101.59375,
+    "left": 10
+  },
+  "menu": {
+    "x": 358,
+    "y": 65.59375,
+    "width": 44,
+    "height": 44,
+    "top": 65.59375,
+    "right": 402,
+    "bottom": 109.59375,
+    "left": 358
+  },
+  "paper": {
+    "x": 184.59375,
+    "y": 65.59375,
+    "width": 117.40625,
+    "height": 44,
+    "top": 65.59375,
+    "right": 302,
+    "bottom": 109.59375,
+    "left": 184.59375
+  },
+  "options": {
+    "x": 308,
+    "y": 65.59375,
+    "width": 44,
+    "height": 44,
+    "top": 65.59375,
+    "right": 352,
+    "bottom": 109.59375,
+    "left": 308
+  },
+  "edgeHits": [
+    true,
+    true
+  ],
+  "outer": {
+    "x": 0,
+    "y": 0,
+    "overflow": 0
+  },
+  "controls": [
+    {
+      "label": "Back",
+      "text": "",
+      "rect": {
+        "x": 2,
+        "y": 65.59375,
+        "width": 44,
+        "height": 44,
+        "top": 65.59375,
+        "right": 46,
+        "bottom": 109.59375,
+        "left": 2
+      }
+    },
+    {
+      "label": null,
+      "text": "Ink",
+      "rect": {
+        "x": 188.59375,
+        "y": 69.59375,
+        "width": 45.40625,
+        "height": 36,
+        "top": 69.59375,
+        "right": 234,
+        "bottom": 105.59375,
+        "left": 188.59375
+      }
+    },
+    {
+      "label": null,
+      "text": "Paper",
+      "rect": {
+        "x": 237,
+        "y": 69.59375,
+        "width": 61,
+        "height": 36,
+        "top": 69.59375,
+        "right": 298,
+        "bottom": 105.59375,
+        "left": 237
+      }
+    },
+    {
+      "label": "Work options",
+      "text": "",
+      "rect": {
+        "x": 308,
+        "y": 65.59375,
+        "width": 44,
+        "height": 44,
+        "top": 65.59375,
+        "right": 352,
+        "bottom": 109.59375,
+        "left": 308
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 358,
+        "y": 65.59375,
+        "width": 44,
+        "height": 44,
+        "top": 65.59375,
+        "right": 402,
+        "bottom": 109.59375,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive",
+      "rect": {
+        "x": 12,
+        "y": 133.1875,
+        "width": 93.984375,
+        "height": 44,
+        "top": 133.1875,
+        "right": 105.984375,
+        "bottom": 177.1875,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Saved",
+      "rect": {
+        "x": 107.984375,
+        "y": 133.1875,
+        "width": 77.78125,
+        "height": 44,
+        "top": 133.1875,
+        "right": 185.765625,
+        "bottom": 177.1875,
+        "left": 107.984375
+      }
+    },
+    {
+      "label": null,
+      "text": "References",
+      "rect": {
+        "x": 187.765625,
+        "y": 133.1875,
+        "width": 118.28125,
+        "height": 44,
+        "top": 133.1875,
+        "right": 306.046875,
+        "bottom": 177.1875,
+        "left": 187.765625
+      }
+    },
+    {
+      "label": null,
+      "text": "Curator",
+      "rect": {
+        "x": 308.046875,
+        "y": 133.1875,
+        "width": 93.984375,
+        "height": 44,
+        "top": 133.1875,
+        "right": 402.03125,
+        "bottom": 177.1875,
+        "left": 308.046875
+      }
+    },
+    {
+      "label": null,
+      "text": " New work",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": " Share",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    }
+  ]
+}

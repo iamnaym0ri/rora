@@ -1,0 +1,12 @@
+{"capture": "full-reader-home", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgba(255, 255, 255, 0.92)", "boxShadow": "none"}}
+{"capture": "full-reader-identity-open", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 19, "y": 248.9375, "width": 376, "height": 50, "top": 248.9375, "right": 395, "bottom": 298.9375, "left": 19}, "outline": "2px solid rgb(239, 220, 174)", "boxShadow": "none"}}
+{"capture": "full-reader-identity-typing", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 19, "y": 248.9375, "width": 376, "height": 50, "top": 248.9375, "right": 395, "bottom": 298.9375, "left": 19}, "outline": "2px solid rgb(239, 220, 174)", "boxShadow": "none"}}
+{"capture": "full-reader-identity-refused", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "DIV", "rect": {"x": 0, "y": 48, "width": 414, "height": 814, "top": 48, "right": 414, "bottom": 862, "left": 0}, "outline": "3px none rgb(242, 242, 242)", "boxShadow": "none"}}
+PASS identity refusal accurate and retained
+{"capture": "full-reader-identity-return", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BUTTON", "rect": {"x": 155.796875, "y": 766, "width": 239.203125, "height": 44, "top": 766, "right": 395, "bottom": 810, "left": 155.796875}, "outline": "3px none rgb(25, 20, 10)", "boxShadow": "none"}}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/physical-full-reader.py", line 9, in <module>
+    fullcheck('identity actual editor returns panel',"return !!document.querySelector('[data-role=command-panel]')&&!document.querySelector('#rd-identity-title');")
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp0607-ac94b2eb-evidence/fullflow.py", line 15, in fullcheck
+    v=read(js);log({'fullAppAssertion':name,'value':v});assert v,name;print('PASS '+name,flush=True)
+AssertionError: identity actual editor returns panel

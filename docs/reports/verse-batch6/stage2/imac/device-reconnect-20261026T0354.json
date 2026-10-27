@@ -1,0 +1,50 @@
+{
+  "checked_at_utc": "2026-10-26T03:53:37.013528+00:00",
+  "request": "Owner: reconnect to the iPhone fully; owner subsequently confirmed passcode entered",
+  "base_commit": "ca5707191d2377f334f2145afe2d408cb82fd3ca",
+  "evidence_kind": "C: device readiness; not touch or installed-build proof",
+  "wda": {
+    "ready": true,
+    "version": "16.15.0",
+    "method": "existing prebuilt XCTest runner; test-without-building"
+  },
+  "rora": {
+    "bundle": "com.rorasocial.app",
+    "native_app_state": 4,
+    "screen": "Main Joined Feed"
+  },
+  "web_inspector": {
+    "method": "read-only Web Inspector",
+    "path": "/main/feed",
+    "readyState": "complete",
+    "width": 414,
+    "height": 896,
+    "roraFeedVisible": true,
+    "activeElement": "BODY"
+  },
+  "cleanup": {
+    "runner_stopped": true,
+    "owned_usb_forwards_stopped": true,
+    "lock_holder_absent": true
+  },
+  "build_install_input_or_product_changes": false,
+  "account_journal_freshly_verified": false,
+  "private_capture_hashes": {
+    "native.png": {
+      "sha256": "8bda72efc5d4723bc38313b2f46476e52e5fb45dece4241adf4b439ad3d48c75",
+      "bytes": 104925
+    },
+    "native-restored.png": {
+      "sha256": "e5e4cb682cfd7ef61048322508ff8cf68984bd628f0bec27f3e274e440852a5a",
+      "bytes": 876902
+    },
+    "tree-restored.json": {
+      "sha256": "f86a8decb7dde772c043b50b1302a6174bdf4161410bf2c83ccf332cf266b9b2",
+      "bytes": 734610
+    },
+    "app-state-restored.json": {
+      "sha256": "3e3f67aed1c38ad7474e298ec9fc02a2b5d92b0c6a2711e5a03d46056426be45",
+      "bytes": 29
+    }
+  }
+}

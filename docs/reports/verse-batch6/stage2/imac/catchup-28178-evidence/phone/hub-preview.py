@@ -1,0 +1,5 @@
+from phone import *
+# Synthetic file injection is fixture preparation, not proof of native picking
+# or uploading. Subsequent thumbnail/removal/keyboard observations are native.
+r=read('''if(!window.__B6_DEVICE_FIXTURE__||location.origin!=='capacitor://b6-reader-fixture.local')throw Error('fixture only');const input=document.querySelector('input[type=file]');const blob=await (await fetch('/brand/default-avatar.png')).blob();const dt=new DataTransfer();dt.items.add(new File([blob],'isolated-preview.png',{type:'image/png'}));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));return {fixtureFilePrepared:true,count:dt.files.length,externalWritesBlocked:true};''');log({'syntheticFixtureFileSetup':r});time.sleep(.8)
+capture('hub-attachment-thumbnail');tap(label('Remove isolated-preview.png'));capture('hub-attachment-removed');tap(label('Back'));capture('hub-rail-floor');search_enter('Kiln Assembly Terraces');tap(label('Back'));capture('hub-terraces-floor');tap(selector('.ch-phone-channel'));capture('hub-terraces-channel');print('HUB_VARIANTS_DONE',flush=True)

@@ -1,0 +1,29 @@
+  actual candidate: 35 paths, changed=true
+PASS reader: actual refresh candidate equals fresh compile; only allowed paths; source not mutated
+PASS reader: actual refresh candidate refuses stale config and projection stamps
+  actual candidate: 8 paths, changed=true
+PASS showcase_wall: actual refresh candidate equals fresh compile; only allowed paths; source not mutated
+PASS showcase_wall: actual refresh candidate refuses stale config and projection stamps
+  actual candidate: 0 paths, changed=false
+PASS channel_hub: actual refresh candidate equals fresh compile; only allowed paths; source not mutated
+PASS channel_hub: actual refresh candidate refuses stale config and projection stamps
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(result.errors.every(e => e.code === 'DECLARED_CONTROL_UNSUPPLIED'))
+
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-174f0b6a/backend-logic/tests/imac-boundaries.mjs:70:5
+    at check (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-174f0b6a/backend-logic/tests/imac-boundaries.mjs:29:31)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-174f0b6a/backend-logic/tests/imac-boundaries.mjs:66:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.3

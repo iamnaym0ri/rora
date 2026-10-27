@@ -1,0 +1,9 @@
+{
+  "label": "negative",
+  "exit": 1,
+  "args": [
+    "--loader",
+    "./tests/helpers/imac-negative-loader.mjs",
+    "tests/verseB6S2CommandPanelWritesPgProof.mjs"
+  ]
+}

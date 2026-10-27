@@ -1,0 +1,34 @@
+{"capture": "member-detail", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 174.703125, "width": 318, "height": 28.59375, "top": 174.703125, "right": 394, "bottom": 203.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+PASS edge Back preserves roster search
+{"capture": "roster-query-return", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 20, "y": 174.703125, "width": 318, "height": 28.59375, "top": 174.703125, "right": 338, "bottom": 203.296875, "left": 20}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+{"capture": "timeout-note-keyboard", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "TEXTAREA", "rect": {"x": 20, "y": 382, "width": 374, "height": 118, "top": 382, "right": 394, "bottom": 500, "left": 20}, "outline": "2px solid rgb(48, 43, 36)", "boxShadow": "none"}}
+{"capture": "member-mute-confirmation", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS cancel mute sends no write
+PASS mute sends once and fresh-reads
+{"capture": "member-mute-result", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 174.703125, "width": 318, "height": 28.59375, "top": 174.703125, "right": 394, "bottom": 203.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+{"capture": "member-unmute-confirmation", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS cancel unmute sends no write
+PASS unmute sends once and fresh-reads
+{"capture": "member-unmute-result", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 174.703125, "width": 318, "height": 28.59375, "top": 174.703125, "right": 394, "bottom": 203.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+{"capture": "member-ban-confirmation", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS cancel ban sends no write
+PASS ban sends once and fresh-reads
+{"capture": "member-ban-result", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 174.703125, "width": 318, "height": 28.59375, "top": 174.703125, "right": 394, "bottom": 203.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+{"capture": "member-unban-confirmation", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS cancel unban sends no write
+PASS unban sends once and fresh-reads
+{"capture": "member-unban-result", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 174.703125, "width": 318, "height": 28.59375, "top": 174.703125, "right": 394, "bottom": 203.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+{"capture": "member-kick-confirmation", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS cancel kick sends no write
+PASS kick sends once and fresh-reads
+{"capture": "member-kick-result", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 174.703125, "width": 318, "height": 28.59375, "top": 174.703125, "right": 394, "bottom": 203.296875, "left": 76}, "outline": "3px none rgb(48, 43, 36)", "boxShadow": "none"}}
+{"capture": "owner-note-keyboard", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "TEXTAREA", "rect": {"x": 20, "y": 341, "width": 374, "height": 118, "top": 341, "right": 394, "bottom": 459, "left": 20}, "outline": "2px solid rgb(48, 46, 42)", "boxShadow": "none"}}
+{"capture": "owner-history", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 76, "y": 174.703125, "width": 318, "height": 28.59375, "top": 174.703125, "right": 394, "bottom": 203.296875, "left": 76}, "outline": "3px none rgb(48, 46, 42)", "boxShadow": "none"}}
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp04-3c2f9194-evidence/physical-members.py", line 26, in <module>
+    check('owner note has filtered fresh history',"return document.body.innerText.includes('iPhone fixture note') && window.__CP04_FIXTURE__.requests.some(r=>r.url.endsWith('/audit/events')&&r.params.subaccount_id===9703);")
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp04-3c2f9194-evidence/cp04flow.py", line 13, in check
+    value=read(condition);log({'assertion':name,'value':value});assert value,name;print('PASS '+name,flush=True)
+  File "/Users/josh/Projects/rora-main-b4/docs/reports/verse-batch6/stage2/imac/cp04-3c2f9194-evidence/phone.py", line 21, in read
+    if not out.get('ok'):raise Exception(out)
+Exception: {'ok': False, 'error': "TypeError: undefined is not an object (evaluating 'r.url.endsWith')"}

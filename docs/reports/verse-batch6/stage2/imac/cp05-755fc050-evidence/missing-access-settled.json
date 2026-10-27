@@ -1,0 +1,336 @@
+{
+  "at": "2026-10-26T22:41:38.504Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&recipe=hub&variant=missing-access",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "CP-05 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nWe couldn\u2019t confirm the addition with your current access. Nothing was resent.\n\nCHECK SAVED RESOURCE\nAdd text note\nTitle\nBody\nVisibility\nAttach to Verse library\nCreate resource",
+  "statuses": [
+    {
+      "text": "We couldn\u2019t confirm the addition with your current access. Nothing was resent.\n\nCHECK SAVED RESOURCE",
+      "rect": {
+        "x": 20,
+        "y": 191,
+        "width": 374,
+        "height": 124,
+        "top": 191,
+        "right": 394,
+        "bottom": 315,
+        "left": 20
+      }
+    }
+  ],
+  "controls": [
+    {
+      "label": null,
+      "text": "resources",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 44,
+        "width": 75.796875,
+        "height": 20,
+        "top": 44,
+        "right": 75.796875,
+        "bottom": 64,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "appearance",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 75.796875,
+        "y": 44,
+        "width": 85.625,
+        "height": 20,
+        "top": 44,
+        "right": 161.421875,
+        "bottom": 64,
+        "left": 75.796875
+      }
+    },
+    {
+      "label": null,
+      "text": "lifecycle",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 161.421875,
+        "y": 44,
+        "width": 67.25,
+        "height": 20,
+        "top": 44,
+        "right": 228.671875,
+        "bottom": 64,
+        "left": 161.421875
+      }
+    },
+    {
+      "label": null,
+      "text": "services",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 228.671875,
+        "y": 44,
+        "width": 67.6875,
+        "height": 20,
+        "top": 44,
+        "right": 296.359375,
+        "bottom": 64,
+        "left": 228.671875
+      }
+    },
+    {
+      "label": null,
+      "text": "member",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 296.359375,
+        "y": 44,
+        "width": 67.046875,
+        "height": 20,
+        "top": 44,
+        "right": 363.40625,
+        "bottom": 64,
+        "left": 296.359375
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "Check saved resource",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 267,
+        "width": 244.859375,
+        "height": 44,
+        "top": 267,
+        "right": 264.859375,
+        "bottom": 311,
+        "left": 20
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 327,
+        "width": 44,
+        "height": 44,
+        "top": 327,
+        "right": 64,
+        "bottom": 371,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "Retained note",
+      "disabled": true,
+      "rect": {
+        "x": 20,
+        "y": 429,
+        "width": 374,
+        "height": 46,
+        "top": 429,
+        "right": 394,
+        "bottom": 475,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Keep this synthetic text.",
+      "value": "Keep this synthetic text.",
+      "disabled": true,
+      "rect": {
+        "x": 20,
+        "y": 554,
+        "width": 374,
+        "height": 133.59375,
+        "top": 554,
+        "right": 394,
+        "bottom": 687.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": true,
+      "rect": {
+        "x": 20,
+        "y": 835.59375,
+        "width": 24,
+        "height": 24,
+        "top": 835.59375,
+        "right": 44,
+        "bottom": 859.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": "Cancel",
+      "text": "",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 20,
+        "y": 896.59375,
+        "width": 44,
+        "height": 44,
+        "top": 896.59375,
+        "right": 64,
+        "bottom": 940.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Create resource",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 76,
+        "y": 895.59375,
+        "width": 142.046875,
+        "height": 46,
+        "top": 895.59375,
+        "right": 218.046875,
+        "bottom": 941.59375,
+        "left": 76
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 783,
+        "top": 113,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 881,
+      "clientHeight": 783
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    },
+    {
+      "method": "post",
+      "url": "/verses/71/resources",
+      "body": {
+        "resource_type": "text",
+        "title": "Retained note",
+        "visibility": "members",
+        "description": "Keep this synthetic text.",
+        "metadata": {
+          "body": "Keep this synthetic text."
+        },
+        "scope_type": "verse"
+      },
+      "operationId": "1587bf60-1f50-4572-bc1b-2d01ac68d0ad"
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources/operations/1587bf60-1f50-4572-bc1b-2d01ac68d0ad",
+      "body": {}
+    },
+    {
+      "method": "get",
+      "url": "/verses/71/resources",
+      "body": {},
+      "params": {
+        "status": "active",
+        "limit": 50
+      }
+    }
+  ],
+  "operations": [
+    {
+      "key": "command:verse:71:resources",
+      "at": 1793054495532,
+      "value": {
+        "operationId": "1587bf60-1f50-4572-bc1b-2d01ac68d0ad",
+        "phase": "submitting",
+        "action": "create",
+        "resourceId": null,
+        "body": {
+          "title": "Retained note",
+          "description": "Keep this synthetic text.",
+          "visibility": "members",
+          "scope_type": "verse",
+          "resource_type": "text",
+          "url": "",
+          "body": "Keep this synthetic text."
+        },
+        "keyed": true
+      }
+    }
+  ]
+}

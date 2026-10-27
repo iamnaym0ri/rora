@@ -1,0 +1,25 @@
+[rendering] the body receipt is persistent, accessible, and explicitly clearable
+    AssertionError [ERR_ASSERTION]: The input did not match the regular expression /result\.applied/. Input:
+
+'import { X } from "lucide-react";\n' +
+  'import { resultNeedsAttention } from "./commandResult.js";\n' +
+  'import { isSilentCommandOutcome } from "./commandOutcome.js";\n' +
+  '\n' +
+  'export default function CommandTerminalResult({ result, onClear }) {\n' +
+  '  if (!result?.state || result.surfaced === true || isSilentCommandOutcome(result)) return null;\n' +
+  '  const attention = resultNeedsAttention(result);\n' +
+  '  return <section className={`v-command-panel-terminal-result is-${result.state}`}\n' +
+  '    data-role="command-panel-terminal-result" data-state={result.state} data-outcome={result.outcomeState}\n' +
+  '    role={attention ? "alert" : "status"}>\n' +
+  '    <div className="v-command-panel-terminal-result-head">\n' +
+  '      <span className="v-command-panel-terminal-message">{result.message}</span>\n' +
+  '      <button type="button" onClick={onClear} aria-label="Dismiss result" data-role="command-panel-terminal-clear"\n' +
+  '        style={{ minWidth: 44, minHeight: 44, flexShrink: 0 }}><X size={20} aria-hidden="true" /></button>\n' +
+  '    </div>\n' +
+  '  </section>;\n' +
+  '}\n'
+
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-fb33769f/backend-logic/tests/imac-original-commandPanelPhase8.contract.mjs:290:10
+    at test (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-fb33769f/backend-logic/tests/imac-original-commandPanelPhase8.contract.mjs:33:11)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-fb33769f/backend-logic/tests/imac-original-commandPanelPhase8.contract.mjs:285:7
+Command Panel Phase 8 contract — 407/408 passed

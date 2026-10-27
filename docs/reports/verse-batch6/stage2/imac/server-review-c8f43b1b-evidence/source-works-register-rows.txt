@@ -1,0 +1,37 @@
+| LG-ALL-TIER-01 | — | logic | UX | Actor and tier; launcher vs panel | SW · SW · SW | — | reported |
+| LG-ALL-members-10 | — | logic | P1 truth | Report member | MISLEADING · SW · MISLEADING | O1/O2, A | reported |
+| LG-C-mod-02 | — | logic | P2 function | Reports queue | — · SW / PARTIAL · — | Srv, A | reported |
+| LG-ALL-AUD-04 | — | logic | P2 reachability | Leave this Verse | SW (members) / UNREACHABLE (mods) · same · same | A, S10 | reported |
+| LG-ALL-AUD-06 | — | logic | UX | People | SW · SW · SW | — | reported |
+| LG-ALL-members-01 | — | logic | UX | Roster, search, refresh | SW · SW · SW | Srv, A | reported |
+| LG-ALL-members-02 | — | logic | UX | Member detail | SW · SW · SW | A (UI) | reported |
+| LG-ALL-members-03 | — | logic | UX | Roles editor: create / label / capabilities / save | SW (styling broken Dev) · SW · SW | A | reproduced |
+| LG-ALL-members-05 | — | logic | UX | Delete a role | SW · SW · SW | — | reported |
+| LG-ALL-members-06 | — | logic | UX | Timeout / End timeout / Kick / Ban / Unban | SW · SW · SW | Srv, O7 | reported |
+| LG-ALL-members-11 | — | logic | UX | "+ Invite" / invite form | hidden · SW (form) · hidden | A, O3 | reported |
+| LG-C-mod-03 | — | logic | UX | Report decisions | — · SW · — | — | reported |
+| LG-C-mod-04 | — | logic | UX | Restricted channels | — · SW · — | A (UI) | reported |
+| LG-ALL-res-09 | — | logic | P1 truth | Report a resource | MISLEADING · SW · MISLEADING | O1/O2 | reported |
+| LG-ALL-SVC-01 | — | logic | P2 reachability | Add-ons view / attach / pause / resume / detach | SW · SW (desktop) / UNREACHABLE (phone, Moderation) · UNREACHABLE (no host) | A, O1 | reported |
+| LG-ALL-design-02 | — | logic | UX | Verse search image | SW · SW · SW | Srv S16 | reported |
+| LG-ALL-design-04 | — | logic | UX | Open Design Studio | SW Dev · SW Dev · SW Dev | — | reproduced |
+| LG-ALL-design-05 | — | logic | UX | Legacy "Customize design" | SW · SW · — (no legacy) | A (UI) | reported |
+| LG-ALL-design-06 | — | logic | UX | Reset design | sheet-local · SW (confirmed) · — | — | reported |
+| LG-ALL-res-02 | — | logic | UX | Detail, Open file | SW · SW · SW | A (UI: detail opens off-screen) | reported |
+| LG-ALL-res-03 | — | logic | UX | Create link / text | SW · SW · SW | — | reported |
+| LG-ALL-res-06 | — | logic | UX | Archive | SW · SW · SW | A | reported |
+| LG-R-res-11 | — | logic | UX | Reader "Add a reference" | SW · — · — | — | reported |
+| LG-ALL-AUD-02 | — | logic | P1 truth | Your access | MISLEADING Dev · SW · MISLEADING Dev | A | reproduced |
+| LG-ALL-HOME-02 | — | logic | P1 truth | Quick Access | MISLEADING Dev · SW · MISLEADING | A, O | reproduced |
+| LG-ALL-SETUP-03 | — | logic | P1 truth | Setup › Pins, Invites | NO-OP / MISLEADING Dev · SW · NO-OP / MISLEADING | A, O3 | reproduced |
+| LG-ALL-DIAG-01 | — | logic | P2 function | Diagnostics | PARTIAL · SW · SW | Srv | reported |
+| LG-ALL-HOME-01 | — | logic | P2 function | Home gauges + Refresh | PARTIAL Dev · SW · PARTIAL | Srv (`not_applicable` per recipe) or A | reproduced |
+| LG-ALL-INS-01 | — | logic | P2 function | Insights | PARTIAL Dev · SW · PARTIAL | Srv / A | reproduced |
+| LG-R/C-ANA-01 | — | logic | P2 function | Analytics | PARTIAL · SW · — | Srv / A | reported |
+| LG-ALL-AUD-01 | — | logic | UX | Your Verse profile | SW · SW · SW | A (UI) | reported |
+| LG-ALL-SETUP-01 | — | logic | UX | Checklist + Open (owner) | SW Dev (3 of 6 done) · SW · SW | A, Srv | reproduced |
+| LG-C-recipe-01 | — | logic | UX | Rooms and channels: create / edit / archive / permissions | — · SW · — | A (UI) | reported |
+| LG-C-recipe-04 | — | logic | UX | Invites (Members) | — · SW · — | — | reported |
+| LG-R-HAND-01 | LG-S-HAND-01 | logic | UX | Reader and Showcase runtime hand-offs | SW · — · SW | A | reported |
+| LG-R-recipe-01 | — | logic | UX | Publish a new work | SW · — · — | — | reported |
+| LG-S-recipe-01 | — | logic | UX | Add a new work | — · — · SW | — | reported |

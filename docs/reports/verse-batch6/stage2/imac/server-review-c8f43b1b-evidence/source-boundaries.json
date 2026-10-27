@@ -1,0 +1,19 @@
+{
+  "source": "c8f43b1b551bdd80c6b09b3517fc4e2d2031f33b",
+  "base": "ee289ddcd7b880909931f262bf6bf01fd7dfef6e",
+  "unchanged": {
+    "backend-logic/verseArch/services/verseModerationService.js": true,
+    "backend-logic/verseArch/resources/verseResourceService.js": true,
+    "backend-logic/verseArch/channelHub/access/channelGrants.js": true,
+    "backend-logic/scripts/sql": true,
+    "backend-logic/verseArch/authority/verseAuthority.js": true,
+    "shared/legal": true
+  },
+  "runtimePgRestSubsetReferences": 0,
+  "productChanges": [
+    "backend-logic/verseArch/moderationRoutes.js"
+  ],
+  "noMigrationDelta": true,
+  "noProductionAccess": true,
+  "activationAllowed": false
+}

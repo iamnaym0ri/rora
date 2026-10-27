@@ -1,0 +1,3670 @@
+{
+  "fullRequests": [
+    {
+      "path": "/rora/main/me",
+      "method": "get"
+    },
+    {
+      "path": "/rora/main/legal/consent-status",
+      "method": "get"
+    },
+    {
+      "path": "/rora/main/settings",
+      "method": "get"
+    },
+    {
+      "path": "/verses/resolve/foundry-switchboard",
+      "method": "get"
+    },
+    {
+      "path": "/verses/9623/recipeState",
+      "method": "get"
+    },
+    {
+      "path": "/verses/enter/9623",
+      "method": "post",
+      "body": {
+        "verseName": "foundry-switchboard"
+      }
+    },
+    {
+      "path": "/rora/main/me",
+      "method": "get"
+    },
+    {
+      "path": "/verses/settings",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9623
+      }
+    },
+    {
+      "path": "/verses/9623/channel-hub/wall-summary",
+      "method": "get",
+      "params": {
+        "limit": 30
+      }
+    },
+    {
+      "path": "/verses/9623/channels/2000/read",
+      "method": "post",
+      "body": {
+        "last_read_at": "2026-10-27T10:03:22.847Z"
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9623,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/presence/heartbeat",
+      "method": "post",
+      "body": {
+        "verseType": "self_verse",
+        "verseId": 9623,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000
+      }
+    },
+    {
+      "path": "/verses/9623/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/access",
+      "method": "get"
+    },
+    {
+      "path": "/verses/9623/channel-hub/messages/11111111-1111-4111-8111-000000000149/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000002/access",
+      "method": "get"
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9623,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9623,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9623,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9623,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9623,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/9623/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "analytics",
+        "window": "7d"
+      },
+      "response": {
+        "telemetry": {
+          "available": true,
+          "scope": "analytics",
+          "window": "7d",
+          "historyStartsAt": "2026-10-26T12:00:00.000Z",
+          "retention": {
+            "eventsDays": 90,
+            "hourlyDays": 400,
+            "dailyDays": 1095,
+            "slicedDays": 400
+          },
+          "dimensions": [
+            {
+              "key": "channel",
+              "label": "Channel",
+              "appliesTo": [
+                "entity.messages.count",
+                "health.message-writes",
+                "platform.access_requests.pending",
+                "platform.access_requests.total",
+                "platform.pins.total"
+              ],
+              "values": {}
+            }
+          ],
+          "rows": [
+            {
+              "metricKey": "activity.requests",
+              "label": "Recorded activity",
+              "family": "activity",
+              "kind": "counter",
+              "bucket": {
+                "kind": "hour",
+                "start": "2026-10-26T12:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "events": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "unique_actors": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "succeeded": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "failed": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "degraded": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "unavailable": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "last_successful_at": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "last_failure_at": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                }
+              },
+              "sampleCount": {
+                "state": "unavailable",
+                "reason": "not_computed"
+              },
+              "firstEventAt": null,
+              "lastEventAt": null,
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2027-11-30T12:00:00.000Z"
+            },
+            {
+              "metricKey": "entity.channels.count",
+              "label": "Channels",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "entity.channels.count",
+              "label": "Channels",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "entity.messages.count",
+              "label": "Messages",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "none"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "entity.messages.count",
+              "label": "Messages",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "entity.messages.count",
+              "label": "Messages",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "none"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2027-11-30T00:00:00.000Z"
+            },
+            {
+              "metricKey": "entity.messages.count",
+              "label": "Messages",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "entity.rooms.count",
+              "label": "Rooms",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "entity.rooms.count",
+              "label": "Rooms",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.actionable",
+              "label": "Reports needing you",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.actionable",
+              "label": "Reports needing you",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.escalated",
+              "label": "Reports passed up",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.escalated",
+              "label": "Reports passed up",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.open",
+              "label": "Reports waiting",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.open",
+              "label": "Reports waiting",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.resolved",
+              "label": "Reports dealt with",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.resolved",
+              "label": "Reports dealt with",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.reviewing",
+              "label": "Reports being looked at",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.reviewing",
+              "label": "Reports being looked at",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.access_requests.pending",
+              "label": "Channel requests waiting",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "12"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.access_requests.pending",
+              "label": "Channel requests waiting",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.access_requests.pending",
+              "label": "Channel requests waiting",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "12"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2027-11-30T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.access_requests.pending",
+              "label": "Channel requests waiting",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.access_requests.total",
+              "label": "Requests to join a channel",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "12"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 2
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.access_requests.total",
+              "label": "Requests to join a channel",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 2
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.access_requests.total",
+              "label": "Requests to join a channel",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "12"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 2
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2027-11-30T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.access_requests.total",
+              "label": "Requests to join a channel",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 2
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.activity.last_at",
+              "label": "Last time something happened",
+              "family": "platform",
+              "kind": "timestamp",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1793005200000
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.activity.last_at",
+              "label": "Last time something happened",
+              "family": "platform",
+              "kind": "timestamp",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1793005200000
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.members.active",
+              "label": "People here",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.members.active",
+              "label": "People here",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.pins.total",
+              "label": "Pinned items",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "11"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.pins.total",
+              "label": "Pinned items",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.pins.total",
+              "label": "Pinned items",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "channel",
+                "key": "11"
+              },
+              "sliced": true,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2027-11-30T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.pins.total",
+              "label": "Pinned items",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.posts.likes",
+              "label": "Likes on posts",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.posts.likes",
+              "label": "Likes on posts",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.posts.total",
+              "label": "Posts",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.posts.total",
+              "label": "Posts",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.rooms.active",
+              "label": "Rooms open",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.rooms.active",
+              "label": "Rooms open",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/rora/main/verses/9623/engagement-settings",
+      "method": "get",
+      "response": {
+        "commentsMembersOnly": false
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9623,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9623,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9623,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    },
+    {
+      "path": "/verses/chat/messages",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9623,
+        "channelKey": "Welcome",
+        "room_id": 1000,
+        "channel_id": 2000,
+        "limit": 50
+      }
+    }
+  ],
+  "textAdjust": "112%",
+  "at": "2026-10-27T10:03:47.702Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/foundry-switchboard/messages?room=1000&channel=2000",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 508,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 33,
+      "y": 424.671875,
+      "width": 348,
+      "height": 48.859375,
+      "top": 424.671875,
+      "right": 381,
+      "bottom": 473.53125,
+      "left": 33
+    },
+    "outline": "2px solid rgb(234, 237, 243)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nEdit channel\nCHANNEL TO EDIT\nEditing #general\nCHANNEL NAME\nTOPIC\nWHO CAN POST\nMEMBERS\nWHO CAN READ\nMEMBERS\nPOSTING MODE\nFREE\nArchive channel\nSave\nKiln Assembly\nChannels\nPeople\nMaterial\nReferences\nOpen conversation\nLE\nLena\nOct 21 \u00b7 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 \u00b7 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 \u00b7 02:28 UTC\nMedia study: authorized\nImage preview unavailable\nMedia study: denied\nImage preview unavailable\nMedia study: withheld",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 44,
+        "top": 107,
+        "right": 391,
+        "bottom": 151,
+        "left": 50
+      }
+    },
+    {
+      "label": null,
+      "text": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 18,
+        "y": 26,
+        "width": 378,
+        "height": 108.234375,
+        "top": 26,
+        "right": 396,
+        "bottom": 134.234375,
+        "left": 18
+      }
+    },
+    {
+      "label": "Channel name",
+      "text": "",
+      "value": "general OS",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 424.671875,
+        "width": 348,
+        "height": 48.859375,
+        "top": 424.671875,
+        "right": 381,
+        "bottom": 473.53125,
+        "left": 33
+      }
+    },
+    {
+      "label": "Topic",
+      "text": "",
+      "value": "Open chat.",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 548.34375,
+        "width": 348,
+        "height": 48.859375,
+        "top": 548.34375,
+        "right": 381,
+        "bottom": 597.203125,
+        "left": 33
+      }
+    },
+    {
+      "label": "Who can post",
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 672.015625,
+        "width": 348,
+        "height": 44,
+        "top": 672.015625,
+        "right": 381,
+        "bottom": 716.015625,
+        "left": 33
+      }
+    },
+    {
+      "label": "Who can read",
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 790.828125,
+        "width": 348,
+        "height": 44,
+        "top": 790.828125,
+        "right": 381,
+        "bottom": 834.828125,
+        "left": 33
+      }
+    },
+    {
+      "label": "Posting mode",
+      "text": "free",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 909.640625,
+        "width": 348,
+        "height": 44,
+        "top": 909.640625,
+        "right": 381,
+        "bottom": 953.640625,
+        "left": 33
+      }
+    },
+    {
+      "label": null,
+      "text": "Archive channel",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 33,
+        "y": 1000.640625,
+        "width": 153.09375,
+        "height": 48.859375,
+        "top": 1000.640625,
+        "right": 186.09375,
+        "bottom": 1049.5,
+        "left": 33
+      }
+    },
+    {
+      "label": null,
+      "text": "Save",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 198.09375,
+        "y": 1000.640625,
+        "width": 83.453125,
+        "height": 48.859375,
+        "top": 1000.640625,
+        "right": 281.546875,
+        "bottom": 1049.5,
+        "left": 198.09375
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 2,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 46,
+        "bottom": 98,
+        "left": 2
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "Channels",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 112,
+        "width": 98.421875,
+        "height": 32,
+        "top": 112,
+        "right": 114.421875,
+        "bottom": 144,
+        "left": 16
+      }
+    },
+    {
+      "label": null,
+      "text": "People",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 114.421875,
+        "y": 112,
+        "width": 84.15625,
+        "height": 32,
+        "top": 112,
+        "right": 198.578125,
+        "bottom": 144,
+        "left": 114.421875
+      }
+    },
+    {
+      "label": null,
+      "text": "Material",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 198.578125,
+        "y": 112,
+        "width": 89.984375,
+        "height": 32,
+        "top": 112,
+        "right": 288.5625,
+        "bottom": 144,
+        "left": 198.578125
+      }
+    },
+    {
+      "label": null,
+      "text": "References",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 288.5625,
+        "y": 112,
+        "width": 109.4375,
+        "height": 32,
+        "top": 112,
+        "right": 398,
+        "bottom": 144,
+        "left": 288.5625
+      }
+    },
+    {
+      "label": "Earlier messages",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 185,
+        "y": 208.578125,
+        "width": 44,
+        "height": 44,
+        "top": 208.578125,
+        "right": 229,
+        "bottom": 252.578125,
+        "left": 185
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 360.703125,
+        "width": 182,
+        "height": 44,
+        "top": 360.703125,
+        "right": 386,
+        "bottom": 404.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 405.703125,
+        "width": 182,
+        "height": 44,
+        "top": 405.703125,
+        "right": 386,
+        "bottom": 449.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 466.203125,
+        "width": 182,
+        "height": 44,
+        "top": 466.203125,
+        "right": 386,
+        "bottom": 510.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 511.203125,
+        "width": 182,
+        "height": 44,
+        "top": 511.203125,
+        "right": 386,
+        "bottom": 555.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 556.453125,
+        "width": 182,
+        "height": 44,
+        "top": 556.453125,
+        "right": 386,
+        "bottom": 600.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 601.453125,
+        "width": 182,
+        "height": 44,
+        "top": 601.453125,
+        "right": 386,
+        "bottom": 645.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 646.703125,
+        "width": 182,
+        "height": 44,
+        "top": 646.703125,
+        "right": 386,
+        "bottom": 690.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 691.703125,
+        "width": 182,
+        "height": 44,
+        "top": 691.703125,
+        "right": 386,
+        "bottom": 735.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 736.953125,
+        "width": 182,
+        "height": 44,
+        "top": 736.953125,
+        "right": 386,
+        "bottom": 780.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 781.953125,
+        "width": 182,
+        "height": 44,
+        "top": 781.953125,
+        "right": 386,
+        "bottom": 825.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 827.203125,
+        "width": 182,
+        "height": 44,
+        "top": 827.203125,
+        "right": 386,
+        "bottom": 871.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 872.203125,
+        "width": 182,
+        "height": 44,
+        "top": 872.203125,
+        "right": 386,
+        "bottom": 916.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 917.453125,
+        "width": 182,
+        "height": 44,
+        "top": 917.453125,
+        "right": 386,
+        "bottom": 961.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 962.453125,
+        "width": 182,
+        "height": 44,
+        "top": 962.453125,
+        "right": 386,
+        "bottom": 1006.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1007.703125,
+        "width": 182,
+        "height": 44,
+        "top": 1007.703125,
+        "right": 386,
+        "bottom": 1051.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1052.703125,
+        "width": 182,
+        "height": 44,
+        "top": 1052.703125,
+        "right": 386,
+        "bottom": 1096.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1097.953125,
+        "width": 182,
+        "height": 44,
+        "top": 1097.953125,
+        "right": 386,
+        "bottom": 1141.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1142.953125,
+        "width": 182,
+        "height": 44,
+        "top": 1142.953125,
+        "right": 386,
+        "bottom": 1186.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1188.203125,
+        "width": 182,
+        "height": 44,
+        "top": 1188.203125,
+        "right": 386,
+        "bottom": 1232.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1233.203125,
+        "width": 182,
+        "height": 44,
+        "top": 1233.203125,
+        "right": 386,
+        "bottom": 1277.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1278.453125,
+        "width": 182,
+        "height": 44,
+        "top": 1278.453125,
+        "right": 386,
+        "bottom": 1322.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1323.453125,
+        "width": 182,
+        "height": 44,
+        "top": 1323.453125,
+        "right": 386,
+        "bottom": 1367.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1368.703125,
+        "width": 182,
+        "height": 44,
+        "top": 1368.703125,
+        "right": 386,
+        "bottom": 1412.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1413.703125,
+        "width": 182,
+        "height": 44,
+        "top": 1413.703125,
+        "right": 386,
+        "bottom": 1457.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1458.953125,
+        "width": 182,
+        "height": 44,
+        "top": 1458.953125,
+        "right": 386,
+        "bottom": 1502.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1503.953125,
+        "width": 182,
+        "height": 44,
+        "top": 1503.953125,
+        "right": 386,
+        "bottom": 1547.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1549.203125,
+        "width": 182,
+        "height": 44,
+        "top": 1549.203125,
+        "right": 386,
+        "bottom": 1593.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1594.203125,
+        "width": 182,
+        "height": 44,
+        "top": 1594.203125,
+        "right": 386,
+        "bottom": 1638.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1639.453125,
+        "width": 182,
+        "height": 44,
+        "top": 1639.453125,
+        "right": 386,
+        "bottom": 1683.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1684.453125,
+        "width": 182,
+        "height": 44,
+        "top": 1684.453125,
+        "right": 386,
+        "bottom": 1728.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1729.703125,
+        "width": 182,
+        "height": 44,
+        "top": 1729.703125,
+        "right": 386,
+        "bottom": 1773.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1774.703125,
+        "width": 182,
+        "height": 44,
+        "top": 1774.703125,
+        "right": 386,
+        "bottom": 1818.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1819.953125,
+        "width": 182,
+        "height": 44,
+        "top": 1819.953125,
+        "right": 386,
+        "bottom": 1863.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1864.953125,
+        "width": 182,
+        "height": 44,
+        "top": 1864.953125,
+        "right": 386,
+        "bottom": 1908.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1910.203125,
+        "width": 182,
+        "height": 44,
+        "top": 1910.203125,
+        "right": 386,
+        "bottom": 1954.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 1955.203125,
+        "width": 182,
+        "height": 44,
+        "top": 1955.203125,
+        "right": 386,
+        "bottom": 1999.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2000.453125,
+        "width": 182,
+        "height": 44,
+        "top": 2000.453125,
+        "right": 386,
+        "bottom": 2044.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2045.453125,
+        "width": 182,
+        "height": 44,
+        "top": 2045.453125,
+        "right": 386,
+        "bottom": 2089.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2090.703125,
+        "width": 182,
+        "height": 44,
+        "top": 2090.703125,
+        "right": 386,
+        "bottom": 2134.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2135.703125,
+        "width": 182,
+        "height": 44,
+        "top": 2135.703125,
+        "right": 386,
+        "bottom": 2179.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2180.953125,
+        "width": 182,
+        "height": 44,
+        "top": 2180.953125,
+        "right": 386,
+        "bottom": 2224.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2225.953125,
+        "width": 182,
+        "height": 44,
+        "top": 2225.953125,
+        "right": 386,
+        "bottom": 2269.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2271.203125,
+        "width": 182,
+        "height": 44,
+        "top": 2271.203125,
+        "right": 386,
+        "bottom": 2315.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2316.203125,
+        "width": 182,
+        "height": 44,
+        "top": 2316.203125,
+        "right": 386,
+        "bottom": 2360.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2361.453125,
+        "width": 182,
+        "height": 44,
+        "top": 2361.453125,
+        "right": 386,
+        "bottom": 2405.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2406.453125,
+        "width": 182,
+        "height": 44,
+        "top": 2406.453125,
+        "right": 386,
+        "bottom": 2450.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2451.703125,
+        "width": 182,
+        "height": 44,
+        "top": 2451.703125,
+        "right": 386,
+        "bottom": 2495.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2496.703125,
+        "width": 182,
+        "height": 44,
+        "top": 2496.703125,
+        "right": 386,
+        "bottom": 2540.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2541.953125,
+        "width": 182,
+        "height": 44,
+        "top": 2541.953125,
+        "right": 386,
+        "bottom": 2585.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2586.953125,
+        "width": 182,
+        "height": 44,
+        "top": 2586.953125,
+        "right": 386,
+        "bottom": 2630.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2632.203125,
+        "width": 182,
+        "height": 44,
+        "top": 2632.203125,
+        "right": 386,
+        "bottom": 2676.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2677.203125,
+        "width": 182,
+        "height": 44,
+        "top": 2677.203125,
+        "right": 386,
+        "bottom": 2721.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2722.453125,
+        "width": 182,
+        "height": 44,
+        "top": 2722.453125,
+        "right": 386,
+        "bottom": 2766.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2767.453125,
+        "width": 182,
+        "height": 44,
+        "top": 2767.453125,
+        "right": 386,
+        "bottom": 2811.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2812.703125,
+        "width": 182,
+        "height": 44,
+        "top": 2812.703125,
+        "right": 386,
+        "bottom": 2856.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2857.703125,
+        "width": 182,
+        "height": 44,
+        "top": 2857.703125,
+        "right": 386,
+        "bottom": 2901.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2902.953125,
+        "width": 182,
+        "height": 44,
+        "top": 2902.953125,
+        "right": 386,
+        "bottom": 2946.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2947.953125,
+        "width": 182,
+        "height": 44,
+        "top": 2947.953125,
+        "right": 386,
+        "bottom": 2991.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 2993.203125,
+        "width": 182,
+        "height": 44,
+        "top": 2993.203125,
+        "right": 386,
+        "bottom": 3037.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3038.203125,
+        "width": 182,
+        "height": 44,
+        "top": 3038.203125,
+        "right": 386,
+        "bottom": 3082.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3083.453125,
+        "width": 182,
+        "height": 44,
+        "top": 3083.453125,
+        "right": 386,
+        "bottom": 3127.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3128.453125,
+        "width": 182,
+        "height": 44,
+        "top": 3128.453125,
+        "right": 386,
+        "bottom": 3172.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3173.703125,
+        "width": 182,
+        "height": 44,
+        "top": 3173.703125,
+        "right": 386,
+        "bottom": 3217.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3218.703125,
+        "width": 182,
+        "height": 44,
+        "top": 3218.703125,
+        "right": 386,
+        "bottom": 3262.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3263.953125,
+        "width": 182,
+        "height": 44,
+        "top": 3263.953125,
+        "right": 386,
+        "bottom": 3307.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3308.953125,
+        "width": 182,
+        "height": 44,
+        "top": 3308.953125,
+        "right": 386,
+        "bottom": 3352.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3354.203125,
+        "width": 182,
+        "height": 44,
+        "top": 3354.203125,
+        "right": 386,
+        "bottom": 3398.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3399.203125,
+        "width": 182,
+        "height": 44,
+        "top": 3399.203125,
+        "right": 386,
+        "bottom": 3443.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3444.453125,
+        "width": 182,
+        "height": 44,
+        "top": 3444.453125,
+        "right": 386,
+        "bottom": 3488.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3489.453125,
+        "width": 182,
+        "height": 44,
+        "top": 3489.453125,
+        "right": 386,
+        "bottom": 3533.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3534.703125,
+        "width": 182,
+        "height": 44,
+        "top": 3534.703125,
+        "right": 386,
+        "bottom": 3578.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3579.703125,
+        "width": 182,
+        "height": 44,
+        "top": 3579.703125,
+        "right": 386,
+        "bottom": 3623.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3624.953125,
+        "width": 182,
+        "height": 44,
+        "top": 3624.953125,
+        "right": 386,
+        "bottom": 3668.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3669.953125,
+        "width": 182,
+        "height": 44,
+        "top": 3669.953125,
+        "right": 386,
+        "bottom": 3713.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3715.203125,
+        "width": 182,
+        "height": 44,
+        "top": 3715.203125,
+        "right": 386,
+        "bottom": 3759.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3760.203125,
+        "width": 182,
+        "height": 44,
+        "top": 3760.203125,
+        "right": 386,
+        "bottom": 3804.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3805.453125,
+        "width": 182,
+        "height": 44,
+        "top": 3805.453125,
+        "right": 386,
+        "bottom": 3849.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3850.453125,
+        "width": 182,
+        "height": 44,
+        "top": 3850.453125,
+        "right": 386,
+        "bottom": 3894.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3895.703125,
+        "width": 182,
+        "height": 44,
+        "top": 3895.703125,
+        "right": 386,
+        "bottom": 3939.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3940.703125,
+        "width": 182,
+        "height": 44,
+        "top": 3940.703125,
+        "right": 386,
+        "bottom": 3984.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 3985.953125,
+        "width": 182,
+        "height": 44,
+        "top": 3985.953125,
+        "right": 386,
+        "bottom": 4029.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4030.953125,
+        "width": 182,
+        "height": 44,
+        "top": 4030.953125,
+        "right": 386,
+        "bottom": 4074.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4076.203125,
+        "width": 182,
+        "height": 44,
+        "top": 4076.203125,
+        "right": 386,
+        "bottom": 4120.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4121.203125,
+        "width": 182,
+        "height": 44,
+        "top": 4121.203125,
+        "right": 386,
+        "bottom": 4165.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4166.453125,
+        "width": 182,
+        "height": 44,
+        "top": 4166.453125,
+        "right": 386,
+        "bottom": 4210.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4211.453125,
+        "width": 182,
+        "height": 44,
+        "top": 4211.453125,
+        "right": 386,
+        "bottom": 4255.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4256.703125,
+        "width": 182,
+        "height": 44,
+        "top": 4256.703125,
+        "right": 386,
+        "bottom": 4300.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4301.703125,
+        "width": 182,
+        "height": 44,
+        "top": 4301.703125,
+        "right": 386,
+        "bottom": 4345.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4346.953125,
+        "width": 182,
+        "height": 44,
+        "top": 4346.953125,
+        "right": 386,
+        "bottom": 4390.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4391.953125,
+        "width": 182,
+        "height": 44,
+        "top": 4391.953125,
+        "right": 386,
+        "bottom": 4435.953125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4437.203125,
+        "width": 182,
+        "height": 44,
+        "top": 4437.203125,
+        "right": 386,
+        "bottom": 4481.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4482.203125,
+        "width": 182,
+        "height": 44,
+        "top": 4482.203125,
+        "right": 386,
+        "bottom": 4526.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4542.703125,
+        "width": 182,
+        "height": 44,
+        "top": 4542.703125,
+        "right": 386,
+        "bottom": 4586.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4587.703125,
+        "width": 182,
+        "height": 44,
+        "top": 4587.703125,
+        "right": 386,
+        "bottom": 4631.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Edit message",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4632.703125,
+        "width": 182,
+        "height": 44,
+        "top": 4632.703125,
+        "right": 386,
+        "bottom": 4676.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Delete message",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4677.703125,
+        "width": 182,
+        "height": 44,
+        "top": 4677.703125,
+        "right": 386,
+        "bottom": 4721.703125,
+        "left": 204
+      }
+    },
+    {
+      "label": "Retry image preview",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 249.90625,
+        "y": 4659.578125,
+        "width": 44,
+        "height": 44,
+        "top": 4659.578125,
+        "right": 293.90625,
+        "bottom": 4703.578125,
+        "left": 249.90625
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4676.203125,
+        "width": 182,
+        "height": 44,
+        "top": 4676.203125,
+        "right": 386,
+        "bottom": 4720.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4721.203125,
+        "width": 182,
+        "height": 44,
+        "top": 4721.203125,
+        "right": 386,
+        "bottom": 4765.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Save image",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4766.203125,
+        "width": 182,
+        "height": 44,
+        "top": 4766.203125,
+        "right": 386,
+        "bottom": 4810.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": "Retry image preview",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 249.90625,
+        "y": 4775.328125,
+        "width": 44,
+        "height": 44,
+        "top": 4775.328125,
+        "right": 293.90625,
+        "bottom": 4819.328125,
+        "left": 249.90625
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4807.203125,
+        "width": 182,
+        "height": 44,
+        "top": 4807.203125,
+        "right": 386,
+        "bottom": 4851.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4852.203125,
+        "width": 182,
+        "height": 44,
+        "top": 4852.203125,
+        "right": 386,
+        "bottom": 4896.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Save image",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4897.203125,
+        "width": 182,
+        "height": 44,
+        "top": 4897.203125,
+        "right": 386,
+        "bottom": 4941.203125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Reply",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4882.453125,
+        "width": 182,
+        "height": 44,
+        "top": 4882.453125,
+        "right": 386,
+        "bottom": 4926.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": null,
+      "text": "Copy text",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 204,
+        "y": 4927.453125,
+        "width": 182,
+        "height": 44,
+        "top": 4927.453125,
+        "right": 386,
+        "bottom": 4971.453125,
+        "left": 204
+      }
+    },
+    {
+      "label": "Message Open conversation",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 17,
+        "y": 403,
+        "width": 380,
+        "height": 44,
+        "top": 403,
+        "right": 397,
+        "bottom": 447,
+        "left": 17
+      }
+    },
+    {
+      "label": "Attach a file",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 17,
+        "y": 451,
+        "width": 44,
+        "height": 44,
+        "top": 451,
+        "right": 61,
+        "bottom": 495,
+        "left": 17
+      }
+    },
+    {
+      "label": "Choose a GIF",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 67,
+        "y": 451,
+        "width": 44,
+        "height": 44,
+        "top": 451,
+        "right": 111,
+        "bottom": 495,
+        "left": 67
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 472.5,
+        "width": 1,
+        "height": 1,
+        "top": 472.5,
+        "right": 17,
+        "bottom": 473.5,
+        "left": 16
+      }
+    },
+    {
+      "label": "Send message",
+      "text": "",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 353,
+        "y": 451,
+        "width": 44,
+        "height": 44,
+        "top": 451,
+        "right": 397,
+        "bottom": 495,
+        "left": 353
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "v-command-panel-control-surface",
+      "rect": {
+        "x": 18,
+        "y": 199.234375,
+        "width": 378,
+        "height": 881.265625,
+        "top": 199.234375,
+        "right": 396,
+        "bottom": 1080.5,
+        "left": 18
+      },
+      "scrollTop": 0,
+      "scrollHeight": 879,
+      "clientHeight": 879
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/foundry-switchboard"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9623/recipeState"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/enter/9623"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9623/channel-hub/wall-summary"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9623/channels/2000/read"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9623/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/access"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9623/channel-hub/messages/11111111-1111-4111-8111-000000000149/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000002/access"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings"
+  ]
+}

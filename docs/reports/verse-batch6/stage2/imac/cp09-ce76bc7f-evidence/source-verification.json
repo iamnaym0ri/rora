@@ -1,0 +1,33 @@
+{
+  "reviewedClient": "ce76bc7ff753c75d5f06b543e165030d8a78ba29",
+  "validatedRound": "02a61e7bdfe86b416e817beea5ac01bd928b51a7",
+  "pinnedAtTurnStart": true,
+  "laterAndroidInputsExcluded": true,
+  "nativeSourceParent": "abe499e27545be65ffab8e3e7dcd82b48c105d43",
+  "iosTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "ownIosTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "sharedSourceTree": "f47487de1ae0fb0f85f5cf2846293c42a1518195",
+  "serverReviewed": "5f938b1e404fe4aa74aef1602b747cb0bb70eb19",
+  "sharedDeltaFiles": [
+    "rora-frontend/src/blocks/features/actionSheetBlock.jsx",
+    "rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx",
+    "rora-frontend/src/blocks/features/commandPanelBlock.jsx",
+    "rora-frontend/src/blocks/features/commandPanelDesignSection.jsx",
+    "rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx",
+    "rora-frontend/src/commands/commandConfirmation.js",
+    "rora-frontend/src/commands/pages/CommandVerseLifecyclePage.jsx",
+    "rora-frontend/src/verse-channel-hub.css",
+    "rora-frontend/src/verse.css"
+  ],
+  "nativeDelta": "",
+  "newTests": {
+    "cp09Fixes": 11,
+    "imageRead": 13,
+    "accessReceipt": 4
+  },
+  "carriedTests": {
+    "twoProductDelta": 11,
+    "serverIndependentProbes": 111
+  },
+  "harnessNativePathOnly": "cap sync resolves six symlinked node_modules paths in CapApp-SPM/Package.swift; dependency names and exact Capacitor8.5.2 unchanged; never committed"
+}

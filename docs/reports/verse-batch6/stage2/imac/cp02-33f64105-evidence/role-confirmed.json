@@ -1,0 +1,185 @@
+{
+  "at": "2026-10-26T07:19:35.645Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/?recipe=reader&tier=owner&variant=unknown",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "BODY",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "3px none rgb(0, 0, 0)",
+    "boxShadow": "none"
+  },
+  "body": "Prototype review controls\nCommand Panel\n\nThe Reading Room\n\nEdit role\n\nRenaming keeps everyone in this role. 3 people have this role.\n\nRole name\nManage shared resources\nAdd, edit and remove items in the shared library.\nReview reports\nRead the report queue and its safe target context.\nDecide reports\nRequires Review reports too. Alone, this allows no report access or decisions.\nSave\nThe submitted change is confirmed.",
+  "controls": [
+    {
+      "label": "Back to previous page",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 105,
+        "width": 44,
+        "height": 44,
+        "top": 105,
+        "right": 60,
+        "bottom": 149,
+        "left": 16
+      }
+    },
+    {
+      "label": "Role name",
+      "text": "",
+      "value": "Helper Review",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 351.59375,
+        "width": 374,
+        "height": 46,
+        "top": 351.59375,
+        "right": 394,
+        "bottom": 397.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": "Manage shared resources",
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 426.84375,
+        "width": 24,
+        "height": 24,
+        "top": 426.84375,
+        "right": 44,
+        "bottom": 450.84375,
+        "left": 20
+      }
+    },
+    {
+      "label": "Review reports",
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 502.59375,
+        "width": 24,
+        "height": 24,
+        "top": 502.59375,
+        "right": 44,
+        "bottom": 526.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": "Decide reports",
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 589.59375,
+        "width": 24,
+        "height": 24,
+        "top": 589.59375,
+        "right": 44,
+        "bottom": 613.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Save",
+      "value": "",
+      "disabled": true,
+      "rect": {
+        "x": 20,
+        "y": 670.09375,
+        "width": 78.46875,
+        "height": 48,
+        "top": 670.09375,
+        "right": 98.46875,
+        "bottom": 718.09375,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body",
+      "rect": {
+        "x": 0,
+        "y": 163,
+        "width": 414,
+        "height": 699,
+        "top": 163,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 699,
+      "clientHeight": 699
+    },
+    {
+      "class": "v-command-panel-control-surface",
+      "rect": {
+        "x": 20,
+        "y": 319.59375,
+        "width": 374,
+        "height": 462.5,
+        "top": 319.59375,
+        "right": 394,
+        "bottom": 782.09375,
+        "left": 20
+      },
+      "scrollTop": 0,
+      "scrollHeight": 463,
+      "clientHeight": 463
+    }
+  ],
+  "requests": [
+    {
+      "method": "get",
+      "url": "/__cp02/roles"
+    },
+    {
+      "method": "patch",
+      "url": "/__cp02/role",
+      "body": {
+        "name": "Helper Review",
+        "resources": true,
+        "reports": false,
+        "decide": false
+      }
+    },
+    {
+      "method": "get",
+      "url": "/__cp02/role"
+    }
+  ],
+  "blocked": [],
+  "operations": []
+}

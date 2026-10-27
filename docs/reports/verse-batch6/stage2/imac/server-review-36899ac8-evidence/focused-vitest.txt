@@ -1,0 +1,212 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/Users/josh/Projects/rora-main-b4/.b6-builds/server-review-36899ac8[39m
+
+ [32m✓[39m backend-logic/tests/verseB6S2ContractFixtures.test.mjs[2m > [22mC6-S2 v1 fixtures match the real answers[2m > [22mresources.list.owner[32m 31[2mms[22m[39m
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 45
+    mime: [
+      "application/pdf"
+    ]
+    outcome: "admitted"
+    held: true
+[07:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 66
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+ [32m✓[39m backend-logic/tests/verseB6S2ContractFixtures.test.mjs[2m > [22mC6-S2 v1 fixtures match the real answers[2m > [22mresources.create.text.confirmed[32m 106[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ContractFixtures.test.mjs[2m > [22mC6-S2 v1 fixtures match the real answers[2m > [22mresources.create.pdf.pending-review[32m 17[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ContractFixtures.test.mjs[2m > [22mC6-S2 v1 fixtures match the real answers[2m > [22mresources.create.image.pending-review[32m 9[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ContractFixtures.test.mjs[2m > [22mC6-S2 v1 fixtures match the real answers[2m > [22mresources.create.partial[32m 5[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ContractFixtures.test.mjs[2m > [22mC6-S2 v1 fixtures match the real answers[2m > [22mresources.delete.confirmed[32m 5[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ContractFixtures.test.mjs[2m > [22mC6-S2 v1 fixtures match the real answers[2m > [22mresources.refused.managed[32m 4[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ContractFixtures.test.mjs[2m > [22mC6-S2 v1 fixtures match the real answers[2m > [22mresources.refused.narrowing[32m 5[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ContractFixtures.test.mjs[2m > [22mC6-S2 v1 fixtures match the real answers[2m > [22mresources.refused.reserved-metadata[32m 5[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ContractFixtures.test.mjs[2m > [22mC6-S2 v1 fixtures match the real answers[2m > [22mresources.refused.permission[32m 4[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ContractFixtures.test.mjs[2m > [22mC6-S2 v1 fixtures match the real answers[2m > [22mresources.not-found.work-gated[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ContractFixtures.test.mjs[2m > [22mC6-S2 v1 fixtures match the real answers[2m > [22mchannel.analytics.summary (S18: the route answers { summary, traceId }; metrics live under summary.metrics)[32m 2[2mms[22m[39m
+[07:00:00.000] WARN: channel messages count failed
+    service: "rora-backend"
+    verseId: 61
+    channelId: 31
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[07:00:00.000] WARN: countTable failed
+    service: "rora-backend"
+    table: "verse_channel_pins"
+    verseId: 61
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[18:41:39.681] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[18:41:39.684] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[18:41:39.688] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mSCHEMA[2m > [22m0–5 attachments; a sixth or a repeated stage is refused[32m 7[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mSCHEMA[2m > [22mstage slots 0–15 (string or number); 16 is refused[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mROUTE: which database function a send uses[2m > [22mone attachment → the unchanged v1 call, byte for byte[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mROUTE: which database function a send uses[2m > [22mno attachment → v1 with a null stage[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mROUTE: which database function a send uses[2m > [22mthree attachments → v2 with the ordered list; rows come back in message order[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mROUTE: which database function a send uses[2m > [22mSR-C00-01: one attachment left in slot 1 (remove/replace to one) → v2 with that stage, not v1[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mROUTE: which database function a send uses[2m > [22mSR-C00-01: a replay of that send takes the same function (the slot is the stage's own)[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mROUTE: which database function a send uses[2m > [22mSR-C00-01: someone else's stage, or none, stays on v1 (which refuses it as before)[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mROUTE: which database function a send uses[2m > [22mSR-C00-01: a slot-1 single on a database without v2 → typed unavailable; a failed slot read writes nothing[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mROUTE: which database function a send uses[2m > [22mv2 not installed (PGRST202) → typed unavailable[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mROUTE: which database function a send uses[2m > [22mv2 not installed (42883) → typed unavailable[32m 0[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mRECEIPT and ABSENT through the service[2m > [22mthree attachments: the receipt and the hook carry all three; the message is held[32m 5[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mRECEIPT and ABSENT through the service[2m > [22mSR-C00-01 through the service: one file left in slot 1 sends; a failed slot read is a typed 503 with nothing written[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ChannelHubMultiAttachment.test.mjs[2m > [22mRECEIPT and ABSENT through the service[2m > [22mv2 absent → 503 CHANNEL_HUB_MULTI_ATTACHMENT_UNAVAILABLE[32m 1[2mms[22m[39m
+[07:00:00.000] WARN: own pending uploads could not be read
+    service: "rora-backend"
+    verseId: 91
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+[07:00:00.000] WARN: own pending uploads: admission state unavailable
+    service: "rora-backend"
+    verseId: 91
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "frames": []
+    }
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mPENDING-MINE: the caller's own uploads that are being checked[2m > [22mthe uploader's first page carries them, with the admission view; the list itself doesn't[32m 30[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mPENDING-MINE: the caller's own uploads that are being checked[2m > [22manother manager never receives someone else's held upload[32m 10[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mPENDING-MINE: the caller's own uploads that are being checked[2m > [22ma member with no uploads gets an empty list; later pages carry no pendingMine[32m 9[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mPENDING-MINE: the caller's own uploads that are being checked[2m > [22mSR-C00-04: a failed held-upload read → 200 with the shelf, pendingMine null and pendingMineState unavailable (not [])[32m 7[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mPENDING-MINE: the caller's own uploads that are being checked[2m > [22mSR-C00-04: the uploads read but their review state didn't → partial, items without _moderation; nobody else's row[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mPAGING and search[2m > [22mlimit 2 walks all five library rows once; managed images never appear[32m 11[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mPAGING and search[2m > [22msearch matches title or description, and the cursor stays bound to the search[32m 8[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mSCOPES: writes name the shelves they changed[2m > [22mattach, then detach, of the Verse library[32m 16[2mms[22m[39m
+[07:00:00.000] WARN: fetchSubAccountUser Mode-1: ambiguous versetype-only lookup (multiple self-verse subaccounts); refusing to guess an instance — caller must pass verseId (Mode 2)
+    service: "rora-backend"
+    userId: 7
+    versetype: "aesthetic_club"
+    matches: 2
+[07:00:00.000] WARN: fetchSubAccountUser Mode-1: ambiguous versetype-only lookup (multiple self-verse subaccounts); refusing to guess an instance — caller must pass verseId (Mode 2)
+    service: "rora-backend"
+    userId: 7
+    versetype: "aesthetic_club"
+    matches: 2
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mSCOPES: writes name the shelves they changed[2m > [22mcreate with a placement names it; without one, none[32m 9[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mN/A: recipe-applicable platform metrics[2m > [22mreader: rooms, pins and channel requests are not_applicable; posts stay real[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mN/A: recipe-applicable platform metrics[2m > [22mshowcase_wall: rooms, pins and channel requests are not_applicable; posts stay real[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mN/A: recipe-applicable platform metrics[2m > [22mchannel_hub keeps its rooms and pins[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mPUBLISH: a Reader first publication counts as Publishing work[2m > [22mthe create route is a Reader and Showcase runtime path[32m 0[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mPUBLISH: a Reader first publication counts as Publishing work[2m > [22mthe observer records a publication-writes success for it[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mHEALTH: the summary never reads as fine while monitoring is stale[2m > [22mstale monitoring → unknown, whatever the rules say[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mHEALTH: the summary never reads as fine while monitoring is stale[2m > [22mcurrent monitoring and nothing unusual → fine; a standing rule → attention[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mHEALTH: the summary never reads as fine while monitoring is stale[2m > [22mnever checked in, or unattested → unknown[32m 0[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mHEALTH: the summary never reads as fine while monitoring is stale[2m > [22mSR-C00-03: a 25-hour outage → stale with the known last check-in, never 'hasn't checked yet'[32m 5[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mHEALTH: the summary never reads as fine while monitoring is stale[2m > [22mSR-C00-03: history older than the read → stale (lastCheckInBefore); no history → never; a failed read → unknown; a fresh tick → current[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mHEALTH: the summary never reads as fine while monitoring is stale[2m > [22msignals carry the recipe's own words[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mTERM-04: the legacy settings page[2m > [22man owner of two Verses on one template, asked without a verseId → 404 No subaccount found for verseType[32m 7[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2ResourcesAndHealth.test.mjs[2m > [22mTERM-04: the legacy settings page[2m > [22mcontrol: with the Verse's id and an active membership, the subaccount resolves[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ASSIGN: custom roles through the real HTTP validation layer[2m > [22mthe owner assigns a custom role; the row keeps the grade `member` and carries the id[32m 42[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ASSIGN: custom roles through the real HTTP validation layer[2m > [22man id the Verse doesn't define → 400 unknown_role, nothing written[32m 5[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ASSIGN: custom roles through the real HTTP validation layer[2m > [22mreserved owner → 400 reserved_id[32m 4[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ASSIGN: custom roles through the real HTTP validation layer[2m > [22mreserved guest → 400 reserved_id[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ASSIGN: custom roles through the real HTTP validation layer[2m > [22ma malformed id is refused by the schema (400 invalid_field targetRole)[32m 4[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ASSIGN: custom roles through the real HTTP validation layer[2m > [22monly the owner assigns roles (a moderator → 403)[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mKEEP-META: moderation keeps the rest of the member's row[2m > [22ma timeout keeps the custom role (and the owner's note) and adds the timeout[32m 4[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mKEEP-META: moderation keeps the rest of the member's row[2m > [22mending the timeout keeps the custom role[32m 8[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mKEEP-META: moderation keeps the rest of the member's row[2m > [22ma ban keeps the custom role on the row (an unban restores the same member)[32m 4[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mRANK (O7): a moderator can't act on a peer or anyone above them[2m > [22ma moderator times out a member[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mRANK (O7): a moderator can't act on a peer or anyone above them[2m > [22ma peer moderator → 403 rank_peer_or_higher, nothing written[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mRANK (O7): a moderator can't act on a peer or anyone above them[2m > [22ma peer moderator (kick) → 403 rank_peer_or_higher, nothing written[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mRANK (O7): a moderator can't act on a peer or anyone above them[2m > [22ma custom-role moderator → 403 rank_peer_or_higher, nothing written[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mRANK (O7): a moderator can't act on a peer or anyone above them[2m > [22ma built-in moderator, as a custom-role moderator → 403 rank_peer_or_higher, nothing written[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mRANK (O7): a moderator can't act on a peer or anyone above them[2m > [22ma custom role granting verse.members.moderate is a moderator (times out a member)[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mRANK (O7): a moderator can't act on a peer or anyone above them[2m > [22mthe owner can act on moderators[32m 2[2mms[22m[39m
+[18:41:41.654] WARN: Role holders unreadable; refusing a change that depends on them
+    service: "rora-backend"
+    verseId: 71
+    where: "verseRolesRoutes.holderRows"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mRANK (O7): a moderator can't act on a peer or anyone above them[2m > [22mnobody acts on the owner; nobody acts on themselves[32m 5[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mRANK (O7): a moderator can't act on a peer or anyone above them[2m > [22ma member who left can't be timed out or kicked (400 member_not_active)[32m 5[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mRANK (O7): a moderator can't act on a peer or anyone above them[2m > [22mrevoked: once the owner removes the custom role, its holder can't moderate[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mRANK (O7): a moderator can't act on a peer or anyone above them[2m > [22ma plain member can't moderate[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mCUSTOM-AUTH: custom roles count where the membership is read[2m > [22ma custom role with verse.moderation.review reads the reports queue[32m 5[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mCUSTOM-AUTH: custom roles count where the membership is read[2m > [22ma custom role with verse.resources.manage manages Resource Core[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mCUSTOM-AUTH: custom roles count where the membership is read[2m > [22mcontrol: a plain member doesn't[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mMUTE-PROJ: operators see a running timeout; nobody sees the notes[2m > [22m7 (owner) gets `restriction`[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mMUTE-PROJ: operators see a running timeout; nobody sees the notes[2m > [22m8 (moderator) gets `restriction`[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mMUTE-PROJ: operators see a running timeout; nobody sees the notes[2m > [22m10 (custom moderator) gets `restriction`[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mMUTE-PROJ: operators see a running timeout; nobody sees the notes[2m > [22ma member gets no `restriction` field at all[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ID: role identity on PUT /verses/:id/roles[2m > [22mremoving a held role without confirmation → 409 ROLE_IN_USE with the holder count; nothing written[32m 4[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ID: role identity on PUT /verses/:id/roles[2m > [22man id edit is a removal plus a creation, so it is refused the same way (no silent strip)[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ID: role identity on PUT /verses/:id/roles[2m > [22mconfirmed: the role goes, its holder stays as a member, and the id is cleared from the row[32m 4[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ID: role identity on PUT /verses/:id/roles[2m > [22mrelabelling keeps the id and its holders[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ID: role identity on PUT /verses/:id/roles[2m > [22ma new role can't take an id former holders still carry → 409 ROLE_ID_HAS_HOLDERS[32m 4[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ID: role identity on PUT /verses/:id/roles[2m > [22mremoveRoleIds naming a role the change keeps → 400[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ID: role identity on PUT /verses/:id/roles[2m > [22mholders unreadable → 503 ROLE_HOLDERS_UNAVAILABLE; nothing written[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mROLE-ID: role identity on PUT /verses/:id/roles[2m > [22ma role nobody holds is removed without confirmation[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mSR-D55: the iMac's findings on d55c902b[2m > [22mSR-D55-02 (fallback path): 1,001 holders with the only helper holder last → still ROLE_IN_USE; its id can't be reused[32m 15[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mSR-D55: the iMac's findings on d55c902b[2m > [22mSR-D55-02 (GET /roles): holder counts past the 1,000-row cap are complete[32m 11[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mSR-D55: the iMac's findings on d55c902b[2m > [22mSR-D55-01 (fallback path): a timeout written after the holders were listed survives the clear[32m 0[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mSR-D55: the iMac's findings on d55c902b[2m > [22mSR-D55-01 (fallback path): a holder reassigned since the listing is not cleared[32m 0[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mSR-D55: the iMac's findings on d55c902b[2m > [22man unacknowledged clear is reported as not cleared (partial), never as done[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mSR-D55: the iMac's findings on d55c902b[2m > [22mthe database path's refusals map to the same answers (apply_verse_custom_roles_v1 present)[32m 7[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mSR-D55: the iMac's findings on d55c902b[2m > [22man assignment refused by the database (RL001, the role was just removed) → 409 role_removed[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mSR-D55: the iMac's findings on d55c902b[2m > [22mSR-D55-03: actorless entries and resource_created are system; a person's change is authored[32m 0[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mSR-D55: the iMac's findings on d55c902b[2m > [22mSR-D55-04: kicking a departed member → 400 member_not_active; every refusal carries a reason[32m 9[2mms[22m[39m
+[18:41:41.713] WARN: report target summary read failed
+    service: "rora-backend"
+    verseId: 71
+    label: "messages"
+    err: {
+      "type": "Error",
+      "frames": []
+    }
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mREPORTS: each queue row says what it is about[2m > [22mthe owner's queue carries a target summary per row, and never the reporter[32m 4[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mREPORTS: each queue row says what it is about[2m > [22ma failed read leaves that summary null; the queue still answers[32m 4[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mREPORTS: each queue row says what it is about[2m > [22mthe by-id read carries the same summary[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mDRIFT and ACTIVITY[2m > [22mthe first drift is recorded; the same drift read again is not[32m 0[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mDRIFT and ACTIVITY[2m > [22morder and owner-added counts don't make new drift; a new missing channel does[32m 1[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mDRIFT and ACTIVITY[2m > [22mno drift and nothing recorded: nothing to record[32m 0[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mDRIFT and ACTIVITY[2m > [22mowner-audit entries say who acted: Rora's bookkeeping is `system`[32m 0[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mcp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes)[2m > [22mmembers.set-role.custom[32m 4[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mcp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes)[2m > [22mmembers.refused.unknown-role[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mcp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes)[2m > [22mmembers.refused.rank[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mcp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes)[2m > [22mmembers.mute.confirmed[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mcp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes)[2m > [22mmembers.list.operator[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mcp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes)[2m > [22mroles.refused.in-use[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mcp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes)[2m > [22mroles.removed.confirmed[32m 3[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mcp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes)[2m > [22mmembers.refused.not-active[32m 2[2mms[22m[39m
+ [32m✓[39m backend-logic/tests/verseB6S2Governance.test.mjs[2m > [22mcp-v2 fixtures (wire answers of the real handlers; UPDATE_CONTRACT_FIXTURES=1 refreshes)[2m > [22mreports.list.owner[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m108 passed[39m[22m[90m (108)[39m
+[2m   Start at [22m 18:41:34
+[2m   Duration [22m 6.88s[2m (transform 8.71s, setup 0ms, import 16.29s, tests 598ms, environment 0ms)[22m
+

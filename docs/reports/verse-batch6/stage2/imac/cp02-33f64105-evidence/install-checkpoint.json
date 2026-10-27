@@ -1,0 +1,65 @@
+{
+  "source": "33f64105f47bd1da724fb3c9b5e4a4b1751d117a",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "installs": {
+    "ordinary": {
+      "commandOutcome": "success",
+      "zipSha256": "6052614a90a834917a01e24008775798c6c36d2950ed1e8ed4671a1ee26c5110",
+      "appIdentity": "com.rorasocial.app",
+      "inPlace": true,
+      "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0"
+    },
+    "fixture": {
+      "commandOutcome": "success",
+      "zipSha256": "0a9411d3755e5d53f466a7a9b99e1f8d6d7642c43e41b727df1c8080c6f49b83",
+      "appIdentity": "com.rorasocial.app",
+      "inPlace": true,
+      "entitlementsSha256": "1c64f49fad4e0126a1d006d2a98019434d3640a9d7e615c5e817008a71adb6e0"
+    }
+  },
+  "leftInstalled": "ordinary",
+  "lastScreen": "Reader Resources under iOS Outlook credential prompt",
+  "wdaStopped": true,
+  "inputStoppedAtSystemPrompt": true,
+  "remaining": [
+    "ordinary R4 end inset",
+    "ordinary edge Back",
+    "final Feed preservation",
+    "installed asset readback"
+  ],
+  "privatePromptScreenshotSha256": "a20641719098e8edac6c34a2ef9c36880edd285e0138c9aacc7b3073565cfb16",
+  "promptScreenshotNotPublished": true,
+  "fixtureCaptures": [
+    "fixture-index-bottom",
+    "fixture-overview",
+    "grant-confirmed",
+    "grant-read-unavailable",
+    "grant-reentry",
+    "grant-unknown",
+    "health-detail",
+    "health-edge-back",
+    "health-stale",
+    "member-130",
+    "report-conflict-finished",
+    "report-conflict-reentry",
+    "resource-narrowing-refused",
+    "resource-picker",
+    "resources-held",
+    "role-130-keyboard",
+    "role-200-bottom",
+    "role-200-focus-settled",
+    "role-200-focused-typed",
+    "role-200-keyboard",
+    "role-200-manual-reveal",
+    "role-confirmed",
+    "role-edit-revert",
+    "role-keyboard",
+    "role-leave-guard",
+    "role-reentry",
+    "role-unknown",
+    "unknown-members",
+    "verse-role-keyboard-save",
+    "verse-role-keyboard",
+    "visitor-200"
+  ]
+}

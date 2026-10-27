@@ -1,0 +1,422 @@
+{
+  "at": "2026-10-26T22:29:16.380Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&family=cp04&variant=revision-conflict&recipe=channel_hub",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 508,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "INPUT",
+    "rect": {
+      "x": 20,
+      "y": 314.1875,
+      "width": 374,
+      "height": 70,
+      "top": 314.1875,
+      "right": 394,
+      "bottom": 384.1875,
+      "left": 20
+    },
+    "outline": "2px solid rgb(240, 245, 244)",
+    "boxShadow": "none"
+  },
+  "body": "CP-04 isolated fixture\n\u2039\nCommand Panel\n>_\n\nFixture community\n\nHelper\nRole name\n\nThese permissions replace their usual role permissions. \u201cEvery member\u201d permissions stay available to all active members.\n\nAccess and participation\nCreate and revoke invite links\nConfigure recipe controls\nSee attached services\nInformation\nRead Verse analytics\nRead this Verse's health and diagnostics\nContent\nPost in Verse chat\nCreate, edit and remove Verse resources\nRead Verse resources\nEvery member\nPeople and reports\nMute, unmute and remove members\nSee the member roster\nEvery member\nReport content\nEvery member\nResolve moderation reports\nRead the moderation queue\nSave role\nRemove role",
+  "statuses": [],
+  "controls": [
+    {
+      "label": null,
+      "text": "members",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 58,
+        "width": 135.78125,
+        "height": 40,
+        "top": 58,
+        "right": 135.78125,
+        "bottom": 98,
+        "left": 0
+      }
+    },
+    {
+      "label": null,
+      "text": "reports",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 135.78125,
+        "y": 58,
+        "width": 114.140625,
+        "height": 40,
+        "top": 58,
+        "right": 249.921875,
+        "bottom": 98,
+        "left": 135.78125
+      }
+    },
+    {
+      "label": null,
+      "text": "invites",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 249.921875,
+        "y": 58,
+        "width": 107.09375,
+        "height": 40,
+        "top": 58,
+        "right": 357.015625,
+        "bottom": 98,
+        "left": 249.921875
+      }
+    },
+    {
+      "label": null,
+      "text": "access",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 0,
+        "y": 109.5,
+        "width": 112.75,
+        "height": 40,
+        "top": 109.5,
+        "right": 112.75,
+        "bottom": 149.5,
+        "left": 0
+      }
+    },
+    {
+      "label": "Back",
+      "text": "\u2039",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 56,
+        "width": 44,
+        "height": 44,
+        "top": 56,
+        "right": 60,
+        "bottom": 100,
+        "left": 16
+      }
+    },
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 189.59375,
+        "width": 44,
+        "height": 44,
+        "top": 189.59375,
+        "right": 64,
+        "bottom": 233.59375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "HelperXYZ",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 314.1875,
+        "width": 374,
+        "height": 70,
+        "top": 314.1875,
+        "right": 394,
+        "bottom": 384.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 818.1875,
+        "width": 24,
+        "height": 24,
+        "top": 818.1875,
+        "right": 44,
+        "bottom": 842.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 939.1875,
+        "width": 24,
+        "height": 24,
+        "top": 939.1875,
+        "right": 44,
+        "bottom": 963.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 1036.1875,
+        "width": 24,
+        "height": 24,
+        "top": 1036.1875,
+        "right": 44,
+        "bottom": 1060.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 1189.1875,
+        "width": 24,
+        "height": 24,
+        "top": 1189.1875,
+        "right": 44,
+        "bottom": 1213.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 1286.1875,
+        "width": 24,
+        "height": 24,
+        "top": 1286.1875,
+        "right": 44,
+        "bottom": 1310.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 1463.1875,
+        "width": 24,
+        "height": 24,
+        "top": 1463.1875,
+        "right": 44,
+        "bottom": 1487.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 1560.1875,
+        "width": 24,
+        "height": 24,
+        "top": 1560.1875,
+        "right": 44,
+        "bottom": 1584.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 1679.6875,
+        "width": 24,
+        "height": 24,
+        "top": 1679.6875,
+        "right": 44,
+        "bottom": 1703.6875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 1879.1875,
+        "width": 24,
+        "height": 24,
+        "top": 1879.1875,
+        "right": 44,
+        "bottom": 1903.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 1998.6875,
+        "width": 24,
+        "height": 24,
+        "top": 1998.6875,
+        "right": 44,
+        "bottom": 2022.6875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 2116.6875,
+        "width": 24,
+        "height": 24,
+        "top": 2116.6875,
+        "right": 44,
+        "bottom": 2140.6875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 2236.1875,
+        "width": 24,
+        "height": 24,
+        "top": 2236.1875,
+        "right": 44,
+        "bottom": 2260.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "",
+      "value": "on",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 2357.1875,
+        "width": 24,
+        "height": 24,
+        "top": 2357.1875,
+        "right": 44,
+        "bottom": 2381.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Save role",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 2470.1875,
+        "width": 174.90625,
+        "height": 70,
+        "top": 2470.1875,
+        "right": 194.90625,
+        "bottom": 2540.1875,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Remove role",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 20,
+        "y": 2552.1875,
+        "width": 194.859375,
+        "height": 70,
+        "top": 2552.1875,
+        "right": 214.859375,
+        "bottom": 2622.1875,
+        "left": 20
+      }
+    }
+  ],
+  "scrollers": [
+    {
+      "class": "cp-prototype-body v-command-panel-body",
+      "rect": {
+        "x": 0,
+        "y": 113,
+        "width": 414,
+        "height": 395,
+        "top": 113,
+        "right": 414,
+        "bottom": 508,
+        "left": 0
+      },
+      "scrollTop": 0,
+      "scrollHeight": 2549,
+      "clientHeight": 395
+    }
+  ],
+  "requests": [
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    }
+  ],
+  "operations": []
+}

@@ -1,0 +1,12 @@
+PASS  D1 the guard refuses the manifest without the entry: unclassified_account_reference: verse_engagement_settings.updated_by
+PASS  D1 the guard accepts the fixed manifest
+PASS  D1 the entry is anonymise on updated_by
+PASS  D1 the purge's own anonymise statement: updated_by NULL, the Verse's setting kept
+PASS  D2 applied once (idempotent); the statement sits before finalize_deleted_owner_verses; grants unchanged
+PASS  D2 on a drifted definition (no token) it refuses and changes nothing
+PASS  D3 the note about the member: both ids and the text gone, marked target_erased; the event (type, actor) kept
+PASS  D3 moderation found by persona id alone is scrubbed the same way
+PASS  D3 a note about someone else, and the member's own event, are untouched
+PASS  D4 rollback restores the original definition exactly
+
+VERSE-B6S2 S2-DEL account purge pgproof: 10/10 passed

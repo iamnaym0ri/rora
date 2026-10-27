@@ -1,0 +1,15 @@
+{"capture": "revision-conflict-typing-200", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 20, "y": 314.1875, "width": 374, "height": 70, "top": 314.1875, "right": 394, "bottom": 384.1875, "left": 20}, "outline": "2px solid rgb(240, 245, 244)", "boxShadow": "none"}}
+{"capture": "revision-conflict-settled-200", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS notice automatically visible revision-conflict
+PASS draft and one PUT revision-conflict
+{"capture": "revision-conflict-continued-typing-200", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 508, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "INPUT", "rect": {"x": 20, "y": 128.1875, "width": 374, "height": 70, "top": 128.1875, "right": 394, "bottom": 198.1875, "left": 20}, "outline": "2px solid rgb(240, 245, 244)", "boxShadow": "none"}}
+PASS continuous typing focus revision-conflict
+{"capture": "final-restore-no-note", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "DIV", "rect": {"x": 20, "y": 493.625, "width": 374, "height": 184.1875, "top": 493.625, "right": 394, "bottom": 677.8125, "left": 20}, "outline": "3px none rgb(48, 46, 42)", "boxShadow": "none"}}
+PASS final Restore resource has no unsupported note
+{"capture": "final-restore-result", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS decision retained Restore resource
+{"capture": "final-remove-no-note", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "DIV", "rect": {"x": 20, "y": 493.625, "width": 374, "height": 184.1875, "top": 493.625, "right": 394, "bottom": 677.8125, "left": 20}, "outline": "3px none rgb(48, 46, 42)", "boxShadow": "none"}}
+PASS final Remove resource has no unsupported note
+{"capture": "final-remove-result", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "BODY", "rect": {"x": 0, "y": 0, "width": 414, "height": 896, "top": 0, "right": 414, "bottom": 896, "left": 0}, "outline": "3px none rgb(0, 0, 0)", "boxShadow": "none"}}
+PASS decision retained Remove resource
+{"capture": "final-report-edge-back", "outer": 0, "viewport": {"width": 414, "height": 896, "vv": 896, "offset": 0, "scale": 1, "cover": ""}, "active": {"tag": "H2", "rect": {"x": 20, "y": 167, "width": 374, "height": 28.59375, "top": 167, "right": 394, "bottom": 195.59375, "left": 20}, "outline": "3px none rgb(48, 46, 42)", "boxShadow": "none"}}
