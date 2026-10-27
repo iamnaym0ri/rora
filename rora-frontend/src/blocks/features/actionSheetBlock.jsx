@@ -862,9 +862,8 @@ function RequestAccessSheet({ payload, ctx, close }) {
     return (
       <div className="v-sheet-body">
         <div className="v-sheet-row" data-role="request-sent-copy">
-          Request sent. The owner has been notified — they'll need to
-          either invite you or change the channel's visibility before
-          you can post here. We don't auto-grant access.
+          Request sent. The owner can approve or decline it.
+          You can post here after access is approved.
         </div>
         <div className="v-sheet-foot">
           <button type="button" className="v-sheet-btn primary" onClick={close}>Done</button>
