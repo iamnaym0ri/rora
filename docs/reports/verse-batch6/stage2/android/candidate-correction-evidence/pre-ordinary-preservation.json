@@ -1,0 +1,83 @@
+{
+  "at": "2026-10-27T11:40:58.881Z",
+  "route": "/verse/gallery-homerail-whitecube-owner-v2",
+  "accountIds": [
+    "1001"
+  ],
+  "focused": "BODY",
+  "viewportScale": 1,
+  "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+  "rows": [],
+  "localStorage": [
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9624",
+      "hash": "649715adcd126b08ca78ebbf7c68fdf2924a012f30beadb395838febe6fae030"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9614",
+      "hash": "8988511b71ef97e725fc7c67b7c3e6ba5a401d43a93385464f1763154773ed00"
+    },
+    {
+      "key": "rora.recovery.v1",
+      "hash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9625",
+      "hash": "649715adcd126b08ca78ebbf7c68fdf2924a012f30beadb395838febe6fae030"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9616",
+      "hash": "8988511b71ef97e725fc7c67b7c3e6ba5a401d43a93385464f1763154773ed00"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9615",
+      "hash": "8988511b71ef97e725fc7c67b7c3e6ba5a401d43a93385464f1763154773ed00"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9611",
+      "hash": "8988511b71ef97e725fc7c67b7c3e6ba5a401d43a93385464f1763154773ed00"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9612",
+      "hash": "8988511b71ef97e725fc7c67b7c3e6ba5a401d43a93385464f1763154773ed00"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9627",
+      "hash": "649715adcd126b08ca78ebbf7c68fdf2924a012f30beadb395838febe6fae030"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9613",
+      "hash": "8988511b71ef97e725fc7c67b7c3e6ba5a401d43a93385464f1763154773ed00"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9626",
+      "hash": "649715adcd126b08ca78ebbf7c68fdf2924a012f30beadb395838febe6fae030"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9628",
+      "hash": "649715adcd126b08ca78ebbf7c68fdf2924a012f30beadb395838febe6fae030"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9623",
+      "hash": "649715adcd126b08ca78ebbf7c68fdf2924a012f30beadb395838febe6fae030"
+    }
+  ],
+  "scripts": [
+    "https://b6-reader-fixture.local/assets/index-Ro97B8lN.js"
+  ],
+  "cookieCount": 2,
+  "cookieValuesHash": "19ab197b8b281daccad6c5779391624223a74bf3fe1652c7a43428ba92d5e6a2",
+  "cookies": [
+    {
+      "host": "api.rorasocial.com",
+      "name": "connect.sid",
+      "hash": "3ef2ee137536338c0e1ffb807cd2afdebc32345fc5c003e51c554ab931f46249"
+    },
+    {
+      "host": "api.rorasocial.com",
+      "name": "rora_push_install",
+      "hash": "bdfa9d6f9e5400b8ead618befddcf0ac3a38a39d805ce520d31796c462b77676"
+    }
+  ],
+  "cookieStoreHash": "8d1be3ce80a2cc76b3ea285f4b55628ebea9e8599b02d205332a4a46645b3f9b"
+}

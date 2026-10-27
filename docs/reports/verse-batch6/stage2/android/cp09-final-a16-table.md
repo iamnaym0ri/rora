@@ -1,5 +1,7 @@
 # CP-09 A16 numbered device column — rows 1–142
 
+**27 Oct row134 correction:** #1004 invalidated the prior statement real-entry proof. Product e4666d7c4 now has10 real-compiler tests and scoped A16 evidence; corrected iPhone review is pending. Aggregate counts below remain historical, not a current completion verdict. All18 P-half reasons remain UNVERIFIED and unchanged. [Correction and full row134 chain](client-candidate-corrected.md).
+
 27 October 2026. Base ce76bc7f; product a734c95dc. [Report](cp09-final.md). Canonical declaration → capability → destination → request → authorization → persistence → fresh read → receipt → Back links remain in the unchanged [server table](../server/cp09-proof-table.md). This column supplements those links with installed isolated-fixture native evidence, not live writes or owner acceptance.
 
 P means the named client path was observed natively; P½ means the listed portion only; — means no native chain. It is not a complete all-tier/platform certificate. D/I server and independent iPhone attributions are unchanged. FT retains source/in-memory gaps; UP rendered does not certify TalkBack or owner comprehension. DB both requires P on both existing columns. Second device, TalkBack and real accounts remain UNVERIFIED.
@@ -146,7 +148,7 @@ P means the named client path was observed natively; P½ means the listed portio
 | 131 | Hub landing keyboard — CP07-AUTOFOCUS-01, LG-C-recipe-05 | P | P | met / met / both | — | Focused task landing without auto keyboard, native typing/save and Back; normal OS scaling carried. **Limit:** 200% and installed OS1.08 prior evidence retained, no OS change this turn. | [row 131](#row-131) |
 | 132 | Hub access requests / grants — LG-C-recipe-02 | P | P | met / met / both | — | Carry requests, grants, approved/withdrawn history and unavailable state. **Limit:** Server grant-read unavailable fix already integrated; no new API assumptions. | [row 132](#row-132) |
 | 133 | Showcase new work — LG-S-recipe-01 | P½ | P | — / met / ½ | — | Showcase new-work destination from panel, native Back/cancel. **Limit:** Fixture cannot persist new-work upload/publication; no false success claimed. | [row 133](#row-133) |
-| 134 | Showcase statement — CP07-SHOWCASE-LINKS-01, LG-S-recipe-02 | P | P | met / met / both | item 14 (existing Verses) | Carry statement save, fresh editor and return to panel. **Limit:** Release item14 for existing Verses remains pending. | [row 134](#row-134) |
+| 134 | Showcase statement - CP09-IOS-STATEMENT-01, CP07-SHOWCASE-LINKS-01, LG-S-recipe-02 | P corrected fixture | Pending corrected review | I/F met; deployed pending / scoped met / A16 only | item14 (existing Verses) | Real entry without builder_config, disabled no-op, keyed save with compiled response/stale column, fresh runtime and editor reopen. Blank/full-entry/uncertainty I-only. Prior real-entry claim rejected by #1004. | [corrected row134](client-candidate-corrected.md) |
 | 135 | Showcase work title / statement / details — LG-S-recipe-02 | P½ | P | met / met / ½ | item 14 (existing Verses) | Existing work editor, keyboard/save and panel return carried. **Limit:** Not every title/statement/details field has its own native write/reread proof; server D unchanged. | [row 135](#row-135) |
 | 136 | Showcase series label — LG-S-recipe-02 | P | P½ | met / met / ½ | item 14 (existing Verses) | Carry series label mutation/fresh projection and panel return. **Limit:** No iPhone promotion; item14 pending. | [row 136](#row-136) |
 | 137 | Showcase featured work — LG-S-recipe-02 | P | P | met / met / both | item 14 (existing Verses) | Carry featured work change and existing wall operations/return. **Limit:** Item14 pending; ordinary consumers unchanged. | [row 137](#row-137) |
@@ -693,6 +695,8 @@ New captures pair native PNGs with read-only request/state JSON. Earlier capture
 [row133-back.png](cp09-final-evidence/row133-back.png) ([state](cp09-final-evidence/row133-back.json)) · [row133-destination.png](cp09-final-evidence/row133-destination.png) ([state](cp09-final-evidence/row133-destination.json))
 
 ### Row 134
+
+**Superseded real-entry claim:** original images below are historical fixture evidence only. Current: [real-shaped entry](candidate-correction-evidence/statement-real-entry.png), [panel return](candidate-correction-evidence/statement-confirmed.png), [canonical reopen](candidate-correction-evidence/statement-reopened.png), [full corrected chain](client-candidate-corrected.md).
 
 [showcase-statement-reopen.png](cp09-a16-evidence/showcase-statement-reopen.png) ([state](cp09-a16-evidence/showcase-statement-reopen.json)) · [showcase-statement-return.png](cp09-a16-evidence/showcase-statement-return.png) ([state](cp09-a16-evidence/showcase-statement-return.json))
 

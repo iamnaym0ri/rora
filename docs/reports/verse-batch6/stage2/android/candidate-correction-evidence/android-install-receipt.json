@@ -1,0 +1,116 @@
+{
+  "base": "411d40c7490cbd5a4d65026f194eb1ff655f522c",
+  "product": "e4666d7c4431f32ec3526dc22dd2951852837e6c",
+  "server": "5f938b1e404fe4aa74aef1602b747cb0bb70eb19",
+  "ios": "95ae9d7773d0976f60ff0b2d3794b7c57fe8d3be",
+  "review": "7aa5d50e48dd0e742dd6f6579a4cde192adb5ad5",
+  "inputArtifactHashes": {
+    "docs/reports/verse-batch6/stage2/imac/client-review-411d40c7.md": "4ce1865198cd2a2216e718ad781fb2c2e06e390a111307975721674831fc1e71",
+    "docs/reports/verse-batch6/stage2/imac/client-review-411d40c7-evidence/real-entry-tests.txt": "f08e6d84f3e9b4c21a7ab5dadd61beed662b08db1fe704859013f58e6f166406",
+    "docs/reports/verse-batch6/stage2/imac/client-review-411d40c7-evidence/real-entry-observations.json": "84be7791c75ee6b74c63040086ec23f35ce4a6434c202a0152dfae2de622438c",
+    "docs/batch6/agent-context/imac.md": "bf859bef817838494c2bcc66d944255ed15112fd535c60e38a8f3bb718b06363"
+  },
+  "paths": [
+    "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseStatementEditor.jsx",
+    "rora-frontend/src/verseNav.jsx"
+  ],
+  "sharedClientTree": "48b4a8a6c1c7968ad5330f0dadc1f3036f227525",
+  "iosNativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "backendAndContractsEqual": true,
+  "nativeEqual": true,
+  "mainUnchanged": true,
+  "activationAllowed": false,
+  "refreshedLegalBinding": {
+    "path": "rora-frontend/src/verseNav.jsx",
+    "sha256": "6b64024ea37594fcf944c257c3ca5d09c77565dfe4ce88ebd252c89ed33e02bb"
+  },
+  "artifacts": [
+    {
+      "path": "C:/rw/verse-s2-out/s2-candidate-correction-fixture.apk",
+      "source": "e4666d7c4431f32ec3526dc22dd2951852837e6c",
+      "sha256": "072990b51bce914170a67a5fc6a071db2558d0cd46e054a7cddcc4269271370a",
+      "bytes": 25118990,
+      "hostname": "b6-reader-fixture.local",
+      "fixture": true,
+      "installed": true
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-candidate-correction-ordinary.apk",
+      "source": "e4666d7c4431f32ec3526dc22dd2951852837e6c",
+      "sha256": "e15190a594e1db7cc99b8fade4a273b3b4069dde3e01268373f1a55aa0a50825",
+      "bytes": 25116494,
+      "hostname": "localhost",
+      "fixture": false,
+      "installed": true
+    }
+  ],
+  "signer": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "installedAt": "2026-10-27 06:41:05",
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "route": "/profile/mr.jj",
+    "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "durableRows": 0,
+    "sessionEqual": true,
+    "pushEqual": true,
+    "localStorageEqual": true,
+    "cookieChanges": [
+      {
+        "host": "api.rorasocial.com",
+        "name": "XSRF-TOKEN",
+        "state": "absent"
+      }
+    ]
+  },
+  "final": {
+    "fontScale": 1,
+    "osSizeChanged": false,
+    "keyboardShown": false,
+    "lock": null,
+    "forwards": null,
+    "smoke": "PASS",
+    "fixtureAbsentFromOrdinary": true
+  },
+  "tests": {
+    "realEntry": "10/10",
+    "oldSource": "2 pass / 8 fail",
+    "isolation": 17,
+    "operations": 18,
+    "freeze": "9813/9813",
+    "lint": "0 errors; same 3 inherited warnings",
+    "legal": "same 4 inherited readiness issues"
+  },
+  "observations": {
+    "initialWithoutBuilderConfig": true,
+    "disabledUnchangedSave": true,
+    "writes": 1,
+    "staleResponseColumn": true,
+    "freshRuntimeResponse": true,
+    "canonicalReopen": true,
+    "automaticPanelReturn": true
+  },
+  "limits": [
+    "Development candidate, not combined R2 or release install.",
+    "Fixture memory transport is not deployed persistence; fresh-entry/blank/uncertainty proof is I, not new native proof.",
+    "18 P-half rows remain UNVERIFIED with exact earlier reasons; no reruns/promotions.",
+    "Corrected iPhone statement and six-file Back delta await independent physical review.",
+    "No production access, real business writes, new DB proof or owner acceptance."
+  ],
+  "screenshots": [
+    {
+      "name": "statement-confirmed.png",
+      "sha256": "ae30743b47b821fca4132cdc4b2e1d9ef7e1ff0735f6c0387bacfe4c78983653"
+    },
+    {
+      "name": "statement-real-entry.png",
+      "sha256": "4f92c1334de7973dc3f20f445f6ec7f1bc190605c3fcdbfb319771fddf1e91f9"
+    },
+    {
+      "name": "statement-reopened.png",
+      "sha256": "a76f4a5f367fe8e63f1551c0e861a77b85058dcdea710b5bc973a585174f6640"
+    }
+  ]
+}
