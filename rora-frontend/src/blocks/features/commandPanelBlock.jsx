@@ -639,7 +639,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     operationView.current++;
     setTerminalResult(null);
     const next = nextPayload && typeof nextPayload === "object" ? nextPayload : {};
-    if (phonePage && effectiveActiveSection === 'setup' && resolveInitialSection(next) !== 'setup') {
+    if (phonePage && phoneSection && effectiveActiveSection === 'setup' && resolveInitialSection(next) !== 'setup') {
       setupOrigin.current = {
         payload: activeSectionPayload,
         key: document.activeElement?.closest('[data-setup-key]')?.getAttribute('data-setup-key'),
@@ -652,7 +652,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     setQuery(Object.prototype.hasOwnProperty.call(next, "initialQuery")
       ? String(next.initialQuery || "")
       : "");
-  }, [phonePage, effectiveActiveSection, activeSectionPayload]);
+  }, [phonePage, phoneSection, effectiveActiveSection, activeSectionPayload]);
 
   // Command Panel V2 — Phase 0 execution seam, Phase 8 terminal settlement.
   //

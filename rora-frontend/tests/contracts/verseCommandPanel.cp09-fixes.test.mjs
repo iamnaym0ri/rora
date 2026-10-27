@@ -11,7 +11,7 @@ test('Setup launches an editor with a return origin; returning restores the task
   const row = { getAttribute: () => 'first-reference', focus: options => events.push(options) };
   const scroll = { scrollTop: 120 };
   const panelRef = { current: { querySelector: () => scroll, querySelectorAll: () => [row] } };
-  const bindings = { setupOrigin, operationView, panelRef, phonePage: true, effectiveActiveSection: 'setup',
+  const bindings = { setupOrigin, operationView, panelRef, phonePage: true, phoneSection: true, effectiveActiveSection: 'setup',
     activeSectionPayload: {}, setTerminalResult: store.set('result'), setActiveSection: store.set('section'),
     setPhoneSection: store.set('phone'), setActiveSectionPayload: store.set('payload'), setQuery: store.set('query'),
     resolveInitialSection: p => p.initialSection || 'overview', document: { activeElement: { closest: () => row } },
@@ -24,6 +24,8 @@ test('Setup launches an editor with a return origin; returning restores the task
   assert.equal(store.state.section, 'setup'); assert.equal(store.state.phone, true);
   assert.equal(scroll.scrollTop, 120); assert.deepEqual(events, [{ preventScroll: true }]);
   assert.equal(setupOrigin.current, null);
+  sourceFunction('blocks/features/commandPanelBlock.jsx', 'applyEmbeddedNavigation', { ...bindings, phoneSection: false })({ initialSection: 'about' });
+  assert.equal(setupOrigin.current, null, 'visiting another section from the index must not retain Setup');
 });
 
 for (const editOpen of [false, true]) test(`Resource Back ${editOpen ? 'leaves edit for detail' : 'returns to Setup without a library stop'}`, () => {
