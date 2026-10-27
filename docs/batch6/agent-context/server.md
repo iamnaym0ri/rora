@@ -4,25 +4,22 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** t34 `server-continue-after-source` (27 Oct): **server-progress**, the CP-09 assembly (docs only). Report `stage2/server/cp-r2-turn34.md`; the table is `stage2/server/cp09-proof-table.md`.
-- **Done t34:**
-  - 142-row combined table (CP-04/05 from ios `c8c12f9e` with the iOS column; CP-06/07 from android `c5ba947e`);
-  - gates: FT 66/31/45, UP 78/39/25, DB 19/58/65;
-  - closure classes;
-  - usability tasks R1–R7, H1–H6, S1–S5 and text scale;
-  - new gaps G21–G23 (CP09-SRV-GAPS-02).
-  - The table came from scratch scripts in /tmp (gone after a reboot).
+- **Last turn:** t35 `server-review-round` (27 Oct): CP-06/07 round-contract on android `ac94b2eb`: **review-pass**, P2/P3 riding in the candidate. Report `stage2/server/round-contract-cp0607-ac94b2eb.md`.
+- **Done t35:**
+  - backend and contracts equal `2a31e55e`; freeze 9813/9813; COMMENTS-STUCK, SETUP-NOCMD, PENDING-ADMISSION, CP05-IOS-01/02 pass; INFO-LEGACY deferral accepted;
+  - P2 CP0607-LEGAL-EOL-01 (verseNav binding is the CRLF hash; a 5th legal issue on LF);
+  - G23 D in PW (102/102); G21/G22 deferred;
+  - cp09-proof-table regenerated with the A16 column (FT 67, UP 81, DB 15 both).
 - **Next:**
-  1. android's CP-06/07 client-round → its round-contract (check CP07-COMMENTS-STUCK-01 and the P3s, and its table; add its install column to cp09-proof-table);
-  2. G21–G23 in PW;
-  3. the iMac's cumulative review (#943);
-  4. `server-complete`;
-  5. assembly.
-- **Open:** G11/G13–G15/G17–G20 deferred; E2; the W-2 smoke; S2-SH-CFGCORE-01. **Blockers:** none.
+  1. android's client-candidate (LEGAL-EOL fix; any INFO-LEGACY freeze delta);
+  2. the final server-source (SR-CHANNEL-KIND-01, P3), then `server-complete`;
+  3. the iMac's cumulative review (#943) and adapt-round of `ac94b2eb`;
+  4. assembly.
+- **Open:** G11/G13–G15/G17–G22 deferred; E2; the W-2 smoke; S2-SH-CFGCORE-01. **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `cp09-proof-table.md`, `cp-r2-turn34.md`, `cp-r2-turn33.md`, `cp-r2-turn32.md`, `cp09-population-inventory.md`, `round-contract-cp05-755fc050.md`, `cp-r2-turn30.md`, `cp-r2-turn29.md`, `cp0607-contract-map.md`, `cp-r2-turn28.md`, `cp-r2-turn27.md`, `cp-r2-turn26.md`, `cp05-contract-map.md`, `cp-r2-turn25.md`, `round-contract-cp04-3c2f9194.md` (t24), `cp-r2-turn23` … `-turn1` (newest first; t1: CP-03 guard, live reads §6), the round-contracts `s2-16-cc688ebc` (t18), `inc1s2-33f64105` (t16), `inc1-4c74528c` (t9), `cp09-write-proof-inventory.md`, `stage2/release-proposal-stage2.md` (runbook, t32), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `round-contract-cp0607-ac94b2eb.md`, `cp09-proof-table.md`, `cp-r2-turn34.md`, `cp-r2-turn33.md`, `cp-r2-turn32.md`, `cp09-population-inventory.md`, `round-contract-cp05-755fc050.md`, `cp-r2-turn30.md`, `cp-r2-turn29.md`, `cp0607-contract-map.md`, `cp-r2-turn28.md`, `cp-r2-turn27.md`, `cp-r2-turn26.md`, `cp05-contract-map.md`, `cp-r2-turn25.md`, `round-contract-cp04-3c2f9194.md` (t24), `cp-r2-turn23` … `-turn1` (newest first; t1: CP-03 guard, live reads §6), the round-contracts `s2-16-cc688ebc` (t18), `inc1s2-33f64105` (t16), `inc1-4c74528c` (t9), `cp09-write-proof-inventory.md`, `stage2/release-proposal-stage2.md` (runbook, t32), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-27).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -72,14 +69,13 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Catalog change:** sweep every node contract that reads the catalog vs the base (`evidence/s2-r2-turn29-tests.txt` §5); a first-failure stop can hide a count pin (Phase 4).
 - **Item 14 proof:** `verseB6S2Item14RefreshPgProof.mjs` runs the real script as a child (`DATABASE_URL` = embedded PG `?sslmode=disable`, `DOTENV_CONFIG_PATH=/nonexistent`). R's projection comes from `git archive 9a2ca7cc backend-logic/package.json backend-logic/verseArch`. Compare jsonb with `semanticDiffPaths` (key order). Stored drift is carried, not caught; the stamp check is the live abort.
 - **Freeze vs a client that reads `setup_summary`:** the generator context must mirror the server's wire (`setupState()` in `contexts.mjs`, owner only). `pgRestSubset` has no `or()` (search and keyset paging): paging proofs need a harness extension first.
+- **Legal bindings hash LF bytes** (`git show <c>:<path> | sha256sum`); a CRLF working copy gives a false pass (t35).
 - **The logger's privacy serializer drops `err.message`** (frames only): a CLI must print its own reason (`RefreshAbort`).
 - **Lessons:** verify premises in source; base comparison for every claim; after a catalog change, run every count-pinning contract.
 
 ## 4. TURN LOG
 
 - 10-20 to 10-22 Stage 1 (VERSE-B6): sets 1–21, assembly, deploy verification, final report; batch-verified for R `9a2ca7cc`.
-- 10-22 to 10-26 r2 t1–t18: facts, CP-03 guard, bundle cp-v1, CP-04/05/06 server halves, W-2, migrations #2/#4, panel-writes I-PG, O16, round-contracts (design gate pass `cc688ebc`).
-- 10-26 r2 t19–t31: S2-17..S2-25; sources `e0854ff5`, `ca65adb0`, `511c70a0`; RES-OPS + #5; CP-05 round-contract `755fc050` pass.
-- 10-27 r2 t32: CP-10 runbook, item-14 D 9/9, CP-09 inventory, S2-26 (progress `e6f99f8c`).
-- 10-27 r2 t33: increment-4 source: FREEZE-07 9813/9813, setup contract 8/8, CP09 gaps D (PW 98, RI 80), CP-06/07 desk check.
-- 10-27 r2 t34: CP-09 assembly: 142-row table, three gates, usability tasks (progress).
+- 10-22 to 10-26 r2 t1–t31: facts, CP-03 guard, contract bundle, CP-04/05/06 server halves, migrations #2/#4/#5, PW and RI proofs, sources `e0854ff5`, `ca65adb0`, `511c70a0`, round-contracts through `755fc050`.
+- 10-27 r2 t32–t34: CP-10 runbook, item-14 D; increment-4 source `2a31e55e` (FREEZE-07, CP09 gaps D); CP-09 assembly (`cp09-proof-table.md`).
+- 10-27 r2 t35: CP-06/07 round-contract `ac94b2eb` review-pass (LEGAL-EOL P2); G23 D; cp09 table A16 column.

@@ -1,0 +1,23 @@
+VERSE-B6S2 r2 server turn 35 (27 Oct 2026), exec server-mvq1cist-1y24z: round-contract on android ac94b2eb (CP-06/07)
+
+== 1. Tree equality
+backend-logic ac94b2eb 52f4cc84 = 2a31e55e 52f4cc84; shared/contracts 03da7ca8 = 03da7ca8; shared differs only in release.json verseNav.jsx binding
+
+== 2. Legal on the round's exact LF tree (git archive ac94b2eb)
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete","source_mismatch:rora-frontend/src/verseNav.jsx"]}
+verseNav.jsx at ac94b2eb: LF sha256 9e10b7e90094b0ea…; CRLF sha256 d17e92026c53de7b… (= the round's binding)
+
+== 3. Phase 2 and source contracts on the round's tree
+isolation 17 clean; operations 18/18; freeze 9813/9813; Execution 150/150; Phase 4 18/18; Phase 6 39/39; Phase 8 408/408; Interpretation 36/36; scanner 24/24; setup-summary 8/8; parity 7/7
+
+== 4. verseB6S2CommandPanelWritesPgProof (postgres:17), G23 added
+PASS G23 a private room: 201; the row reads back is_private true with its name and topic, and the owner holds an active seat in it
+PASS G23 a channel with every declared field: 201; slug, kind, topic and the three policies read back exactly as sent
+PASS G23 the edit form's fields save (name, posting mode free); slug and kind are create-only and stay as created (the declared edit form never sends them)
+PASS G23 an unknown posting mode is refused by field (400), with no write; the row reads back unchanged
+Command Panel writes PostgreSQL proof: 102 passed, 0 failed
+-- negative control (scratch: createVerseRoomHandler ignores is_private):
+FAIL G23 a private room: 201; the row reads back is_private true with its name and topic, and the owner holds an active seat in it
+Command Panel writes PostgreSQL proof: 101 passed, 1 failed
+
+== 5. cp09-proof-table regenerated (ac94b2eb CP-05/CP-06/07 tables; ios c8c12f9e CP-04): FT 67/30/45, UP 81/36/25, DB 15/77/50
