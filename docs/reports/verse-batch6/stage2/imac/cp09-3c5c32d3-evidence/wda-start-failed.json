@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "started": {
+    "forward-8100": 43763,
+    "forward-9100": 43764,
+    "wda-runner": 43765
+  },
+  "wda": null,
+  "noRoraInstall": true,
+  "nativeInputs": 0,
+  "error": "The test runner failed to initialize for UI testing. Timed out while enabling automation mode."
+}

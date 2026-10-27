@@ -1,0 +1,40 @@
+{
+  "source": "3c5c32d35f368bbf95f2248575de1f2f8c71b7c8",
+  "base": "ce76bc7ff753c75d5f06b543e165030d8a78ba29",
+  "nativeSource": "95ae9d7773d0976f60ff0b2d3794b7c57fe8d3be",
+  "changedProductFiles": [
+    "rora-frontend/src/Verse.jsx",
+    "rora-frontend/src/blocks/features/commandPanelBlock.jsx",
+    "rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js",
+    "rora-frontend/src/designStudio/DesignStudioOverlay.jsx",
+    "rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx"
+  ],
+  "equalTrees": {
+    "backend-logic": {
+      "ce76bc7f": "71a528701efb1c96c8c55d4724a71739c4d76aeb",
+      "3c5c32d3": "71a528701efb1c96c8c55d4724a71739c4d76aeb"
+    },
+    "shared": {
+      "ce76bc7f": "12e21a9cde6556db754a86cd8b117d34ac028a2a",
+      "3c5c32d3": "12e21a9cde6556db754a86cd8b117d34ac028a2a"
+    },
+    "rora-frontend/ios": {
+      "ce76bc7f": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "3c5c32d3": "3c19c1672ae73f92c270ef583e5d9100c39490c8"
+    },
+    "rora-frontend/android": {
+      "ce76bc7f": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "3c5c32d3": "406850ec8e4d3f0f1789c454b279e5499e0f20ea"
+    }
+  },
+  "sharedTree": "d05d13d44f4328668bb52a4cd946000962f4a749",
+  "tests": {
+    "newBack": {
+      "pass": 7,
+      "fail": 0
+    }
+  },
+  "nativeInputs": 0,
+  "installs": 0
+}
