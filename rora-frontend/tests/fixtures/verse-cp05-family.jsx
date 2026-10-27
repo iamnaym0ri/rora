@@ -72,7 +72,7 @@ axios.defaults.adapter = async config => {
       for(const r of packResources)data.links[r.id]=links.filter(l=>l.resourceId===r.id);
       return ok({ ok: true, createdResources: packResources, createdLinks: links, changedScopes: [{ scopeType: 'verse', scopeId: null }] });
     }
-    return ok({ pack: { title: 'Community reference kit' }, items:packResources.map(r=>({...r,key:r.id,resolvedPlacements:config.params?.mode==='library_only'?[]:[{scopeType:'verse'}],unresolvedPlacements:[]})), canImport: !data.imported, alreadyImported: data.imported, compatible: true, summary: { resourceCount: 2 }, warnings: [] });
+    return ok({ mode:config.params?.mode||'default', pack: { slug:'guide',version:'1',itemCount:2,title: 'Community reference kit',compatible:true }, items:packResources.map(r=>({...r,key:r.id,resolvedPlacements:config.params?.mode==='library_only'?[]:[{scopeType:'verse'}],unresolvedPlacements:[]})), canImport: !data.imported, alreadyImported: data.imported, compatible: true, summary: { resourceCount: 2 }, warnings: [] });
   }
   if (url === '/verses/archived') return ok({ ok: true, verses: data.archived });
   if (url.endsWith('/archive') && !url.includes('/resources/')) { if (tier !== 'owner') return reply('lifecycle.archive.refused-permission'); data.archived = [{ verse_id: 71, name: 'Fixture community', status: 'archived' }]; return ok({ ...wire('lifecycle.archive.confirmed').body, verseId: 71 }); }
@@ -83,7 +83,7 @@ axios.defaults.adapter = async config => {
     if (variant === 'not-offered') return reply('services.attach.not-offered');
     const [, key, action] = url.match(/services\/([^/]+)\/(\w+)/);
     const state = ({ attach: 'active', resume: 'active', pause: 'paused', detach: 'detached' })[action];
-    data.services.attached = [{ ...data.services.available[0], serviceKey: key, state, results: [] }];
+    data.services.attached = action==='detach'?[]:[{ ...data.services.available[0], serviceKey: key, state, results: [] }];
     return ok({ binding: { serviceKey: key, state } });
   }
   if (url.includes('/design/visuals')) {
