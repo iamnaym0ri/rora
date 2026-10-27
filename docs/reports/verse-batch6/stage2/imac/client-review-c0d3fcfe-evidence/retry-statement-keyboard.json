@@ -1,0 +1,4093 @@
+{
+  "fullRequests": [
+    {
+      "path": "/rora/main/me",
+      "method": "get"
+    },
+    {
+      "path": "/rora/main/legal/consent-status",
+      "method": "get"
+    },
+    {
+      "path": "/rora/main/settings",
+      "method": "get"
+    },
+    {
+      "path": "/verses/resolve/gallery-homerail-whitecube-owner-v2",
+      "method": "get"
+    },
+    {
+      "path": "/rora/main/me",
+      "method": "get"
+    },
+    {
+      "path": "/verses/9700/recipeState",
+      "method": "get"
+    },
+    {
+      "path": "/verses/enter/9700",
+      "method": "post",
+      "body": {
+        "verseName": "gallery-homerail-whitecube-owner-v2"
+      },
+      "response": {
+        "verse": {
+          "id": 9700,
+          "previewMode": false,
+          "name": "White Cube homeRail V2",
+          "tone": "archival",
+          "routes": {
+            "feed": {
+              "id": "gallery-homerail-whitecube-owner-v2",
+              "layout": {
+                "type": "stack",
+                "gap": "20px",
+                "padding": "24px",
+                "maxWidth": "1080px"
+              },
+              "regions": {
+                "center": {}
+              },
+              "features": [
+                {
+                  "type": "showcaseWall",
+                  "order": 2,
+                  "region": "center",
+                  "props": {
+                    "ui": {
+                      "title": "Atelier North",
+                      "wallDisplayName": "Atelier North",
+                      "subtitle": "Paintings and works on paper from a coastal studio.",
+                      "recipeLabel": "Showcase Wall",
+                      "surfaceLabel": "The Wall",
+                      "materialsLabel": "Press Kit",
+                      "chrome": "none",
+                      "pad": "none",
+                      "join": "none"
+                    },
+                    "data": {
+                      "recipeKey": "showcase_wall",
+                      "verseType": "self_verse",
+                      "archetype": "gallery_showcase",
+                      "mode": "wall",
+                      "variant": "artist_portfolio",
+                      "starter": "starter_portfolio_wall",
+                      "topicPresets": [
+                        "Featured",
+                        "Works",
+                        "Series",
+                        "Materials"
+                      ],
+                      "materialsLabel": "Press Kit",
+                      "suggestedObjects": {
+                        "seriesIdeas": [
+                          {
+                            "kind": "series",
+                            "label": "Featured Works"
+                          },
+                          {
+                            "kind": "series",
+                            "label": "Recent Studies"
+                          },
+                          {
+                            "kind": "series",
+                            "label": "Available Materials"
+                          }
+                        ],
+                        "materialIdeas": [
+                          {
+                            "kind": "pdf",
+                            "label": "Press note"
+                          },
+                          {
+                            "kind": "link",
+                            "label": "Portfolio link"
+                          },
+                          {
+                            "kind": "text",
+                            "label": "Credits note"
+                          },
+                          {
+                            "kind": "file",
+                            "label": "Lookbook file"
+                          }
+                        ],
+                        "workIdeas": [
+                          {
+                            "kind": "image",
+                            "label": "Framed work"
+                          },
+                          {
+                            "kind": "image",
+                            "label": "Featured piece"
+                          },
+                          {
+                            "kind": "image",
+                            "label": "Series entry"
+                          }
+                        ]
+                      },
+                      "resourceScope": {
+                        "scopeType": "verse",
+                        "scopeId": null
+                      },
+                      "metadataPath": "metadata.showcase"
+                    },
+                    "behavior": {
+                      "recipe": "showcase_wall",
+                      "endpoint": "/verses/feed",
+                      "autoFetch": true,
+                      "contentFamily": "image_dominant",
+                      "defaultLayoutFamily": "masonry",
+                      "defaultFocusMode": "gallery",
+                      "sort": "latest",
+                      "featuredWorks": true,
+                      "seriesFilters": true,
+                      "materialsShelf": true,
+                      "socialEngagementChrome": false
+                    }
+                  }
+                }
+              ]
+            },
+            "profile": {
+              "id": "gallery-homerail-whitecube-owner-v2",
+              "layout": {
+                "type": "stack",
+                "gap": "20px",
+                "padding": "24px",
+                "maxWidth": "1080px"
+              },
+              "regions": {
+                "center": {}
+              },
+              "features": [
+                {
+                  "type": "aestheticProfile",
+                  "order": 1,
+                  "region": "center",
+                  "props": {
+                    "data": {
+                      "verseType": "self_verse"
+                    },
+                    "ui": {
+                      "chrome": "surface",
+                      "pad": "lg",
+                      "join": "none"
+                    }
+                  }
+                }
+              ]
+            },
+            "settings": {
+              "id": "gallery-homerail-whitecube-owner-v2",
+              "layout": {
+                "type": "stack",
+                "gap": "20px",
+                "padding": "24px",
+                "maxWidth": "1080px"
+              },
+              "regions": {
+                "center": {}
+              },
+              "features": [
+                {
+                  "type": "verseSettings",
+                  "order": 1,
+                  "region": "center",
+                  "props": {
+                    "verseType": "self_verse",
+                    "ui": {
+                      "chrome": "surface",
+                      "pad": "lg",
+                      "join": "none"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "chatRooms": [
+            {
+              "name": "main",
+              "topic": "",
+              "is_private": false
+            }
+          ],
+          "manifest": {
+            "manifestVersion": "1",
+            "kind": "self-verse",
+            "family": "aesthetic_club",
+            "verseType": "self_verse",
+            "builderSurface": {
+              "name": "Atelier North",
+              "slug": "gallery-homerail-whitecube-owner-v2",
+              "tagline": "Paintings and works on paper from a coastal studio.",
+              "description": "A Showcase Wall fixture for the owner polish round.",
+              "tone": "archival",
+              "privacy": "public",
+              "hero": {
+                "type": "palette",
+                "value": "#b54b3a"
+              },
+              "archetype": "gallery_showcase",
+              "recipe": "showcase_wall",
+              "variant": "artist_portfolio",
+              "recipeStarter": "starter_portfolio_wall"
+            },
+            "identity": {
+              "slug": "gallery-homerail-whitecube-owner-v2",
+              "name": "Atelier North",
+              "tone": "archival"
+            },
+            "privacy": "public",
+            "recipe": {
+              "key": "showcase_wall",
+              "label": "Showcase Wall",
+              "displayName": "Showcase Wall",
+              "userFacingName": "Showcase Wall",
+              "starter": "starter_portfolio_wall",
+              "mode": {
+                "key": "wall",
+                "label": "Wall",
+                "densityDefault": "spacious",
+                "navigationSkin": "gallery-spine",
+                "maxStarterChannels": null
+              },
+              "variant": {
+                "key": "artist_portfolio",
+                "label": "Artist Portfolio",
+                "visibilityPosture": "public",
+                "modes": [
+                  "wall"
+                ],
+                "defaultMode": "wall",
+                "suggestedCluster": [],
+                "readerTopics": [],
+                "showcaseTopics": [
+                  "Featured",
+                  "Works",
+                  "Series",
+                  "Materials"
+                ],
+                "sectionPresets": [],
+                "materialsLabel": "Press Kit",
+                "libraryLabel": null
+              },
+              "designProfile": {
+                "palette": "mono",
+                "accent": "#cf4a3a",
+                "surface": "dark",
+                "density": "spacious",
+                "typography": "serif",
+                "navigationSkin": "gallery-spine",
+                "emptyState": "minimal"
+              },
+              "designTokens": {
+                "accent": "#cf4a3a",
+                "accentSoft": "rgba(232,234,240,0.16)",
+                "accentStrong": "#C7CCDA",
+                "bgBase": "#0c0d11",
+                "bgRail": "#13141a",
+                "bgStage": "#191b22",
+                "bgElevated": "#22242d",
+                "textBase": "#e8eaf0",
+                "fontDisplay": "\"Source Serif Pro\", Georgia, serif",
+                "fontBody": "\"Source Serif Pro\", Georgia, serif",
+                "densityRow": "40px",
+                "densityRowTouch": "52px",
+                "railBorder": "1px solid var(--rora-hairline)",
+                "railShadow": "none",
+                "channelRowRadius": "8px",
+                "channelRowPad": "6px 10px",
+                "memberRailLayout": "list",
+                "memberRowGap": "6px",
+                "navigationSkin": "rails"
+              },
+              "allowedDesignControls": {
+                "palette": [
+                  "none_black",
+                  "mono"
+                ],
+                "accent": {
+                  "type": "hex"
+                },
+                "surface": [
+                  "dark",
+                  "midnight",
+                  "slate"
+                ],
+                "density": [
+                  "comfortable",
+                  "spacious"
+                ],
+                "typography": [
+                  "inter",
+                  "serif",
+                  "system"
+                ],
+                "navigationSkin": [
+                  "gallery-spine"
+                ],
+                "emptyState": [
+                  "minimal"
+                ],
+                "banner": {
+                  "type": "url"
+                }
+              },
+              "firstRunTasks": [
+                {
+                  "key": "add-wall-statement",
+                  "label": "Add a wall statement",
+                  "hint": "Tell visitors what this wall presents.",
+                  "intent": "SHOWCASE_EDIT_STATEMENT",
+                  "done": false,
+                  "commandId": "showcase:edit-statement"
+                },
+                {
+                  "key": "publish-first-work",
+                  "label": "Publish your first work",
+                  "hint": "Add an image work with a title and statement.",
+                  "intent": "SHOWCASE_NEW_WORK",
+                  "done": false,
+                  "commandId": "showcase:new-work"
+                },
+                {
+                  "key": "add-work-details",
+                  "label": "Add work details",
+                  "hint": "Add medium, year, credits, or process notes.",
+                  "intent": "SHOWCASE_EDIT_WORK",
+                  "done": false,
+                  "commandId": "showcase:open-works"
+                },
+                {
+                  "key": "feature-first-work",
+                  "label": "Feature one work",
+                  "hint": "Choose the piece visitors should open first.",
+                  "intent": "SHOWCASE_FEATURE_WORK",
+                  "done": false,
+                  "commandId": "showcase:open-works"
+                },
+                {
+                  "key": "add-first-material",
+                  "label": "Add a material",
+                  "hint": "Keep a press note, file, or link near the wall.",
+                  "intent": "SHOWCASE_ADD_MATERIAL",
+                  "done": false,
+                  "commandId": "showcase:add-material"
+                },
+                {
+                  "key": "create-first-series",
+                  "label": "Create a series",
+                  "hint": "Group related works under a series name.",
+                  "intent": "SHOWCASE_MANAGE_SETS",
+                  "done": false,
+                  "commandId": "showcase:new-work"
+                },
+                {
+                  "key": "share-showcase",
+                  "label": "Share the wall",
+                  "hint": "Copy a link to invite visitors into the wall.",
+                  "intent": "SHOWCASE_SHARE_WALL",
+                  "done": false,
+                  "commandId": "showcase:share-wall"
+                }
+              ],
+              "suggestedChannelsResolved": [],
+              "shellKind": "showcaseWall",
+              "defaultSurfaceLabel": "The Wall",
+              "navigationModel": null,
+              "primitiveBindings": {
+                "showcaseWall": {
+                  "workContentFamily": "image_dominant",
+                  "layoutFamily": "masonry",
+                  "focusMode": "gallery",
+                  "sort": "latest",
+                  "resourceScope": {
+                    "scopeType": "verse",
+                    "scopeId": null
+                  },
+                  "metadataPath": "metadata.showcase",
+                  "facets": [
+                    "featured",
+                    "series",
+                    "latest"
+                  ],
+                  "materialsShelf": true,
+                  "features": {
+                    "featuredWorks": true,
+                    "seriesFilters": true,
+                    "materialsShelf": true,
+                    "artistStrip": true,
+                    "socialEngagementChrome": false
+                  }
+                }
+              },
+              "setupChecklist": [
+                {
+                  "key": "add-wall-statement",
+                  "label": "Add a wall statement",
+                  "hint": "Tell visitors what this wall presents.",
+                  "intent": "SHOWCASE_EDIT_STATEMENT",
+                  "done": false,
+                  "phase": "3"
+                },
+                {
+                  "key": "publish-first-work",
+                  "label": "Publish your first work",
+                  "hint": "Add an image work with a title and statement.",
+                  "intent": "SHOWCASE_NEW_WORK",
+                  "done": false,
+                  "phase": "3"
+                },
+                {
+                  "key": "add-work-details",
+                  "label": "Add work details",
+                  "hint": "Add medium, year, credits, or process notes.",
+                  "intent": "SHOWCASE_EDIT_WORK",
+                  "done": false,
+                  "phase": "3"
+                },
+                {
+                  "key": "feature-first-work",
+                  "label": "Feature one work",
+                  "hint": "Choose the piece visitors should open first.",
+                  "intent": "SHOWCASE_FEATURE_WORK",
+                  "done": false,
+                  "phase": "3"
+                },
+                {
+                  "key": "add-first-material",
+                  "label": "Add a material",
+                  "hint": "Keep a press note, file, or link near the wall.",
+                  "intent": "SHOWCASE_ADD_MATERIAL",
+                  "done": false,
+                  "phase": "4"
+                },
+                {
+                  "key": "create-first-series",
+                  "label": "Create a series",
+                  "hint": "Group related works under a series name.",
+                  "intent": "SHOWCASE_MANAGE_SETS",
+                  "done": false,
+                  "phase": "4"
+                },
+                {
+                  "key": "share-showcase",
+                  "label": "Share the wall",
+                  "hint": "Copy a link to invite visitors into the wall.",
+                  "intent": "SHOWCASE_SHARE_WALL",
+                  "done": false,
+                  "phase": "3"
+                }
+              ],
+              "suggestedObjects": {
+                "seriesIdeas": [
+                  {
+                    "kind": "series",
+                    "label": "Featured Works"
+                  },
+                  {
+                    "kind": "series",
+                    "label": "Recent Studies"
+                  },
+                  {
+                    "kind": "series",
+                    "label": "Available Materials"
+                  }
+                ],
+                "materialIdeas": [
+                  {
+                    "kind": "pdf",
+                    "label": "Press note"
+                  },
+                  {
+                    "kind": "link",
+                    "label": "Portfolio link"
+                  },
+                  {
+                    "kind": "text",
+                    "label": "Credits note"
+                  },
+                  {
+                    "kind": "file",
+                    "label": "Lookbook file"
+                  }
+                ],
+                "workIdeas": [
+                  {
+                    "kind": "image",
+                    "label": "Framed work"
+                  },
+                  {
+                    "kind": "image",
+                    "label": "Featured piece"
+                  },
+                  {
+                    "kind": "image",
+                    "label": "Series entry"
+                  }
+                ]
+              },
+              "starterStructure": {
+                "chatrooms": [],
+                "suggestedChannels": [],
+                "readerTopics": [],
+                "showcaseTopics": [
+                  "Featured",
+                  "Works",
+                  "Series",
+                  "Materials"
+                ],
+                "sectionPresets": [],
+                "materialsLabel": "Press Kit",
+                "libraryLabel": null
+              }
+            },
+            "runtime": {
+              "blockMode": "self_verse",
+              "archetype": "gallery_showcase",
+              "styleProfile": "minimal",
+              "defaultSurface": "feed",
+              "feedFamily": "image_dominant",
+              "feedLayoutFamily": "masonry",
+              "feedFocusMode": "gallery",
+              "feedCompositionMode": null,
+              "layoutPreset": "one_region",
+              "useDrawer": false,
+              "navbarPreset": "quiet",
+              "regionPolicy": {
+                "shape": "one_region",
+                "regions": [
+                  {
+                    "id": "center",
+                    "role": "showcase",
+                    "priority": "primary",
+                    "density": "spacious"
+                  }
+                ],
+                "acceptedBlockRoles": [
+                  "verseIdentity",
+                  "ownerSetup",
+                  "showcaseWall"
+                ],
+                "sharedDataHints": [
+                  "showcaseWorks",
+                  "showcaseSeries",
+                  "materialsShelf"
+                ]
+              },
+              "themeTokens": {
+                "accent": "#cf4a3a",
+                "accentSoft": "rgba(232,234,240,0.16)",
+                "accentStrong": "#C7CCDA",
+                "bgBase": "#0c0d11",
+                "bgRail": "#13141a",
+                "bgStage": "#191b22",
+                "bgElevated": "#22242d",
+                "textBase": "#e8eaf0",
+                "fontDisplay": "\"Source Serif Pro\", Georgia, serif",
+                "fontBody": "\"Source Serif Pro\", Georgia, serif",
+                "densityRow": "40px",
+                "densityRowTouch": "52px",
+                "railBorder": "1px solid var(--rora-hairline)",
+                "railShadow": "none",
+                "channelRowRadius": "8px",
+                "channelRowPad": "6px 10px",
+                "memberRailLayout": "list",
+                "memberRowGap": "6px",
+                "navigationSkin": "rails"
+              },
+              "designTokens": {
+                "accent": "#cf4a3a",
+                "accentSoft": "rgba(232,234,240,0.16)",
+                "accentStrong": "#C7CCDA",
+                "bgBase": "#0c0d11",
+                "bgRail": "#13141a",
+                "bgStage": "#191b22",
+                "bgElevated": "#22242d",
+                "textBase": "#e8eaf0",
+                "fontDisplay": "\"Source Serif Pro\", Georgia, serif",
+                "fontBody": "\"Source Serif Pro\", Georgia, serif",
+                "densityRow": "40px",
+                "densityRowTouch": "52px",
+                "railBorder": "1px solid var(--rora-hairline)",
+                "railShadow": "none",
+                "channelRowRadius": "8px",
+                "channelRowPad": "6px 10px",
+                "memberRailLayout": "list",
+                "memberRowGap": "6px",
+                "navigationSkin": "rails"
+              },
+              "navigationModel": "gallery-spine",
+              "setupComplete": false,
+              "supportState": {
+                "chat": "ok",
+                "presence": "ok"
+              },
+              "commandPanel": {
+                "contractVersion": 2,
+                "enabled": true,
+                "hotkey": "mod+k",
+                "style": "rora_admin",
+                "recipeKey": "showcase_wall",
+                "archetype": "gallery_showcase",
+                "groups": [
+                  {
+                    "key": "navigation",
+                    "label": "Navigation",
+                    "priority": 10
+                  },
+                  {
+                    "key": "communication",
+                    "label": "Communication",
+                    "priority": 20
+                  },
+                  {
+                    "key": "resources",
+                    "label": "Resources",
+                    "priority": 23
+                  },
+                  {
+                    "key": "recipe",
+                    "label": "Recipe controls",
+                    "priority": 25
+                  },
+                  {
+                    "key": "owner",
+                    "label": "Owner controls",
+                    "priority": 30
+                  },
+                  {
+                    "key": "moderation",
+                    "label": "Moderation",
+                    "priority": 40
+                  },
+                  {
+                    "key": "support",
+                    "label": "Support",
+                    "priority": 50
+                  },
+                  {
+                    "key": "stats",
+                    "label": "Stats",
+                    "priority": 60
+                  },
+                  {
+                    "key": "design",
+                    "label": "Design",
+                    "priority": 70
+                  },
+                  {
+                    "key": "setup",
+                    "label": "Setup",
+                    "priority": 80
+                  },
+                  {
+                    "key": "verse",
+                    "label": "Verse",
+                    "priority": 90
+                  },
+                  {
+                    "key": "diagnostics",
+                    "label": "Diagnostics",
+                    "priority": 95
+                  }
+                ],
+                "capabilities": {
+                  "navigation": true,
+                  "communication": false,
+                  "resources": true,
+                  "recipe": true,
+                  "owner": true,
+                  "moderation": true,
+                  "support": false,
+                  "stats": false,
+                  "design": true,
+                  "setup": true,
+                  "verse": true,
+                  "diagnostics": true,
+                  "rooms": false,
+                  "channels": false,
+                  "chat": false,
+                  "gathering": false,
+                  "discovery": false,
+                  "countableEntities": [
+                    {
+                      "key": "works",
+                      "singularLabel": "Work",
+                      "pluralLabel": "Works"
+                    },
+                    {
+                      "key": "series",
+                      "singularLabel": "Series",
+                      "pluralLabel": "Series"
+                    }
+                  ],
+                  "attachmentScopes": [
+                    {
+                      "key": "verse",
+                      "label": "Attach Verse",
+                      "scopeType": "verse",
+                      "transport": "resource_link",
+                      "endpoint": null,
+                      "target": {
+                        "kind": "none"
+                      }
+                    }
+                  ],
+                  "optionSources": [
+                    {
+                      "key": "invite-links",
+                      "label": "Invite link",
+                      "from": "request",
+                      "path": "invites",
+                      "endpoint": "/verses/{verseId}/invites",
+                      "query": [],
+                      "childrenPath": null,
+                      "parentLabelPath": null,
+                      "valuePath": "id",
+                      "labelPath": "token_tail",
+                      "emptyReason": "No invite links have been created yet."
+                    }
+                  ],
+                  "operationalControls": [
+                    {
+                      "key": "publishing",
+                      "label": "Publishing controls",
+                      "commandIds": [
+                        "showcase:new-work"
+                      ],
+                      "section": "recipe",
+                      "surfaces": []
+                    },
+                    {
+                      "key": "wall-identity",
+                      "label": "Wall identity",
+                      "commandIds": [
+                        "showcase:edit-statement",
+                        "showcase:share-wall"
+                      ],
+                      "section": "recipe",
+                      "surfaces": []
+                    },
+                    {
+                      "key": "works",
+                      "label": "Works, series and featured",
+                      "commandIds": [
+                        "showcase:open-works",
+                        "showcase:open-sets"
+                      ],
+                      "section": "recipe",
+                      "surfaces": []
+                    },
+                    {
+                      "key": "materials",
+                      "label": "Materials",
+                      "commandIds": [
+                        "showcase:open-materials",
+                        "showcase:add-material"
+                      ],
+                      "section": "recipe",
+                      "surfaces": []
+                    },
+                    {
+                      "key": "access",
+                      "label": "Access controls",
+                      "commandIds": [
+                        "comms:invite",
+                        "access:invite-links"
+                      ],
+                      "section": "members",
+                      "surfaces": [
+                        {
+                          "commandId": "comms:invite",
+                          "kind": "form",
+                          "submitLabel": "Create invite",
+                          "busyLabel": "Creating\u2026",
+                          "description": "Verse-scoped invite. Anyone with this link can join.",
+                          "capability": null,
+                          "confirm": null,
+                          "subject": null,
+                          "fields": [
+                            {
+                              "key": "days",
+                              "type": "number",
+                              "label": "Expires in (days)",
+                              "placeholder": null,
+                              "required": false,
+                              "autoFocus": false,
+                              "seedFrom": null,
+                              "default": 7,
+                              "options": null,
+                              "optionsFrom": null,
+                              "omitWhenSingleOption": false,
+                              "maxLength": null,
+                              "minLength": null,
+                              "min": 1,
+                              "max": 30,
+                              "rows": null,
+                              "format": null,
+                              "deriveFrom": null,
+                              "nullWhenEmpty": false,
+                              "visibleWhen": null,
+                              "invalidMessage": null
+                            }
+                          ],
+                          "rows": null,
+                          "rowActions": [],
+                          "actions": [],
+                          "submit": {
+                            "via": "request",
+                            "method": "POST",
+                            "endpoint": "/verses/{verseId}/invites",
+                            "pathParams": {},
+                            "partial": null,
+                            "body": {
+                              "expires_in_days": {
+                                "field": "days"
+                              }
+                            },
+                            "enabledWhenAnyPresent": [],
+                            "errorMessages": {},
+                            "fallbackErrorMessage": "Failed to create invite"
+                          },
+                          "onSuccess": {
+                            "refresh": null,
+                            "completeSetupTask": null,
+                            "reset": false,
+                            "message": "Invite created.",
+                            "show": [
+                              {
+                                "path": "invite_url",
+                                "label": "Share link",
+                                "as": "copyable"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "commandId": "access:invite-links",
+                          "kind": "queue",
+                          "submitLabel": null,
+                          "busyLabel": null,
+                          "description": "Every link this Verse has minted, newest first. Revoking one is immediate and cannot be undone \u2014 anyone still holding it simply stops being able to join.",
+                          "capability": null,
+                          "confirm": null,
+                          "subject": null,
+                          "fields": [],
+                          "rows": {
+                            "source": "invite-links",
+                            "query": {},
+                            "idPath": "id",
+                            "summaryPaths": [
+                              {
+                                "path": "status",
+                                "label": "state"
+                              },
+                              {
+                                "path": "expires_at",
+                                "label": "expires"
+                              },
+                              {
+                                "path": "use_count",
+                                "label": "uses"
+                              },
+                              {
+                                "path": "max_uses",
+                                "label": "max"
+                              },
+                              {
+                                "path": "created_by_name",
+                                "label": "created by"
+                              },
+                              {
+                                "path": "created_at",
+                                "label": "created"
+                              }
+                            ],
+                            "emptyMessage": "No invite links have been created yet."
+                          },
+                          "rowActions": [
+                            {
+                              "key": "revoke",
+                              "label": "Revoke link",
+                              "tone": "danger",
+                              "confirm": "invite.revoke",
+                              "visibleWhen": {
+                                "rowPath": "revocable",
+                                "equals": true
+                              },
+                              "submit": {
+                                "via": "request",
+                                "method": "DELETE",
+                                "endpoint": "/verses/{verseId}/invites/id/{rowId}",
+                                "pathParams": {},
+                                "partial": null,
+                                "body": {},
+                                "enabledWhenAnyPresent": [],
+                                "errorMessages": {},
+                                "fallbackErrorMessage": "Failed to revoke this invite"
+                              }
+                            }
+                          ],
+                          "actions": [],
+                          "submit": null,
+                          "onSuccess": null
+                        }
+                      ]
+                    },
+                    {
+                      "key": "reporting",
+                      "label": "Report",
+                      "commandIds": [
+                        "showcase:report-wall"
+                      ],
+                      "section": "moderation",
+                      "surfaces": [
+                        {
+                          "commandId": "showcase:report-wall",
+                          "kind": "form",
+                          "submitLabel": "Send report",
+                          "busyLabel": "Sending\u2026",
+                          "description": "A verse moderator will review this.",
+                          "capability": null,
+                          "confirm": null,
+                          "subject": null,
+                          "fields": [
+                            {
+                              "key": "reason",
+                              "type": "choice",
+                              "label": "Reason",
+                              "placeholder": null,
+                              "required": false,
+                              "autoFocus": false,
+                              "seedFrom": null,
+                              "default": "spam",
+                              "options": [
+                                {
+                                  "value": "spam",
+                                  "label": "Spam"
+                                },
+                                {
+                                  "value": "harassment",
+                                  "label": "Harassment"
+                                },
+                                {
+                                  "value": "hate",
+                                  "label": "Hate"
+                                },
+                                {
+                                  "value": "sexual_content",
+                                  "label": "Sexual content"
+                                },
+                                {
+                                  "value": "violence",
+                                  "label": "Violence"
+                                },
+                                {
+                                  "value": "scam",
+                                  "label": "Scam / fraud"
+                                },
+                                {
+                                  "value": "off_topic",
+                                  "label": "Off-topic"
+                                },
+                                {
+                                  "value": "other",
+                                  "label": "Other"
+                                }
+                              ],
+                              "optionsFrom": null,
+                              "omitWhenSingleOption": false,
+                              "maxLength": null,
+                              "minLength": null,
+                              "min": null,
+                              "max": null,
+                              "rows": null,
+                              "format": null,
+                              "deriveFrom": null,
+                              "nullWhenEmpty": false,
+                              "visibleWhen": null,
+                              "invalidMessage": null
+                            },
+                            {
+                              "key": "details",
+                              "type": "longtext",
+                              "label": "Details (optional)",
+                              "placeholder": "Add context for the moderator (optional)",
+                              "required": false,
+                              "autoFocus": false,
+                              "seedFrom": null,
+                              "default": null,
+                              "options": null,
+                              "optionsFrom": null,
+                              "omitWhenSingleOption": false,
+                              "maxLength": 2000,
+                              "minLength": null,
+                              "min": null,
+                              "max": null,
+                              "rows": 4,
+                              "format": null,
+                              "deriveFrom": null,
+                              "nullWhenEmpty": true,
+                              "visibleWhen": null,
+                              "invalidMessage": null
+                            }
+                          ],
+                          "rows": null,
+                          "rowActions": [],
+                          "actions": [],
+                          "submit": {
+                            "via": "request",
+                            "method": "POST",
+                            "endpoint": "/verses/{verseId}/moderation/reports",
+                            "pathParams": {},
+                            "partial": null,
+                            "body": {
+                              "target_type": {
+                                "seedFrom": "command.payload.target_type"
+                              },
+                              "reason": {
+                                "field": "reason"
+                              },
+                              "details": {
+                                "field": "details"
+                              }
+                            },
+                            "enabledWhenAnyPresent": [],
+                            "errorMessages": {},
+                            "fallbackErrorMessage": "Failed to submit report"
+                          },
+                          "onSuccess": {
+                            "refresh": null,
+                            "completeSetupTask": null,
+                            "reset": true,
+                            "message": "Thanks. Your report has been sent to the verse moderators.",
+                            "show": []
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "healthSignals": [
+                    {
+                      "key": "publication-writes",
+                      "label": "Publishing work",
+                      "kind": "write"
+                    },
+                    {
+                      "key": "gallery-reads",
+                      "label": "Loading the gallery",
+                      "kind": "read"
+                    },
+                    {
+                      "key": "media-dependencies",
+                      "label": "What media needs",
+                      "kind": "dependency"
+                    }
+                  ],
+                  "metricDimensions": [],
+                  "memberAccount": {
+                    "state": "unavailable",
+                    "label": "View account",
+                    "intent": null,
+                    "reason": "This recipe has no member account surface yet."
+                  },
+                  "memberMessaging": {
+                    "state": "deferred",
+                    "reason": "Direct member messaging is reserved for a later version."
+                  },
+                  "sections": [
+                    {
+                      "key": "overview",
+                      "label": "Verse Home",
+                      "groups": [
+                        "navigation",
+                        "verse",
+                        "other"
+                      ],
+                      "supply": "embedded",
+                      "status": "available",
+                      "actorCapability": null,
+                      "audience": "all"
+                    },
+                    {
+                      "key": "insights",
+                      "label": "Insights",
+                      "groups": [],
+                      "supply": "embedded",
+                      "status": "available",
+                      "actorCapability": "verse.settings.manage",
+                      "audience": "all"
+                    },
+                    {
+                      "key": "logs",
+                      "label": "Verse Logs",
+                      "groups": [],
+                      "supply": "embedded",
+                      "status": "available",
+                      "actorCapability": "verse.settings.manage",
+                      "audience": "all"
+                    },
+                    {
+                      "key": "resources",
+                      "label": "Resources",
+                      "groups": [
+                        "resources"
+                      ],
+                      "supply": "embedded",
+                      "status": "available",
+                      "actorCapability": null,
+                      "audience": "insiders"
+                    },
+                    {
+                      "key": "recipe",
+                      "label": "Recipe Controls",
+                      "groups": [
+                        "recipe",
+                        "owner"
+                      ],
+                      "supply": "embedded",
+                      "status": "available",
+                      "actorCapability": null,
+                      "audience": "all"
+                    },
+                    {
+                      "key": "analytics",
+                      "label": "Analytics",
+                      "groups": [
+                        "stats"
+                      ],
+                      "supply": "embedded",
+                      "status": "not_applicable",
+                      "actorCapability": null,
+                      "audience": "all"
+                    },
+                    {
+                      "key": "support",
+                      "label": "Support",
+                      "groups": [
+                        "support"
+                      ],
+                      "supply": "commands",
+                      "status": "not_applicable",
+                      "actorCapability": null,
+                      "audience": "all"
+                    },
+                    {
+                      "key": "members",
+                      "label": "Members",
+                      "groups": [
+                        "communication"
+                      ],
+                      "supply": "embedded",
+                      "status": "available",
+                      "actorCapability": null,
+                      "audience": "insiders"
+                    },
+                    {
+                      "key": "moderation",
+                      "label": "Moderation",
+                      "groups": [
+                        "moderation"
+                      ],
+                      "supply": "embedded",
+                      "status": "available",
+                      "actorCapability": null,
+                      "audience": "all"
+                    },
+                    {
+                      "key": "design",
+                      "label": "Design",
+                      "groups": [
+                        "design"
+                      ],
+                      "supply": "commands",
+                      "status": "available",
+                      "actorCapability": null,
+                      "audience": "all"
+                    },
+                    {
+                      "key": "setup",
+                      "label": "Setup",
+                      "groups": [
+                        "setup"
+                      ],
+                      "supply": "embedded",
+                      "status": "available",
+                      "actorCapability": null,
+                      "audience": "all"
+                    },
+                    {
+                      "key": "diagnostics",
+                      "label": "Diagnostics",
+                      "groups": [
+                        "diagnostics"
+                      ],
+                      "supply": "embedded",
+                      "status": "available",
+                      "actorCapability": null,
+                      "audience": "all"
+                    }
+                  ]
+                }
+              },
+              "designPresets": [
+                "rora_default",
+                "midnight_lounge",
+                "neon_terminal",
+                "soft_private_club",
+                "creator_stage",
+                "study_focus",
+                "cozy_friend_group",
+                "minimal_mono"
+              ],
+              "channelHubAccount": null,
+              "recipeStateSeed": {
+                "suggestedChannels": []
+              }
+            },
+            "capabilities": {
+              "boards": false,
+              "chatRoom": false,
+              "discoveryRail": false,
+              "gathering": false
+            },
+            "surfaces": [
+              "feed",
+              "profile",
+              "settings"
+            ],
+            "behaviors": [
+              {
+                "id": "feed.sort",
+                "kind": "policy",
+                "policy": {
+                  "defaultSort": "latest",
+                  "allowedSorts": [
+                    "trending",
+                    "latest"
+                  ]
+                }
+              },
+              {
+                "id": "navigation.drawer",
+                "kind": "policy",
+                "policy": {
+                  "promoteTypes": [
+                    "profile",
+                    "settings",
+                    "exit"
+                  ]
+                }
+              },
+              {
+                "id": "feed.contentEmphasis",
+                "kind": "policy",
+                "policy": {
+                  "emphasis": "media",
+                  "mediaWeight": 0.9
+                }
+              },
+              {
+                "id": "feed.discoveryPosture",
+                "kind": "policy",
+                "policy": {
+                  "rail": "off",
+                  "surface": "feed",
+                  "maxItems": 0
+                }
+              },
+              {
+                "id": "member.onboardingPosture",
+                "kind": "policy",
+                "policy": {
+                  "posture": "lightweight",
+                  "requireBio": false,
+                  "defaultLanding": "feed"
+                }
+              },
+              {
+                "id": "verse.healthPosture",
+                "kind": "policy",
+                "policy": {
+                  "posture": "banner",
+                  "degradedThreshold": "partial",
+                  "includeAdminPolicy": true
+                }
+              },
+              {
+                "id": "verse.maintenancePosture",
+                "kind": "policy",
+                "policy": {
+                  "posture": "banner",
+                  "lockWritesOnTakeover": true,
+                  "noticeMinutes": 15
+                }
+              },
+              {
+                "id": "verse.errorRecovery",
+                "kind": "policy",
+                "policy": {
+                  "posture": "surface",
+                  "retryAttempts": 2,
+                  "escalateAfter": 3
+                }
+              },
+              {
+                "id": "verse.ownerGuidance",
+                "kind": "policy",
+                "policy": {
+                  "posture": "on_demand",
+                  "preferredChannel": "control_room",
+                  "digestFrequency": "weekly"
+                }
+              },
+              {
+                "id": "verse.growthPosture",
+                "kind": "policy",
+                "policy": {
+                  "posture": "observe",
+                  "acceptScaleHelp": false
+                }
+              },
+              {
+                "id": "verse.integrityPosture",
+                "kind": "policy",
+                "policy": {
+                  "posture": "balanced",
+                  "autoQuarantine": false,
+                  "memberReportWeight": "normal"
+                }
+              }
+            ]
+          },
+          "verse_id": 9700,
+          "slug": "gallery-homerail-whitecube-owner-v2",
+          "owner_user_id": 1001,
+          "member_count": 3,
+          "rooms": [],
+          "members": [],
+          "template_key": "aesthetic_club"
+        },
+        "manifest": {
+          "manifestVersion": "1",
+          "kind": "self-verse",
+          "family": "aesthetic_club",
+          "verseType": "self_verse",
+          "builderSurface": {
+            "name": "Atelier North",
+            "slug": "gallery-homerail-whitecube-owner-v2",
+            "tagline": "Paintings and works on paper from a coastal studio.",
+            "description": "A Showcase Wall fixture for the owner polish round.",
+            "tone": "archival",
+            "privacy": "public",
+            "hero": {
+              "type": "palette",
+              "value": "#b54b3a"
+            },
+            "archetype": "gallery_showcase",
+            "recipe": "showcase_wall",
+            "variant": "artist_portfolio",
+            "recipeStarter": "starter_portfolio_wall"
+          },
+          "identity": {
+            "slug": "gallery-homerail-whitecube-owner-v2",
+            "name": "Atelier North",
+            "tone": "archival"
+          },
+          "privacy": "public",
+          "recipe": {
+            "key": "showcase_wall",
+            "label": "Showcase Wall",
+            "displayName": "Showcase Wall",
+            "userFacingName": "Showcase Wall",
+            "starter": "starter_portfolio_wall",
+            "mode": {
+              "key": "wall",
+              "label": "Wall",
+              "densityDefault": "spacious",
+              "navigationSkin": "gallery-spine",
+              "maxStarterChannels": null
+            },
+            "variant": {
+              "key": "artist_portfolio",
+              "label": "Artist Portfolio",
+              "visibilityPosture": "public",
+              "modes": [
+                "wall"
+              ],
+              "defaultMode": "wall",
+              "suggestedCluster": [],
+              "readerTopics": [],
+              "showcaseTopics": [
+                "Featured",
+                "Works",
+                "Series",
+                "Materials"
+              ],
+              "sectionPresets": [],
+              "materialsLabel": "Press Kit",
+              "libraryLabel": null
+            },
+            "designProfile": {
+              "palette": "mono",
+              "accent": "#cf4a3a",
+              "surface": "dark",
+              "density": "spacious",
+              "typography": "serif",
+              "navigationSkin": "gallery-spine",
+              "emptyState": "minimal"
+            },
+            "designTokens": {
+              "accent": "#cf4a3a",
+              "accentSoft": "rgba(232,234,240,0.16)",
+              "accentStrong": "#C7CCDA",
+              "bgBase": "#0c0d11",
+              "bgRail": "#13141a",
+              "bgStage": "#191b22",
+              "bgElevated": "#22242d",
+              "textBase": "#e8eaf0",
+              "fontDisplay": "\"Source Serif Pro\", Georgia, serif",
+              "fontBody": "\"Source Serif Pro\", Georgia, serif",
+              "densityRow": "40px",
+              "densityRowTouch": "52px",
+              "railBorder": "1px solid var(--rora-hairline)",
+              "railShadow": "none",
+              "channelRowRadius": "8px",
+              "channelRowPad": "6px 10px",
+              "memberRailLayout": "list",
+              "memberRowGap": "6px",
+              "navigationSkin": "rails"
+            },
+            "allowedDesignControls": {
+              "palette": [
+                "none_black",
+                "mono"
+              ],
+              "accent": {
+                "type": "hex"
+              },
+              "surface": [
+                "dark",
+                "midnight",
+                "slate"
+              ],
+              "density": [
+                "comfortable",
+                "spacious"
+              ],
+              "typography": [
+                "inter",
+                "serif",
+                "system"
+              ],
+              "navigationSkin": [
+                "gallery-spine"
+              ],
+              "emptyState": [
+                "minimal"
+              ],
+              "banner": {
+                "type": "url"
+              }
+            },
+            "firstRunTasks": [
+              {
+                "key": "add-wall-statement",
+                "label": "Add a wall statement",
+                "hint": "Tell visitors what this wall presents.",
+                "intent": "SHOWCASE_EDIT_STATEMENT",
+                "done": false,
+                "commandId": "showcase:edit-statement"
+              },
+              {
+                "key": "publish-first-work",
+                "label": "Publish your first work",
+                "hint": "Add an image work with a title and statement.",
+                "intent": "SHOWCASE_NEW_WORK",
+                "done": false,
+                "commandId": "showcase:new-work"
+              },
+              {
+                "key": "add-work-details",
+                "label": "Add work details",
+                "hint": "Add medium, year, credits, or process notes.",
+                "intent": "SHOWCASE_EDIT_WORK",
+                "done": false,
+                "commandId": "showcase:open-works"
+              },
+              {
+                "key": "feature-first-work",
+                "label": "Feature one work",
+                "hint": "Choose the piece visitors should open first.",
+                "intent": "SHOWCASE_FEATURE_WORK",
+                "done": false,
+                "commandId": "showcase:open-works"
+              },
+              {
+                "key": "add-first-material",
+                "label": "Add a material",
+                "hint": "Keep a press note, file, or link near the wall.",
+                "intent": "SHOWCASE_ADD_MATERIAL",
+                "done": false,
+                "commandId": "showcase:add-material"
+              },
+              {
+                "key": "create-first-series",
+                "label": "Create a series",
+                "hint": "Group related works under a series name.",
+                "intent": "SHOWCASE_MANAGE_SETS",
+                "done": false,
+                "commandId": "showcase:new-work"
+              },
+              {
+                "key": "share-showcase",
+                "label": "Share the wall",
+                "hint": "Copy a link to invite visitors into the wall.",
+                "intent": "SHOWCASE_SHARE_WALL",
+                "done": false,
+                "commandId": "showcase:share-wall"
+              }
+            ],
+            "suggestedChannelsResolved": [],
+            "shellKind": "showcaseWall",
+            "defaultSurfaceLabel": "The Wall",
+            "navigationModel": null,
+            "primitiveBindings": {
+              "showcaseWall": {
+                "workContentFamily": "image_dominant",
+                "layoutFamily": "masonry",
+                "focusMode": "gallery",
+                "sort": "latest",
+                "resourceScope": {
+                  "scopeType": "verse",
+                  "scopeId": null
+                },
+                "metadataPath": "metadata.showcase",
+                "facets": [
+                  "featured",
+                  "series",
+                  "latest"
+                ],
+                "materialsShelf": true,
+                "features": {
+                  "featuredWorks": true,
+                  "seriesFilters": true,
+                  "materialsShelf": true,
+                  "artistStrip": true,
+                  "socialEngagementChrome": false
+                }
+              }
+            },
+            "setupChecklist": [
+              {
+                "key": "add-wall-statement",
+                "label": "Add a wall statement",
+                "hint": "Tell visitors what this wall presents.",
+                "intent": "SHOWCASE_EDIT_STATEMENT",
+                "done": false,
+                "phase": "3"
+              },
+              {
+                "key": "publish-first-work",
+                "label": "Publish your first work",
+                "hint": "Add an image work with a title and statement.",
+                "intent": "SHOWCASE_NEW_WORK",
+                "done": false,
+                "phase": "3"
+              },
+              {
+                "key": "add-work-details",
+                "label": "Add work details",
+                "hint": "Add medium, year, credits, or process notes.",
+                "intent": "SHOWCASE_EDIT_WORK",
+                "done": false,
+                "phase": "3"
+              },
+              {
+                "key": "feature-first-work",
+                "label": "Feature one work",
+                "hint": "Choose the piece visitors should open first.",
+                "intent": "SHOWCASE_FEATURE_WORK",
+                "done": false,
+                "phase": "3"
+              },
+              {
+                "key": "add-first-material",
+                "label": "Add a material",
+                "hint": "Keep a press note, file, or link near the wall.",
+                "intent": "SHOWCASE_ADD_MATERIAL",
+                "done": false,
+                "phase": "4"
+              },
+              {
+                "key": "create-first-series",
+                "label": "Create a series",
+                "hint": "Group related works under a series name.",
+                "intent": "SHOWCASE_MANAGE_SETS",
+                "done": false,
+                "phase": "4"
+              },
+              {
+                "key": "share-showcase",
+                "label": "Share the wall",
+                "hint": "Copy a link to invite visitors into the wall.",
+                "intent": "SHOWCASE_SHARE_WALL",
+                "done": false,
+                "phase": "3"
+              }
+            ],
+            "suggestedObjects": {
+              "seriesIdeas": [
+                {
+                  "kind": "series",
+                  "label": "Featured Works"
+                },
+                {
+                  "kind": "series",
+                  "label": "Recent Studies"
+                },
+                {
+                  "kind": "series",
+                  "label": "Available Materials"
+                }
+              ],
+              "materialIdeas": [
+                {
+                  "kind": "pdf",
+                  "label": "Press note"
+                },
+                {
+                  "kind": "link",
+                  "label": "Portfolio link"
+                },
+                {
+                  "kind": "text",
+                  "label": "Credits note"
+                },
+                {
+                  "kind": "file",
+                  "label": "Lookbook file"
+                }
+              ],
+              "workIdeas": [
+                {
+                  "kind": "image",
+                  "label": "Framed work"
+                },
+                {
+                  "kind": "image",
+                  "label": "Featured piece"
+                },
+                {
+                  "kind": "image",
+                  "label": "Series entry"
+                }
+              ]
+            },
+            "starterStructure": {
+              "chatrooms": [],
+              "suggestedChannels": [],
+              "readerTopics": [],
+              "showcaseTopics": [
+                "Featured",
+                "Works",
+                "Series",
+                "Materials"
+              ],
+              "sectionPresets": [],
+              "materialsLabel": "Press Kit",
+              "libraryLabel": null
+            }
+          },
+          "runtime": {
+            "blockMode": "self_verse",
+            "archetype": "gallery_showcase",
+            "styleProfile": "minimal",
+            "defaultSurface": "feed",
+            "feedFamily": "image_dominant",
+            "feedLayoutFamily": "masonry",
+            "feedFocusMode": "gallery",
+            "feedCompositionMode": null,
+            "layoutPreset": "one_region",
+            "useDrawer": false,
+            "navbarPreset": "quiet",
+            "regionPolicy": {
+              "shape": "one_region",
+              "regions": [
+                {
+                  "id": "center",
+                  "role": "showcase",
+                  "priority": "primary",
+                  "density": "spacious"
+                }
+              ],
+              "acceptedBlockRoles": [
+                "verseIdentity",
+                "ownerSetup",
+                "showcaseWall"
+              ],
+              "sharedDataHints": [
+                "showcaseWorks",
+                "showcaseSeries",
+                "materialsShelf"
+              ]
+            },
+            "themeTokens": {
+              "accent": "#cf4a3a",
+              "accentSoft": "rgba(232,234,240,0.16)",
+              "accentStrong": "#C7CCDA",
+              "bgBase": "#0c0d11",
+              "bgRail": "#13141a",
+              "bgStage": "#191b22",
+              "bgElevated": "#22242d",
+              "textBase": "#e8eaf0",
+              "fontDisplay": "\"Source Serif Pro\", Georgia, serif",
+              "fontBody": "\"Source Serif Pro\", Georgia, serif",
+              "densityRow": "40px",
+              "densityRowTouch": "52px",
+              "railBorder": "1px solid var(--rora-hairline)",
+              "railShadow": "none",
+              "channelRowRadius": "8px",
+              "channelRowPad": "6px 10px",
+              "memberRailLayout": "list",
+              "memberRowGap": "6px",
+              "navigationSkin": "rails"
+            },
+            "designTokens": {
+              "accent": "#cf4a3a",
+              "accentSoft": "rgba(232,234,240,0.16)",
+              "accentStrong": "#C7CCDA",
+              "bgBase": "#0c0d11",
+              "bgRail": "#13141a",
+              "bgStage": "#191b22",
+              "bgElevated": "#22242d",
+              "textBase": "#e8eaf0",
+              "fontDisplay": "\"Source Serif Pro\", Georgia, serif",
+              "fontBody": "\"Source Serif Pro\", Georgia, serif",
+              "densityRow": "40px",
+              "densityRowTouch": "52px",
+              "railBorder": "1px solid var(--rora-hairline)",
+              "railShadow": "none",
+              "channelRowRadius": "8px",
+              "channelRowPad": "6px 10px",
+              "memberRailLayout": "list",
+              "memberRowGap": "6px",
+              "navigationSkin": "rails"
+            },
+            "navigationModel": "gallery-spine",
+            "setupComplete": false,
+            "supportState": {
+              "chat": "ok",
+              "presence": "ok"
+            },
+            "commandPanel": {
+              "contractVersion": 2,
+              "enabled": true,
+              "hotkey": "mod+k",
+              "style": "rora_admin",
+              "recipeKey": "showcase_wall",
+              "archetype": "gallery_showcase",
+              "groups": [
+                {
+                  "key": "navigation",
+                  "label": "Navigation",
+                  "priority": 10
+                },
+                {
+                  "key": "communication",
+                  "label": "Communication",
+                  "priority": 20
+                },
+                {
+                  "key": "resources",
+                  "label": "Resources",
+                  "priority": 23
+                },
+                {
+                  "key": "recipe",
+                  "label": "Recipe controls",
+                  "priority": 25
+                },
+                {
+                  "key": "owner",
+                  "label": "Owner controls",
+                  "priority": 30
+                },
+                {
+                  "key": "moderation",
+                  "label": "Moderation",
+                  "priority": 40
+                },
+                {
+                  "key": "support",
+                  "label": "Support",
+                  "priority": 50
+                },
+                {
+                  "key": "stats",
+                  "label": "Stats",
+                  "priority": 60
+                },
+                {
+                  "key": "design",
+                  "label": "Design",
+                  "priority": 70
+                },
+                {
+                  "key": "setup",
+                  "label": "Setup",
+                  "priority": 80
+                },
+                {
+                  "key": "verse",
+                  "label": "Verse",
+                  "priority": 90
+                },
+                {
+                  "key": "diagnostics",
+                  "label": "Diagnostics",
+                  "priority": 95
+                }
+              ],
+              "capabilities": {
+                "navigation": true,
+                "communication": false,
+                "resources": true,
+                "recipe": true,
+                "owner": true,
+                "moderation": true,
+                "support": false,
+                "stats": false,
+                "design": true,
+                "setup": true,
+                "verse": true,
+                "diagnostics": true,
+                "rooms": false,
+                "channels": false,
+                "chat": false,
+                "gathering": false,
+                "discovery": false,
+                "countableEntities": [
+                  {
+                    "key": "works",
+                    "singularLabel": "Work",
+                    "pluralLabel": "Works"
+                  },
+                  {
+                    "key": "series",
+                    "singularLabel": "Series",
+                    "pluralLabel": "Series"
+                  }
+                ],
+                "attachmentScopes": [
+                  {
+                    "key": "verse",
+                    "label": "Attach Verse",
+                    "scopeType": "verse",
+                    "transport": "resource_link",
+                    "endpoint": null,
+                    "target": {
+                      "kind": "none"
+                    }
+                  }
+                ],
+                "optionSources": [
+                  {
+                    "key": "invite-links",
+                    "label": "Invite link",
+                    "from": "request",
+                    "path": "invites",
+                    "endpoint": "/verses/{verseId}/invites",
+                    "query": [],
+                    "childrenPath": null,
+                    "parentLabelPath": null,
+                    "valuePath": "id",
+                    "labelPath": "token_tail",
+                    "emptyReason": "No invite links have been created yet."
+                  }
+                ],
+                "operationalControls": [
+                  {
+                    "key": "publishing",
+                    "label": "Publishing controls",
+                    "commandIds": [
+                      "showcase:new-work"
+                    ],
+                    "section": "recipe",
+                    "surfaces": []
+                  },
+                  {
+                    "key": "wall-identity",
+                    "label": "Wall identity",
+                    "commandIds": [
+                      "showcase:edit-statement",
+                      "showcase:share-wall"
+                    ],
+                    "section": "recipe",
+                    "surfaces": []
+                  },
+                  {
+                    "key": "works",
+                    "label": "Works, series and featured",
+                    "commandIds": [
+                      "showcase:open-works",
+                      "showcase:open-sets"
+                    ],
+                    "section": "recipe",
+                    "surfaces": []
+                  },
+                  {
+                    "key": "materials",
+                    "label": "Materials",
+                    "commandIds": [
+                      "showcase:open-materials",
+                      "showcase:add-material"
+                    ],
+                    "section": "recipe",
+                    "surfaces": []
+                  },
+                  {
+                    "key": "access",
+                    "label": "Access controls",
+                    "commandIds": [
+                      "comms:invite",
+                      "access:invite-links"
+                    ],
+                    "section": "members",
+                    "surfaces": [
+                      {
+                        "commandId": "comms:invite",
+                        "kind": "form",
+                        "submitLabel": "Create invite",
+                        "busyLabel": "Creating\u2026",
+                        "description": "Verse-scoped invite. Anyone with this link can join.",
+                        "capability": null,
+                        "confirm": null,
+                        "subject": null,
+                        "fields": [
+                          {
+                            "key": "days",
+                            "type": "number",
+                            "label": "Expires in (days)",
+                            "placeholder": null,
+                            "required": false,
+                            "autoFocus": false,
+                            "seedFrom": null,
+                            "default": 7,
+                            "options": null,
+                            "optionsFrom": null,
+                            "omitWhenSingleOption": false,
+                            "maxLength": null,
+                            "minLength": null,
+                            "min": 1,
+                            "max": 30,
+                            "rows": null,
+                            "format": null,
+                            "deriveFrom": null,
+                            "nullWhenEmpty": false,
+                            "visibleWhen": null,
+                            "invalidMessage": null
+                          }
+                        ],
+                        "rows": null,
+                        "rowActions": [],
+                        "actions": [],
+                        "submit": {
+                          "via": "request",
+                          "method": "POST",
+                          "endpoint": "/verses/{verseId}/invites",
+                          "pathParams": {},
+                          "partial": null,
+                          "body": {
+                            "expires_in_days": {
+                              "field": "days"
+                            }
+                          },
+                          "enabledWhenAnyPresent": [],
+                          "errorMessages": {},
+                          "fallbackErrorMessage": "Failed to create invite"
+                        },
+                        "onSuccess": {
+                          "refresh": null,
+                          "completeSetupTask": null,
+                          "reset": false,
+                          "message": "Invite created.",
+                          "show": [
+                            {
+                              "path": "invite_url",
+                              "label": "Share link",
+                              "as": "copyable"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "commandId": "access:invite-links",
+                        "kind": "queue",
+                        "submitLabel": null,
+                        "busyLabel": null,
+                        "description": "Every link this Verse has minted, newest first. Revoking one is immediate and cannot be undone \u2014 anyone still holding it simply stops being able to join.",
+                        "capability": null,
+                        "confirm": null,
+                        "subject": null,
+                        "fields": [],
+                        "rows": {
+                          "source": "invite-links",
+                          "query": {},
+                          "idPath": "id",
+                          "summaryPaths": [
+                            {
+                              "path": "status",
+                              "label": "state"
+                            },
+                            {
+                              "path": "expires_at",
+                              "label": "expires"
+                            },
+                            {
+                              "path": "use_count",
+                              "label": "uses"
+                            },
+                            {
+                              "path": "max_uses",
+                              "label": "max"
+                            },
+                            {
+                              "path": "created_by_name",
+                              "label": "created by"
+                            },
+                            {
+                              "path": "created_at",
+                              "label": "created"
+                            }
+                          ],
+                          "emptyMessage": "No invite links have been created yet."
+                        },
+                        "rowActions": [
+                          {
+                            "key": "revoke",
+                            "label": "Revoke link",
+                            "tone": "danger",
+                            "confirm": "invite.revoke",
+                            "visibleWhen": {
+                              "rowPath": "revocable",
+                              "equals": true
+                            },
+                            "submit": {
+                              "via": "request",
+                              "method": "DELETE",
+                              "endpoint": "/verses/{verseId}/invites/id/{rowId}",
+                              "pathParams": {},
+                              "partial": null,
+                              "body": {},
+                              "enabledWhenAnyPresent": [],
+                              "errorMessages": {},
+                              "fallbackErrorMessage": "Failed to revoke this invite"
+                            }
+                          }
+                        ],
+                        "actions": [],
+                        "submit": null,
+                        "onSuccess": null
+                      }
+                    ]
+                  },
+                  {
+                    "key": "reporting",
+                    "label": "Report",
+                    "commandIds": [
+                      "showcase:report-wall"
+                    ],
+                    "section": "moderation",
+                    "surfaces": [
+                      {
+                        "commandId": "showcase:report-wall",
+                        "kind": "form",
+                        "submitLabel": "Send report",
+                        "busyLabel": "Sending\u2026",
+                        "description": "A verse moderator will review this.",
+                        "capability": null,
+                        "confirm": null,
+                        "subject": null,
+                        "fields": [
+                          {
+                            "key": "reason",
+                            "type": "choice",
+                            "label": "Reason",
+                            "placeholder": null,
+                            "required": false,
+                            "autoFocus": false,
+                            "seedFrom": null,
+                            "default": "spam",
+                            "options": [
+                              {
+                                "value": "spam",
+                                "label": "Spam"
+                              },
+                              {
+                                "value": "harassment",
+                                "label": "Harassment"
+                              },
+                              {
+                                "value": "hate",
+                                "label": "Hate"
+                              },
+                              {
+                                "value": "sexual_content",
+                                "label": "Sexual content"
+                              },
+                              {
+                                "value": "violence",
+                                "label": "Violence"
+                              },
+                              {
+                                "value": "scam",
+                                "label": "Scam / fraud"
+                              },
+                              {
+                                "value": "off_topic",
+                                "label": "Off-topic"
+                              },
+                              {
+                                "value": "other",
+                                "label": "Other"
+                              }
+                            ],
+                            "optionsFrom": null,
+                            "omitWhenSingleOption": false,
+                            "maxLength": null,
+                            "minLength": null,
+                            "min": null,
+                            "max": null,
+                            "rows": null,
+                            "format": null,
+                            "deriveFrom": null,
+                            "nullWhenEmpty": false,
+                            "visibleWhen": null,
+                            "invalidMessage": null
+                          },
+                          {
+                            "key": "details",
+                            "type": "longtext",
+                            "label": "Details (optional)",
+                            "placeholder": "Add context for the moderator (optional)",
+                            "required": false,
+                            "autoFocus": false,
+                            "seedFrom": null,
+                            "default": null,
+                            "options": null,
+                            "optionsFrom": null,
+                            "omitWhenSingleOption": false,
+                            "maxLength": 2000,
+                            "minLength": null,
+                            "min": null,
+                            "max": null,
+                            "rows": 4,
+                            "format": null,
+                            "deriveFrom": null,
+                            "nullWhenEmpty": true,
+                            "visibleWhen": null,
+                            "invalidMessage": null
+                          }
+                        ],
+                        "rows": null,
+                        "rowActions": [],
+                        "actions": [],
+                        "submit": {
+                          "via": "request",
+                          "method": "POST",
+                          "endpoint": "/verses/{verseId}/moderation/reports",
+                          "pathParams": {},
+                          "partial": null,
+                          "body": {
+                            "target_type": {
+                              "seedFrom": "command.payload.target_type"
+                            },
+                            "reason": {
+                              "field": "reason"
+                            },
+                            "details": {
+                              "field": "details"
+                            }
+                          },
+                          "enabledWhenAnyPresent": [],
+                          "errorMessages": {},
+                          "fallbackErrorMessage": "Failed to submit report"
+                        },
+                        "onSuccess": {
+                          "refresh": null,
+                          "completeSetupTask": null,
+                          "reset": true,
+                          "message": "Thanks. Your report has been sent to the verse moderators.",
+                          "show": []
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "healthSignals": [
+                  {
+                    "key": "publication-writes",
+                    "label": "Publishing work",
+                    "kind": "write"
+                  },
+                  {
+                    "key": "gallery-reads",
+                    "label": "Loading the gallery",
+                    "kind": "read"
+                  },
+                  {
+                    "key": "media-dependencies",
+                    "label": "What media needs",
+                    "kind": "dependency"
+                  }
+                ],
+                "metricDimensions": [],
+                "memberAccount": {
+                  "state": "unavailable",
+                  "label": "View account",
+                  "intent": null,
+                  "reason": "This recipe has no member account surface yet."
+                },
+                "memberMessaging": {
+                  "state": "deferred",
+                  "reason": "Direct member messaging is reserved for a later version."
+                },
+                "sections": [
+                  {
+                    "key": "overview",
+                    "label": "Verse Home",
+                    "groups": [
+                      "navigation",
+                      "verse",
+                      "other"
+                    ],
+                    "supply": "embedded",
+                    "status": "available",
+                    "actorCapability": null,
+                    "audience": "all"
+                  },
+                  {
+                    "key": "insights",
+                    "label": "Insights",
+                    "groups": [],
+                    "supply": "embedded",
+                    "status": "available",
+                    "actorCapability": "verse.settings.manage",
+                    "audience": "all"
+                  },
+                  {
+                    "key": "logs",
+                    "label": "Verse Logs",
+                    "groups": [],
+                    "supply": "embedded",
+                    "status": "available",
+                    "actorCapability": "verse.settings.manage",
+                    "audience": "all"
+                  },
+                  {
+                    "key": "resources",
+                    "label": "Resources",
+                    "groups": [
+                      "resources"
+                    ],
+                    "supply": "embedded",
+                    "status": "available",
+                    "actorCapability": null,
+                    "audience": "insiders"
+                  },
+                  {
+                    "key": "recipe",
+                    "label": "Recipe Controls",
+                    "groups": [
+                      "recipe",
+                      "owner"
+                    ],
+                    "supply": "embedded",
+                    "status": "available",
+                    "actorCapability": null,
+                    "audience": "all"
+                  },
+                  {
+                    "key": "analytics",
+                    "label": "Analytics",
+                    "groups": [
+                      "stats"
+                    ],
+                    "supply": "embedded",
+                    "status": "not_applicable",
+                    "actorCapability": null,
+                    "audience": "all"
+                  },
+                  {
+                    "key": "support",
+                    "label": "Support",
+                    "groups": [
+                      "support"
+                    ],
+                    "supply": "commands",
+                    "status": "not_applicable",
+                    "actorCapability": null,
+                    "audience": "all"
+                  },
+                  {
+                    "key": "members",
+                    "label": "Members",
+                    "groups": [
+                      "communication"
+                    ],
+                    "supply": "embedded",
+                    "status": "available",
+                    "actorCapability": null,
+                    "audience": "insiders"
+                  },
+                  {
+                    "key": "moderation",
+                    "label": "Moderation",
+                    "groups": [
+                      "moderation"
+                    ],
+                    "supply": "embedded",
+                    "status": "available",
+                    "actorCapability": null,
+                    "audience": "all"
+                  },
+                  {
+                    "key": "design",
+                    "label": "Design",
+                    "groups": [
+                      "design"
+                    ],
+                    "supply": "commands",
+                    "status": "available",
+                    "actorCapability": null,
+                    "audience": "all"
+                  },
+                  {
+                    "key": "setup",
+                    "label": "Setup",
+                    "groups": [
+                      "setup"
+                    ],
+                    "supply": "embedded",
+                    "status": "available",
+                    "actorCapability": null,
+                    "audience": "all"
+                  },
+                  {
+                    "key": "diagnostics",
+                    "label": "Diagnostics",
+                    "groups": [
+                      "diagnostics"
+                    ],
+                    "supply": "embedded",
+                    "status": "available",
+                    "actorCapability": null,
+                    "audience": "all"
+                  }
+                ]
+              }
+            },
+            "designPresets": [
+              "rora_default",
+              "midnight_lounge",
+              "neon_terminal",
+              "soft_private_club",
+              "creator_stage",
+              "study_focus",
+              "cozy_friend_group",
+              "minimal_mono"
+            ],
+            "channelHubAccount": null,
+            "recipeStateSeed": {
+              "suggestedChannels": []
+            }
+          },
+          "capabilities": {
+            "boards": false,
+            "chatRoom": false,
+            "discoveryRail": false,
+            "gathering": false
+          },
+          "surfaces": [
+            "feed",
+            "profile",
+            "settings"
+          ],
+          "behaviors": [
+            {
+              "id": "feed.sort",
+              "kind": "policy",
+              "policy": {
+                "defaultSort": "latest",
+                "allowedSorts": [
+                  "trending",
+                  "latest"
+                ]
+              }
+            },
+            {
+              "id": "navigation.drawer",
+              "kind": "policy",
+              "policy": {
+                "promoteTypes": [
+                  "profile",
+                  "settings",
+                  "exit"
+                ]
+              }
+            },
+            {
+              "id": "feed.contentEmphasis",
+              "kind": "policy",
+              "policy": {
+                "emphasis": "media",
+                "mediaWeight": 0.9
+              }
+            },
+            {
+              "id": "feed.discoveryPosture",
+              "kind": "policy",
+              "policy": {
+                "rail": "off",
+                "surface": "feed",
+                "maxItems": 0
+              }
+            },
+            {
+              "id": "member.onboardingPosture",
+              "kind": "policy",
+              "policy": {
+                "posture": "lightweight",
+                "requireBio": false,
+                "defaultLanding": "feed"
+              }
+            },
+            {
+              "id": "verse.healthPosture",
+              "kind": "policy",
+              "policy": {
+                "posture": "banner",
+                "degradedThreshold": "partial",
+                "includeAdminPolicy": true
+              }
+            },
+            {
+              "id": "verse.maintenancePosture",
+              "kind": "policy",
+              "policy": {
+                "posture": "banner",
+                "lockWritesOnTakeover": true,
+                "noticeMinutes": 15
+              }
+            },
+            {
+              "id": "verse.errorRecovery",
+              "kind": "policy",
+              "policy": {
+                "posture": "surface",
+                "retryAttempts": 2,
+                "escalateAfter": 3
+              }
+            },
+            {
+              "id": "verse.ownerGuidance",
+              "kind": "policy",
+              "policy": {
+                "posture": "on_demand",
+                "preferredChannel": "control_room",
+                "digestFrequency": "weekly"
+              }
+            },
+            {
+              "id": "verse.growthPosture",
+              "kind": "policy",
+              "policy": {
+                "posture": "observe",
+                "acceptScaleHelp": false
+              }
+            },
+            {
+              "id": "verse.integrityPosture",
+              "kind": "policy",
+              "policy": {
+                "posture": "balanced",
+                "autoQuarantine": false,
+                "memberReportWeight": "normal"
+              }
+            }
+          ]
+        },
+        "verseType": "aesthetic_club",
+        "subAcc": {
+          "id": 9601,
+          "user_id": 1001,
+          "verse_id": 9700,
+          "versetype": "self_verse",
+          "username": "mara_vale",
+          "membership": {
+            "role": "owner",
+            "status": "active"
+          },
+          "profiledata": {
+            "username": "mara_vale",
+            "name": "Mara Vale",
+            "displayName": "Mara Vale"
+          }
+        }
+      }
+    },
+    {
+      "path": "/verses/9700/showcase/runtime",
+      "method": "get",
+      "response": {
+        "ok": true,
+        "runtime": {
+          "verseId": 9700,
+          "recipeInstanceId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          "layoutKey": "showcase.layout.homeRail.v1",
+          "identity": {
+            "verseTitle": "White Cube homeRail V2",
+            "title": "White Cube homeRail V2",
+            "statement": "Paintings and works on paper from a coastal studio.",
+            "recipeLabel": "Showcase Wall",
+            "surfaceLabel": "The Wall",
+            "materialsLabel": "Studio Materials",
+            "artist": {
+              "subaccountId": "9601",
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "bio": "Painter working between the studio and the shoreline.",
+              "links": []
+            }
+          },
+          "summary": {
+            "countKind": "exact",
+            "workCount": 6,
+            "featuredWorkId": "8101",
+            "featuredOverflow": 0,
+            "series": [
+              {
+                "series": "Tidewrack",
+                "count": 2
+              },
+              {
+                "series": "Long Horizons",
+                "count": 1
+              }
+            ]
+          },
+          "capabilities": {
+            "canPublishWorks": true,
+            "canEditWorks": true,
+            "canFeatureWorks": true,
+            "canEditWallIdentity": true,
+            "canManageMaterials": true,
+            "canCompleteSetup": true,
+            "canShare": true
+          },
+          "viewer": {
+            "scope": "owner",
+            "subaccountId": "9601"
+          },
+          "share": {
+            "slug": "gallery-homerail-whitecube-owner-v2",
+            "wallPath": "/showcase/gallery-homerail-whitecube-owner-v2",
+            "publiclyReadable": true
+          },
+          "setup": [
+            {
+              "key": "add-wall-statement",
+              "label": "Add a wall statement",
+              "done": true
+            },
+            {
+              "key": "publish-first-work",
+              "label": "Publish your first work",
+              "done": true
+            },
+            {
+              "key": "add-work-details",
+              "label": "Add work details",
+              "done": true
+            },
+            {
+              "key": "feature-first-work",
+              "label": "Feature one work",
+              "done": true
+            },
+            {
+              "key": "add-first-material",
+              "label": "Add a material",
+              "done": true
+            },
+            {
+              "key": "create-first-series",
+              "label": "Create a series",
+              "done": true
+            },
+            {
+              "key": "share-showcase",
+              "label": "Share the wall",
+              "done": true
+            }
+          ],
+          "operations": {
+            "keyedCreateReplay": true
+          }
+        }
+      }
+    },
+    {
+      "path": "/verses/9700/showcase/works",
+      "method": "get",
+      "params": {
+        "limit": 24
+      },
+      "response": {
+        "ok": true,
+        "works": [
+          {
+            "id": "8101",
+            "showcase": {
+              "kind": "work",
+              "title": "Tidewrack No. 3",
+              "statement": "A study of salt and erosion along the north jetty, made across three winters.",
+              "medium": "Oil on linen",
+              "year": "2024",
+              "series": "Tidewrack",
+              "credits": "Studio Vey",
+              "featured": true,
+              "displayOrder": null,
+              "publishedAt": "2026-08-01T04:00:00.000Z",
+              "resourceIds": [
+                "res-press"
+              ],
+              "coverResourceId": null,
+              "client": "",
+              "location": "",
+              "dimensions": "",
+              "processNote": ""
+            },
+            "visibility": "public",
+            "image": {
+              "kind": "legacy_public",
+              "src": "/fixture-art/I-1600x900.svg",
+              "width": 1600,
+              "height": 900
+            },
+            "caption": "",
+            "createdAt": "2026-08-01T04:00:00.000Z",
+            "updatedAt": "2026-08-09T01:00:00.123456Z",
+            "viewCount": 17,
+            "artist": {
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "subaccountId": "9601"
+            }
+          },
+          {
+            "id": "8102",
+            "showcase": {
+              "kind": "work",
+              "title": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+              "statement": "This work began as a set of tidal rubbings taken on the north jetty over three winters. The surface was built up in thin glazes and then scraped back until only the salt line remained, which is the part of the story the picture keeps and the notebooks do not. It was finished in a borrowed studio during a week of storms, and the last mark was made with the flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed. ",
+              "medium": "Mixed media on panel",
+              "year": "2025",
+              "series": "Long Horizons",
+              "credits": "Studio Vey, with printing by North Atelier and framing by Coastline Editions",
+              "featured": false,
+              "displayOrder": null,
+              "publishedAt": "2026-08-01T04:00:00.000Z",
+              "resourceIds": [],
+              "coverResourceId": null,
+              "client": "A commissioning body with a very long institutional name indeed",
+              "location": "Shown at the North Atelier project space, second floor east gallery",
+              "dimensions": "220 \u00d7 180 cm (framed)",
+              "processNote": "A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. "
+            },
+            "visibility": "public",
+            "image": {
+              "kind": "legacy_public",
+              "src": "/fixture-art/II-900x1400.svg",
+              "width": 900,
+              "height": 1400
+            },
+            "caption": "",
+            "createdAt": "2026-07-28T04:00:00.000Z",
+            "updatedAt": "2026-08-09T01:00:00.123456Z",
+            "viewCount": 17,
+            "artist": {
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "subaccountId": "9601"
+            }
+          },
+          {
+            "id": "8103",
+            "showcase": {
+              "kind": "work",
+              "title": "Untitled (Green Field)",
+              "statement": "",
+              "medium": "Gouache",
+              "year": "2025",
+              "series": "",
+              "credits": "",
+              "featured": false,
+              "displayOrder": null,
+              "publishedAt": "2026-08-01T04:00:00.000Z",
+              "resourceIds": [],
+              "coverResourceId": null,
+              "client": "",
+              "location": "",
+              "dimensions": "",
+              "processNote": ""
+            },
+            "visibility": "public",
+            "image": {
+              "kind": "legacy_public",
+              "src": "/fixture-art/III-1200x1200.svg",
+              "width": 1200,
+              "height": 1200
+            },
+            "caption": "",
+            "createdAt": "2026-07-24T04:00:00.000Z",
+            "updatedAt": "2026-08-09T01:00:00.123456Z",
+            "viewCount": 17,
+            "artist": {
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "subaccountId": "9601"
+            }
+          },
+          {
+            "id": "8104",
+            "showcase": {
+              "kind": "work",
+              "title": "Winter Ledger",
+              "statement": "A page from the studio ledger, kept every winter since 2019.",
+              "medium": "Ink on paper",
+              "year": "2023",
+              "series": "Tidewrack",
+              "credits": "",
+              "featured": false,
+              "displayOrder": null,
+              "publishedAt": "2026-08-01T04:00:00.000Z",
+              "resourceIds": [],
+              "coverResourceId": null,
+              "client": "",
+              "location": "",
+              "dimensions": "",
+              "processNote": ""
+            },
+            "visibility": "public",
+            "image": {
+              "kind": "unavailable",
+              "reason": "legacy_protected",
+              "width": null,
+              "height": null
+            },
+            "caption": "",
+            "createdAt": "2026-07-20T04:00:00.000Z",
+            "updatedAt": "2026-08-09T01:00:00.123456Z",
+            "viewCount": 17,
+            "artist": {
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "subaccountId": "9601"
+            }
+          },
+          {
+            "id": "8105",
+            "showcase": {
+              "kind": "work",
+              "title": "Members Preview",
+              "statement": "Shown to members first.",
+              "medium": "Gouache",
+              "year": "2025",
+              "series": "",
+              "credits": "",
+              "featured": false,
+              "displayOrder": null,
+              "publishedAt": "2026-08-01T04:00:00.000Z",
+              "resourceIds": [],
+              "coverResourceId": null,
+              "client": "",
+              "location": "",
+              "dimensions": "",
+              "processNote": ""
+            },
+            "visibility": "followers",
+            "image": {
+              "kind": "legacy_public",
+              "src": "/fixture-art/IV-1400x1000.svg",
+              "width": 1400,
+              "height": 1000
+            },
+            "caption": "",
+            "createdAt": "2026-07-16T04:00:00.000Z",
+            "updatedAt": "2026-08-09T01:00:00.123456Z",
+            "viewCount": 17,
+            "artist": {
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "subaccountId": "9601"
+            }
+          },
+          {
+            "id": "8106",
+            "showcase": {
+              "kind": "work",
+              "title": "Unreleased Draft",
+              "statement": "Not for release.",
+              "medium": "Ink",
+              "year": "2025",
+              "series": "",
+              "credits": "",
+              "featured": false,
+              "displayOrder": null,
+              "publishedAt": "2026-08-01T04:00:00.000Z",
+              "resourceIds": [],
+              "coverResourceId": null,
+              "client": "",
+              "location": "",
+              "dimensions": "",
+              "processNote": ""
+            },
+            "visibility": "private",
+            "image": {
+              "kind": "legacy_public",
+              "src": "/fixture-art/X-1000x1250.svg",
+              "width": 1000,
+              "height": 1250
+            },
+            "caption": "",
+            "createdAt": "2026-07-12T04:00:00.000Z",
+            "updatedAt": "2026-08-09T01:00:00.123456Z",
+            "viewCount": 17,
+            "artist": {
+              "displayName": "Mara Vale",
+              "avatar": null,
+              "subaccountId": "9601"
+            }
+          }
+        ],
+        "nextCursor": null,
+        "meta": {
+          "loaded": 6,
+          "pageSize": 24,
+          "series": null
+        }
+      }
+    },
+    {
+      "path": "/verses/9700/resources",
+      "method": "get",
+      "params": {
+        "scope_type": "verse"
+      },
+      "response": {
+        "ok": true,
+        "resources": [
+          {
+            "id": "res-statement",
+            "resource_type": "text",
+            "title": "Wall Statement",
+            "description": "Exhibition statement.",
+            "url": null,
+            "visibility": "owner_only",
+            "metadata": {
+              "body": "Statement body for the wall."
+            }
+          },
+          {
+            "id": "res-press",
+            "resource_type": "link",
+            "title": "Press Link",
+            "description": "A public press link.",
+            "url": "https://example.com/press",
+            "visibility": "public",
+            "metadata": {}
+          },
+          {
+            "id": "res-kit",
+            "resource_type": "pdf",
+            "title": "Press Kit",
+            "description": "Images, captions and a short biography.",
+            "url": null,
+            "visibility": "public",
+            "metadata": {}
+          },
+          {
+            "id": "res-cred",
+            "resource_type": "file",
+            "title": "Credits.txt",
+            "description": "Full credit list.",
+            "url": null,
+            "visibility": "followers",
+            "metadata": {}
+          }
+        ],
+        "viewer": {
+          "viewerCanManage": true,
+          "canManage": true,
+          "canCreate": true
+        }
+      }
+    },
+    {
+      "path": "/verses/settings",
+      "method": "get",
+      "params": {
+        "verseType": "self_verse",
+        "verseId": 9700
+      }
+    },
+    {
+      "path": "/verses/9700/operational-telemetry",
+      "method": "get",
+      "params": {
+        "scope": "analytics",
+        "window": "7d"
+      },
+      "response": {
+        "telemetry": {
+          "available": true,
+          "scope": "analytics",
+          "window": "7d",
+          "historyStartsAt": "2026-10-26T12:00:00.000Z",
+          "retention": {
+            "eventsDays": 90,
+            "hourlyDays": 400,
+            "dailyDays": 1095,
+            "slicedDays": 400
+          },
+          "dimensions": [],
+          "rows": [
+            {
+              "metricKey": "activity.requests",
+              "label": "Recorded activity",
+              "family": "activity",
+              "kind": "counter",
+              "bucket": {
+                "kind": "hour",
+                "start": "2026-10-26T12:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "events": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "unique_actors": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "succeeded": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "failed": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "degraded": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "unavailable": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "last_successful_at": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "last_failure_at": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                }
+              },
+              "sampleCount": {
+                "state": "unavailable",
+                "reason": "not_computed"
+              },
+              "firstEventAt": null,
+              "lastEventAt": null,
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2027-11-30T12:00:00.000Z"
+            },
+            {
+              "metricKey": "entity.series.count",
+              "label": "Series",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "entity.series.count",
+              "label": "Series",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "entity.works.count",
+              "label": "Works",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 2
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "entity.works.count",
+              "label": "Works",
+              "family": "entity",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 2
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.actionable",
+              "label": "Reports needing you",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.actionable",
+              "label": "Reports needing you",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.escalated",
+              "label": "Reports passed up",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.escalated",
+              "label": "Reports passed up",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.open",
+              "label": "Reports waiting",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.open",
+              "label": "Reports waiting",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.resolved",
+              "label": "Reports dealt with",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.resolved",
+              "label": "Reports dealt with",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "moderation.reports.reviewing",
+              "label": "Reports being looked at",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "moderation.reports.reviewing",
+              "label": "Reports being looked at",
+              "family": "moderation",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 0
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.access_requests.pending",
+              "label": "Channel requests waiting",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                }
+              },
+              "sampleCount": {
+                "state": "not_applicable",
+                "reason": "recipe_declares_no_such_entity"
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.access_requests.pending",
+              "label": "Channel requests waiting",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                }
+              },
+              "sampleCount": {
+                "state": "not_applicable",
+                "reason": "recipe_declares_no_such_entity"
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.access_requests.total",
+              "label": "Requests to join a channel",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                }
+              },
+              "sampleCount": {
+                "state": "not_applicable",
+                "reason": "recipe_declares_no_such_entity"
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.access_requests.total",
+              "label": "Requests to join a channel",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                }
+              },
+              "sampleCount": {
+                "state": "not_applicable",
+                "reason": "recipe_declares_no_such_entity"
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.activity.last_at",
+              "label": "Last time something happened",
+              "family": "platform",
+              "kind": "timestamp",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1792832400000
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.activity.last_at",
+              "label": "Last time something happened",
+              "family": "platform",
+              "kind": "timestamp",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 1792832400000
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.members.active",
+              "label": "People here",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.members.active",
+              "label": "People here",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 3
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.pins.total",
+              "label": "Pinned items",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                }
+              },
+              "sampleCount": {
+                "state": "not_applicable",
+                "reason": "recipe_declares_no_such_entity"
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.pins.total",
+              "label": "Pinned items",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                }
+              },
+              "sampleCount": {
+                "state": "not_applicable",
+                "reason": "recipe_declares_no_such_entity"
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.posts.likes",
+              "label": "Likes on works",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 6
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.posts.likes",
+              "label": "Likes on works",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "ok",
+                  "value": 6
+                }
+              },
+              "sampleCount": {
+                "state": "ok",
+                "value": 1
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.posts.total",
+              "label": "Posts",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                }
+              },
+              "sampleCount": {
+                "state": "not_applicable",
+                "reason": "recipe_declares_no_such_entity"
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.posts.total",
+              "label": "Posts",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                }
+              },
+              "sampleCount": {
+                "state": "not_applicable",
+                "reason": "recipe_declares_no_such_entity"
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            },
+            {
+              "metricKey": "platform.rooms.active",
+              "label": "Rooms open",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "current",
+                "start": "1970-01-01T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                }
+              },
+              "sampleCount": {
+                "state": "not_applicable",
+                "reason": "recipe_declares_no_such_entity"
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": null
+            },
+            {
+              "metricKey": "platform.rooms.active",
+              "label": "Rooms open",
+              "family": "platform",
+              "kind": "gauge",
+              "bucket": {
+                "kind": "day",
+                "start": "2026-10-26T00:00:00.000Z"
+              },
+              "coordinate": {
+                "kind": "verse",
+                "key": "all"
+              },
+              "sliced": false,
+              "values": {
+                "value": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                }
+              },
+              "sampleCount": {
+                "state": "not_applicable",
+                "reason": "recipe_declares_no_such_entity"
+              },
+              "firstEventAt": "2026-10-26T12:00:00.000Z",
+              "lastEventAt": "2026-10-26T12:00:00.000Z",
+              "recomputedAt": "2026-10-26T12:00:00.000Z",
+              "retainUntil": "2029-10-25T00:00:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/rora/main/verses/9700/engagement-settings",
+      "method": "get",
+      "response": {
+        "commentsMembersOnly": false
+      }
+    },
+    {
+      "path": "/verses/9700/operational-telemetry/command-results",
+      "method": "post",
+      "body": {
+        "commandId": "showcase:edit-statement",
+        "intent": "SHOWCASE_RUNTIME_ACTION",
+        "correlationId": "cmd-mvqyy49t-1-yq0eus",
+        "state": "accepted",
+        "reason": null,
+        "durationMs": 27
+      }
+    }
+  ],
+  "textAdjust": "100%",
+  "at": "2026-10-27T17:38:07.525Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/gallery-homerail-whitecube-owner-v2?reset=1&verse=gallery-homerail-whitecube-owner-v2",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 508,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "TEXTAREA",
+    "rect": {
+      "x": 16,
+      "y": 268.0625,
+      "width": 382,
+      "height": 96,
+      "top": 268.0625,
+      "right": 398,
+      "bottom": 364.0625,
+      "left": 16
+    },
+    "outline": "3px none rgb(14, 14, 15)",
+    "boxShadow": "rgba(232, 234, 240, 0.16) 0px 0px 0px 3px"
+  },
+  "body": "White Cube homeRail V2\nWall statement\n\nIntroduce this gallery. Leaving this blank uses your Verse description.\n\nStatement\n\n77/100 \u00b7 Closing keeps your draft.",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 4,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 48,
+        "bottom": 98,
+        "left": 4
+      }
+    },
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "Paintings and works on paper from a coastal studio. iPhone candidate checked.",
+      "value": "Paintings and works on paper from a coastal studio. iPhone candidate checked.",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 268.0625,
+        "width": 382,
+        "height": 96,
+        "top": 268.0625,
+        "right": 398,
+        "bottom": 364.0625,
+        "left": 16
+      }
+    },
+    {
+      "label": "Close statement and keep draft",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 16,
+        "y": 419.75,
+        "width": 66,
+        "height": 44,
+        "top": 419.75,
+        "right": 82,
+        "bottom": 463.75,
+        "left": 16
+      }
+    },
+    {
+      "label": "Save statement",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 92,
+        "y": 419.75,
+        "width": 66,
+        "height": 44,
+        "top": 419.75,
+        "right": 158,
+        "bottom": 463.75,
+        "left": 92
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/legal/consent-status"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/settings"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/resolve/gallery-homerail-whitecube-owner-v2"
+    },
+    {
+      "method": "GET",
+      "path": "/rora/main/me"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/9700/recipeState"
+    },
+    {
+      "method": "GET",
+      "path": "/verses/settings"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/I-1600x900.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/II-900x1400.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/III-1200x1200.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/IV-1400x1000.svg"
+    },
+    {
+      "method": "FIXTURE_ART_BYTES",
+      "path": "/fixture-art/X-1000x1250.svg"
+    },
+    {
+      "method": "POST",
+      "path": "/verses/9700/operational-telemetry/command-results"
+    }
+  ],
+  "blocked": [
+    "/rora/main/settings"
+  ]
+}

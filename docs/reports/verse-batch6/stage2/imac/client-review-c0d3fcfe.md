@@ -1,5 +1,7 @@
 # Corrected candidate c0d3fcfe — independent iPhone review checkpoint
 
+**Retry a2 completed:** [physical delta review](client-review-c0d3fcfe-physical.md) records the scoped REVIEW-PASS, two development installs, exact preservation and remaining limits. The earlier blocked attempt below is retained unchanged as history.
+
 Task `imac-review-client`, execution `imac-mvqmhsln-g9t58`, cause #1006 `3c441b65-aefc-458f-bb6e-76d9f87eee5a`. Exact candidate **c0d3fcfe87218dab71cf06289ac8adc9772bcf5c**, product **e4666d7c4431f32ec3526dc22dd2951852837e6c**, delta from **411d40c7490cbd5a4d65026f194eb1ff655f522c**. Full source fetched from origin into `.b6-builds/client-review-c0d3fcfe`; review documents remain on `ios/verse-b6-s2`. No shared-client or native product edits.
 
 **BLOCKED on iPhone UI Automation authorization. Source and isolated correction review passes; the physical delta is not certified. This is not a client-review pass, installed candidate receipt, or owner acceptance.**

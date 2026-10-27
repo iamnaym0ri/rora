@@ -1,0 +1,47 @@
+{
+  "source": "c0d3fcfe87218dab71cf06289ac8adc9772bcf5c",
+  "retainedFailures": [
+    {
+      "script": "retry-statement.py",
+      "failure": "Native query edit differs: ''",
+      "classification": "unchanged-code focus observation; CP09-IOS-SEARCH-FOCUS-01 proposed P2; no Save replay",
+      "recovery": "fresh inspection; empty field re-tap; finish only fresh entry"
+    },
+    {
+      "script": "retry-studio-back.py",
+      "failure": "expected panel input after clean edge; actual Studio remained",
+      "classification": "incorrect test expectation: unchanged overlayOpen policy forbids swipe start on modal",
+      "recovery": "explicit Close and modal isolation tested; raw failed screenshot retained"
+    },
+    {
+      "script": "retry-preordinary.py",
+      "failure": "expected 100% textAdjust, observed auto",
+      "classification": "harness assumption; original OS50% bridge projects auto",
+      "recovery": "allowed exact default auto; OS restoration evidence unchanged; no install had occurred"
+    },
+    {
+      "script": "ordinary-final.py",
+      "failure": "expected remembered route starts /main/",
+      "classification": "harness assumption; ordinary resumes own profile",
+      "recovery": "fresh native screenshot then one safe Feed tap; no reinstall"
+    }
+  ],
+  "helperCorrection": "selector() in carried phone.py had malformed extra predicate; repaired report helper only before first delta input",
+  "deferred": [
+    {
+      "id": "CP09-IOS-SEARCH-FOCUS-01",
+      "canonical": "UX-ALL-SRCH-01",
+      "severity": "P2",
+      "stateProposed": "deferred-with-disposition",
+      "owner": "android/coordinator next substantive presentation work"
+    },
+    {
+      "id": "CP09-IOS-LIGHT-ACTION-01",
+      "canonical": "UX-S-recipe-01/02",
+      "severity": "P2",
+      "stateProposed": "deferred-with-disposition",
+      "owner": "android/coordinator next substantive presentation work",
+      "sourceEqualCe76": true
+    }
+  ]
+}

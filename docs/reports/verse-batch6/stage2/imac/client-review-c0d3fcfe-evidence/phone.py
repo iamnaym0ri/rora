@@ -48,7 +48,7 @@ def tap(expression, perform=True):
  raise Exception('Target not reached')
 def label(s):return '[...document.querySelectorAll("button")].find(e=>e.getAttribute("aria-label")==='+json.dumps(s)+'&&e.getBoundingClientRect().height&&!e.closest("[inert]"))'
 def text(s):return '[...document.querySelectorAll("button,[role=tab]")].find(e=>e.textContent.trim()==='+json.dumps(s)+'&&e.getBoundingClientRect().height&&!e.closest("[inert]"))'
-def selector(s):return 'document.querySelector('+json.dumps(s)+'&&e.getBoundingClientRect().height&&!e.closest("[inert]"))'
+def selector(s):return 'document.querySelector('+json.dumps(s)+')'
 _scale_value=None
 def scale(value):
  global _scale_value
