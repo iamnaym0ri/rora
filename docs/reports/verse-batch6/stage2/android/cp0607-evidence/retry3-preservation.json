@@ -1,0 +1,35 @@
+{
+  "execution": "android-mvptw2ky-g9ngd.a3",
+  "beforeAt": "2026-10-27T00:46:01.295Z",
+  "afterAt": "2026-10-27T00:49:32.249Z",
+  "accountIds": [
+    "30"
+  ],
+  "route": "/profile/mr.jj",
+  "drafts": 0,
+  "actions": 0,
+  "unchanged": [
+    "route",
+    "accountIds",
+    "journalHash",
+    "rows",
+    "localStorage",
+    "scripts",
+    "cookieCount",
+    "cookieValuesHash",
+    "cookies"
+  ],
+  "installedApkSha256": "26a74c0fe0a2979028fb1a62bc0eb982e62c002797d9558790da1d6215270622",
+  "lastUpdateTime": "2026-10-26 17:05:31",
+  "checkGo": {
+    "reason": "not paused, batch active, action allowed for this task",
+    "action": "android-build",
+    "go": true
+  },
+  "buildRan": true,
+  "apkProduced": false,
+  "installRan": false,
+  "phoneGestures": 0,
+  "lock": "none acquired, read-only inspection",
+  "adbForwards": []
+}

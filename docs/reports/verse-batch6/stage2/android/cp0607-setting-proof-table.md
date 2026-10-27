@@ -6,6 +6,8 @@
 
 Source abbreviations, relative to `rora-frontend/src/`:
 
+Retry a3 delta on product7817cd69: Overview Create now selects the existing declared operations instead of recipe IDs; F06 proves the same enabled command set on all3compiled recipes and disabled negatives. Confirmed comments recovery now invalidates Main's existing cache/event after the fresh read, as acknowledged writes already did; F06 proves confirmed/unknown branches with no resend. F06 now46/46; previous60 unchanged CP05 assertions/27browser captures carry their scope. Gate isolation17/operations18 pass, freeze9453/9526 FAIL (CP03-FREEZE-07). No P row advanced. [Request](cp0607-freeze-request.md).
+
 - **INFO** `commands/commandInformation.js`, `blocks/features/commandPanelInsightsSection.jsx`, `commands/useOperationalTelemetry.js`.
 - **PANEL** `blocks/features/commandPanelBlock.jsx`; **SETUP** `commands/pages/CommandSetupPage.jsx`; **ABOUT** `blocks/features/commandPanelAudienceSections.jsx`.
 - **CONTROL** `blocks/features/commandPanelOperationalSections.jsx`, `commandPanelControlSurface.jsx`, `commands/controlRecovery.js`.

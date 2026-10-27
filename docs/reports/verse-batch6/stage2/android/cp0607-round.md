@@ -1,8 +1,14 @@
 # CP-06/07 increment 4 — Android implementation and proof
 
-26 Oct 2026. Task `android-incorporate-server`, execution `android-mvptw2ky-g9ngd`, retry a2. Client base `755fc0508d7913c6d3e18ad94a4e54aab6281685`; exact server-source #934 `511c70a02ef1f4a527cce81de9d05af6d54a729d`, merged as `4300c908748f20f4bfe63485f8262982f34c3f85`. Product checkpoint **2ec20a6d4702f65075d6a36c2224b1cada6262c3**. Publication adds checkpoint docs only. **BLOCKED by owner pause before build.** The implementation and table are not an installed or owner-accepted claim.
+26 Oct 2026. Task `android-incorporate-server`, execution `android-mvptw2ky-g9ngd`, retries a2/a3. Client base `755fc0508d7913c6d3e18ad94a4e54aab6281685`; exact server-source #934 `511c70a02ef1f4a527cce81de9d05af6d54a729d`, merged as `4300c908748f20f4bfe63485f8262982f34c3f85`. Family implementation **2ec20a6d4702f65075d6a36c2224b1cada6262c3**, latest product **7817cd69aa7e05e29a088b24f43e75af00ca709c**. Publication adds docs/evidence only. **Current: awaiting server freeze reconciliation CP03-FREEZE-07, not owner-blocked.** The implementation and table are not an installed or owner-accepted claim.
 
-## Build pause and exact next step
+## Current retry a3 — one family contract request
+
+The pause lifted; `check_go(android-build)` returned go:true. The ordinary build ran and stopped at isolation before APK production. Recipe identifiers in Overview shortcuts were a product defect, now replaced by selection from existing declared operations. Isolation17 and operations18/18 pass. The final freeze fails9453/9526:73 comparisons, including obsolete setup context and intended About/read inventory changes. The complete request and exact classification are in [cp0607-freeze-request.md](cp0607-freeze-request.md). No freeze regeneration or bypass. This family has not yet produced an APK.
+
+Confirmed comment-setting recovery now refreshes the existing Main cache/event; unknown recovery stays pending without resend. Latest focused tests46/46, including these two new cases, and ESLint0errors/0warnings. Earlier60 unchanged CP05 assertions and27 browser captures carry their original scope (no new combined106 run or physical claim). A16 ordinaryCP05/account30/session/drafts/actions unchanged; fresh sanitized comparison in `cp0607-evidence/retry3-preservation.json`. Next: server successor → gated build/A16 → one family client-round.
+
+## Historical retry a2 pause (resolved by retry a3)
 
 `check_go(android-build)` returned `go:false`, reason **"owner pause is in effect; checkpoint and end your turn"**. No build command, freeze run, fixture build or install was executed. There is therefore **no evidenced freeze-delta request** in this handoff. This is a paused checkpoint, not a consumable installed client-round. No automatic retry of the gate.
 
@@ -42,7 +48,7 @@ MAIN UI TOUCHED: none. VERSE DIRECTION: D1/D3/D4/D12 source/fixture progress thr
 
 ## Remaining limits
 
-Normal build gate and then A16 fixture/ordinary install, iMac adaptation, server round-contract and per-setting proof review remain before an increment4 client-round can be called installed. Migration1–5/stored-manifest refresh/E1 are server release dependencies. Full recipe editor device chains and Main projection observations remain explicitly unverified. CP09 assembles the family tables rather than rerunning unchanged history. Final candidate must postdate final server-source and ios-source. No owner acceptance/batch completion is claimed; release ends on standby under the owner rule.
+Server freeze reconciliation CP03-FREEZE-07, then the normal build gate and A16 fixture/ordinary install, iMac adaptation, server round-contract and per-setting proof review remain before an increment4 client-round can be called installed. Migration1–5/stored-manifest refresh/E1 are server release dependencies. Full recipe editor device chains and Main projection observations remain explicitly unverified. CP09 assembles the family tables rather than rerunning unchanged history. Final candidate must postdate final server-source and ios-source. No owner acceptance/batch completion is claimed; release ends on standby under the owner rule.
 
 CONTEXT FILE: `docs/batch6/agent-context/android.md` at the relay publication commit.
 
