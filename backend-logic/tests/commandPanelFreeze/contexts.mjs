@@ -12,6 +12,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { summarizeSetup } from "../../verseArch/recipes/setupSummary.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../../..");
@@ -192,6 +193,30 @@ function sampleRooms() {
   ];
 }
 
+// CP03-FREEZE-07 (S2-25, C6-S2-SETUP-SUMMARY): `setup_tasks` are recorded
+// COMPLETIONS (`task_key`, `completed_at`), never a to-do list, and the count
+// the panel shows is the server's `setup_summary`, sent to the canonical owner
+// only (`null` for everyone else). The earlier context passed one undone
+// `setup_tasks` row, a shape the server never sends. This is the same state
+// ("one step left") as the real serializer answers it: two declared steps, one
+// recorded completion, through `summarizeSetup` itself. The context serves
+// seven recipes, so its steps name no recipe command (`commandId: null` is a
+// shape the serializer allows); each recipe's real declared steps are proven
+// in tests/verseB6S2Increment4.test.mjs (SETUP-SUMMARY).
+const SETUP_DECLARED = Object.freeze([
+  { key: "first-task", label: "First step", commandId: null },
+  { key: "second-task", label: "Second step", commandId: null },
+]);
+const SETUP_RECORDED = Object.freeze([{ task_key: "second-task", completed_at: "2026-10-26T00:00:00.000Z" }]);
+export function setupState({ ownsVerse }) {
+  return {
+    setup_tasks: SETUP_RECORDED.map((row) => ({ ...row })),
+    setup_summary: ownsVerse
+      ? summarizeSetup({ declared: SETUP_DECLARED, progress: [], recorded: SETUP_RECORDED })
+      : null,
+  };
+}
+
 // PHASE 1 — `ownership` selects how the fixture expresses the viewer's relation
 // to the Verse, which the pre-Phase-1 context could not express at all:
 //   "legacy"  — a role string and nothing else. This is exactly what Phase 0a
@@ -253,7 +278,7 @@ export function buildContext({ recipeKey, layoutId, role, lifecycle, designAutho
     verseRooms: rooms,
     recipeState: {
       design_studio: designStudioDescriptor(designAuthority, recipeKey),
-      setup_tasks: [{ key: "first-task", completed: false }],
+      ...setupState({ ownsVerse: role.value === "owner" || ownership === "owner" || ownership === "drifted" }),
       access_requests: [],
     },
     recipeLiveContext: null,

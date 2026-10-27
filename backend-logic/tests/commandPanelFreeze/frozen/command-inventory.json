@@ -4802,9 +4802,11 @@
       "requiredCapability": null,
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_VERSE_INFO",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "about",
       "priority": 80,
       "telemetryKey": "command.global.verse_info",
       "badge": null,
@@ -4837,12 +4839,19 @@
       "capabilityGate": "verse",
       "intentResolves": true,
       "destinationShapes": [
-        "navigate"
+        "embedded"
       ],
-      "destinationSheets": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
       "verseNavLine": 3539,
-      "handlerBodyHash": "2ee2b6230cf504df",
-      "destinationComponents": [],
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelBlock",
+          "source": "blocks/features/commandPanelBlock.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -4863,7 +4872,7 @@
       "panelExecutable": true,
       "terminalAuthority": {
         "service": "client-only",
-        "enforces": "none — navigates to a manifest `settings` route the compiler does not emit"
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -7194,9 +7203,11 @@
       "requiredCapability": null,
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_VERSE_INFO",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "about",
       "priority": 80,
       "telemetryKey": "command.global.verse_info",
       "badge": null,
@@ -7229,12 +7240,19 @@
       "capabilityGate": "verse",
       "intentResolves": true,
       "destinationShapes": [
-        "navigate"
+        "embedded"
       ],
-      "destinationSheets": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
       "verseNavLine": 3539,
-      "handlerBodyHash": "2ee2b6230cf504df",
-      "destinationComponents": [],
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelBlock",
+          "source": "blocks/features/commandPanelBlock.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -7255,7 +7273,7 @@
       "panelExecutable": true,
       "terminalAuthority": {
         "service": "client-only",
-        "enforces": "none — navigates to a manifest `settings` route the compiler does not emit"
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -10245,9 +10263,11 @@
       "requiredCapability": null,
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_VERSE_INFO",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "about",
       "priority": 80,
       "telemetryKey": "command.global.verse_info",
       "badge": null,
@@ -10280,12 +10300,19 @@
       "capabilityGate": "verse",
       "intentResolves": true,
       "destinationShapes": [
-        "navigate"
+        "embedded"
       ],
-      "destinationSheets": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
       "verseNavLine": 3539,
-      "handlerBodyHash": "2ee2b6230cf504df",
-      "destinationComponents": [],
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelBlock",
+          "source": "blocks/features/commandPanelBlock.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -10306,7 +10333,7 @@
       "panelExecutable": true,
       "terminalAuthority": {
         "service": "client-only",
-        "enforces": "none — navigates to a manifest `settings` route the compiler does not emit"
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -14046,9 +14073,11 @@
       "requiredCapability": null,
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_VERSE_INFO",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "about",
       "priority": 80,
       "telemetryKey": "command.global.verse_info",
       "badge": null,
@@ -14081,12 +14110,19 @@
       "capabilityGate": "verse",
       "intentResolves": true,
       "destinationShapes": [
-        "navigate"
+        "embedded"
       ],
-      "destinationSheets": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
       "verseNavLine": 3539,
-      "handlerBodyHash": "2ee2b6230cf504df",
-      "destinationComponents": [],
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelBlock",
+          "source": "blocks/features/commandPanelBlock.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -14107,7 +14143,7 @@
       "panelExecutable": true,
       "terminalAuthority": {
         "service": "client-only",
-        "enforces": "none — navigates to a manifest `settings` route the compiler does not emit"
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -18109,9 +18145,11 @@
       "requiredCapability": null,
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_VERSE_INFO",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "about",
       "priority": 80,
       "telemetryKey": "command.global.verse_info",
       "badge": null,
@@ -18144,12 +18182,19 @@
       "capabilityGate": "verse",
       "intentResolves": true,
       "destinationShapes": [
-        "navigate"
+        "embedded"
       ],
-      "destinationSheets": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
       "verseNavLine": 3539,
-      "handlerBodyHash": "2ee2b6230cf504df",
-      "destinationComponents": [],
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelBlock",
+          "source": "blocks/features/commandPanelBlock.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -18170,7 +18215,7 @@
       "panelExecutable": true,
       "terminalAuthority": {
         "service": "client-only",
-        "enforces": "none — navigates to a manifest `settings` route the compiler does not emit"
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -21280,9 +21325,11 @@
       "requiredCapability": null,
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_VERSE_INFO",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "about",
       "priority": 80,
       "telemetryKey": "command.global.verse_info",
       "badge": null,
@@ -21315,12 +21362,19 @@
       "capabilityGate": "verse",
       "intentResolves": true,
       "destinationShapes": [
-        "navigate"
+        "embedded"
       ],
-      "destinationSheets": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
       "verseNavLine": 3539,
-      "handlerBodyHash": "2ee2b6230cf504df",
-      "destinationComponents": [],
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelBlock",
+          "source": "blocks/features/commandPanelBlock.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -21341,7 +21395,7 @@
       "panelExecutable": true,
       "terminalAuthority": {
         "service": "client-only",
-        "enforces": "none — navigates to a manifest `settings` route the compiler does not emit"
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true
@@ -24228,9 +24282,11 @@
       "requiredCapability": null,
       "danger": false,
       "requiresConfirmation": false,
-      "intent": "OPEN_VERSE_INFO",
-      "payloadShape": {},
-      "embeddedSection": null,
+      "intent": "OPEN_COMMAND_PANEL",
+      "payloadShape": {
+        "initialSection": "string"
+      },
+      "embeddedSection": "about",
       "priority": 80,
       "telemetryKey": "command.global.verse_info",
       "badge": null,
@@ -24263,12 +24319,19 @@
       "capabilityGate": "verse",
       "intentResolves": true,
       "destinationShapes": [
-        "navigate"
+        "embedded"
       ],
-      "destinationSheets": [],
+      "destinationSheets": [
+        "commandPanel"
+      ],
       "verseNavLine": 3539,
-      "handlerBodyHash": "2ee2b6230cf504df",
-      "destinationComponents": [],
+      "handlerBodyHash": "edfb6d6c3198855c",
+      "destinationComponents": [
+        {
+          "component": "CommandPanelBlock",
+          "source": "blocks/features/commandPanelBlock.jsx"
+        }
+      ],
       "destinationHttp": [],
       "panelControlSurface": null,
       "panelControlSection": null,
@@ -24289,7 +24352,7 @@
       "panelExecutable": true,
       "terminalAuthority": {
         "service": "client-only",
-        "enforces": "none — navigates to a manifest `settings` route the compiler does not emit"
+        "enforces": "none — reopens the panel on an embedded section; the section's own API calls carry the authority"
       },
       "knownDefects": [],
       "annotated": true

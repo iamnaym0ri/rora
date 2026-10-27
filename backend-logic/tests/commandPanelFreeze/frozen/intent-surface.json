@@ -1265,10 +1265,10 @@
       ],
       "line": 3539,
       "sheets": [],
-      "bodyHash": "2ee2b6230cf504df",
-      "bodyChars": 266,
+      "bodyHash": "9ac30f9162af350a",
+      "bodyChars": 320,
       "destinationShapes": [
-        "navigate"
+        "client-state"
       ],
       "surfacesOutcome": false,
       "returnsTypedResult": true,
@@ -2171,7 +2171,7 @@
       "openedByAnyIntent": true
     }
   ],
-  "emittedIntentCount": 81,
+  "emittedIntentCount": 80,
   "emittedIntentsWithoutCase": [],
   "crossReference": {
     "intentsWithNoCommand": [
@@ -2258,6 +2258,7 @@
       "OPEN_THREAD",
       "OPEN_TOS",
       "OPEN_USER_OVERLAY",
+      "OPEN_VERSE_INFO",
       "OPEN_VERSE_READER",
       "OPEN_VERSE_SETTINGS",
       "OPEN_VERSE_SETTINGS_SECTION",

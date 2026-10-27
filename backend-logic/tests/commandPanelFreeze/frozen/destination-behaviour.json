@@ -322,6 +322,10 @@
           },
           {
             "method": "GET",
+            "url": "/rora/main/verses/:x/engagement-settings"
+          },
+          {
+            "method": "GET",
             "url": "/verses/:x/channels/:x/analytics"
           },
           {
@@ -359,6 +363,10 @@
           {
             "method": "GET",
             "url": "/verses/archived"
+          },
+          {
+            "method": "PATCH",
+            "url": "/rora/main/verses/:x/engagement-settings"
           },
           {
             "method": "PATCH",
@@ -415,6 +423,7 @@
           "getVerseCommands",
           "groupCommands",
           "handlerFor",
+          "informationSections",
           "intentOutcome",
           "isCommandPanelEnabled",
           "isPanelExecutable",
@@ -530,8 +539,10 @@
         ],
         "viaClient": [],
         "viaImportedHelper": [
+          "attentionItems",
+          "can",
           "metricGridStyle",
-          "useMemo",
+          "quickCreateCommands",
           "useOperationalTelemetry",
           "useVerse"
         ]
@@ -688,6 +699,8 @@
         ],
         "viaClient": [],
         "viaImportedHelper": [
+          "can",
+          "declaredMetricBreakdowns",
           "metricGridStyle",
           "useMemo",
           "useOperationalTelemetry",
@@ -720,8 +733,10 @@
         ],
         "viaClient": [],
         "viaImportedHelper": [
-          "useCallback",
-          "useEffect",
+          "auditDisplay",
+          "can",
+          "useCommandPageBack",
+          "useCommandRead",
           "useState",
           "useVerse"
         ]
@@ -734,8 +749,8 @@
       "outcome": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
-        "busyState": true
+        "inlineError": true,
+        "busyState": false
       }
     },
     "recipe": {
