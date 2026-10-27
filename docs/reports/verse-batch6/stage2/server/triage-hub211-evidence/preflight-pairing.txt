@@ -1,0 +1,22 @@
+phone requests since deploy: 711 first 18:38:49 last 19:57:45
+all clients/UAs in window 19:30-19:58: [('b36e91', 'de7ed7'), ('b51987', 'de7ed7'), ('d696f8', '62f143')]
+OPTIONS from the phone whose matching request came late (>5 s) or never (within 120 s):
+   19:38:42.273 /verses/resolve/another-lay -> GET after 60.0 s (200, 382 ms)
+phone requests 19:43:00-19:44:30 (any path):
+   19:43:18.437 GET 200 875 /verses/211/channel-hub/wall-summary
+   19:43:19.447 POST 200 526 /verses/chat/presence/heartbeat
+   19:43:20.083 GET 304 566 /verses/chat/messages
+   19:43:48.359 GET 200 811 /verses/211/channel-hub/wall-summary
+   19:43:49.491 POST 200 571 /verses/chat/presence/heartbeat
+   19:43:50.118 GET 304 611 /verses/chat/messages
+   19:44:18.211 GET 200 654 /verses/211/channel-hub/wall-summary
+   19:44:19.470 POST 200 538 /verses/chat/presence/heartbeat
+   19:44:20.002 GET 304 499 /verses/chat/messages
+phone requests 19:38:39-19:39:45 (any path):
+   19:38:39.120 GET 200 317 /rora/main/verses/engagement
+   19:38:39.227 GET 200 670 /rora/main/inbox/v2/unread-count
+   19:38:42.273 OPTIONS 204 8 /verses/resolve/another-lay
+   19:38:42.516 POST 200 258 /rora/realtime/v1/subscriptions
+   19:38:42.581 GET 200 4742 /rora/realtime/v1/stream
+   19:39:42.311 GET 200 382 /verses/resolve/another-lay
+window non-OPTIONS latency ms: p50 455 p95 1279 max 900000

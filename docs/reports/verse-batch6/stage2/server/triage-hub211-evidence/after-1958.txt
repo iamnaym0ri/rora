@@ -1,0 +1,6 @@
+rows 19:58->now 354 20:31:23 status {200: 312, 204: 39, 401: 2, 404: 1}
+5xx since deploy (all rows fetched): 0 of 1834 from 18:38:49
+phone-UA rows after 19:58: 157 {'OPTIONS': 16, 'POST': 34, 'GET': 107}
+non-stream latency after 19:58 p50/p95/max ms: 457 971 2004
+phone OPTIONS after 19:58 with a late or missing follow-up: 0
+phone sources after 19:58: [('b36e91', False), ('b51987', True)]

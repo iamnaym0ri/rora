@@ -1,0 +1,21 @@
+source ('b36e91', 'IPv4', 'de7ed7') rows 711 methods {'GET': 463, 'POST': 98, 'OPTIONS': 150} first 18:38:49 last 19:57:45
+source ('6ead70', 'IPv6', '62f143') rows 195 methods {'GET': 157, 'POST': 38} first 18:38:49 last 19:20:32
+source ('b36e91', 'IPv4', '545ea5') rows 4 methods {'GET': 4} first 18:38:55 last 19:09:02
+source ('d696f8', 'IPv6', '62f143') rows 539 methods {'OPTIONS': 123, 'GET': 350, 'POST': 66} first 18:39:13 last 19:57:47
+source ('1058eb', 'IPv6', 'de7ed7') rows 5 methods {'OPTIONS': 5} first 18:41:04 last 19:01:32
+source ('b36e91', 'IPv4', '07d1d5') rows 7 methods {'GET': 7} first 18:57:12 last 19:09:31
+source ('26196f', 'IPv6', 'de7ed7') rows 14 methods {'OPTIONS': 3, 'GET': 9, 'POST': 2} first 19:04:28 last 19:04:30
+source ('b51987', 'IPv6', 'de7ed7') rows 5 methods {'OPTIONS': 2, 'GET': 3} first 19:30:57 last 19:34:30
+rows from the second same-UA source (b51987), 19:30-19:58:
+   19:30:57.496 OPTIONS 204 4 /rora/main/me
+   19:30:57.783 OPTIONS 204 2 /rora/main/me
+   19:30:58.423 GET 200 126 /rora/main/me
+   19:30:58.772 GET 200 88 /rora/main/me
+   19:34:30.669 GET 200 117 /rora/main/me
+IPv6 preflight-only source 1058eb and what followed on any phone path within 3 s:
+   18:41:04.127 OPTIONS /rora/main/messages/unread-summary -> [('18:41:04.371', 'OPTIONS', '1058eb'), ('18:41:04.570', 'OPTIONS', 'b36e91'), ('18:41:05.375', 'GET', 'b36e91')]
+   18:41:04.371 OPTIONS /rora/main/messages/unread-summary -> [('18:41:04.570', 'OPTIONS', 'b36e91'), ('18:41:05.375', 'GET', 'b36e91')]
+   19:01:31.905 OPTIONS /rora/main/me -> [('19:01:32.841', 'OPTIONS', 'b36e91'), ('19:01:33.272', 'GET', 'b36e91')]
+   19:01:31.906 OPTIONS /rora/main/push/badge -> [('19:01:32.235', 'OPTIONS', '1058eb'), ('19:01:32.411', 'OPTIONS', 'b36e91'), ('19:01:33.654', 'GET', 'b36e91')]
+   19:01:32.235 OPTIONS /rora/main/push/badge -> [('19:01:32.411', 'OPTIONS', 'b36e91'), ('19:01:33.654', 'GET', 'b36e91')]
+phone-UA rows from any IPv6 source between 19:35 and 19:58: []
