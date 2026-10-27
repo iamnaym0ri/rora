@@ -33,9 +33,11 @@ if (variant === 'long') data.resources[0].title = 'Alexandria Montgomery-Winterb
 if (variant === 'pending') { data.pending = wire('resources.list.pending-mine').body.pendingMine; data.visuals.pending = wire('design.visuals.read.checking').body.pending; }
 if (variant === 'admission-states') data.pending = ['not_queued','queued','decided','withdrawn',null].map((state,index) => ({id:`admission-${index}`,title:`Upload ${index+1}`, ...(state ? { admission:{state} } : {}) }));
 if (variant === 'refused') data.visuals.pending = wire('design.visuals.read.refused').body.pending;
+if (variant === 'image-awaiting-review') data.visuals.pending = { hero: { admission: { state: 'awaiting_review' } } };
+if (variant === 'image-empty') data.visuals = { showcase: {}, pending: {} };
 data.services.available = data.services.available.map(item => ({ ...item, ownerManaged: true, summary: 'Helps staff review concerns.', classLabels: [] }));
 const proof = window.__CP05_FIXTURE__ = { data, requests: [], events: [], operations: () => recoveryStore.entries(account, 'command:') };
-const operationResults = new Map(); let lostOnce = false;
+const operationResults = new Map(); let lostOnce = false, visualReads = 0;
 if (variant === 'stored-no-file') { const resource = wire('resources.operation.not-queued').body.operation.resource; data.resources.unshift(resource); operationResults.set('fixture-stored', resource); }
 if (variant === 'unknown-verse-restore') data.archived = [{ verse_id: 71, name: 'Fixture community', status: 'archived' }];
 window.addEventListener('rora:resource-changed', event => proof.events.push(event.detail));
@@ -73,8 +75,14 @@ axios.defaults.adapter = async config => {
   }
   if (url.includes('/design/visuals')) {
     if (tier !== 'owner') return reply('design.visuals.refused.permission');
-    if (method === 'get' && variant === 'image-read-failed') fail(503, { code: 'SERVICE_UNAVAILABLE' });
-    if (method === 'get' && variant === 'image-not-found') fail(404, { code: 'NOT_FOUND' });
+    if (method === 'get') {
+      visualReads++;
+      // Native Retry is the only way to advance these reads. No real network changes.
+      if (visualReads <= 2 && variant === 'image-read-failed') fail(503, { code: 'SERVICE_UNAVAILABLE' });
+      if (visualReads === 1 && variant === 'image-not-found') fail(404, { code: 'NOT_FOUND' });
+      if (visualReads === 1 && variant === 'image-network') throw new Error('Synthetic network failure');
+      if (visualReads === 1 && variant === 'image-unknown') return ok({ unexpected: true });
+    }
     if (method === 'get') return ok(data.visuals);
     if (method === 'patch') {
       if (variant === 'conflict') fail(409, { code: 'VISUAL_SLOT_CHANGED', currentUrl: image });

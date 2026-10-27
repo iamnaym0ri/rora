@@ -220,12 +220,12 @@ export function destructiveActionSeverity(action) {
   return COPY[action]?.severity || "elevated";
 }
 
-function confirmationActionPresentation(action) {
+function confirmationActionPresentation(action, context = {}) {
   const entry = COPY[action];
   if (!entry) return null;
   return {
     presentation: entry.presentation || "consequence",
-    confirmLabel: entry.confirmLabel || null,
+    confirmLabel: context.confirmLabel || entry.confirmLabel || null,
     cancelLabel: entry.cancelLabel || "Cancel",
   };
 }
@@ -291,7 +291,7 @@ export function isConfirmationOpen() {
 export async function confirmDestructive(action, context = {}) {
   const prompt = destructiveActionPrompt(action, context);
   if (!prompt) return false;
-  const presentation = confirmationActionPresentation(action);
+  const presentation = confirmationActionPresentation(action, context);
 
   // SINGLE FLIGHT. `window.confirm` blocked the main thread, so a second
   // destructive command could not be issued while one was open. A React dialog

@@ -239,7 +239,7 @@ export function CommandPanelAudienceHomeSection({
     const pending = leaveOperation.current();
     if (leaving || (pending && retry !== true) || leaveReceipt || !actor?.hasStanding || actor?.isCanonicalOwner) return;
     if (retry === true && !pending) return;
-    const proceed = retry === true || await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_LEAVE, { name: facts.name });
+    const proceed = retry === true || await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_LEAVE, { name: facts.name, confirmLabel: `Leave ${facts.name || 'this Verse'}` });
     if (!proceed) {
       onSurfaceResult?.(cancelled({ message: "No change made." }));
       return;

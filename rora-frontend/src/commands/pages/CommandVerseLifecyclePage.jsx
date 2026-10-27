@@ -50,7 +50,7 @@ export default function CommandVerseLifecyclePage({ verseId, verseName, actor })
     if (flight.current || op.current() || read.state !== 'ready') return;
     flight.current = true;
     try {
-      if (action === 'archive' && !await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE, { name })) return;
+      if (action === 'archive' && !await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE, { name, confirmLabel: `Archive ${name || 'this Verse'}` })) return;
       setBusy(true); setNotice('');
       if (!await op.begin({ action, id, body: {} })) { setNotice('No request was sent. This device couldn’t keep the pending change.'); return; }
       const response = action === 'archive'

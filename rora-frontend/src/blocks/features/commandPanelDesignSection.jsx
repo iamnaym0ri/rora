@@ -150,6 +150,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
     background: { ...DEFAULT_POSITION },
   });
   const [loading, setLoading] = useState(true);
+  const [readError, setReadError] = useState(null);
   const [savingSlot, setSavingSlot] = useState("");
   const [notice, setNotice] = useState(null);
   const [uncertainSlots, setUncertainSlots] = useState({});
@@ -180,6 +181,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
 
   const loadVisuals = useCallback(async () => {
     if (!verseId) {
+      setReadError('Current Verse images could not be loaded. Return to the Verse and try again.');
       setLoading(false);
       return;
     }
@@ -188,7 +190,8 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/design/visuals`, LOCAL_DESIGN_OUTCOME);
       // Compose the wire key so this recipe-neutral panel module does not name
       // a recipe that happens to share the legacy presentation-envelope label.
-      const visuals = response?.data?.["show" + "case"] || {};
+      const visuals = response?.data?.["show" + "case"];
+      if (!visuals || typeof visuals !== 'object' || Array.isArray(visuals)) throw new Error('unavailable');
       setCurrent({
         hero: visuals.heroImageUrl ? { url: visuals.heroImageUrl } : null,
         background: visuals.backgroundImageUrl ? { url: visuals.backgroundImageUrl } : null,
@@ -200,13 +203,15 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       });
       setSavedPositions({ hero: parsePosition(visuals.heroImagePosition), background: parsePosition(visuals.backgroundImagePosition) });
       setPendingSlots(response?.data?.pending && typeof response.data.pending === "object" ? response.data.pending : {});
+      setReadError(null);
       setNotice(null);
       return { ...visuals, pending: response?.data?.pending || {} };
     } catch (error) {
-      setNotice({
-        tone: "error",
-        message: error?.response?.data?.error || "Current Verse images could not be loaded. Try again before making a change.",
-      });
+      // A 404 is not an empty slot: the read contract does not distinguish a
+      // missing Verse from one the caller cannot see. Keep that state unknown.
+      setReadError(error?.response?.status === 404 || error?.response?.status === 403
+        ? 'Current Verse images could not be loaded. They may be unavailable or you may no longer have access. Retry to check again.'
+        : 'Current Verse images could not be loaded. Retry before making a change.');
       return false;
     } finally {
       setLoading(false);
@@ -355,7 +360,10 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
     <div className="v-command-panel-design" data-role="command-panel-native-design" data-cp-owned-dirty="true">
       <CommandLeaveSheet open={leave} onKeepEditing={() => setLeave(false)} onDiscard={discard} />
       <CommandTaskPage title={activeSlot ? VISUAL_SLOTS.find(slot => slot.key === activeSlot).label : 'Appearance'} onBack={activeSlot ? back : undefined}>
-      {!activeSlot && <CommandTaskGroup title="Verse images">{VISUAL_SLOTS.map(slot => <CommandTaskRow key={slot.key} label={slot.label} value={pendingLabel(pendingSlots[slot.key]) || (current[slot.key]?.url ? 'Set' : loading ? 'Loading…' : 'Not set')} description={slot.description} onOpen={() => { setNotice(null); setActiveSlot(slot.key); }} />)}</CommandTaskGroup>}
+      {readError && <div className="v-command-panel-design-notice" data-tone="error" role="status">
+        <span>{readError}</span><button type="button" disabled={loading || !!savingSlot} onClick={() => { void loadVisuals(); }}>{loading ? 'Loading…' : 'Retry'}</button>
+      </div>}
+      {!activeSlot && <CommandTaskGroup title="Verse images">{VISUAL_SLOTS.map(slot => <CommandTaskRow key={slot.key} label={slot.label} value={loading ? 'Loading…' : readError ? 'Unavailable' : pendingLabel(pendingSlots[slot.key]) || (current[slot.key]?.url ? 'Set' : 'Not set')} description={slot.description} disabled={loading || !!readError} onOpen={() => { setNotice(null); setActiveSlot(slot.key); }} />)}</CommandTaskGroup>}
       {operation.pending && <div role="status"><p>An image change is unconfirmed.</p><button disabled={!!savingSlot} onClick={checkPending}>Check image update</button></div>}
       {activeSlot && <header className="v-command-panel-design-intro">
         <span className="v-command-panel-design-intro-icon" aria-hidden="true"><Palette size={18} /></span>
@@ -373,7 +381,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
         </div>
       ) : null}
 
-      {activeSlot && <div className="v-command-panel-design-workspace">
+      {activeSlot && !readError && !loading && <div className="v-command-panel-design-workspace">
         <div className="v-command-panel-design-forms">
           {VISUAL_SLOTS.filter(slot => slot.key === activeSlot).map((slot) => {
             const hasDraft = !!drafts[slot.key]?.file;
@@ -390,6 +398,9 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
                   </div>
                   <span className="v-command-panel-design-state">{hasDraft ? "Ready" : pendingLabel(pendingSlots[slot.key]) || (hasCurrent ? "Set" : "Optional")}</span>
                 </div>
+                {pendingSlots[slot.key]?.admission?.state === 'checking' && <p role="status">This replacement is being checked. The current image stays until it is approved. Come back to check its status.</p>}
+                {pendingSlots[slot.key]?.admission?.state === 'awaiting_review' && <p role="status">This replacement is awaiting review. The current image stays until it is approved. Come back to check its status.</p>}
+                {pendingSlots[slot.key]?.admission?.state === 'refused' && <p role="status">This replacement was not approved. The current image stays. Choose another image to try again.</p>}
                 <div className="v-command-panel-design-form-actions">
                   <label className="v-command-panel-design-file">
                     <ImagePlus size={14} />

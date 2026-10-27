@@ -26,6 +26,8 @@ const links = {
   'Showcase Promenade':'verse=gallery-homerail-whitecube-owner-v2&layout=showcase.layout.promenade.v1',
   'Roles duplicate':'family=cp04&variant=role-duplicate', 'Role removed':'family=cp04&variant=assignment-unknown',
   'Images failed':'family=cp05&page=appearance&variant=image-read-failed','Images missing':'family=cp05&page=appearance&variant=image-not-found',
+  'Images network':'family=cp05&page=appearance&variant=image-network','Images unknown':'family=cp05&page=appearance&variant=image-unknown',
+  'Images awaiting review':'family=cp05&page=appearance&variant=image-awaiting-review','Images empty':'family=cp05&page=appearance&variant=image-empty',
   'Resource packs':'family=cp05',
 };
 for(const [recipe,verse] of Object.entries({Reader:'reading-room-0',Hub:'foundry-switchboard',Showcase:'gallery-homerail-whitecube-owner-v2'}))
