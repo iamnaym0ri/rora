@@ -419,15 +419,10 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     setComposer({ mode: 'statement' });
     resetScroll();
   }, [canEditWallIdentity, setComposer, resetScroll]);
-  const onStatementSaved = useCallback((tagline) => {
-    // The keyed PATCH confirmed this exact raw value. Keep it separate from
-    // runtime.identity.statement, which may contain the description fallback.
-    // Updating the existing Verse projection also survives a host remount;
-    // durable unsaved editor drafts still take precedence when reopened.
-    verse.applyVerseUpdate?.({ builder_config: {
-      ...(verse.rawPayload?.verse?.builder_config ?? verse.rawPayload?.builder_config ?? {}),
-      tagline,
-    } });
+  const onStatementSaved = useCallback((updatedVerse) => {
+    // The response's compiled projection is authoritative; the raw statement
+    // remains distinct from runtime.identity.statement's description fallback.
+    verse.applyVerseUpdate?.(updatedVerse);
     setComposer(null);
     void refresh();
     void verse.refreshRecipeState?.({ quiet: true });
@@ -516,7 +511,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     activeSeriesFacet, activeWork, activeWorkError, artist, attachedResources,
     canEdit, canEditWallIdentity, canFeature, canManageMaterials, canPublish, canShare,
     closeCompose, composer, discussion, draftForWork, onStatementSaved,
-    statementValue: verse.rawPayload?.verse?.builder_config?.tagline ?? verse.rawPayload?.builder_config?.tagline ?? '',
+    statementValue: verse.rawPayload?.verse?.manifest?.builderSurface?.tagline ?? '',
     featured, fetchResources, goSection, hasMore, isOwnerView, isPublic,
     loadMore, loading, loadingMore, materialsLabel, navigate, newIdempotencyKey: sc.newIdempotencyKey,
     onComposerSaved, openAddMaterial, openCompose, openResource, openSeries, openWork,

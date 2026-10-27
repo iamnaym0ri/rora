@@ -15,6 +15,12 @@ const customRoles=[
 for(const v of data.variants){
   v.recipe=v.channelHub?'channel_hub':v.showcase?'showcase_wall':'reader';
   const manifest=compiled[v.recipe].manifest, entry=v.responses['/verses/enter/'+v.slug].data;
+  if(v.showcase){
+    // Real entry is the compiled runtime projection, without builder_config.
+    // Keep a separate frozen column only for the real admin/config row response.
+    v.frozenBuilderConfig=structuredClone(entry.verse.builder_config||{});
+    delete entry.verse.builder_config;
+  }
   // The inherited layout fixture omitted this canonical identity field.
   entry.subAcc.user_id=1001;
   if(tier!=='owner'){
@@ -68,6 +74,8 @@ axios.defaults.adapter=async c=>{
   if(p===`/rora/main/verses/${v.id}/join-request`)return ok({joinState:v.fixtureLeft?'joinable':'member',request:null,inDevelopment:false,firstGeneration:false});
   if(p.includes('/verses/enter/')&&v.fixtureLeft&&method==='post'){v.fixtureLeft=false;v.fixtureRejoined=true;}
   if(p.includes('/verses/enter/')&&(tier==='visitor'||tier==='revoked')&&!v.fixtureRejoined)fail(403,{code:'MEMBERSHIP_REQUIRED',message:'Join this Verse to enter.'});
+  if(v.showcase&&p.includes('/verses/enter/'))return ok(v.responses['/verses/enter/'+v.slug].data);
+  if(v.showcase&&p===base+'/showcase/runtime'&&method==='get')return ok(v.responses[p].data);
   if(p==='/rora/main/verses/leave'){
     v.fixtureLeft=true;v.fixturePersona=structuredClone(v.responses['/verses/enter/'+v.slug].data.subAcc);
     const deactivatedAt=new Date().toISOString(),canRejoinBefore=new Date(Date.now()+30*86400000).toISOString();
@@ -138,7 +146,13 @@ axios.defaults.adapter=async c=>{
   if(p.endsWith('/admin/config')&&method==='patch'){
     const b=body.builder_config||{};
     if(b.reader)Object.assign(runtime.identity,{title:b.reader.displayName,description:b.reader.description});
-    if(b.tagline!==undefined)runtime.identity.statement=b.tagline;
+    if(v.showcase&&b.tagline!==undefined){
+      const entry=v.responses['/verses/enter/'+v.slug].data;
+      entry.verse.manifest.builderSurface.tagline=b.tagline;
+      entry.manifest.builderSurface.tagline=b.tagline;
+      runtime.identity.statement=b.tagline||entry.verse.manifest.builderSurface.description;
+      return ok({message:'Verse updated',verse:{verse_id:v.id,compiled_payload:entry.verse,builder_config:v.frozenBuilderConfig}});
+    }
     return ok({ok:true,builder_config:b});
   }
   if(p.endsWith('/reader/notes')&&method==='put'){

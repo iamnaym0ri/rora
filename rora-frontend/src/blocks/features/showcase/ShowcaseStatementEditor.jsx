@@ -20,7 +20,9 @@ export default function ShowcaseStatementEditor({ verseId, initialValue, actions
   const mounted = useRef(false);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const save = async () => {
-    if (flight.current) return;
+    // A no-op must not allocate an operation or overwrite a canonical value.
+    // An uncertain attempt still needs its exact-key, status-first settlement.
+    if (flight.current || (!saved.attempt && saved.text.trim() === initialValue.trim())) return;
     flight.current = true; setBusy(true); setNotice('');
     const account = nativeSessionBoundary.account();
     const live = recoveryOwner(account);
@@ -32,14 +34,20 @@ export default function ShowcaseStatementEditor({ verseId, initialValue, actions
         setNotice('This device could not preserve the statement request. No new request was sent. Keep this editor open.'); return;
       }
       if (!live()) return;
-      await axios.patch(`/verses/${encodeURIComponent(verseId)}/admin/config`, request, { roraLocalShowcaseOutcome: true });
+      const { data } = await axios.patch(`/verses/${encodeURIComponent(verseId)}/admin/config`, request, { roraLocalShowcaseOutcome: true });
       if (!live()) return;
       // Keep the keyed request if another editor has since mounted. Its
       // status-first replay can settle it without erasing that editor's state.
       if (!mounted.current) return;
+      // builder_config is a frozen legacy column on this response. Only the
+      // compiled projection confirms the raw value, including an explicit blank.
+      if (typeof data?.verse?.compiled_payload?.manifest?.builderSurface?.tagline !== 'string') {
+        setNotice('The saved statement could not be confirmed. Your draft is kept. Check and retry to confirm it.');
+        return;
+      }
+      onSaved?.(data.verse);
       recovery.discard();
       confirmRora('Statement saved');
-      onSaved?.(request.builder_config.tagline);
     } catch (error) {
       if (!live()) return;
       if (showcaseDefiniteFailure(error)) setSaved(old => ({ ...old, attempt: null }));
@@ -58,7 +66,7 @@ export default function ShowcaseStatementEditor({ verseId, initialValue, actions
     {saved.attempt && <p role="status">The original statement is kept until its save is confirmed.</p>}
     <div className="sw-cactions">
       <button className="sw-btn" type="button" aria-label="Close statement and keep draft" disabled={busy} onClick={onClose}><X size={20} /></button>
-      <button className="sw-btn primary" type="button" aria-label={saved.attempt ? 'Check and retry statement' : 'Save statement'} disabled={busy} onClick={save}>
+      <button className="sw-btn primary" type="button" aria-label={saved.attempt ? 'Check and retry statement' : 'Save statement'} disabled={busy || (!saved.attempt && saved.text.trim() === initialValue.trim())} onClick={save}>
         {saved.attempt ? <RotateCcw size={20} /> : <Check size={20} />}
       </button>
     </div>

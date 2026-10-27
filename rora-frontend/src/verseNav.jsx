@@ -916,7 +916,8 @@ export default function VerseNav() {
         ...(updatedVerse.compiled_payload || {}),
         ...(updatedVerse.routes ? { routes: updatedVerse.routes } : {}),
         ...(updatedVerse.name ? { name: updatedVerse.name } : {}),
-        ...(updatedVerse.builder_config ? { builder_config: updatedVerse.builder_config } : {}),
+        // admin/config and Design responses can include a frozen legacy
+        // builder_config. Keep the compiled manifest authoritative.
         ...(updatedVerse.governance ? { governance: updatedVerse.governance } : {}),
         ...(updatedVerse.owner_user_id !== undefined ? { owner_user_id: updatedVerse.owner_user_id } : {}),
         ...(updatedVerse.member_count !== undefined ? { member_count: updatedVerse.member_count } : {}),

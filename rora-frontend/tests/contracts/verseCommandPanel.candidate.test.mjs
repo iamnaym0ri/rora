@@ -6,8 +6,6 @@ import ts from 'typescript';
 import { sourceFunction } from './cpSourceHarness.mjs';
 import { CAPABILITY_DESCRIPTORS, VERSE_CAPABILITY, resolveActorCapabilities, resolveVerseActor } from '../../src/commands/verseAuthority.js';
 
-const host = 'blocks/features/showcase/ShowcaseHost.jsx';
-const editor = 'blocks/features/showcase/ShowcaseStatementEditor.jsx';
 const resources = 'blocks/features/commandPanelResourcesSection.jsx';
 function source(path) {
   return process.env.CP_TEST_SOURCE_REF
@@ -28,46 +26,8 @@ function editHandler(bindings) {
   return new Function(...Object.keys(bindings), 'openEdit', `return (${handler});`)(...Object.values(bindings), openEdit);
 }
 
-for (const text of ['Freshly saved statement', '']) test(`statement: confirmed ${text ? 'text' : 'blank'} survives reopen, fresh wall read and unchanged configuration`, async () => {
-  const rawPayload = { verse: { builder_config: { tagline: 'Old statement', privacy: 'members', showcase: { title: 'Kept wall title' } } } };
-  const calls = [], request = { builder_config: { tagline: text }, idempotencyKey: 'same-key' };
-  let draft = { text, attempt: null }, wall, discarded = false;
-  const onSaved = sourceFunction(host, 'onStatementSaved', {
-    verse: { rawPayload, applyVerseUpdate: value => Object.assign(rawPayload.verse, value), refreshRecipeState: () => calls.push('recipe') },
-    setComposer: value => calls.push(['composer', value]),
-    refresh: async () => { wall = text || 'Description fallback'; calls.push('fresh-runtime'); },
-  });
-  const save = sourceFunction(editor, 'save', {
-    flight: { current: false }, setBusy() {}, setNotice() {}, nativeSessionBoundary: { account: () => 30 },
-    recoveryOwner: () => () => true, saved: draft, generateIdempotencyKey: () => request.idempotencyKey,
-    setSaved: update => { draft = update(draft); }, recoveryStore: { get: () => draft, flush: async () => true },
-    account: 30, scope: 'statement', actions: { readRuntime: async () => calls.push('status') },
-    axios: { patch: async (url, body) => { calls.push(['patch', url, body]); return { data: { verse: { builder_config: { tagline: text } } } }; } },
-    verseId: 71, mounted: { current: true }, recovery: { discard: () => { discarded = true; } },
-    confirmRora() {}, onSaved, showcaseDefiniteFailure: () => false, showcaseFailureNotice: () => 'Unknown', failRora() {},
-  });
-  await save();
-  assert.equal(calls.filter(c => c[0] === 'patch').length, 1);
-  assert.deepEqual(calls.find(c => c[0] === 'patch')[2], request);
-  assert.equal(discarded, true);
-  assert.equal(wall, text || 'Description fallback');
-  assert.equal(rawPayload.verse.builder_config.tagline, text, 'reopened editor uses confirmed raw value, never old text or fallback description');
-  assert.equal(rawPayload.verse.builder_config.privacy, 'members');
-  assert.equal(rawPayload.verse.builder_config.showcase.title, 'Kept wall title');
-});
-
-test('statement: uncertain PATCH preserves keyed draft and never publishes a saved value', async () => {
-  let draft = { text: 'Unconfirmed draft', attempt: null }, confirmed = 0, writes = 0;
-  const save = sourceFunction(editor, 'save', {
-    flight: { current: false }, setBusy() {}, setNotice() {}, nativeSessionBoundary: { account: () => 30 }, recoveryOwner: () => () => true,
-    saved: draft, generateIdempotencyKey: () => 'kept-key', setSaved: update => { draft = update(draft); },
-    recoveryStore: { get: () => draft, flush: async () => true }, scope: 'statement', actions: {},
-    axios: { patch: async () => { writes++; throw new Error('lost response'); } }, verseId: 71, mounted: { current: true },
-    recovery: { discard: () => assert.fail('discarded uncertain draft') }, confirmRora: () => confirmed++, onSaved: () => confirmed++,
-    showcaseDefiniteFailure: () => false, showcaseFailureNotice: () => 'Unknown', failRora() {},
-  });
-  await save(); assert.equal(writes, 1); assert.equal(confirmed, 0); assert.equal(draft.attempt.idempotencyKey, 'kept-key'); assert.equal(draft.text, 'Unconfirmed draft');
-});
+// Statement regressions now live in statementRealEntry.test.mjs. The original
+// synthetic builder_config-only fixture hid the real entry/response contract.
 
 test('resource: Edit starts at top, then Back restores detail and original page-2 list anchors separately', () => {
   const scroll = { scrollTop: 725 }, detailReturn = { current: null }, origin = { current: { focus() {} } }, listScroll = { current: 410 };
