@@ -1,0 +1,27 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:48:01.608Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_1_\" tabindex=\"-1\">Rooms and channels</h2>",
+    "vh": 832,
+    "outer": 40.17777633666992,
+    "text": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nRooms and channels\nYour rooms\n\nNo rooms are available. Create a room to start.\n\nRoom and channel controls\nCreate room\nCreate channel\nCreate a room first.\nAccess requests\nOpen access requests",
+    "requests": [
+      {
+        "url": "/verses/71/rooms/10",
+        "method": "delete"
+      },
+      {
+        "url": "/verses/71/recipeState",
+        "method": "get"
+      },
+      {
+        "freshRooms": []
+      }
+    ],
+    "overflow": false
+  }
+}

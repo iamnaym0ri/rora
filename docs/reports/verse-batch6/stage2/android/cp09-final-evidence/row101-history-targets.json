@@ -1,0 +1,161 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:50:34.266Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 99,
+        "bottom": 143,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
+        "role": "insights-window",
+        "width": 164.57778930664062,
+        "height": 44,
+        "top": -742.7999877929688,
+        "bottom": -698.7999877929688,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh readings",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": -742.7999877929688,
+        "bottom": -698.7999877929688,
+        "disabled": false
+      },
+      {
+        "tag": "SUMMARY",
+        "label": "By channel",
+        "role": null,
+        "width": 348,
+        "height": 45,
+        "top": 387.95556640625,
+        "bottom": 432.95556640625,
+        "disabled": false
+      },
+      {
+        "tag": "SUMMARY",
+        "label": "Over time",
+        "role": null,
+        "width": 348,
+        "height": 45,
+        "top": 748.95556640625,
+        "bottom": 793.95556640625,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 99,
+        "bottom": 143,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
+        "role": "insights-window",
+        "width": 164.57778930664062,
+        "height": 44,
+        "top": -742.7999877929688,
+        "bottom": -698.7999877929688,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh readings",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": -742.7999877929688,
+        "bottom": -698.7999877929688,
+        "disabled": false
+      },
+      {
+        "tag": "SUMMARY",
+        "label": "By channel",
+        "role": null,
+        "width": 348,
+        "height": 45,
+        "top": 387.95556640625,
+        "bottom": 432.95556640625,
+        "disabled": false
+      },
+      {
+        "tag": "SUMMARY",
+        "label": "Over time",
+        "role": null,
+        "width": 348,
+        "height": 45,
+        "top": 748.95556640625,
+        "bottom": 793.95556640625,
+        "disabled": false
+      }
+    ]
+  }
+}

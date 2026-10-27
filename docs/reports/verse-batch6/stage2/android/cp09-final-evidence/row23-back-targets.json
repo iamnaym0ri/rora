@@ -1,0 +1,171 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:37:04.635Z",
+  "ok": true,
+  "pid": "11509",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh members",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 156.71112060546875,
+        "bottom": 200.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "search",
+        "role": null,
+        "width": 348,
+        "height": 45.42222213745117,
+        "top": 250.71112060546875,
+        "bottom": 296.1333427429199,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Owner personaOwner",
+        "role": null,
+        "width": 348,
+        "height": 79.71111297607422,
+        "top": 375.26666259765625,
+        "bottom": 454.97777557373047,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Mod personaModerator",
+        "role": null,
+        "width": 348,
+        "height": 79.71111297607422,
+        "top": 454.977783203125,
+        "bottom": 534.6888961791992,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Member personaMember",
+        "role": null,
+        "width": 348,
+        "height": 79.71111297607422,
+        "top": 534.6889038085938,
+        "bottom": 614.400016784668,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Helper personaHelper",
+        "role": null,
+        "width": 348,
+        "height": 79.71111297607422,
+        "top": 614.4000244140625,
+        "bottom": 694.1111373901367,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Curator personaCuratorTimeout until 10/26/2026, 5:00:00 AM",
+        "role": null,
+        "width": 348,
+        "height": 105.21111297607422,
+        "top": 694.1111450195312,
+        "bottom": 799.3222579956055,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Mod2 personaModerator",
+        "role": null,
+        "width": 348,
+        "height": 79,
+        "top": 799.322265625,
+        "bottom": 878.322265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Request access to this channel",
+        "role": null,
+        "width": 348,
+        "height": 52,
+        "top": 985.344482421875,
+        "bottom": 1037.344482421875,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh members",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 156.71112060546875,
+        "bottom": 200.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "search",
+        "role": null,
+        "width": 348,
+        "height": 45.42222213745117,
+        "top": 250.71112060546875,
+        "bottom": 296.1333427429199,
+        "disabled": false
+      }
+    ]
+  }
+}

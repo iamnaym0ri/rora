@@ -1,0 +1,11 @@
+✔ Reader composer native Back closes a clean draft through the existing transition (1.8262ms)
+✔ Reader composer native Back keeps a dirty draft behind the existing guard (0.5809ms)
+✔ Reader composer native Back is absorbed while publication is pending (0.642ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85.8131

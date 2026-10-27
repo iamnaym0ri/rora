@@ -1,0 +1,48 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:37:42.644Z",
+  "ok": true,
+  "pid": "11509",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_6_\" tabindex=\"-1\">Reports</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nModeration\nAdd-ons\nCouldn't load this\nThis information could not be loaded. Try again in a moment.\nReports\nStatus\nopen\nreviewing\nescalated\nresolved\ndismissed\nAll\n\nNo reports with this status.\n\nModeration\nR\nReport this archive",
+    "requests": [
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "url": "/rora/main/verses/71/engagement-settings",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "url": "/verses/71/services",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

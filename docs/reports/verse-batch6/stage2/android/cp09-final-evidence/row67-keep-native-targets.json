@@ -1,0 +1,161 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:33:17.005Z",
+  "ok": true,
+  "pid": "11509",
+  "value": {
+    "root": "rd-phone-page",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "The shape of a quiet morning",
+        "role": null,
+        "width": 284.522216796875,
+        "height": 44,
+        "top": 379.477783203125,
+        "bottom": 423.477783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 485.977783203125,
+        "bottom": 529.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "All works",
+        "role": null,
+        "width": 344,
+        "height": 56,
+        "top": 611.2777709960938,
+        "bottom": 667.2777709960938,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "02Saved",
+        "role": null,
+        "width": 344,
+        "height": 56,
+        "top": 667.2777709960938,
+        "bottom": 723.2777709960938,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "03References",
+        "role": null,
+        "width": 344,
+        "height": 56,
+        "top": 723.2777709960938,
+        "bottom": 779.2777709960938,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "04Curator",
+        "role": null,
+        "width": 344,
+        "height": 56,
+        "top": 779.2777709960938,
+        "bottom": 835.2777709960938,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Papers0 works",
+        "role": null,
+        "width": 344,
+        "height": 83.92222595214844,
+        "top": 898.5778198242188,
+        "bottom": 982.5000457763672,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Sources0 works",
+        "role": null,
+        "width": 344,
+        "height": 83.92222595214844,
+        "top": 990.5,
+        "bottom": 1074.4222259521484,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Notes0 works",
+        "role": null,
+        "width": 344,
+        "height": 83.92222595214844,
+        "top": 1082.4222412109375,
+        "bottom": 1166.344467163086,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Literature0 works",
+        "role": null,
+        "width": 344,
+        "height": 83.92222595214844,
+        "top": 1174.344482421875,
+        "bottom": 1258.2667083740234,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Reports0 works",
+        "role": null,
+        "width": 344,
+        "height": 83.92222595214844,
+        "top": 1266.2667236328125,
+        "bottom": 1350.188949584961,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Essays18 works",
+        "role": null,
+        "width": 344,
+        "height": 83.92222595214844,
+        "top": 1358.18896484375,
+        "bottom": 1442.1111907958984,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "The shape of a quiet morning",
+        "role": null,
+        "width": 284.522216796875,
+        "height": 44,
+        "top": 379.477783203125,
+        "bottom": 423.477783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 485.977783203125,
+        "bottom": 529.977783203125,
+        "disabled": false
+      }
+    ]
+  }
+}

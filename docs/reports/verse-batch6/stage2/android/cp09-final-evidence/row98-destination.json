@@ -1,0 +1,83 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:38:44.416Z",
+  "ok": true,
+  "pid": "11509",
+  "value": {
+    "route": "/verse/71",
+    "active": "<body>\n    <div id=\"root\"><div class=\"cp-review-controls\"><details><summary>CP-06/07 isolated fixture</summary><a href=\"?recipe=reader&amp;page=overview\" style=\"display: inline-block; padding: 12px;\">overview </a><a href=\"?recipe=reader&amp;page=insights\" style=\"display: inline-block; padding: 12px;\">insights </a><a href=\"?recipe=reader&amp;page=diagnostics\" style=\"display: inline-block; padding: ",
+    "vh": 832,
+    "outer": 0,
+    "text": "new-work\n\nThis fixture exercises the panel origin only. Recipe writes are not mocked here.\n\nBack to panel",
+    "requests": [
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "url": "/rora/main/verses/71/engagement-settings",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "url": "/verses/71/services",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        }
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "url": "/rora/main/verses/71/engagement-settings",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "url": "/rora/main/verses/71/engagement-settings",
+        "method": "get"
+      },
+      {
+        "intent": "READER_RUNTIME_ACTION",
+        "payload": {
+          "action": "new-work",
+          "recipe": "reader",
+          "commandPanelOrigin": {
+            "initialSection": "overview",
+            "initialQuery": ""
+          }
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

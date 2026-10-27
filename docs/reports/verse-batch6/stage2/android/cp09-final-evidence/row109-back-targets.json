@@ -1,0 +1,161 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:35:06.783Z",
+  "ok": true,
+  "pid": "11509",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Overview",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 108.71111297607422,
+        "bottom": 155.11111450195312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resources",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 159.11111450195312,
+        "bottom": 205.51111602783203,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "People",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 209.51112365722656,
+        "bottom": 255.91112518310547,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 259.9111022949219,
+        "bottom": 306.3111038208008,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report1",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 310.3111267089844,
+        "bottom": 356.7111282348633,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Exit Verse",
+        "role": "command-panel-exit-verse",
+        "width": 360,
+        "height": 47.82222366333008,
+        "top": 372.71112060546875,
+        "bottom": 420.5333442687988,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Overview",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 108.71111297607422,
+        "bottom": 155.11111450195312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resources",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 159.11111450195312,
+        "bottom": 205.51111602783203,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "People",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 209.51112365722656,
+        "bottom": 255.91112518310547,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 259.9111022949219,
+        "bottom": 306.3111038208008,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report1",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 310.3111267089844,
+        "bottom": 356.7111282348633,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Exit Verse",
+        "role": "command-panel-exit-verse",
+        "width": 360,
+        "height": 47.82222366333008,
+        "top": 372.71112060546875,
+        "bottom": 420.5333442687988,
+        "disabled": false
+      }
+    ]
+  }
+}

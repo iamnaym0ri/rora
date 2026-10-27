@@ -1,0 +1,23 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:34:36.647Z",
+  "ok": true,
+  "pid": "11509",
+  "value": {
+    "route": "/verse/71",
+    "active": "<div class=\"v-command-panel v-command-panel--admin\" data-role=\"command-panel\" data-tier=\"operator\" data-phone-page=\"true\" data-phone-section=\"false\" tabindex=\"-1\" role=\"region\" aria-label=\"Verse command panel\"><div class=\"v-command-panel-head\"><div class=\"rd-command-name\">Command Panel</div><button type=\"button\" class=\"rd-command-toggle\" aria-pressed=\"true\" aria-label=\"Close Command Panel\"><svg xm",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nOverview\nInsights\nActivity\nResources\nContent and identity\nMembers\nModeration\nDesign\nHealth\nSetup\nAbout\nExit Verse",
+    "requests": [
+      {
+        "url": "/verses/71/admin/audit",
+        "method": "get",
+        "params": {
+          "limit": 100
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

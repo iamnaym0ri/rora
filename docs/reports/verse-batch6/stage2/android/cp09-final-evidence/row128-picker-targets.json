@@ -1,0 +1,121 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:43:57.294Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "root": "main-mobile-sheet cp-choice-sheet is-bottom is-swipeable",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Close overlay",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 44,
+        "top": 539.2888793945312,
+        "bottom": 583.2888793945312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 591.2888793945312,
+        "bottom": 635.2888793945312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "members",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 44,
+        "top": 651.2888793945312,
+        "bottom": 695.2888793945312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "mods only",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 44,
+        "top": 695.2888793945312,
+        "bottom": 739.2888793945312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "owner only",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 44,
+        "top": 739.2888793945312,
+        "bottom": 783.2888793945312,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Close overlay",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 44,
+        "top": 539.2888793945312,
+        "bottom": 583.2888793945312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 591.2888793945312,
+        "bottom": 635.2888793945312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "members",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 44,
+        "top": 651.2888793945312,
+        "bottom": 695.2888793945312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "mods only",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 44,
+        "top": 695.2888793945312,
+        "bottom": 739.2888793945312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "owner only",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 44,
+        "top": 739.2888793945312,
+        "bottom": 783.2888793945312,
+        "disabled": false
+      }
+    ]
+  }
+}

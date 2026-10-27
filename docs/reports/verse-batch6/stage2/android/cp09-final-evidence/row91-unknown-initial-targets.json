@@ -1,0 +1,212 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T10:28:14.198Z",
+  "ok": true,
+  "pid": "6542",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Check saved resource",
+        "role": null,
+        "width": 237.1555633544922,
+        "height": 44,
+        "top": 240.62222290039062,
+        "bottom": 284.6222229003906,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 300.6222229003906,
+        "bottom": 344.6222229003906,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "resource-title-input",
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 402.6222229003906,
+        "bottom": 448.0444450378418,
+        "disabled": true
+      },
+      {
+        "tag": "TEXTAREA",
+        "label": "Retained fixture text",
+        "role": "resource-body-input",
+        "width": 344,
+        "height": 133.00555419921875,
+        "top": 527.04443359375,
+        "bottom": 660.0499877929688,
+        "disabled": true
+      },
+      {
+        "tag": "SELECT",
+        "label": "Owner onlyMembersPublic",
+        "role": "resource-visibility-input",
+        "width": 344,
+        "height": 44,
+        "top": 739.0499877929688,
+        "bottom": 783.0499877929688,
+        "disabled": true
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 38,
+        "top": 801.050048828125,
+        "bottom": 839.050048828125,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": null,
+        "width": 43.42222213745117,
+        "height": 44,
+        "top": 868.7611083984375,
+        "bottom": 912.7611083984375,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create resource",
+        "role": "resource-form-submit",
+        "width": 138.08334350585938,
+        "height": 45.42222213745117,
+        "top": 868.050048828125,
+        "bottom": 913.4722709655762,
+        "disabled": true
+      }
+    ],
+    "below44": [
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 38,
+        "top": 801.050048828125,
+        "bottom": 839.050048828125,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": null,
+        "width": 43.42222213745117,
+        "height": 44,
+        "top": 868.7611083984375,
+        "bottom": 912.7611083984375,
+        "disabled": true
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Check saved resource",
+        "role": null,
+        "width": 237.1555633544922,
+        "height": 44,
+        "top": 240.62222290039062,
+        "bottom": 284.6222229003906,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 300.6222229003906,
+        "bottom": 344.6222229003906,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "resource-title-input",
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 402.6222229003906,
+        "bottom": 448.0444450378418,
+        "disabled": true
+      },
+      {
+        "tag": "SELECT",
+        "label": "Owner onlyMembersPublic",
+        "role": "resource-visibility-input",
+        "width": 344,
+        "height": 44,
+        "top": 739.0499877929688,
+        "bottom": 783.0499877929688,
+        "disabled": true
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 38,
+        "top": 801.050048828125,
+        "bottom": 839.050048828125,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": null,
+        "width": 43.42222213745117,
+        "height": 44,
+        "top": 868.7611083984375,
+        "bottom": 912.7611083984375,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create resource",
+        "role": "resource-form-submit",
+        "width": 138.08334350585938,
+        "height": 45.42222213745117,
+        "top": 868.050048828125,
+        "bottom": 913.4722709655762,
+        "disabled": true
+      }
+    ]
+  }
+}

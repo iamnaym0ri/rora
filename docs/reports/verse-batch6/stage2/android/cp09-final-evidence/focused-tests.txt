@@ -1,0 +1,35 @@
+✔ member request uses the actual channel endpoint and retains a pending request without a grant (95.5024ms)
+✔ R4: feature, fresh featured query, unrelated work excluded and response snapshot stable (84.629ms)
+✔ H2: channel policy/name PATCH changes restricted fresh read; ordinary channel excluded (51.5842ms)
+✔ H3: waiting metric, real client approval/withdraw receipts, fresh grants and preserved history (75.9067ms)
+✔ R5: moderator decision persists, open queue drops it, resolved queue/detail agree (56.4577ms)
+✔ fixture rejects report decision by member without a mutation (70.4615ms)
+✔ fixture rejects report decision by partial_moderation without a mutation (50.016ms)
+✔ fixture refuses moderator grant authority and does not expose owner list (53.2898ms)
+✔ full-host invite create/revoke are visible in fresh reads without rewriting the prior response (47.371ms)
+✔ full-host reports retain their target summary through a fresh detail and list read (53.7617ms)
+✔ history cursor has three distinct stored rows and a truthful end (44.5225ms)
+✔ report pagination retains the previous page and status filters (2.7979ms)
+✔ member mutation cannot rewrite the earlier response evidence (4.7876ms)
+✔ role write readback contains stable ID and selected permission (2.3546ms)
+✔ resource filters/page two are independent response snapshots (4.4462ms)
+✔ lost delete/restore remains fresh-readable without a resend (5.3622ms)
+✔ pack preview count, both import modes, shelf reads and deduplication agree (4.3762ms)
+✔ detaching an add-on removes its binding from the fresh attached list (2.099ms)
+✔ synthetic uploads preserve requested type, filename, title and admission on fresh read (7.4225ms)
+✔ held admission replay preserves the stored file and projects the queued state on fresh list (6.1928ms)
+✔ Reader composer native Back closes a clean draft through the existing transition (2.8985ms)
+✔ Reader composer native Back keeps a dirty draft behind the existing guard (0.9504ms)
+✔ Reader composer native Back is absorbed while publication is pending (0.9671ms)
+✔ clean native dismissal closes through the settled close callback (2.2387ms)
+✔ dirty native dismissal opens guard without closing (1.4746ms)
+✔ Back on discard dialog keeps the draft (0.8732ms)
+✔ native Back dismisses map before attempting Studio close (0.7895ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 775.8471

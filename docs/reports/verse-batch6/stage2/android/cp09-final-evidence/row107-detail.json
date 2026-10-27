@@ -1,0 +1,70 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:51:02.193Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_3_\" tabindex=\"-1\">Technical activity</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nActivity\nTechnical activity\n\nRora’s setup, resource and recipe checks.\n\nRora\n\nRecipe configuration checked\n\nverse\n10/26/2026, 7:00:01 AM\nowner.recipe.drift.detected\n\nShowing the latest 2 recorded events, up to 100. This is not a complete history.",
+    "requests": [
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "30d"
+        }
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "30d"
+        }
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "diagnostics",
+          "window": "24h"
+        }
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "diagnostics",
+          "window": "24h"
+        }
+      },
+      {
+        "url": "/verses/71/admin/audit",
+        "method": "get",
+        "params": {
+          "limit": 100
+        }
+      },
+      {
+        "url": "/verses/71/admin/audit",
+        "method": "get",
+        "params": {
+          "limit": 100
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

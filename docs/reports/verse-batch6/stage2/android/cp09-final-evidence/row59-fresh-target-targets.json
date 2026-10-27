@@ -1,0 +1,211 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:56:36.361Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 213.3944549560547,
+        "bottom": 257.3944549560547,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Review report",
+        "role": null,
+        "width": 149.08889770507812,
+        "height": 45.42222213745117,
+        "top": 431.95556640625,
+        "bottom": 477.3777885437012,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resolve report",
+        "role": null,
+        "width": 153.82777404785156,
+        "height": 45.42222213745117,
+        "top": 431.95556640625,
+        "bottom": 477.3777885437012,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Dismiss report",
+        "role": null,
+        "width": 153.55555725097656,
+        "height": 45.42222213745117,
+        "top": 485.3777770996094,
+        "bottom": 530.7999992370605,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Escalate report",
+        "role": null,
+        "width": 158.5111083984375,
+        "height": 45.42222213745117,
+        "top": 538.7999877929688,
+        "bottom": 584.2222099304199,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove resource",
+        "role": null,
+        "width": 146.25555419921875,
+        "height": 45.42222213745117,
+        "top": 584.2222290039062,
+        "bottom": 629.6444511413574,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Restore resource",
+        "role": null,
+        "width": 143.69444274902344,
+        "height": 45.42222213745117,
+        "top": 584.2222290039062,
+        "bottom": 629.6444511413574,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this archive",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 708.5556030273438,
+        "bottom": 757.9778251647949,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 213.3944549560547,
+        "bottom": 257.3944549560547,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Review report",
+        "role": null,
+        "width": 149.08889770507812,
+        "height": 45.42222213745117,
+        "top": 431.95556640625,
+        "bottom": 477.3777885437012,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resolve report",
+        "role": null,
+        "width": 153.82777404785156,
+        "height": 45.42222213745117,
+        "top": 431.95556640625,
+        "bottom": 477.3777885437012,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Dismiss report",
+        "role": null,
+        "width": 153.55555725097656,
+        "height": 45.42222213745117,
+        "top": 485.3777770996094,
+        "bottom": 530.7999992370605,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Escalate report",
+        "role": null,
+        "width": 158.5111083984375,
+        "height": 45.42222213745117,
+        "top": 538.7999877929688,
+        "bottom": 584.2222099304199,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove resource",
+        "role": null,
+        "width": 146.25555419921875,
+        "height": 45.42222213745117,
+        "top": 584.2222290039062,
+        "bottom": 629.6444511413574,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Restore resource",
+        "role": null,
+        "width": 143.69444274902344,
+        "height": 45.42222213745117,
+        "top": 584.2222290039062,
+        "bottom": 629.6444511413574,
+        "disabled": false
+      }
+    ]
+  }
+}

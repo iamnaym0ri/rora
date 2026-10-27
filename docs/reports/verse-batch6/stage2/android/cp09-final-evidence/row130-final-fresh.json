@@ -1,0 +1,50 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T10:19:54.318Z",
+  "ok": true,
+  "pid": "26872",
+  "value": {
+    "fields": [
+      {
+        "id": "",
+        "value": "",
+        "checked": false
+      },
+      {
+        "id": "",
+        "value": "",
+        "checked": false
+      }
+    ],
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_1_\" tabindex=\"-1\">Rooms and channels</h2>",
+    "vh": 832,
+    "outer": 40.17777633666992,
+    "text": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nRooms and channels\nYour rooms\nReading room\nA place for discussion\nRoom and channel controls\nCreate room\nCreate channel\nAccess requests\nOpen access requests",
+    "requests": [
+      {
+        "url": "/verses/71/channels/20",
+        "method": "delete"
+      },
+      {
+        "url": "/verses/71/recipeState",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/rooms",
+        "method": "get"
+      },
+      {
+        "freshRooms": [
+          {
+            "id": 10,
+            "name": "Reading room",
+            "topic": "A place for discussion",
+            "channels": []
+          }
+        ]
+      }
+    ],
+    "overflow": false
+  }
+}

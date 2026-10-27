@@ -1,0 +1,111 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:37:40.916Z",
+  "ok": true,
+  "pid": "11509",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Try again",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 367.933349609375,
+        "bottom": 411.933349609375,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Report status",
+        "role": null,
+        "width": 117.42222595214844,
+        "height": 44,
+        "top": 537.3778076171875,
+        "bottom": 581.3778076171875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this archive",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 720.7000122070312,
+        "bottom": 770.1222343444824,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Try again",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 367.933349609375,
+        "bottom": 411.933349609375,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Report status",
+        "role": null,
+        "width": 117.42222595214844,
+        "height": 44,
+        "top": 537.3778076171875,
+        "bottom": 581.3778076171875,
+        "disabled": false
+      }
+    ]
+  }
+}

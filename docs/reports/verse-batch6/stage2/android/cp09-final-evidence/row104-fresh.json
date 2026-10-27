@@ -1,0 +1,56 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:50:44.438Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "route": "/verse/71",
+    "active": "<button type=\"button\" class=\"v-command-panel-insights-refresh v-command-panel-utility\" aria-label=\"Refresh readings\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-rotate-ccw v-command-panel-phone-icon\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 ",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nHealth\nSee what is working, what needs attention, and what has not been checked yet.\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nWe can't vouch for this Verse right now.\nRora's checks stopped reporting. What you see here may be out of date.\nLast checked in: 25 Oct 2026, 07:00\nA check-in shows that monitoring ran. A check tests whether a feature is working.\nNewest check: 26 Sep 2026, 06:00 · Out of date\nTechnical details\nSettings\nAudit history\nOpen audit history\nRecent verse-scoped audit events (moderation actions + more).",
+    "requests": [
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "30d"
+        }
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "30d"
+        }
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "diagnostics",
+          "window": "24h"
+        }
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "diagnostics",
+          "window": "24h"
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

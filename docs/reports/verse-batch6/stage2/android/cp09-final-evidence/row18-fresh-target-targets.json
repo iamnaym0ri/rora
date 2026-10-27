@@ -1,0 +1,171 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:55:50.825Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 283.43890380859375,
+        "bottom": 327.43890380859375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Review report",
+        "role": null,
+        "width": 149.08889770507812,
+        "height": 45.42222213745117,
+        "top": 477.20001220703125,
+        "bottom": 522.6222343444824,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resolve report",
+        "role": null,
+        "width": 153.82777404785156,
+        "height": 45.42222213745117,
+        "top": 477.20001220703125,
+        "bottom": 522.6222343444824,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Dismiss report",
+        "role": null,
+        "width": 153.55555725097656,
+        "height": 45.42222213745117,
+        "top": 530.6222534179688,
+        "bottom": 576.0444755554199,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Escalate report",
+        "role": null,
+        "width": 158.5111083984375,
+        "height": 45.42222213745117,
+        "top": 584.04443359375,
+        "bottom": 629.4666557312012,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this archive",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 708.3778076171875,
+        "bottom": 757.8000297546387,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 283.43890380859375,
+        "bottom": 327.43890380859375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Review report",
+        "role": null,
+        "width": 149.08889770507812,
+        "height": 45.42222213745117,
+        "top": 477.20001220703125,
+        "bottom": 522.6222343444824,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resolve report",
+        "role": null,
+        "width": 153.82777404785156,
+        "height": 45.42222213745117,
+        "top": 477.20001220703125,
+        "bottom": 522.6222343444824,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Dismiss report",
+        "role": null,
+        "width": 153.55555725097656,
+        "height": 45.42222213745117,
+        "top": 530.6222534179688,
+        "bottom": 576.0444755554199,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Escalate report",
+        "role": null,
+        "width": 158.5111083984375,
+        "height": 45.42222213745117,
+        "top": 584.04443359375,
+        "bottom": 629.4666557312012,
+        "disabled": false
+      }
+    ]
+  }
+}
