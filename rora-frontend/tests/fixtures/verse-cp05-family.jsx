@@ -133,12 +133,17 @@ axios.defaults.adapter = async config => {
     if (variant === 'missing-create' && !lostOnce) lost();
     if (operationResults.has(operationId) && variant.startsWith('admission-')) {
       if (variant === 'admission-retry-failed') return reply('resources.create.admission-unavailable');
-      data.pending = [wire('resources.create.replayed-requeued').body.resource];
-      return reply('resources.create.replayed-requeued');
+      const replay = wire('resources.create.replayed-requeued').body;
+      const resource = operationResults.get(operationId);
+      Object.assign(resource, { admission: replay.admission, _moderation: replay._moderation });
+      data.pending = [resource];
+      return ok({ ...replay, resource });
     }
     if (operationResults.has(operationId)) return ok({ ok: true, replayed: true, resource: operationResults.get(operationId) });
     if (body.file && variant.startsWith('admission-')) {
       const result = wire('resources.operation.not-queued').body.operation.resource;
+      Object.assign(result,{resourceType:body.resource_type,title:body.title,description:body.description,visibility:body.visibility,admission:{state:'not_queued'}});
+      Object.assign(result.storage,{mimeType:body.file.type,sizeBytes:body.file.size,originalFilename:body.file.name});
       operationResults.set(operationId, result); data.pending.push(result); data.resources.unshift(result);
       const failure = wire('resources.create.admission-unavailable');
       if (variant === 'admission-state') failure.body.code = 'MEDIA_ADMISSION_STATE_UNAVAILABLE';

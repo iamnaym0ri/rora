@@ -9,7 +9,7 @@ function fixture(family,query=''){
  const axios={defaults:{}},context={axios,files,structuredClone,URLSearchParams,FormData,File,location:new URL('https://b6-reader-fixture.local/?'+query),window:{addEventListener(){}},recoveryStore:{entries:()=>[]},people:wire('members.list.operator'),roleProjection:wire('roles.removed.confirmed'),roleConflict:wire('roles.refused.revision-conflict'),reportProjection:wire('reports.list.owner'),invites:wire('invites.list.owner')};
  let source=readFileSync(new URL('tests/fixtures/verse-'+family+'-family.jsx',root),'utf8').split(/function Fixture\(/)[0].replace(/^import .*\r?\n/gm,'').replace(/^const files = import.meta.glob.*\r?\n/gm,'');
  vm.runInNewContext(source,context);
- return {proof:context.window[family==='cp04'?'__CP04_FIXTURE__':'__CP05_FIXTURE__'],request:(url,method='get',body,params)=>axios.defaults.adapter({url:'/verses/71/'+url,method,data:body,params:params||{}})};
+ return {proof:context.window[family==='cp04'?'__CP04_FIXTURE__':'__CP05_FIXTURE__'],request:(url,method='get',body,params,key)=>axios.defaults.adapter({url:'/verses/71/'+url,method,data:body,params:params||{},headers:{get:()=>key}})};
 }
 test('history cursor has three distinct stored rows and a truthful end',async()=>{
  const {request,proof}=fixture('cp04','variant=history-pages'),id=proof.data.members[2].subaccount_id;
@@ -75,5 +75,18 @@ test('synthetic uploads preserve requested type, filename, title and admission o
   const fresh=(await request('resources/'+created.id)).data.resource;
   assert.equal(fresh.resourceType,type);assert.equal(fresh.title,`Synthetic ${type}`);assert.equal(fresh.storage.mimeType,mime);assert.equal(fresh.storage.originalFilename,`fixture.${ext}`);
   assert.equal((await request('resources')).data.pendingMine[0].admission.state,'queued');
+ }
+});
+
+test('held admission replay preserves the stored file and projects the queued state on fresh list',async()=>{
+ for(const variant of ['admission-failed','admission-state']){
+  const {request,proof}=fixture('cp05','variant='+variant),body=new FormData();body.set('file',new File(['synthetic'],'fixture.png',{type:'image/png'}));body.set('resource_type','image');body.set('title','Synthetic held image');body.set('visibility','members');
+  await assert.rejects(request('resources','post',body,null,'same-key'),e=>e.response.status===503);
+  const held=(await request('resources/operations/same-key')).data.operation;
+  assert.equal(held.admission.state,'not_queued');assert.equal(held.resource.title,'Synthetic held image');
+  const replay=(await request('resources','post',body,null,'same-key')).data;
+  assert.equal(replay.resource.id,held.resource.id);assert.equal(replay.pending,true);
+  const fresh=(await request('resources')).data.pendingMine[0];assert.equal(fresh.id,held.resource.id);assert.equal(fresh.admission.state,'queued');assert.equal(fresh.storage.originalFilename,'fixture.png');
+  assert.equal(proof.data.resources.filter(x=>x.id===held.resource.id).length,1);
  }
 });
