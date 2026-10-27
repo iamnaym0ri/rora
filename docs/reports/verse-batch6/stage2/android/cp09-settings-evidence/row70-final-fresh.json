@@ -1,0 +1,157 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:30:01.953Z",
+  "ok": true,
+  "pid": "23086",
+  "value": {
+    "route": "/verse/71",
+    "active": "<body>\n    <div id=\"root\"><div class=\"cp-review-controls\"><details><summary>CP-05 isolated fixture</summary><button>resources</button><button>appearance</button><button>lifecycle</button><button>services</button><button>member</button><button>Quiet refresh</button><a href=\"?reset=1&amp;page=overview\">CP06/07</a><a href=\"?reset=1&amp;\" style=\"display: inline-block; padding: 12px;\">Reader</a><a href",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAdd-ons\nOptional tools for this Verse. Each tool explains what it reads before you switch it on.\nNo add-on is switched on here.\nModeration pipeline is now detached.\nAvailable to switch on\nModeration pipeline — Helps staff review concerns. (owner-managed)\nAttach",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/services",
+        "body": {},
+        "response": {
+          "services": {
+            "ok": true,
+            "outletSchemaVersion": 1,
+            "state": "ok",
+            "reason": null,
+            "attached": [],
+            "available": [
+              {
+                "serviceKey": "moderation_pipeline",
+                "label": "Moderation pipeline",
+                "panelSection": "moderation",
+                "ownerManaged": true,
+                "summary": "Helps staff review concerns.",
+                "classLabels": []
+              }
+            ],
+            "tapsReadable": true,
+            "resultsReadable": true,
+            "offer": {
+              "scope": "declared_sections",
+              "withheld": [
+                {
+                  "serviceKey": "analytics_insights",
+                  "panelSection": "analytics",
+                  "reason": "section_not_in_this_verse"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "method": "post",
+        "url": "/verses/71/services/moderation_pipeline/attach",
+        "body": {},
+        "response": {
+          "binding": {
+            "serviceKey": "moderation_pipeline",
+            "state": "active"
+          }
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/services",
+        "body": {},
+        "response": {
+          "services": {
+            "ok": true,
+            "outletSchemaVersion": 1,
+            "state": "ok",
+            "reason": null,
+            "attached": [
+              {
+                "serviceKey": "moderation_pipeline",
+                "label": "Moderation pipeline",
+                "panelSection": "moderation",
+                "ownerManaged": true,
+                "summary": "Helps staff review concerns.",
+                "classLabels": [],
+                "state": "active",
+                "results": []
+              }
+            ],
+            "available": [
+              {
+                "serviceKey": "moderation_pipeline",
+                "label": "Moderation pipeline",
+                "panelSection": "moderation",
+                "ownerManaged": true,
+                "summary": "Helps staff review concerns.",
+                "classLabels": []
+              }
+            ],
+            "tapsReadable": true,
+            "resultsReadable": true,
+            "offer": {
+              "scope": "declared_sections",
+              "withheld": [
+                {
+                  "serviceKey": "analytics_insights",
+                  "panelSection": "analytics",
+                  "reason": "section_not_in_this_verse"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "method": "post",
+        "url": "/verses/71/services/moderation_pipeline/detach",
+        "body": {},
+        "response": {
+          "binding": {
+            "serviceKey": "moderation_pipeline",
+            "state": "detached"
+          }
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/services",
+        "body": {},
+        "response": {
+          "services": {
+            "ok": true,
+            "outletSchemaVersion": 1,
+            "state": "ok",
+            "reason": null,
+            "attached": [],
+            "available": [
+              {
+                "serviceKey": "moderation_pipeline",
+                "label": "Moderation pipeline",
+                "panelSection": "moderation",
+                "ownerManaged": true,
+                "summary": "Helps staff review concerns.",
+                "classLabels": []
+              }
+            ],
+            "tapsReadable": true,
+            "resultsReadable": true,
+            "offer": {
+              "scope": "declared_sections",
+              "withheld": [
+                {
+                  "serviceKey": "analytics_insights",
+                  "panelSection": "analytics",
+                  "reason": "section_not_in_this_verse"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

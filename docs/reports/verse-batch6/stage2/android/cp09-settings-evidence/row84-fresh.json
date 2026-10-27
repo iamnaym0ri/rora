@@ -1,0 +1,85 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:37:43.908Z",
+  "ok": true,
+  "pid": "27171",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_5_\" tabindex=\"-1\">Danger zone</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nDanger zone\n\nArchive hides a Verse from active lists and stops people entering it. Content, members and design are kept for Restore.\n\nRestore confirmed. This Verse is active.\n\nThis Verse\nArchive Fixture community\nRestore an archived Verse\n\nNo archived Verses.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/archived",
+        "body": {},
+        "response": {
+          "ok": true,
+          "verses": [
+            {
+              "verse_id": 71,
+              "name": "Fixture community",
+              "status": "archived"
+            }
+          ]
+        }
+      },
+      {
+        "method": "post",
+        "url": "/verses/71/restore",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/archived",
+        "body": {},
+        "response": {
+          "ok": true,
+          "verses": []
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/archived",
+        "body": {},
+        "response": {
+          "ok": true,
+          "verses": []
+        }
+      },
+      {
+        "method": "post",
+        "url": "/verses/71/restore",
+        "body": {},
+        "response": {
+          "ok": true,
+          "verseId": 71,
+          "slug": "cp09hub",
+          "status": "active",
+          "previousStatus": "archived",
+          "changed": true
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/archived",
+        "body": {},
+        "response": {
+          "ok": true,
+          "verses": []
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/archived",
+        "body": {},
+        "response": {
+          "ok": true,
+          "verses": []
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

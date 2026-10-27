@@ -1,0 +1,61 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:12:09.061Z",
+  "ok": true,
+  "pid": "19989",
+  "value": {
+    "root": "cp-prototype",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create invite linkCreate a link to share with someone you want to invite.",
+        "role": null,
+        "width": 344,
+        "height": 100.71111297607422,
+        "top": 243.73333740234375,
+        "bottom": 344.44445037841797,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Active invite linksSee every invite link this Verse has created, when it expires, and revoke any of them.",
+        "role": null,
+        "width": 344,
+        "height": 100,
+        "top": 344.4444580078125,
+        "bottom": 444.4444580078125,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      }
+    ]
+  }
+}

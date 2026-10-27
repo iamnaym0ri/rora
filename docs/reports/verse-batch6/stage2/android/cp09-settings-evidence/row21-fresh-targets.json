@@ -1,0 +1,81 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:12:21.885Z",
+  "ok": true,
+  "pid": "19989",
+  "value": {
+    "root": "cp-prototype",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Revoke link",
+        "role": null,
+        "width": 105.55555725097656,
+        "height": 45.42222213745117,
+        "top": 318.022216796875,
+        "bottom": 363.4444389343262,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Revoke link",
+        "role": null,
+        "width": 105.55555725097656,
+        "height": 45.42222213745117,
+        "top": 435.4444580078125,
+        "bottom": 480.8666801452637,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Revoke link",
+        "role": null,
+        "width": 105.55555725097656,
+        "height": 45.42222213745117,
+        "top": 318.022216796875,
+        "bottom": 363.4444389343262,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Revoke link",
+        "role": null,
+        "width": 105.55555725097656,
+        "height": 45.42222213745117,
+        "top": 435.4444580078125,
+        "bottom": 480.8666801452637,
+        "disabled": false
+      }
+    ]
+  }
+}

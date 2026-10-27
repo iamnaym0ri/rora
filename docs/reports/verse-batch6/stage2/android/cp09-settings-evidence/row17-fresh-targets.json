@@ -1,0 +1,81 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:50:09.806Z",
+  "ok": true,
+  "pid": "3064",
+  "value": {
+    "root": "cp-prototype",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 161.42222595214844,
+        "bottom": 205.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Load older history",
+        "role": null,
+        "width": 153.0722198486328,
+        "height": 45.42222213745117,
+        "top": 544.5555419921875,
+        "bottom": 589.9777641296387,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 161.42222595214844,
+        "bottom": 205.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Load older history",
+        "role": null,
+        "width": 153.0722198486328,
+        "height": 45.42222213745117,
+        "top": 544.5555419921875,
+        "bottom": 589.9777641296387,
+        "disabled": false
+      }
+    ]
+  }
+}

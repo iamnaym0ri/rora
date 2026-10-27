@@ -1,0 +1,22 @@
+✔ R4: feature, fresh featured query, unrelated work excluded and response snapshot stable (75.064ms)
+✔ H2: channel policy/name PATCH changes restricted fresh read; ordinary channel excluded (68.4322ms)
+✔ H3: waiting metric, real client approval/withdraw receipts, fresh grants and preserved history (50.7127ms)
+✔ R5: moderator decision persists, open queue drops it, resolved queue/detail agree (57.5793ms)
+✔ fixture rejects report decision by member without a mutation (45.4343ms)
+✔ fixture rejects report decision by partial_moderation without a mutation (73.1918ms)
+✔ fixture refuses moderator grant authority and does not expose owner list (42.4729ms)
+✔ history cursor has three distinct stored rows and a truthful end (30.3655ms)
+✔ report pagination retains the previous page and status filters (1.6737ms)
+✔ member mutation cannot rewrite the earlier response evidence (2.3739ms)
+✔ role write readback contains stable ID and selected permission (1.5754ms)
+✔ resource filters/page two are independent response snapshots (3.342ms)
+✔ lost delete/restore remains fresh-readable without a resend (5.2389ms)
+✔ pack preview count, both import modes, shelf reads and deduplication agree (3.9764ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 516.5679

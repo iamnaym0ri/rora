@@ -1,0 +1,201 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:28:19.046Z",
+  "ok": true,
+  "pid": "23086",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 185.42222595214844,
+        "bottom": 229.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh",
+        "role": "resource-packs-refresh",
+        "width": 71.29444885253906,
+        "height": 45.42222213745117,
+        "top": 237.42222595214844,
+        "bottom": 282.8444480895996,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close pack import",
+        "role": "resource-packs-close",
+        "width": 71.28888702392578,
+        "height": 45.42222213745117,
+        "top": 237.42222595214844,
+        "bottom": 282.8444480895996,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "All packs",
+        "role": "resource-pack-back",
+        "width": 111.04444885253906,
+        "height": 45.42222213745117,
+        "top": 282.8444519042969,
+        "bottom": 328.26667404174805,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Default",
+        "role": "resource-pack-mode-option",
+        "width": 76.62222290039062,
+        "height": 45.42222213745117,
+        "top": 436.0666809082031,
+        "bottom": 481.4889030456543,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Library only",
+        "role": "resource-pack-mode-option",
+        "width": 107.25556182861328,
+        "height": 45.42222213745117,
+        "top": 436.0666809082031,
+        "bottom": 481.4889030456543,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": null,
+        "width": 74.12777709960938,
+        "height": 45.42222213745117,
+        "top": 708.1333618164062,
+        "bottom": 753.5555839538574,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Import pack",
+        "role": "resource-pack-import",
+        "width": 132.10556030273438,
+        "height": 45.42222213745117,
+        "top": 708.1333618164062,
+        "bottom": 753.5555839538574,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 185.42222595214844,
+        "bottom": 229.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh",
+        "role": "resource-packs-refresh",
+        "width": 71.29444885253906,
+        "height": 45.42222213745117,
+        "top": 237.42222595214844,
+        "bottom": 282.8444480895996,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close pack import",
+        "role": "resource-packs-close",
+        "width": 71.28888702392578,
+        "height": 45.42222213745117,
+        "top": 237.42222595214844,
+        "bottom": 282.8444480895996,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "All packs",
+        "role": "resource-pack-back",
+        "width": 111.04444885253906,
+        "height": 45.42222213745117,
+        "top": 282.8444519042969,
+        "bottom": 328.26667404174805,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Default",
+        "role": "resource-pack-mode-option",
+        "width": 76.62222290039062,
+        "height": 45.42222213745117,
+        "top": 436.0666809082031,
+        "bottom": 481.4889030456543,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Library only",
+        "role": "resource-pack-mode-option",
+        "width": 107.25556182861328,
+        "height": 45.42222213745117,
+        "top": 436.0666809082031,
+        "bottom": 481.4889030456543,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": null,
+        "width": 74.12777709960938,
+        "height": 45.42222213745117,
+        "top": 708.1333618164062,
+        "bottom": 753.5555839538574,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Import pack",
+        "role": "resource-pack-import",
+        "width": 132.10556030273438,
+        "height": 45.42222213745117,
+        "top": 708.1333618164062,
+        "bottom": 753.5555839538574,
+        "disabled": false
+      }
+    ]
+  }
+}

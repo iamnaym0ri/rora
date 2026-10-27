@@ -1,0 +1,73 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:07:58.778Z",
+  "ok": true,
+  "pid": "16261",
+  "value": {
+    "route": "/verse/71",
+    "active": "<body>\n    <div id=\"root\"><div class=\"cp-review-controls\"><details><summary>CP-05 isolated fixture</summary><button>resources</button><button>appearance</button><button>lifecycle</button><button>services</button><button>member</button><button>Quiet refresh</button><a href=\"?reset=1&amp;page=overview\">CP06/07</a><a href=\"?reset=1&amp;\" style=\"display: inline-block; padding: 12px;\">Reader</a><a href",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nHero image\nImage position saved.\nReplace image\nSave position\nImage position\nHorizontal (0%)\nVertical (50%)\nPreview\nDrag the image or use the position controls, then save.\nFixture community\nDrag to position\nVerse search preview\nNavbar + Verse Library\nFixture community",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {},
+        "response": {
+          "ok": true,
+          "showcase": {
+            "heroImageUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E",
+            "backgroundImageUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E",
+            "browseAnimationUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E",
+            "heroImagePosition": "50.0% 50.0%",
+            "backgroundImagePosition": "50.0% 50.0%"
+          },
+          "pending": {
+            "hero": null,
+            "background": null,
+            "search": null
+          },
+          "traceId": "<trace id>"
+        }
+      },
+      {
+        "method": "patch",
+        "url": "/verses/71/design/visuals/position",
+        "body": {
+          "slot": "hero",
+          "imagePosition": "0.0% 50.0%",
+          "expectedUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E"
+        },
+        "response": {
+          "ok": true,
+          "changed": true,
+          "slot": "hero",
+          "imagePosition": "0.0% 50.0%"
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {},
+        "response": {
+          "ok": true,
+          "showcase": {
+            "heroImageUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E",
+            "backgroundImageUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E",
+            "browseAnimationUrl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22500%22%20height%3D%22300%22%3E%3Crect%20width%3D%22500%22%20height%3D%22300%22%20fill%3D%22%23497077%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2270%22%20fill%3D%22%23e2c995%22%2F%3E%3Cpath%20d%3D%22M0%20300L280%20100L500%20300%22%20fill%3D%22%23263d4a%22%2F%3E%3C%2Fsvg%3E",
+            "heroImagePosition": "0.0% 50.0%",
+            "backgroundImagePosition": "50.0% 50.0%"
+          },
+          "pending": {
+            "hero": null,
+            "background": null,
+            "search": null
+          },
+          "traceId": "<trace id>"
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

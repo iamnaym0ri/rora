@@ -1,0 +1,132 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:29:51.095Z",
+  "ok": true,
+  "pid": "23086",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Pause",
+        "role": "service-lifecycle-action",
+        "width": 52.4555549621582,
+        "height": 21.200000762939453,
+        "top": 646.822265625,
+        "bottom": 668.0222663879395,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Detach",
+        "role": "service-lifecycle-action",
+        "width": 57.31666946411133,
+        "height": 21.200000762939453,
+        "top": 646.822265625,
+        "bottom": 668.0222663879395,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Attach",
+        "role": "service-lifecycle-action",
+        "width": 54.4444465637207,
+        "height": 21.200000762939453,
+        "top": 974.022216796875,
+        "bottom": 995.2222175598145,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "BUTTON",
+        "label": "Pause",
+        "role": "service-lifecycle-action",
+        "width": 52.4555549621582,
+        "height": 21.200000762939453,
+        "top": 646.822265625,
+        "bottom": 668.0222663879395,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Detach",
+        "role": "service-lifecycle-action",
+        "width": 57.31666946411133,
+        "height": 21.200000762939453,
+        "top": 646.822265625,
+        "bottom": 668.0222663879395,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Attach",
+        "role": "service-lifecycle-action",
+        "width": 54.4444465637207,
+        "height": 21.200000762939453,
+        "top": 974.022216796875,
+        "bottom": 995.2222175598145,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Pause",
+        "role": "service-lifecycle-action",
+        "width": 52.4555549621582,
+        "height": 21.200000762939453,
+        "top": 646.822265625,
+        "bottom": 668.0222663879395,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Detach",
+        "role": "service-lifecycle-action",
+        "width": 57.31666946411133,
+        "height": 21.200000762939453,
+        "top": 646.822265625,
+        "bottom": 668.0222663879395,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Attach",
+        "role": "service-lifecycle-action",
+        "width": 54.4444465637207,
+        "height": 21.200000762939453,
+        "top": 974.022216796875,
+        "bottom": 995.2222175598145,
+        "disabled": false
+      }
+    ]
+  }
+}

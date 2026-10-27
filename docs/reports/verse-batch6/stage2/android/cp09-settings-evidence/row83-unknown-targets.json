@@ -1,0 +1,161 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:50:13.037Z",
+  "ok": true,
+  "pid": "27171",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 187.42222595214844,
+        "bottom": 231.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Check image update",
+        "role": null,
+        "width": 170.90000915527344,
+        "height": 45.42222213745117,
+        "top": 263.4222412109375,
+        "bottom": 308.8444633483887,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "file",
+        "role": null,
+        "width": 324,
+        "height": 46,
+        "top": 442.26666259765625,
+        "bottom": 488.26666259765625,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Check image update",
+        "role": null,
+        "width": 324,
+        "height": 45.42222213745117,
+        "top": 513.2666625976562,
+        "bottom": 558.6888847351074,
+        "disabled": true
+      },
+      {
+        "tag": "INPUT",
+        "label": "Horizontal position",
+        "role": null,
+        "width": 320,
+        "height": 44,
+        "top": 645.6889038085938,
+        "bottom": 689.6889038085938,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Vertical position",
+        "role": null,
+        "width": 320,
+        "height": 44,
+        "top": 743.6889038085938,
+        "bottom": 787.6889038085938,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 187.42222595214844,
+        "bottom": 231.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Check image update",
+        "role": null,
+        "width": 170.90000915527344,
+        "height": 45.42222213745117,
+        "top": 263.4222412109375,
+        "bottom": 308.8444633483887,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "file",
+        "role": null,
+        "width": 324,
+        "height": 46,
+        "top": 442.26666259765625,
+        "bottom": 488.26666259765625,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Check image update",
+        "role": null,
+        "width": 324,
+        "height": 45.42222213745117,
+        "top": 513.2666625976562,
+        "bottom": 558.6888847351074,
+        "disabled": true
+      },
+      {
+        "tag": "INPUT",
+        "label": "Horizontal position",
+        "role": null,
+        "width": 320,
+        "height": 44,
+        "top": 645.6889038085938,
+        "bottom": 689.6889038085938,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Vertical position",
+        "role": null,
+        "width": 320,
+        "height": 44,
+        "top": 743.6889038085938,
+        "bottom": 787.6889038085938,
+        "disabled": false
+      }
+    ]
+  }
+}

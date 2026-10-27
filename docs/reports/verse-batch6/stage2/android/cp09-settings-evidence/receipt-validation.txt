@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: fresh read /reader/runtime
+    at freshAfter (file:///C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp09-settings-evidence/receipt.mjs:41:43)
+    at file:///C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp09-settings-evidence/receipt.mjs:48:202
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
+{"restored":"cdafef8a0429de6784b45499ad87f50cee0856538508be0dbc1a4ed9ba18e016","preservation":{"accountIds":["30"],"route":"/profile/mr.jj","durableRows":0,"journalHash":"64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23","journalEqual":true,"localStorageEqual":true,"sessionEqual":true,"pushCookieEqual":true,"cookieChanges":[{"name":"XSRF-TOKEN","state":"absent at final read"}]},"final":{"fontScale":1,"lock":null,"forwards":null,"keyboardShown":false,"smoke":"PASS"},"counts":{"rows":93,"a16":{"P":69,"P½":23,"—":1},"FT":{"met":75,"part":14,"—":4},"UP":{"met":79,"part":14},"DB":{"both":45,"½":47,"—":1},"before":{"FT":{"met":64,"part":20,"—":9},"UP":{"met":68,"part":20,"—":5},"DB":{"½":62,"both":15,"—":16}}},"screenshots":214}

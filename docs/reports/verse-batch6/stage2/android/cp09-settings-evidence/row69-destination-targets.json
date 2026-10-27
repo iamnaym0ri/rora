@@ -1,0 +1,72 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:16:22.141Z",
+  "ok": true,
+  "pid": "19989",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Attach",
+        "role": "service-lifecycle-action",
+        "width": 54.4444465637207,
+        "height": 21.200000762939453,
+        "top": 539.2888793945312,
+        "bottom": 560.4888801574707,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "BUTTON",
+        "label": "Attach",
+        "role": "service-lifecycle-action",
+        "width": 54.4444465637207,
+        "height": 21.200000762939453,
+        "top": 539.2888793945312,
+        "bottom": 560.4888801574707,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Attach",
+        "role": "service-lifecycle-action",
+        "width": 54.4444465637207,
+        "height": 21.200000762939453,
+        "top": 539.2888793945312,
+        "bottom": 560.4888801574707,
+        "disabled": false
+      }
+    ]
+  }
+}

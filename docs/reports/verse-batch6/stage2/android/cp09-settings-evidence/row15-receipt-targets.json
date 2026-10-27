@@ -1,0 +1,131 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:48:41.812Z",
+  "ok": true,
+  "pid": "3064",
+  "value": {
+    "root": "cp-prototype",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 161.42222595214844,
+        "bottom": 205.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Timeout",
+        "role": null,
+        "width": 344,
+        "height": 64,
+        "top": 286.1333312988281,
+        "bottom": 350.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove member",
+        "role": null,
+        "width": 344,
+        "height": 64,
+        "top": 350.1333312988281,
+        "bottom": 414.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Ban",
+        "role": null,
+        "width": 344,
+        "height": 64,
+        "top": 414.1333312988281,
+        "bottom": 478.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Change role",
+        "role": null,
+        "width": 344,
+        "height": 64,
+        "top": 478.1333312988281,
+        "bottom": 542.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Add private note",
+        "role": null,
+        "width": 344,
+        "height": 64,
+        "top": 596.5555419921875,
+        "bottom": 660.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Member history",
+        "role": null,
+        "width": 344,
+        "height": 64,
+        "top": 660.5555419921875,
+        "bottom": 724.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report member",
+        "role": null,
+        "width": 344,
+        "height": 64,
+        "top": 749.2666625976562,
+        "bottom": 813.2666625976562,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 161.42222595214844,
+        "bottom": 205.42222595214844,
+        "disabled": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+✖ pending access receipt describes approval without claiming notification or a grant (created) (61.7174ms)
+✖ pending access receipt describes approval without claiming notification or a grant (REQUEST_PENDING) (3.5526ms)
+✔ permission refusal stays in the form and cannot produce a sent receipt (3.8956ms)
+✔ no channel produces a truthful destination refusal and no request (2.6199ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 198.2688
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.accessReceipt.test.mjs:20:44
+✖ pending access receipt describes approval without claiming notification or a grant (created) (61.7174ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /approve or decline/i. Input:
+  
+  "Request sent. The owner has been notified — they'll need to either invite you or change the channel's visibility before you can post here. We don't auto-grant access."
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.accessReceipt.test.mjs:26:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Request sent. The owner has been notified — they'll need to either invite you or change the channel's visibility before you can post here. We don't auto-grant access.",
+    expected: /approve or decline/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.accessReceipt.test.mjs:20:44
+✖ pending access receipt describes approval without claiming notification or a grant (REQUEST_PENDING) (3.5526ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /approve or decline/i. Input:
+  
+  "Request sent. The owner has been notified — they'll need to either invite you or change the channel's visibility before you can post here. We don't auto-grant access."
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.accessReceipt.test.mjs:26:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Request sent. The owner has been notified — they'll need to either invite you or change the channel's visibility before you can post here. We don't auto-grant access.",
+    expected: /approve or decline/i,
+    operator: 'match',
+    diff: 'simple'
+  }

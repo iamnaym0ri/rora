@@ -1,0 +1,15 @@
+✔ history cursor has three distinct stored rows and a truthful end (26.6969ms)
+✔ report pagination retains the previous page and status filters (2.0848ms)
+✔ member mutation cannot rewrite the earlier response evidence (2.8933ms)
+✔ role write readback contains stable ID and selected permission (2.1499ms)
+✔ resource filters/page two are independent response snapshots (5.4277ms)
+✔ lost delete/restore remains fresh-readable without a resend (5.0856ms)
+✔ pack preview count, both import modes, shelf reads and deduplication agree (2.9395ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 160.0554

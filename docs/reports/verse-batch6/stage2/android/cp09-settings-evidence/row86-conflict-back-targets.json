@@ -1,0 +1,101 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:09:18.349Z",
+  "ok": true,
+  "pid": "16261",
+  "value": {
+    "root": "main-mobile-sheet cp-choice-sheet is-bottom is-swipeable",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Close overlay",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 44,
+        "top": 480.4444580078125,
+        "bottom": 524.4444580078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 532.4444580078125,
+        "bottom": 576.4444580078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Keep editing",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 45.42222213745117,
+        "top": 676.4444580078125,
+        "bottom": 721.8666801452637,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Discard changes",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 45.42222213745117,
+        "top": 733.86669921875,
+        "bottom": 779.2889213562012,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Close overlay",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 44,
+        "top": 480.4444580078125,
+        "bottom": 524.4444580078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 532.4444580078125,
+        "bottom": 576.4444580078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Keep editing",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 45.42222213745117,
+        "top": 676.4444580078125,
+        "bottom": 721.8666801452637,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Discard changes",
+        "role": null,
+        "width": 342.5777893066406,
+        "height": 45.42222213745117,
+        "top": 733.86669921875,
+        "bottom": 779.2889213562012,
+        "disabled": false
+      }
+    ]
+  }
+}

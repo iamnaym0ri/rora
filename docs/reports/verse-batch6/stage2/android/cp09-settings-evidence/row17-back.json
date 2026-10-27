@@ -1,0 +1,408 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:50:15.512Z",
+  "ok": true,
+  "pid": "3064",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_0_\" tabindex=\"-1\">Member persona</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nMember persona\n\nMember\n\nTimeout\nRemove member\nBan\nChange role\nOwner only\nAdd private note\nMember history\nReport member",
+    "requests": [
+      {
+        "url": "/verses/71/members",
+        "method": "get",
+        "params": {
+          "include_historical": "true"
+        },
+        "response": {
+          "members": [
+            {
+              "id": 7,
+              "membership_id": 701,
+              "subaccount_id": 9701,
+              "role": "owner",
+              "custom_role": null,
+              "status": "active",
+              "joined_at": "2026-10-01T00:00:00Z",
+              "display_name": "Owner persona",
+              "username": null,
+              "avatar_url": null,
+              "banner_url": null,
+              "bio": "",
+              "links": [],
+              "metadata": {
+                "identifier": "ch-71-7"
+              },
+              "restriction": null
+            },
+            {
+              "id": 8,
+              "membership_id": 702,
+              "subaccount_id": 9702,
+              "role": "mod",
+              "custom_role": null,
+              "status": "active",
+              "joined_at": "2026-10-02T00:00:00Z",
+              "display_name": "Mod persona",
+              "username": null,
+              "avatar_url": null,
+              "banner_url": null,
+              "bio": "",
+              "links": [],
+              "metadata": {
+                "identifier": "ch-71-8"
+              },
+              "restriction": null
+            },
+            {
+              "id": 9,
+              "membership_id": 703,
+              "subaccount_id": 9703,
+              "role": "member",
+              "custom_role": null,
+              "status": "active",
+              "joined_at": "2026-10-03T00:00:00Z",
+              "display_name": "Member persona",
+              "username": null,
+              "avatar_url": null,
+              "banner_url": null,
+              "bio": "",
+              "links": [],
+              "metadata": {
+                "identifier": "ch-71-9"
+              },
+              "restriction": null
+            },
+            {
+              "id": 10,
+              "membership_id": 704,
+              "subaccount_id": 9704,
+              "role": "member",
+              "custom_role": "helper",
+              "status": "active",
+              "joined_at": "2026-10-04T00:00:00Z",
+              "display_name": "Helper persona",
+              "username": null,
+              "avatar_url": null,
+              "banner_url": null,
+              "bio": "",
+              "links": [],
+              "metadata": {
+                "identifier": "ch-71-10"
+              },
+              "restriction": null
+            },
+            {
+              "id": 11,
+              "membership_id": 705,
+              "subaccount_id": 9705,
+              "role": "member",
+              "custom_role": "curator",
+              "status": "active",
+              "joined_at": "2026-10-05T00:00:00Z",
+              "display_name": "Curator persona",
+              "username": null,
+              "avatar_url": null,
+              "banner_url": null,
+              "bio": "",
+              "links": [],
+              "metadata": {
+                "identifier": "ch-71-11"
+              },
+              "restriction": {
+                "mutedUntil": "2026-10-26T10:00:00.000Z"
+              }
+            },
+            {
+              "id": 12,
+              "membership_id": 706,
+              "subaccount_id": 9706,
+              "role": "mod",
+              "custom_role": null,
+              "status": "active",
+              "joined_at": "2026-10-06T00:00:00Z",
+              "display_name": "Mod2 persona",
+              "username": null,
+              "avatar_url": null,
+              "banner_url": null,
+              "bio": "",
+              "links": [],
+              "metadata": {
+                "identifier": "ch-71-12"
+              },
+              "restriction": null
+            }
+          ],
+          "owner_user_id": 7
+        }
+      },
+      {
+        "url": "/verses/71/roles",
+        "method": "get",
+        "response": {
+          "roles": [
+            {
+              "id": "curator",
+              "label": "Curator",
+              "capabilities": [
+                "verse.resources.manage",
+                "verse.resources.view"
+              ]
+            },
+            {
+              "id": "helper",
+              "label": "Helper",
+              "capabilities": [
+                "verse.members.view",
+                "verse.members.moderate"
+              ],
+              "holderCount": 1
+            }
+          ],
+          "removedRoleIds": [
+            "helper"
+          ],
+          "clearedHolders": {
+            "helper": 1
+          },
+          "outcome": {
+            "state": "completed",
+            "applied": [
+              "roles_saved",
+              "removed_role_cleared_from_holders"
+            ],
+            "notApplied": []
+          },
+          "limit": 8,
+          "grantableCapabilities": [
+            {
+              "key": "verse.access.manage",
+              "label": "Create and revoke invite links",
+              "grantedByStanding": false,
+              "requiresActiveMembership": false,
+              "recipeApplicable": true
+            },
+            {
+              "key": "verse.analytics.view",
+              "label": "Read Verse analytics",
+              "grantedByStanding": false,
+              "requiresActiveMembership": false,
+              "recipeApplicable": true
+            },
+            {
+              "key": "verse.chat.write",
+              "label": "Post in Verse chat",
+              "grantedByStanding": false,
+              "requiresActiveMembership": true,
+              "recipeApplicable": false
+            },
+            {
+              "key": "verse.diagnostics.view",
+              "label": "Read this Verse's health and diagnostics",
+              "grantedByStanding": false,
+              "requiresActiveMembership": false,
+              "recipeApplicable": true
+            },
+            {
+              "key": "verse.members.moderate",
+              "label": "Mute, unmute and remove members",
+              "grantedByStanding": false,
+              "requiresActiveMembership": false,
+              "recipeApplicable": true
+            },
+            {
+              "key": "verse.members.view",
+              "label": "See the member roster",
+              "grantedByStanding": true,
+              "requiresActiveMembership": false,
+              "recipeApplicable": true
+            },
+            {
+              "key": "verse.moderation.report",
+              "label": "Report content",
+              "grantedByStanding": true,
+              "requiresActiveMembership": false,
+              "recipeApplicable": true
+            },
+            {
+              "key": "verse.moderation.resolve",
+              "label": "Resolve moderation reports",
+              "grantedByStanding": false,
+              "requiresActiveMembership": false,
+              "recipeApplicable": true
+            },
+            {
+              "key": "verse.moderation.review",
+              "label": "Read the moderation queue",
+              "grantedByStanding": false,
+              "requiresActiveMembership": false,
+              "recipeApplicable": true
+            },
+            {
+              "key": "verse.recipe.configure",
+              "label": "Configure recipe controls",
+              "grantedByStanding": false,
+              "requiresActiveMembership": true,
+              "recipeApplicable": true
+            },
+            {
+              "key": "verse.resources.manage",
+              "label": "Create, edit and remove Verse resources",
+              "grantedByStanding": false,
+              "requiresActiveMembership": true,
+              "recipeApplicable": true
+            },
+            {
+              "key": "verse.resources.view",
+              "label": "Read Verse resources",
+              "grantedByStanding": true,
+              "requiresActiveMembership": true,
+              "recipeApplicable": true
+            },
+            {
+              "key": "verse.services.view",
+              "label": "See attached services",
+              "grantedByStanding": false,
+              "requiresActiveMembership": false,
+              "recipeApplicable": true
+            }
+          ],
+          "rolesRevision": "1111111111111111",
+          "traceId": "<trace id>"
+        }
+      },
+      {
+        "url": "/verses/71/audit/events",
+        "method": "get",
+        "params": {
+          "subaccount_id": 9703,
+          "limit": 50
+        },
+        "response": {
+          "available": true,
+          "events": [
+            {
+              "id": 100,
+              "created_at": "2026-10-25T12:00:00Z",
+              "metadata": {
+                "note": "Recorded fixture note 1",
+                "target_subaccount_id": 9703
+              }
+            },
+            {
+              "id": 101,
+              "created_at": "2026-10-25T12:00:00Z",
+              "metadata": {
+                "note": "Recorded fixture note 2",
+                "target_subaccount_id": 9703
+              }
+            }
+          ],
+          "complete": false,
+          "nextCursor": "2",
+          "filter": {
+            "subaccountId": 9703
+          }
+        }
+      },
+      {
+        "url": "/verses/71/audit/events",
+        "method": "get",
+        "params": {
+          "subaccount_id": 9703,
+          "limit": 50
+        },
+        "response": {
+          "available": true,
+          "events": [
+            {
+              "id": 100,
+              "created_at": "2026-10-25T12:00:00Z",
+              "metadata": {
+                "note": "Recorded fixture note 1",
+                "target_subaccount_id": 9703
+              }
+            },
+            {
+              "id": 101,
+              "created_at": "2026-10-25T12:00:00Z",
+              "metadata": {
+                "note": "Recorded fixture note 2",
+                "target_subaccount_id": 9703
+              }
+            }
+          ],
+          "complete": false,
+          "nextCursor": "2",
+          "filter": {
+            "subaccountId": 9703
+          }
+        }
+      },
+      {
+        "url": "/verses/71/audit/events",
+        "method": "get",
+        "params": {
+          "subaccount_id": 9703,
+          "cursor": "2",
+          "limit": 50
+        },
+        "response": {
+          "available": true,
+          "events": [
+            {
+              "id": 102,
+              "created_at": "2026-10-25T12:00:00Z",
+              "metadata": {
+                "note": "Recorded fixture note 3",
+                "target_subaccount_id": 9703
+              }
+            }
+          ],
+          "complete": true,
+          "nextCursor": null,
+          "filter": {
+            "subaccountId": 9703
+          }
+        }
+      },
+      {
+        "url": "/verses/71/audit/events",
+        "method": "get",
+        "params": {
+          "subaccount_id": 9703,
+          "limit": 50
+        },
+        "response": {
+          "available": true,
+          "events": [
+            {
+              "id": 100,
+              "created_at": "2026-10-25T12:00:00Z",
+              "metadata": {
+                "note": "Recorded fixture note 1",
+                "target_subaccount_id": 9703
+              }
+            },
+            {
+              "id": 101,
+              "created_at": "2026-10-25T12:00:00Z",
+              "metadata": {
+                "note": "Recorded fixture note 2",
+                "target_subaccount_id": 9703
+              }
+            }
+          ],
+          "complete": false,
+          "nextCursor": "2",
+          "filter": {
+            "subaccountId": 9703
+          }
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

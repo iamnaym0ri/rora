@@ -1,0 +1,1321 @@
+{
+  "base": "3e5fa665f8418f34dca802e6d0e4810d6217572c",
+  "product": "b2ebe9bcfaef7941a818a50f403628941c6f1ea1",
+  "server": "5f938b1e404fe4aa74aef1602b747cb0bb70eb19",
+  "sharedClientTree": "f47487de1ae0fb0f85f5cf2846293c42a1518195",
+  "fixtureProductTree": "f67be442c2bbbe75b96de02bd1011fbd56f51e57",
+  "freeze": "9813/9813",
+  "productDelta": [
+    "actionSheetBlock.jsx: pending channel-access receipt only; native flow still unverified, component 4/4"
+  ],
+  "artifacts": [
+    {
+      "source": "350eb9ce11464b9fa94eb3def9a13fc159dae431",
+      "sha256": "0668a56e6420d94cf3a8f85a25031a1c4259623031d76803f9465d88dcf28bde",
+      "fixture": true,
+      "installed": true,
+      "installedRecord": "installed-fixture-first.txt",
+      "limit": "Original named APK path was reused by the ordinary build; the installed-device hash receipt remains. No claim that the old binary is still retained."
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-settings-pack.apk",
+      "sha256": "4ab4b310bdba54020cfbb70d5f5bb2085eecc041ab48e41f329a7c0064c4ba44",
+      "bytes": 25118990,
+      "source": "fe3dcc7107a8fc59976b66e46210d244b0250922",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local",
+      "installed": false
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-settings-final.apk",
+      "sha256": "92f407e8cc464c0421ead2e056504847821e35b2d02d6e607c25644f6e91b16f",
+      "bytes": 25118990,
+      "source": "a409bbaed65bc1015cdec63d0d1f9040e3cca1a5",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local",
+      "installed": true
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-settings-host.apk",
+      "sha256": "b50d2fe60031dec3e549c31427905bf785ffaf3f1e6d7119aa00a9496aa1af71",
+      "bytes": 25118990,
+      "source": "192ba1a64ad72cf21c3c3c66e437ab17097f18c0",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local",
+      "installed": true
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-settings-complete.apk",
+      "sha256": "08ab210a6df119839769729bec8fab2ea45ccd3d7fcbee75521ce2ab5a6539fb",
+      "bytes": 25118990,
+      "source": "98ca424fab3900945422720ba325853741c2c4d8",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local",
+      "installed": true
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-settings-access.apk",
+      "sha256": "4672b2d32eb928c21c2eda6d506203f6f0a508ab0cce09d732eee839f843fdd2",
+      "bytes": 25118990,
+      "source": "01f4cd266a8ce0a173962102af77f439267ecd2c",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local",
+      "installed": true
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-settings-ordinary.apk",
+      "sha256": "cdafef8a0429de6784b45499ad87f50cee0856538508be0dbc1a4ed9ba18e016",
+      "bytes": 25116494,
+      "source": "b2ebe9bcfaef7941a818a50f403628941c6f1ea1",
+      "fixture": false,
+      "hostname": "localhost",
+      "installed": true
+    }
+  ],
+  "restored": {
+    "path": "C:/rw/verse-s2-out/s2-cp09-settings-ordinary.apk",
+    "sha256": "cdafef8a0429de6784b45499ad87f50cee0856538508be0dbc1a4ed9ba18e016",
+    "bytes": 25116494,
+    "source": "b2ebe9bcfaef7941a818a50f403628941c6f1ea1",
+    "fixture": false,
+    "hostname": "localhost",
+    "installed": true,
+    "lastUpdateTime": "2026-10-27 04:07:33",
+    "fixtureAbsent": true,
+    "signer": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "signingPreserved": true
+  },
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "route": "/profile/mr.jj",
+    "durableRows": 0,
+    "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "journalEqual": true,
+    "localStorageEqual": true,
+    "sessionEqual": true,
+    "pushCookieEqual": true,
+    "cookieChanges": [
+      {
+        "name": "XSRF-TOKEN",
+        "state": "absent at final read"
+      }
+    ]
+  },
+  "final": {
+    "fontScale": 1,
+    "lock": null,
+    "forwards": null,
+    "keyboardShown": false,
+    "smoke": "PASS"
+  },
+  "counts": {
+    "CP-04": {
+      "rows": 40,
+      "a16": {
+        "P": 33,
+        "P½": 6,
+        "—": 1
+      },
+      "FT": {
+        "met": 35,
+        "part": 5
+      },
+      "UP": {
+        "met": 36,
+        "part": 4
+      },
+      "DB": {
+        "both": 21,
+        "½": 18,
+        "—": 1
+      },
+      "before": {
+        "FT": {
+          "met": 29,
+          "part": 10,
+          "—": 1
+        },
+        "UP": {
+          "met": 30,
+          "part": 9,
+          "—": 1
+        },
+        "DB": {
+          "½": 24,
+          "both": 11,
+          "—": 5
+        }
+      }
+    },
+    "CP-05": {
+      "rows": 53,
+      "a16": {
+        "P": 36,
+        "P½": 17
+      },
+      "FT": {
+        "met": 40,
+        "part": 9,
+        "—": 4
+      },
+      "UP": {
+        "met": 43,
+        "part": 10
+      },
+      "DB": {
+        "both": 24,
+        "½": 29
+      },
+      "before": {
+        "FT": {
+          "met": 35,
+          "part": 10,
+          "—": 8
+        },
+        "UP": {
+          "met": 38,
+          "part": 11,
+          "—": 4
+        },
+        "DB": {
+          "½": 38,
+          "—": 11,
+          "both": 4
+        }
+      }
+    },
+    "all": {
+      "rows": 93,
+      "a16": {
+        "P": 69,
+        "P½": 23,
+        "—": 1
+      },
+      "FT": {
+        "met": 75,
+        "part": 14,
+        "—": 4
+      },
+      "UP": {
+        "met": 79,
+        "part": 14
+      },
+      "DB": {
+        "both": 45,
+        "½": 47,
+        "—": 1
+      },
+      "before": {
+        "FT": {
+          "met": 64,
+          "part": 20,
+          "—": 9
+        },
+        "UP": {
+          "met": 68,
+          "part": 20,
+          "—": 5
+        },
+        "DB": {
+          "½": 62,
+          "both": 15,
+          "—": 16
+        }
+      }
+    }
+  },
+  "proofTable": "../cp09-settings-a16-table.md",
+  "evidenceChecks": [
+    "Only one product source file changed; Main/native/backend/shared equality",
+    "Final ordinary APK hash equals installed hash; localhost and fixture markers absent; new receipt copy present",
+    "Final fixture and three predecessor APK hashes equal installed-device records; unused pack artifact explicitly not installed",
+    "Account30/session/push/storage/durable journal preserved at ordinary boundaries",
+    "Lost role save has one PUT and fresh GET; confirmed values without resend",
+    "Both pack import modes return two resources and 2/0 placements, followed by detail GET",
+    "Curator favourite mutation followed by recipeState GET and local editor reopen, NOT independent runtime GET (row76 partial); reference creation followed by detail GET",
+    "Restore/Leave retries preserve exact payload; lost report decision uses one PATCH and fresh detail GET",
+    "All93 rows have named capture sets and explicit pending paths; independent columns carried"
+  ],
+  "limits": [
+    "Native fixtures use memory state and synthetic identities. Fresh GET does not prove database restart or production persistence.",
+    "Rows23,67,68 and every P½ limitation remain as in the table; no phone certification of the corrected row23 receipt.",
+    "Second-device conflict, TalkBack, real-account/deployed writes, release prerequisites and final iOS source remain unverified.",
+    "Component-host captures do not approve full-host styling/keyboard/confirmation; Reader invite wrapper used native fallback confirm.",
+    "First fixture binary overwritten at its old path; original installed hash receipt retained.",
+    "No production access/deploy, real business writes, account switch or network/OS setting change."
+  ],
+  "screenshots": [
+    {
+      "name": "attempt-row21-no-back.png",
+      "sha256": "f5db1024a29a50bfef1d70883eec99e0d15a3515d1da84de8eb25b3931d136b8",
+      "excludedFromPass": "Initial wrapper lacked a native Back binding; not a product Back proof."
+    },
+    {
+      "name": "fixture-first-safe.png",
+      "sha256": "fafc35a08a1dd7aca27e07c6566660189b14fe8ca850fc742369de426244c050",
+      "excludedFromPass": false
+    },
+    {
+      "name": "fixture-second-safe.png",
+      "sha256": "899dc375e432a52b029f9cd2efd92fd58e6fdc6832e86f617ea8c1cac475faba",
+      "excludedFromPass": false
+    },
+    {
+      "name": "picker-selected-pdf.png",
+      "sha256": "b3c04fae4aff171c7c6bf4c7bd9c0ae207fb22711fc99a0d9ce7cac9a482c584",
+      "excludedFromPass": false
+    },
+    {
+      "name": "picker-selected-png.png",
+      "sha256": "77a81e3be7dbb51f7d88d36bb86d49146d180bc296bc5d97338ee18432690617",
+      "excludedFromPass": false
+    },
+    {
+      "name": "picker-selected-txt.png",
+      "sha256": "6b657220d075a1328c57e5adc50a7f5dfd37383aa667a582916f2348cc4b5424",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row01-back.png",
+      "sha256": "25f4ecbdb1f38c797b1c04c4591505dadb36e3882a4e6387e9fd2a31c86eb946",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row01-detail.png",
+      "sha256": "7f4316d16e630a711ef0bb87a5ac0369a4eba06f09f3ccd26a144727da492c47",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row01-fresh.png",
+      "sha256": "f58f4c29f0c0407957b31a4a58af24e468702162c51a55983c967d87e3a5c084",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row01-search.png",
+      "sha256": "7e0fb2446d3c39f1df5f88e14397dc8ba679d4c5c37c34cdb32b1b68ee045fa6",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row04-06-back.png",
+      "sha256": "6225873a4e972bedf68fac21364ec520e469e5a53dd5cac8d14cc477fed2dcbe",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row04-06-draft.png",
+      "sha256": "3f4ea204e95235f3f33c06c7e24d9d3ac5c339bce234632339cfc835ed3eced5",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row04-06-fresh.png",
+      "sha256": "01706c4fee23f7a3a14c6cdea64ab90287b64625b7711946b434f6f0daf067d6",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row04-06-receipt.png",
+      "sha256": "070b403414659144d27c2cbd9fec34f03e27d97983ecbaff74ca8278d6c90732",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row10-confirm.png",
+      "sha256": "9362a60613011483d622281c063d7646cf78e3725d54b2c9c99240c0e33ee36f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row10-fresh.png",
+      "sha256": "daa25a5b4eae4feb2e59f07bf3e8a7d2f1a9525e0fe7617209ea6dca71cdd26a",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row10-receipt.png",
+      "sha256": "e466f5c9ae4a2e2084181d53b2b5a5a7a918498546e2e6ad43dd404e568cb7ea",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row11-back.png",
+      "sha256": "ccbb68f84b39ac6d24f10d432ad0cf5c0b27e79e785e9094a291e3bd9d99c44b",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row11-confirm.png",
+      "sha256": "1949bc080c49b9084cb14178cffc10e7b90d76f7db9126e2e9967894828a8ffa",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row11-fresh.png",
+      "sha256": "921567d737c6e2220e3e8fb04763fa0a5012c4a8f3c1fee7afbcd0a664f1afe1",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row11-receipt.png",
+      "sha256": "93f13f15cde3a5498a713d285ad8f1fbfb30b801594465c581d2ad0c31513a1c",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row13-destination.png",
+      "sha256": "d711a1c28fd89878f5dcba72ecdb3284bf25eaf93889a861f4291b79b2ed7d5b",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row13-fresh.png",
+      "sha256": "26427ca9b86a5747ee6b5585febc719a062485a14f9618467961b7a33933e752",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row13-receipt.png",
+      "sha256": "7c2ab0a63bfd51654cc5b71cb4d87607fa6960040aa700d17d779fb92d2609df",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row14-destination.png",
+      "sha256": "406cba607eabc37a648a0279718b6fb42e24e5c2a55c7664eb5cfd932c38cdb7",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row14-fresh.png",
+      "sha256": "411f0115b4c0f4222ad48e8b381da6edf0c4515732a4f601fd62aa6b0ca55e6b",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row14-receipt.png",
+      "sha256": "78bfb60904d983a960776be9376a41e751a61fb9d992f9683abea43005e3ec06",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row15-destination.png",
+      "sha256": "a54c5b8ceb773089a5977bd3970da8a513dfa293427b93110df906adc7752039",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row15-fresh.png",
+      "sha256": "12d800a09fd1fcdce810947d3f06a5f852c19569b26fc3b4f5b474d943db83f4",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row15-receipt.png",
+      "sha256": "7189e9f30edaf1b4771e2fbf09cccbbc85f71d13035e16056169f389ac9917bc",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row17-back.png",
+      "sha256": "32e3c02ce6cb6e755d42652e05b16157260ef82fcbdaff46509c4ab6368affa5",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row17-first.png",
+      "sha256": "ef190d6171ba8a1ee10d9c6de8f6ac9dae62f5def940a85ef63a64d1940b87d2",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row17-fresh.png",
+      "sha256": "93d862fc5117b54f6db56278453fd625df1877cbd6d24812aa835d118b29f492",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row17-older.png",
+      "sha256": "17bab4d223a70fad070d7b3ca8e1f625b01d35e0b0c70b083498e8edde738a37",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row18-back.png",
+      "sha256": "8a42002ac2f08b1b3d387b5c6b599aaa45791bd9eee64428b0473ab47d692e9e",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row18-form.png",
+      "sha256": "9395cdcca01e7ac30521be0babb8556dcc64bd9edbaeb4b3e2ef063e098a6252",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row18-fresh-queue.png",
+      "sha256": "fd949b51791a6c363bd0413b4a1f4096b6d86ac5cf588719e4882f4ee3d636f8",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row18-moderation.png",
+      "sha256": "67a75b01f0f48aa960634a7e8b90f0064baefa0b3959051937bbc401c7a74dab",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row18-receipt.png",
+      "sha256": "f6d19aa95f4ea46c59726111d08908ec498ce5f51bafdd6d5bc3ff0f4a30cd21",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row20-22-back.png",
+      "sha256": "93250ff533224f0878366d9b06a8966e2b98bd980e50a4c7f43703f46cd3acf2",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row20-22-entry.png",
+      "sha256": "31bfed707a19d48d8443867fd95b7722460d7723dfb916cdeff16001a9fa31fb",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row20-receipt.png",
+      "sha256": "e6388445ed6c56a04da80702bae6d2d6c35c5319e7ae1866564b764f0296943f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row22-fresh.png",
+      "sha256": "374304eb1a21a88a802358892c0561c42d1be983269222b9a3126dedde96a68f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row22-native-confirm.png",
+      "sha256": "173a07bcf6af12ed41f314eb29da5492ce99bed807e111f86555e7eed1d0c9ea",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row22-receipt.png",
+      "sha256": "8fd3bd6312105c56c61bf728818a3b33934e7f8d13d1dd9de5a2dc65a48e8063",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row23-fixture-path-unavailable.png",
+      "sha256": "651ae2349db07afd4116b879976288085d9b92293521763129f09a0ecc69741c",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row26-back.png",
+      "sha256": "43217528acb330a4a5ebb907ddcaa4bb71174dc6df9f73bd90b91ba2dad91a46",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row26-fresh.png",
+      "sha256": "6f867ee4551aa8a2e048b3ffa0c7851f523a655c82691f53f5ea023db3ca3dae",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row26-receipt.png",
+      "sha256": "902b395dc858e81ad32226d42dd4c6e5829800a01f363971faec9f9c29f79f91",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row26-request.png",
+      "sha256": "9bf95b20b5719ae11be131b67e73b42a1b98a9c3d892355d27e1279170501113",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row28-back.png",
+      "sha256": "de6f0367819ffecf74c5cf37f5cbb60bba85024a9020f18b4e491509be67bfe5",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row28-first.png",
+      "sha256": "3062350d377d42c6a5782861079c267de58e533f1a7253e604844a2e7cabf5ab",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row28-fresh.png",
+      "sha256": "3062350d377d42c6a5782861079c267de58e533f1a7253e604844a2e7cabf5ab",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row28-older.png",
+      "sha256": "de6f0367819ffecf74c5cf37f5cbb60bba85024a9020f18b4e491509be67bfe5",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row30-back.png",
+      "sha256": "324d86290b2b4a8e0615ec2cbfb888f063fd9de3742061ee6b0d6eb138d39736",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row30-confirm.png",
+      "sha256": "c47631337d98a5922eceb73222188acf50b8e9a57911d7e40c139ec743b6543f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row30-fresh.png",
+      "sha256": "5b797522b6c10436596321964a49d65e494f5140aeb6ea8d7011de8d1e3edc5b",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row30-receipt.png",
+      "sha256": "d28c4ab79460b87136ba8ffcb33d9e2661abb2cdf993e4f2096f22f7af071c39",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row31-back.png",
+      "sha256": "9021d00a035ca7c784ace374efeb8010259b01d9ba3c139c5db1ef544920b457",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row31-confirm.png",
+      "sha256": "dc227f70140681c75d5bfe816928c6124bd4a9323d95a40e9a5d36e5f3f8e211",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row31-fresh.png",
+      "sha256": "659bbd86d71da8eb07c5359ffae2094b2fe9cf052173a27b2976cb1e6eda8222",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row31-receipt.png",
+      "sha256": "a966359d246725cbed655c14de096a80029fd8787db69845b912f1eef53260cf",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row33-back.png",
+      "sha256": "3d4ab84cbaafeb280db6361738baced2dd9708eee0b0640e9dcc8574470ab8a4",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row33-confirm.png",
+      "sha256": "9fa35086989c1346a028d241d438e9006f5a2edef32049aa5a8de64b2fedc019",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row33-fresh.png",
+      "sha256": "08bcb4522cfd74dfcee3c486b8b0d11be4216826102e3b7c44257b23dd248cbf",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row33-receipt.png",
+      "sha256": "e8bea39ea251c6d7ee55668942cdd047085645d5b8972f25afc7464bcc086942",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row38-back.png",
+      "sha256": "2658b9979e2e157902d020935034005d3fe54f287dd084bb9a00af4a920e754b",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row38-checked.png",
+      "sha256": "a29b084d0a391b3ea37fb46bd3f5ce87ee65cbeec8928bad321c22a1d7b7a6a5",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row38-roles-back.png",
+      "sha256": "2846c4dd762799ef0a05eba73741f123daf6bb7a339e35dfe0b1724a39cbcdc2",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row38-roles-checked.png",
+      "sha256": "352b64453fe4954196ced460eb962bf766883c21ebf6346a51090c0f9de5e384",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row38-roles-unknown.png",
+      "sha256": "a65595cace2c7ca18109759065fd44802d23f34c477a1a11478e34689aca747a",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row38-unknown.png",
+      "sha256": "4b3b586d0a40c1e8357dac91c7bb41fe470c4f3adf1fe34110cfb3d7e9ca3b7a",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row39-auto-checked.png",
+      "sha256": "35f50f944046ba7c330d54d68a8882ffa8d0a4820c1d7e670bf0ede697c8cd0c",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row39-back.png",
+      "sha256": "73cc2e5cd83d0f691be8ecc8dc571d41c4937b3efe4064351c5f170a06b33cdf",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row39-fresh.png",
+      "sha256": "60cbfa762e77210c048a2fe373a9c48ed52a43eb54e19ea7e7b5fd8f50166d27",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row39-unknown.png",
+      "sha256": "6d27c2e30ea2687cf2b46e5afa0fb1e617f89d6ff505e348627a565327d57ce0",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row41-back.png",
+      "sha256": "738dd8fe074238d6cf079edcb4f25695ec286a7e4fa7eab1d384b124ccaf1dc5",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row41-detail.png",
+      "sha256": "9099b794838ad8dd2ddc4f6cd2932ac09eb02bd607b84c6ff33ee5198f98bc29",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row41-list.png",
+      "sha256": "2d7bd40e344426c6e52c0264c6fe26224ac669a5af2fa644e79f2381aecb5399",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row42-back.png",
+      "sha256": "f961cb2974c49cae9db6a751751c7010fd836ea4d339dd02064840c80adebc40",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row42-fresh.png",
+      "sha256": "cd9ec75abb0f4f01911d1e4cc4fa2e45d05961b291ad204a6df04ab186ba8709",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row42-page2-detail.png",
+      "sha256": "ce9ca78b04f77c188d76b4825776650d6ad3fb30d27a7e6e17a329a19cc4812d",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row42-search-back.png",
+      "sha256": "fde8b645c865dfe3ed84041fee47477cf78fe4eb6c841447f8ea9a6dd8417cf0",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row42-search.png",
+      "sha256": "8931acd067ad36cf49edeaff013a55779cc0ba3ae4892ac7cc7409fbdae76e4f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row43-back.png",
+      "sha256": "35cc73074ab13b4cf0677f02a091a0933fd03f3f5402332c3b44b415b4104dfd",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row43-filter.png",
+      "sha256": "8671f3e098eafe8131c8af30274f7a188b5dbf7653cf95b00eff8c480cd2d82a",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row44-back.png",
+      "sha256": "6dd41e7b91a14c8278c8679b161508fd7786db87b9677d998bbd887fe05e4765",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row44-fresh.png",
+      "sha256": "1b13bb8c1ad6764c159860e0c8e66dfe9741148ad092e960de185f42f66add01",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row46-back.png",
+      "sha256": "13bbe2251e3f4f370b95df0f0ffc17f9e52f42211e7e2fa11d79d7b615b590e1",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row46-destination.png",
+      "sha256": "41da08d7b85d38f23f56788e065cb278e98a13d7e6193f2c82cb15db4747bb82",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row46-fresh.png",
+      "sha256": "8bf1c9edcae9dd6fd43803b762305d26221e89d21480f90f0c72ddca4d84433f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row46-native-back.png",
+      "sha256": "73c693f02282101242adcdfd538bce4e571c1599e9228b7e623c6931c32c98d7",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row46-open-native.png",
+      "sha256": "cf04b80199b2c776b20bdda10b8015ae3de47665ad8ad384c2b1499e958f896d",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row47-access-read.png",
+      "sha256": "7fe8075ba55cff85cb424a9c1c36cd1497351b443d93db9e5dde550bfb9c527e",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row47-back.png",
+      "sha256": "f9ac0e7744ad563b30dcb62f41318a2c4db0445eb5464522d035df80ce036ff4",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row47-destination.png",
+      "sha256": "f27a76d49dbdec6757cdb08b89678675177c8d847df465ce05d968ec33f84fc0",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row47-fresh.png",
+      "sha256": "f27a76d49dbdec6757cdb08b89678675177c8d847df465ce05d968ec33f84fc0",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row47-open-native.png",
+      "sha256": "7fe8075ba55cff85cb424a9c1c36cd1497351b443d93db9e5dde550bfb9c527e",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row50-file-back.png",
+      "sha256": "ca872df481b66fe2a52af8d08ef6404d4998e6ab2fc113df53294ef16417ead1",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row50-file-fresh.png",
+      "sha256": "acd759bd7defcdf97c800e562b1406ce2c1249c058f744f747bb0b2a4db78ec5",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row50-file-receipt.png",
+      "sha256": "4653801d3f456e600f4290ccd94d635b49590546b359cf5e290c6b83eecf3bca",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row50-image-back.png",
+      "sha256": "8a2121a531497315866cdaedd32a8fffc27060c32be037f3e516a3262728d563",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row50-image-fresh.png",
+      "sha256": "604a3424d8cef2f9110105c41483591206be32ad0c7cd4ed27266b5dc8530777",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row50-image-receipt.png",
+      "sha256": "8a2121a531497315866cdaedd32a8fffc27060c32be037f3e516a3262728d563",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row50-pdf-back.png",
+      "sha256": "b50ab0ec6e70ec270a42c3cfdd974f62b9bc02174450f98040959e76a64d9185",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row50-pdf-fresh.png",
+      "sha256": "2fda1ef5ef48168a8e86f53ad97bc98645f65d4e6a47fe8c0416122216275611",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row50-pdf-receipt.png",
+      "sha256": "b50ab0ec6e70ec270a42c3cfdd974f62b9bc02174450f98040959e76a64d9185",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row52-53-back.png",
+      "sha256": "8437fb2b933e41be86fc9aa0d09876bf4cace08c3120f4319e28a10d934eb77f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row52-53-edit.png",
+      "sha256": "4fcc89ac4440827cecfb6a51da436f362a49af85a3c4781ba465ccaebfed64b6",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row52-53-fresh.png",
+      "sha256": "ad8512fdcc4f7faf94e9c6fbcbe87103cfdbc111467d345e9ebb1cb011eb2830",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row52-53-receipt.png",
+      "sha256": "1d42fb3a40432fa7eea8d40d4629b4b88e1c621ef6ccb5afa3da1d70a6e1828c",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row53-final-kept.png",
+      "sha256": "6f59aadb41038d1653a842ad1e89c43e586b88c52fa9b496d76dc12ce19dbe7a",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row53-final-refusal.png",
+      "sha256": "ad37d5bfded25505c1e01b44d33159096cbbeb3a3889df62ff8b080c292ef6e1",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row54-managed-excluded.png",
+      "sha256": "c49c622829decd3a6ea766fc9bee5c0bcfa0b26736b8b5324cd226b055ec3b3a",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row59-back.png",
+      "sha256": "036a960b5e1232de1c877d29c12e0fad1b95100d61cdedc97d0555e4dcbdc642",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row59-form.png",
+      "sha256": "e216ee2aa86954259d53dfbdd4d0272e717bcd6ce2dd9bc7ac604fd35857b15d",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row59-fresh-queue.png",
+      "sha256": "0574f1482f7fffa81ad276aa31c3bd9c1fe8f418a64d4229125e130538e1da87",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row59-receipt.png",
+      "sha256": "836492107b792c386efa665ca44516e57503392214d64f987032144a558fe31c",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row60-default-list.png",
+      "sha256": "9dc4d18e0dc52d0e98d927b3c7be2ee96a19c0a43d46bba29b2cae62de685cd9",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row60-default-preview.png",
+      "sha256": "8631f3576ca8ac4ecb3e2597597f7d815f08dd9f9f2af6558d3039a03dee84ed",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row60-library_only-list.png",
+      "sha256": "f290956132c3e4da071df91126ed515a99dfb48a160ef0dab48feaa68e3bef18",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row60-library_only-preview.png",
+      "sha256": "ff409b1f5246693f9c87b4f0f297e1ec97f0fe259b102e8312d85b9cec812e55",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row61-default-back.png",
+      "sha256": "d5581623e559a6ff359cae4e09bf78ec3dc49d6d7aad664f62d6ae06033b1f0b",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row61-default-fresh.png",
+      "sha256": "82f6b2a88651b402990cd41bc1fc69c62ed7ab79a8fc0bc232782dde0f44a0e0",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row61-default-receipt.png",
+      "sha256": "5d4f161792ed63e9ddc0197d642a644f4fa824eabdd54891624a6036da810a04",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row61-default-return.png",
+      "sha256": "697ac81e01ad89782cf29c3c893cc7ad590bdd487119174bd3aac7c887c23e4f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row61-library_only-back.png",
+      "sha256": "016d80bb3b21d9f64cd045a91fc37ee12c16047142897e0b2fdd7baba3ebf9ad",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row61-library_only-fresh.png",
+      "sha256": "539fcf6d0638c73d538f47daa2c167f20b20a4b5296bb5a48958e3a2b1c9c31d",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row61-library_only-receipt.png",
+      "sha256": "ea7107ef9535953e83c5898d9db38d3bba5db7fa6e09456108dcc850e3270b83",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row61-library_only-return.png",
+      "sha256": "016d80bb3b21d9f64cd045a91fc37ee12c16047142897e0b2fdd7baba3ebf9ad",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row62-back.png",
+      "sha256": "6851d3da4dc2f5d69e223b784cefc62d9ba61c814bb83ac5720befd63c079597",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row62-destination.png",
+      "sha256": "67ad284d808d0416d187b1c3099a6c76b5d2283a4eb1ab75660fb134f26dfcd6",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row62-fresh.png",
+      "sha256": "c9ba7a0b0adf7a51e2aa76e8fc6367e7b41853624b9d8384b6310628b335963b",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row62-receipt.png",
+      "sha256": "cd8a3f06d3035519a0fecb3455ebcdf6c485d398c0ad73d85859303b2ecb9a07",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row64-background-back.png",
+      "sha256": "5fcd8be75b1e8fc720a411c17ba40bd923879307728041132894eeb767454bbf",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row64-background-fresh.png",
+      "sha256": "faaa38d0443670c8eb1a9f3d3dacdb288766b32084d393c54284176ad291b1ef",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row64-background-receipt.png",
+      "sha256": "da30355345d693bfa583965b955545de95af719f58d7c32cae144232439d0d07",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row64-hero-back.png",
+      "sha256": "a208e60e95987a7ba53ec4d72fc3d01d057c1535a8668f156b295e5b89eb7209",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row64-hero-fresh.png",
+      "sha256": "034112fbd3948f3cb1b537750ea065f85fb3c4edf09f3c78c974e1a1103b079e",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row64-hero-receipt.png",
+      "sha256": "c85b5f03590dffa9da01287fd5d222cd1d5a3607db88ba262b60f8fd4216d885",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row65-search-back.png",
+      "sha256": "48bae958cd2240c4a353aa42eb1150a56ca115f92a22b35ce455d6c659cb159c",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row65-search-fresh.png",
+      "sha256": "e79f14ecf3015f6d1bb724f6bab716e93d3405150f727f747df031c02983a3b7",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row65-search-receipt.png",
+      "sha256": "c7ff783d17b31253abb0b8ffb2e686483ea0b2143ae3baed774e1c82f745c4dc",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row66-back.png",
+      "sha256": "b5c5d2e88704f01f76ebfcc4f40291eef1750eacb917725054a22a2a6bd9a3b7",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row66-fresh.png",
+      "sha256": "3cc55754b965204a6387b379c5d5e152e5adf2439c22bab1c0357b16e0e54e8b",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row66-receipt.png",
+      "sha256": "81481d3e61d031398022bf64e7ed7195942a3818bfbb9ed93f128ba2b53604f0",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row67-back.png",
+      "sha256": "87401449e2f5254c0e8349b74dd05b53bc108b927e3483643d3ee122d4b34d5c",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row67-design-destination.png",
+      "sha256": "b57395869d0a503848ee338722b62d3cd1e05544821c695e83d556e04aeae968",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row67-studio-open.png",
+      "sha256": "50c6be66eeb8f73ee082162255ed2801287bd853272e8dfc7da7460b4b8bfb0a",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row68-back.png",
+      "sha256": "dfd6b2573b4d14c10eca8c1e826feefe63254a072f99596145dba2f0c69cd521",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row68-bound-legacy-absent.png",
+      "sha256": "b57395869d0a503848ee338722b62d3cd1e05544821c695e83d556e04aeae968",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row69-70-back.png",
+      "sha256": "11560d0612234ce3b065c03d514784de2c6d2f7bfbbe30a5dd43680eeaab5d06",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row69-destination.png",
+      "sha256": "402c1b3a6f35d8ac2b1d73ad775c53e94792aeef1812ffa5478f163c251627bf",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row70-detach-confirm.png",
+      "sha256": "9ed68a06299f17aa3bb3fce8ef89c36fea666f76a2a605cb36eb237eb03dca54",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row70-detached-fresh.png",
+      "sha256": "3e241fb2c282118888aee29c5b9bc86185279c8fefa3b1ffbab8a48c04c66fa1",
+      "excludedFromPass": "Earlier fixture retained detached add-on in attached list; superseded by row70-final-fresh."
+    },
+    {
+      "name": "row70-final-attached.png",
+      "sha256": "ab61f208ea6f673b8f60d4f2b6a0bf30c057c077a9632f84c054124545771d74",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row70-final-back.png",
+      "sha256": "bd2eb4c13945a18885cb3941071691a47269750c686e4fc27cdf3fe2c0817c0f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row70-final-confirm.png",
+      "sha256": "f9b2943ca065e8bc522fd535b8688b07b8006f908eb99bacd8278c6d1f0a0936",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row70-final-fresh.png",
+      "sha256": "ee2b5dd4d1b9e873dbbc0035dadda8d36168f3e592fdfea60af31bea11760e2f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row76-back.png",
+      "sha256": "591ffe09b4e363ade5fe6dc0046a519969a8fca1a281b47bf1362b05d8c8f62a",
+      "excludedFromPass": "Dismissed keyboard only; actual navigation is row76-final-back."
+    },
+    {
+      "name": "row76-destination.png",
+      "sha256": "44178ae53779d8b0f7008c638cb13b0a75d442c1582723fcbb32ccb6d0c53ce0",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row76-final-back.png",
+      "sha256": "29242b5a74c5d3a7248aa7d5abeed0dce788812cf93e92cf83d3189ab6eaae66",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row76-fresh.png",
+      "sha256": "4a89a3b985b1c7515ff7d616c3099c4e291e3bc4c3ea08ad95fa4b10d5eee4e5",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row76-receipt.png",
+      "sha256": "f575e099e0e2e47b4223f21790ecdcb12661283119ce533c1363e77164a75742",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row79-back.png",
+      "sha256": "4632781741570daecc011d8cc9ed18b16ddf8501d87d238b15078662fdfb580b",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row79-checked.png",
+      "sha256": "71d7db729cbaaf46a0f3a2a73a6e1fd51ca1c72f188f3529d640c72d3727a3e9",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row79-final-back.png",
+      "sha256": "9ec895f1df856e25e745b5992574a62773a0d54e3b7e43bd13d7300ee3f5257f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row79-fresh.png",
+      "sha256": "c0446341ab809a34221223758bd2746280365e752746281e3695bed8f9537c0b",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row79-retried.png",
+      "sha256": "edb106bfc1caf6057fd0b7c30b7bc46606dca1bcafbacfec9332f0b648496896",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row79-unknown.png",
+      "sha256": "f2e88db71807a7ed1e90d167245ebfa1cfd5eaf034ed8f41d126a4d97168e2c1",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row80-90-back.png",
+      "sha256": "7e3f54586fb71ac9c31defde1215f4f99373cc39ff44cd7fc2423d36ad954e89",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row80-90-draft.png",
+      "sha256": "b1b03756cd613210e591acab8ee6af57336f6e44aa115c852a0d06936782f274",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row81-back.png",
+      "sha256": "33baa5a00908999f0218a5ce9c907be9321dfef8b383f01452f647506e34a0e6",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row81-checked.png",
+      "sha256": "fdb3116b7fb3764db6fc806ee5065ac97aa8b4fc5ca08beb92d38078558d75fa",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row81-pending.png",
+      "sha256": "28166f9ad95c188c5288a676e7544af601e272c460dec0ba319387fae5adce3d",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row82-archive-back.png",
+      "sha256": "ac1d3d072fb5e6aaff44fdc97a528a7e3fa471340735f1fb165974858a4fe6b3",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row82-archive-checked.png",
+      "sha256": "b504a2a52fdbd2905ed34f9fbb594e986e71ce08367901283488c1eaaa6e83a6",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row82-archive-confirm.png",
+      "sha256": "646df5a1d39d85291880b8f314a93fca51bbdeef87a353887daa544c4e8e9257",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row82-archive-unknown.png",
+      "sha256": "3e9315ea05acd9642b884b9a5d4655249ca2c2e39dd4e8d520a172dda5b622ab",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row82-remove-back.png",
+      "sha256": "c5502dbac2261a23768c3e1515cd3685156eaa8472d4e3de989acfa247e38c1d",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row82-remove-checked.png",
+      "sha256": "c5502dbac2261a23768c3e1515cd3685156eaa8472d4e3de989acfa247e38c1d",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row82-remove-confirm.png",
+      "sha256": "e63e0f14831dd3e697dc66e0f227512e2606f8a29aa729f751301be49893aabe",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row82-remove-unknown.png",
+      "sha256": "49b9def2b90baec2d05153e067f0b8fb4773e3d1885700334d42a1a9d3e3f077",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row82-restore-back.png",
+      "sha256": "702242ad3e3b66f46a421e0a6ea4c05565a7f01684dd72a765acb680decbafac",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row82-restore-checked.png",
+      "sha256": "0f7b8ac82cf02b806cb3ade2acd0ae49f8e356a7242fb28b68db69a31780f6bb",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row82-restore-confirm.png",
+      "sha256": "92d9f094341a1cfc82e2eee0fcda5a4885f464922fb493ca722a1de0f745c6a1",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row82-restore-unknown.png",
+      "sha256": "a300f3bb83c13decf09c1b56eacc0353496910f6475c8eb233f6619fc7d24491",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row83-back.png",
+      "sha256": "07c4b1f432ad0d3a1c5152892dc964b855daf10e5a87e68cfc8a94fe2a383538",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row83-checked.png",
+      "sha256": "a8772c313ab025019235abbc368edc713fd0af2f006870b2a79864f824b83233",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row83-fresh.png",
+      "sha256": "b2947ea8380e1212c22e8ccbfe1961e9bc95a1d4d0beb46d91d209c8b4789d31",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row83-unknown.png",
+      "sha256": "89bb8ab7f684b65a0ace08df4b5875657f76c1c19c2f54064e1668b472cdad72",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row84-back.png",
+      "sha256": "78cb4e92fbec3dc62559ec6e9c691494bd68e3ca1d04518a96365ded2635265c",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row84-before.png",
+      "sha256": "f3be21f3d3ddd626b73fd58d46e84f7f5519f11516f6529290497c04213645bd",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row84-checked.png",
+      "sha256": "2eac3f5942e78a819056648290ef3bfbdabff5182bb359298b99900130e42a10",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row84-fresh.png",
+      "sha256": "0f372901a9b76119833f7d62394b85dfbaf9decfd28a102a6f6d8a1e6fbe6e03",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row84-settled.png",
+      "sha256": "0f372901a9b76119833f7d62394b85dfbaf9decfd28a102a6f6d8a1e6fbe6e03",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row84-unknown.png",
+      "sha256": "2e1d24abf7deeab0b14e422c806f8d013f7d4030d39a7bbcdc94a5852e583627",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row85-back.png",
+      "sha256": "7621d6626d62b639f964b5472a9330252f214d9b9a18be934571aaf35a3b08cd",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row85-confirm.png",
+      "sha256": "bfdfffae0a1181305c1fa8e6f6e4734e812d1b105cf8e8de8ee82ec57134a1d4",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row85-settled.png",
+      "sha256": "2858976e82612b65e6fdd56207518d5c206b4816e303cd2fde186c3284ed55e4",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row85-unknown.png",
+      "sha256": "d2747d04d54b616b1c6b4f9e23893acb73e4899ba11baf74d4c51736035ea81c",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row86-conflict-back.png",
+      "sha256": "17e54f87c19e1b0ace48669400f796fc62e059553e504f65eed69467d43602bf",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row86-conflict-refused.png",
+      "sha256": "44bff120817429aaba544a3094754e5700931b0da00ed3fa68f02ee95fad5cb5",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row86-inuse-back.png",
+      "sha256": "9a0f5f3e9df692a141d177625a7aeba0d635cc22c78938e09e7c5f0e076a8f75",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row86-inuse-refused.png",
+      "sha256": "7e553b7c1df492d0a14b62cceedc62e045f37ea9b429a98abdc2a3ab9f0a9966",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row90-back.png",
+      "sha256": "0def86f5c2fb259536f51eb9ed4286f2d1f057c7820a3c10a4fda31e6fab30ab",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row90-check.png",
+      "sha256": "80aee73b93f3a31db4a18c11a4a12f2689a9258ee463a4ecb5cab3ea30f61988",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row90-detail.png",
+      "sha256": "20ca2466871262af5638881dd52a2c5cc26b561d88dc43d83a6d5586cf9e027c",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row91-back.png",
+      "sha256": "1b81890ca292a5fa49e1a73998d0a018c07eef48f9185a6e732d92eee0e500b2",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row91-checked.png",
+      "sha256": "7826dfb04e69e03a6c4d043035d257053920d6f121f84d61de1fe658a043f7e0",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row91-unknown.png",
+      "sha256": "7c55463ebcc3dcd6fd0272f52071d619e48373cec374b714a37b71fb21201f71",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row93-back.png",
+      "sha256": "c956d49eb5217f1af21890befbaceb258c1c2f9cf96577bfccb9249918c4f551",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row93-checked.png",
+      "sha256": "4fbdf5a8634cd7523b124054c8f2e95a7844c7c3910d3d176a4f6878497cd472",
+      "excludedFromPass": false
+    },
+    {
+      "name": "row93-unknown.png",
+      "sha256": "85343a9762a5205e81542ba1f8bcfeb82f018a57965d9b7ddd41f9bb1c5eff87",
+      "excludedFromPass": false
+    }
+  ]
+}

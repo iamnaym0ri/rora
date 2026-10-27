@@ -1,0 +1,202 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:10:18.371Z",
+  "ok": true,
+  "pid": "16261",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Check saved resource",
+        "role": null,
+        "width": 237.1555633544922,
+        "height": 44,
+        "top": 259.1111145019531,
+        "bottom": 303.1111145019531,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 319.1111145019531,
+        "bottom": 363.1111145019531,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Attach to shared shelf",
+        "role": "resource-attach-verse",
+        "width": 181.7611083984375,
+        "height": 45.42222213745117,
+        "top": 719.6500244140625,
+        "bottom": 765.0722465515137,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Edit resource",
+        "role": "resource-edit-open",
+        "width": 43.42222213745117,
+        "height": 44,
+        "top": 720.3611450195312,
+        "bottom": 764.3611450195312,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Archive",
+        "role": "resource-archive",
+        "width": 99.34444427490234,
+        "height": 45.42222213745117,
+        "top": 777.072265625,
+        "bottom": 822.4944877624512,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove from library",
+        "role": "resource-delete",
+        "width": 189.5722198486328,
+        "height": 45.42222213745117,
+        "top": 777.072265625,
+        "bottom": 822.4944877624512,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report resource",
+        "role": "resource-report",
+        "width": 43.42222213745117,
+        "height": 44,
+        "top": 918.4944458007812,
+        "bottom": 962.4944458007812,
+        "disabled": true
+      }
+    ],
+    "below44": [
+      {
+        "tag": "BUTTON",
+        "label": "Edit resource",
+        "role": "resource-edit-open",
+        "width": 43.42222213745117,
+        "height": 44,
+        "top": 720.3611450195312,
+        "bottom": 764.3611450195312,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report resource",
+        "role": "resource-report",
+        "width": 43.42222213745117,
+        "height": 44,
+        "top": 918.4944458007812,
+        "bottom": 962.4944458007812,
+        "disabled": true
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Check saved resource",
+        "role": null,
+        "width": 237.1555633544922,
+        "height": 44,
+        "top": 259.1111145019531,
+        "bottom": 303.1111145019531,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 319.1111145019531,
+        "bottom": 363.1111145019531,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Attach to shared shelf",
+        "role": "resource-attach-verse",
+        "width": 181.7611083984375,
+        "height": 45.42222213745117,
+        "top": 719.6500244140625,
+        "bottom": 765.0722465515137,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Edit resource",
+        "role": "resource-edit-open",
+        "width": 43.42222213745117,
+        "height": 44,
+        "top": 720.3611450195312,
+        "bottom": 764.3611450195312,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Archive",
+        "role": "resource-archive",
+        "width": 99.34444427490234,
+        "height": 45.42222213745117,
+        "top": 777.072265625,
+        "bottom": 822.4944877624512,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove from library",
+        "role": "resource-delete",
+        "width": 189.5722198486328,
+        "height": 45.42222213745117,
+        "top": 777.072265625,
+        "bottom": 822.4944877624512,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report resource",
+        "role": "resource-report",
+        "width": 43.42222213745117,
+        "height": 44,
+        "top": 918.4944458007812,
+        "bottom": 962.4944458007812,
+        "disabled": true
+      }
+    ]
+  }
+}
