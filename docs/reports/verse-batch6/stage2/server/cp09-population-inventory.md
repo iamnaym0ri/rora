@@ -133,3 +133,28 @@ The client-only rows (31, 35, 40, 41, 50, 52, 53: journal, draft and dirty guard
 | CP09-SRV-GAPS-01 (G1–G8, G10–G20) | reported (server, P2), with a plan |
 | CP05-TABLE-02 | android's checkpoint `4fc70d95` (#941, paused) carries the five corrections; **add rows 2, 3, 7 and 29** (P3) |
 | CP-04 table rows 19, 23, 25, 26, 27 | upgraded F → **D** (server facts; android's table to carry) |
+
+## 6. Turn 33: gaps closed on a database (CP09-SRV-GAPS-01)
+
+Every check below ran on a disposable `postgres:17` through the real handler or service. Each group has a negative control: the same proof run against a scratch backend with the gate removed fails.
+
+| Gap | Proof | Result | Negative control |
+|---|---|---|---|
+| **G1** roster | PW **G1** ×2: the owner lists the active members, and only the owner's `include_historical` adds the departed one; a member's history request is ignored; a non-member and a departed member get 403 with no list; reads write nothing | D | — |
+| **G2** member context | PW **G2**: the owner and a moderator see `restriction.mutedUntil`; a member's rows carry no `restriction`; no read carries `mute_note` or `ban_note` | D | `includeRestriction = true` → **G2 fails** |
+| **G3** role list | PW **G3**: the gate is `verse.members.view` (the owner and a member read it, consistent with the enter payload's governance); a non-member is refused | D | — |
+| **G4** role assignment | PW **G4** ×4, through `moderateChannelHubMemberHandler` with its strict schema. Refusals write nothing: a moderator (403 `owner_only`), a malformed id, a missing `targetRole`, an unknown role (400). The custom role reads back in `metadata.custom_role` with who and when; repeating it is `role_unchanged` with no write; a built-in grade clears the custom role | D | — |
+| **G5** target summary | PW **G5**: the moderator's queue carries reason, details and `target_summary`, and no reporter id | D | — |
+| **G6** mark reviewing | PW **G6**: open → reviewing reads back with no `resolved_at`/`resolved_by`; one `status_changed` row by the moderator | D | — |
+| **G7** escalate | PW **G7** ×3: the moderator escalates (one `escalated` row); the moderator's resolve of an escalated report is 403 with no write; the owner resolves it | D | escalation gate removed → **G7 fails** (×2) |
+| **G8** restricted channels | PW **G8** ×2: the owner's list equals exactly the active channels off the members baseline (an archived restricted channel is excluded); a moderator gets 403 with no list | D | — |
+| **G10** pending uploads | RI **G10** ×2: the uploader sees their held uploads with `admission.state` (`queued`, `not_queued`); a moderator and a member get `[]`, and neither list carries the held rows | D | uploader filter removed → **G10 fails** |
+| **G12** byte gate | RI **G12** ×2: a member asking for an owner-only file or another's held upload, and a non-member, get 404 with no URL; a viewer gets an API content URL, never the storage key; no read writes | D | view gate removed → **G12 fails** |
+| **G16** action-only decision | RI **G16** ×2: `{resolution_action}` alone on a resolved report removes, then restores, the resource; the report row keeps the same `xmin`, status and note, and gains no history row | D | — |
+
+**Totals:** PW **98/98** (16 new); RI **80/80** (6 new). Under the mutations: PW 95/98, RI 78/80.
+
+**Still I, with the reason:**
+- **G11 (paging, search):** both use PostgREST `or()` logic trees, which `pgRestSubset` does not parse. Extending the harness is its own piece of work.
+- **G13 (packs), G14 (offer filter), G15 (Reader notes refusal), G17 (work-create route layer), G18 (`setup_summary` read), G19 (metric reads), G20 (audit read):** each needs tables or routes outside these two proofs. Their I proofs stand: `resourcePacksContract` 59/59, the S11 fixtures, C6-S2-RNOTES, the ReaderCreateReplay and Showcase SC-OP tests, Increment4 (SETUP-SUMMARY, INSIGHTS) and the turn-2 ACT tests.
+- **Proposed:** deferred-with-disposition to CP-09's final pass. None is an unproven write path. G20's owner-only gate is a privacy read, proven in memory (turn 2, the 403 for non-owners); the others are not privacy reads.
