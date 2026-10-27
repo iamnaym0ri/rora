@@ -1,0 +1,1 @@
+Receipt first assertion failed: expected /verse/gallery-homerail-whitecube-owner-v2, actual /verse/gallery-homerail-whitecube-owner-v2/feed. Fixture preview explicitly supplies defaultSurface=feed; production enterVerse appends that surface. Corrected the receipt expectation only; product unchanged.

@@ -1,0 +1,151 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:40:35.543Z",
+  "ok": true,
+  "pid": "19146",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 150.62222290039062,
+        "bottom": 194.62222290039062,
+        "disabled": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "label": "textarea",
+        "role": null,
+        "width": 348,
+        "height": 117.42222595214844,
+        "top": 324.6222229003906,
+        "bottom": 442.04444885253906,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save owner note",
+        "role": null,
+        "width": 164.5277862548828,
+        "height": 45.42222213745117,
+        "top": 460.0444641113281,
+        "bottom": 505.4666862487793,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create invite linkCreate a link to share with someone you want to invite.",
+        "role": null,
+        "width": 348,
+        "height": 100.71111297607422,
+        "top": 587.7777709960938,
+        "bottom": 688.488883972168,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Active invite linksSee every invite link this Verse has created, when it expires, and revoke any of them.",
+        "role": null,
+        "width": 348,
+        "height": 100,
+        "top": 688.4888916015625,
+        "bottom": 788.4888916015625,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 150.62222290039062,
+        "bottom": 194.62222290039062,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save owner note",
+        "role": null,
+        "width": 164.5277862548828,
+        "height": 45.42222213745117,
+        "top": 460.0444641113281,
+        "bottom": 505.4666862487793,
+        "disabled": true
+      }
+    ]
+  }
+}

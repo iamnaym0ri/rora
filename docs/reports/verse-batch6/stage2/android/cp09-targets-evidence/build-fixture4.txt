@@ -1,0 +1,129 @@
+vite v6.4.3 building for native-trial...
+
+/fonts/rora-fonts.css doesn't exist at build time, it will remain unchanged to be resolved at runtime
+transforming...
+✓ 3000 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-mobile/fixture-art/I-1600x900.svg                               0.46 kB │ gzip:     0.30 kB
+dist-mobile/fixture-art/II-900x1400.svg                              0.46 kB │ gzip:     0.30 kB
+dist-mobile/fixture-art/IV-1400x1000.svg                             0.47 kB │ gzip:     0.30 kB
+dist-mobile/fixture-art/X-1000x1250.svg                              0.47 kB │ gzip:     0.30 kB
+dist-mobile/fixture-art/III-1200x1200.svg                            0.47 kB │ gzip:     0.30 kB
+dist-mobile/index.html                                               1.65 kB │ gzip:     0.88 kB
+dist-mobile/assets/1-C5gXzlRd.png                                    7.16 kB
+dist-mobile/assets/star-Dh0mySMb.png                                 7.84 kB
+dist-mobile/assets/tiktok-CcPZyqEj.png                              13.98 kB
+dist-mobile/assets/RoraSM-BKTRAio9.png                              30.78 kB
+dist-mobile/assets/messages-pOMm6UA2.png                           413.90 kB
+dist-mobile/assets/feed-msBbOH2-.png                               630.89 kB
+dist-mobile/assets/overview-BaVPC4ei.png                           635.67 kB
+dist-mobile/assets/profile-D4f79lfP.png                          1,472.38 kB
+dist-mobile/assets/verses-6fkRDvQJ.png                           1,631.91 kB
+dist-mobile/assets/commandPanelOperationalSections-BDeJyxCF.css      1.41 kB │ gzip:     0.59 kB
+dist-mobile/assets/verse-cp02-prototype-CqQtn2Nl.css                 2.92 kB │ gzip:     1.06 kB
+dist-mobile/assets/commandPanelContract-DtEdfZre.css                 9.72 kB │ gzip:     2.54 kB
+dist-mobile/assets/index-Dy-Rkws3.css                               11.02 kB │ gzip:     2.80 kB
+dist-mobile/assets/DesignStudioRuntime-s-_s0vOR.css                 46.71 kB │ gzip:     8.68 kB
+dist-mobile/assets/verse-channel-hub-Dr3UzKGq.css                  204.78 kB │ gzip:    26.30 kB
+dist-mobile/assets/verse-reader-phone-Bjw3SSqj.css                 410.91 kB │ gzip:    66.40 kB
+dist-mobile/assets/main-DYMX-sIB.css                             1,824.59 kB │ gzip:   282.95 kB
+dist-mobile/assets/inherit.reset.v1-DsxXADiu.js                      0.10 kB │ gzip:     0.11 kB
+dist-mobile/assets/typography.weight.v1-fBULxQ8Q.js                  0.15 kB │ gzip:     0.14 kB
+dist-mobile/assets/typography.family.v1-EtAqt5OC.js                  0.16 kB │ gzip:     0.15 kB
+dist-mobile/assets/shadow.preset.v1-BrOmgkZP.js                      0.38 kB │ gzip:     0.25 kB
+dist-mobile/assets/resource.image.v1-Cn3A-5pU.js                     0.38 kB │ gzip:     0.25 kB
+dist-mobile/assets/enum.select.v1-7kE4_tIi.js                        0.45 kB │ gzip:     0.29 kB
+dist-mobile/assets/color.solid.v1-TY9f4VFg.js                        0.45 kB │ gzip:     0.28 kB
+dist-mobile/assets/length.range.v1-D-D5zmaI.js                       0.45 kB │ gzip:     0.28 kB
+dist-mobile/assets/number.range.v1-Br2SoReV.js                       0.45 kB │ gzip:     0.28 kB
+dist-mobile/assets/radius.range.v1-Ceec2Nhm.js                       0.45 kB │ gzip:     0.28 kB
+dist-mobile/assets/boolean.toggle.v1-Cid1vEnt.js                     0.45 kB │ gzip:     0.29 kB
+dist-mobile/assets/color.palette.v1-CrdBEt-C.js                      0.45 kB │ gzip:     0.28 kB
+dist-mobile/assets/enum.segmented.v1-C5uXZqCh.js                     0.45 kB │ gzip:     0.29 kB
+dist-mobile/assets/spacing.range.v1-D3hmqIKO.js                      0.45 kB │ gzip:     0.28 kB
+dist-mobile/assets/seriesPreview-B5nM7Wuz.js                         0.46 kB │ gzip:     0.30 kB
+dist-mobile/assets/artistPreview-DIMv7u_J.js                         0.46 kB │ gzip:     0.31 kB
+dist-mobile/assets/composerPreview-Bnyui_2M.js                       0.47 kB │ gzip:     0.31 kB
+dist-mobile/assets/homeRailPreview-DSgG21Dl.js                       0.47 kB │ gzip:     0.31 kB
+dist-mobile/assets/workPlatePreview-ZJJEbjNP.js                      0.47 kB │ gzip:     0.31 kB
+dist-mobile/assets/compositionPreview-Gv_V5I4Z.js                    0.47 kB │ gzip:     0.31 kB
+dist-mobile/assets/wallCanvasPreview-DiCeNXB1.js                     0.47 kB │ gzip:     0.31 kB
+dist-mobile/assets/compositionSurfacePreview-kVnHBm3y.js             0.47 kB │ gzip:     0.31 kB
+dist-mobile/assets/railSectionsPreview-5--_jlaf.js                   0.48 kB │ gzip:     0.31 kB
+dist-mobile/assets/worksHeadingPreview-d0UXwl-O.js                   0.48 kB │ gzip:     0.31 kB
+dist-mobile/assets/showcaseShellPreview-B_nmgX40.js                  0.48 kB │ gzip:     0.31 kB
+dist-mobile/assets/verseIdentityPreview-BvWQMh4V.js                  0.48 kB │ gzip:     0.31 kB
+dist-mobile/assets/workDiscussionPreview-Cyh6b0gy.js                 0.48 kB │ gzip:     0.31 kB
+dist-mobile/assets/studioMaterialsPreview-BXveE84v.js                0.48 kB │ gzip:     0.31 kB
+dist-mobile/assets/featuringHeadingPreview-DH7CjXvO.js               0.49 kB │ gzip:     0.31 kB
+dist-mobile/assets/workDetailStoryPreview-DV3-ekrv.js                0.49 kB │ gzip:     0.31 kB
+dist-mobile/assets/readerShellPreview-DH_viP83.js                    0.49 kB │ gzip:     0.32 kB
+dist-mobile/assets/floorPreview-CJdt0nE-.js                          0.49 kB │ gzip:     0.32 kB
+dist-mobile/assets/stagePreview-BDstIN8I.js                          0.49 kB │ gzip:     0.32 kB
+dist-mobile/assets/composerPreview-BwViarPD.js                       0.50 kB │ gzip:     0.32 kB
+dist-mobile/assets/compositionPreview-DAcdDZY4.js                    0.50 kB │ gzip:     0.32 kB
+dist-mobile/assets/verseShellPreview-CSn-KY79.js                     0.50 kB │ gzip:     0.32 kB
+dist-mobile/assets/domainMastPreview-BIWA5fHH.js                     0.50 kB │ gzip:     0.32 kB
+dist-mobile/assets/channelNodePreview-C9ztCYMl.js                    0.50 kB │ gzip:     0.32 kB
+dist-mobile/assets/contextPanePreview-_-252Dwv.js                    0.50 kB │ gzip:     0.32 kB
+dist-mobile/assets/profileOverlayPreview-D1jGgGm8.js                 0.50 kB │ gzip:     0.33 kB
+dist-mobile/assets/readerMastPreview-BNHvSqmF.js                     0.58 kB │ gzip:     0.38 kB
+dist-mobile/assets/readerCuratorPreview-DYiMYwNm.js                  0.58 kB │ gzip:     0.39 kB
+dist-mobile/assets/readerTopicRailPreview-rJzFcCc3.js                0.59 kB │ gzip:     0.39 kB
+dist-mobile/assets/readerDiscussionPreview-DRErkGuK.js               0.59 kB │ gzip:     0.39 kB
+dist-mobile/assets/readerFeaturedPreview-CXTJaxCZ.js                 0.59 kB │ gzip:     0.39 kB
+dist-mobile/assets/readerWorksPreview-gktzTyLv.js                    0.60 kB │ gzip:     0.40 kB
+dist-mobile/assets/rangeControls-CVYtTJjR.js                         0.69 kB │ gzip:     0.36 kB
+dist-mobile/assets/readerIdentityPreview-D4A0k8UY.js                 0.70 kB │ gzip:     0.44 kB
+dist-mobile/assets/readerCompositionPreview-pTNaJDvG.js              0.97 kB │ gzip:     0.53 kB
+dist-mobile/assets/enumControls-C6Esb9Wd.js                          0.98 kB │ gzip:     0.46 kB
+dist-mobile/assets/colorControls-ClFqTp73.js                         1.53 kB │ gzip:     0.82 kB
+dist-mobile/assets/typographyControls-Dy4HAKHR.js                    1.68 kB │ gzip:     0.87 kB
+dist-mobile/assets/controlPrimitives-FHCbNHmr.js                     3.15 kB │ gzip:     1.36 kB
+dist-mobile/assets/showcasePreviewPrimitives-C4UXgAzU.js             5.23 kB │ gzip:     1.77 kB
+dist-mobile/assets/swipeGestures-ByV92a5A.js                         5.79 kB │ gzip:     2.42 kB
+dist-mobile/assets/index-Cai5s3XJ.js                                 5.90 kB │ gzip:     2.35 kB
+dist-mobile/assets/paint.surface.v1-DtR-EGpp.js                      6.65 kB │ gzip:     2.73 kB
+dist-mobile/assets/commandPanelTelemetry-C4R2zs0g.js                 7.00 kB │ gzip:     2.42 kB
+dist-mobile/assets/channelHubPreviewPrimitives-gyn0nUYU.js           8.33 kB │ gzip:     2.51 kB
+dist-mobile/assets/readerPreviewPrimitives-BGnZY9tH.js              12.03 kB │ gzip:     3.56 kB
+dist-mobile/assets/cp04.manifest-capabilities-DC9n00d2.js           12.58 kB │ gzip:     2.58 kB
+dist-mobile/assets/DraftPreviewRoute-Bg_7zeB3.js                    15.59 kB │ gzip:     5.60 kB
+dist-mobile/assets/verse-cp0607-family-UM2D35_7.js                  18.90 kB │ gzip:     5.40 kB
+dist-mobile/assets/verse-cp09-fullhost-BhIogtb4.js                  22.03 kB │ gzip:     5.95 kB
+dist-mobile/assets/verse-cp05-family-DWnhwHTM.js                    62.12 kB │ gzip:    16.98 kB
+dist-mobile/assets/verse-cp04-family-DsVXoIvz.js                    88.01 kB │ gzip:    17.20 kB
+dist-mobile/assets/verse-cp0607-payloads-M4ArVgdK.js                91.81 kB │ gzip:    15.66 kB
+dist-mobile/assets/showcase.work-image.member-GMHK6kOI.js          101.18 kB │ gzip:    14.09 kB
+dist-mobile/assets/commandPanelContract-BnD9qt33.js                112.86 kB │ gzip:    37.34 kB
+dist-mobile/assets/verse-channel-hub-BHmTTdBU.js                   132.09 kB │ gzip:    37.21 kB
+dist-mobile/assets/commandPanelOperationalSections-B4Tm3zXg.js     155.17 kB │ gzip:    41.77 kB
+dist-mobile/assets/verse-reader-phone-DMuCk_UZ.js                  172.29 kB │ gzip:    47.42 kB
+dist-mobile/assets/DesignStudioRuntime-D4xeOlH_.js                 210.54 kB │ gzip:    59.82 kB
+dist-mobile/assets/vendor-BoCVp-rr.js                              894.22 kB │ gzip:   251.34 kB
+dist-mobile/assets/main-B5ahheeT.js                              4,088.19 kB │ gzip: 1,116.08 kB
+dist-mobile/assets/verse-b6-device-DlG-Q8Im.js                   6,278.57 kB │ gzip:   288.53 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 15.78s
+√ Copying web assets from dist-mobile to android\app\src\main\assets\public in 340.96ms
+√ Creating capacitor.config.json in android\app\src\main\assets in 1.59ms
+√ copy android in 384.91ms
+√ Updating Android plugins in 9.31ms
+[info] Found 6 Capacitor plugins for android:
+       @capacitor/app@8.1.1
+       @capacitor/browser@8.0.4
+       @capacitor/camera@8.0.2
+       @capacitor/filesystem@8.1.3
+       @capacitor/push-notifications@8.1.2
+       @capacitor/share@8.0.2
+√ update android in 326.82ms
+[info] Sync finished in 0.768s
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          2598E76590D710962C16507211EFC6BD16C6679707C123D518B98E2D596E9F07       C:\rw\verse-s2-out\s2-cp09-targ…

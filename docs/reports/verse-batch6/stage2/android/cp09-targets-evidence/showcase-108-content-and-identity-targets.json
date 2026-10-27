@@ -1,0 +1,161 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:03:45.118Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/gallery-homerail-whitecube-owner-v2",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+        "role": null,
+        "width": 348,
+        "height": 105.51667022705078,
+        "top": 235.42222595214844,
+        "bottom": 340.9388961791992,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Add a new workOpen the work composer to hang a new piece — image, title, and statement.",
+        "role": null,
+        "width": 348,
+        "height": 105.51667022705078,
+        "top": 451.92779541015625,
+        "bottom": 557.444465637207,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Edit wall statementIntroduce this gallery without changing its official Verse name.",
+        "role": null,
+        "width": 348,
+        "height": 106.227783203125,
+        "top": 613.54443359375,
+        "bottom": 719.772216796875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share this wallCopy a link to this gallery wall to invite visitors.",
+        "role": null,
+        "width": 348,
+        "height": 105.51667022705078,
+        "top": 719.772216796875,
+        "bottom": 825.2888870239258,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open the worksJump to every framed work hung on the wall.",
+        "role": null,
+        "width": 348,
+        "height": 106.227783203125,
+        "top": 881.388916015625,
+        "bottom": 987.61669921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open seriesJump to the works grouped by series name.",
+        "role": null,
+        "width": 348,
+        "height": 105.51667022705078,
+        "top": 987.61669921875,
+        "bottom": 1093.1333694458008,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open materialsJump to the press notes, files, links, and credits that support this wall.",
+        "role": null,
+        "width": 348,
+        "height": 106.227783203125,
+        "top": 1149.2333984375,
+        "bottom": 1255.461181640625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Add a materialAdd a press note, file, link, or credits doc to this wall's materials (opens the resource library).",
+        "role": null,
+        "width": 348,
+        "height": 129.81666564941406,
+        "top": 1255.461181640625,
+        "bottom": 1385.277847290039,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      }
+    ]
+  }
+}

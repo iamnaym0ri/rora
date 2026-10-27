@@ -1,0 +1,161 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:38:04.403Z",
+  "ok": true,
+  "pid": "19146",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh setup",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 210.71112060546875,
+        "bottom": 254.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Add archive descriptionCompleteEdit the archive display name and description. The Verse keeps its own name.",
+        "role": null,
+        "width": 348,
+        "height": 127.71111297607422,
+        "top": 311.4222412109375,
+        "bottom": 439.1333541870117,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Give a work a topicCompleteOpen the work composer to publish an essay, paper, note, or archive record.",
+        "role": null,
+        "width": 348,
+        "height": 127.71111297607422,
+        "top": 439.1333312988281,
+        "bottom": 566.8444442749023,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Publish first workNot checkedOpen the work composer to publish an essay, paper, note, or archive record.",
+        "role": null,
+        "width": 348,
+        "height": 127.71111297607422,
+        "top": 566.844482421875,
+        "bottom": 694.5555953979492,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Add first referenceTo doAdd a PDF, source link, file, or note to the Reference Shelf.",
+        "role": null,
+        "width": 348,
+        "height": 127.71111297607422,
+        "top": 694.5555419921875,
+        "bottom": 822.2666549682617,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Feature an important workTo doOpen the works list and choose Feature on a work.",
+        "role": null,
+        "width": 348,
+        "height": 127.71111297607422,
+        "top": 822.2666625976562,
+        "bottom": 949.9777755737305,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share ReaderTo doCopy a link to invite readers into the Reader.",
+        "role": null,
+        "width": 348,
+        "height": 104.5,
+        "top": 949.977783203125,
+        "bottom": 1054.477783203125,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh setup",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 210.71112060546875,
+        "bottom": 254.71112060546875,
+        "disabled": false
+      }
+    ]
+  }
+}

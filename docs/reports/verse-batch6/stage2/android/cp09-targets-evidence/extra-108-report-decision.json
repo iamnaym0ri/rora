@@ -1,0 +1,36 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:08:05.610Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "route": "/verse/71",
+    "active": "<div tabindex=\"-1\" class=\"ch-task-confirm\" role=\"group\" aria-label=\"Report decision\"><p>Resolve report? The reported content will stay unchanged.</p><label>Optional note<textarea aria-label=\"Report decision note\" maxlength=\"2000\"></textarea></label><button type=\"button\">Resolve report</button><button type=\"button\" aria-label=\"Cancel report decision\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"2",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nReport details\nPrice list\n\nReason: Other\n\nReported by a member · open\n\nReview report\nResolve report\nDismiss report\nEscalate report\nRemove resource\nRestore resource\n\nResolve report? The reported content will stay unchanged.\n\nOptional note\nResolve report",
+    "requests": [
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports/7",
+        "method": "get"
+      }
+    ],
+    "overflow": false
+  }
+}

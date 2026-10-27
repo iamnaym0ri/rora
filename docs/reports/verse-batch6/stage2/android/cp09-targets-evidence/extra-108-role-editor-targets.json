@@ -1,0 +1,311 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:04:50.960Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 210.71112060546875,
+        "bottom": 254.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": null,
+        "width": 348,
+        "height": 47.338890075683594,
+        "top": 306.6277770996094,
+        "bottom": 353.96666717529297,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 50.627777099609375,
+        "top": 507.6333312988281,
+        "bottom": 558.2611083984375,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 50.627777099609375,
+        "top": 558.2611083984375,
+        "bottom": 608.8888854980469,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 50.627777099609375,
+        "top": 608.888916015625,
+        "bottom": 659.5166931152344,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 50.627777099609375,
+        "top": 717.433349609375,
+        "bottom": 768.0611267089844,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 76.54444885253906,
+        "top": 768.0611572265625,
+        "bottom": 844.6056060791016,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 50.627777099609375,
+        "top": 902.522216796875,
+        "bottom": 953.1499938964844,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 76.54444885253906,
+        "top": 953.1500244140625,
+        "bottom": 1029.6944732666016,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 74.92778015136719,
+        "top": 1029.6944580078125,
+        "bottom": 1104.6222381591797,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 50.627777099609375,
+        "top": 1162.5389404296875,
+        "bottom": 1213.1667175292969,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 74.92778015136719,
+        "top": 1213.166748046875,
+        "bottom": 1288.0945281982422,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 74.92778015136719,
+        "top": 1288.094482421875,
+        "bottom": 1363.0222625732422,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 50.627777099609375,
+        "top": 1363.022216796875,
+        "bottom": 1413.6499938964844,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 50.627777099609375,
+        "top": 1413.6500244140625,
+        "bottom": 1464.2778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save role",
+        "role": null,
+        "width": 115.26111602783203,
+        "height": 47.338890075683594,
+        "top": 1504.9888916015625,
+        "bottom": 1552.327781677246,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove role",
+        "role": null,
+        "width": 122.37222290039062,
+        "height": 47.338890075683594,
+        "top": 1504.9888916015625,
+        "bottom": 1552.327781677246,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create invite linkCreate a link to share with someone you want to invite.",
+        "role": null,
+        "width": 348,
+        "height": 106.227783203125,
+        "top": 1654.6055908203125,
+        "bottom": 1760.8333740234375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Active invite linksSee every invite link this Verse has created, when it expires, and revoke any of them.",
+        "role": null,
+        "width": 348,
+        "height": 129.81666564941406,
+        "top": 1760.8333740234375,
+        "bottom": 1890.6500396728516,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 210.71112060546875,
+        "bottom": 254.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": null,
+        "width": 348,
+        "height": 47.338890075683594,
+        "top": 306.6277770996094,
+        "bottom": 353.96666717529297,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save role",
+        "role": null,
+        "width": 115.26111602783203,
+        "height": 47.338890075683594,
+        "top": 1504.9888916015625,
+        "bottom": 1552.327781677246,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove role",
+        "role": null,
+        "width": 122.37222290039062,
+        "height": 47.338890075683594,
+        "top": 1504.9888916015625,
+        "bottom": 1552.327781677246,
+        "disabled": false
+      }
+    ]
+  }
+}

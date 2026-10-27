@@ -1,0 +1,151 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:02:55.458Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh setup",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 210.71112060546875,
+        "bottom": 254.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Add a channel of your ownComplete",
+        "role": null,
+        "width": 348,
+        "height": 83.54444885253906,
+        "top": 313.3388977050781,
+        "bottom": 396.8833465576172,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Post the first messageComplete",
+        "role": null,
+        "width": 348,
+        "height": 83.54444885253906,
+        "top": 396.8833312988281,
+        "bottom": 480.4277801513672,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Give a channel a topicNot checked",
+        "role": null,
+        "width": 348,
+        "height": 83.54444885253906,
+        "top": 480.42779541015625,
+        "bottom": 563.9722442626953,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Pin a welcomeTo do",
+        "role": null,
+        "width": 348,
+        "height": 83.54444885253906,
+        "top": 563.9722290039062,
+        "bottom": 647.5166778564453,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create an invite linkTo do",
+        "role": null,
+        "width": 348,
+        "height": 82.83333587646484,
+        "top": 647.5166625976562,
+        "bottom": 730.3499984741211,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh setup",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 210.71112060546875,
+        "bottom": 254.71112060546875,
+        "disabled": false
+      }
+    ]
+  }
+}

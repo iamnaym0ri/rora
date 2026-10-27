@@ -1,0 +1,161 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:07:27.106Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+        "role": null,
+        "width": 348,
+        "height": 105.51667022705078,
+        "top": 142.977783203125,
+        "bottom": 248.49445343017578,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Name",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 47.338890075683594,
+        "top": 370.95001220703125,
+        "bottom": 418.28890228271484,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Topic",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 47.338890075683594,
+        "top": 492.433349609375,
+        "bottom": 539.7722396850586,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Private (invite-only)",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 53.255558013916016,
+        "top": 587.772216796875,
+        "bottom": 641.027774810791,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create room",
+        "role": "control-surface-submit",
+        "width": 139.46112060546875,
+        "height": 47.338890075683594,
+        "top": 687.7388916015625,
+        "bottom": 735.0777816772461,
+        "disabled": true
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Name",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 47.338890075683594,
+        "top": 370.95001220703125,
+        "bottom": 418.28890228271484,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Topic",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 47.338890075683594,
+        "top": 492.433349609375,
+        "bottom": 539.7722396850586,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create room",
+        "role": "control-surface-submit",
+        "width": 139.46112060546875,
+        "height": 47.338890075683594,
+        "top": 687.7388916015625,
+        "bottom": 735.0777816772461,
+        "disabled": true
+      }
+    ]
+  }
+}

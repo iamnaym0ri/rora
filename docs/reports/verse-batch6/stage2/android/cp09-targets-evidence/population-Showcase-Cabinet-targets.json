@@ -1,0 +1,321 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:24:45.220Z",
+  "ok": true,
+  "pid": "10658",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/gallery-cabinet-whitecube-owner-v2",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Overview",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 158.71112060546875,
+        "bottom": 205.11112213134766,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Insights",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 209.11111450195312,
+        "bottom": 255.51111602783203,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Activity",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 259.5111083984375,
+        "bottom": 305.9111099243164,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resources",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 309.9111328125,
+        "bottom": 356.3111343383789,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Content and identity",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 360.3111267089844,
+        "bottom": 406.7111282348633,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Members",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 410.71112060546875,
+        "bottom": 457.11112213134766,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Moderation",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 461.1111145019531,
+        "bottom": 507.51111602783203,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Design",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 511.5111083984375,
+        "bottom": 557.9111099243164,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Health",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 561.9111328125,
+        "bottom": 608.3111343383789,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Setup",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 612.3110961914062,
+        "bottom": 658.7110977172852,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 662.7111206054688,
+        "bottom": 709.1111221313477,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Exit Verse",
+        "role": "command-panel-exit-verse",
+        "width": 360,
+        "height": 47.82222366333008,
+        "top": 725.1111450195312,
+        "bottom": 772.9333686828613,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Colour state samples",
+        "role": null,
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 776.933349609375,
+        "bottom": 823.3333511352539,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Overview",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 158.71112060546875,
+        "bottom": 205.11112213134766,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Insights",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 209.11111450195312,
+        "bottom": 255.51111602783203,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Activity",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 259.5111083984375,
+        "bottom": 305.9111099243164,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resources",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 309.9111328125,
+        "bottom": 356.3111343383789,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Content and identity",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 360.3111267089844,
+        "bottom": 406.7111282348633,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Members",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 410.71112060546875,
+        "bottom": 457.11112213134766,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Moderation",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 461.1111145019531,
+        "bottom": 507.51111602783203,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Design",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 511.5111083984375,
+        "bottom": 557.9111099243164,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Health",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 561.9111328125,
+        "bottom": 608.3111343383789,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Setup",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 612.3110961914062,
+        "bottom": 658.7110977172852,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 662.7111206054688,
+        "bottom": 709.1111221313477,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Exit Verse",
+        "role": "command-panel-exit-verse",
+        "width": 360,
+        "height": 47.82222366333008,
+        "top": 725.1111450195312,
+        "bottom": 772.9333686828613,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Colour state samples",
+        "role": null,
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 776.933349609375,
+        "bottom": 823.3333511352539,
+        "disabled": false
+      }
+    ]
+  }
+}

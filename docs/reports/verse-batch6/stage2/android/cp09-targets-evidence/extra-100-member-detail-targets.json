@@ -1,0 +1,191 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:15:32.947Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 151.33334350585938,
+        "bottom": 195.33334350585938,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Timeout",
+        "role": null,
+        "width": 348,
+        "height": 52.71111297607422,
+        "top": 252.04444885253906,
+        "bottom": 304.7555618286133,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove member",
+        "role": null,
+        "width": 348,
+        "height": 52.71111297607422,
+        "top": 304.75555419921875,
+        "bottom": 357.46666717529297,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Ban",
+        "role": null,
+        "width": 348,
+        "height": 52.71111297607422,
+        "top": 357.4666748046875,
+        "bottom": 410.1777877807617,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Change role",
+        "role": null,
+        "width": 348,
+        "height": 52,
+        "top": 410.17779541015625,
+        "bottom": 462.17779541015625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Add private note",
+        "role": null,
+        "width": 348,
+        "height": 52.71111297607422,
+        "top": 516.6000366210938,
+        "bottom": 569.311149597168,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Member history",
+        "role": null,
+        "width": 348,
+        "height": 52,
+        "top": 569.3110961914062,
+        "bottom": 621.3110961914062,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report member",
+        "role": null,
+        "width": 348,
+        "height": 52.71111297607422,
+        "top": 646.022216796875,
+        "bottom": 698.7333297729492,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create invite linkCreate a link to share with someone you want to invite.",
+        "role": null,
+        "width": 348,
+        "height": 100.71111297607422,
+        "top": 781.04443359375,
+        "bottom": 881.7555465698242,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Active invite linksSee every invite link this Verse has created, when it expires, and revoke any of them.",
+        "role": null,
+        "width": 348,
+        "height": 100,
+        "top": 881.7555541992188,
+        "bottom": 981.7555541992188,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 151.33334350585938,
+        "bottom": 195.33334350585938,
+        "disabled": false
+      }
+    ]
+  }
+}

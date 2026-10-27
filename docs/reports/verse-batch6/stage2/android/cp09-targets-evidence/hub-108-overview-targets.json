@@ -1,0 +1,211 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:01:53.273Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Reports needing you1",
+        "role": null,
+        "width": 348,
+        "height": 83.54444885253906,
+        "top": 330.90557861328125,
+        "bottom": 414.4500274658203,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Channel requests waiting1",
+        "role": null,
+        "width": 348,
+        "height": 83.54444885253906,
+        "top": 414.45001220703125,
+        "bottom": 497.9944610595703,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Setup steps left2",
+        "role": null,
+        "width": 348,
+        "height": 82.83333587646484,
+        "top": 497.99444580078125,
+        "bottom": 580.8277816772461,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh overview",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 662.572265625,
+        "bottom": 706.572265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create room",
+        "role": null,
+        "width": 348,
+        "height": 54.62778091430664,
+        "top": 1135.6055908203125,
+        "bottom": 1190.2333717346191,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create channel",
+        "role": null,
+        "width": 348,
+        "height": 53.91666793823242,
+        "top": 1190.2333984375,
+        "bottom": 1244.1500663757324,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resources",
+        "role": null,
+        "width": 348,
+        "height": 54.62778091430664,
+        "top": 1300.25,
+        "bottom": 1354.8777809143066,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Content and identity",
+        "role": null,
+        "width": 348,
+        "height": 54.62778091430664,
+        "top": 1354.8778076171875,
+        "bottom": 1409.5055885314941,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Members",
+        "role": null,
+        "width": 348,
+        "height": 54.62778091430664,
+        "top": 1409.505615234375,
+        "bottom": 1464.1333961486816,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About",
+        "role": null,
+        "width": 348,
+        "height": 53.91666793823242,
+        "top": 1464.1334228515625,
+        "bottom": 1518.050090789795,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 53.255558013916016,
+        "top": 1675.9000244140625,
+        "bottom": 1729.1555824279785,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open rules / pinned",
+        "role": null,
+        "width": 348,
+        "height": 53.91666793823242,
+        "top": 1858.14453125,
+        "bottom": 1912.0611991882324,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh overview",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 662.572265625,
+        "bottom": 706.572265625,
+        "disabled": false
+      }
+    ]
+  }
+}

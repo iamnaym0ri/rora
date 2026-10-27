@@ -1,0 +1,161 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:00:56.841Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Report status",
+        "role": null,
+        "width": 119.91111755371094,
+        "height": 45.24444580078125,
+        "top": 576.8555908203125,
+        "bottom": 622.1000366210938,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Price listOtheropen",
+        "role": null,
+        "width": 348,
+        "height": 110.84444427490234,
+        "top": 664.8111572265625,
+        "bottom": 775.6556015014648,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Another LayOtheropen",
+        "role": null,
+        "width": 348,
+        "height": 110.84444427490234,
+        "top": 775.6555786132812,
+        "bottom": 886.5000228881836,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "generalOtheropen",
+        "role": null,
+        "width": 348,
+        "height": 110.84444427490234,
+        "top": 886.5,
+        "bottom": 997.3444442749023,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Night MarketOtheropen",
+        "role": null,
+        "width": 348,
+        "height": 110.84444427490234,
+        "top": 997.344482421875,
+        "bottom": 1108.1889266967773,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Content awaiting reviewSpamopen",
+        "role": null,
+        "width": 348,
+        "height": 110.84444427490234,
+        "top": 1108.18896484375,
+        "bottom": 1219.0334091186523,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Buy followers now xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…Spamopen",
+        "role": null,
+        "width": 348,
+        "height": 214.51112365722656,
+        "top": 1219.0333251953125,
+        "bottom": 1433.544448852539,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Member personaHarassmentopen",
+        "role": null,
+        "width": 348,
+        "height": 110.13333892822266,
+        "top": 1433.54443359375,
+        "bottom": 1543.6777725219727,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this archive",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 1621.1611328125,
+        "bottom": 1670.5833549499512,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Report status",
+        "role": null,
+        "width": 119.91111755371094,
+        "height": 45.24444580078125,
+        "top": 576.8555908203125,
+        "bottom": 622.1000366210938,
+        "disabled": false
+      }
+    ]
+  }
+}

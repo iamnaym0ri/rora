@@ -1,0 +1,161 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:42:45.129Z",
+  "ok": true,
+  "pid": "19146",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-stage-forward-rail/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Reports",
+        "role": null,
+        "width": 78.08333587646484,
+        "height": 45.42222213745117,
+        "top": 495.5944519042969,
+        "bottom": 541.016674041748,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Restricted channels",
+        "role": null,
+        "width": 162.30555725097656,
+        "height": 45.42222213745117,
+        "top": 495.5944519042969,
+        "bottom": 541.016674041748,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Report status",
+        "role": null,
+        "width": 113.86666870117188,
+        "height": 44,
+        "top": 591.0166625976562,
+        "bottom": 635.0166625976562,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "ROpen moderation queue0modLive queue: review, resolve, dismiss, escalate.",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 71.22222137451172,
+        "top": 777.4389038085938,
+        "bottom": 848.6611251831055,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReview restricted channelsownerChannels whose reading or posting is limited to owners or moderators.",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 88.02222442626953,
+        "top": 856.6611328125,
+        "bottom": 944.6833572387695,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this channel",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 952.683349609375,
+        "bottom": 1002.1055717468262,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this verse",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 1010.1055908203125,
+        "bottom": 1059.5278129577637,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Reports",
+        "role": null,
+        "width": 78.08333587646484,
+        "height": 45.42222213745117,
+        "top": 495.5944519042969,
+        "bottom": 541.016674041748,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Restricted channels",
+        "role": null,
+        "width": 162.30555725097656,
+        "height": 45.42222213745117,
+        "top": 495.5944519042969,
+        "bottom": 541.016674041748,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Report status",
+        "role": null,
+        "width": 113.86666870117188,
+        "height": 44,
+        "top": 591.0166625976562,
+        "bottom": 635.0166625976562,
+        "disabled": false
+      }
+    ]
+  }
+}

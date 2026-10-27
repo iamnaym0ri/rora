@@ -1,0 +1,252 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:48:53.124Z",
+  "ok": true,
+  "pid": "19146",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 234.71112060546875,
+        "bottom": 278.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "resource-title-input",
+        "width": 348,
+        "height": 45.42222213745117,
+        "top": 467.1333312988281,
+        "bottom": 512.5555534362793,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "FileImagePDF",
+        "role": "resource-upload-type",
+        "width": 348,
+        "height": 44,
+        "top": 591.5555419921875,
+        "bottom": 635.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "file",
+        "role": "resource-file-input",
+        "width": 348,
+        "height": 77.82222747802734,
+        "top": 682.5555419921875,
+        "bottom": 760.3777694702148,
+        "disabled": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "label": "textarea",
+        "role": null,
+        "width": 348,
+        "height": 87.57222747802734,
+        "top": 839.3778076171875,
+        "bottom": 926.9500350952148,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Owner onlyMembersPublic",
+        "role": "resource-visibility-input",
+        "width": 348,
+        "height": 44,
+        "top": 1005.9500122070312,
+        "bottom": 1049.9500122070312,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 38,
+        "top": 1067.9500732421875,
+        "bottom": 1105.9500732421875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 1135.6611328125,
+        "bottom": 1179.6611328125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Upload resource",
+        "role": "resource-form-submit",
+        "width": 143.41111755371094,
+        "height": 45.42222213745117,
+        "top": 1134.9500732421875,
+        "bottom": 1180.3722953796387,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 38,
+        "top": 1067.9500732421875,
+        "bottom": 1105.9500732421875,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 234.71112060546875,
+        "bottom": 278.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "resource-title-input",
+        "width": 348,
+        "height": 45.42222213745117,
+        "top": 467.1333312988281,
+        "bottom": 512.5555534362793,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "FileImagePDF",
+        "role": "resource-upload-type",
+        "width": 348,
+        "height": 44,
+        "top": 591.5555419921875,
+        "bottom": 635.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Owner onlyMembersPublic",
+        "role": "resource-visibility-input",
+        "width": 348,
+        "height": 44,
+        "top": 1005.9500122070312,
+        "bottom": 1049.9500122070312,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 38,
+        "top": 1067.9500732421875,
+        "bottom": 1105.9500732421875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 1135.6611328125,
+        "bottom": 1179.6611328125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Upload resource",
+        "role": "resource-form-submit",
+        "width": 143.41111755371094,
+        "height": 45.42222213745117,
+        "top": 1134.9500732421875,
+        "bottom": 1180.3722953796387,
+        "disabled": false
+      }
+    ]
+  }
+}

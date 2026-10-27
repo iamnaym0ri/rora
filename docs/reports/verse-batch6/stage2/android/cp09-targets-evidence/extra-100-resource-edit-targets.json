@@ -1,0 +1,191 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:16:16.644Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 234.71112060546875,
+        "bottom": 278.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": null,
+        "width": 348,
+        "height": 45.42222213745117,
+        "top": 425.4000244140625,
+        "bottom": 470.8222465515137,
+        "disabled": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "label": "A public source link.",
+        "role": null,
+        "width": 348,
+        "height": 110.28889465332031,
+        "top": 549.822265625,
+        "bottom": 660.1111602783203,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Owner onlyMembersPublic",
+        "role": null,
+        "width": 348,
+        "height": 44,
+        "top": 739.1111450195312,
+        "bottom": 783.1111450195312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel editing",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 812.1111450195312,
+        "bottom": 856.1111450195312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save resource",
+        "role": "resource-edit-save",
+        "width": 44,
+        "height": 44,
+        "top": 812.1111450195312,
+        "bottom": 856.1111450195312,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 234.71112060546875,
+        "bottom": 278.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": null,
+        "width": 348,
+        "height": 45.42222213745117,
+        "top": 425.4000244140625,
+        "bottom": 470.8222465515137,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Owner onlyMembersPublic",
+        "role": null,
+        "width": 348,
+        "height": 44,
+        "top": 739.1111450195312,
+        "bottom": 783.1111450195312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel editing",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 812.1111450195312,
+        "bottom": 856.1111450195312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save resource",
+        "role": "resource-edit-save",
+        "width": 44,
+        "height": 44,
+        "top": 812.1111450195312,
+        "bottom": 856.1111450195312,
+        "disabled": false
+      }
+    ]
+  }
+}

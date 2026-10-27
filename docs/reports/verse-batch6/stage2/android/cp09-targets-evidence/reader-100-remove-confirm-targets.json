@@ -1,0 +1,61 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:50:08.989Z",
+  "ok": true,
+  "pid": "19146",
+  "value": {
+    "root": "v-command-panel-confirm",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": "command-panel-confirm-cancel",
+        "width": 322.5777893066406,
+        "height": 44,
+        "top": 490.70001220703125,
+        "bottom": 534.7000122070312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Yes, do it",
+        "role": "command-panel-confirm-accept",
+        "width": 322.5777893066406,
+        "height": 44,
+        "top": 438.70001220703125,
+        "bottom": 482.70001220703125,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": "command-panel-confirm-cancel",
+        "width": 322.5777893066406,
+        "height": 44,
+        "top": 490.70001220703125,
+        "bottom": 534.7000122070312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Yes, do it",
+        "role": "command-panel-confirm-accept",
+        "width": 322.5777893066406,
+        "height": 44,
+        "top": 438.70001220703125,
+        "bottom": 482.70001220703125,
+        "disabled": false
+      }
+    ]
+  }
+}

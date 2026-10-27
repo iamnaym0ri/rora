@@ -1,0 +1,121 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:26:31.317Z",
+  "ok": true,
+  "pid": "12992",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/gallery-homerail-whitecube-owner-v2",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report this Verse",
+        "role": null,
+        "width": 289.1555480957031,
+        "height": 44,
+        "top": 543.45556640625,
+        "bottom": 587.45556640625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Leave this Verse",
+        "role": null,
+        "width": 289.1555480957031,
+        "height": 44,
+        "top": 677.6666870117188,
+        "bottom": 721.6666870117188,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Return to your Verses",
+        "role": null,
+        "width": 187.37777709960938,
+        "height": 44,
+        "top": 886.1889038085938,
+        "bottom": 930.1889038085938,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report this Verse",
+        "role": null,
+        "width": 289.1555480957031,
+        "height": 44,
+        "top": 543.45556640625,
+        "bottom": 587.45556640625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Leave this Verse",
+        "role": null,
+        "width": 289.1555480957031,
+        "height": 44,
+        "top": 677.6666870117188,
+        "bottom": 721.6666870117188,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Return to your Verses",
+        "role": null,
+        "width": 187.37777709960938,
+        "height": 44,
+        "top": 886.1889038085938,
+        "bottom": 930.1889038085938,
+        "disabled": false
+      }
+    ]
+  }
+}

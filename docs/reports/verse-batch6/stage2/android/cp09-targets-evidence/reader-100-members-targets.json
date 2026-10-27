@@ -1,0 +1,221 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:37:37.561Z",
+  "ok": true,
+  "pid": "19146",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh members",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 210.71112060546875,
+        "bottom": 254.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "search",
+        "role": null,
+        "width": 348,
+        "height": 45.42222213745117,
+        "top": 304.71112060546875,
+        "bottom": 350.1333427429199,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RolesChoose what each role can do",
+        "role": null,
+        "width": 348,
+        "height": 78.21111297607422,
+        "top": 374.8444519042969,
+        "bottom": 453.0555648803711,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Invite someoneCreate a link to share",
+        "role": null,
+        "width": 348,
+        "height": 77.5,
+        "top": 453.0555725097656,
+        "bottom": 530.5555725097656,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Owner personaOwner",
+        "role": null,
+        "width": 348,
+        "height": 79.71111297607422,
+        "top": 584.977783203125,
+        "bottom": 664.6888961791992,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Mod personaModerator",
+        "role": null,
+        "width": 348,
+        "height": 79.71111297607422,
+        "top": 664.6889038085938,
+        "bottom": 744.400016784668,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Member personaMember",
+        "role": null,
+        "width": 348,
+        "height": 79.71111297607422,
+        "top": 744.4000244140625,
+        "bottom": 824.1111373901367,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Helper personaHelper",
+        "role": null,
+        "width": 348,
+        "height": 79.71111297607422,
+        "top": 824.1111450195312,
+        "bottom": 903.8222579956055,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Curator personaCuratorTimeout until 10/26/2026, 5:00:00 AM",
+        "role": null,
+        "width": 348,
+        "height": 105.21111297607422,
+        "top": 903.822265625,
+        "bottom": 1009.0333786010742,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Mod2 personaModerator",
+        "role": null,
+        "width": 348,
+        "height": 79,
+        "top": 1009.0333862304688,
+        "bottom": 1088.0333862304688,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create invite linkCreate a link to share with someone you want to invite.",
+        "role": null,
+        "width": 348,
+        "height": 100.71111297607422,
+        "top": 1195.0555419921875,
+        "bottom": 1295.7666549682617,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Active invite linksSee every invite link this Verse has created, when it expires, and revoke any of them.",
+        "role": null,
+        "width": 348,
+        "height": 100,
+        "top": 1295.7667236328125,
+        "bottom": 1395.7667236328125,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh members",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 210.71112060546875,
+        "bottom": 254.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "search",
+        "role": null,
+        "width": 348,
+        "height": 45.42222213745117,
+        "top": 304.71112060546875,
+        "bottom": 350.1333427429199,
+        "disabled": false
+      }
+    ]
+  }
+}

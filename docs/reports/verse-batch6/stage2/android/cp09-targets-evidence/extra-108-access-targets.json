@@ -1,0 +1,161 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:07:49.382Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Approve request 7",
+        "role": null,
+        "width": 106.12222290039062,
+        "height": 44.10555648803711,
+        "top": 234.23333740234375,
+        "bottom": 278.33889389038086,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Deny request 7",
+        "role": null,
+        "width": 100.24444580078125,
+        "height": 44.10555648803711,
+        "top": 234.23333740234375,
+        "bottom": 278.33889389038086,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Withdraw channel access for Ari in this Verse",
+        "role": null,
+        "width": 163.19444274902344,
+        "height": 44.10555648803711,
+        "top": 475.16668701171875,
+        "bottom": 519.2722434997559,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "ROpen moderation queue0modLive queue: review, resolve, dismiss, escalate.",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 72.56666564941406,
+        "top": 616.7555541992188,
+        "bottom": 689.3222198486328,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReview restricted channelsownerChannels whose reading or posting is limited to owners or moderators.",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 90.71111297607422,
+        "top": 697.322265625,
+        "bottom": 788.0333786010742,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this channel",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 796.0333251953125,
+        "bottom": 845.4555473327637,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this verse",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 853.45556640625,
+        "bottom": 902.8777885437012,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Approve request 7",
+        "role": null,
+        "width": 106.12222290039062,
+        "height": 44.10555648803711,
+        "top": 234.23333740234375,
+        "bottom": 278.33889389038086,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Deny request 7",
+        "role": null,
+        "width": 100.24444580078125,
+        "height": 44.10555648803711,
+        "top": 234.23333740234375,
+        "bottom": 278.33889389038086,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Withdraw channel access for Ari in this Verse",
+        "role": null,
+        "width": 163.19444274902344,
+        "height": 44.10555648803711,
+        "top": 475.16668701171875,
+        "bottom": 519.2722434997559,
+        "disabled": false
+      }
+    ]
+  }
+}

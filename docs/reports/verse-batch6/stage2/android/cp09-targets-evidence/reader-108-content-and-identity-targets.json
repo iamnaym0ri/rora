@@ -1,0 +1,121 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:00:43.091Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+        "role": null,
+        "width": 348,
+        "height": 105.51667022705078,
+        "top": 235.42222595214844,
+        "bottom": 340.9388961791992,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Publish a new workOpen the work composer to publish an essay, paper, note, or archive record.",
+        "role": null,
+        "width": 348,
+        "height": 105.51667022705078,
+        "top": 451.92779541015625,
+        "bottom": 557.444465637207,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Edit archive identityEdit the archive display name and description. The Verse keeps its own name.",
+        "role": null,
+        "width": 348,
+        "height": 130.5277862548828,
+        "top": 613.54443359375,
+        "bottom": 744.0722198486328,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Edit curator profileWrite the curator biography and links shown on the Curator page.",
+        "role": null,
+        "width": 348,
+        "height": 105.51667022705078,
+        "top": 744.072265625,
+        "bottom": 849.5889358520508,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      }
+    ]
+  }
+}

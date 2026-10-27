@@ -1,0 +1,221 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:02:21.814Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+        "role": null,
+        "width": 348,
+        "height": 105.51667022705078,
+        "top": 235.42222595214844,
+        "bottom": 340.9388961791992,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "WelcomeLand here first.",
+        "role": null,
+        "width": 348,
+        "height": 81.92778015136719,
+        "top": 451.92779541015625,
+        "bottom": 533.8555755615234,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "#start-hereGet oriented.",
+        "role": null,
+        "width": 348,
+        "height": 81.92778015136719,
+        "top": 533.8555908203125,
+        "bottom": 615.7833709716797,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "#announcementsOwner posts only.",
+        "role": null,
+        "width": 348,
+        "height": 81.92778015136719,
+        "top": 615.7833251953125,
+        "bottom": 697.7111053466797,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "#rulesRead before posting.",
+        "role": null,
+        "width": 348,
+        "height": 81.21666717529297,
+        "top": 697.7111206054688,
+        "bottom": 778.9277877807617,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "CommunityDaily community life.",
+        "role": null,
+        "width": 348,
+        "height": 81.92778015136719,
+        "top": 778.9277954101562,
+        "bottom": 860.8555755615234,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "#generalOpen chat.",
+        "role": null,
+        "width": 348,
+        "height": 81.92778015136719,
+        "top": 860.8555908203125,
+        "bottom": 942.7833709716797,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "#introductionsSay hi.",
+        "role": null,
+        "width": 348,
+        "height": 81.92778015136719,
+        "top": 942.7833862304688,
+        "bottom": 1024.711166381836,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "#questionsAsk anything.",
+        "role": null,
+        "width": 348,
+        "height": 81.21666717529297,
+        "top": 1024.711181640625,
+        "bottom": 1105.927848815918,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "MediaDrops, art, links.",
+        "role": null,
+        "width": 348,
+        "height": 81.92778015136719,
+        "top": 1105.9278564453125,
+        "bottom": 1187.8556365966797,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "#dropsShare things.",
+        "role": null,
+        "width": 348,
+        "height": 81.21666717529297,
+        "top": 1187.8555908203125,
+        "bottom": 1269.0722579956055,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create room",
+        "role": null,
+        "width": 348,
+        "height": 54.62778091430664,
+        "top": 1325.1722412109375,
+        "bottom": 1379.8000221252441,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create channel",
+        "role": null,
+        "width": 348,
+        "height": 53.91666793823242,
+        "top": 1379.800048828125,
+        "bottom": 1433.7167167663574,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open access requests (1 pending)",
+        "role": null,
+        "width": 348,
+        "height": 53.91666793823242,
+        "top": 1489.816650390625,
+        "bottom": 1543.7333183288574,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      }
+    ]
+  }
+}

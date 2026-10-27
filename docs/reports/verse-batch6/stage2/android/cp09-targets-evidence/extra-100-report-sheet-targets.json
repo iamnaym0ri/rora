@@ -1,0 +1,111 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:19:17.793Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-sheet",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": "sheet-close",
+        "width": 53.755558013916016,
+        "height": 44,
+        "top": 348.433349609375,
+        "bottom": 392.433349609375,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "SpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOther",
+        "role": "report-reason",
+        "width": 350.5777893066406,
+        "height": 44,
+        "top": 519.0610961914062,
+        "bottom": 563.0610961914062,
+        "disabled": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "label": "textarea",
+        "role": "report-details",
+        "width": 350.5777893066406,
+        "height": 94.80000305175781,
+        "top": 599.7777709960938,
+        "bottom": 694.5777740478516,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": null,
+        "width": 80.42778015136719,
+        "height": 44,
+        "top": 719.2888793945312,
+        "bottom": 763.2888793945312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Send report",
+        "role": "report-submit",
+        "width": 117.39444732666016,
+        "height": 44,
+        "top": 719.2888793945312,
+        "bottom": 763.2888793945312,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": "sheet-close",
+        "width": 53.755558013916016,
+        "height": 44,
+        "top": 348.433349609375,
+        "bottom": 392.433349609375,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "SpamHarassmentHateSexual contentViolenceScam / fraudOff-topicOther",
+        "role": "report-reason",
+        "width": 350.5777893066406,
+        "height": 44,
+        "top": 519.0610961914062,
+        "bottom": 563.0610961914062,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": null,
+        "width": 80.42778015136719,
+        "height": 44,
+        "top": 719.2888793945312,
+        "bottom": 763.2888793945312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Send report",
+        "role": "report-submit",
+        "width": 117.39444732666016,
+        "height": 44,
+        "top": 719.2888793945312,
+        "bottom": 763.2888793945312,
+        "disabled": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:05:06.444Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 122.8888931274414,
+        "bottom": 166.8888931274414,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "MemberModeratorCuratorHelper",
+        "role": null,
+        "width": 348,
+        "height": 45.24444580078125,
+        "top": 304.5555725097656,
+        "bottom": 349.8000183105469,
+        "disabled": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "label": "textarea",
+        "role": null,
+        "width": 348,
+        "height": 125.0888900756836,
+        "top": 401.7166748046875,
+        "bottom": 526.8055648803711,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Review change",
+        "role": null,
+        "width": 161.5,
+        "height": 47.338890075683594,
+        "top": 544.8055419921875,
+        "bottom": 592.1444320678711,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create invite linkCreate a link to share with someone you want to invite.",
+        "role": null,
+        "width": 348,
+        "height": 106.227783203125,
+        "top": 678.4222412109375,
+        "bottom": 784.6500244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Active invite linksSee every invite link this Verse has created, when it expires, and revoke any of them.",
+        "role": null,
+        "width": 348,
+        "height": 129.81666564941406,
+        "top": 784.6500244140625,
+        "bottom": 914.4666900634766,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 122.8888931274414,
+        "bottom": 166.8888931274414,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "MemberModeratorCuratorHelper",
+        "role": null,
+        "width": 348,
+        "height": 45.24444580078125,
+        "top": 304.5555725097656,
+        "bottom": 349.8000183105469,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Review change",
+        "role": null,
+        "width": 161.5,
+        "height": 47.338890075683594,
+        "top": 544.8055419921875,
+        "bottom": 592.1444320678711,
+        "disabled": true
+      }
+    ]
+  }
+}
