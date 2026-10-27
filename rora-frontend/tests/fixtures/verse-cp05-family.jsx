@@ -30,6 +30,7 @@ const template = wire('resources.create.text.confirmed').body.resource;
 const data = { resources: Array.from({ length: variant === 'empty' ? 0 : 65 }, (_, i) => ({ ...template, id: String(i + 1), title: i === 60 ? 'Beyond fifty' : `Field guide ${i + 1}`, description: i === 61 ? 'buried search phrase' : 'A useful reference for this community.', resourceType: 'text', visibility: 'members', status: i === 3 ? 'archived' : 'active', managedBy: null })), links: {}, pending: [], archived: [], imported: false,
   visuals: { ...wire('design.visuals.read.live').body, showcase: { heroImageUrl: image, backgroundImageUrl: image, browseAnimationUrl: image, heroImagePosition: '50.0% 50.0%', backgroundImagePosition: '50.0% 50.0%' } }, services: wire('services.list.showcase').body.services };
 if (variant === 'long') data.resources[0].title = 'Alexandria Montgomery-Winterbourne — extensive field notes from the community archive and workshop';
+if (variant === 'narrow') data.resources[0].visibility='public';
 if (variant === 'sweep-assets') {
  Object.assign(data.resources[0],{title:'Local fixture link',resourceType:'link',url:location.origin+'/fixture-art/I-1600x900.svg'});
  Object.assign(data.resources[1],{title:'Local fixture file',resourceType:'image',url:image});

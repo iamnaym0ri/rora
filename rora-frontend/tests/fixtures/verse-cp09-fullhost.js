@@ -126,6 +126,14 @@ axios.defaults.adapter=async c=>{
   if(p.endsWith('/operational-telemetry')){
     const telemetry=wire('insights.'+(v.channelHub?'channel-hub':v.showcase?'showcase':'reader')).telemetry;
     if(v.fixtureAccess){
+      const requestChannel=p.match(/\/channels\/(\d+)\/accessRequests$/);
+      if(requestChannel&&method==='post'){
+        if(tier!=='member')fail(403,{code:'FORBIDDEN'});
+        const existing=v.fixtureAccess.find(r=>r.user_id===1001&&String(r.channel_id)===requestChannel[1]&&r.status==='pending');
+        if(existing)fail(409,{code:'REQUEST_PENDING'});
+        const item={...wire('access.request.created').request,id:800,verse_id:v.id,channel_id:Number(requestChannel[1]),user_id:1001,note:body.note};
+        v.fixtureAccess.push(item);return ok({request:item});
+      }
       const metricKey='platform.access_requests.pending';
       telemetry.rows=telemetry.rows.filter(row=>!(row.metricKey===metricKey&&row.bucket?.kind==='current'&&!row.sliced));
       telemetry.rows.push({metricKey,label:'Channel requests waiting',bucket:{kind:'current'},sliced:false,values:{value:{state:'ok',value:v.fixtureAccess.filter(r=>r.status==='pending').length}}});
