@@ -90,7 +90,7 @@ function Fixture() {
     if (['READER_RUNTIME_ACTION', 'SHOWCASE_RUNTIME_ACTION'].includes(intent.type)) { setRuntimeTask(intent.payload.action); rememberPanel(intent.payload, intent.payload.action); }
     return accepted({ ownsOverlay: true, message: null });
   };
-  const refreshRecipeState = async () => { setRevision(value => value + 1); return recipeState; };
+  const refreshRecipeState = async () => { const fresh=(await axios.get('/verses/71/recipeState')).data.recipe_state; setRevision(value => value + 1); return fresh; };
   const { panelOrigin, rememberPanel, returnToPanel } = useRecipePanelReturn({ verseId: 71, emitIntent, refreshRecipeState, editorOpen: ['new-work','edit-profile','edit-curator','edit-statement'].includes(runtimeTask) });
   useEffect(() => { const handle = App.addListener('backButton', () => { if (!dismissNativeTop()) back.current?.(); }); return () => { void handle.then(value => value.remove()); }; }, []);
   const ownerUserId = tier === 'owner' ? account : 7;

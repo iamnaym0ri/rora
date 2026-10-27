@@ -60,7 +60,9 @@ const links = {
 for(const [recipe,verse] of Object.entries({Reader:'reading-room-0',Hub:'foundry-switchboard',Showcase:'gallery-homerail-whitecube-owner-v2'}))
   for(const tier of ['mod','visitor','no_analytics','resource_manager','partial_moderation','revoked'])links[recipe+' '+tier]='verse='+verse+'&tier='+tier;
 for(const [label,params] of Object.entries(links)){const a=document.createElement('a');a.textContent=label;a.href='/?reset=1&'+params;menu.append(a);}
-document.body.append(menu);
+const filter=document.createElement('input');filter.setAttribute('aria-label','Find fixture task');filter.placeholder='Find fixture task';filter.style.cssText='display:block;width:95%;min-height:44px;font:16px sans-serif';
+filter.addEventListener('input',()=>{for(const link of menu.querySelectorAll('a'))link.hidden=!link.textContent.toLowerCase().includes(filter.value.toLowerCase());});
+menu.insertBefore(filter,menu.querySelector('a'));document.body.append(menu);
 document.documentElement.style.webkitTextSizeAdjust = `${Number(q.get('scale')||100)}%`;
 if(q.get('family')==='cp04') void import('./verse-cp04-family.jsx');
 else if(q.get('family')==='cp05') void import('./verse-cp05-family.jsx');

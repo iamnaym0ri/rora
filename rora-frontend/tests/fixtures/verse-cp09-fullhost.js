@@ -80,7 +80,6 @@ axios.defaults.adapter=async c=>{
   if(p===base+'/members'&&method==='get')return ok({members:v.fixtureMembers,owner_user_id:tier==='owner'?1001:1002});
   if(p===base+'/roles'&&method==='get')return ok({...wire('roles.removed.confirmed'),roles:v.fixtureRoles});
   if(p===base+'/audit/events')return ok({available:true,events:[],complete:true,nextCursor:null});
-  if(p===base+'/invites'&&method==='get')return ok(wire('invites.list.owner'));
   if(p===base+'/design/visuals'&&method==='get')return ok(wire('design.visuals.read.live'));
   if(p===base+'/services'&&method==='get')return ok(wire('services.list.showcase'));
   // CP09 scoped full-host resource editing: synthetic rows only, fresh reads
