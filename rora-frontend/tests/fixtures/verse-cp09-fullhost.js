@@ -38,6 +38,7 @@ for(const v of data.variants){
   v.fixtureReports=wire('reports.list.owner').reports;
   if(v.channelHub&&variant==='journey-proof'){
     const channel=v.responses[`/verses/${v.id}/rooms`].data.rooms[0].channels[0];
+    if(tier==='member')channel.write_policy='mod';
     v.fixtureAccess=[{...wire('access.request.created').request,id:799,verse_id:v.id,channel_id:channel.id,member:{subaccountId:9703,displayName:'Lamplighter'}}];
     v.fixtureGrants=[];
   }
@@ -126,14 +127,6 @@ axios.defaults.adapter=async c=>{
   if(p.endsWith('/operational-telemetry')){
     const telemetry=wire('insights.'+(v.channelHub?'channel-hub':v.showcase?'showcase':'reader')).telemetry;
     if(v.fixtureAccess){
-      const requestChannel=p.match(/\/channels\/(\d+)\/accessRequests$/);
-      if(requestChannel&&method==='post'){
-        if(tier!=='member')fail(403,{code:'FORBIDDEN'});
-        const existing=v.fixtureAccess.find(r=>r.user_id===1001&&String(r.channel_id)===requestChannel[1]&&r.status==='pending');
-        if(existing)fail(409,{code:'REQUEST_PENDING'});
-        const item={...wire('access.request.created').request,id:800,verse_id:v.id,channel_id:Number(requestChannel[1]),user_id:1001,note:body.note};
-        v.fixtureAccess.push(item);return ok({request:item});
-      }
       const metricKey='platform.access_requests.pending';
       telemetry.rows=telemetry.rows.filter(row=>!(row.metricKey===metricKey&&row.bucket?.kind==='current'&&!row.sliced));
       telemetry.rows.push({metricKey,label:'Channel requests waiting',bucket:{kind:'current'},sliced:false,values:{value:{state:'ok',value:v.fixtureAccess.filter(r=>r.status==='pending').length}}});
@@ -162,6 +155,14 @@ axios.defaults.adapter=async c=>{
   }
   if(v.channelHub){
     const rooms=v.responses[base+'/rooms'].data.rooms;
+    const requestChannel=p.match(/\/channels\/(\d+)\/accessRequests$/);
+    if(v.fixtureAccess&&requestChannel&&method==='post'){
+      if(tier!=='member')fail(403,{code:'FORBIDDEN'});
+      const existing=v.fixtureAccess.find(r=>r.user_id===1001&&String(r.channel_id)===requestChannel[1]&&r.status==='pending');
+      if(existing)fail(409,{code:'REQUEST_PENDING'});
+      const item={...wire('access.request.created').request,id:800,verse_id:v.id,channel_id:Number(requestChannel[1]),user_id:1001,note:body.note};
+      v.fixtureAccess.push(item);return ok({request:item});
+    }
     if(p===base+'/channels/restricted'&&method==='get'){
       if(tier!=='owner')fail(403,{reason:'not_authorized'});
       return ok({available:true,channels:rooms.flatMap(r=>r.channels).filter(ch=>ch.read_policy!=='members'||ch.write_policy!=='members')});

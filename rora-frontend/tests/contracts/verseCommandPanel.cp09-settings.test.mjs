@@ -49,10 +49,21 @@ test('pack preview count, both import modes, shelf reads and deduplication agree
  for(const mode of ['default','library_only']){
   const {request}=fixture('cp05');const p=(await request('resource-packs/guide','get',null,{mode})).data;
   assert.equal(p.items.length,p.summary.resourceCount);
+  assert.equal(p.pack.itemCount,2);assert.equal(p.mode,mode);
   const r=(await request('resource-packs/guide','post',{mode})).data;
   assert.equal(r.createdResources.length,2);assert.equal(r.createdLinks.length,mode==='default'?2:0);
   assert.equal((await request('resources','get',null,{q:'Imported reference'})).data.resources.length,2);
   assert.equal((await request('resources/pack-0/links')).data.links.length,mode==='default'?1:0);
   assert.equal((await request('resource-packs/guide','post',{mode})).data.alreadyImported,true);
  }
+});
+test('detaching an add-on removes its binding from the fresh attached list',async()=>{
+ const {request}=fixture('cp05');
+ const key=(await request('services')).data.services.available[0].serviceKey;
+ await request(`services/${key}/attach`,'post',{});
+ const before=(await request('services')).data;
+ assert.equal(before.services.attached.length,1);
+ await request(`services/${key}/detach`,'post',{});
+ assert.equal((await request('services')).data.services.attached.length,0);
+ assert.equal(before.services.attached.length,1);
 });

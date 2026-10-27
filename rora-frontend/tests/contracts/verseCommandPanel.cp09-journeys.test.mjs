@@ -20,6 +20,15 @@ function fixture(tier='owner'){
   const api={patch:(p,b)=>request(p,'patch',b),delete:p=>request(p,'delete')};
   return {request,hub,reader,api,proof:context.window.__CP09_FULL__};
 }
+test('member request uses the actual channel endpoint and retains a pending request without a grant',async()=>{
+ const {request,hub}=fixture('member'),channel=hub.responses[`/verses/${hub.id}/rooms`].data.rooms[0].channels[0];
+ const path=`/verses/${hub.id}/channels/${channel.id}/accessRequests`;
+ assert.equal(channel.write_policy,'mod');
+ const r=(await request(path,'post',{note:'Fixture access request'})).data.request;
+ assert.equal(r.status,'pending');assert.equal(r.note,'Fixture access request');assert.equal(hub.fixtureGrants.length,0);
+ await assert.rejects(request(path,'post',{note:'Again'}),e=>e.response.status===409);
+ assert.equal(hub.fixtureAccess.filter(x=>x.user_id===1001).length,1);
+});
 test('R4: feature, fresh featured query, unrelated work excluded and response snapshot stable',async()=>{
   const {request,reader}=fixture(),base=`/verses/${reader.id}/reader/works`;
   const all=(await request(base)).data.works,target=all.find(w=>!w.reader.featured),id=target.id;
