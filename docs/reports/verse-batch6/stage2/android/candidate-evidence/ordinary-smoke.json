@@ -1,0 +1,106 @@
+[
+  {
+    "args": [
+      "web",
+      "eval",
+      "({origin:location.origin,path:location.pathname,fixture:!!(window.__CP04_FIXTURE__||window.__CP05_FIXTURE__||window.__CP0607_FIXTURE__),menu:!![...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')==='Open menu')})"
+    ],
+    "evidence": "js-inspection",
+    "at": "2026-10-27T11:08:54.784Z",
+    "ok": true,
+    "pid": "22431",
+    "value": {
+      "origin": "https://localhost",
+      "path": "/profile/mr.jj",
+      "fixture": false,
+      "menu": true
+    }
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')==='Open menu')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvqkj15t-sqxyy"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-27T11:08:55.713Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 996,
+      "y": 180,
+      "css": {
+        "x": 354,
+        "y": 64,
+        "w": 40,
+        "h": 40
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Open menu"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "eval",
+      "({path:location.pathname,dialogs:[...document.querySelectorAll('[role=dialog]')].map(e=>({label:e.getAttribute('aria-label'),visible:e.getBoundingClientRect().height>0})),overflow:document.documentElement.scrollWidth>innerWidth})"
+    ],
+    "evidence": "js-inspection",
+    "at": "2026-10-27T11:08:56.036Z",
+    "ok": true,
+    "pid": "22431",
+    "value": {
+      "path": "/profile/mr.jj",
+      "dialogs": [
+        {
+          "label": null,
+          "visible": true
+        }
+      ],
+      "overflow": false
+    }
+  },
+  {
+    "args": [
+      "key",
+      "BACK",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvqkj15t-sqxyy"
+    ],
+    "evidence": "native",
+    "at": "2026-10-27T11:08:57.302Z",
+    "ok": true,
+    "action": "key",
+    "key": "BACK",
+    "code": 4,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "screen": {
+      "awake": true,
+      "keyguard": false,
+      "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+      "keyboardShown": false,
+      "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+    }
+  },
+  {
+    "args": [
+      "web",
+      "eval",
+      "({path:location.pathname,dialogs:document.querySelectorAll('[role=dialog]').length,overflow:document.documentElement.scrollWidth>innerWidth})"
+    ],
+    "evidence": "js-inspection",
+    "at": "2026-10-27T11:08:57.599Z",
+    "ok": true,
+    "pid": "22431",
+    "value": {
+      "path": "/profile/mr.jj",
+      "dialogs": 0,
+      "overflow": false
+    }
+  }
+]

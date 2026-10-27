@@ -1,0 +1,2 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/commands/commandInformation.js src/blocks/features/commandPanelAudienceSections.jsx src/blocks/features/commandPanelResourcesSection.jsx src/blocks/features/showcase/ShowcaseHost.jsx src/blocks/features/showcase/ShowcaseStatementEditor.jsx

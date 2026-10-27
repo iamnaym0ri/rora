@@ -1,0 +1,95 @@
+✖ statement: confirmed text survives reopen, fresh wall read and unchanged configuration (169.0651ms)
+✖ statement: confirmed blank survives reopen, fresh wall read and unchanged configuration (92.3652ms)
+✔ statement: uncertain PATCH preserves keyed draft and never publishes a saved value (42.4904ms)
+✖ resource: Edit starts at top, then Back restores detail and original page-2 list anchors separately (62.2116ms)
+✖ Reader About labels the existing member capability without granting it or changing other recipes (51.2183ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 716.8625
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.candidate.test.mjs:31:53
+✖ statement: confirmed text survives reopen, fresh wall read and unchanged configuration (169.0651ms)
+  AssertionError [ERR_ASSERTION]: reopened editor uses confirmed raw value, never old text or fallback description
+  + actual - expected
+  
+  + 'Old statement'
+  - 'Freshly saved statement'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.candidate.test.mjs:54:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Old statement',
+    expected: 'Freshly saved statement',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.candidate.test.mjs:31:53
+✖ statement: confirmed blank survives reopen, fresh wall read and unchanged configuration (92.3652ms)
+  AssertionError [ERR_ASSERTION]: reopened editor uses confirmed raw value, never old text or fallback description
+  + actual - expected
+  
+  + 'Old statement'
+  - ''
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.candidate.test.mjs:54:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Old statement',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.candidate.test.mjs:72:1
+✖ resource: Edit starts at top, then Back restores detail and original page-2 list anchors separately (62.2116ms)
+  AssertionError [ERR_ASSERTION]: new edit task must reveal its heading
+  
+  725 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.candidate.test.mjs:79:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 725,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.candidate.test.mjs:86:1
+✖ Reader About labels the existing member capability without granting it or changing other recipes (51.2183ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Comment on Reader works/. Input:
+  
+  '{"type":"section","props":{"className":"v-command-panel-audience-card","data-role":"audience-member-capabilities"},"children":[{"type":"header","props":{"icon":"key","title":"Your access","description":"What your current Verse role allows you to do."},"children":[]},{"type":"div","props":{"className":"v-command-panel-audience-card-body"},"children":[{"type":"div","props":{"className":"v-command-panel-audience-access-summary"},"children":[{"type":"span","props":{"className":"v-command-panel-audience-role-chip"},"children":["Member"]},{"type":"span","props":null,"children":[4," ","permissions"," available"]}]},{"type":"ul","props":{"className":"v-command-panel-audience-capabilities"},"children":[[{"type":"li","props":{"key":"verse.members.view"},"children":[{"type":"check","props":{"size":16,"strokeWidth":1.8,"aria-hidden":"true"},"children":[]},{"type":"span","props":null,"children":["See the member roster"]}]},{"type":"li","props":{"key":"verse.resources.view"},"children":[{"type":"check","props":{"size":16,"strokeWidth":1.8,"aria-hidden":"true"},"children":[]},{"type":"span","props":null,"children":["Read Verse resources"]}]},{"type":"li","props":{"key":"verse.chat.write"},"children":[{"type":"check","props":{"size":16,"strokeWidth":1.8,"aria-hidden":"true"},"children":[]},{"type":"span","props":null,"children":["Post in Verse chat"]}]},{"type":"li","props":{"key":"verse.moderation.report"},"children":[{"type":"check","props":{"size":16,"strokeWidth":1.8,"aria-hidden":"true"},"children":[]},{"type":"span","props":null,"children":["Report content"]}]}]]}]}]}'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.candidate.test.mjs:91:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '{"type":"section","props":{"className":"v-command-panel-audience-card","data-role":"audience-member-capabilities"},"children":[{"type":"header","props":{"icon":"key","title":"Your access","description":"What your current Verse role allows you to do."},"children":[]},{"type":"div","props":{"className":"v-command-panel-audience-card-body"},"children":[{"type":"div","props":{"className":"v-command-panel-audience-access-summary"},"children":[{"type":"span","props":{"className":"v-command-panel-audience-role-chip"},"children":["Member"]},{"type":"span","props":null,"children":[4," ","permissions"," available"]}]},{"type":"ul","props":{"className":"v-command-panel-audience-capabilities"},"children":[[{"type":"li","props":{"key":"verse.members.view"},"children":[{"type":"check","props":{"size":16,"strokeWidth":1.8,"aria-hidden":"true"},"children":[]},{"type":"span","props":null,"children":["See the member roster"]}]},{"type":"li","props":{"key":"verse.resources.view"},"children":[{"type":"check","props":{"size":16,"strokeWidth":1.8,"aria-hidden":"true"},"children":[]},{"type":"span","props":null,"children":["Read Verse resources"]}]},{"type":"li","props":{"key":"verse.chat.write"},"children":[{"type":"check","props":{"size":16,"strokeWidth":1.8,"aria-hidden":"true"},"children":[]},{"type":"span","props":null,"children":["Post in Verse chat"]}]},{"type":"li","props":{"key":"verse.moderation.report"},"children":[{"type":"check","props":{"size":16,"strokeWidth":1.8,"aria-hidden":"true"},"children":[]},{"type":"span","props":null,"children":["Report content"]}]}]]}]}]}',
+    expected: /Comment on Reader works/,
+    operator: 'match',
+    diff: 'simple'
+  }

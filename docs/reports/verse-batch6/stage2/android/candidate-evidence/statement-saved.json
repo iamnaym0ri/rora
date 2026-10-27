@@ -1,0 +1,1617 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T11:06:07.953Z",
+  "ok": true,
+  "pid": "19628",
+  "value": {
+    "fields": [
+      {
+        "id": "",
+        "value": "",
+        "checked": false
+      },
+      {
+        "id": "",
+        "value": "",
+        "checked": false
+      }
+    ],
+    "route": "/verse/gallery-homerail-whitecube-owner-v2",
+    "active": "<div class=\"v-command-panel v-command-panel--admin\" data-role=\"command-panel\" data-tier=\"operator\" data-phone-page=\"true\" data-phone-section=\"true\" tabindex=\"-1\" role=\"region\" aria-label=\"Verse command panel\"><div class=\"v-command-panel-head\"><button type=\"button\" class=\"rd-command-back\" aria-label=\"Back to Command Panel\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"28\" viewBox=\"0 0 ",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nSettings\nPublishing controls\nAdd a new work\nOpen the work composer to hang a new piece — image, title, and statement.\nWall identity\nEdit wall statement\nIntroduce this gallery without changing its official Verse name.\nShare this wall\nCopy a link to this gallery wall to invite visitors.\nWorks, series and featured\nOpen the works\nJump to every framed work hung on the wall.\nOpen series\nJump to the works grouped by series name.\nMaterials\nOpen materials\nJump to the press notes, files, links, and credits that support this wall.\nAdd a material\nAdd a press note, file, link, or credits doc to this wall's materials (opens the resource library).\nWhite Cube homeRail V2\nFeatured Work\nTidewrack No. 3\nOil on linen · 2024\nMara Vale\n\nPaintings and works on paper from a coastal studio. Candidate checked.\n\nWorks\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel · 2025\nMara Vale\nUntitled (Green Field)\nGouache · 2025\nMara Vale\nThis work's image is being moved to protected storage.\nWinter Ledger\nInk on paper · 2023\nMara Vale\nMembers Preview\nGouache · 2025\nMara Vale\nUnreleased Draft\nInk · 2025\nMara Vale\nSeries\nTidewrack\n2 works\nLong Horizons\n1 works",
+    "requests": [
+      {
+        "path": "/rora/main/me",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/legal/consent-status",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/settings",
+        "method": "get"
+      },
+      {
+        "path": "/verses/resolve/gallery-homerail-whitecube-owner-v2",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9700/recipeState",
+        "method": "get"
+      },
+      {
+        "path": "/verses/enter/9700",
+        "method": "post",
+        "body": {
+          "verseName": "gallery-homerail-whitecube-owner-v2"
+        }
+      },
+      {
+        "path": "/verses/9700/showcase/runtime",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9700/showcase/works",
+        "method": "get",
+        "params": {
+          "limit": 24
+        },
+        "response": {
+          "ok": true,
+          "works": [
+            {
+              "id": "8101",
+              "showcase": {
+                "kind": "work",
+                "title": "Tidewrack No. 3",
+                "statement": "A study of salt and erosion along the north jetty, made across three winters.",
+                "medium": "Oil on linen",
+                "year": "2024",
+                "series": "Tidewrack",
+                "credits": "Studio Vey",
+                "featured": true,
+                "displayOrder": null,
+                "publishedAt": "2026-08-01T04:00:00.000Z",
+                "resourceIds": [
+                  "res-press"
+                ],
+                "coverResourceId": null,
+                "client": "",
+                "location": "",
+                "dimensions": "",
+                "processNote": ""
+              },
+              "visibility": "public",
+              "image": {
+                "kind": "legacy_public",
+                "src": "/fixture-art/I-1600x900.svg",
+                "width": 1600,
+                "height": 900
+              },
+              "caption": "",
+              "createdAt": "2026-08-01T04:00:00.000Z",
+              "updatedAt": "2026-08-09T01:00:00.123456Z",
+              "viewCount": 17,
+              "artist": {
+                "displayName": "Mara Vale",
+                "avatar": null,
+                "subaccountId": "9601"
+              }
+            },
+            {
+              "id": "8102",
+              "showcase": {
+                "kind": "work",
+                "title": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+                "statement": "This work began as a set of tidal rubbings taken on the north jetty over three winters. The surface was built up in thin glazes and then scraped back until only the salt line remained, which is the part of the story the picture keeps and the notebooks do not. It was finished in a borrowed studio during a week of storms, and the last mark was made with the flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed. ",
+                "medium": "Mixed media on panel",
+                "year": "2025",
+                "series": "Long Horizons",
+                "credits": "Studio Vey, with printing by North Atelier and framing by Coastline Editions",
+                "featured": false,
+                "displayOrder": null,
+                "publishedAt": "2026-08-01T04:00:00.000Z",
+                "resourceIds": [],
+                "coverResourceId": null,
+                "client": "A commissioning body with a very long institutional name indeed",
+                "location": "Shown at the North Atelier project space, second floor east gallery",
+                "dimensions": "220 × 180 cm (framed)",
+                "processNote": "A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. "
+              },
+              "visibility": "public",
+              "image": {
+                "kind": "legacy_public",
+                "src": "/fixture-art/II-900x1400.svg",
+                "width": 900,
+                "height": 1400
+              },
+              "caption": "",
+              "createdAt": "2026-07-28T04:00:00.000Z",
+              "updatedAt": "2026-08-09T01:00:00.123456Z",
+              "viewCount": 17,
+              "artist": {
+                "displayName": "Mara Vale",
+                "avatar": null,
+                "subaccountId": "9601"
+              }
+            },
+            {
+              "id": "8103",
+              "showcase": {
+                "kind": "work",
+                "title": "Untitled (Green Field)",
+                "statement": "",
+                "medium": "Gouache",
+                "year": "2025",
+                "series": "",
+                "credits": "",
+                "featured": false,
+                "displayOrder": null,
+                "publishedAt": "2026-08-01T04:00:00.000Z",
+                "resourceIds": [],
+                "coverResourceId": null,
+                "client": "",
+                "location": "",
+                "dimensions": "",
+                "processNote": ""
+              },
+              "visibility": "public",
+              "image": {
+                "kind": "legacy_public",
+                "src": "/fixture-art/III-1200x1200.svg",
+                "width": 1200,
+                "height": 1200
+              },
+              "caption": "",
+              "createdAt": "2026-07-24T04:00:00.000Z",
+              "updatedAt": "2026-08-09T01:00:00.123456Z",
+              "viewCount": 17,
+              "artist": {
+                "displayName": "Mara Vale",
+                "avatar": null,
+                "subaccountId": "9601"
+              }
+            },
+            {
+              "id": "8104",
+              "showcase": {
+                "kind": "work",
+                "title": "Winter Ledger",
+                "statement": "A page from the studio ledger, kept every winter since 2019.",
+                "medium": "Ink on paper",
+                "year": "2023",
+                "series": "Tidewrack",
+                "credits": "",
+                "featured": false,
+                "displayOrder": null,
+                "publishedAt": "2026-08-01T04:00:00.000Z",
+                "resourceIds": [],
+                "coverResourceId": null,
+                "client": "",
+                "location": "",
+                "dimensions": "",
+                "processNote": ""
+              },
+              "visibility": "public",
+              "image": {
+                "kind": "unavailable",
+                "reason": "legacy_protected",
+                "width": null,
+                "height": null
+              },
+              "caption": "",
+              "createdAt": "2026-07-20T04:00:00.000Z",
+              "updatedAt": "2026-08-09T01:00:00.123456Z",
+              "viewCount": 17,
+              "artist": {
+                "displayName": "Mara Vale",
+                "avatar": null,
+                "subaccountId": "9601"
+              }
+            },
+            {
+              "id": "8105",
+              "showcase": {
+                "kind": "work",
+                "title": "Members Preview",
+                "statement": "Shown to members first.",
+                "medium": "Gouache",
+                "year": "2025",
+                "series": "",
+                "credits": "",
+                "featured": false,
+                "displayOrder": null,
+                "publishedAt": "2026-08-01T04:00:00.000Z",
+                "resourceIds": [],
+                "coverResourceId": null,
+                "client": "",
+                "location": "",
+                "dimensions": "",
+                "processNote": ""
+              },
+              "visibility": "followers",
+              "image": {
+                "kind": "legacy_public",
+                "src": "/fixture-art/IV-1400x1000.svg",
+                "width": 1400,
+                "height": 1000
+              },
+              "caption": "",
+              "createdAt": "2026-07-16T04:00:00.000Z",
+              "updatedAt": "2026-08-09T01:00:00.123456Z",
+              "viewCount": 17,
+              "artist": {
+                "displayName": "Mara Vale",
+                "avatar": null,
+                "subaccountId": "9601"
+              }
+            },
+            {
+              "id": "8106",
+              "showcase": {
+                "kind": "work",
+                "title": "Unreleased Draft",
+                "statement": "Not for release.",
+                "medium": "Ink",
+                "year": "2025",
+                "series": "",
+                "credits": "",
+                "featured": false,
+                "displayOrder": null,
+                "publishedAt": "2026-08-01T04:00:00.000Z",
+                "resourceIds": [],
+                "coverResourceId": null,
+                "client": "",
+                "location": "",
+                "dimensions": "",
+                "processNote": ""
+              },
+              "visibility": "private",
+              "image": {
+                "kind": "legacy_public",
+                "src": "/fixture-art/X-1000x1250.svg",
+                "width": 1000,
+                "height": 1250
+              },
+              "caption": "",
+              "createdAt": "2026-07-12T04:00:00.000Z",
+              "updatedAt": "2026-08-09T01:00:00.123456Z",
+              "viewCount": 17,
+              "artist": {
+                "displayName": "Mara Vale",
+                "avatar": null,
+                "subaccountId": "9601"
+              }
+            }
+          ],
+          "nextCursor": null,
+          "meta": {
+            "loaded": 6,
+            "pageSize": 24,
+            "series": null
+          }
+        }
+      },
+      {
+        "path": "/verses/9700/resources",
+        "method": "get",
+        "params": {
+          "scope_type": "verse"
+        },
+        "response": {
+          "ok": true,
+          "resources": [
+            {
+              "id": "res-statement",
+              "resource_type": "text",
+              "title": "Wall Statement",
+              "description": "Exhibition statement.",
+              "url": null,
+              "visibility": "owner_only",
+              "metadata": {
+                "body": "Statement body for the wall."
+              }
+            },
+            {
+              "id": "res-press",
+              "resource_type": "link",
+              "title": "Press Link",
+              "description": "A public press link.",
+              "url": "https://example.com/press",
+              "visibility": "public",
+              "metadata": {}
+            },
+            {
+              "id": "res-kit",
+              "resource_type": "pdf",
+              "title": "Press Kit",
+              "description": "Images, captions and a short biography.",
+              "url": null,
+              "visibility": "public",
+              "metadata": {}
+            },
+            {
+              "id": "res-cred",
+              "resource_type": "file",
+              "title": "Credits.txt",
+              "description": "Full credit list.",
+              "url": null,
+              "visibility": "followers",
+              "metadata": {}
+            }
+          ],
+          "viewer": {
+            "viewerCanManage": true,
+            "canManage": true,
+            "canCreate": true
+          }
+        }
+      },
+      {
+        "path": "/verses/settings",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9700
+        }
+      },
+      {
+        "path": "/rora/main/me",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9700/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        },
+        "response": {
+          "telemetry": {
+            "available": true,
+            "scope": "analytics",
+            "window": "7d",
+            "historyStartsAt": "2026-10-26T12:00:00.000Z",
+            "retention": {
+              "eventsDays": 90,
+              "hourlyDays": 400,
+              "dailyDays": 1095,
+              "slicedDays": 400
+            },
+            "dimensions": [],
+            "rows": [
+              {
+                "metricKey": "activity.requests",
+                "label": "Recorded activity",
+                "family": "activity",
+                "kind": "counter",
+                "bucket": {
+                  "kind": "hour",
+                  "start": "2026-10-26T12:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "events": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "unique_actors": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "succeeded": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "failed": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "degraded": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "unavailable": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "last_successful_at": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "last_failure_at": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  }
+                },
+                "sampleCount": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "firstEventAt": null,
+                "lastEventAt": null,
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2027-11-30T12:00:00.000Z"
+              },
+              {
+                "metricKey": "entity.series.count",
+                "label": "Series",
+                "family": "entity",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "entity.series.count",
+                "label": "Series",
+                "family": "entity",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "entity.works.count",
+                "label": "Works",
+                "family": "entity",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 2
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "entity.works.count",
+                "label": "Works",
+                "family": "entity",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 2
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "moderation.reports.actionable",
+                "label": "Reports needing you",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "moderation.reports.actionable",
+                "label": "Reports needing you",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "moderation.reports.escalated",
+                "label": "Reports passed up",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "moderation.reports.escalated",
+                "label": "Reports passed up",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "moderation.reports.open",
+                "label": "Reports waiting",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "moderation.reports.open",
+                "label": "Reports waiting",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "moderation.reports.resolved",
+                "label": "Reports dealt with",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "moderation.reports.resolved",
+                "label": "Reports dealt with",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "moderation.reports.reviewing",
+                "label": "Reports being looked at",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "moderation.reports.reviewing",
+                "label": "Reports being looked at",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.access_requests.pending",
+                "label": "Channel requests waiting",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "not_applicable",
+                    "reason": "recipe_declares_no_such_entity"
+                  }
+                },
+                "sampleCount": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.access_requests.pending",
+                "label": "Channel requests waiting",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "not_applicable",
+                    "reason": "recipe_declares_no_such_entity"
+                  }
+                },
+                "sampleCount": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.access_requests.total",
+                "label": "Requests to join a channel",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "not_applicable",
+                    "reason": "recipe_declares_no_such_entity"
+                  }
+                },
+                "sampleCount": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.access_requests.total",
+                "label": "Requests to join a channel",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "not_applicable",
+                    "reason": "recipe_declares_no_such_entity"
+                  }
+                },
+                "sampleCount": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.activity.last_at",
+                "label": "Last time something happened",
+                "family": "platform",
+                "kind": "timestamp",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1792832400000
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.activity.last_at",
+                "label": "Last time something happened",
+                "family": "platform",
+                "kind": "timestamp",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1792832400000
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.members.active",
+                "label": "People here",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 3
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.members.active",
+                "label": "People here",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 3
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.pins.total",
+                "label": "Pinned items",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "not_applicable",
+                    "reason": "recipe_declares_no_such_entity"
+                  }
+                },
+                "sampleCount": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.pins.total",
+                "label": "Pinned items",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "not_applicable",
+                    "reason": "recipe_declares_no_such_entity"
+                  }
+                },
+                "sampleCount": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.posts.likes",
+                "label": "Likes on works",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 6
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.posts.likes",
+                "label": "Likes on works",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 6
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.posts.total",
+                "label": "Posts",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "not_applicable",
+                    "reason": "recipe_declares_no_such_entity"
+                  }
+                },
+                "sampleCount": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.posts.total",
+                "label": "Posts",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "not_applicable",
+                    "reason": "recipe_declares_no_such_entity"
+                  }
+                },
+                "sampleCount": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.rooms.active",
+                "label": "Rooms open",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "not_applicable",
+                    "reason": "recipe_declares_no_such_entity"
+                  }
+                },
+                "sampleCount": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.rooms.active",
+                "label": "Rooms open",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "not_applicable",
+                    "reason": "recipe_declares_no_such_entity"
+                  }
+                },
+                "sampleCount": {
+                  "state": "not_applicable",
+                  "reason": "recipe_declares_no_such_entity"
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "path": "/rora/main/verses/9700/engagement-settings",
+        "method": "get",
+        "response": {
+          "commentsMembersOnly": false
+        }
+      },
+      {
+        "path": "/verses/9700/operational-telemetry/command-results",
+        "method": "post",
+        "body": {
+          "commandId": "showcase:edit-statement",
+          "intent": "SHOWCASE_RUNTIME_ACTION",
+          "correlationId": "cmd-mvqkxrt5-1-y4ndq7",
+          "state": "accepted",
+          "reason": null,
+          "durationMs": 21
+        }
+      },
+      {
+        "path": "/verses/9700/admin/config",
+        "method": "patch",
+        "body": {
+          "builder_config": {
+            "tagline": "Paintings and works on paper from a coastal studio. Candidate checked."
+          },
+          "idempotencyKey": "63b3b47a-2abf-4cfb-a823-cf2636bf0a41"
+        },
+        "response": {
+          "ok": true,
+          "builder_config": {
+            "tagline": "Paintings and works on paper from a coastal studio. Candidate checked."
+          }
+        }
+      },
+      {
+        "path": "/verses/9700/showcase/runtime",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9700/showcase/works",
+        "method": "get",
+        "params": {
+          "limit": 24
+        },
+        "response": {
+          "ok": true,
+          "works": [
+            {
+              "id": "8101",
+              "showcase": {
+                "kind": "work",
+                "title": "Tidewrack No. 3",
+                "statement": "A study of salt and erosion along the north jetty, made across three winters.",
+                "medium": "Oil on linen",
+                "year": "2024",
+                "series": "Tidewrack",
+                "credits": "Studio Vey",
+                "featured": true,
+                "displayOrder": null,
+                "publishedAt": "2026-08-01T04:00:00.000Z",
+                "resourceIds": [
+                  "res-press"
+                ],
+                "coverResourceId": null,
+                "client": "",
+                "location": "",
+                "dimensions": "",
+                "processNote": ""
+              },
+              "visibility": "public",
+              "image": {
+                "kind": "legacy_public",
+                "src": "/fixture-art/I-1600x900.svg",
+                "width": 1600,
+                "height": 900
+              },
+              "caption": "",
+              "createdAt": "2026-08-01T04:00:00.000Z",
+              "updatedAt": "2026-08-09T01:00:00.123456Z",
+              "viewCount": 17,
+              "artist": {
+                "displayName": "Mara Vale",
+                "avatar": null,
+                "subaccountId": "9601"
+              }
+            },
+            {
+              "id": "8102",
+              "showcase": {
+                "kind": "work",
+                "title": "An Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout",
+                "statement": "This work began as a set of tidal rubbings taken on the north jetty over three winters. The surface was built up in thin glazes and then scraped back until only the salt line remained, which is the part of the story the picture keeps and the notebooks do not. It was finished in a borrowed studio during a week of storms, and the last mark was made with the flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed. flat of a palette knife because the brushes had all been packed. ",
+                "medium": "Mixed media on panel",
+                "year": "2025",
+                "series": "Long Horizons",
+                "credits": "Studio Vey, with printing by North Atelier and framing by Coastline Editions",
+                "featured": false,
+                "displayOrder": null,
+                "publishedAt": "2026-08-01T04:00:00.000Z",
+                "resourceIds": [],
+                "coverResourceId": null,
+                "client": "A commissioning body with a very long institutional name indeed",
+                "location": "Shown at the North Atelier project space, second floor east gallery",
+                "dimensions": "220 × 180 cm (framed)",
+                "processNote": "A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. A long process note. "
+              },
+              "visibility": "public",
+              "image": {
+                "kind": "legacy_public",
+                "src": "/fixture-art/II-900x1400.svg",
+                "width": 900,
+                "height": 1400
+              },
+              "caption": "",
+              "createdAt": "2026-07-28T04:00:00.000Z",
+              "updatedAt": "2026-08-09T01:00:00.123456Z",
+              "viewCount": 17,
+              "artist": {
+                "displayName": "Mara Vale",
+                "avatar": null,
+                "subaccountId": "9601"
+              }
+            },
+            {
+              "id": "8103",
+              "showcase": {
+                "kind": "work",
+                "title": "Untitled (Green Field)",
+                "statement": "",
+                "medium": "Gouache",
+                "year": "2025",
+                "series": "",
+                "credits": "",
+                "featured": false,
+                "displayOrder": null,
+                "publishedAt": "2026-08-01T04:00:00.000Z",
+                "resourceIds": [],
+                "coverResourceId": null,
+                "client": "",
+                "location": "",
+                "dimensions": "",
+                "processNote": ""
+              },
+              "visibility": "public",
+              "image": {
+                "kind": "legacy_public",
+                "src": "/fixture-art/III-1200x1200.svg",
+                "width": 1200,
+                "height": 1200
+              },
+              "caption": "",
+              "createdAt": "2026-07-24T04:00:00.000Z",
+              "updatedAt": "2026-08-09T01:00:00.123456Z",
+              "viewCount": 17,
+              "artist": {
+                "displayName": "Mara Vale",
+                "avatar": null,
+                "subaccountId": "9601"
+              }
+            },
+            {
+              "id": "8104",
+              "showcase": {
+                "kind": "work",
+                "title": "Winter Ledger",
+                "statement": "A page from the studio ledger, kept every winter since 2019.",
+                "medium": "Ink on paper",
+                "year": "2023",
+                "series": "Tidewrack",
+                "credits": "",
+                "featured": false,
+                "displayOrder": null,
+                "publishedAt": "2026-08-01T04:00:00.000Z",
+                "resourceIds": [],
+                "coverResourceId": null,
+                "client": "",
+                "location": "",
+                "dimensions": "",
+                "processNote": ""
+              },
+              "visibility": "public",
+              "image": {
+                "kind": "unavailable",
+                "reason": "legacy_protected",
+                "width": null,
+                "height": null
+              },
+              "caption": "",
+              "createdAt": "2026-07-20T04:00:00.000Z",
+              "updatedAt": "2026-08-09T01:00:00.123456Z",
+              "viewCount": 17,
+              "artist": {
+                "displayName": "Mara Vale",
+                "avatar": null,
+                "subaccountId": "9601"
+              }
+            },
+            {
+              "id": "8105",
+              "showcase": {
+                "kind": "work",
+                "title": "Members Preview",
+                "statement": "Shown to members first.",
+                "medium": "Gouache",
+                "year": "2025",
+                "series": "",
+                "credits": "",
+                "featured": false,
+                "displayOrder": null,
+                "publishedAt": "2026-08-01T04:00:00.000Z",
+                "resourceIds": [],
+                "coverResourceId": null,
+                "client": "",
+                "location": "",
+                "dimensions": "",
+                "processNote": ""
+              },
+              "visibility": "followers",
+              "image": {
+                "kind": "legacy_public",
+                "src": "/fixture-art/IV-1400x1000.svg",
+                "width": 1400,
+                "height": 1000
+              },
+              "caption": "",
+              "createdAt": "2026-07-16T04:00:00.000Z",
+              "updatedAt": "2026-08-09T01:00:00.123456Z",
+              "viewCount": 17,
+              "artist": {
+                "displayName": "Mara Vale",
+                "avatar": null,
+                "subaccountId": "9601"
+              }
+            },
+            {
+              "id": "8106",
+              "showcase": {
+                "kind": "work",
+                "title": "Unreleased Draft",
+                "statement": "Not for release.",
+                "medium": "Ink",
+                "year": "2025",
+                "series": "",
+                "credits": "",
+                "featured": false,
+                "displayOrder": null,
+                "publishedAt": "2026-08-01T04:00:00.000Z",
+                "resourceIds": [],
+                "coverResourceId": null,
+                "client": "",
+                "location": "",
+                "dimensions": "",
+                "processNote": ""
+              },
+              "visibility": "private",
+              "image": {
+                "kind": "legacy_public",
+                "src": "/fixture-art/X-1000x1250.svg",
+                "width": 1000,
+                "height": 1250
+              },
+              "caption": "",
+              "createdAt": "2026-07-12T04:00:00.000Z",
+              "updatedAt": "2026-08-09T01:00:00.123456Z",
+              "viewCount": 17,
+              "artist": {
+                "displayName": "Mara Vale",
+                "avatar": null,
+                "subaccountId": "9601"
+              }
+            }
+          ],
+          "nextCursor": null,
+          "meta": {
+            "loaded": 6,
+            "pageSize": 24,
+            "series": null
+          }
+        }
+      },
+      {
+        "path": "/verses/9700/recipeState",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9700/recipeState",
+        "method": "get"
+      },
+      {
+        "path": "/verses/settings",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9700
+        }
+      }
+    ],
+    "overflow": false
+  }
+}
