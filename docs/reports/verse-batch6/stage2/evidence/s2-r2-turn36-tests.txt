@@ -1,0 +1,24 @@
+VERSE-B6S2 r2 server turn 36 (27 Oct 2026), exec server-mvq173xw-1tkky: final server-source prepared (code 7fee5a87)
+
+== PW (postgres:17)
+PASS G23 a private room: 201; the row reads back is_private true with its name and topic, and the owner holds an active seat in it
+PASS G23 a channel with every declared field: 201; slug, kind, topic and the three policies read back exactly as sent
+PASS G23 the edit form's fields save (name, posting mode free); slug and kind are create-only and stay as created (the declared edit form never sends them)
+PASS G23 an unknown posting mode is refused by field (400), with no write; the row reads back unchanged
+PASS SR-CHANNEL-KIND-01 an unknown kind and an unknown policy on create are 400 CHANNEL_FIELD_INVALID naming the field, with no write and no new channel
+PASS SR-CHANNEL-KIND-01 the server's kind vocabulary equals the declared create-channel form's options (no drift)
+Command Panel writes PostgreSQL proof: 104 passed, 0 failed
+-- pre-fix control (HEAD verseService.js/verseModel.js in scratch):
+FAIL SR-CHANNEL-KIND-01 an unknown kind and an unknown policy on create are 400 CHANNEL_FIELD_INVALID naming the field, with no write and no new chann
+FAIL proof ran to the end
+Command Panel writes PostgreSQL proof: 101 passed, 2 failed
+
+== Round ac94b2eb client + this backend: isolation 17; operations 18/18; freeze 9813/9813; Execution 150/150; Phase 4 18/18; Phase 6 39/39; Phase 8 408/408; Interpretation 36/36; setup contract 8/8
+
+== Backend vitest (placeholder env)
+tests 2925 / 2931 failed 6
+same 6 inherited failures (SR-TEST-INH-01); none new
+
+== checkLegalRelease: {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_ev (4 inherited; activationAllowed=false)
+
+== cp09-proof-table: FT 76/32/34, UP 93/35/14, DB 22/92/28

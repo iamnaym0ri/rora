@@ -4,24 +4,25 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** t35 `server-review-round` (27 Oct): CP-06/07 round-contract on android `ac94b2eb`: **review-pass**, P2/P3 riding in the candidate. Report `stage2/server/round-contract-cp0607-ac94b2eb.md`.
-- **Done t35:**
-  - backend and contracts equal `2a31e55e`; freeze 9813/9813; COMMENTS-STUCK, SETUP-NOCMD, PENDING-ADMISSION, CP05-IOS-01/02 pass; INFO-LEGACY deferral accepted;
-  - P2 CP0607-LEGAL-EOL-01 (verseNav binding is the CRLF hash; a 5th legal issue on LF);
-  - G23 D in PW (102/102); G21/G22 deferred;
-  - cp09-proof-table regenerated with the A16 column (FT 67, UP 81, DB 15 both).
+- **Last turn:** t36 `server-continue` (27 Oct): the **final server-source prepared** (server-progress); code `7fee5a87`. Report `stage2/server/cp-r2-turn36.md`.
+- **Done t36:**
+  - SR-CHANNEL-KIND-01 fixed (create checks kind and policies; PW 104/104), S2-28;
+  - the runbook at the exact commits;
+  - cp09-proof-table with the iMac's #962 iPhone cells (FT 76, UP 93, DB 22 both);
+  - `server-complete-statement.md` ready.
 - **Next:**
-  1. android's client-candidate (LEGAL-EOL fix; any INFO-LEGACY freeze delta);
-  2. the final server-source (SR-CHANNEL-KIND-01, P3), then `server-complete`;
-  3. the iMac's cumulative review (#943) and adapt-round of `ac94b2eb`;
-  4. assembly.
-- **Open:** G11/G13–G15/G17–G22 deferred; E2; the W-2 smoke; S2-SH-CFGCORE-01. **Blockers:** none.
+  1. the round-contract on android's release candidate (check LEGAL-EOL-01, CURATOR-01, HUB-SCROLL-01, INFO-LEGACY freeze delta);
+  2. then publish ONE final server-source (7fee5a87 + findings);
+  3. the iMac's cumulative review (#943);
+  4. `server-complete` on that exact source;
+  5. assembly.
+- **Open:** deferred G11/G13–G15/G17–G22, SR-ORPHAN-VIS-01, INFO-LEGACY, ATTN-REVIEWONLY; E2; the W-2 smoke. **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `round-contract-cp0607-ac94b2eb.md`, `cp09-proof-table.md`, `cp-r2-turn34.md`, `cp-r2-turn33.md`, `cp-r2-turn32.md`, `cp09-population-inventory.md`, `round-contract-cp05-755fc050.md`, `cp-r2-turn30.md`, `cp-r2-turn29.md`, `cp0607-contract-map.md`, `cp-r2-turn28.md`, `cp-r2-turn27.md`, `cp-r2-turn26.md`, `cp05-contract-map.md`, `cp-r2-turn25.md`, `round-contract-cp04-3c2f9194.md` (t24), `cp-r2-turn23` … `-turn1` (newest first; t1: CP-03 guard, live reads §6), the round-contracts `s2-16-cc688ebc` (t18), `inc1s2-33f64105` (t16), `inc1-4c74528c` (t9), `cp09-write-proof-inventory.md`, `stage2/release-proposal-stage2.md` (runbook, t32), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/server/`: `server-complete-statement.md`, `cp-r2-turn36.md`, `round-contract-cp0607-ac94b2eb.md`, `cp09-proof-table.md`, `cp-r2-turn34.md`, `cp-r2-turn33.md`, `cp-r2-turn32.md`, `cp09-population-inventory.md`, `round-contract-cp05-755fc050.md`, `cp-r2-turn30.md`, `cp-r2-turn29.md`, `cp0607-contract-map.md`, `cp-r2-turn28.md`, `cp-r2-turn27.md`, `cp-r2-turn26.md`, `cp05-contract-map.md`, `cp-r2-turn25.md`, `round-contract-cp04-3c2f9194.md` (t24), `cp-r2-turn23` … `-turn1` (newest first; t1: CP-03 guard, live reads §6), the round-contracts `s2-16-cc688ebc` (t18), `inc1s2-33f64105` (t16), `inc1-4c74528c` (t9), `cp09-write-proof-inventory.md`, `stage2/release-proposal-stage2.md` (runbook, t32), `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
-3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-27).
+3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-28).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
 5. `docs/reports/verse-batch6/stage2/cp-settings-audit.md` (set 1, plus §6 reconciliation).
 6. Stage 1 history: `server/verse-b6-r` @ `bb3cd846` (final report, release proposal).
@@ -77,5 +78,5 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 - 10-20 to 10-22 Stage 1 (VERSE-B6): sets 1–21, assembly, deploy verification, final report; batch-verified for R `9a2ca7cc`.
 - 10-22 to 10-26 r2 t1–t31: facts, CP-03 guard, contract bundle, CP-04/05/06 server halves, migrations #2/#4/#5, PW and RI proofs, sources `e0854ff5`, `ca65adb0`, `511c70a0`, round-contracts through `755fc050`.
-- 10-27 r2 t32–t34: CP-10 runbook, item-14 D; increment-4 source `2a31e55e` (FREEZE-07, CP09 gaps D); CP-09 assembly (`cp09-proof-table.md`).
-- 10-27 r2 t35: CP-06/07 round-contract `ac94b2eb` review-pass (LEGAL-EOL P2); G23 D; cp09 table A16 column.
+- 10-27 r2 t32–t35: runbook, item-14 D; source `2a31e55e`; CP-09 table; round-contract `ac94b2eb` pass (LEGAL-EOL P2); G23 D.
+- 10-27 r2 t36: final source prepared (`7fee5a87`, CHANNEL-KIND); cp09 iPhone cells; server-complete statement.

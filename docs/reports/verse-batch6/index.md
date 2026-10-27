@@ -119,6 +119,12 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - G23 is on a database (PW 102/102); G21/G22 deferred.
   - `cp09-proof-table.md` now has the A16 column.
   - Report `stage2/server/round-contract-cp0607-ac94b2eb.md`; evidence `stage2/evidence/s2-r2-turn35-tests.txt`.
+- **Revision 2, turn 36** (2026-10-27, server-progress): **the final server-source prepared** (code `7fee5a87`).
+  - SR-CHANNEL-KIND-01 fixed: channel create checks kind and policies; PW 104/104; S2-28.
+  - The runbook is at the exact commits.
+  - `cp09-proof-table.md` has the iMac's #962 iPhone cells (functional truth 76, presentation 93, 22 on both phones).
+  - `server-complete-statement.md` is ready.
+  - Report `stage2/server/cp-r2-turn36.md`.
 - **Next:**
   1. Android's client-candidate.
   2. The final server-source (SR-CHANNEL-KIND-01), then server-complete.

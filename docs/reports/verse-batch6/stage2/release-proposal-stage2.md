@@ -1,6 +1,6 @@
 # VERSE-B6S2 Stage 2 release proposal: READY TO RUN (bound to R2 at `server-assemble`)
 
-**Status: ready to run under the owner's grant; not yet a `combined-source`** (turn 32, 26 Oct). Every step, check, rollback and stop condition is written out (§5–§10). At `server-assemble` it is bound to the exact combined R2:
+**Status: ready to run under the owner's grant; not yet a `combined-source`** (turn 32, 26 Oct; brought to the exact commits in turn 36, 27 Oct: the **final server-source candidate's code is `7fee5a87`**, published as the final server-source after the round-contract on android's release candidate, together with anything that review finds). Every step, check, rollback and stop condition is written out (§5–§10). At `server-assemble` it is bound to the exact combined R2:
 - R `9a2ca7cc`;
 - plus the reviewed client candidate, this backend (`server/verse-b6-s2`) and the reviewed iOS source.
 
@@ -23,7 +23,7 @@ The owner's words: "for 1, implement the fix ... at release, implement the chang
 
 | Area | Change since R `9a2ca7cc` | Redeploy? |
 |---|---|---|
-| **API** (`backend-logic/**`, `shared/**`) | yes: Stage 2 server sources (`server/verse-b6-s2`; at turn 32, 49 backend source files, 52 test files and 103 `shared/` files differ from R (at `10b811da`)) | **Railway API redeploy** |
+| **API** (`backend-logic/**`, `shared/**`) | yes: Stage 2 server sources (`server/verse-b6-s2`; at code commit `7fee5a87` (turn 36), 49 backend source files, 55 test files and 103 `shared/` files differ from R; the five migration files hash as in §2, re-verified in turn 36) | **Railway API redeploy** |
 | **Database** | **five** migrations (§2), all written and proven on disposable Postgres, **none applied** | applied in the owner's direct session |
 | **Environment** | one operator step (E1, §3) | the operator's |
 | **Website** | none planned. A Vercel deploy only if the owner wants the web client in this release | owner's choice |
@@ -106,6 +106,8 @@ Rollbacks:
 - **Report decisions are atomic (S2-14, iMac #851; migration #4):** a decision and its history row commit together or not at all. A failed decision can no longer erase a later person's note, and a resend is acknowledged as "replayed" only after the first decision committed. Inherited from before Stage 2. A second decision on the same report now waits milliseconds for the first. **Needs #4 before the API.**
 - **Channel access reads (S2-14):** a grant read that fails, a missing table included, answers "couldn't read" (503 or `channel_grants_available:false`), never "no grant".
 - **Design images in the Command Panel (S2-13):** `GET /verses/:id/design/visuals` now answers the live hero, background and search images on the approved media path. It answered the stored storage-origin URL, so the panel's current-image previews pointed at private storage. No data changes; the stored values are untouched.
+- **Channel creation checks its fields (SR-CHANNEL-KIND-01, turn 36):** an unknown channel `kind` or read/write/posting policy is refused with `400 CHANNEL_FIELD_INVALID` naming the field, before any write. Before, an unknown kind was stored as sent (a channel no client renders) and an unknown policy reached the database as a bare 500.
+- **Your uploads being checked (S2-26):** each held upload in the uploader's own list says where its check stands (`admission.state`: queued, not_queued, decided, withdrawn); additive.
 - **Overview:** an archive or restore drops this replica's 45-second Overview snapshots.
 - **Showcase:** the work's own author is told when its picture waits for review (`media_held`).
 - **Deciding a report now needs review AND resolve** (S2-9, corrected in S2-11, iMac SR-EE2-01). A custom role with review only can still read the queue but can't decide; one with resolve only can do neither. Both could decide before (the first since always, the second under S2-9). The built-in moderator is unchanged. Live today: no Verse defines custom roles (S12), so no one loses an action they use.
@@ -129,7 +131,7 @@ Rollbacks:
     - `verseB6S2Cp04Declarations.contract` P2 shows that the CP-04 difference lies only inside those two paths, and that the script's patch is valid and equals a fresh compile.
     - `verseB6S2DeclarationDeltaCheck` P2 (turn 29) shows the same for the CP-07 difference on Showcase and Channel Hub.
     - The same refresh also carries the current Setup step labels (`firstRunTasks`) to existing Verses (LG-ALL-SETUP-01).
-    - The script itself was not run here, since it needs the production database.
+    - The script itself has run end to end on a disposable database (turn 32, `verseB6S2Item14RefreshPgProof` K1–K7, 9/9) against payloads stored by R's own projection. Its production run needs the production database, so it waits for the grant.
 - **Order:** after the API deploy (the catalog must be live first). **Owner decision (#134 D3): run it,** `plan` first, then `apply --yes` (all-or-none; on any abort nothing is written, and the plan is re-read before a second attempt).
 
 ## 5. Old-client compatibility (checked before any dependent control is enabled)
@@ -149,6 +151,7 @@ Each Stage 2 API change was checked against a client built at **R `9a2ca7cc`**.
 | Managed images, narrowing (CP-03) | Managed rows are no longer listed. A narrowing attempt answers 409 | yes |
 | Packs (O10) | Incompatible packs are not offered. Its "Library only" hint can lead to a `PACK_INCOMPATIBLE` refusal | yes (a refusal, worded generically by R) |
 | Add-ons (S11) | Offered only where its panel hosts them; `409 SERVICE_NOT_OFFERED` otherwise | yes |
+| Channel creation checks (SR-CHANNEL-KIND-01) | Its declared form offers only the four kinds and the policy values, so it is unaffected. An off-list value (never sent by its form) is now a 400 it shows as not saved, instead of a stored odd kind or a 500 | yes |
 | Metrics: chat-space and Reader/Showcase "Posts" → `not_applicable` | The R client hides `not_applicable` cards (`commandPanelInsightsSection.jsx`, `commandPanelMetricGrid.js` at R) | yes |
 | Additive fields (Health `summary`, `activity`, `setup_summary`, `pendingMine*`, operation reads, `VERSE_ALREADY_LEFT`, `changedScopes`) | Ignored | yes |
 | Panel declarations after item 14 (CP-04, CP-07) | The commands they name exist in the R client (the Showcase wall commands were search-only). A declared control the client doesn't build is not rendered | yes |
@@ -233,8 +236,9 @@ Acceptance (B6-2.14) is the owner's alone.
 ## 11. Still to settle before `server-assemble`
 
 - **Inputs:**
-  - the reviewed client candidate (after android's increment 4 and its round-contract);
+  - the reviewed client candidate: after round `ac94b2eb` (server round-contract pass #958; iMac #962), carrying CP0607-LEGAL-EOL-01 (P2), CP07-IOS-CURATOR-01 (P2), CP07-IOS-HUB-SCROLL-01 (P2) and the P3s;
   - the iOS source and `ios-complete`;
-  - my `server-complete`, and the iMac's reviews of S2-25 (`511c70a0`) and any later source.
+  - my final server-source (code `7fee5a87` plus anything the candidate's round-contract finds) and `server-complete` (statement ready: `stage2/server/server-complete-statement.md`);
+  - the iMac's one cumulative server review, covering S2-25 to S2-28 (#943).
 - **Decided:** ~~Owner decisions~~ **made (#134, §0).** The CP-04 and CP-07 declarations are applied in the source (S2-17, S2-25).
 - **Re-read at P0:** the rollback target; the live function bodies for the drift guards (#2, #3, #4).
