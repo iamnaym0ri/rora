@@ -154,7 +154,8 @@ describe("PENDING-MINE: the caller's own uploads that are being checked", () => 
     expect(res.status).toBe(200);
     expect(res.body.resources.map((r) => r.id)).not.toContain(uuid(8));
     expect(res.body.pendingMine).toEqual([expect.objectContaining({ id: uuid(8), moderationStatus: "pending",
-      _moderation: { admission: { state: "awaiting_review", since: "2026-10-25T09:00:00.000Z", reasonCode: "unsupported_media_class" }, review: { stage: "human" } } })]);
+      _moderation: { admission: { state: "awaiting_review", since: "2026-10-25T09:00:00.000Z", reasonCode: "unsupported_media_class" }, review: { stage: "human" } },
+      admission: { state: "queued" } })]);
     checkFixture("resources.list.pending-mine", { contract: "C6-S2-RES-PENDING", case: "The owner's library: their own PDF waits for a person; a moderator's held upload is not theirs to see.", resultState: "confirmed", status: res.status, body: { pendingMine: res.body.pendingMine } });
   });
 
@@ -164,6 +165,13 @@ describe("PENDING-MINE: the caller's own uploads that are being checked", () => 
     const mod = await request(app).get(`/verses/${VERSE}/resources`).set(as(MOD));
     expect(mod.body.pendingMine.map((r) => r.id)).toEqual([uuid(9)]);
     expect(mod.body.pendingMine[0]._moderation).toBeUndefined();
+    // SR-PENDINGMINE-ADMISSION-01: no admission record → its check hasn't started (not "unreadable").
+    expect(mod.body.pendingMine[0].admission).toEqual({ state: "not_queued" });
+  });
+  test("SR-PENDINGMINE-ADMISSION-01: withdrawn by the Verse while held reads withdrawn", async () => {
+    mocks.memory.tables.verse_resources.find((r) => r.id === uuid(9)).metadata = { mediaAdmission: { state: "withdrawn_by_verse", since: "2026-10-25T09:00:00.000Z" } };
+    const mod = await request(app).get(`/verses/${VERSE}/resources`).set(as(MOD));
+    expect(mod.body.pendingMine[0].admission).toEqual({ state: "withdrawn" });
   });
 
   test("a member with no uploads gets an empty list; later pages carry no pendingMine", async () => {
@@ -200,6 +208,7 @@ describe("PENDING-MINE: the caller's own uploads that are being checked", () => 
     expect(res.body.pendingMineState).toBe("partial");
     expect(res.body.pendingMine.map((r) => r.id)).toEqual([uuid(8)]);
     expect(res.body.pendingMine[0]._moderation).toBeUndefined();
+    expect(res.body.pendingMine[0].admission).toBeUndefined(); // unreadable: no state is claimed
   });
 });
 

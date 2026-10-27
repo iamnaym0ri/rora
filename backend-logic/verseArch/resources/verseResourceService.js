@@ -593,6 +593,15 @@ export async function listResources(ctxInput, rawFilters = {}, db = supabase) {
 
 const PENDING_MINE_LIMIT = 20;
 
+// One held upload's check, in the operation read's words (C6-S2-RES-OPS):
+// withdrawn, not_queued (no check record yet), queued (being checked or
+// awaiting a person) or decided (closed).
+function pendingAdmissionState(row, record, view) {
+  if (row?.metadata?.mediaAdmission?.state === WITHDRAWN_MARKER_STATE) return "withdrawn";
+  if (!record) return "not_queued";
+  return view && OPEN_ADMISSION_STATES.has(view.admission.state) ? "queued" : "decided";
+}
+
 // `{ items, state }`: `ok`; `partial` (the uploads were read, their review
 // state wasn't, so no `_moderation`); `unavailable` (they couldn't be read:
 // `items` is null).
@@ -624,8 +633,16 @@ async function listOwnPendingUploads(loaded, filters, db) {
     return {
       state,
       items: rows.map((row) => {
-        const view = ownerAdmissionView(admissions.get(String(row.id)));
-        return { ...shapeResource(row, { context: loaded.context }), ...(view ? { _moderation: view } : {}) };
+        const record = admissions.get(String(row.id)) || null;
+        const view = ownerAdmissionView(record);
+        return {
+          ...shapeResource(row, { context: loaded.context }),
+          ...(view ? { _moderation: view } : {}),
+          // SR-PENDINGMINE-ADMISSION-01 (additive): the same states as the
+          // operation read (C6-S2-RES-OPS), so "check not started" is sayable.
+          // Omitted when the review state couldn't be read (state "partial").
+          ...(state === "ok" ? { admission: { state: pendingAdmissionState(row, record, view) } } : {}),
+        };
       }),
     };
   } catch (err) {

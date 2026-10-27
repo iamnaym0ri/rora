@@ -210,7 +210,7 @@
     "backend-logic/verseArch/contracts/verseSettingsDeclaration.js": "e7eaad39ba0b8d433b277a89fbe4f4b9b24d84b2c46fac4c3086707fe74c9056",
     "backend-logic/verseArch/resources/verseResourceController.js": "d49e3e5d2963ce89fcafc28d0f40da933729c886ddebc8c4c66e18cb01513b0a",
     "backend-logic/verseArch/resources/verseResourceModel.js": "6ec6c2c35537060edf5bbb4f1382ae785672220847d68812a447f0eceb01fe24",
-    "backend-logic/verseArch/resources/verseResourceService.js": "d6c16670869fafde23919bf554290af2be5e63b0773970eca95fb132b574f45f",
+    "backend-logic/verseArch/resources/verseResourceService.js": "57072fc1d00c87fcb3019140c520848fd39f927d20c43b1d93c84ffe24e5084d",
     "backend-logic/verseArch/selfVerseSignals/selfVerseSignalModel.js": "e31bb23c08d24e2176d59492f94ea47657bbece3756fec5415a5664ad598e591",
     "backend-logic/verseArch/translation/core/modelProvider.mjs": "46f378b8158b6b47bfdd677a9c46ec60d2f904446f8c793ad1ec5eabf08c12b5",
     "backend-logic/verseArch/translation/translationRoutes.js": "5836f8fdf9e3fa785b925b9c0a007bcbddc7c0cf0eecbc2f31f6c51f7360277c",
