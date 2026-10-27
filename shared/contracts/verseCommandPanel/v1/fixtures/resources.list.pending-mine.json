@@ -51,6 +51,9 @@
           "review": {
             "stage": "human"
           }
+        },
+        "admission": {
+          "state": "queued"
         }
       }
     ]

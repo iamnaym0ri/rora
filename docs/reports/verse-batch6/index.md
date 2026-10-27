@@ -123,9 +123,28 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - Re-checked on android's CP-05 round `755fc050`: freeze 9813/9813; all source contracts green; focused suites 185/185.
   - The map is set to the published source, with the CP06-*/CP07-* findings.
   - Note `stage2/server/cp-r2-turn30.md`; evidence `stage2/evidence/s2-r2-turn30-tests.txt`.
+- **Revision 2, turn 31** (2026-10-26, round-contract on android's CP-05 round `755fc050`, the CP-05 gate's server check): **review-pass.**
+  - Backend and contracts equal `ca65adb0`.
+  - S2-23 adoption passes: a 15-case probe of android's own recovery code against the server fixtures; CP05-RESOPS-CLIENT-01..04 reviewed.
+  - The #903 P3s are fixed; CP04-IOS-01/02 pass.
+  - Proof table: 48/53 server links match; 5 attributions corrected (CP05-TABLE-02).
+  - P3s: CP05-RESOPS-CLIENT-05; SR-PENDINGMINE-ADMISSION-01 (server, optional).
+  - Report `stage2/server/round-contract-cp05-755fc050.md`; evidence `stage2/evidence/s2-r2-turn31-tests.txt`, plus the probe.
+- **Revision 2, turn 32** (2026-10-27, server-progress, not a source): CP-10 and CP-09 readiness.
+  - The release proposal is now a runbook under the owner's grant: five migrations, data-preserving rollback, old-client checks, item 14, E1/E2, deploy-verified checks, phone smoke, standby.
+  - Item 14 is proven on a disposable database (`verseB6S2Item14RefreshPgProof` 9/9), and an abort now prints its reason.
+  - CP-09 population inventory: the server's answers depend on recipe × tier × capability only. Gaps G1–G8 and G10–G20 are listed.
+  - SR-PENDINGMINE-ADMISSION-01 is source-fixed (S2-26, additive).
+  - Report `stage2/server/cp-r2-turn32.md`; inventory `stage2/server/cp09-population-inventory.md`; evidence `stage2/evidence/s2-r2-turn32-tests.txt`.
+- **Revision 2, turn 33** (2026-10-27): the **increment-4 server-source**, android #948.
+  - CP03-FREEZE-07 is reconciled to `c5ba947e`: freeze 9813/9813. The setup context now carries the canonical `setup_summary`; setup contract 8/8 (5/8 on the old client).
+  - CP09 gaps G1–G8 and G10/G12/G16 are on a database (PW 98/98, RI 80/80), each with a mutation control.
+  - The CP-06/07 desk check gives one P2 for android (CP07-COMMENTS-STUCK-01) and P3s.
+  - Publishes turn 32's work.
+  - Report `stage2/server/cp-r2-turn33.md`; evidence `stage2/evidence/s2-r2-turn33-tests.txt`.
 - **Next:**
-  1. The CP-05 round-contract on `755fc050`.
-  2. Android's increment 4.
+  1. Android's one CP-06/07 client-round, then its round-contract.
+  2. The iMac's cumulative review at the final server-source.
   3. Assembly.
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**

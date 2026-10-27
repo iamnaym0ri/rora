@@ -52,6 +52,12 @@
 //       resend queues the check into the REAL ledger from the stored bytes (one
 //       upload, still held); a second failure is 503 again, never confirmed.
 //
+//   G (CP09-SRV-GAPS-01, turn 33): G10 pendingMine is the uploader's own held
+//      uploads, each with its admission state (S2-26), and nobody else's; G12 a
+//      refused byte read issues no URL and writes nothing, a viewer gets an API
+//      content URL; G16 an action alone on a decided report changes the
+//      resource and leaves the report row (xmin) and its history untouched.
+//
 // Run: node tests/verseB6S2ResourceIntegrityPgProof.mjs   (docker, postgres:17)
 // Evidence: docs/reports/verse-batch6/stage2/evidence/s2-cp03-resource-integrity-pgproof.txt
 
@@ -499,6 +505,66 @@ try {
       && failRow?.moderation_status === "removed" && (await ledger(failFirst.details?.resourceId)).length === 0,
     JSON.stringify({ code: failReplay.code, uploads: uploads12, row: failRow }));
   service.__deps.admitResourceMedia = realAdmit;
+
+  // ── G (CP09-SRV-GAPS-01, turn 33) ──────────────────────────────────────────
+  // G10: pendingMine is the caller's own held uploads only, with the S2-26
+  // admission state per item (queued: P12's re-queued check; not_queued: the
+  // one whose check never recorded).
+  const pendingOf = async (user) => (await service.listResources({ verseId: VERSE, userId: user }, {}, db));
+  const ownerPending = await pendingOf(OWNER);
+  const modPending = await pendingOf(MOD);
+  const memberPending = await pendingOf(MEMBER);
+  const ownerItem = (id) => (ownerPending.pendingMine || []).find((r) => r.id === id);
+  check("G10 the uploader's own held uploads, each with its admission state: P12's re-queued check is queued, the never-recorded one not_queued; pendingMineState ok",
+    ownerPending.ok && ownerPending.pendingMineState === "ok" && ownerItem(heldId)?.admission?.state === "queued"
+      && ownerItem(failFirst.details?.resourceId)?.admission?.state === "not_queued" && ownerItem(heldId)?._moderation?.admission?.state,
+    JSON.stringify((ownerPending.pendingMine || []).map((r) => ({ id: r.id.slice(-4), admission: r.admission, moderation: r._moderation?.admission?.state }))));
+  check("G10 nobody else receives them: the moderator (a resource manager) and a member get an empty pendingMine, and the held rows are in neither list",
+    modPending.ok && memberPending.ok && JSON.stringify(modPending.pendingMine) === "[]" && JSON.stringify(memberPending.pendingMine) === "[]"
+      && ![...(modPending.resources || []), ...(memberPending.resources || [])].some((r) => [heldId, failFirst.details?.resourceId].includes(r.id)),
+    JSON.stringify({ mod: modPending.pendingMine, member: memberPending.pendingMine }));
+
+  // G12: the byte gate. A refused read issues no URL and writes nothing.
+  await client.query(`INSERT INTO verse_resources (id, verse_id, resource_type, title, storage_bucket, storage_object_key, storage_access_mode, mime_type,
+    visibility, status, moderation_status, metadata, created_by_user_id) VALUES ($1, 61, 'pdf', 'Owner ledger', 'rora-resource-private',
+    'verse/61/resources/owner-ledger.pdf', 'private', 'application/pdf', 'owner_only', 'active', 'clean', '{}'::jsonb, 7)`, ["00000000-0000-4000-8000-0000000000a1"]);
+  const OWNER_ONLY = "00000000-0000-4000-8000-0000000000a1";
+  const MEMBERS_FILE = "00000000-0000-4000-8000-0000000000a2";
+  await client.query(`INSERT INTO verse_resources (id, verse_id, resource_type, title, storage_bucket, storage_object_key, storage_access_mode, mime_type,
+    visibility, status, moderation_status, metadata, created_by_user_id) VALUES ($1, 61, 'pdf', 'Members handbook', 'rora-resource-private',
+    'verse/61/resources/handbook.pdf', 'private', 'application/pdf', 'members', 'active', 'clean', '{}'::jsonb, 7)`, [MEMBERS_FILE]);
+  const gMark = log.length;
+  const memberOwnerOnly = await service.getResourceAccess({ verseId: VERSE, userId: MEMBER }, OWNER_ONLY, db);
+  const outsiderPrivate = await service.getResourceAccess({ verseId: VERSE, userId: 404 }, MEMBERS_FILE, db);
+  const memberHeld = await service.getResourceAccess({ verseId: VERSE, userId: MEMBER }, heldId, db);
+  const memberPrivate = await service.getResourceAccess({ verseId: VERSE, userId: MEMBER }, MEMBERS_FILE, db);
+  const ownerOwnerOnly = await service.getResourceAccess({ verseId: VERSE, userId: OWNER }, OWNER_ONLY, db);
+  const noUrl = (r) => !r.ok && !r.access && !/rora-resource-private|verse\/61\/resources/.test(JSON.stringify(r));
+  check("G12 refused byte reads issue no URL: a member asking for an owner-only file and for someone's held upload (404 RESOURCE_NOT_FOUND), a non-member for a members file (refused)",
+    noUrl(memberOwnerOnly) && memberOwnerOnly.httpStatus === 404 && noUrl(memberHeld) && memberHeld.httpStatus === 404 && noUrl(outsiderPrivate),
+    JSON.stringify({ ownerOnly: memberOwnerOnly.code, held: memberHeld.code, outsider: [outsiderPrivate.httpStatus, outsiderPrivate.code] }));
+  check("G12 a viewer's private file is an API content URL (authority re-checked when fetched), never the storage key; the owner reads the owner-only file; no read writes anything",
+    memberPrivate.ok && memberPrivate.access?.mode === "private" && /\/verses\/61\/resources\/.+\/content/.test(memberPrivate.access?.url || "")
+      && !String(memberPrivate.access?.url).includes("rora-resource-private") && ownerOwnerOnly.ok && writesIn(gMark).length === 0,
+    JSON.stringify({ code: memberPrivate.code, url: String(memberPrivate.access?.url || "").replace(/token=[^&]+/, "token=<…>").slice(0, 120), owner: ownerOwnerOnly.ok, writes: writesIn(gMark).length }));
+
+  // G16: an action alone on a decided report changes the target, not the report.
+  const decidedReport = filed.report?.id;
+  const reportState = async () => (await client.query(`SELECT xmin::text AS x, status, resolved_by, resolution_note FROM verse_moderation_reports WHERE id = $1`, [decidedReport])).rows[0];
+  const historyCount = async () => Number((await client.query(`SELECT count(*)::int n FROM verse_moderation_actions WHERE report_id = $1`, [decidedReport])).rows[0].n);
+  const beforeAction = await reportState();
+  const historyBefore = await historyCount();
+  const actionOnly = await patchReport({ verseId: VERSE, reportId: decidedReport, actorUserId: MOD, isOwner: false, body: { resolution_action: "remove_target" }, db, auditRecorder });
+  const afterAction = await reportState();
+  const libAfter = (await client.query(`SELECT moderation_status FROM verse_resources WHERE id = $1`, [ID.LIB])).rows[0];
+  check("G16 an action alone on a decided report: the resource reads back removed; the report row is the same version (xmin), status and note unchanged; no history row",
+    actionOnly.ok && actionOnly.resourceModeration?.ok === true && libAfter?.moderation_status === "removed" && beforeAction.status === "resolved"
+      && JSON.stringify(afterAction) === JSON.stringify(beforeAction) && await historyCount() === historyBefore,
+    JSON.stringify({ before: beforeAction, after: afterAction, resource: libAfter?.moderation_status }));
+  const restoreOnly = await patchReport({ verseId: VERSE, reportId: decidedReport, actorUserId: MOD, isOwner: false, body: { resolution_action: "restore_target" }, db, auditRecorder });
+  check("G16 restore alone: the resource reads back clean; the report is still untouched",
+    restoreOnly.ok && (await client.query(`SELECT moderation_status FROM verse_resources WHERE id = $1`, [ID.LIB])).rows[0]?.moderation_status === "clean"
+      && JSON.stringify(await reportState()) === JSON.stringify(beforeAction));
 } catch (err) {
   check("proof ran to completion", false, err?.stack || String(err));
 } finally {

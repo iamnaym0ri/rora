@@ -62,6 +62,10 @@
 //      a moderator refused at every step with no write. The request table is
 //      the live shape; the grants table and approve function are sections 1–3
 //      of VERSE_B6_2026-10-21_channel_access_grants.sql, verbatim.
+//   G  CP09-SRV-GAPS-01 (turn 33): roster and member context per tier (no notes),
+//      the role list's gate, role assignment through the HTTP schema, the queue's
+//      target summary, mark reviewing, escalate (owner-only resolution) and
+//      restricted channels, each read back from the database.
 //   V  Verse-target reports (CP-04, O1/O2; SR-CP04-PG-VREPORT-01): a member of
 //      a Reader and of a Showcase Verse reports the Verse itself through the
 //      route (the row reads back, target_type verse); the same report is the
@@ -784,6 +788,129 @@ try {
     check(`V3 ${recipeKey}: a non-member is refused, with no write`, outsider.status >= 400 && outsider.status < 500 && writesIn(mark).length === 0
       && (await rows()).length === 1, `${outsider.status} ${JSON.stringify(outsider.body)}`);
   }
+
+  // ── G (CP09-SRV-GAPS-01, turn 33): server links that were I or source-only ─
+  // G1/G2 roster and member context (privacy), G3 the role list's gate, G4 role
+  // assignment through the HTTP validation layer, G5 report target summaries,
+  // G6 mark reviewing, G7 escalate (owner-only resolution), G8 restricted channels.
+  const G = { MEMBER: 41, MUTED: 42, LEFT: 43, OUTSIDER: 44 };
+  const gMutedUntil = new Date(Date.now() + 3600e3).toISOString();
+  await client.query(`INSERT INTO verse_sub_accounts (id, user_id, versetype, verse_id, profiledata, acc_settings) VALUES
+    (741, $1, $4, $5, '{"displayName":"G member"}', '{}'), (742, $2, $4, $5, '{"displayName":"G muted"}', '{}'),
+    (743, $3, $4, $5, '{"displayName":"G left"}', '{}')`, [G.MEMBER, G.MUTED, G.LEFT, TEMPLATE, VERSE]);
+  await client.query(`INSERT INTO verse_memberships (verse_id, user_id, role, subaccount_id, status, metadata) VALUES
+    ($1, $2, 'member', 741, 'active', '{}'), ($1, $3, 'member', 742, 'active', $5::jsonb), ($1, $4, 'member', 743, 'left', '{}')`,
+  [VERSE, G.MEMBER, G.MUTED, G.LEFT, JSON.stringify({ muted_until: gMutedUntil, muted_by: U.OWNER, mute_note: "G owner-only note", ban_note: "G never shown" })]);
+  const roster = (user, query = {}) => call(verseService.listVerseMembershipsHandler, { user, params: { id: String(VERSE) }, query });
+  const rosterIds = (r) => (r.body?.members || []).map((m) => Number(m.id));
+  const rosterRow = (r, id) => (r.body?.members || []).find((m) => Number(m.id) === id);
+  const noNotes = (r) => !/G owner-only note|G never shown|mute_note|ban_note/.test(JSON.stringify(r.body));
+  mark = log.length;
+  const ownerRoster = await roster(U.OWNER);
+  const ownerHistory = await roster(U.OWNER, { include_historical: "true" });
+  const modRoster = await roster(U.MOD);
+  const memberRoster = await roster(G.MEMBER, { include_historical: "true" });
+  const outsiderRoster = await roster(G.OUTSIDER);
+  const leftRoster = await roster(G.LEFT);
+  const rosterWrites = writesIn(mark).length;
+  check("G1 roster: the owner's read lists the active members and not the departed one; with include_historical the owner also sees the departed member",
+    ownerRoster.status === 200 && rosterIds(ownerRoster).includes(G.MEMBER) && rosterIds(ownerRoster).includes(G.MUTED) && !rosterIds(ownerRoster).includes(G.LEFT)
+      && ownerHistory.status === 200 && ownerHistory.body.include_historical === true && rosterRow(ownerHistory, G.LEFT)?.status === "left",
+    JSON.stringify({ owner: rosterIds(ownerRoster).length, history: rosterIds(ownerHistory).length }));
+  check("G1 a member asking for history gets the active list only (history is the owner's); a non-member and a departed member are refused with no list; no read writes",
+    memberRoster.status === 200 && memberRoster.body.include_historical === false && !rosterIds(memberRoster).includes(G.LEFT)
+      && outsiderRoster.status === 403 && !outsiderRoster.body?.members && leftRoster.status === 403 && !leftRoster.body?.members && rosterWrites === 0,
+    JSON.stringify({ member: memberRoster.status, outsider: outsiderRoster.status, left: leftRoster.status }));
+  check("G2 member context: the owner and a moderator see the running timeout (restriction.mutedUntil); a member's read carries no restriction at all; no read carries the owner-only notes",
+    rosterRow(ownerRoster, G.MUTED)?.restriction?.mutedUntil && rosterRow(modRoster, G.MUTED)?.restriction?.mutedUntil
+      && (memberRoster.body?.members || []).every((m) => !("restriction" in m)) && rosterRow(ownerRoster, G.MEMBER)?.restriction === null
+      && [ownerRoster, ownerHistory, modRoster, memberRoster].every(noNotes),
+    JSON.stringify({ owner: rosterRow(ownerRoster, G.MUTED)?.restriction, mod: rosterRow(modRoster, G.MUTED)?.restriction }));
+
+  const ownerRoles = await call(getRoles, { user: U.OWNER, params: { id: String(VERSE) } });
+  const memberRoles = await call(getRoles, { user: G.MEMBER, params: { id: String(VERSE) } });
+  const outsiderRoles = await call(getRoles, { user: G.OUTSIDER, params: { id: String(VERSE) } });
+  check("G3 the role list's gate is verse.members.view: the owner and a member read it (the enter payload already carries governance roles); a non-member is refused with no roles",
+    ownerRoles.status === 200 && Array.isArray(ownerRoles.body?.roles) && ownerRoles.body.roles.every((r) => Number.isInteger(r.holderCount))
+      && memberRoles.status === 200 && outsiderRoles.status >= 400 && !outsiderRoles.body?.roles,
+    JSON.stringify({ owner: ownerRoles.status, member: memberRoles.status, outsider: outsiderRoles.status }));
+
+  // G4: the route's own handler, with its strict schema in front of the service.
+  const assign = (user, sub, body) => call(verseService.moderateChannelHubMemberHandler, { user, params: { verseId: String(VERSE), subaccountId: String(sub) }, body });
+  const gMember = () => membership(G.MEMBER);
+  const beforeAssign = JSON.stringify(await gMember());
+  mark = log.length;
+  const modAssigns = await assign(U.MOD, 741, { action: "set_role", targetRole: "curator" });
+  const badShape = await assign(U.OWNER, 741, { action: "set_role", targetRole: "Not An Id!" });
+  const missing = await assign(U.OWNER, 741, { action: "set_role" });
+  const unknownRole = await assign(U.OWNER, 741, { action: "set_role", targetRole: "ghost" });
+  check("G4 refusals write nothing: a moderator assigning (403 owner_only), a malformed id and a missing targetRole (400 from the HTTP schema), an undefined role (400 unknown_role)",
+    modAssigns.status === 403 && modAssigns.body?.reason === "owner_only" && badShape.status === 400 && missing.status === 400 && missing.body?.field === "targetRole"
+      && unknownRole.status === 400 && unknownRole.body?.reason === "unknown_role" && writesIn(mark).length === 0 && JSON.stringify(await gMember()) === beforeAssign,
+    JSON.stringify({ mod: modAssigns.body?.reason, shape: badShape.body?.reason, missing: missing.body?.field, unknown: unknownRole.body?.reason }));
+  const assigned = await assign(U.OWNER, 741, { action: "set_role", targetRole: "curator" });
+  const assignedRow = await gMember();
+  const afterAssignRoster = rosterRow(await roster(U.OWNER), G.MEMBER);
+  check("G4 the owner assigns the custom role: 200; the membership reads back role member with metadata.custom_role curator (who and when kept); the roster shows it",
+    assigned.status === 200 && assignedRow.role === "member" && assignedRow.metadata?.custom_role === "curator" && Number(assignedRow.metadata?.role_changed_by) === U.OWNER
+      && assignedRow.metadata?.role_changed_at && afterAssignRoster?.custom_role === "curator",
+    JSON.stringify({ status: assigned.status, role: assignedRow.role, custom: assignedRow.metadata?.custom_role }));
+  mark = log.length;
+  const sameAgain = await assign(U.OWNER, 741, { action: "set_role", targetRole: "curator" });
+  check("G4 the same assignment again: 400 role_unchanged, no write", sameAgain.status === 400 && sameAgain.body?.reason === "role_unchanged" && writesIn(mark).length === 0);
+  const toMod = await assign(U.OWNER, 741, { action: "set_role", targetRole: "mod" });
+  const toModRow = await gMember();
+  check("G4 a built-in grade: the owner makes them a moderator; the role column reads mod and the custom role is cleared",
+    toMod.status === 200 && toModRow.role === "mod" && !("custom_role" in (toModRow.metadata || {})) && toModRow.metadata?.custom_role_previous === "curator",
+    JSON.stringify({ role: toModRow.role, metadata: toModRow.metadata }));
+
+  // G5–G7: a fresh open report on a member, through the moderation router.
+  const gReport = (await client.query(`INSERT INTO verse_moderation_reports (verse_id, target_type, reported_user_id, reporter_user_id, reporter_type, reason, details, status)
+    VALUES ($1, 'user', $2, $3, 'user', 'harassment', 'Repeated insults in #general', 'open') RETURNING id`, [VERSE, G.MUTED, G.MEMBER])).rows[0].id;
+  const gParams = { id: String(VERSE), reportId: String(gReport) };
+  const gRow = () => one("SELECT status, resolved_at, resolved_by, resolution_note FROM verse_moderation_reports WHERE id = $1", [gReport]);
+  const gActions = () => client.query("SELECT action AS action_type, from_status, to_status, actor_user_id FROM verse_moderation_actions WHERE report_id = $1 ORDER BY id", [gReport]).then((r) => r.rows);
+  const gQueue = await call(listQueue, { user: U.MOD, params: { id: String(VERSE) } });
+  const gQueued = (gQueue.body?.reports || []).find((r) => Number(r.id) === Number(gReport));
+  check("G5 the queue's target summary: the moderator's read carries the report with its reason, details and a target summary, and no reporter id",
+    gQueue.status === 200 && gQueued?.reason === "harassment" && gQueued?.details === "Repeated insults in #general" && gQueued?.target_summary
+      && !("reporter_user_id" in gQueued), JSON.stringify(gQueued && { target_summary: gQueued.target_summary, keys: Object.keys(gQueued).sort() }));
+  const reviewing = await call(patchReport, { user: U.MOD, params: gParams, body: { status: "reviewing" } });
+  const reviewingRow = await gRow();
+  check("G6 mark reviewing: 200; the row reads back reviewing, not resolved (no resolved_at/by); one status_changed action by the moderator",
+    reviewing.status === 200 && reviewingRow.status === "reviewing" && reviewingRow.resolved_at === null && reviewingRow.resolved_by === null
+      && JSON.stringify(await gActions()) === JSON.stringify([{ action_type: "status_changed", from_status: "open", to_status: "reviewing", actor_user_id: U.MOD }]),
+    JSON.stringify({ status: reviewing.status, row: reviewingRow, actions: await gActions() }));
+  const escalated = await call(patchReport, { user: U.MOD, params: gParams, body: { status: "escalated" } });
+  const escalatedRow = await gRow();
+  check("G7 escalate: the moderator escalates (200); the row reads back escalated; an escalated action row by the moderator",
+    escalated.status === 200 && escalatedRow.status === "escalated" && (await gActions()).at(-1)?.action_type === "escalated" && Number((await gActions()).at(-1)?.actor_user_id) === U.MOD,
+    JSON.stringify({ status: escalated.status, row: escalatedRow }));
+  const escalatedBefore = JSON.stringify(await gRow());
+  mark = log.length;
+  const modResolvesEscalated = await call(patchReport, { user: U.MOD, params: gParams, body: { status: "resolved" } });
+  check("G7 only the owner resolves an escalated report: the moderator's resolve is 403 with no write; the row reads back escalated",
+    modResolvesEscalated.status === 403 && writesIn(mark).length === 0 && JSON.stringify(await gRow()) === escalatedBefore, JSON.stringify(modResolvesEscalated.body));
+  const ownerResolves = await call(patchReport, { user: U.OWNER, params: gParams, body: { status: "resolved", resolution_note: "Handled by the owner." } });
+  const ownerResolvedRow = await gRow();
+  check("G7 the owner resolves it: 200; resolved by the owner with the note; three action rows (reviewing, escalated, resolved)",
+    ownerResolves.status === 200 && ownerResolvedRow.status === "resolved" && Number(ownerResolvedRow.resolved_by) === U.OWNER
+      && ownerResolvedRow.resolution_note === "Handled by the owner." && (await gActions()).length === 3, JSON.stringify(ownerResolvedRow));
+
+  // G8: restricted channels, owner only, from the live channel rows.
+  const restricted = handlerOf(moderationRouter, "get", "/:id/channels/restricted");
+  const gArchived = (await client.query(`INSERT INTO verse_chat_channels (room_id, verse_id, slug, name, read_policy, write_policy, status, created_by)
+    VALUES ($1, $2, 'gone-staff', 'Gone staff', 'mod', 'mod', 'archived', $3) RETURNING id`, [xRoom, VERSE, U.OWNER])).rows[0].id;
+  const expectRestricted = (await client.query(`SELECT id FROM verse_chat_channels WHERE verse_id = $1 AND status = 'active'
+    AND (read_policy <> 'members' OR write_policy <> 'members') ORDER BY id`, [VERSE])).rows.map((r) => Number(r.id));
+  const ownerRestricted = await call(restricted, { user: U.OWNER, params: { id: String(VERSE) } });
+  const modRestricted = await call(restricted, { user: U.MOD, params: { id: String(VERSE) } });
+  const gotRestricted = (ownerRestricted.body?.channels || []).map((c) => Number(c.id)).sort((a, b) => a - b);
+  check("G8 restricted channels: the owner's read lists exactly the active channels whose read or write policy is not the members baseline (an archived restricted one is not listed)",
+    ownerRestricted.status === 200 && ownerRestricted.body.available === true && expectRestricted.length > 0 && !gotRestricted.includes(Number(gArchived))
+      && JSON.stringify(gotRestricted) === JSON.stringify(expectRestricted) && ownerRestricted.body.channels.every((c) => c.read_policy && c.write_policy),
+    JSON.stringify({ expected: expectRestricted, got: gotRestricted }));
+  check("G8 a moderator is refused (403) with no channel list", modRestricted.status === 403 && !modRestricted.body?.channels, String(modRestricted.status));
 
   // The lifecycle fixtures, compared with what was just answered.
   const fixtureDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../shared/contracts/verseCommandPanel/v1/fixtures");
