@@ -1,0 +1,243 @@
+{
+  "base": "b3c942e4beff23a3328862c03a064474f03d44a3",
+  "fixtureSource": "d9383cfe29d41e6b7f28123cb97b3dcc3058ab88",
+  "product": "741bef2a72ad8a29aad5e3dfd4817e2173afebf7",
+  "server": "5f938b1e404fe4aa74aef1602b747cb0bb70eb19",
+  "sharedClientTree": "f67be442c2bbbe75b96de02bd1011fbd56f51e57",
+  "productUnchanged": true,
+  "freeze": "9813/9813",
+  "artifacts": [
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-journeys-fixture.apk",
+      "sha256": "ff0944f237f21a75f39b6692c375cd18f7fd38ea1d2d98a2b6d5b37f1c8798b1",
+      "bytes": 25118990,
+      "source": "d9383cfe29d41e6b7f28123cb97b3dcc3058ab88",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-images.apk",
+      "sha256": "92e288258e6b00ea8ae06543ba836d7fd817438cebd2d8f2a91022c28d518c2f",
+      "bytes": 25116494,
+      "source": "741bef2a72ad8a29aad5e3dfd4817e2173afebf7",
+      "fixture": false,
+      "hostname": "localhost"
+    }
+  ],
+  "restored": {
+    "path": "C:/rw/verse-s2-out/s2-cp09-images.apk",
+    "sha256": "92e288258e6b00ea8ae06543ba836d7fd817438cebd2d8f2a91022c28d518c2f",
+    "bytes": 25116494,
+    "source": "741bef2a72ad8a29aad5e3dfd4817e2173afebf7",
+    "fixture": false,
+    "hostname": "localhost",
+    "lastUpdateTime": "2026-10-27 02:26:57",
+    "fixtureAbsent": true,
+    "signingPreserved": true
+  },
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "rows": 0,
+    "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "journalEqual": true,
+    "localStorageEqual": true,
+    "sessionEqual": true,
+    "pushCookieEqual": true,
+    "route": "/profile/mr.jj",
+    "cookieChanges": [
+      "XSRF-TOKEN"
+    ]
+  },
+  "proofs": {
+    "R4": "One feature POST in final run; Exit Verse to Main, Enter, new works GET returns9002 featured; list and Remove from Featured shown; Back to panel.",
+    "R5": "Synthetic mod/operator; one decision PATCH with note; fresh open queue excludes7, resolved queue includes7; detail GET preserves note; truthful no-content-change receipt.",
+    "H2": "One PATCH2010 names general-cp09/read mod; fresh restricted GET returns same row and UI names saved policy.",
+    "H3": "Waiting1 -> request799; one approve PATCH -> fresh grant9000; one DELETE -> no active grants on fresh read; approved request remains history; waiting0."
+  },
+  "final": {
+    "fontScale": 1,
+    "lock": null,
+    "forwards": null,
+    "keyboardShown": false,
+    "smoke": "PASS"
+  },
+  "excludedCaptures": [
+    {
+      "name": "r5-reopened-detail.png",
+      "reason": "Harness attempt did not reach the named state; raw retained, not PASS evidence."
+    },
+    {
+      "name": "h3-withdrawn-fresh-history.png",
+      "reason": "Harness attempt did not reach the named state; raw retained, not PASS evidence."
+    },
+    {
+      "name": "h2-policy-saved.png",
+      "reason": "Harness attempt did not reach the named state; raw retained, not PASS evidence."
+    }
+  ],
+  "limits": [
+    "All writes use isolated memory fixtures. Fresh read means a new request, not database restart or live server persistence.",
+    "R5 concurrent second-device conflict is UNVERIFIED: no second-device fixture session in this chunk.",
+    "TalkBack and real accounts/deployed writes remain UNVERIFIED; no real account actions or settings changes.",
+    "Final iOS source/candidate and other CP09 gaps remain; no independent or owner acceptance."
+  ],
+  "screenshots": [
+    {
+      "name": "h2-edit-before.png",
+      "sha256": "b5b9b3510665e2db1f8a20b8026647cc968b792bffd259384779f8dfae19097e",
+      "excludedFromPass": false
+    },
+    {
+      "name": "h2-final-policy-saved.png",
+      "sha256": "b2b036bd63a76c21619b2cc4ce56de6365ffe8227dbd48070d602c9c87b7cde1",
+      "excludedFromPass": false
+    },
+    {
+      "name": "h2-final-restricted-policy.png",
+      "sha256": "6ee524323bf27652d8ffbdca2d2eb374c4ac2210609658383a8436816b2bc6a5",
+      "excludedFromPass": false
+    },
+    {
+      "name": "h2-policy-saved.png",
+      "sha256": "e58a8f729585cb4c0fba49ecae2220b0d1b0afee77c3f4f54ff67ad46a1e98c5",
+      "excludedFromPass": true
+    },
+    {
+      "name": "h2-restricted-fresh.png",
+      "sha256": "33b5aa56b5ce8ac3f574ccc6a0c051bed45ae4f06b09323d2cdc0667c41a79eb",
+      "excludedFromPass": false
+    },
+    {
+      "name": "h3-approve-confirm.png",
+      "sha256": "8b2e2c168d6340c06ed3ca5ad7516521d4423950a6897aa74ab6d4a455f72209",
+      "excludedFromPass": false
+    },
+    {
+      "name": "h3-approved-fresh-reopen.png",
+      "sha256": "771c0afc5dfbd440d96ce34e08f5188ddf90cea7253b5ad60c485a4cc932f607",
+      "excludedFromPass": false
+    },
+    {
+      "name": "h3-approved.png",
+      "sha256": "ac1b99bffd8d9c7d8fe66a572dfe39737deb7b9a258eedb4baac1458976d1052",
+      "excludedFromPass": false
+    },
+    {
+      "name": "h3-final-summary.png",
+      "sha256": "07832bee7550f461c7dd2c4e55cd66314920ddc53289fccbc9698647bde8504f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "h3-final-withdrawn-fresh-history.png",
+      "sha256": "3cfbfe38cad1432569386896dda297503c91091ac585f94f84fcc249a84f1bde",
+      "excludedFromPass": false
+    },
+    {
+      "name": "h3-pending-request.png",
+      "sha256": "56a0f8499e92898a76482478d5549119e39652b800c9aaff9fc058463233cc53",
+      "excludedFromPass": false
+    },
+    {
+      "name": "h3-waiting-summary.png",
+      "sha256": "69fa4c0a054930617610722a69986c75f2b6e58f834b2e516a61242e71620516",
+      "excludedFromPass": false
+    },
+    {
+      "name": "h3-withdraw-confirm.png",
+      "sha256": "b16cc24faeb45a397de838b82e70220e0e4b9d4dfb165c19e28803c24eec5316",
+      "excludedFromPass": false
+    },
+    {
+      "name": "h3-withdrawn-fresh-history.png",
+      "sha256": "48c1fd6b42191465052110085a1eb246c31e8d1ed4b4f2a65dad03180aaac49b",
+      "excludedFromPass": true
+    },
+    {
+      "name": "h3-withdrawn.png",
+      "sha256": "05339ba029b354aeb3b1c664f4cfe8465445dd73bb68efa25b97e6b8259009e6",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r4-exit-main.png",
+      "sha256": "ea30dea25b180f10cddd6d197a76a89c1497614efdf8436369e24acf62548206",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r4-feature-before.png",
+      "sha256": "b3d92268529a5e69957c33dcae2614cd0a56675cb9673667c4f355956687c217",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r4-feature-saved.png",
+      "sha256": "4679e75d548923bf207535a5c2d5c3ae2b2f3107f72fb6e24dcb0f58f3c77056",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r4-featured-fresh-list.png",
+      "sha256": "89578c3c3b119e2396ceaedcdf3bee1eef5692f2086f233cb77db255bc45d8cf",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r4-final-feature-saved.png",
+      "sha256": "f086aec2683242de03a81eabe0c9c15740d806df12fbef23289c17da9229ad20",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r4-final-fresh-list.png",
+      "sha256": "b535993faea5c3eb4dcddeee306c2ad0341e02673e1003c0ca55ac9de6e7b97f",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r4-final-panel-back.png",
+      "sha256": "202e47cb0fcd3b468abf416d80a1ebf028c9989e838230991bcf5666e29d9eb3",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r4-final-still-featured.png",
+      "sha256": "6cd9ea0d121cd476bf476747d60b0651f2c0b34921099577483a164fabff25d3",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r4-panel-return.png",
+      "sha256": "fa4de8052d1e234d027867ddc6103d07e4751a8b2e3c807065af514b697dcde1",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r4-remounted-root.png",
+      "sha256": "ee5e1864e8017173ddd38e64bf3a48293b2c6cc26d537fd198a39e94a35ffb7e",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r5-final-resolved-queue.png",
+      "sha256": "0b174ef6b19841686bb33f5cbed09b4ec265a01b0ff384eb2d3601c9facd3c37",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r5-mod-confirm.png",
+      "sha256": "b2a85bcdde07544343ea0c1a45f86963ad671bdfb9d58e6e130ef09466baa74a",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r5-mod-resolved.png",
+      "sha256": "9eba95d4b6b9226c428759b5ac7532f5e089d58ec5e89dfe557cc5cb6e883ec6",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r5-mod-target-reason.png",
+      "sha256": "c6643b9f55bcae0843a9c6751ef420c9d76771dd9044f63b6793f1867f33bf3c",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r5-open-queue-fresh.png",
+      "sha256": "19afda23abdc78731ace48d3fd4fea0d68b8c81bd43651380171213c14982332",
+      "excludedFromPass": false
+    },
+    {
+      "name": "r5-reopened-detail.png",
+      "sha256": "3f006987f1ff068f0401b5176f667d4520237874f66fc69edcc12c0ebfe2f5f2",
+      "excludedFromPass": true
+    }
+  ]
+}

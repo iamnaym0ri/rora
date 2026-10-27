@@ -32,10 +32,10 @@ test('R4: feature, fresh featured query, unrelated work excluded and response sn
 test('H2: channel policy/name PATCH changes restricted fresh read; ordinary channel excluded',async()=>{
   const {request,hub}=fixture(),base=`/verses/${hub.id}`,rooms=(await request(base+'/rooms')).data.rooms;
   const ch=rooms.flatMap(r=>r.channels).find(ch=>ch.read_policy==='members'&&ch.write_policy==='members');assert.ok(ch);
-  await request(`${base}/channels/${ch.id}`,'patch',{name:'CP09 restricted channel',read_policy:'mods'});
+  await request(`${base}/channels/${ch.id}`,'patch',{name:'CP09 restricted channel',read_policy:'mod'});
   const restricted=(await request(base+'/channels/restricted')).data.channels;
   assert.equal(restricted.find(x=>x.id===ch.id).name,'CP09 restricted channel');
-  assert.equal(restricted.find(x=>x.id===ch.id).read_policy,'mods');
+  assert.equal(restricted.find(x=>x.id===ch.id).read_policy,'mod');
   assert.ok(restricted.every(x=>x.read_policy!=='members'||x.write_policy!=='members'));
 });
 test('H3: waiting metric, real client approval/withdraw receipts, fresh grants and preserved history',async()=>{
