@@ -52,6 +52,9 @@ const links = {
   'Sweep held':'family=cp05&variant=admission-failed',
   'Sweep admission unknown':'family=cp05&variant=admission-state',
   'Sweep assets':'family=cp05&variant=sweep-assets',
+  'Human review':'family=cp05&variant=human-review',
+  'Hub insights':'family=cp0607&recipe=channel_hub&page=insights',
+  'Hub controls':'family=cp0607&recipe=channel_hub&page=recipe',
   'Sweep access request':'verse=foundry-switchboard&variant=journey-proof&tier=member',
 };
 for(const [recipe,verse] of Object.entries({Reader:'reading-room-0',Hub:'foundry-switchboard',Showcase:'gallery-homerail-whitecube-owner-v2'}))

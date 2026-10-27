@@ -619,9 +619,10 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     // and only the Command Panel button closes it (owner, 23 Oct).
     const back = () => goBack();
     back.atIndex = !phoneSection;
+    back.returnPayload = { initialSection: phoneSection ? activeSection : undefined, initialQuery: query };
     commandBackRef.current = back;
     return () => { commandBackRef.current = null; };
-  }, [phonePage, commandBackRef, goBack, phoneSection]);
+  }, [phonePage, commandBackRef, goBack, phoneSection, activeSection, query]);
 
   const exitVerse = useCallback(() => {
     guardPage(() => emitIntent({

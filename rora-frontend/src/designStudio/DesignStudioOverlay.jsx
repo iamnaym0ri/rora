@@ -100,6 +100,7 @@ export function DesignStudioOverlay({
   eligibility = "test",
   onEvent = () => {},
   onClose = () => {},
+  closeRequestRef,
   initialScene = {},
   forcedMode = null,
   initialOverrideDocument = null,
@@ -545,6 +546,20 @@ export function DesignStudioOverlay({
     emit(STUDIO_EVENTS.DRAFT_KEEP_EDITING, {});
     setDialogOpen(false);
   }, [emit]);
+
+  // The Verse host owns native Back/backdrop dismissal; all of those paths
+  // use the same dirty guard as the Studio's Close control.
+  useEffect(() => {
+    if (!closeRequestRef) return undefined;
+    const dismiss = () => {
+      if (dialogOpen) keepEditing();
+      else if (sheetOpen) setSheetOpen(false);
+      else if (applyState.review) setApplyState(current => ({ ...current, review: null }));
+      else requestClose();
+    };
+    closeRequestRef.current = dismiss;
+    return () => { if (closeRequestRef.current === dismiss) closeRequestRef.current = null; };
+  }, [closeRequestRef, dialogOpen, sheetOpen, applyState.review, keepEditing, requestClose]);
 
   // ── Focus and keyboard ownership ──────────────────────────────────────────
 

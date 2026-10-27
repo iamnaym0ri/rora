@@ -52,7 +52,7 @@ const manager = ['owner','mod','resourceManager'].includes(tier);
 axios.defaults.adapter = async config => {
   const method = config.method, url = config.url;
   const raw = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
-  const body = raw instanceof FormData ? Object.fromEntries([...raw.entries()].map(([key,value]) => [key,value instanceof File ? { name: value.name } : value])) : raw || {};
+  const body = raw instanceof FormData ? Object.fromEntries([...raw.entries()].map(([key,value]) => [key,value instanceof File ? { name: value.name, type: value.type, size: value.size } : value])) : raw || {};
   const operationId = config.headers?.get?.('Idempotency-Key');
   const request={ method, url, body, params: config.params, operationId };proof.requests.push(request);
   const lost = () => { lostOnce = true; throw new Error('Synthetic lost reply'); };
@@ -112,11 +112,11 @@ axios.defaults.adapter = async config => {
     if (variant === 'refused-read') return reply('resources.operation.refused-permission');
     if (variant === 'missing-access') fail(404, { code: 'NOT_FOUND' });
     if (['admission-failed', 'admission-state', 'admission-retry-failed','stored-no-file'].includes(variant) && resource) {
-      const result = wire('resources.operation.not-queued').body; result.operation.id = id;
+      const result = wire('resources.operation.not-queued').body; result.operation.id = id; result.operation.resource = resource;
       return ok(result);
     }
     if (['partial-read', 'placement-unknown'].includes(variant) && resource) {
-      const result = wire('resources.operation.committed-partial').body; result.operation.id = id;
+      const result = wire('resources.operation.committed-partial').body; result.operation.id = id; result.operation.resource = resource;
       if (variant === 'placement-unknown') { result.operation.links = null; result.operation.outcome.notApplied = []; result.operation.outcome.unknown = ['requested_placement_attached']; }
       return ok(result);
     }
@@ -144,7 +144,11 @@ axios.defaults.adapter = async config => {
       if (variant === 'admission-state') failure.body.code = 'MEDIA_ADMISSION_STATE_UNAVAILABLE';
       fail(failure.status, failure.body);
     }
-    if (body.file) { const result = wire('resources.create.image.pending-review'); data.pending.push(result.body.resource); operationResults.set(operationId, result.body.resource);
+    if (body.file) { const result = wire('resources.create.image.pending-review');
+      Object.assign(result.body.resource,{id:'upload-'+(data.pending.length+1),resourceType:body.resource_type,title:body.title,description:body.description,visibility:body.visibility,admission:{state:'queued'}});
+      Object.assign(result.body.resource.storage,{mimeType:body.file.type,sizeBytes:body.file.size,originalFilename:body.file.name});
+      if(variant==='human-review'){result.body._moderation={admission:{state:'awaiting_review'},review:{stage:'human'}};result.body.resource._moderation=result.body._moderation;}
+      data.pending.push(result.body.resource); data.resources.unshift(result.body.resource); operationResults.set(operationId, result.body.resource);
       if (variant === 'unknown-create' && !lostOnce) lost(); return ok(result.body, result.status); }
     const resource = { ...template, id: String(100 + data.resources.length), resourceType: body.resource_type, title: body.title, description: body.description, visibility: body.visibility, url: body.url, status: 'active' };
     data.resources.unshift(resource); operationResults.set(operationId, resource);

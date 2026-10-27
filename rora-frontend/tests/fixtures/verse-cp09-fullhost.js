@@ -36,9 +36,10 @@ for(const v of data.variants){
   v.fixtureMembers=wire('members.list.operator').members;
   v.fixtureRoles=[...wire('roles.removed.confirmed').roles,{id:'helper',label:'Helper',capabilities:['verse.members.view','verse.members.moderate'],holderCount:1}];
   v.fixtureReports=wire('reports.list.owner').reports;
+  v.fixtureInvites=wire('invites.list.owner').invites;
   if(v.channelHub&&variant==='journey-proof'){
     const channel=v.responses[`/verses/${v.id}/rooms`].data.rooms[0].channels[0];
-    if(tier==='member')channel.write_policy='mod';
+    if(tier==='member')for(const room of v.responses[`/verses/${v.id}/rooms`].data.rooms)for(const item of room.channels)item.write_policy='mod';
     v.fixtureAccess=[{...wire('access.request.created').request,id:799,verse_id:v.id,channel_id:channel.id,member:{subaccountId:9703,displayName:'Lamplighter'}}];
     v.fixtureGrants=[];
   }
@@ -205,12 +206,22 @@ axios.defaults.adapter=async c=>{
     }
     if(method==='post'&&p===base+'/rooms'){const item={id:9992,channels:[],...body};rooms.push(item);return ok({room:item});}
   }
+  if(p===base+'/invites'){
+    if(tier!=='owner')fail(403,{code:'FORBIDDEN'});
+    if(method==='post'){const item={id:1002,token_tail:'ABCDEF',status:'active',revocable:true,use_count:0};v.fixtureInvites.unshift(item);return ok({...item,invite_url:'https://b6-reader-fixture.local/join/TEST',inbox_emitted:false});}
+    return ok({invites:v.fixtureInvites});
+  }
+  if(p.startsWith(base+'/invites/id/')&&method==='delete'){const item=v.fixtureInvites.find(r=>String(r.id)===p.split('/').at(-1));if(!item)fail(404,{});Object.assign(item,{status:'revoked',revocable:false});return ok({revoked:true});}
   if(p.endsWith('/moderation/reports')){
     if(method==='get'){
       if(!['owner','mod','partial_moderation'].includes(tier))fail(403,{reason:'not_authorized'});
       return ok({available:true,reports:(v.fixtureReports||[]).filter(r=>!c.params?.status||r.status===c.params.status),nextCursor:null});
     }
-    if(method==='post'){const report={id:900001,status:'open',...body};(v.fixtureReports??=[]).push(report);return ok({available:true,report});}
+    if(method==='post'){const kind=body.target_type;
+      const member=v.fixtureMembers.find(m=>String(m.user_id)===String(body.reported_user_id));
+      const resource=v.responses[base+'/resources']?.data.resources.find(r=>String(r.id)===String(body.message_id));
+      const target_summary=kind==='member'?{kind,displayName:member?.display_name||member?.displayName||'Member persona'}:kind==='resource'?{kind,title:resource?.title||'Source Link'}:{kind,name:v.name};
+      const report={id:900001+v.fixtureReports.length,status:'open',...body,target_summary};(v.fixtureReports??=[]).push(report);return ok({available:true,report});}
   }
   const reportMatch=p.match(/\/moderation\/reports\/(\d+)$/);
   if(reportMatch){
