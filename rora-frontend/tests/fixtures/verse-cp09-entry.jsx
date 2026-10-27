@@ -3,6 +3,7 @@ if (location.hostname !== 'b6-reader-fixture.local') throw Error('CP09 requires 
 const q = new URLSearchParams(location.search);
 const style = document.createElement('style');
 style.textContent = '.cp-review-controls{display:none!important}.cp09-launcher{position:fixed;right:0;top:105px;width:44px;z-index:2147483647;color:#111;background:#fff}.cp09-launcher[open]{left:8px;right:8px;width:auto;max-height:70vh;overflow:auto}.cp09-launcher summary{min-height:44px;padding:8px}.cp09-launcher a{display:block;padding:12px;color:#134e8a;font:16px sans-serif}.cp-prototype{height:calc(var(--mobile-visible-height,100dvh) - 40px)!important;margin-top:40px!important}';
+style.textContent += '.cp09-launcher a[hidden]{display:none!important}';
 document.head.append(style);
 const menu = document.createElement('details'); menu.className='cp09-launcher'; menu.innerHTML='<summary aria-label="Fixture tasks">…</summary>';
 const links = {
