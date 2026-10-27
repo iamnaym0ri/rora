@@ -60,7 +60,10 @@ axios.defaults.adapter=async config=>{
  }
  if(method==='post'&&/\/members\/\d+\/(moderate|notes)$/.test(url)){
   const m=data.members.find(m=>String(m.subaccount_id)===url.split('/').at(-2));
-  if(body.action==='set_role'&&variant==='assignment-unknown')fail(400,{reason:'unknown_role',message:'This role is no longer available.'});
+  if(body.action==='set_role'&&variant==='assignment-unknown'){
+    data.roles=data.roles.filter(role=>role.id!==body.targetRole);
+    fail(400,{reason:'unknown_role',message:'This role is no longer available.'});
+  }
   if(body.action==='set_role'){m.role=['mod','member'].includes(body.targetRole)?body.targetRole:'member';m.custom_role=['mod','member'].includes(body.targetRole)?null:body.targetRole;}
   if(body.action==='mute')m.restriction={mutedUntil:new Date(Date.now()+60000*body.durationMinutes).toISOString()};
   if(body.action==='unmute')m.restriction=null;

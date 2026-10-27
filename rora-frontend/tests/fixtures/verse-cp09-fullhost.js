@@ -35,17 +35,25 @@ for(const v of data.variants){
   }
   v.fixtureMembers=wire('members.list.operator').members;
   v.fixtureRoles=[...wire('roles.removed.confirmed').roles,{id:'helper',label:'Helper',capabilities:['verse.members.view','verse.members.moderate'],holderCount:1}];
-  v.fixtureLinks={};
+  v.fixtureReports=wire('reports.list.owner').reports;
+  v.fixtureLinks=Object.fromEntries((v.responses[`/verses/${v.id}/resources`]?.data.resources||[]).map(r=>[r.id,[{id:'seed-'+r.id,scopeType:'verse',scopeId:null}]]));
 }
 axios.defaults.adapter=async c=>{
   const p=new URL(c.url,location.href).pathname, method=(c.method||'get').toLowerCase(), body=typeof c.data==='string'?JSON.parse(c.data):c.data;
   proof.requests.push({path:p,method,body,params:c.params});
   const ok=data=>({status:200,data:structuredClone(data),headers:{},config:c});
   const fail=(status,data)=>{throw Object.assign(new Error('Synthetic refusal'),{response:{status,data},config:c});};
+  if(/\/rora\/main\/verses\/(hub|joined|joined-list)$/.test(p)){
+    const result=await prior(c),left=data.variants.filter(v=>v.fixtureLeft);
+    const listed=item=>!left.some(v=>[item.verseId,item.verse_id,item.id].map(String).includes(String(v.id)));
+    for(const key of ['joined','subaccounts'])if(Array.isArray(result.data[key]))result.data[key]=result.data[key].filter(listed);
+    result.data.directory=[...(result.data.directory||[]),...left.map(v=>({verseId:v.id,verse_id:v.id,slug:v.slug,verseType:v.slug,verseKey:v.slug,name:v.name,title:v.name,isMember:false,isOwner:false,visibility:'public',privacy:'public',canJoin:true,recipe_key:v.recipe}))];
+    return result;
+  }
   const v=data.variants.find(v=>p.startsWith(`/verses/${v.id}/`)||p===`/verses/enter/${v.id}`||p===`/verses/enter/${v.slug}`||p.startsWith(`/rora/main/verses/${v.id}/`)||(['/rora/main/verses/leave','/rora/main/verses/join'].includes(p)&&[v.slug,String(v.id)].includes(String(body?.verseType||body?.verseId))));
   if(!v)return prior(c);
   const base=`/verses/${v.id}`,runtime=v.responses[base+(v.showcase?'/showcase/runtime':'/reader/runtime')]?.data.runtime;
-  if(p.includes('/verses/enter/')&&(tier==='visitor'||tier==='revoked')&&!v.fixtureRejoined)fail(403,{code:'MEMBERSHIP_REQUIRED',message:'Join this Verse to enter.'});
+  if(p.includes('/verses/enter/')&&(v.fixtureLeft||((tier==='visitor'||tier==='revoked')&&!v.fixtureRejoined)))fail(403,{code:'MEMBERSHIP_REQUIRED',message:'Join this Verse to enter.'});
   if(p==='/rora/main/verses/leave'){
     v.fixtureLeft=true;v.fixturePersona=structuredClone(v.responses['/verses/enter/'+v.slug].data.subAcc);
     return ok({...wire('lifecycle.leave.confirmed'),verseId:v.id,verseType:v.slug});
@@ -64,9 +72,10 @@ axios.defaults.adapter=async c=>{
   // reflect this memory transport. This is not a database persistence proof.
   const resourceList=v.responses[base+'/resources']?.data;
   if(resourceList&&p===base+'/resources'){
-    if(method==='get')return ok(resourceList);
+    if(method==='get')return ok({...resourceList,resources:c.params?.scope_type?resourceList.resources.filter(r=>(v.fixtureLinks[r.id]||[]).some(link=>link.scopeType===c.params.scope_type)):resourceList.resources});
     if(method==='post'){
       const resource={...wire('resources.create.text.confirmed').resource,...body,id:'cp09-material',resourceType:body.resource_type,status:'active',managedBy:null};
+      if(body.scope_type)v.fixtureLinks[resource.id]=[{id:'created-placement',scopeType:body.scope_type,scopeId:body.scope_id??null}];
       resourceList.resources.unshift(resource);return ok({ok:true,resource,changedScopes:[{scopeType:'verse',scopeId:null}]});
     }
   }
@@ -135,5 +144,7 @@ axios.defaults.adapter=async c=>{
     if(method==='get')return ok({available:true,reports:v.fixtureReports||[],nextCursor:null});
     if(method==='post'){const report={id:900001,status:'open',...body};(v.fixtureReports??=[]).push(report);return ok({available:true,report});}
   }
+  const reportMatch=p.match(/\/moderation\/reports\/(\d+)$/);
+  if(reportMatch){const report=v.fixtureReports.find(r=>String(r.id)===reportMatch[1]);if(!report)fail(404,{code:'NOT_FOUND'});return ok({available:true,report});}
   return prior(c);
 };

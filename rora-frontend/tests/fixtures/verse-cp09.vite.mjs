@@ -14,6 +14,7 @@ export default async context => mergeConfig(await mobile(context), {
     load(id) { id=id.replace(/\\/g,'/'); if (id.endsWith('/verse-cp09-data.json')) return gunzipSync(readFileSync('tests/fixtures/verse-cp09-data.json.gz')).toString();
       if (id.endsWith('commandPanelResourcesSection.jsx?cp05Before')) return readFileSync('src/blocks/features/commandPanelResourcesSection.jsx','utf8'); },
     transform(source,id) { if (id.endsWith('/tests/fixtures/verse-b6-device.js')) return source
+      .replace('document.body.append(clockControl);', '/* CP09 does not advance time or cover task controls. */')
       .replace("if (!publicFixture) history.replaceState(null, '', '/main/verses');", "if (!publicFixture) history.replaceState(history.state, '', '/verse/' + (new URLSearchParams(location.search).get('verse') || 'reading-room-0') + location.search);")
       .replace("void import('../../src/main.jsx');", "void import('./verse-cp09-fullhost.js').then(() => import('../../src/main.jsx'));"); },
     renderError(error) { process.stderr.write(String(error?.stack || error)+'\n'); },

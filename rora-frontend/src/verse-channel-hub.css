@@ -7842,3 +7842,17 @@ select.v-sheet-input {
   height: auto;
   min-height: 46px;
 }
+.v-command-panel[data-phone-page="true"] summary {
+  min-height: 44px;
+  padding-block: 12px;
+  box-sizing: border-box;
+}
+.v-command-panel[data-phone-page="true"] a[href] {
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.v-command-panel[data-phone-page="true"] label:has(input:is([type="checkbox"], [type="radio"])) {
+  min-height: 44px;
+}
