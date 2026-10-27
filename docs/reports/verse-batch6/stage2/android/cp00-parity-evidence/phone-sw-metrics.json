@@ -1,0 +1,70 @@
+{
+  "before": {
+    "origin": "https://b6-reader-fixture.local",
+    "route": "/verse/gallery-promenade-whitecube-owner-v2?work=8101",
+    "header": {
+      "x": 0,
+      "y": 36,
+      "width": 384,
+      "height": 56.71111297607422,
+      "top": 36,
+      "right": 384,
+      "bottom": 92.71111297607422,
+      "left": 0
+    },
+    "back": {
+      "x": 4,
+      "y": 42,
+      "width": 44,
+      "height": 44,
+      "top": 42,
+      "right": 48,
+      "bottom": 86,
+      "left": 4
+    },
+    "glyph": {
+      "x": 12,
+      "y": 50,
+      "width": 28,
+      "height": 28,
+      "top": 50,
+      "right": 40,
+      "bottom": 78,
+      "left": 12
+    },
+    "title": {
+      "x": 50,
+      "y": 47.20000076293945,
+      "width": 222,
+      "height": 33.60000228881836,
+      "top": 47.20000076293945,
+      "right": 272,
+      "bottom": 80.80000305175781,
+      "left": 50
+    },
+    "menu": {
+      "x": 278,
+      "y": 42,
+      "width": 44,
+      "height": 44,
+      "top": 42,
+      "right": 322,
+      "bottom": 86,
+      "left": 278
+    },
+    "edges": [
+      true,
+      true
+    ],
+    "tap": {
+      "x": 132,
+      "y": 180
+    },
+    "outer": 0
+  },
+  "after": {
+    "route": "/verse/gallery-promenade-whitecube-owner-v2",
+    "back": false,
+    "keyboard": false
+  }
+}

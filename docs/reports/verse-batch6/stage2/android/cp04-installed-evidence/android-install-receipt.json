@@ -1,0 +1,185 @@
+{
+  "source": "ff4525b8990aa0fa5422b4254e25ffefb7e6e2c9",
+  "base": "b396a8ab60fe6fcd03a7ec69ff8b847114a2ba01",
+  "server": "8952c651ebfa1cb74326304c8f929cf4f1ac2646",
+  "sharedClientTree": "ddbc855f03a05d779465a583bea4b51d169c5609",
+  "artifacts": [
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp04-final.apk",
+      "sha256": "f24ee79bbfee677c63e190edee217dc66618f5874fcb8db46720cf44b3fb2f0e",
+      "bytes": 25116494,
+      "hostname": "localhost",
+      "fixture": false,
+      "source": "ff4525b8990aa0fa5422b4254e25ffefb7e6e2c9"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp04-fixture-final.apk",
+      "sha256": "c98abf6608ade885210d7f9ff5ee82ca2350425010fc8fda2e8dd4ef04800c7a",
+      "bytes": 102073976,
+      "hostname": "b6-reader-fixture.local",
+      "fixture": true,
+      "source": "ff4525b8990aa0fa5422b4254e25ffefb7e6e2c9"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp04-fixture.apk",
+      "sha256": "28f903e9f0ca00a7a72b01ca50c0efb88cf6cf941f0513fb69f6a37337137850",
+      "bytes": 102073976,
+      "hostname": "b6-reader-fixture.local",
+      "fixture": true,
+      "source": "353ec6ad8"
+    }
+  ],
+  "installed": {
+    "sha256": "f24ee79bbfee677c63e190edee217dc66618f5874fcb8db46720cf44b3fb2f0e",
+    "lastUpdateTime": "2026-10-26 14:26:05",
+    "fixtureAbsent": true,
+    "signingPreserved": true
+  },
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "rows": 0,
+    "journalEqual": true,
+    "localStorageEqual": true,
+    "sessionEqual": true,
+    "pushCookieEqual": true,
+    "route": "/profile/mr.jj",
+    "cookieChanges": [
+      {
+        "host": "api.rorasocial.com",
+        "name": "XSRF-TOKEN"
+      }
+    ]
+  },
+  "proof": {
+    "nativeInputs": 100,
+    "CAS": "one refusal -> GET -> explicit reapply retains concurrent Greeter -> explicit removal with expected revision",
+    "keyboard": "Before fix typing moved focus to H2; final build retains INPUT and shown keyboard after XYZ. Also Hub CSS200.",
+    "people": "native owner note -> filtered history; timeout -> end timeout; custom role selection -> confirmation -> fresh roster",
+    "reports": "Showcase resource remove+resolved -> restore action only -> exact detail reads; review-only tier has no decide controls",
+    "invites": "Hub create -> list -> native revoke confirmation -> DELETE -> fresh revoked list",
+    "access": "Hub failed grant projection says unknown",
+    "dirty": "Hardware Back dismisses keyboard first, then sheet; Keep retains HelperZ; Discard clears. CSS200."
+  },
+  "screenshots": [
+    {
+      "name": "a16-custom-role-assigned.png",
+      "sha256": "e2af920a1fefb291ce4043174b59db8bce09adb66bc9bced2e9845b190c7fde6"
+    },
+    {
+      "name": "a16-dirty-back-final.png",
+      "sha256": "4faaa0b2d5ec14dad44f7bb0e9a49a31f69b5dcfdd97d2c94aaa0127c9f32bf4"
+    },
+    {
+      "name": "a16-dirty-back.png",
+      "sha256": "4faaa0b2d5ec14dad44f7bb0e9a49a31f69b5dcfdd97d2c94aaa0127c9f32bf4"
+    },
+    {
+      "name": "a16-dirty-recheck.png",
+      "sha256": "c411802e665ecf3621f10324a8a0cbc150118fa45d1de872f8a723c650e577ad"
+    },
+    {
+      "name": "a16-hub-200-dirty-sheet.png",
+      "sha256": "811e75f4f4430f7a47cf289ab1a731ace89e6cd73db746fa6bf5f7550526011c"
+    },
+    {
+      "name": "a16-hub-grants-unavailable.png",
+      "sha256": "03575e4e2f8c05afa949cbff1cc5b732a3b010f51cb4fd09fadd733dd7091d52"
+    },
+    {
+      "name": "a16-hub-invite-created.png",
+      "sha256": "1e38028c6090d19464641a47dc7c1ffe736456624e090fb6b26932cf86a316a1"
+    },
+    {
+      "name": "a16-hub-role-200-keyboard.png",
+      "sha256": "6bdb1472be17721c873ce8fc01760535bc720ab104fcbdc6f660d00c7322cf31"
+    },
+    {
+      "name": "a16-invite-revoke-confirm.png",
+      "sha256": "462acfe03d29deb8c11837d1d2d2ffb89d429125f91514c1e199c4d94dd4e59a"
+    },
+    {
+      "name": "a16-invite-revoked.png",
+      "sha256": "50283ebfd1a2bbcf134fdd69fe4d1aabbdef24175065636d1c4e32f9d4ee9de4"
+    },
+    {
+      "name": "a16-member-detail.png",
+      "sha256": "4f4a3f971af33ec209cd7eac1847f42fb62626489f7ad039d0c5308a1c90ea79"
+    },
+    {
+      "name": "a16-note-keyboard.png",
+      "sha256": "dfc7a070ebdc69abe4d170d73fa07ba9eda0a7327e0ab002bd1cc0f1f428a190"
+    },
+    {
+      "name": "a16-note-save-keyboard.png",
+      "sha256": "1adc949bc4d21381d246ee67c54cc5865dc392af08132557eccfd2cc9a969c03"
+    },
+    {
+      "name": "a16-owner-history.png",
+      "sha256": "33bcfeb2d5bf9db970d59c076c5d5c23752369be565b11a6b6370e6c25b6564d"
+    },
+    {
+      "name": "a16-reader-members.png",
+      "sha256": "ccbaf0f6c90c3afbc4d7f604b39fc8fdedb271af4947039e16ea36a196d9c13b"
+    },
+    {
+      "name": "a16-report-detail.png",
+      "sha256": "8d1d45faf329c81395b7b99534e9a2b677874f0c543444fe20338d817b07bb43"
+    },
+    {
+      "name": "a16-report-remove-confirm.png",
+      "sha256": "a2ca0ba32fbf7baf3856d80652994f7ddc401a9b1258611c5f66c7d3b44d7e7e"
+    },
+    {
+      "name": "a16-report-restored.png",
+      "sha256": "51e0672cae6b242045afaae9a4c88c0d71eb92a23dd6d7514a5d25545d6737b3"
+    },
+    {
+      "name": "a16-review-only.png",
+      "sha256": "a88c251eef3e598b297e3f54dade542ae5f6ea13877f8e9c1e75d353f4c96710"
+    },
+    {
+      "name": "a16-role-focus-before-type.png",
+      "sha256": "09e83c149fc54cc9c3c3d0c358a611af6f0fe9edc1009258650e171cd83421d8"
+    },
+    {
+      "name": "a16-role-keyboard-fixed.png",
+      "sha256": "9c2440ebc87c69d4dab0ff573cc265786a179b079b139cbf90596a63f573f4d6"
+    },
+    {
+      "name": "a16-role-keyboard.png",
+      "sha256": "37dead00292174e9f9624275a18cbdbcd50d2c3155e61576595ef345216b010b"
+    },
+    {
+      "name": "a16-role-refusal.png",
+      "sha256": "59877895f8e313f2d95150f5c26efc437bc7d58f8658379bd107a0a75886eca3"
+    },
+    {
+      "name": "a16-role-removal.png",
+      "sha256": "ecb6ffd78353b643045e2c977dbc2aaefbc28bf0b2489c1fe8cf5fba3481a034"
+    },
+    {
+      "name": "a16-role-revision-conflict.png",
+      "sha256": "e735be8731bb5c2c84d71563359bc15c75eb116f8ce64629c3541faeccff5ba4"
+    },
+    {
+      "name": "a16-showcase-reports.png",
+      "sha256": "962a4e4a26ac7a65aa9eb530d1ffaefc4150544741911a4c82178c101d2be858"
+    }
+  ],
+  "final": {
+    "lock": null,
+    "forwards": null,
+    "keyboardShown": false
+  },
+  "limits": [
+    "Synthetic request adapter, not deployed backend or persisted database proof.",
+    "Phone paths not observed remain Pending in per-setting table.",
+    "Initial fixture people paths carry by exact source equality after the role-title-only product delta.",
+    "CSS200 is fixture text scaling, not OS scaling; 130% and population sweep remain CP09.",
+    "Invite page hardware Back belongs to the real host and is not implemented by the isolated fixture host; no full-host Back claim.",
+    "Ordinary smoke: launch/profile/menu/Back only, no real business writes.",
+    "iPhone/server round review and owner acceptance pending."
+  ]
+}

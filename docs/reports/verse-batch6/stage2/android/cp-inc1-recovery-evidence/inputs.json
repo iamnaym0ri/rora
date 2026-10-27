@@ -1,0 +1,17 @@
+[
+  {
+    "ref": "80ce6ce44a1e76e17a187da12de7db65dbb845de",
+    "path": "docs/reports/verse-batch6/stage2/server/round-contract-inc1s2-33f64105.md",
+    "sha256": "52a34aafefd81712735d161791f5ccfff4b81f8e01f4698c4428fedad0b3e808"
+  },
+  {
+    "ref": "80ce6ce44a1e76e17a187da12de7db65dbb845de",
+    "path": "docs/reports/verse-batch6/contracts.md",
+    "sha256": "63de53594bc0bcd669420f32b62f066450240e54c6ad2cef0decd0bcecd26e77"
+  },
+  {
+    "ref": "80ce6ce44a1e76e17a187da12de7db65dbb845de",
+    "path": "docs/batch6/agent-context/server.md",
+    "sha256": "e3c2dedd4f3759a768b4def4e40a39193843f0ab12dd74383bc1dad64093b914"
+  }
+]

@@ -2,6 +2,18 @@ import { createContext, useContext, useEffect, useRef } from 'react';
 import useDismissLayer from '../../platform/useDismissLayer.js';
 
 export const CommandPageGuard = createContext(null);
+// Nested task pages share the panel's existing visible/native Back owner.
+export function useCommandPageBack(active, onBack) {
+  const guard = useContext(CommandPageGuard);
+  const latest = useRef(onBack); latest.current = onBack;
+  useDismissLayer(active, () => latest.current());
+  useEffect(() => {
+    if (!active || !guard) return undefined;
+    const handler = () => { latest.current(); return true; };
+    guard.current = handler;
+    return () => { if (guard.current === handler) guard.current = null; };
+  }, [active, guard]);
+}
 // The visible panel Back and native Back dismiss the same inner decision first.
 export function useCommandDecision(open, close) {
   const guard = useContext(CommandPageGuard);

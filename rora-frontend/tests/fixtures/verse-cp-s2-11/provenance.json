@@ -1,0 +1,30 @@
+{
+  "source": "d3a9cf4afc92ea7391dbd2df062e7f040c65a0d8",
+  "deployed": false,
+  "files": [
+    {
+      "file": "reports.refused.decided-elsewhere.json",
+      "sha256": "7e69e2166d7f902d299b11a88a4510748513bc62e002658fc7f4c8ac946a494a"
+    },
+    {
+      "file": "reports.refused.resolve-only.json",
+      "sha256": "332410311391800369b7db7d76dfd58144a9529248ccffa541e274d948f49bb4"
+    },
+    {
+      "file": "access.grant.status-revoked.json",
+      "sha256": "4b61348956f14de546392eaf5980e65358083ebdacf379c656595cb1f49a82a5"
+    },
+    {
+      "file": "access.grant.status-unavailable.json",
+      "sha256": "3ae0b6bd913cf8f6208c4c7ae32cc754cf04f80e49789d9ab39f1362ac465e7e"
+    },
+    {
+      "file": "analytics.refused.permission.json",
+      "sha256": "25910965138c0f684715bf8ae7b3a41558fd3b36da37c059d846e8dbe429c320"
+    },
+    {
+      "file": "reports.decide.replayed.json",
+      "sha256": "67fb526d94a27430891e81b7a08291ca1719961e8283afd45c6afaf1ffd015e5"
+    }
+  ]
+}

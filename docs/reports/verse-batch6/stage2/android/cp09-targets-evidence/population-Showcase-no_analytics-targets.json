@@ -1,0 +1,181 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:32:51.070Z",
+  "ok": true,
+  "pid": "12992",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/gallery-homerail-whitecube-owner-v2",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Overview",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 104.71111297607422,
+        "bottom": 151.11111450195312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resources",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 155.11111450195312,
+        "bottom": 201.51111602783203,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "People",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 205.51112365722656,
+        "bottom": 251.91112518310547,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 255.91111755371094,
+        "bottom": 302.31111907958984,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report1",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 306.3111267089844,
+        "bottom": 352.7111282348633,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Exit Verse",
+        "role": "command-panel-exit-verse",
+        "width": 360,
+        "height": 47.82222366333008,
+        "top": 368.71112060546875,
+        "bottom": 416.5333442687988,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Colour state samples",
+        "role": null,
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 420.5333557128906,
+        "bottom": 466.93335723876953,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Overview",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 104.71111297607422,
+        "bottom": 151.11111450195312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resources",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 155.11111450195312,
+        "bottom": 201.51111602783203,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "People",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 205.51112365722656,
+        "bottom": 251.91112518310547,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 255.91111755371094,
+        "bottom": 302.31111907958984,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report1",
+        "role": "command-panel-section-button",
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 306.3111267089844,
+        "bottom": 352.7111282348633,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Exit Verse",
+        "role": "command-panel-exit-verse",
+        "width": 360,
+        "height": 47.82222366333008,
+        "top": 368.71112060546875,
+        "bottom": 416.5333442687988,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Colour state samples",
+        "role": null,
+        "width": 360,
+        "height": 46.400001525878906,
+        "top": 420.5333557128906,
+        "bottom": 466.93335723876953,
+        "disabled": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:37:33.358Z",
+  "ok": true,
+  "pid": "27171",
+  "value": {
+    "route": "/verse/71",
+    "active": "<button>Check saved status</button>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nDanger zone\n\nArchive hides a Verse from active lists and stops people entering it. Content, members and design are kept for Restore.\n\nThis list does not confirm the change. You can retry the same change.\n\nCheck saved statusRetry same change\nThis Verse\nArchive Fixture community\nRestore an archived Verse\n\nNo archived Verses.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/archived",
+        "body": {},
+        "response": {
+          "ok": true,
+          "verses": [
+            {
+              "verse_id": 71,
+              "name": "Fixture community",
+              "status": "archived"
+            }
+          ]
+        }
+      },
+      {
+        "method": "post",
+        "url": "/verses/71/restore",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/archived",
+        "body": {},
+        "response": {
+          "ok": true,
+          "verses": []
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

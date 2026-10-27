@@ -282,13 +282,33 @@ await test("[confirmation] production execution still resolves confirmation befo
   assert.match(source, /return settle\(cancelled\(\{ message: null \}\), \{ keepOpen: true \}\)/);
 });
 
-await test("[rendering] the body receipt is persistent, accessible, and explicitly clearable", () => {
+await test("[rendering] the body receipt is persistent, accessible, and explicitly clearable", async () => {
   const source = readFileSync(FRONTEND("commands/commandTerminalResult.jsx"), "utf8");
   assert.match(source, /data-role="command-panel-terminal-result"/);
   assert.match(source, /data-role="command-panel-terminal-clear"/);
   assert.match(source, /role=\{attention \? "alert" : "status"\}/);
-  assert.match(source, /result\.applied/);
-  assert.match(source, /result\.notApplied/);
+  // VERSE-B6S2 CP03 (android 86a9781b): a partial receipt says what was saved
+  // and what wasn't in its MESSAGE; the raw applied/notApplied keys ("primary",
+  // "roles_saved") are no longer printed (the owner: no meaningless metadata).
+  // Equivalent guarantee: the receipt renders the message, every client
+  // partiallyApplied(...) call carries one, and the server-answer path builds it
+  // from BOTH lists. Either the old rendering or this one satisfies the test.
+  const rendersLists = /result\.applied/.test(source) && /result\.notApplied/.test(source);
+  if (!rendersLists) {
+    assert.match(source, /\{result\.message\}/);
+    const { execFileSync } = await import("node:child_process");
+    const files = execFileSync("grep", ["-rlE", "partiallyApplied\\(", resolve(REPO_ROOT, "rora-frontend/src")], { encoding: "utf8" })
+      .split("\n").filter((f) => f && !f.endsWith("/commandResult.js"));
+    for (const file of files) {
+      const text = readFileSync(file, "utf8");
+      for (const call of text.matchAll(/partiallyApplied\(\{([\s\S]*?)\}\)/g)) {
+        assert.match(call[1], /\bmessage\b/, `${file.split("/src/")[1]}: a partial result without a message`);
+      }
+    }
+    const outcome = readFileSync(FRONTEND("commands/commandOutcome.js"), "utf8");
+    assert.match(outcome, /outcome\.applied/);
+    assert.match(outcome, /outcome\.notApplied/);
+  }
 });
 
 await test("[isolation] terminal code names no recipe or service", () => {

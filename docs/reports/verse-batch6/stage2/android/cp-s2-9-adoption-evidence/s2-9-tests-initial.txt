@@ -1,0 +1,72 @@
+âœ” S2-9 provenance: 27 new + one changed fixture, exact published bytes, not deployed (20.8824ms)
+âœ” S2-9 result classification: access.approve.confirmed.json (1.5136ms)
+âœ” S2-9 result classification: access.approve.replayed.json (0.9784ms)
+âœ” S2-9 result classification: access.decline.confirmed.json (0.7909ms)
+âœ” S2-9 result classification: access.decline.replayed.json (0.7138ms)
+âœ” S2-9 result classification: access.grant.not-found.json (1.0584ms)
+âœ” S2-9 result classification: access.grant.withdrawn.json (1.2031ms)
+âœ” S2-9 result classification: access.refused.owner-only.json (1.1412ms)
+âœ” S2-9 result classification: access.refused.unavailable-request.json (0.9175ms)
+âœ” S2-9 result classification: access.request.already-granted.json (0.9441ms)
+âœ” S2-9 result classification: access.request.created.json (0.7709ms)
+âœ” S2-9 result classification: invites.create.confirmed.json (1.0428ms)
+âœ” S2-9 result classification: invites.list.owner.json (0.7266ms)
+âœ” S2-9 result classification: invites.refused.permission.json (0.696ms)
+âœ” S2-9 result classification: invites.refused.rate-limit.json (0.6541ms)
+âœ” S2-9 result classification: invites.revoke.confirmed.json (0.5814ms)
+âœ” S2-9 result classification: members.history.page.json (0.5339ms)
+âœ” S2-9 result classification: members.history.read-failed.json (0.5584ms)
+âœ” S2-9 result classification: members.note.saved.json (0.5515ms)
+âœ” S2-9 result classification: members.refused.rank-custom-peer.json (0.786ms)
+âœ” S2-9 result classification: reports.create.duplicate.json (1.2342ms)
+âœ” S2-9 result classification: reports.create.member.json (0.9679ms)
+âœ” S2-9 result classification: reports.decide.replayed.json (0.6234ms)
+âœ” S2-9 result classification: reports.decide.resolved.json (0.6249ms)
+âœ” S2-9 result classification: reports.refused.owner-only.json (0.55ms)
+âœ” S2-9 result classification: reports.refused.resolve-required.json (0.5903ms)
+âœ” S2-9 result classification: reports.refused.review-required.json (0.7436ms)
+âœ” S2-9 result classification: reports.refused.transition.json (1.1761ms)
+âœ” S2-9 result classification: roles.removed.confirmed.json (0.8332ms)
+âœ” R1 typed 403 overrides generic reason, retaining a permission refusal (2.3454ms)
+âœ” R1 replay confirms the decision without claiming target removal or retaining notes (1.1232ms)
+âœ” R1 uncertain decision directs a fresh report AND target read, no automatic resend (0.1614ms)
+âœ” R2 invite creation is not delivery; safe receipt and transient share data stay separate (2.0121ms)
+âœ” R2 lost create offers list recovery, never another POST or fabricated link (0.1443ms)
+âœ– R3 uses server labels and hides inapplicable switches without dropping existing grants (2.1183ms)
+âœ” R3 owner history sends member filter/cursor and retains bounded completeness (2.3734ms)
+âœ” R3 denied tiers fetch nothing; failed/old/unfiltered reads are not empty history (2.2058ms)
+âœ” R4 existing transport accepts decline and approval replay with one request (3.3871ms)
+âœ” R4 withdrawal 404 needs fresh complete grants; denied/stale/missing reads never confirm (1.3227ms)
+â„¹ tests 39
+â„¹ suites 0
+â„¹ pass 38
+â„¹ fail 1
+â„¹ cancelled 0
+â„¹ skipped 0
+â„¹ todo 0
+â„¹ duration_ms 173.1199
+
+âœ– failing tests:
+
+test at tests\contracts\verseCommandPanel.s2-9.test.mjs:72:1
+âœ– R3 uses server labels and hides inapplicable switches without dropping existing grants (2.1183ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + "Read this Verse's health and diagnostics"
+  - 'Read this Verseâ€™s health and diagnostics'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.s2-9.test.mjs:78:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Read this Verse's health and diagnostics",
+    expected: 'Read this Verseâ€™s health and diagnostics',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

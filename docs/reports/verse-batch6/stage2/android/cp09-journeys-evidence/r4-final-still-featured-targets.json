@@ -1,0 +1,162 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:25:52.970Z",
+  "ok": true,
+  "pid": "26514",
+  "value": {
+    "root": "rd-phone-page",
+    "route": "/verse/broadsheet-0/feed",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Open discussion",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 271.16668701171875,
+        "bottom": 307.16668701171875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save work",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 271.16668701171875,
+        "bottom": 307.16668701171875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share work",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 271.16668701171875,
+        "bottom": 307.16668701171875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Focus",
+        "role": "reader-focus-toggle",
+        "width": 36,
+        "height": 36,
+        "top": 271.16668701171875,
+        "bottom": 307.16668701171875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 71.3499984741211,
+        "height": 44,
+        "top": 413.74444580078125,
+        "bottom": 457.74444580078125,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "BUTTON",
+        "label": "Open discussion",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 271.16668701171875,
+        "bottom": 307.16668701171875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save work",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 271.16668701171875,
+        "bottom": 307.16668701171875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share work",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 271.16668701171875,
+        "bottom": 307.16668701171875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Focus",
+        "role": "reader-focus-toggle",
+        "width": 36,
+        "height": 36,
+        "top": 271.16668701171875,
+        "bottom": 307.16668701171875,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Open discussion",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 271.16668701171875,
+        "bottom": 307.16668701171875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save work",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 271.16668701171875,
+        "bottom": 307.16668701171875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share work",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 271.16668701171875,
+        "bottom": 307.16668701171875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Focus",
+        "role": "reader-focus-toggle",
+        "width": 36,
+        "height": 36,
+        "top": 271.16668701171875,
+        "bottom": 307.16668701171875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 71.3499984741211,
+        "height": 44,
+        "top": 413.74444580078125,
+        "bottom": 457.74444580078125,
+        "disabled": false
+      }
+    ]
+  }
+}

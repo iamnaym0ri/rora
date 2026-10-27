@@ -1,0 +1,76 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T03:49:30.013Z",
+  "ok": true,
+  "pid": "14833",
+  "value": {
+    "route": "/verse/71",
+    "active": "<body>\n    <div id=\"root\"><div class=\"cp-review-controls\"><details><summary>CP-04 isolated fixture</summary><button>members</button><button>reports</button><button>invites</button><button>access</button><a href=\"?family=cp04&amp;reset=1&amp;\" style=\"display: inline-block; padding: 12px;\">Reader</a><a href=\"?family=cp04&amp;reset=1&amp;recipe=channel_hub\" style=\"display: inline-block; padding: 12px",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nReport details\n\nReport updated. The reported content has not changed.\n\nAnother Lay\n\nReason: Other\n\nReported by a member · resolved\n\nDecision note: Reviewed synthetic target",
+    "requests": [
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports/6",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports/6",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/moderation/reports/6",
+        "method": "patch",
+        "body": {
+          "status": "resolved",
+          "resolution_note": "Reviewed synthetic target"
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports/6",
+        "method": "get"
+      }
+    ],
+    "overflow": false
+  }
+}

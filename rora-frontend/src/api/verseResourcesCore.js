@@ -180,7 +180,7 @@ export function resourceErrorInfo(error) {
 
   let copy = message || "Resource request failed.";
   if (code === "VERSE_RESOURCE_TABLES_ABSENT" || status === 503) {
-    copy = "Verse Resources are not available for this Verse yet. The resource tables may not be applied.";
+    copy = "Shared resources are unavailable right now. Try again later.";
   } else if (status === 413 || code === "FILE_TOO_LARGE") {
     copy = "That file is too large for Verse Resources.";
   } else if (status === 415 || code === "UNSUPPORTED_MIME") {
@@ -205,19 +205,26 @@ export function createVerseResourcesClient(axiosClient) {
       return res.data || {};
     },
 
-    async createResource(verseId, payload = {}) {
+    async createResource(verseId, payload = {}, operationId) {
       const res = await axiosClient.post(
         `/verses/${enc(verseId)}/resources`,
         buildCreateResourcePayload(payload),
+        operationId ? { headers: { 'Idempotency-Key': operationId } } : undefined,
       );
       return res.data || {};
     },
 
-    async uploadResource(verseId, payload = {}) {
+    async uploadResource(verseId, payload = {}, operationId) {
       const res = await axiosClient.post(
         `/verses/${enc(verseId)}/resources`,
         buildUploadResourceFormData(payload),
+        operationId ? { headers: { 'Idempotency-Key': operationId } } : undefined,
       );
+      return res.data || {};
+    },
+
+    async getResourceOperation(verseId, operationId) {
+      const res = await axiosClient.get(`/verses/${enc(verseId)}/resources/operations/${enc(operationId)}`);
       return res.data || {};
     },
 
@@ -240,6 +247,7 @@ export function createVerseResourcesClient(axiosClient) {
         ...(patch.title !== undefined ? { title: cleanString(patch.title) } : {}),
         ...(patch.description !== undefined ? { description: String(patch.description).slice(0, 5000) } : {}),
         ...(patch.visibility !== undefined ? { visibility: normalizeVisibility(patch.visibility) } : {}),
+        ...(patch.status === "active" ? { status: "active" } : {}),
       });
       return res.data || {};
     },

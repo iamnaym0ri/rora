@@ -1,0 +1,51 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:37:46.089Z",
+  "ok": true,
+  "pid": "27171",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+        "role": null,
+        "width": 344,
+        "height": 100,
+        "top": 174.13333129882812,
+        "bottom": 274.1333312988281,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      }
+    ]
+  }
+}

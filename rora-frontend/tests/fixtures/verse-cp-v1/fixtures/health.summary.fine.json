@@ -1,0 +1,28 @@
+{
+  "contract": "C6-S2-HEALTH",
+  "case": "Monitoring current, checks fresh, no rule standing.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "summary": {
+      "contract": "C6-S2-HEALTH",
+      "verdict": {
+        "state": "fine",
+        "text": "Everything looks normal."
+      },
+      "monitoring": {
+        "state": "current",
+        "lastCheckInAt": "2026-10-26T11:57:00.000Z",
+        "staleForSeconds": null,
+        "text": "Rora is checking this Verse."
+      },
+      "checks": {
+        "state": "fresh",
+        "newestAt": "2026-10-26T11:58:00.000Z"
+      },
+      "signals": [],
+      "claimStatus": "nothing_unusual",
+      "checkedAt": "2026-10-26T12:00:00.000Z"
+    }
+  }
+}

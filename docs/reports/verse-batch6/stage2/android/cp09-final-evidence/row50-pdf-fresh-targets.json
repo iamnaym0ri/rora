@@ -1,0 +1,282 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T10:03:57.904Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Search resources",
+        "role": "resource-search-input",
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 133.93333435058594,
+        "bottom": 179.3555564880371,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource type",
+        "role": "resource-type-filter",
+        "width": 166,
+        "height": 44,
+        "top": 203.35556030273438,
+        "bottom": 247.35556030273438,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource visibility",
+        "role": "resource-visibility-filter",
+        "width": 166,
+        "height": 44,
+        "top": 203.35556030273438,
+        "bottom": 247.35556030273438,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource status",
+        "role": "resource-status-filter",
+        "width": 166,
+        "height": 44,
+        "top": 259.3555603027344,
+        "bottom": 303.3555603027344,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Link",
+        "role": "resource-create-link",
+        "width": 75.45555877685547,
+        "height": 36,
+        "top": 374.7778015136719,
+        "bottom": 410.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Text",
+        "role": "resource-create-text",
+        "width": 76.43333435058594,
+        "height": 36,
+        "top": 374.7778015136719,
+        "bottom": 410.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "File",
+        "role": "resource-create-file",
+        "width": 71.11111450195312,
+        "height": 36,
+        "top": 374.7778015136719,
+        "bottom": 410.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Import starter pack",
+        "role": "resource-import-pack",
+        "width": 182.8000030517578,
+        "height": 36,
+        "top": 422.7778015136719,
+        "bottom": 458.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About resource storage",
+        "role": "resource-storage-note-toggle",
+        "width": 42,
+        "height": 36,
+        "top": 422.7778015136719,
+        "bottom": 458.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Synthetic pdfrora-cp09-synthetic.pdfPDFMemberspendingprivate fileOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 660.8611450195312,
+        "bottom": 779.9722595214844,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "BUTTON",
+        "label": "Link",
+        "role": "resource-create-link",
+        "width": 75.45555877685547,
+        "height": 36,
+        "top": 374.7778015136719,
+        "bottom": 410.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Text",
+        "role": "resource-create-text",
+        "width": 76.43333435058594,
+        "height": 36,
+        "top": 374.7778015136719,
+        "bottom": 410.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "File",
+        "role": "resource-create-file",
+        "width": 71.11111450195312,
+        "height": 36,
+        "top": 374.7778015136719,
+        "bottom": 410.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Import starter pack",
+        "role": "resource-import-pack",
+        "width": 182.8000030517578,
+        "height": 36,
+        "top": 422.7778015136719,
+        "bottom": 458.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About resource storage",
+        "role": "resource-storage-note-toggle",
+        "width": 42,
+        "height": 36,
+        "top": 422.7778015136719,
+        "bottom": 458.7778015136719,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Search resources",
+        "role": "resource-search-input",
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 133.93333435058594,
+        "bottom": 179.3555564880371,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource type",
+        "role": "resource-type-filter",
+        "width": 166,
+        "height": 44,
+        "top": 203.35556030273438,
+        "bottom": 247.35556030273438,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource visibility",
+        "role": "resource-visibility-filter",
+        "width": 166,
+        "height": 44,
+        "top": 203.35556030273438,
+        "bottom": 247.35556030273438,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource status",
+        "role": "resource-status-filter",
+        "width": 166,
+        "height": 44,
+        "top": 259.3555603027344,
+        "bottom": 303.3555603027344,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Link",
+        "role": "resource-create-link",
+        "width": 75.45555877685547,
+        "height": 36,
+        "top": 374.7778015136719,
+        "bottom": 410.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Text",
+        "role": "resource-create-text",
+        "width": 76.43333435058594,
+        "height": 36,
+        "top": 374.7778015136719,
+        "bottom": 410.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "File",
+        "role": "resource-create-file",
+        "width": 71.11111450195312,
+        "height": 36,
+        "top": 374.7778015136719,
+        "bottom": 410.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Import starter pack",
+        "role": "resource-import-pack",
+        "width": 182.8000030517578,
+        "height": 36,
+        "top": 422.7778015136719,
+        "bottom": 458.7778015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About resource storage",
+        "role": "resource-storage-note-toggle",
+        "width": 42,
+        "height": 36,
+        "top": 422.7778015136719,
+        "bottom": 458.7778015136719,
+        "disabled": false
+      }
+    ]
+  }
+}

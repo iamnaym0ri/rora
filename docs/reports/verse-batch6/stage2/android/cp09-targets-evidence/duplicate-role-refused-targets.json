@@ -1,0 +1,221 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:09:20.880Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "cp-prototype",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": -417.4222412109375,
+        "bottom": -373.4222412109375,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": null,
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": -323.4222412109375,
+        "bottom": -278.0000190734863,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 48.71111297607422,
+        "top": -132,
+        "bottom": -83.28888702392578,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 48.71111297607422,
+        "top": -83.28889465332031,
+        "bottom": -34.577781677246094,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 48.71111297607422,
+        "top": -34.57777786254883,
+        "bottom": 14.13333511352539,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 48.71111297607422,
+        "top": 70.13333129882812,
+        "bottom": 118.84444427490234,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 48.71111297607422,
+        "top": 118.84444427490234,
+        "bottom": 167.55555725097656,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 48.71111297607422,
+        "top": 223.55555725097656,
+        "bottom": 272.2666702270508,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 71.21111297607422,
+        "top": 272.26666259765625,
+        "bottom": 343.47777557373047,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 71.21111297607422,
+        "top": 343.477783203125,
+        "bottom": 414.6888961791992,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 48.71111297607422,
+        "top": 414.68890380859375,
+        "bottom": 463.40001678466797,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 48.71111297607422,
+        "top": 463.4000244140625,
+        "bottom": 512.1111373901367,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 48.71111297607422,
+        "top": 568.1111450195312,
+        "bottom": 616.8222579956055,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 344,
+        "height": 71.21111297607422,
+        "top": 616.822265625,
+        "bottom": 688.0333786010742,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save role",
+        "role": null,
+        "width": 107.52222442626953,
+        "height": 48,
+        "top": 776.0333251953125,
+        "bottom": 824.0333251953125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove role",
+        "role": null,
+        "width": 113.67222595214844,
+        "height": 48,
+        "top": 776.0333251953125,
+        "bottom": 824.0333251953125,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": -417.4222412109375,
+        "bottom": -373.4222412109375,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": null,
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": -323.4222412109375,
+        "bottom": -278.0000190734863,
+        "disabled": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+✖ Reader composer native Back closes a clean draft through the existing transition (4.8243ms)
+✖ Reader composer native Back keeps a dirty draft behind the existing guard (0.8108ms)
+✖ Reader composer native Back is absorbed while publication is pending (0.7698ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.2855
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.readerComposeBack.test.mjs:15:1
+✖ Reader composer native Back closes a clean draft through the existing transition (4.8243ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at Object.back (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.readerComposeBack.test.mjs:13:72)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.readerComposeBack.test.mjs:15:114)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.readerComposeBack.test.mjs:16:1
+✖ Reader composer native Back keeps a dirty draft behind the existing guard (0.8108ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at Object.back (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.readerComposeBack.test.mjs:13:72)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.readerComposeBack.test.mjs:16:119)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.readerComposeBack.test.mjs:17:1
+✖ Reader composer native Back is absorbed while publication is pending (0.7698ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at Object.back (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.readerComposeBack.test.mjs:13:72)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.readerComposeBack.test.mjs:17:126)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

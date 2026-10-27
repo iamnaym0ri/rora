@@ -1,0 +1,63 @@
+✖ Setup launches an editor with a return origin; returning restores the task and consumes that origin (140.9114ms)
+✖ Resource Back returns to Setup without a library stop (85.6049ms)
+✔ Resource Back leaves edit for detail (68.2069ms)
+✔ Resource Back preserves pending/draft guards (busy=true, dirty=false) (55.2616ms)
+✔ Resource Back preserves pending/draft guards (busy=false, dirty=true) (56.4449ms)
+✔ Resource Back preserves pending/draft guards (busy=false, dirty=false) (48.0076ms)
+✔ S2-28 CHANNEL_FIELD_INVALID is a refusal with the server reason, never saved (0.7277ms)
+✔ S2-28 declared kind values and default stay in the server vocabulary (1.0446ms)
+✔ S2-28 declared writePolicy values and default stay in the server vocabulary (0.1695ms)
+✔ S2-28 declared readPolicy values and default stay in the server vocabulary (0.3753ms)
+✔ S2-28 declared postingMode values and default stay in the server vocabulary (0.1744ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 842.1496
+
+✖ failing tests:
+
+test at tests\contracts\verseCommandPanel.cp09-fixes.test.mjs:8:1
+✖ Setup launches an editor with a return origin; returning restores the task and consumes that origin (140.9114ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'first-reference'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-fixes.test.mjs:21:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'first-reference',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp09-fixes.test.mjs:29:39
+✖ Resource Back returns to Setup without a library stop (85.6049ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-fixes.test.mjs:38:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

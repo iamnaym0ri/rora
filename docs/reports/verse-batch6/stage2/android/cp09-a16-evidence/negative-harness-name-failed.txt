@@ -1,0 +1,240 @@
+✖ CP07-IOS-CURATOR-01: profile 422, favourites 503 keep independent outcomes (112.8669ms)
+✖ CP07-IOS-CURATOR-01: profile 503, favourites 422 keep independent outcomes (64.143ms)
+✖ CP07-IOS-CURATOR-01: profile 403, favourites 200 keep independent outcomes (57.6573ms)
+✖ CP07-IOS-CURATOR-01: profile 200, favourites 422 keep independent outcomes (58.5047ms)
+✖ CP07-IOS-CURATOR-01: profile 200, favourites 503 keep independent outcomes (61.5977ms)
+✖ CP07-IOS-CURATOR-01: profile 503, favourites 200 keep independent outcomes (66.7555ms)
+✖ CP07-IOS-CURATOR-01: profile 408, favourites 503 keep independent outcomes (68.2957ms)
+✖ CP07-IOS-CURATOR-01: profile 422, favourites 422 keep independent outcomes (56.2741ms)
+✖ CP07-IOS-CURATOR-01: profile 200, favourites 200 keep independent outcomes (65.4425ms)
+✖ CP07-IOS-HUB-SCROLL-01: phone heading entry (182.5464ms)
+✔ CP07-IOS-HUB-SCROLL-01: desktop surface entry (68.55ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1197.9904
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 422, favourites 503 keep independent outcomes (112.8669ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/reader/useReaderRuntime.js: unique executable saveCurator
+  
+  0 !== 1
+  
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:11:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 503, favourites 422 keep independent outcomes (64.143ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/reader/useReaderRuntime.js: unique executable saveCurator
+  
+  0 !== 1
+  
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:11:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 403, favourites 200 keep independent outcomes (57.6573ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/reader/useReaderRuntime.js: unique executable saveCurator
+  
+  0 !== 1
+  
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:11:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 200, favourites 422 keep independent outcomes (58.5047ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/reader/useReaderRuntime.js: unique executable saveCurator
+  
+  0 !== 1
+  
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:11:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 200, favourites 503 keep independent outcomes (61.5977ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/reader/useReaderRuntime.js: unique executable saveCurator
+  
+  0 !== 1
+  
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:11:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 503, favourites 200 keep independent outcomes (66.7555ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/reader/useReaderRuntime.js: unique executable saveCurator
+  
+  0 !== 1
+  
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:11:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 408, favourites 503 keep independent outcomes (68.2957ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/reader/useReaderRuntime.js: unique executable saveCurator
+  
+  0 !== 1
+  
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:11:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 422, favourites 422 keep independent outcomes (56.2741ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/reader/useReaderRuntime.js: unique executable saveCurator
+  
+  0 !== 1
+  
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:11:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 200, favourites 200 keep independent outcomes (65.4425ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/reader/useReaderRuntime.js: unique executable saveCurator
+  
+  0 !== 1
+  
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:11:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:34:39
+✖ CP07-IOS-HUB-SCROLL-01: phone heading entry (182.5464ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'surface'
+  - 'heading'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:39:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'surface',
+    expected: 'heading',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

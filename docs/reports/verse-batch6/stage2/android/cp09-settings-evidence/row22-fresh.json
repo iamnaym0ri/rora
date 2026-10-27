@@ -1,0 +1,120 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:13:39.002Z",
+  "ok": true,
+  "pid": "19989",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_0_\" tabindex=\"-1\">Active invite links</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nActive invite links\nEvery link this Verse has minted, newest first. Revoking one is immediate and cannot be undone — anyone still holding it simply stops being able to join.\nABCDEFstate: revokeduses: 0\n<last 6 characters of the token>state: activeexpires: 2026-11-02T09:00:00.000Zuses: 0\nRevoke link",
+    "requests": [
+      {
+        "url": "/verses/71/invites",
+        "method": "post",
+        "body": {
+          "expires_in_days": 7
+        },
+        "response": {
+          "id": 1002,
+          "token_tail": "ABCDEF",
+          "invite_url": "https://fixture.invalid/join/TEST",
+          "inbox_emitted": false
+        }
+      },
+      {
+        "url": "/verses/71/invites",
+        "method": "get",
+        "response": {
+          "invites": [
+            {
+              "id": 1002,
+              "token_tail": "ABCDEF",
+              "status": "active",
+              "revocable": true,
+              "use_count": 0
+            },
+            {
+              "id": 1001,
+              "token_tail": "<last 6 characters of the token>",
+              "status": "active",
+              "revocable": true,
+              "created_by": 7,
+              "created_at": "2026-10-26T09:00:01.001Z",
+              "expires_at": "2026-11-02T09:00:00.000Z",
+              "max_uses": null,
+              "use_count": 0,
+              "created_by_name": null,
+              "created_by_username": null
+            }
+          ]
+        }
+      },
+      {
+        "url": "/verses/71/invites/id/1002",
+        "method": "delete",
+        "response": {
+          "revoked": true
+        }
+      },
+      {
+        "url": "/verses/71/invites",
+        "method": "get",
+        "response": {
+          "invites": [
+            {
+              "id": 1002,
+              "token_tail": "ABCDEF",
+              "status": "revoked",
+              "revocable": false,
+              "use_count": 0
+            },
+            {
+              "id": 1001,
+              "token_tail": "<last 6 characters of the token>",
+              "status": "active",
+              "revocable": true,
+              "created_by": 7,
+              "created_at": "2026-10-26T09:00:01.001Z",
+              "expires_at": "2026-11-02T09:00:00.000Z",
+              "max_uses": null,
+              "use_count": 0,
+              "created_by_name": null,
+              "created_by_username": null
+            }
+          ]
+        }
+      },
+      {
+        "url": "/verses/71/invites",
+        "method": "get",
+        "response": {
+          "invites": [
+            {
+              "id": 1002,
+              "token_tail": "ABCDEF",
+              "status": "revoked",
+              "revocable": false,
+              "use_count": 0
+            },
+            {
+              "id": 1001,
+              "token_tail": "<last 6 characters of the token>",
+              "status": "active",
+              "revocable": true,
+              "created_by": 7,
+              "created_at": "2026-10-26T09:00:01.001Z",
+              "expires_at": "2026-11-02T09:00:00.000Z",
+              "max_uses": null,
+              "use_count": 0,
+              "created_by_name": null,
+              "created_by_username": null
+            }
+          ]
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

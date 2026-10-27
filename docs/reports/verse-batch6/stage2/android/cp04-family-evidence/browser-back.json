@@ -1,0 +1,19 @@
+{
+  "memberId": "9",
+  "query": "Member persona",
+  "focused": "9",
+  "requests": [
+    {
+      "url": "/verses/71/members",
+      "method": "get",
+      "params": {
+        "include_historical": "true"
+      }
+    },
+    {
+      "url": "/verses/71/roles",
+      "method": "get"
+    }
+  ],
+  "errors": []
+}

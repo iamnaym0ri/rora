@@ -1,0 +1,21 @@
+✔ Image read 503 remains unknown until explicit successful retry (158.3721ms)
+✔ Image read 404 remains unknown until explicit successful retry (45.2468ms)
+✔ Image read 403 remains unknown until explicit successful retry (24.6777ms)
+✔ Image read 429 remains unknown until explicit successful retry (30.101ms)
+✔ Image read network remains unknown until explicit successful retry (28.5284ms)
+✔ Malformed successful read is not an empty set: {} (20.2338ms)
+✔ Malformed successful read is not an empty set: {"showcase":null} (19.1789ms)
+✔ Malformed successful read is not an empty set: {"showcase":[]} (15.1732ms)
+✔ Malformed successful read is not an empty set: {"showcase":"unknown"} (16.2639ms)
+✔ An explicit valid empty image envelope is empty, not a read failure (16.6816ms)
+✔ Lifecycle request names its action: verse.leave (0.3528ms)
+✔ Lifecycle request names its action: verse.archive (0.1233ms)
+✔ Unchanged confirmation callers retain their prior defaults (0.1146ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 819.1759

@@ -1,0 +1,271 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:46:39.132Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+        "role": null,
+        "width": 348,
+        "height": 100,
+        "top": -486.3555603027344,
+        "bottom": -386.3555603027344,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Choose a roomrevisedWelcomeCommunityMediaSynthetic private room",
+        "role": "control-surface-subject-select",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": -267.5333251953125,
+        "bottom": -223.5333251953125,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Name",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 45.42222213745117,
+        "top": -105.93333435058594,
+        "bottom": -60.511112213134766,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Slug",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 45.42222213745117,
+        "top": 12.288888931274414,
+        "bottom": 57.711111068725586,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Topic",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 45.42222213745117,
+        "top": 130.5111083984375,
+        "bottom": 175.93333053588867,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Kind",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 248.73333740234375,
+        "bottom": 292.73333740234375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Who can post",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 365.5333557128906,
+        "bottom": 409.5333557128906,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Who can read",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 482.3333435058594,
+        "bottom": 526.3333435058594,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Posting mode",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 599.1333618164062,
+        "bottom": 643.1333618164062,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create channel",
+        "role": "control-surface-submit",
+        "width": 152.35556030273438,
+        "height": 45.42222213745117,
+        "top": 689.844482421875,
+        "bottom": 735.2667045593262,
+        "disabled": true
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Choose a roomrevisedWelcomeCommunityMediaSynthetic private room",
+        "role": "control-surface-subject-select",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": -267.5333251953125,
+        "bottom": -223.5333251953125,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Name",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 45.42222213745117,
+        "top": -105.93333435058594,
+        "bottom": -60.511112213134766,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Slug",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 45.42222213745117,
+        "top": 12.288888931274414,
+        "bottom": 57.711111068725586,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Topic",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 45.42222213745117,
+        "top": 130.5111083984375,
+        "bottom": 175.93333053588867,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Kind",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 248.73333740234375,
+        "bottom": 292.73333740234375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Who can post",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 365.5333557128906,
+        "bottom": 409.5333557128906,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Who can read",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 482.3333435058594,
+        "bottom": 526.3333435058594,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Posting mode",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 599.1333618164062,
+        "bottom": 643.1333618164062,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create channel",
+        "role": "control-surface-submit",
+        "width": 152.35556030273438,
+        "height": 45.42222213745117,
+        "top": 689.844482421875,
+        "bottom": 735.2667045593262,
+        "disabled": true
+      }
+    ]
+  }
+}

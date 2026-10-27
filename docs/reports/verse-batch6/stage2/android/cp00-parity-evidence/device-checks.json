@@ -1,0 +1,23 @@
+{
+  "reader": [
+    {
+      "layout": "night-margins",
+      "restoredGeometryEqual": true,
+      "scaledTextNotSuppressed": true,
+      "target44AndOuterZero": true
+    },
+    {
+      "layout": "reading-room-0",
+      "restoredGeometryEqual": true,
+      "scaledTextNotSuppressed": true,
+      "target44AndOuterZero": true
+    },
+    {
+      "layout": "broadsheet-0",
+      "restoredGeometryEqual": true,
+      "scaledTextNotSuppressed": true,
+      "target44AndOuterZero": true
+    }
+  ],
+  "hubAndShowcaseNativeBackPass": true
+}

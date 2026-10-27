@@ -1,0 +1,15 @@
+{
+  "source": "Inherited read-only verse-b6-de-data.json",
+  "sha256": "5211c13ba41704c0907eb48055da8c9a211d80a946df44a22bca00a954852b3b",
+  "selected": [
+    "broadsheet-0",
+    "foundry-stage-forward-rail",
+    "foundry-switchboard",
+    "gallery-cabinet-whitecube-owner-v2",
+    "gallery-homerail-whitecube-owner-v2",
+    "reading-room-0"
+  ],
+  "outputSha256": "3b48e45d3f1d9a0cddf2dac30d6ca25597369f65c26948ac444de9944ffd38c4",
+  "syntheticAccount": 1001,
+  "adapter": "deny-default; no real API requests"
+}

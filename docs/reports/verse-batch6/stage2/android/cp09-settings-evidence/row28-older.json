@@ -1,0 +1,186 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:53:15.368Z",
+  "ok": true,
+  "pid": "3064",
+  "value": {
+    "route": "/verse/71",
+    "active": "<button type=\"button\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg> Load older reports</button>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nReports\nReports\nRestricted channels\nStatus\nopen\nreviewing\nescalated\nresolved\ndismissed\nAll\nPrice list\nOther\nopen\nAnother Lay\nOther\nopen\nLoad older reports",
+    "requests": [
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        },
+        "response": {
+          "available": true,
+          "reports": [
+            {
+              "id": 7,
+              "verse_id": 71,
+              "target_type": "resource",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "00000000-0000-4000-8000-000000000001",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T16:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "resource_snapshot": {
+                "title": "Price list",
+                "resourceType": "pdf"
+              },
+              "target_summary": {
+                "kind": "resource",
+                "title": "Price list"
+              }
+            }
+          ],
+          "nextCursor": "1"
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "limit": 25
+        },
+        "response": {
+          "available": true,
+          "reports": [
+            {
+              "id": 7,
+              "verse_id": 71,
+              "target_type": "resource",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "00000000-0000-4000-8000-000000000001",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T16:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "resource_snapshot": {
+                "title": "Price list",
+                "resourceType": "pdf"
+              },
+              "target_summary": {
+                "kind": "resource",
+                "title": "Price list"
+              }
+            }
+          ],
+          "nextCursor": "1"
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "limit": 25
+        },
+        "response": {
+          "available": true,
+          "reports": [
+            {
+              "id": 7,
+              "verse_id": 71,
+              "target_type": "resource",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "00000000-0000-4000-8000-000000000001",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T16:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "resource_snapshot": {
+                "title": "Price list",
+                "resourceType": "pdf"
+              },
+              "target_summary": {
+                "kind": "resource",
+                "title": "Price list"
+              }
+            }
+          ],
+          "nextCursor": "1"
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "limit": 25,
+          "cursor": "1"
+        },
+        "response": {
+          "available": true,
+          "reports": [
+            {
+              "id": 6,
+              "verse_id": 71,
+              "target_type": "verse",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T15:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "verse",
+                "name": "Another Lay"
+              }
+            }
+          ],
+          "nextCursor": "2"
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

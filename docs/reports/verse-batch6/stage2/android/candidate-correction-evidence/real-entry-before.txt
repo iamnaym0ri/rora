@@ -1,0 +1,170 @@
+✖ real entry without builder_config opens the current raw canonical statement (330.9982ms)
+✖ unchanged Save is disabled and a direct handler call creates no draft, key or request (226.0145ms)
+✖ edited text uses compiled response, then survives reopen and fresh entry (283.6717ms)
+✖ edited blank uses compiled response, then survives reopen and fresh entry (269.3945ms)
+✖ blank canonical entry stays blank rather than the description fallback (219.6707ms)
+✖ Design update applies compiled manifest and never imports stale frozen builder_config (187.5597ms)
+✖ response canonical value wins over both request and stale column (253.7638ms)
+✔ uncertainty retains draft and key; only explicit retry reads status then resends the same request (377.6766ms)
+✖ missing canonical response retains the key and refuses a false saved receipt (216.8983ms)
+✔ restored unsaved draft is not replaced by a refreshed canonical projection (252.6464ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 2
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2946.2965
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.statementRealEntry.test.mjs:85:1
+✖ real entry without builder_config opens the current raw canonical statement (330.9982ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - 'Current canonical statement'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.statementRealEntry.test.mjs:86:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'Current canonical statement',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.statementRealEntry.test.mjs:88:1
+✖ unchanged Save is disabled and a direct handler call creates no draft, key or request (226.0145ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.statementRealEntry.test.mjs:89:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.statementRealEntry.test.mjs:92:56
+✖ edited text uses compiled response, then survives reopen and fresh entry (283.6717ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Current canonical statement'
+  - 'Edited canonical statement'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.statementRealEntry.test.mjs:95:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Current canonical statement',
+    expected: 'Edited canonical statement',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.statementRealEntry.test.mjs:92:56
+✖ edited blank uses compiled response, then survives reopen and fresh entry (269.3945ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Current canonical statement'
+  - ''
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.statementRealEntry.test.mjs:95:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Current canonical statement',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.statementRealEntry.test.mjs:100:1
+✖ blank canonical entry stays blank rather than the description fallback (219.6707ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.statementRealEntry.test.mjs:101:74)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.statementRealEntry.test.mjs:103:1
+✖ Design update applies compiled manifest and never imports stale frozen builder_config (187.5597ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'FROZEN stale value'
+  - 'After Design save'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.statementRealEntry.test.mjs:105:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'FROZEN stale value',
+    expected: 'After Design save',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.statementRealEntry.test.mjs:109:1
+✖ response canonical value wins over both request and stale column (253.7638ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Requested statement'
+  - 'Server canonical value'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.statementRealEntry.test.mjs:111:26)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Requested statement',
+    expected: 'Server canonical value',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.statementRealEntry.test.mjs:122:1
+✖ missing canonical response retains the key and refuses a false saved receipt (216.8983ms)
+  TypeError: Cannot read properties of undefined (reading 'attempt')
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.statementRealEntry.test.mjs:124:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

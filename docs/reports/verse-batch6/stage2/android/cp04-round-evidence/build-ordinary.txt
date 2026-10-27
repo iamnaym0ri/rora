@@ -1,0 +1,48 @@
+BUILD worktree=C:/rw/main-b4 head=f87998ecadba dirtySrcFiles=0 tag=cp04-family
+
+> rora-frontend@0.0.0 build:mobile
+> node scripts/mobile/build.mjs
+
+
+> backend-logic@1.0.0 test:command-panel-phase2
+> node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs
+
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Sheet elimination census — 13 registered, 8 removed, 0 still to move (none), 10 retained for the Verse runtime
+PASS all seven catalog recipes satisfy declared section and control supply
+PASS every recipe declares the four Phase 2 structured value kinds
+PASS declared-but-unsupplied sections fail the build gate
+PASS a hypothetical eighth recipe configures a working panel without panel edits
+PASS a synthetic eighth recipe declares a working control surface with no panel edits
+PASS the frontend preserves request filters and scopes each surface to referenced sources
+PASS Channel Hub declares selectable room and nested channel targets
+PASS Channel Hub editor commands remain selectable without a route target
+PASS a control declaring a section makes that section embedded for that recipe only
+PASS a control surface naming something that does not exist fails the build
+PASS the declared confirmation vocabulary matches the panel's catalogue exactly
+PASS pre-v2 manifests keep platform scopes and their declared account adapter
+PASS section resolution fails closed without actor and insider facts
+PASS the full certification matrix remains 3,024 generated / 1,008 mountable
+PASS retired recipes remain covered by the same supply gate
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'C:\commands\commandConfirmation.js'
+    at readFileSync (node:fs:440:20)
+    at read (file:///C:/rw/main-b4/backend-logic/tests/commandPanelFreeze/destinations.mjs:40:29)
+    at reachableBodies (file:///C:/rw/main-b4/backend-logic/tests/commandPanelFreeze/destinations.mjs:307:18)
+    at analyseComponent (file:///C:/rw/main-b4/backend-logic/tests/commandPanelFreeze/destinations.mjs:333:21)
+    at buildDestinationBehaviour (file:///C:/rw/main-b4/backend-logic/tests/commandPanelFreeze/destinations.mjs:384:23)
+    at buildInventory (file:///C:/rw/main-b4/backend-logic/tests/commandPanelFreeze/inventory.mjs:131:21)
+    at file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:603:21
+    at check (file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:34:3)
+    at file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:602:1 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\commands\\commandConfirmation.js'
+}
+
+Node.js v24.11.1
+BUILD FAILED at build:mobile (freeze gate, vite or bundle guard)

@@ -1,0 +1,19 @@
+✔ room and channel reads compare every submitted field, including a leftover submitting operation (1.6154ms)
+✔ room/channel retry reads first, resends exact payload once, and reads after a D conflict (0.9634ms)
+✔ failed status read, changed account and other Verse never resend (0.4953ms)
+✔ archive checks active list; invite creation lists without minting or recovering a secret (0.477ms)
+✔ an archive still present in the active list is unconfirmed; empty DELETE body is not a match (0.3514ms)
+✔ report recovery distinguishes another actor and never asserts a content effect (0.7148ms)
+✔ report missing is a finished unknown outcome; unavailable 404 is not missing (0.5551ms)
+✔ report status-first explicit retry returns replay or conflict; remove effect stays partial (0.9368ms)
+✔ S2-15 decision null summary preserves the loaded target, status words never invent a role (0.3907ms)
+✔ real surface recovery settles legacy submitting row and uses scoped success copy (112.9717ms)
+✔ real surface legacy unsupported row has an explicit unconfirmed exit, never a false success (44.4126ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 521.041

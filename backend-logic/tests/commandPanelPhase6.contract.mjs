@@ -19,9 +19,9 @@
 // policies — never a restatement of what they are supposed to do.
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
   BUILT_IN_ROLE_BUNDLES,
@@ -58,9 +58,9 @@ import { canModerateTrace } from "../verseArch/presenceTrace/presenceTracePolicy
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../..");
-const client = await import(resolve(REPO_ROOT, "rora-frontend/src/commands/verseAuthority.js"));
-const confirmation = await import(resolve(REPO_ROOT, "rora-frontend/src/commands/commandConfirmation.js"));
-const panelContract = await import(resolve(REPO_ROOT, "rora-frontend/src/commands/commandPanelContract.js"));
+const client = await import(pathToFileURL(resolve(REPO_ROOT, "rora-frontend/src/commands/verseAuthority.js")).href);
+const confirmation = await import(pathToFileURL(resolve(REPO_ROOT, "rora-frontend/src/commands/commandConfirmation.js")).href);
+const panelContract = await import(pathToFileURL(resolve(REPO_ROOT, "rora-frontend/src/commands/commandPanelContract.js")).href);
 
 let passed = 0;
 const failures = [];
@@ -182,16 +182,24 @@ await test("[definition] a bundle claiming an owner-exclusive capability is reje
 });
 
 await test("[definition] every rejection reason the authoring surface can receive has copy", async () => {
-  const source = await import(resolve(REPO_ROOT, "rora-frontend/src/blocks/features/commandPanelMembersSection.jsx"))
+  const source = await import(pathToFileURL(resolve(REPO_ROOT, "rora-frontend/src/blocks/features/commandPanelMembersSection.jsx")).href)
     .then(() => null).catch(() => null);
   // The component cannot be imported under plain node (JSX), so the copy table
   // is read from source. A reason with no copy renders its raw code at a user.
-  const text = readFileSync(
-    resolve(REPO_ROOT, "rora-frontend/src/blocks/features/commandPanelMembersSection.jsx"), "utf8");
+  // VERSE-B6S2 CP03-FREEZE-04: the members split moved the authoring surface
+  // into task pages and a shared governance module, so the copy is read from
+  // all three. The demand is unchanged: one sentence per reason. A role save
+  // refused with `rejectedRoles[].reason` otherwise shows only the server's
+  // generic sentence (finding CP04-ROLES-COPY-01, android).
+  const text = [
+    "rora-frontend/src/blocks/features/commandPanelMembersSection.jsx",
+    "rora-frontend/src/commands/memberGovernance.js",
+    "rora-frontend/src/commands/pages/CommandRolesPage.jsx",
+  ].map((file) => resolve(REPO_ROOT, file)).filter((file) => existsSync(file))
+    .map((file) => readFileSync(file, "utf8")).join("\n");
   void source;
-  for (const reason of Object.values(CUSTOM_ROLE_REJECTION)) {
-    assert.ok(text.includes(`${reason}:`), `no owner-facing copy for rejection "${reason}"`);
-  }
+  const uncopied = Object.values(CUSTOM_ROLE_REJECTION).filter((reason) => !text.includes(`${reason}:`));
+  assert.deepEqual(uncopied, [], `no owner-facing copy for rejection ${uncopied.map((r) => `"${r}"`).join(", ")}`);
 });
 
 await test("[definition] the read floor drops a bundle it cannot believe, and never throws", () => {
@@ -495,7 +503,13 @@ await test("[tier] member and visitor shells expose only audience sections", () 
     canActor: (capability) => capability === VERSE_CAPABILITY.RESOURCES_VIEW,
   });
   assert.deepEqual(member.map((section) => section.key), ["overview", "resources"]);
-  assert.deepEqual(member.map((section) => section.label), ["You & this Verse", "Your resources"]);
+  // VERSE-B6S2 CP-05 (owner O4, LG-ALL-AUD-05; android 727e5d6c): the member's
+  // resources section is the Verse's SHARED shelf, and members don't contribute
+  // to it here (a member's create is refused, I-PG P7), so "Your resources" was
+  // untrue. Either label passes; nothing else in the shell may change.
+  const memberLabels = member.map((section) => section.label);
+  assert.ok(JSON.stringify(memberLabels) === JSON.stringify(["You & this Verse", "Resources"])
+    || JSON.stringify(memberLabels) === JSON.stringify(["You & this Verse", "Your resources"]), JSON.stringify(memberLabels));
   assert.ok(member.every((section) => section.groups.length === 0));
 
   const visitor = panelContract.resolveAudienceCommandPanelSections({
@@ -513,13 +527,49 @@ await test("[tier] recipe opt-out cannot suppress the audience shell or Exit", (
   const audience = readFileSync(
     resolve(REPO_ROOT, "rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx"), "utf8");
   assert.ok(panel.includes("if (!panelEnabled && panelTier === PANEL_TIER.OPERATOR)"));
-  assert.ok(panel.includes("const showSectionControls = panelTier === PANEL_TIER.OPERATOR"));
+  // VERSE-B6S2 CP-04 (S2-17): the section controls also open for a member who
+  // may report, so the declared member report entry (showcase:report-wall)
+  // renders; each control still needs its own emitted command. Only that one
+  // widening is accepted; the operator-tier opt-out above is unchanged.
+  assert.ok(panel.includes("const showSectionControls = panelTier === PANEL_TIER.OPERATOR")
+    || panel.includes("const showSectionControls = (panelTier === PANEL_TIER.OPERATOR || can(actor, VERSE_CAPABILITY.MODERATION_REPORT))"));
   assert.ok(panel.includes('data-role="command-panel-exit-verse"'));
   assert.ok(panel.includes("resolveAudienceCommandPanelSections"));
   assert.ok(audience.includes('axios.post("/rora/main/verses/leave"'));
-  assert.ok(audience.includes('axios.post(`/verses/${encodeURIComponent(String(verseId))}/archive`)'));
   assert.ok(audience.includes("await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_LEAVE"));
-  assert.ok(audience.includes("await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE"));
+  // VERSE-B6S2 CP05-PHASE6-01 (android #909, O6): Archive moved out of the audience
+  // file into the Danger zone page the audience panel mounts. Either shape passes;
+  // the new one is read for its OWNER GATE, not just its path: the page returns
+  // null for anyone but the canonical owner BEFORE it renders, its archived-list
+  // read is enabled only for that owner, and Archive is confirmed, then posted.
+  const lifecyclePath = resolve(REPO_ROOT, "rora-frontend/src/commands/pages/CommandVerseLifecyclePage.jsx");
+  const lifecycle = existsSync(lifecyclePath) ? readFileSync(lifecyclePath, "utf8") : "";
+  const ownerGatedLifecycle = (src) => {
+    const gate = src.indexOf("if (!actor?.isCanonicalOwner) return null;");
+    const render = src.indexOf("return <div");
+    return gate !== -1 && render !== -1 && gate < render
+      && /useCommandRead\([\s\S]{0,400}?actor\?\.isCanonicalOwner === true && open/.test(src)
+      && src.includes("await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE")
+      && src.includes("axios.post(`/verses/${encodeURIComponent(String(id))}/archive`)");
+  };
+  const archiveInAudience = audience.includes('axios.post(`/verses/${encodeURIComponent(String(verseId))}/archive`)')
+    && audience.includes("await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE");
+  const archiveInOwnerPage = audience.includes("<CommandVerseLifecyclePage") && ownerGatedLifecycle(lifecycle);
+  assert.ok(archiveInAudience || archiveInOwnerPage, "Archive is neither in the audience file nor in an owner-gated lifecycle page");
+  if (lifecycle) {
+    // A true absence still fails: no gate, or a gate after the render, or a read open to everyone.
+    const GUARD = "if (!actor?.isCanonicalOwner) return null;";
+    const withoutGuard = lifecycle.replace(GUARD, "");
+    assert.equal(ownerGatedLifecycle(withoutGuard), false);
+    // CP05-PHASE6-02 (iMac #916): the guard really moved AFTER the render (the
+    // earlier mutation only removed it again). Proven before it is used.
+    const guardAfterRender = `${withoutGuard}\n${GUARD}\n`;
+    assert.ok(guardAfterRender.indexOf(GUARD) > guardAfterRender.indexOf("return <div") && guardAfterRender.indexOf("return <div") !== -1,
+      "the after-render mutation must keep the guard, after the render");
+    assert.equal(guardAfterRender.split(GUARD).length - 1, 1);
+    assert.equal(ownerGatedLifecycle(guardAfterRender), false);
+    assert.equal(ownerGatedLifecycle(lifecycle.replace("actor?.isCanonicalOwner === true && open", "open")), false);
+  }
 });
 
 await test("[tier] a member-tier panel is not empty", () => {

@@ -1,0 +1,896 @@
+{
+  "reader-member-sections": [
+    {
+      "key": "overview",
+      "label": "You & this Verse"
+    },
+    {
+      "key": "resources",
+      "label": "Your resources"
+    },
+    {
+      "key": "members",
+      "label": "People"
+    }
+  ],
+  "reader-member-index": {
+    "headline": "You & this Verse",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 4,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "16": 4
+    },
+    "minFont": 16,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [],
+    "chars": 46,
+    "textNodes": 4,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "You & this Verse\nYour resources\nPeople\nExit Verse"
+  },
+  "reader-member-members": {
+    "headline": "People",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 10,
+    "smallTargetCount": 1,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 294,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 29,
+      "14": 8,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 14,
+    "monoSamples": [
+      "8",
+      "people",
+      "@",
+      "emarchetti",
+      "owner",
+      "noor",
+      "mod",
+      "ada",
+      "kenji",
+      "lena_o",
+      "priya",
+      "reader_guest",
+      "samr",
+      "banned"
+    ],
+    "upperTextCount": 5,
+    "upperSamples": [
+      "8",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "8",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "E",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "emarchetti",
+        "fs": 12
+      },
+      {
+        "s": "owner",
+        "fs": 12
+      },
+      {
+        "s": "N",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "noor",
+        "fs": 12
+      },
+      {
+        "s": "mod",
+        "fs": 12
+      },
+      {
+        "s": "A",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "ada",
+        "fs": 12
+      },
+      {
+        "s": "K",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "kenji",
+        "fs": 12
+      },
+      {
+        "s": "L",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "lena_o",
+        "fs": 12
+      },
+      {
+        "s": "P",
+        "fs": 12
+      }
+    ],
+    "chars": 181,
+    "textNodes": 38,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "People\n8 PEOPLE\nE\nE. Marchetti\n@emarchetti\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nR\nReader Guest\n@reader_guest\nS\nSam Rivers\n@samr\nBANNED"
+  },
+  "reader-member-members-kb-search": {
+    "fieldTop": 135,
+    "fieldBottom": 175,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "reader-member-members-detail-position": {
+    "rowTapY": 333.796875,
+    "previewBox": {
+      "x": 30,
+      "y": 189,
+      "width": 324,
+      "height": 329.375
+    }
+  },
+  "reader-member-members-detail": {
+    "headline": "People",
+    "pageHeight": 1045,
+    "screensTall": 1.3,
+    "interactiveCount": 13,
+    "smallTargetCount": 2,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 270,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "Portfolio",
+        "w": 48,
+        "h": 18,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 36,
+      "14": 9,
+      "20": 1,
+      "28": 1,
+      "13.1": 1,
+      "17.6": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 20,
+    "monoSamples": [
+      "@ada",
+      "member",
+      "Joined",
+      "Mar 1, 2026",
+      "What this person set up for themselves in this Ver",
+      "Report",
+      "8",
+      "people",
+      "@",
+      "emarchetti",
+      "owner",
+      "noor",
+      "mod",
+      "ada",
+      "kenji",
+      "lena_o",
+      "priya",
+      "reader_guest",
+      "samr",
+      "banned"
+    ],
+    "upperTextCount": 7,
+    "upperSamples": [
+      "member",
+      "Report",
+      "8",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "@ada",
+        "fs": 12
+      },
+      {
+        "s": "member",
+        "fs": 12
+      },
+      {
+        "s": "Joined",
+        "fs": 12
+      },
+      {
+        "s": "Mar 1, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Portfolio",
+        "fs": 12
+      },
+      {
+        "s": "What this person set up for themselves in this Ver",
+        "fs": 12
+      },
+      {
+        "s": "Report",
+        "fs": 12
+      },
+      {
+        "s": "8",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "E",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "emarchetti",
+        "fs": 12
+      },
+      {
+        "s": "owner",
+        "fs": 12
+      },
+      {
+        "s": "N",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "noor",
+        "fs": 12
+      },
+      {
+        "s": "mod",
+        "fs": 12
+      },
+      {
+        "s": "A",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "ada",
+        "fs": 12
+      }
+    ],
+    "chars": 383,
+    "textNodes": 49,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "People\nA\nAda Lindqvist\n@ada\nMEMBER\nJoined Mar 1, 2026\n×\nHere for the long reads and the margin notes.\nPortfolio\nWhat this person set up for themselves in this Verse. Messaging is deferred and is not exposed here.\nREPORT\n8 PEOPLE\nE\nE. Marchetti\n@emarchetti\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nR\nReader Guest\n@reader_guest\nS\nSam Rivers\n@samr\nBANNED"
+  },
+  "reader-member-members-report": {
+    "headline": null,
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 28,
+    "smallTargetCount": 4,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "×",
+        "w": 54,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Spam Harassment Hate Sexual content Violence Scam / fraud Of",
+        "w": 350,
+        "h": 37,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Cancel",
+        "w": 81,
+        "h": 36,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Send report",
+        "w": 118,
+        "h": 36,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "10": 30,
+      "12": 24,
+      "13": 12,
+      "15": 5,
+      "16": 1,
+      "24": 7,
+      "28": 1,
+      "22.4": 1,
+      "13.6": 3,
+      "12.5": 2,
+      "14.4": 2,
+      "13.5": 4,
+      "18.9": 1,
+      "15.5": 1
+    },
+    "minFont": 10,
+    "monoTextCount": 12,
+    "monoSamples": [
+      "Notes",
+      "4",
+      "1",
+      "0",
+      "2",
+      "Papers",
+      "·",
+      "Jun 20, 2026",
+      "ref",
+      "Featured",
+      "Essays",
+      "Members"
+    ],
+    "upperTextCount": 12,
+    "upperSamples": [
+      "Reason",
+      "Details (optional)",
+      "Notes",
+      "Papers",
+      "·",
+      "Jun 20, 2026",
+      "2",
+      "ref",
+      "Featured",
+      "Essays",
+      "1",
+      "Members"
+    ],
+    "tinyText": [
+      {
+        "s": "Reason",
+        "fs": 12.5
+      },
+      {
+        "s": "Details (optional)",
+        "fs": 12.5
+      },
+      {
+        "s": "Notes",
+        "fs": 10
+      },
+      {
+        "s": "Papers",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "Jun 20, 2026",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "1",
+        "fs": 12
+      },
+      {
+        "s": "min",
+        "fs": 12
+      },
+      {
+        "s": "4",
+        "fs": 10
+      },
+      {
+        "s": "1",
+        "fs": 10
+      },
+      {
+        "s": "0",
+        "fs": 10
+      },
+      {
+        "s": "1",
+        "fs": 10
+      },
+      {
+        "s": "0",
+        "fs": 10
+      },
+      {
+        "s": "0",
+        "fs": 10
+      },
+      {
+        "s": "2",
+        "fs": 10
+      },
+      {
+        "s": "Papers",
+        "fs": 10
+      },
+      {
+        "s": "·",
+        "fs": 10
+      },
+      {
+        "s": "Jun 20, 2026",
+        "fs": 10
+      },
+      {
+        "s": "·",
+        "fs": 10
+      }
+    ],
+    "chars": 1393,
+    "textNodes": 94,
+    "clipped": [],
+    "outside": [
+      {
+        "cls": "rd-chip",
+        "text": "Notes 1",
+        "left": 310,
+        "right": 392
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Literature 0",
+        "left": 400,
+        "right": 504
+      },
+      {
+        "cls": "lb",
+        "text": "Literature",
+        "left": 416,
+        "right": 475
+      },
+      {
+        "cls": "ct",
+        "text": "0",
+        "left": 482,
+        "right": 488
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Reports 0",
+        "left": 512,
+        "right": 605
+      },
+      {
+        "cls": "lb",
+        "text": "Reports",
+        "left": 528,
+        "right": 576
+      },
+      {
+        "cls": "ct",
+        "text": "0",
+        "left": 583,
+        "right": 589
+      },
+      {
+        "cls": "rd-chip",
+        "text": "Essays 2",
+        "left": 613,
+        "right": 702
+      }
+    ],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Report\n×\nReporting:\nAda Lindqvist\n. A verse moderator will review this.\nREASON\nSpam\nHarassment\nHate\nSexual content\nViolence\nScam / fraud\nOff-topic\nOther\nDETAILS (OPTIONAL)\nCancel\nSend report\nSkip to the archive\nThe Ink Archive\nArchive\nSaved\nReferences\nCurator\nMarginalia\nA quiet archive of essays, papers and the sources behind them.\nCurated by\nReader Guest\nNOTES\nReturn to the sources before revising.\nFeatured\nOpen Methods in Quiet Systems\nA short abstract introducing “Open Methods in Quiet Systems”.\nEvery archive keeps two kinds of memory: the record it publishes and the sources it can still point at. The reading measure of a long paragraph is the single clearest signal of whether a surface was designed for reading or for scanning, which is why this fixture carries a genuinely long paragraph rather than a placeholder sentence that would never exercise the line length at any viewport at all. A third paragraph…\nPapers\n·\nJun 20, 2026\n·\n1 min\nWorks\nAll\n4\nPapers\n1\nSources\n0\nNotes\n1\nLiterature\n0\nReports\n0\nEssays\n2\nPAPERS\n·\nJUN 20, 2026\n·\n2 REF\n·\nFEATURED\nOpen Methods in Quiet Systems\nA short abstract introducing “Open Methods in Quiet Systems”.\nE. Marchetti\n·\n1 min\n·\n 2\nESSAYS\n·\nJUN 20, 2026\n·\n1 REF\nMarginalia as Method\nA short abstract introducing “Marginalia as Method”.\nE. Marchetti\n·\n1 min\nNOTES\n·\nJUN 20, 2026\nNotes Toward a Reference Shelf\nA short abstract introducing “Notes Toward a Reference Shelf”.\nE. Marchetti\n·\n1 min\nESSAYS\n·\nJUN 20, 2026\n·\nMEMBERS\nFor Members Only\nA short abstract introducing “For Members Only”.\nE. Marchetti\n·\n1 min"
+  },
+  "reader-member-members-kb-report": {
+    "fieldTop": 280,
+    "fieldBottom": 376,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": 832,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "reader-member-members-report-close-lands-on": "verse",
+  "reader-member-members-invite-button": 0,
+  "reader-member-members-ms": 8187,
+  "reader-member-moderation-absent": true,
+  "reader-member-moderation-ms": 3,
+  "reader-member-resources": {
+    "headline": "Your resources",
+    "pageHeight": 866,
+    "screensTall": 1,
+    "interactiveCount": 6,
+    "smallTargetCount": 4,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 7,
+      "14": 2,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 7,
+    "monoSamples": [
+      "Sizes, dates and placements come from the files th",
+      "Resources added from your account in this Verse.",
+      "How we cite, date and title works.",
+      "Text note",
+      "Members",
+      "active",
+      "Oct 12, 2026"
+    ],
+    "upperTextCount": 4,
+    "upperSamples": [
+      "Resources added from your account in this Verse.",
+      "Text note",
+      "Members",
+      "active"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Resources added from your account in this Verse.",
+        "fs": 12
+      },
+      {
+        "s": "How we cite, date and title works.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      }
+    ],
+    "chars": 270,
+    "textNodes": 10,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      120
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Your resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nRESOURCES ADDED FROM YOUR ACCOUNT IN THIS VERSE.\nArchive style guide\nHow we cite, date and title works.\nTEXT NOTE\nMEMBERS\nACTIVE\nOct 12, 2026\nPick something to see its details and what you can do with it."
+  },
+  "reader-member-resources-detail-position": {
+    "detailBox": {
+      "x": 18,
+      "y": 606.1875,
+      "width": 348,
+      "height": 409.046875
+    },
+    "viewport": 832
+  },
+  "reader-member-resources-detail": {
+    "headline": "Your resources",
+    "pageHeight": 1045,
+    "screensTall": 1.3,
+    "interactiveCount": 7,
+    "smallTargetCount": 4,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 14,
+      "14": 6,
+      "20": 1,
+      "28": 2,
+      "12.8": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 12,
+    "monoSamples": [
+      "Sizes, dates and placements come from the files th",
+      "Resources added from your account in this Verse.",
+      "How we cite, date and title works.",
+      "Text note",
+      "Members",
+      "active",
+      "Oct 12, 2026",
+      "·",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated"
+    ],
+    "upperTextCount": 8,
+    "upperSamples": [
+      "Resources added from your account in this Verse.",
+      "Text note",
+      "Members",
+      "active",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Resources added from your account in this Verse.",
+        "fs": 12
+      },
+      {
+        "s": "How we cite, date and title works.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "Status",
+        "fs": 12
+      },
+      {
+        "s": "Moderation",
+        "fs": 12
+      },
+      {
+        "s": "Created",
+        "fs": 12
+      },
+      {
+        "s": "Updated",
+        "fs": 12
+      },
+      {
+        "s": "Verse library",
+        "fs": 12.8
+      }
+    ],
+    "chars": 370,
+    "textNodes": 24,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      120
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Your resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nRESOURCES ADDED FROM YOUR ACCOUNT IN THIS VERSE.\nArchive style guide\nHow we cite, date and title works.\nTEXT NOTE\nMEMBERS\nACTIVE\nOct 12, 2026\nArchive style guide\nText note · Members\nHow we cite, date and title works.\nSTATUS\nactive\nMODERATION\nclean\nCREATED\nOct 2, 2026\nUPDATED\nOct 12, 2026\nWhere it’s used\nVerse library"
+  },
+  "reader-member-resources-ms": 3248,
+  "reader-member-design-absent": true,
+  "reader-member-design-ms": 4,
+  "reader-member-recipe-absent": true,
+  "reader-member-recipe-ms": 3
+}

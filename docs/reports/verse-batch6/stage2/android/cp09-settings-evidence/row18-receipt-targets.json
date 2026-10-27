@@ -1,0 +1,61 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:33:03.953Z",
+  "ok": true,
+  "pid": "23086",
+  "value": {
+    "root": "v-sheet",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": "sheet-close",
+        "width": 53.755558013916016,
+        "height": 44,
+        "top": 585.86669921875,
+        "bottom": 629.86669921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": null,
+        "width": 71.61666870117188,
+        "height": 44,
+        "top": 719.2888793945312,
+        "bottom": 763.2888793945312,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": "sheet-close",
+        "width": 53.755558013916016,
+        "height": 44,
+        "top": 585.86669921875,
+        "bottom": 629.86669921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": null,
+        "width": 71.61666870117188,
+        "height": 44,
+        "top": 719.2888793945312,
+        "bottom": 763.2888793945312,
+        "disabled": false
+      }
+    ]
+  }
+}

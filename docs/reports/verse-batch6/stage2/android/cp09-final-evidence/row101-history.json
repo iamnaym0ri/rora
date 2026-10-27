@@ -1,0 +1,40 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:50:35.915Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "route": "/verse/71",
+    "active": "<summary>Over time</summary>",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nInsights\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nWhat's in this Verse\n0\nCHANNELS\n3\nMESSAGES\n1\nROOMS\nReports\n1\nREPORTS NEEDING YOU\n0\nREPORTS PASSED UP\n1\nREPORTS WAITING\n1\nREPORTS DEALT WITH\n0\nREPORTS BEING LOOKED AT\nPeople and activity\n1\nCHANNEL REQUESTS WAITING\n2\nREQUESTS TO JOIN A CHANNEL\nOct 26, 2026, 4:00 AM\nLAST TIME SOMETHING HAPPENED\n3\nPEOPLE HERE\n1\nPINNED ITEMS\n0\nLIKES ON POSTS\n0\nPOSTS\n1\nROOMS OPEN\nBy channel\nnone\n3\nMessages\n12\n1\nChannel requests waiting\n12\n2\nRequests to join a channel\n11\n1\nPinned items\nOver time\nRETAINED SINCE 10/26/2026, 7:00:00 AM\nRecorded activity\nRecorded activity\nActions per hour, counted in UTC\nNothing yet\n10/26/2026, 7:00:00 AM\nRecorded activity\nPeople active in each UTC hour; hours do not add up\nNothing yet\n10/26/2026, 7:00:00 AM\nWhat's in this Verse\nChannels\nValue recorded at each check\n0\n10/25/2026, 7:00:00 PM\nMessages\nValue recorded at each check\n3\n10/25/2026, 7:00:00 PM\nRooms\nValue recorded at each check\n1\n10/25/2026, 7:00:00 PM\nReports\nReports needing you\nValue recorded at each check\n1\n10/25/2026, 7:00:00 PM\nReports passed up\nValue recorded at each check\n0\n10/25/2026, 7:00:00 PM\nReports waiting\nValue recorded at each check\n1\n10/25/2026, 7:00:00 PM\nReports dealt with\nValue recorded at each check\n1\n10/25/2026, 7:00:00 PM\nReports being looked at\nValue recorded at each check\n0\n10/25/2026, 7:00:00 PM\nPeople and activity\nChannel requests waiting\nValue recorded at each check\n1\n10/25/2026, 7:00:00 PM\nRequests to join a channel\nValue recorded at each check\n2\n10/25/2026, 7:00:00 PM\nLast time something happened\nValue recorded at each check\n10/25/2026, 7:00:00 PM\nOct 26, 2026, 4:00 AM\nPeople here\nValue recorded at each check\n3\n10/25/2026, 7:00:00 PM\nPinned items\nValue recorded at each check\n1\n10/25/2026, 7:00:00 PM\nLikes on posts\nValue recorded at each check\n0\n10/25/2026, 7:00:00 PM\nPosts\nValue recorded at each check\n0\n10/25/2026, 7:00:00 PM\nRooms open\nValue recorded at each check\n1\n10/25/2026, 7:00:00 PM",
+    "requests": [
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "30d"
+        }
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "30d"
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

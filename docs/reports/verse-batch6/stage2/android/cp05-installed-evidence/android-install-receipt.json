@@ -1,0 +1,136 @@
+{
+  "source": "54f37cf7c729852c2a9ba7bf402fdada4a810b52",
+  "fixtureProduct": "9fe7be2d5d1e3688c6e84742566e4169717cb5e9",
+  "deltaAfterNativeProof": "Only openStoredUpload now persists the text before settlement; two actual-handler tests cover success and storage failure. All observed handlers and rendering carry by normalized source equality; this handler remains physically unobserved.",
+  "base": "3c2f91942895f242e59778b71b66d96ba0c0dd0d",
+  "server": "ca65adb0097007a05613f67f26c7d18d42aa09a6",
+  "sharedClientTree": "e3f87d826bcf133fe7b98a287a37cdc6cf80a64d",
+  "artifacts": [
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp05-s223-final.apk",
+      "sha256": "26a74c0fe0a2979028fb1a62bc0eb982e62c002797d9558790da1d6215270622",
+      "bytes": 25116494,
+      "hostname": "localhost",
+      "fixture": false,
+      "source": "54f37cf7c729852c2a9ba7bf402fdada4a810b52"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp05-s223-fixture-picker.apk",
+      "sha256": "a933e37f1fdff1a82c8ca069b3e7d92c0fe4c76682310764af44d23accf96dc1",
+      "bytes": 102074811,
+      "hostname": "b6-reader-fixture.local",
+      "fixture": true,
+      "source": "3e152683458942116e0485dcf50450ca8c797380"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp05-s223-fixture-scroll.apk",
+      "sha256": "867243dce45446683e19e18d56cbdd15e50ada11fc7ecd206fdf001dd4b49d69",
+      "bytes": 102074726,
+      "hostname": "b6-reader-fixture.local",
+      "fixture": true,
+      "source": "b80e691be0517924f10d91d96786200156689a08"
+    }
+  ],
+  "installed": {
+    "sha256": "26a74c0fe0a2979028fb1a62bc0eb982e62c002797d9558790da1d6215270622",
+    "lastUpdateTime": "2026-10-26 17:05:31",
+    "fixtureAbsent": true,
+    "signingPreserved": true
+  },
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "rows": 0,
+    "journalEqual": true,
+    "localStorageEqual": true,
+    "sessionEqual": true,
+    "pushCookieEqual": true,
+    "route": "/profile/mr.jj",
+    "cookieChanges": [
+      {
+        "host": "api.rorasocial.com",
+        "name": "XSRF-TOKEN"
+      }
+    ]
+  },
+  "proof": {
+    "nativeInputs": 145,
+    "resources": "Native text create, edit, attach, archive, Restore, remove; receipts and fresh reads; no pending operation remains.",
+    "upload": "Native Android file picker selected only synthetic PNG; committed-held 503 -> status -> explicit same-key/body/File retry -> Being checked.",
+    "partial": "Native read-first settlement names missing placement, exactly one POST.",
+    "denied": "Native 403 settlement retains text; Continue reopens original title/body; exactly one POST.",
+    "roles": "400 refusal revealed beside Save; one PUT/CAS revision retained; typing retains INPUT and appends Q with no resend.",
+    "reports": "Resolved report Restore has zero note fields, action-only payload, prior note and decision retained.",
+    "ordinary": "Launch/profile/menu/hardware Back only, no real business writes."
+  },
+  "screenshots": [
+    {
+      "name": "a16-access-refused.png",
+      "sha256": "032861e058ce75fe045a1ecbacb2785b0ec8ce5f1d25f856fa1254a547ad3023"
+    },
+    {
+      "name": "a16-final-report-no-note.png",
+      "sha256": "b5ed8109e22988ea173921141dbcde4716e5e557e5e06fca5c37f7e11a2de132"
+    },
+    {
+      "name": "a16-final-report-restored.png",
+      "sha256": "755f6f746f1439fe024e608bb897f41558ff947039eaf73b6735b9de5fed881f"
+    },
+    {
+      "name": "a16-held-first.png",
+      "sha256": "84c6d24d50e31e8467e87f258f363a550426ebf92c31a046922f4b0f1a2d477d"
+    },
+    {
+      "name": "a16-held-read.png",
+      "sha256": "ebc3ea37cc5a73f3e283f53d77e913b3f13f3c2c6c8f5890500a411bb51b6b42"
+    },
+    {
+      "name": "a16-held-requeued.png",
+      "sha256": "6d351543b72b8659f93b49df3e1164a0629c1544f0dd78172afc1c91d5423c46"
+    },
+    {
+      "name": "a16-partial-placement.png",
+      "sha256": "9accb9b32b7cd58070c3874495dcbf7db29374cb5796f4c7496c3f68d902ea8e"
+    },
+    {
+      "name": "a16-refused-draft.png",
+      "sha256": "9ff8423985a8ed5eef8c6053a58043e7b10e08550f624e3e983447c471e36924"
+    },
+    {
+      "name": "a16-resource-archived.png",
+      "sha256": "1e78c9aa44420ec40f6210b753694d192a156888ccca464ef3b4636ac4182269"
+    },
+    {
+      "name": "a16-resource-edited.png",
+      "sha256": "88d8d3a7bf92acadf571a1c6715b736f239d3388ccd204dd203bfc74827e4928"
+    },
+    {
+      "name": "a16-resource-removed.png",
+      "sha256": "1335ea0b37316e38797d03fdb99097101a7948d716f3926bec7569fd85708d82"
+    },
+    {
+      "name": "a16-resource-saved.png",
+      "sha256": "96b165d4c20f1c0fb31c48acff583732647e7b8d6d0a8a6d1b429442ce4ef84b"
+    },
+    {
+      "name": "a16-role-refusal-visible.png",
+      "sha256": "c1e13ffd938f560533791dfbb53c5b5592f0a49a0d0cc1cc1f8cdc24c493ca87"
+    }
+  ],
+  "final": {
+    "lock": null,
+    "forwards": null,
+    "keyboardShown": false,
+    "syntheticDownloadRemoved": true
+  },
+  "limits": [
+    "Synthetic adapter and isolated origin; not a deployed backend or phone-to-disposable-DB proof.",
+    "Final fixture-only repairs preserved the exact product tree; earlier failed harness gestures are not passes. Native input count includes failed harness attempts.",
+    "Unobserved paths are named in the proof table; 130/200% OS scaling, population coverage and CP09 remain.",
+    "Role 409/CSS200 variants have browser evidence; new physical 200% refusal check remains for iMac/CP09.",
+    "Ordinary Main and real Verse business workflows were not exercised; no real writes.",
+    "iPhone/server independent review, dependency deployment and owner acceptance remain.",
+    "One screenshot with personal keyboard clipboard is excluded; another before-harness-fix image is retained as failure evidence, not a passing capture."
+  ]
+}

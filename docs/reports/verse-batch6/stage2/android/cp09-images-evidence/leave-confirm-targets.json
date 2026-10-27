@@ -1,0 +1,82 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:58:07.290Z",
+  "ok": true,
+  "pid": "20350",
+  "value": {
+    "root": "v-command-panel-confirm",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": "command-panel-confirm-cancel",
+        "width": 324,
+        "height": 26.5,
+        "top": 490.20001220703125,
+        "bottom": 516.7000122070312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Leave Fixture community",
+        "role": "command-panel-confirm-accept",
+        "width": 324,
+        "height": 26.5,
+        "top": 455.70001220703125,
+        "bottom": 482.20001220703125,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": "command-panel-confirm-cancel",
+        "width": 324,
+        "height": 26.5,
+        "top": 490.20001220703125,
+        "bottom": 516.7000122070312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Leave Fixture community",
+        "role": "command-panel-confirm-accept",
+        "width": 324,
+        "height": 26.5,
+        "top": 455.70001220703125,
+        "bottom": 482.20001220703125,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": "command-panel-confirm-cancel",
+        "width": 324,
+        "height": 26.5,
+        "top": 490.20001220703125,
+        "bottom": 516.7000122070312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Leave Fixture community",
+        "role": "command-panel-confirm-accept",
+        "width": 324,
+        "height": 26.5,
+        "top": 455.70001220703125,
+        "bottom": 482.20001220703125,
+        "disabled": false
+      }
+    ]
+  }
+}

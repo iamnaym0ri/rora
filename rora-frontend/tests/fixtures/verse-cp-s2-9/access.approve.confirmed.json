@@ -1,0 +1,22 @@
+{
+  "contract": "C6-S2-GOV-ACCESS",
+  "case": "The owner approves: the grant is written with the decision.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "request": {
+      "id": 701,
+      "verse_id": 1,
+      "channel_id": 1004,
+      "user_id": 11,
+      "status": "approved"
+    },
+    "grant": {
+      "id": "9000",
+      "channelId": 1004,
+      "userId": 11,
+      "status": "active"
+    },
+    "traceId": "<trace id>"
+  }
+}

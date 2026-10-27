@@ -1,0 +1,121 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T04:22:45.083Z",
+  "ok": true,
+  "pid": "31689",
+  "value": {
+    "route": "/verse/broadsheet-0",
+    "active": "<button type=\"button\" class=\"rd-phone-options\" aria-label=\"Work options\" aria-haspopup=\"dialog\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-ellipsis\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"1\"></circle><circle cx=\"19\" cy=\"12\" r=\"1\"></ci",
+    "vh": 832,
+    "outer": 0,
+    "text": "Daylight Edition\nInk\nPaper\nEdition\nSaved\nReferences\nCurator\nDone: Work featured.\nESSAYS\nA place for thought 2\n\nA short abstract introducing “A place for thought 2”.\n\nE. Marchetti\nJun 20, 2026\n5 min read\n\nParagraph 1. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 2. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 3. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 4. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 5. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 6. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 7. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 8. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 9. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 10. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 11. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 12. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 13. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 14. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 15. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 16. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 17. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 18. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 19. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 20. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 21. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 22. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 23. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 24. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 25. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 26. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 27. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 28. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 29. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.\n\nParagraph 30. A library holds the questions of the people who read it. The margins give each thought room to grow. Each return offers a different way to see what came before.",
+    "requests": [
+      {
+        "path": "/rora/main/me",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/legal/consent-status",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/settings",
+        "method": "get"
+      },
+      {
+        "path": "/verses/resolve/broadsheet-0",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990886/recipeState",
+        "method": "get"
+      },
+      {
+        "path": "/verses/enter/990886",
+        "method": "post",
+        "body": {
+          "verseName": "broadsheet-0"
+        }
+      },
+      {
+        "path": "/rora/main/me",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990886/reader/runtime",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990886/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "active",
+          "limit": 24
+        }
+      },
+      {
+        "path": "/verses/990886/resources",
+        "method": "get",
+        "params": {
+          "limit": 24,
+          "scope_type": "verse"
+        }
+      },
+      {
+        "path": "/verses/settings",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 990886
+        }
+      },
+      {
+        "path": "/verses/990886/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "archived",
+          "limit": 24
+        }
+      },
+      {
+        "path": "/verses/990886/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "path": "/verses/990886/operational-telemetry/command-results",
+        "method": "post",
+        "body": {
+          "commandId": "reader:feature-work",
+          "intent": "READER_RUNTIME_ACTION",
+          "correlationId": "cmd-mvq6iu48-1-07qckz",
+          "state": "accepted",
+          "reason": null,
+          "durationMs": 14
+        }
+      },
+      {
+        "path": "/verses/990886/reader/works/9002/discussion",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990886/reader/works/9002/presence",
+        "method": "post",
+        "body": {}
+      },
+      {
+        "path": "/verses/990886/reader/works/9002/feature",
+        "method": "post",
+        "body": {
+          "expectedUpdatedAt": "2026-06-20T10:00:00.000Z",
+          "idempotencyKey": "1a1f248c-6af5-451c-9804-4a1f2b968c79",
+          "featured": true
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

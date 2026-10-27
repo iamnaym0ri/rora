@@ -49,6 +49,12 @@ const ALLOWED_PATHS = Object.freeze([
   "/manifest/recipe/firstRunTasks",
 ]);
 
+// The logger's privacy serializer keeps an error's frames, not its message, so an
+// operator running this at release would see no reason for an abort. The script's
+// own refusals carry no data (fixed text, JSON-pointer paths, validator rule
+// names) and are printed on failure; any other error prints only its code.
+class RefreshAbort extends Error {}
+
 function digest(value) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
@@ -108,10 +114,10 @@ async function readTargets(client, { lock = false } = {}) {
 
 function buildCandidate(row) {
   if (Number(row.compiled_config_revision) !== Number(row.config_revision)) {
-    throw new Error("canonical projection revision stamp is stale");
+    throw new RefreshAbort("canonical projection revision stamp is stale");
   }
   if (Number(row.compiled_payload_version) !== Number(row.payload_version)) {
-    throw new Error("canonical projection version stamps disagree");
+    throw new RefreshAbort("canonical projection version stamps disagree");
   }
 
   const fresh = compilePersistedProjection({
@@ -120,19 +126,19 @@ function buildCandidate(row) {
     verseId: row.verse_id,
   });
   if (fresh?.manifest?.recipe?.key !== row.recipe_key) {
-    throw new Error("fresh projection recipe identity disagrees with the active instance");
+    throw new RefreshAbort("fresh projection recipe identity disagrees with the active instance");
   }
   const freshPanel = fresh?.manifest?.runtime?.commandPanel;
   const freshControls = controlsOf(fresh);
   const freshSections = sectionsOf(fresh);
   if (!freshPanel || freshPanel.contractVersion !== 2) {
-    throw new Error("compiler did not emit Command Panel contract v2");
+    throw new RefreshAbort("compiler did not emit Command Panel contract v2");
   }
   if (freshControls.length === 0) {
-    throw new Error("compiler emitted no operational-control groups");
+    throw new RefreshAbort("compiler emitted no operational-control groups");
   }
   if (freshSections.length === 0) {
-    throw new Error("compiler emitted no Command Panel sections");
+    throw new RefreshAbort("compiler emitted no Command Panel sections");
   }
 
   const patched = structuredClone(row.compiled_payload);
@@ -150,7 +156,7 @@ function buildCandidate(row) {
   validatePersistedPayload(patched, row.verse_id);
   const validated = validateCompiledPayload(row.template_key, patched);
   if (!validated?.valid) {
-    throw new Error(`patched projection failed compiler validation: ${(validated?.errors || []).slice(0, 3).join("; ")}`);
+    throw new RefreshAbort(`patched projection failed compiler validation: ${(validated?.errors || []).slice(0, 3).join("; ")}`);
   }
 
   const payload = validated.payload;
@@ -159,7 +165,7 @@ function buildCandidate(row) {
     (path) => !ALLOWED_PATHS.some((allowed) => path.startsWith(allowed)),
   );
   if (outOfScope.length > 0) {
-    throw new Error(`targeted patch escaped its declared paths: ${outOfScope.slice(0, 3).join(", ")}`);
+    throw new RefreshAbort(`targeted patch escaped its declared paths: ${outOfScope.slice(0, 3).join(", ")}`);
   }
 
   return {
@@ -203,7 +209,7 @@ async function verifyStored(client, expectedCount) {
   if (Number(row.total) !== expectedCount
       || Number(row.with_controls) !== expectedCount
       || Number(row.stamp_mismatch) !== 0) {
-    throw new Error(`post-write verification failed: total=${row.total} withControls=${row.with_controls} stampMismatch=${row.stamp_mismatch}`);
+    throw new RefreshAbort(`post-write verification failed: total=${row.total} withControls=${row.with_controls} stampMismatch=${row.stamp_mismatch}`);
   }
   return {
     total: Number(row.total),
@@ -220,7 +226,7 @@ async function applyCandidates(client, candidates) {
     await client.query("set local statement_timeout = '60s'");
     const lockedRows = await readTargets(client, { lock: true });
     if (lockedRows.length !== candidates.length) {
-      throw new Error("active canonical target set changed after preflight");
+      throw new RefreshAbort("active canonical target set changed after preflight");
     }
     const lockedById = new Map(lockedRows.map((row) => [Number(row.verse_id), row]));
 
@@ -231,7 +237,7 @@ async function applyCandidates(client, candidates) {
           || Number(locked.config_revision) !== candidate.configRevision
           || locked.config_hash !== candidate.configHash
           || digest(locked.compiled_payload) !== candidate.beforeDigest) {
-        throw new Error("a target changed concurrently after preflight");
+        throw new RefreshAbort("a target changed concurrently after preflight");
       }
     }
 
@@ -247,7 +253,7 @@ async function applyCandidates(client, candidates) {
            and compiled_payload = $5::jsonb
          returning verse_id
       `, [candidate.verseId, candidate.payload, nextVersion, candidate.payloadVersion, lockedById.get(candidate.verseId).compiled_payload]);
-      if (verseWrite.rowCount !== 1) throw new Error("Verse projection compare-and-set failed");
+      if (verseWrite.rowCount !== 1) throw new RefreshAbort("Verse projection compare-and-set failed");
 
       const configWrite = await client.query(`
         update public.verse_configs
@@ -259,7 +265,7 @@ async function applyCandidates(client, candidates) {
            and compiled_payload_version = $5
          returning verse_id
       `, [candidate.verseId, nextVersion, candidate.configRevision, candidate.configHash, candidate.payloadVersion]);
-      if (configWrite.rowCount !== 1) throw new Error("Config projection-stamp compare-and-set failed");
+      if (configWrite.rowCount !== 1) throw new RefreshAbort("Config projection-stamp compare-and-set failed");
     }
 
     const verification = await verifyStored(client, candidates.length);
@@ -272,9 +278,9 @@ async function applyCandidates(client, candidates) {
 }
 
 async function main() {
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
-  if (!["plan", "apply"].includes(mode)) throw new Error("usage: refreshActiveCommandPanelManifests.mjs <plan|apply> [--yes]");
-  if (mode === "apply" && !confirmed) throw new Error("apply requires --yes");
+  if (!process.env.DATABASE_URL) throw new RefreshAbort("DATABASE_URL is required");
+  if (!["plan", "apply"].includes(mode)) throw new RefreshAbort("usage: refreshActiveCommandPanelManifests.mjs <plan|apply> [--yes]");
+  if (mode === "apply" && !confirmed) throw new RefreshAbort("apply requires --yes");
 
   const client = new pg.Client({
     connectionString: process.env.DATABASE_URL,
@@ -306,5 +312,7 @@ async function main() {
 
 main().catch((error) => {
   logger.error({ err: error }, "Command Panel manifest refresh failed");
+  const aborted = error instanceof RefreshAbort ? error.message : `unexpected error${error?.code ? ` (${error.code})` : ""}; nothing was committed unless the summary was printed`;
+  process.stderr.write(`${JSON.stringify({ mode, aborted })}\n`);
   process.exitCode = 1;
 });

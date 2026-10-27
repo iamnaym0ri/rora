@@ -1,0 +1,96 @@
+✖ CP07-COMMENTS-STUCK-01 current read true (94.0383ms)
+✖ CP07-COMMENTS-STUCK-01 current read false (52.6964ms)
+✔ CP07-COMMENTS-STUCK-01 current read null (42.6097ms)
+✖ CP05-IOS-01 refresh preserves the loaded range and replaces revoked/deleted records (188.2445ms)
+✔ CP05-IOS-01 a filter change starts a fresh range; a denied refresh clears data (231.9618ms)
+✖ CP05-IOS-02 Back clears the prior task receipt (51.0278ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1358.79
+
+✖ failing tests:
+
+test at tests\contracts\verseCommandPanel.cp0607-final.test.mjs:10:43
+✖ CP07-COMMENTS-STUCK-01 current read true (94.0383ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp0607-final.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp0607-final.test.mjs:10:43
+✖ CP07-COMMENTS-STUCK-01 current read false (52.6964ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp0607-final.test.mjs:18:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp0607-final.test.mjs:33:1
+✖ CP05-IOS-01 refresh preserves the loaded range and replaces revoked/deleted records (188.2445ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      null,
+  -   '50'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp0607-final.test.mjs:38:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ null ],
+    expected: [ null, '50' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp0607-final.test.mjs:49:1
+✖ CP05-IOS-02 Back clears the prior task receipt (51.0278ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   message: 'Remove it here'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp0607-final.test.mjs:54:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { message: 'Remove it here' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,25 @@
+{
+  "proof": "C/read-only preservation, no install or touch",
+  "accountIds": [
+    "30"
+  ],
+  "rowsUnchanged": true,
+  "journalUnchanged": true,
+  "localStorageUnchanged": true,
+  "cookieValuesUnchanged": true,
+  "drafts": 0,
+  "pendingActions": 0,
+  "keyboardOff": true,
+  "lockReleased": true,
+  "forwardsCleared": true,
+  "installedApkSha256": "770578d2f2a258984bb8a2e297a1fd8f8d604c6fd496361639dc951958e5f142",
+  "installedSource": "3fdf8f52c8d57b1ac1ac8389818982e87aaf1bfd",
+  "safeInstallBoundary": false,
+  "reason": "Live Report a bug sheet open, no owner safe-stopping-point acknowledgement. System user activity recorded about 66 seconds before 06:17 inspection (no native agent input this turn).",
+  "powerObservation": {
+    "mLastWakeTime": 1667008660,
+    "lastWakeMsAgo": 45265389,
+    "mLastUserActivityTime": 1712207874,
+    "estimatedMsSinceUserActivity": 66175
+  }
+}

@@ -1,0 +1,18 @@
+✔ real entry without builder_config opens the current raw canonical statement (201.6497ms)
+✔ unchanged Save is disabled and a direct handler call creates no draft, key or request (91.9008ms)
+✔ edited text uses compiled response, then survives reopen and fresh entry (80.9554ms)
+✔ edited blank uses compiled response, then survives reopen and fresh entry (68.7552ms)
+✔ blank canonical entry stays blank rather than the description fallback (47.9211ms)
+✔ Design update applies compiled manifest and never imports stale frozen builder_config (44.2545ms)
+✔ response canonical value wins over both request and stale column (45.3432ms)
+✔ uncertainty retains draft and key; only explicit retry reads status then resends the same request (65.5294ms)
+✔ missing canonical response retains the key and refuses a false saved receipt (43.8999ms)
+✔ restored unsaved draft is not replaced by a refreshed canonical projection (37.1346ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1053.9307

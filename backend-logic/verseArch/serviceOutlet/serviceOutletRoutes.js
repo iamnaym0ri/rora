@@ -21,6 +21,7 @@ import { VERSE_CAPABILITY, authorize, denialMessage, resolveVerseActor } from ".
 import { serviceAttachSchema, serviceStateChangeSchema } from "../schemas/serviceBindingSchemas.js";
 import { serviceOutlet } from "./serviceOutletService.js";
 import { OUTLET_REFUSAL } from "./serviceOutletContract.js";
+import { PRODUCTION_SERVICE_REGISTRY } from "./serviceRegistry.js";
 import { OUTLET_STORE_ABSENT } from "./serviceOutletModel.js";
 
 const router = express.Router();
@@ -70,7 +71,8 @@ async function resolveActor({ verseId, userId }) {
   const verse = await verseModel.fetchVerseById(verseId);
   if (!verse) return { ok: false, code: 404, error: "Verse not found" };
   const isOwner = Number(verse.owner_user_id) === Number(userId);
-  const membership = isOwner ? null : await verseModel.fetchActiveMembership(verseId, userId);
+  // VERSE-B6S2: with metadata, so a custom role granting the services view resolves.
+  const membership = isOwner ? null : await verseModel.fetchActiveMembership(verseId, userId, { includeMetadata: true });
   if (!isOwner && !membership) return { ok: false, code: 403, error: "Not a member of this verse" };
   return {
     ok: true,
@@ -110,6 +112,19 @@ function withActor(capability, handler) {
   };
 }
 
+// VERSE-B6S2 S11 / owner O1, O15 (LG-ALL-SVC-01): an add-on is offered only
+// where this Verse's Command Panel has the section that hosts it. The outlet
+// itself stays recipe-blind; this reads the sections the Verse's own stored
+// manifest declares available. Showcase now declares Moderation (S2-17) but
+// has no Analytics section, so it is offered the moderation add-on only.
+// An unreadable manifest keeps the earlier, unfiltered offer and says so.
+function declaredPanelSections(verse) {
+  const sections = verse?.compiled_payload?.manifest?.runtime?.commandPanel?.capabilities?.sections;
+  if (!Array.isArray(sections)) return null;
+  return new Set(sections.filter((section) => section && section.status === "available" && typeof section.key === "string")
+    .map((section) => section.key));
+}
+
 function sendRefusal(res, tid, result) {
   const status = REFUSAL_STATUS[result.reason] ?? 400;
   return res.status(status).json({ error: result.reason, reason: result.reason, traceId: tid });
@@ -119,9 +134,24 @@ router.get(
   "/:id/services",
   requireAuth,
   rateLimit("v_services_read", 60, 60),
-  withActor(VERSE_CAPABILITY.SERVICES_VIEW, async ({ res, tid, verseId }) => {
+  withActor(VERSE_CAPABILITY.SERVICES_VIEW, async ({ res, tid, verseId, access }) => {
     const services = await serviceOutlet.readServices({ verseId });
-    return res.json({ services, traceId: tid });
+    if (!services?.ok || !Array.isArray(services.available)) return res.json({ services, traceId: tid });
+    const sections = declaredPanelSections(access.verse);
+    const hosted = (entry) => !sections || sections.has(entry.panelSection);
+    return res.json({
+      services: {
+        ...services,
+        available: services.available.filter(hosted),
+        // Additive: what was left out, and why the list is what it is.
+        offer: {
+          scope: sections ? "declared_sections" : "unfiltered",
+          withheld: services.available.filter((entry) => !hosted(entry))
+            .map((entry) => ({ serviceKey: entry.serviceKey, panelSection: entry.panelSection, reason: "section_not_in_this_verse" })),
+        },
+      },
+      traceId: tid,
+    });
   }),
 );
 
@@ -130,7 +160,20 @@ router.post(
   requireAuth,
   rateLimit("v_services_write", 60, 20),
   validate(serviceAttachSchema),
-  withActor(VERSE_CAPABILITY.SERVICES_MANAGE, async ({ req, res, tid, verseId, userId }) => {
+  withActor(VERSE_CAPABILITY.SERVICES_MANAGE, async ({ req, res, tid, verseId, userId, access }) => {
+    // S11/O1: attaching an add-on this Verse's panel can't host is refused
+    // before any write (an unknown service still answers the outlet's 404).
+    const sections = declaredPanelSections(access.verse);
+    const declaration = PRODUCTION_SERVICE_REGISTRY.resolve(req.params.serviceKey);
+    if (sections && declaration && !sections.has(declaration.panelSection)) {
+      return res.status(409).json({
+        error: "This add-on isn't available in this Verse.",
+        code: "SERVICE_NOT_OFFERED",
+        reason: "section_not_in_this_verse",
+        panelSection: declaration.panelSection,
+        traceId: tid,
+      });
+    }
     const result = await serviceOutlet.attach({
       verseId,
       serviceKey: String(req.params.serviceKey),

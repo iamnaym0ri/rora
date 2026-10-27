@@ -1,0 +1,302 @@
+{
+ "startedAt": "2026-10-25T23:26:21.653Z",
+ "readOnly": "on",
+ "result": {
+  "columns": {
+   "label": "columns",
+   "ok": true,
+   "rows": [
+    {
+     "table_name": "media_admissions",
+     "cols": "id:uuid, subject_type:text, subject_id:text, revision:text, owner_user_id:bigint, state:text, origin:text, required_capabilities:ARRAY, objects:jsonb, policy_version_id:uuid, mapping_version:text, assessment:jsonb, hold_reason:text, human_decision:jsonb, pending_target:jsonb, admitted_at:timestamp with time zone, decided_at:timestamp with time zone, released_at:timestamp with time zone, updated_at:timestamp with time zone"
+    },
+    {
+     "table_name": "moderation_media_jobs",
+     "cols": "id:bigint, subject_type:text, subject_id:text, media_url:text, media_type:text, verse_type:text, channel_key:text, user_id:bigint, subaccount_id:bigint, status:text, attempts:integer, claimed_by:text, claimed_at:timestamp with time zone, available_at:timestamp with time zone, last_error:text, result:jsonb, created_at:timestamp with time zone, updated_at:timestamp with time zone, admission_id:uuid"
+    },
+    {
+     "table_name": "platform_heartbeats",
+     "cols": "tick_at:timestamp with time zone, writer_id:text, observed_at:timestamp with time zone, cadence_seconds:integer, release_id:text, retain_until:timestamp with time zone, created_at:timestamp with time zone"
+    },
+    {
+     "table_name": "platform_probe_observations",
+     "cols": "probe_key:text, tick_at:timestamp with time zone, writer_id:text, observed_at:timestamp with time zone, outcome:text, reason:text, latency_ms:integer, cadence_seconds:integer, release_id:text, retain_until:timestamp with time zone, created_at:timestamp with time zone"
+    },
+    {
+     "table_name": "rora_posts",
+     "cols": "id:bigint, user_id:integer, verse_subaccount_id:integer, post_type:text, text_content:text, media:jsonb, hashtags:ARRAY, mentions:ARRAY, post_location:jsonb, visibility:text, metadata:jsonb, created_at:timestamp without time zone, updated_at:timestamp without time zone, like_count:bigint, comment_count:bigint, share_count:bigint, scope:text, verse_type:text, verse_id:text, view_count:integer, save_count:integer, content_family:text, layout_family:text, focus_mode:text, composition_mode:text, video_duration_class:text, recipe_instance_id:uuid, client_operation_id:uuid, client_request_hash:text"
+    },
+    {
+     "table_name": "verse_channel_access_requests",
+     "cols": "id:bigint, verse_id:bigint, channel_id:bigint, user_id:bigint, note:text, status:text, requested_at:timestamp with time zone, resolved_at:timestamp with time zone, resolved_by:bigint, recipe_instance_id:uuid"
+    },
+    {
+     "table_name": "verse_chat_channel_grants",
+     "cols": "id:bigint, verse_id:integer, channel_id:bigint, user_id:bigint, granted_by_user_id:bigint, access_request_id:bigint, status:text, created_at:timestamp with time zone, updated_at:timestamp with time zone, revoked_at:timestamp with time zone, revoked_by_user_id:bigint"
+    },
+    {
+     "table_name": "verse_engagement_settings",
+     "cols": "verse_id:integer, comments_members_only:boolean, anonymous_name:text, anonymous_picture:text, updated_by:bigint, updated_at:timestamp with time zone"
+    },
+    {
+     "table_name": "verse_memberships",
+     "cols": "id:bigint, verse_id:bigint, user_id:bigint, role:text, subaccount_id:bigint, status:text, joined_at:timestamp with time zone, created_at:timestamp with time zone, metadata:jsonb"
+    },
+    {
+     "table_name": "verse_moderation_reports",
+     "cols": "id:bigint, verse_id:bigint, channel_id:bigint, room_id:bigint, message_id:text, reported_user_id:bigint, reporter_user_id:bigint, target_type:text, reason:text, details:text, status:text, severity:text, created_at:timestamp with time zone, updated_at:timestamp with time zone, resolved_at:timestamp with time zone, resolved_by:bigint, resolution_note:text, metadata:jsonb, reporter_type:text, reporter_ref:text"
+    },
+    {
+     "table_name": "verse_operational_events",
+     "cols": "id:uuid, verse_id:bigint, recipe_key:text, recipe_instance_id:uuid, event_family:text, event_name:text, target_type:text, target_key:text, outcome_class:text, outcome:text, actor_user_id:bigint, actor_subaccount_id:bigint, correlation_id:text, duration_ms:integer, event_value:bigint, metadata:jsonb, created_at:timestamp with time zone, event_seq:bigint"
+    },
+    {
+     "table_name": "verse_operational_rollups",
+     "cols": "verse_id:bigint, recipe_key:text, recipe_instance_id:uuid, metric_family:text, metric_key:text, metric_kind:text, bucket_kind:text, bucket_start:timestamp with time zone, value_state:text, reason:text, aggregate:jsonb, sample_count:bigint, first_event_at:timestamp with time zone, last_event_at:timestamp with time zone, recomputed_at:timestamp with time zone, retain_until:timestamp with time zone, created_at:timestamp with time zone, updated_at:timestamp with time zone, coordinate_kind:text, coordinate_key:text"
+    },
+    {
+     "table_name": "verse_owner_audit_events",
+     "cols": "id:bigint, verse_id:bigint, actor_user_id:bigint, actor_subaccount_id:bigint, action_type:text, target_type:text, target_id:text, summary:text, before_state:jsonb, after_state:jsonb, impact:jsonb, metadata:jsonb, trace_id:text, created_at:timestamp with time zone"
+    },
+    {
+     "table_name": "verse_recipe_instances",
+     "cols": "id:uuid, verse_id:bigint, archetype_key:text, recipe_key:text, variant_key:text, mode_key:text, starter_key:text, recipe_version:text, catalog_version:text, compiled_recipe_hash:text, status:text, created_by:bigint, created_at:timestamp with time zone, updated_at:timestamp with time zone, source_builder_config:jsonb, compiled_recipe_snapshot:jsonb, design_profile:jsonb, runtime_flags:jsonb, drift_state:jsonb"
+    },
+    {
+     "table_name": "verse_resource_links",
+     "cols": "id:uuid, verse_id:bigint, resource_id:uuid, scope_type:text, scope_id:text, access_restriction:text, label:text, note:text, sort_index:integer, pinned:boolean, created_by_user_id:bigint, created_by_subaccount_id:bigint, created_at:timestamp with time zone, updated_at:timestamp with time zone"
+    },
+    {
+     "table_name": "verse_resources",
+     "cols": "id:uuid, verse_id:bigint, recipe_instance_id:uuid, resource_type:text, title:text, description:text, url:text, storage_bucket:text, storage_object_key:text, storage_public_url:text, mime_type:text, size_bytes:bigint, original_filename:text, checksum:text, created_by_user_id:bigint, created_by_subaccount_id:bigint, visibility:text, status:text, moderation_status:text, metadata:jsonb, created_at:timestamp with time zone, updated_at:timestamp with time zone, archived_at:timestamp with time zone, deleted_at:timestamp with time zone, storage_access_mode:text"
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "cols": "id:bigint, user_id:bigint, versetype:text, profiledata:jsonb, acc_settings:jsonb, is_default:boolean, is_pinned:boolean, display_slot:integer, deactivated_at:timestamp with time zone, last_active_at:timestamp with time zone, created_at:timestamp with time zone, purge_after:timestamp with time zone, purged_at:timestamp with time zone, leave_reason:text, show_backer_badge:boolean, verse_id:bigint"
+    },
+    {
+     "table_name": "verses",
+     "cols": "id:integer, verse_id:integer, compiled_payload:jsonb, owner_user_id:bigint, slug:text, template_key:text, visibility:text, status:text, builder_config:jsonb, payload_version:integer, governance:jsonb, is_predefined:boolean, created_at:timestamp with time zone, founding_at:timestamp with time zone"
+    }
+   ],
+   "rowCount": 18
+  },
+  "designTables": {
+   "label": "design",
+   "ok": true,
+   "rows": [
+    {
+     "table_name": "verse_service_bindings"
+    }
+   ],
+   "rowCount": 1
+  },
+  "measureColumns": {
+   "label": "measures",
+   "ok": true,
+   "rows": [
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "next_review_at"
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "review_task_id"
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "reviewed_at"
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "reviewed_by_account_id"
+    },
+    {
+     "table_name": "account_erasure_ledger",
+     "column_name": "review_after"
+    },
+    {
+     "table_name": "account_restore_restrictions",
+     "column_name": "review_after"
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "hold_review_at"
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "review_due_at"
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "reviewed_at"
+    },
+    {
+     "table_name": "admin_retention_rules",
+     "column_name": "review_days"
+    },
+    {
+     "table_name": "appeal_submissions",
+     "column_name": "review_notes"
+    },
+    {
+     "table_name": "appeal_submissions",
+     "column_name": "reviewed_by"
+    },
+    {
+     "table_name": "automation_policy_decisions",
+     "column_name": "preview"
+    },
+    {
+     "table_name": "bug_reports",
+     "column_name": "first_viewed_at"
+    },
+    {
+     "table_name": "bug_reports",
+     "column_name": "first_viewed_by"
+    },
+    {
+     "table_name": "child_safety_report_submissions",
+     "column_name": "review"
+    },
+    {
+     "table_name": "copyright_media_holds",
+     "column_name": "review_at"
+    },
+    {
+     "table_name": "copyright_use_restrictions",
+     "column_name": "review_at"
+    },
+    {
+     "table_name": "feedback_submissions",
+     "column_name": "first_viewed_at"
+    },
+    {
+     "table_name": "feedback_submissions",
+     "column_name": "first_viewed_by"
+    },
+    {
+     "table_name": "inbox_events",
+     "column_name": "body_preview"
+    },
+    {
+     "table_name": "legal_admin_tasks",
+     "column_name": "identity_review_reference"
+    },
+    {
+     "table_name": "legal_closed_rights_records",
+     "column_name": "hold_review_at"
+    },
+    {
+     "table_name": "legal_closed_rights_records",
+     "column_name": "necessity_reviewed_at"
+    },
+    {
+     "table_name": "legal_closed_rights_records",
+     "column_name": "preservation_review_reference"
+    },
+    {
+     "table_name": "legal_closed_rights_records",
+     "column_name": "review_due_at"
+    },
+    {
+     "table_name": "media_delivery_reviews",
+     "column_name": "review_until"
+    },
+    {
+     "table_name": "media_delivery_reviews",
+     "column_name": "reviewed_at"
+    },
+    {
+     "table_name": "media_delivery_reviews",
+     "column_name": "reviewed_by"
+    },
+    {
+     "table_name": "media_erasure_ledger",
+     "column_name": "review_after"
+    },
+    {
+     "table_name": "privileged_execution_intents",
+     "column_name": "preview_fingerprint"
+    },
+    {
+     "table_name": "privileged_ops_runs",
+     "column_name": "preview_fingerprint"
+    },
+    {
+     "table_name": "rora",
+     "column_name": "eligibility_review_reason"
+    },
+    {
+     "table_name": "rora",
+     "column_name": "eligibility_review_reference"
+    },
+    {
+     "table_name": "rora",
+     "column_name": "eligibility_review_required"
+    },
+    {
+     "table_name": "rora",
+     "column_name": "eligibility_review_started_at"
+    },
+    {
+     "table_name": "rora_post_views",
+     "column_name": "first_viewed_at"
+    },
+    {
+     "table_name": "rora_posts",
+     "column_name": "like_count"
+    },
+    {
+     "table_name": "rora_posts",
+     "column_name": "save_count"
+    },
+    {
+     "table_name": "rora_posts",
+     "column_name": "view_count"
+    },
+    {
+     "table_name": "safety_media_holds",
+     "column_name": "review_at"
+    },
+    {
+     "table_name": "saved_content",
+     "column_name": "saved_at"
+    },
+    {
+     "table_name": "self_verse_interest_profiles",
+     "column_name": "viewer_subaccount_id"
+    },
+    {
+     "table_name": "self_verse_interest_profiles",
+     "column_name": "viewer_user_id"
+    },
+    {
+     "table_name": "self_verse_signal_events",
+     "column_name": "viewer_subaccount_id"
+    },
+    {
+     "table_name": "self_verse_signal_events",
+     "column_name": "viewer_user_id"
+    },
+    {
+     "table_name": "verse_metadata",
+     "column_name": "like_count"
+    },
+    {
+     "table_name": "verse_outreach_drafts",
+     "column_name": "preview_token_hash"
+    },
+    {
+     "table_name": "verse_outreach_drafts",
+     "column_name": "preview_token_sealed"
+    },
+    {
+     "table_name": "verse_outreach_drafts",
+     "column_name": "preview_token_tail"
+    }
+   ],
+   "rowCount": 50
+  }
+ }
+}

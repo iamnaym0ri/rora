@@ -1,0 +1,171 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:33:53.228Z",
+  "ok": true,
+  "pid": "23086",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Report status",
+        "role": null,
+        "width": 114.22222137451172,
+        "height": 44,
+        "top": 562.3944702148438,
+        "bottom": 606.3944702148438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Price listOtheropen",
+        "role": null,
+        "width": 348,
+        "height": 105.21111297607422,
+        "top": 649.1055908203125,
+        "bottom": 754.3167037963867,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Another LayOtheropen",
+        "role": null,
+        "width": 348,
+        "height": 105.21111297607422,
+        "top": 754.3167114257812,
+        "bottom": 859.5278244018555,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "generalOtheropen",
+        "role": null,
+        "width": 348,
+        "height": 105.21111297607422,
+        "top": 859.5277709960938,
+        "bottom": 964.738883972168,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Night MarketOtheropen",
+        "role": null,
+        "width": 348,
+        "height": 105.21111297607422,
+        "top": 964.7388916015625,
+        "bottom": 1069.9500045776367,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Content awaiting reviewSpamopen",
+        "role": null,
+        "width": 348,
+        "height": 105.21111297607422,
+        "top": 1069.9500732421875,
+        "bottom": 1175.1611862182617,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Buy followers now xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…Spamopen",
+        "role": null,
+        "width": 348,
+        "height": 201.21112060546875,
+        "top": 1175.1611328125,
+        "bottom": 1376.3722534179688,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Member personaHarassmentopen",
+        "role": null,
+        "width": 348,
+        "height": 105.21111297607422,
+        "top": 1376.372314453125,
+        "bottom": 1481.5834274291992,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Target details couldn’t be loadedSpamopen",
+        "role": null,
+        "width": 348,
+        "height": 104.5,
+        "top": 1481.5833740234375,
+        "bottom": 1586.0833740234375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this archive",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 1660.9945068359375,
+        "bottom": 1710.4167289733887,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Report status",
+        "role": null,
+        "width": 114.22222137451172,
+        "height": 44,
+        "top": 562.3944702148438,
+        "bottom": 606.3944702148438,
+        "disabled": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+VERSE-B6S2 r2 server turn 20 (26 Oct 2026), exec server-mvpk0oat-c3ia9: test record
+Server commits: 2c877b55 (scanner), f0f99ca8 (freeze delta), b7a7c941 (source contracts); base 174f0b6a
+Client under test: android aa9a7b8aedfb82dc80b20d48319fed6275672df6 (#881), combined in /tmp with this backend (git archive + rsync)
+Placeholder env: SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key. No production access.
+
+== 1. Freeze chain on aa9a7b8a (npm run -s test:command-panel-phase2)
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+Before reconciliation (android #881): 9527/9608. Old scanner + old frozen on be8ec9bf: 9603/9603; new scanner alone on be8ec9bf: 9533/9603 (only the scanner corrections).
+
+== 2. Scanner contract (node tests/commandPanelFreezeScanner.contract.mjs)
+PASS P1 a base constant and a conditional segment resolve to the real routes (GET members; POST …/moderate and …/notes)
+PASS P2 a URL passed as an identifier resolves through its constant (GET/PUT /verses/:x/roles)
+PASS P3 the in-page review steps are a confirmation (reviewStep: setConfirm, setRemoving)
+PASS P4 a catch block that sets a visible notice, and an in-place task state, are inline errors
+PASS P4 the in-place task state alone counts
+PASS P5 an optional emitIntent call with single quotes is an emission
+PASS P5 the original double-quoted form still counts
+PASS N1 a destructive submit with no review step (only setConfirm(false)) is still mechanism none
+PASS N2 a catch that only logs (a success notice elsewhere) is still inlineError false
+PASS N3 a URL identifier with no constant is not invented
+PASS N4 an unrelated call with a type field is not an intent emission
+PASS N5 a lowercase type value is not an intent
+Command freeze scanner contract: 12 passed, 0 failed
+
+== 3. Source contracts that read client files (aa9a7b8a vs be8ec9bf vs R 9a2ca7cc)
+-- Execution (Phase 0), after b7a7c941:
+aa9a7b8a: Command Panel execution contract (Phase 0) — 146/150 passed
+✗ [registry] APPROVE_ACCESS_REQUEST and DENY_ACCESS_REQUEST no longer share an arm
+✗ [executor] attention states do not auto-dismiss
+✗ [defects] H09: Deny survives
+✗ [defects] H09: the intent refuses locally instead of sending a doomed request
+be8ec9bf: Command Panel execution contract (Phase 0) — 146/150 passed
+R 9a2ca7cc (own test file): Command Panel execution contract (Phase 0) — 145/149 passed  <- the same 4 inherited
+aa9a7b8a before b7a7c941: Command Panel execution contract (Phase 0) — 140/149 passed (+5 member confirmation false absences)
+-- Phase 4 (non-fatal scratch copy, every check listed), after b7a7c941:
+aa9a7b8a: PASS 17/18
+FAILX resource removal semantics name deleted bytes, links, and absent restore :: The input did not match the regular expression /storedBytes: cleanupComplete \? "deleted" : "cleanup_retry_required"/.
+R 9a2ca7cc with its own test: stops at the same storedBytes check (inherited since c326823e)
+-- Phase 6:
+aa9a7b8a: Command Panel Phase 6 contract — 38 passed, 1 FAILED
+  ✗ [definition] every rejection reason the authoring surface can receive has copy
+    no owner-facing copy for rejection "invalid_id", "reserved_id", "unknown_capability", "owner_exclusive_capability", "empty_bundle", "duplicate_id", "over_limit"
+be8ec9bf: Command Panel Phase 6 contract — 39/39 passed; R 9a2ca7cc: Command Panel Phase 6 contract — 39/39 passed
+-- Interpretation (Phase 5d): aa9a7b8a Interpretation layer (Phase 5d) — 35/36 passed; R 9a2ca7cc Interpretation layer (Phase 5d) — 35/36 passed (inherited)
+-- Phase 8: 408/408 on aa9a7b8a
+
+== 4. Authority (aa9a7b8a tree)
+Verse authority client/server parity — 7/7 checks, 61440 paired assertions over 1280 actors
+Verse authority contract (Phase 1) — 51/51 passed
+Verse authority matrix (fast) — 6/6 checks, 216 panel/server comparisons over 72 mountable cases
+
+== 5. CP-04 declarations contract (worktree)
+CP-04 declarations contract: 17 passed, 0 failed
+
+== 6. Whole backend vitest (worktree)
+tests 2764 / 2770 failed 6 (the same 6 inherited)
+ FAIL tests/essentialScheduler.test.mjs :: durable leases, scheduled ticks, failure retry and restart operate with legal activation f
+ FAIL tests/privacyResponse.test.mjs :: refuses a shared directory, symlink and excessive retention
+ FAIL tests/privilegeStress.test.mjs :: step-up fallback pressure records success and failure run lifecycles
+ FAIL tests/privilegeStress.test.mjs :: targeted session revocation pressure invalidates only selected sessions
+ FAIL tests/runtimeControlsRealtime.test.mjs :: account bans are enforced on the next authenticated platform request
+ FAIL tests/runtimeControlsRealtime.test.mjs :: account suspensions are enforced on the next authenticated platform request
+
+== 7. Legal: no bound file changed (tests and docs only); activationAllowed=false

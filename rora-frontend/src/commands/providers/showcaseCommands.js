@@ -23,7 +23,9 @@
 
 import { COMMAND_SOURCE } from "../commandTypes.js";
 import { GROUP_KEYS } from "../commandGroups.js";
-import { VERSE_CAPABILITY } from "../verseAuthority.js";
+import { VERSE_CAPABILITY, can } from "../verseAuthority.js";
+import { declaresControl } from '../governanceDeclaration.js';
+import { buildDeclaredInviteCommands } from './inviteCommands.js';
 
 // Wall actions handled by showcaseWallBlock via the window-event bridge. Every
 // `action` value here MUST match a case in the block's `rora:showcase-action`
@@ -113,7 +115,8 @@ export function buildCommands(ctx) {
       description: "Add a press note, file, link, or credits doc to this wall's materials (opens the resource library).",
       group: GROUP_KEYS.RESOURCES,
       keywords: ["add", "material", "resource", "press", "note", "file", "link", "credits", "pdf"],
-      ...WALL("add-material"),
+      intent: "OPEN_COMMAND_PANEL",
+      payload: { initialSection: "resources", resourceAction: "create" },
       enabled: true,
       requiredRole: "mod",
       requiredCapability: VERSE_CAPABILITY.RESOURCES_MANAGE,
@@ -156,5 +159,13 @@ export function buildCommands(ctx) {
     });
   }
 
+  out.push(...buildDeclaredInviteCommands(ctx));
+  if (declaresControl(caps, 'showcase:report-wall') && can(ctx.actor, VERSE_CAPABILITY.MODERATION_REPORT)) out.push({
+    id: 'showcase:report-wall', label: 'Report this wall',
+    group: GROUP_KEYS.MODERATION, keywords: ['report', 'flag', 'wall', 'verse'],
+    intent: 'OPEN_REPORT_TARGET_SHEET', payload: { target_type: 'verse', contextLabel: 'this wall' },
+    enabled: true, requiredCapability: VERSE_CAPABILITY.MODERATION_REPORT,
+    source: COMMAND_SOURCE.RECIPE, priority: 40, telemetryKey: 'command.showcase.report_wall',
+  });
   return out;
 }

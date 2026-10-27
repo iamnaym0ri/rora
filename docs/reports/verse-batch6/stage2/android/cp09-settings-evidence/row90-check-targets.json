@@ -1,0 +1,832 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:00:28.340Z",
+  "ok": true,
+  "pid": "3064",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Check saved resource",
+        "role": null,
+        "width": 237.1555633544922,
+        "height": 44,
+        "top": 296.8000183105469,
+        "bottom": 340.8000183105469,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open saved upload",
+        "role": null,
+        "width": 204.70556640625,
+        "height": 44,
+        "top": 348.8000183105469,
+        "bottom": 392.8000183105469,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Search resources",
+        "role": "resource-search-input",
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 529.4000244140625,
+        "bottom": 574.8222465515137,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource type",
+        "role": "resource-type-filter",
+        "width": 166,
+        "height": 44,
+        "top": 598.822265625,
+        "bottom": 642.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource visibility",
+        "role": "resource-visibility-filter",
+        "width": 166,
+        "height": 44,
+        "top": 598.822265625,
+        "bottom": 642.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource status",
+        "role": "resource-status-filter",
+        "width": 166,
+        "height": 44,
+        "top": 654.822265625,
+        "bottom": 698.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Link",
+        "role": "resource-create-link",
+        "width": 75.45555877685547,
+        "height": 36,
+        "top": 698.822265625,
+        "bottom": 734.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Text",
+        "role": "resource-create-text",
+        "width": 76.43333435058594,
+        "height": 36,
+        "top": 698.822265625,
+        "bottom": 734.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "File",
+        "role": "resource-create-file",
+        "width": 71.11111450195312,
+        "height": 36,
+        "top": 698.822265625,
+        "bottom": 734.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Import starter pack",
+        "role": "resource-import-pack",
+        "width": 182.8000030517578,
+        "height": 36,
+        "top": 746.822265625,
+        "bottom": 782.822265625,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About resource storage",
+        "role": "resource-storage-note-toggle",
+        "width": 42,
+        "height": 36,
+        "top": 746.822265625,
+        "bottom": 782.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Moodboardmood.pngImageMemberspendingprivate fileOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 782.822265625,
+        "bottom": 901.9333801269531,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 1A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 909.933349609375,
+        "bottom": 1029.0444641113281,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 2A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 1037.04443359375,
+        "bottom": 1156.1555480957031,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 3A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 1164.1556396484375,
+        "bottom": 1283.2667541503906,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 5A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 1291.2667236328125,
+        "bottom": 1410.3778381347656,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 6A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 1418.3778076171875,
+        "bottom": 1537.4889221191406,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 7A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 1545.4888916015625,
+        "bottom": 1664.6000061035156,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 8A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 1672.60009765625,
+        "bottom": 1791.7112121582031,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 9A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 1799.711181640625,
+        "bottom": 1918.8222961425781,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 10A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 1926.822265625,
+        "bottom": 2045.9333801269531,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 11A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 2053.933349609375,
+        "bottom": 2173.044464111328,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 12A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 2181.04443359375,
+        "bottom": 2300.155548095703,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 13A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 2308.155517578125,
+        "bottom": 2427.266632080078,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 14A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 2435.266845703125,
+        "bottom": 2554.377960205078,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 15A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 2562.3779296875,
+        "bottom": 2681.489044189453,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 16A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 2689.489013671875,
+        "bottom": 2808.600128173828,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 17A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 2816.60009765625,
+        "bottom": 2935.711212158203,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 18A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 2943.711181640625,
+        "bottom": 3062.822296142578,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 19A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 3070.822265625,
+        "bottom": 3189.933380126953,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 20A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 3197.933349609375,
+        "bottom": 3317.044464111328,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 21A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 3325.04443359375,
+        "bottom": 3444.155548095703,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 22A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 3452.155517578125,
+        "bottom": 3571.266632080078,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 23A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 3579.266845703125,
+        "bottom": 3698.377960205078,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 24A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 3706.3779296875,
+        "bottom": 3825.489044189453,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 25A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 3833.489013671875,
+        "bottom": 3952.600128173828,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 26A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 3960.60009765625,
+        "bottom": 4079.711212158203,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 27A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 4087.711181640625,
+        "bottom": 4206.822296142578,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 28A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 4214.822265625,
+        "bottom": 4333.933380126953,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 29A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 4341.93359375,
+        "bottom": 4461.044708251953,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 30A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 4469.04443359375,
+        "bottom": 4588.155548095703,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 31A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 4596.15576171875,
+        "bottom": 4715.266876220703,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 32A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 4723.2666015625,
+        "bottom": 4842.377716064453,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 33A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 4850.3779296875,
+        "bottom": 4969.489044189453,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 34A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 4977.48876953125,
+        "bottom": 5096.599884033203,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 35A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 5104.60009765625,
+        "bottom": 5223.711212158203,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 36A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 5231.71142578125,
+        "bottom": 5350.822540283203,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 37A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 5358.822265625,
+        "bottom": 5477.933380126953,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 38A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 5485.93359375,
+        "bottom": 5605.044708251953,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 39A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 5613.04443359375,
+        "bottom": 5732.155548095703,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 40A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 5740.15576171875,
+        "bottom": 5859.266876220703,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 41A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 5867.2666015625,
+        "bottom": 5986.377716064453,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 42A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 5994.3779296875,
+        "bottom": 6113.489044189453,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 43A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 6121.4892578125,
+        "bottom": 6240.600372314453,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 44A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 6248.60009765625,
+        "bottom": 6367.711212158203,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 45A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 6375.71142578125,
+        "bottom": 6494.822540283203,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 46A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 6502.822265625,
+        "bottom": 6621.933380126953,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 47A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 6629.93359375,
+        "bottom": 6749.044708251953,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 48A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 6757.04443359375,
+        "bottom": 6876.155548095703,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 49A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 6884.15576171875,
+        "bottom": 7003.266876220703,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field guide 50A useful reference for this community.Text noteMembersOct 25, 2026",
+        "role": "resource-row",
+        "width": 344,
+        "height": 119.11111450195312,
+        "top": 7011.2666015625,
+        "bottom": 7130.377716064453,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Load more",
+        "role": null,
+        "width": 101.77777862548828,
+        "height": 45.42222213745117,
+        "top": 7130.3779296875,
+        "bottom": 7175.800151824951,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "BUTTON",
+        "label": "Link",
+        "role": "resource-create-link",
+        "width": 75.45555877685547,
+        "height": 36,
+        "top": 698.822265625,
+        "bottom": 734.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Text",
+        "role": "resource-create-text",
+        "width": 76.43333435058594,
+        "height": 36,
+        "top": 698.822265625,
+        "bottom": 734.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "File",
+        "role": "resource-create-file",
+        "width": 71.11111450195312,
+        "height": 36,
+        "top": 698.822265625,
+        "bottom": 734.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Import starter pack",
+        "role": "resource-import-pack",
+        "width": 182.8000030517578,
+        "height": 36,
+        "top": 746.822265625,
+        "bottom": 782.822265625,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About resource storage",
+        "role": "resource-storage-note-toggle",
+        "width": 42,
+        "height": 36,
+        "top": 746.822265625,
+        "bottom": 782.822265625,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Check saved resource",
+        "role": null,
+        "width": 237.1555633544922,
+        "height": 44,
+        "top": 296.8000183105469,
+        "bottom": 340.8000183105469,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open saved upload",
+        "role": null,
+        "width": 204.70556640625,
+        "height": 44,
+        "top": 348.8000183105469,
+        "bottom": 392.8000183105469,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Search resources",
+        "role": "resource-search-input",
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 529.4000244140625,
+        "bottom": 574.8222465515137,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource type",
+        "role": "resource-type-filter",
+        "width": 166,
+        "height": 44,
+        "top": 598.822265625,
+        "bottom": 642.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource visibility",
+        "role": "resource-visibility-filter",
+        "width": 166,
+        "height": 44,
+        "top": 598.822265625,
+        "bottom": 642.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource status",
+        "role": "resource-status-filter",
+        "width": 166,
+        "height": 44,
+        "top": 654.822265625,
+        "bottom": 698.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Link",
+        "role": "resource-create-link",
+        "width": 75.45555877685547,
+        "height": 36,
+        "top": 698.822265625,
+        "bottom": 734.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Text",
+        "role": "resource-create-text",
+        "width": 76.43333435058594,
+        "height": 36,
+        "top": 698.822265625,
+        "bottom": 734.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "File",
+        "role": "resource-create-file",
+        "width": 71.11111450195312,
+        "height": 36,
+        "top": 698.822265625,
+        "bottom": 734.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Import starter pack",
+        "role": "resource-import-pack",
+        "width": 182.8000030517578,
+        "height": 36,
+        "top": 746.822265625,
+        "bottom": 782.822265625,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About resource storage",
+        "role": "resource-storage-note-toggle",
+        "width": 42,
+        "height": 36,
+        "top": 746.822265625,
+        "bottom": 782.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Load more",
+        "role": null,
+        "width": 101.77777862548828,
+        "height": 45.42222213745117,
+        "top": 7130.3779296875,
+        "bottom": 7175.800151824951,
+        "disabled": false
+      }
+    ]
+  }
+}

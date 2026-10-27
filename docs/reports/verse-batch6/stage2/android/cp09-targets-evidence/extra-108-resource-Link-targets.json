@@ -1,0 +1,231 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:06:10.843Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 149.37777709960938,
+        "bottom": 193.37777709960938,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "resource-title-input",
+        "width": 348,
+        "height": 47.338890075683594,
+        "top": 253.29444885253906,
+        "bottom": 300.63333892822266,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "resource-url-input",
+        "width": 348,
+        "height": 47.338890075683594,
+        "top": 381.5500183105469,
+        "bottom": 428.88890838623047,
+        "disabled": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "label": "textarea",
+        "role": null,
+        "width": 348,
+        "height": 93.02222442626953,
+        "top": 509.8055725097656,
+        "bottom": 602.8277969360352,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Owner onlyMembersPublic",
+        "role": "resource-visibility-input",
+        "width": 348,
+        "height": 44,
+        "top": 683.7444458007812,
+        "bottom": 727.7444458007812,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 44,
+        "top": 745.7444458007812,
+        "bottom": 789.7444458007812,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 820.4111328125,
+        "bottom": 864.4111328125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create resource",
+        "role": "resource-form-submit",
+        "width": 148.65000915527344,
+        "height": 47.338890075683594,
+        "top": 818.7444458007812,
+        "bottom": 866.0833358764648,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 149.37777709960938,
+        "bottom": 193.37777709960938,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "resource-title-input",
+        "width": 348,
+        "height": 47.338890075683594,
+        "top": 253.29444885253906,
+        "bottom": 300.63333892822266,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "resource-url-input",
+        "width": 348,
+        "height": 47.338890075683594,
+        "top": 381.5500183105469,
+        "bottom": 428.88890838623047,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Owner onlyMembersPublic",
+        "role": "resource-visibility-input",
+        "width": 348,
+        "height": 44,
+        "top": 683.7444458007812,
+        "bottom": 727.7444458007812,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 44,
+        "top": 745.7444458007812,
+        "bottom": 789.7444458007812,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 820.4111328125,
+        "bottom": 864.4111328125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create resource",
+        "role": "resource-form-submit",
+        "width": 148.65000915527344,
+        "height": 47.338890075683594,
+        "top": 818.7444458007812,
+        "bottom": 866.0833358764648,
+        "disabled": false
+      }
+    ]
+  }
+}

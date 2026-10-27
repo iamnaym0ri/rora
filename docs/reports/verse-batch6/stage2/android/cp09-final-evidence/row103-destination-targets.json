@@ -1,0 +1,81 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T10:22:44.965Z",
+  "ok": true,
+  "pid": "26872",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Channel activity period",
+        "role": null,
+        "width": 103.55555725097656,
+        "height": 44,
+        "top": 217.91111755371094,
+        "bottom": 261.91111755371094,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Channel activity period",
+        "role": null,
+        "width": 103.55555725097656,
+        "height": 44,
+        "top": 217.91111755371094,
+        "bottom": 261.91111755371094,
+        "disabled": false
+      }
+    ]
+  }
+}

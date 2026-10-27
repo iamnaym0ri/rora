@@ -1,0 +1,27 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:10:00.301Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "route": "/verse/71",
+    "active": "<body>\n    <div id=\"root\"><div class=\"cp-review-controls\"><details><summary>CP-04 isolated fixture</summary><button>members</button><button>reports</button><button>invites</button><button>access</button><a href=\"?family=cp04&amp;reset=1&amp;\" style=\"display: inline-block; padding: 12px;\">Reader</a><a href=\"?family=cp04&amp;reset=1&amp;recipe=channel_hub\" style=\"display: inline-block; padding: 12px",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nChange role\n\nMember persona · Member\n\nTheir permissions will change to those of the selected role.\n\nChange role for Member persona: Helper?\n\nConfirm change\nKeep editing",
+    "requests": [
+      {
+        "url": "/verses/71/members",
+        "method": "get",
+        "params": {
+          "include_historical": "true"
+        }
+      },
+      {
+        "url": "/verses/71/roles",
+        "method": "get"
+      }
+    ],
+    "overflow": false
+  }
+}

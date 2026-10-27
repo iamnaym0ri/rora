@@ -1,0 +1,5 @@
+
+C:\rw\main-b4\rora-frontend\tests\fixtures\verse-cp05-family.jsx
+  125:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+✖ 1 problem (0 errors, 1 warning)

@@ -15,6 +15,8 @@ import { privateResourceStorageStatus } from "../../shared/resourceStorage.js";
 const MISSING_TABLE_CODES = new Set(["42P01", "PGRST205", "PGRST204"]);
 
 export const VERSE_RESOURCE_TABLES_ABSENT = "VERSE_RESOURCE_TABLES_ABSENT";
+// VERSE-B6S2 CP05-RECOVERY-01: migration #5 (client_operation_id) not applied.
+export const RESOURCE_OPERATION_UNAVAILABLE = "RESOURCE_OPERATION_UNAVAILABLE";
 
 const RESOURCE_COLS =
   "id, verse_id, recipe_instance_id, resource_type, title, description, url, " +
@@ -53,7 +55,9 @@ export async function getVerseRow(verseId, db = supabase) {
   if (vid == null) return null;
   const { data, error } = await db
     .from("verses")
-    .select("verse_id, slug, template_key, is_predefined, owner_user_id, visibility, status, compiled_payload")
+    // VERSE-B6S2: `governance` holds the custom-role definitions loadContext
+    // hands the permission evaluator; without it no custom role resolved here.
+    .select("verse_id, slug, template_key, is_predefined, owner_user_id, visibility, status, compiled_payload, governance")
     .eq("verse_id", vid)
     .maybeSingle();
   if (error) throw error;
@@ -64,9 +68,12 @@ export async function getActiveMembership({ verseId, userId }, db = supabase) {
   const vid = num(verseId);
   const uid = num(userId);
   if (vid == null || uid == null) return null;
+  // VERSE-B6S2: `metadata` carries the custom role id; without it a custom role
+  // granting `verse.resources.manage` was never honoured here (Phase 6's intent).
+  // The row stays inside the service (loadContext) and is never shaped out.
   const { data, error } = await db
     .from("verse_memberships")
-    .select("id, verse_id, user_id, role, subaccount_id, status")
+    .select("id, verse_id, user_id, role, subaccount_id, status, metadata")
     .eq("verse_id", vid)
     .eq("user_id", uid)
     .eq("status", "active")
@@ -216,6 +223,34 @@ export async function getResourceStatusSummary({ verseId }, db = supabase) {
   }
 }
 
+// ─── Operation identity (VERSE-B6S2 CP05-RECOVERY-01, migration #5) ─────────
+
+function isMissingColumnError(err) {
+  const code = String(err?.code || "").trim();
+  return code === "42703" || code === "PGRST204" || /column .*does not exist/i.test(String(err?.message || ""));
+}
+
+/** The caller's own create committed under this Idempotency-Key, any status. */
+export async function getResourceByOperation({ verseId, userId, operationId }, db = supabase) {
+  const vid = num(verseId);
+  const uid = num(userId);
+  if (vid == null || uid == null || !operationId) return null;
+  const { data, error } = await db
+    .from("verse_resources")
+    .select(`${RESOURCE_COLS}, client_request_hash, client_requested_placement`)
+    .eq("verse_id", vid)
+    .eq("created_by_user_id", uid)
+    .eq("client_operation_id", String(operationId))
+    .maybeSingle();
+  if (error) {
+    // A missing column is checked first: its message also names the table.
+    if (isMissingColumnError(error)) throw Object.assign(new Error("resource operation identity unavailable"), { code: RESOURCE_OPERATION_UNAVAILABLE });
+    if (isMissingTableError(error)) return null;
+    throw error;
+  }
+  return data || null;
+}
+
 // ─── Resource writes ────────────────────────────────────────────────────────
 
 export async function createResource(row, db = supabase) {
@@ -331,6 +366,13 @@ export async function listResourcesForVerse(
     // clean-only.
     moderationStatuses = null,
     resourceIds = null,
+    // CP-03: leave out rows whose metadata.authority is one of these. NOT
+    // (metadata @> {"authority": X}) is null-safe because metadata is NOT NULL
+    // (default '{}'); `metadata->>authority NOT IN (…)` would also drop every
+    // row without an authority.
+    excludeMetadataAuthorities = null,
+    // VERSE-B6S2 (res-04): only rows this user uploaded.
+    createdByUserId = null,
     limit = 50,
     beforeCreatedAt = null,
     beforeId = null,
@@ -351,6 +393,10 @@ export async function listResourcesForVerse(
   else if (!includeRemoved) query = query.eq("moderation_status", "clean");
   if (resourceType) query = query.eq("resource_type", String(resourceType));
   if (Array.isArray(resourceIds)) query = query.in("id", resourceIds.map(String));
+  if (createdByUserId != null) query = query.eq("created_by_user_id", Number(createdByUserId));
+  for (const authority of Array.isArray(excludeMetadataAuthorities) ? excludeMetadataAuthorities : []) {
+    query = query.not("metadata", "cs", JSON.stringify({ authority: String(authority) }));
+  }
   if (q && String(q).trim()) {
     const term = String(q).trim().replace(/[%,()]/g, " ");
     query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%`);

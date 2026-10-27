@@ -1,0 +1,13 @@
+{
+  "contract": "C6-S2-SVC-OFFER",
+  "case": "Attaching the analytics add-on to a Showcase Verse: refused before any write.",
+  "resultState": "refused_invalid",
+  "status": 409,
+  "body": {
+    "error": "This add-on isn't available in this Verse.",
+    "code": "SERVICE_NOT_OFFERED",
+    "reason": "section_not_in_this_verse",
+    "panelSection": "analytics",
+    "traceId": "<trace id>"
+  }
+}

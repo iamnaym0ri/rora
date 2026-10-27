@@ -1,0 +1,2703 @@
+{
+  "source": "server/cp09-proof-table.md at base 3e5fa665",
+  "rows": [
+    {
+      "n": 1,
+      "family": "CP-04",
+      "setting": "Roster, search, refresh — LG-ALL-members-01; UX-ALL-members-01",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "G1",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Search, refresh, member detail and Back; fresh member-list GET.",
+      "pending": "None within this client chain.",
+      "captures": [
+        "cp09-settings-evidence/row01-back.png",
+        "cp09-settings-evidence/row01-detail.png",
+        "cp09-settings-evidence/row01-fresh.png",
+        "cp09-settings-evidence/row01-search.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 2,
+      "family": "CP-04",
+      "setting": "Member context — LG-ALL-members-02; UX-ALL-members-02; UX-S-members-01",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "G2",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Carry accepted member context native observation.",
+      "pending": "No new path; unchanged product.",
+      "captures": [
+        "cp04-installed-evidence/a16-member-detail.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 3,
+      "family": "CP-04",
+      "setting": "Role list — LG-ALL-members-03; UX-ALL-members-05",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "G3",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Role list and reopen reflect stored role IDs.",
+      "pending": "None within this client chain.",
+      "captures": [
+        "cp09-settings-evidence/row04-06-fresh.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 4,
+      "family": "CP-04",
+      "setting": "Create role — LG-ALL-members-03",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "migration #2",
+      "server": "R7/R8",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Create Sweep readers, one PUT, new GET and reopen with stable ID.",
+      "pending": "Production migration #2 remains pending.",
+      "captures": [
+        "cp09-settings-evidence/row04-06-back.png",
+        "cp09-settings-evidence/row04-06-draft.png",
+        "cp09-settings-evidence/row04-06-fresh.png",
+        "cp09-settings-evidence/row04-06-receipt.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 5,
+      "family": "CP-04",
+      "setting": "Rename role — LG-ALL-members-04",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "R7/R8",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry rename/save native observation and stable identity fixture tests.",
+      "pending": "No new path; unchanged product.",
+      "captures": [
+        "cp04-installed-evidence/a16-role-keyboard-fixed.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 6,
+      "family": "CP-04",
+      "setting": "Grouped permissions — LG-ALL-members-03/07; UX-ALL-members-05",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "R7/R8",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Grouped Access permission changed; exact native saved capability is verse.access.manage.",
+      "pending": "Not a repeat of every permission or custom-role permutation.",
+      "captures": [
+        "cp09-settings-evidence/row04-06-back.png",
+        "cp09-settings-evidence/row04-06-draft.png",
+        "cp09-settings-evidence/row04-06-fresh.png",
+        "cp09-settings-evidence/row04-06-receipt.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 7,
+      "family": "CP-04",
+      "setting": "Save role / refusal — CP04-ROLES-COPY-01; LG-ALL-members-03",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "migration #2",
+      "server": "R7/R8",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Success and 400/409 refusals; retained draft, no automatic resend.",
+      "pending": "Migration #2 pending; runtime server authorization is carried D.",
+      "captures": [
+        "cp09-settings-evidence/row04-06-back.png",
+        "cp09-settings-evidence/row04-06-draft.png",
+        "cp09-settings-evidence/row04-06-fresh.png",
+        "cp09-settings-evidence/row04-06-receipt.png",
+        "cp09-settings-evidence/row86-conflict-back.png",
+        "cp09-settings-evidence/row86-conflict-refused.png",
+        "cp09-settings-evidence/row86-inuse-back.png",
+        "cp09-settings-evidence/row86-inuse-refused.png",
+        "cp05-installed-evidence/a16-role-refusal-visible.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 8,
+      "family": "CP-04",
+      "setting": "Role revision / concurrent save — SR-ROLES-CAS-01; LG-ALL-members-03/04/05",
+      "a16": "P½",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "migration #2",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Synthetic stale revision refused and draft kept.",
+      "pending": "Concurrent second-device edit UNVERIFIED; no second device in this fixture.",
+      "captures": [
+        "cp09-settings-evidence/row86-conflict-back.png",
+        "cp09-settings-evidence/row86-conflict-refused.png",
+        "cp04-installed-evidence/a16-role-revision-conflict.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 9,
+      "family": "CP-04",
+      "setting": "Remove role — LG-ALL-members-05",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "migration #2",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry role removal observation and fresh role projection.",
+      "pending": "Migration #2 pending.",
+      "captures": [
+        "cp04-installed-evidence/a16-role-removal.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 10,
+      "family": "CP-04",
+      "setting": "Assign built-in/custom role — LG-ALL-members-07",
+      "a16": "P",
+      "iphone": "—",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "G4; G4",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Built-in Moderator assignment plus carried custom-role assignment/reopen.",
+      "pending": "No real role action.",
+      "captures": [
+        "cp09-settings-evidence/row10-confirm.png",
+        "cp09-settings-evidence/row10-fresh.png",
+        "cp09-settings-evidence/row10-receipt.png",
+        "cp09-a16-evidence/custom-role-assigned.png",
+        "cp09-a16-evidence/custom-role-reopen.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 11,
+      "family": "CP-04",
+      "setting": "Timeout duration/note — LG-ALL-members-06; UX-ALL-members-03",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Moderator timeout duration/note changed, confirmed, fresh read and Back.",
+      "pending": "Peer/higher restriction carried from moderator-peer.",
+      "captures": [
+        "cp09-settings-evidence/row11-back.png",
+        "cp09-settings-evidence/row11-confirm.png",
+        "cp09-settings-evidence/row11-fresh.png",
+        "cp09-settings-evidence/row11-receipt.png",
+        "cp09-a16-evidence/timeout-review.png",
+        "cp09-a16-evidence/timeout-saved.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "part",
+        "up": "part",
+        "db": "½"
+      }
+    },
+    {
+      "n": 12,
+      "family": "CP-04",
+      "setting": "End timeout — LG-ALL-members-06",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry timeout ending and fresh member state.",
+      "pending": "No new path; unchanged product.",
+      "captures": [
+        "cp09-a16-evidence/timeout-ended.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 13,
+      "family": "CP-04",
+      "setting": "Remove member — LG-ALL-members-06",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Remove member; fresh list shows left; Back/re-entry.",
+      "pending": "Fixture only.",
+      "captures": [
+        "cp09-settings-evidence/row13-destination.png",
+        "cp09-settings-evidence/row13-fresh.png",
+        "cp09-settings-evidence/row13-receipt.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 14,
+      "family": "CP-04",
+      "setting": "Ban — LG-ALL-members-06",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Ban; fresh list shows banned; Back/re-entry.",
+      "pending": "Fixture only; this is numbered row14, not release item14.",
+      "captures": [
+        "cp09-settings-evidence/row14-destination.png",
+        "cp09-settings-evidence/row14-fresh.png",
+        "cp09-settings-evidence/row14-receipt.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 15,
+      "family": "CP-04",
+      "setting": "Unban — LG-ALL-members-06",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Unban; fresh list returns active; Back/re-entry.",
+      "pending": "Fixture only.",
+      "captures": [
+        "cp09-settings-evidence/row15-destination.png",
+        "cp09-settings-evidence/row15-fresh.png",
+        "cp09-settings-evidence/row15-receipt.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 16,
+      "family": "CP-04",
+      "setting": "Owner note — LG-ALL-members-08; UX-ALL-members-04",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry owner-only note save/history.",
+      "pending": "Owner-only authorization remains server D, not proven by native mock.",
+      "captures": [
+        "cp04-installed-evidence/a16-note-save-keyboard.png",
+        "cp04-installed-evidence/a16-owner-history.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 17,
+      "family": "CP-04",
+      "setting": "Member history / older page — LG-ALL-members-09; UX-ALL-members-04",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "First two history events, older third/end, Back and fresh first page.",
+      "pending": "Truthful three-record window; no claim of full live history.",
+      "captures": [
+        "cp09-settings-evidence/row17-back.png",
+        "cp09-settings-evidence/row17-first.png",
+        "cp09-settings-evidence/row17-fresh.png",
+        "cp09-settings-evidence/row17-older.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 18,
+      "family": "CP-04",
+      "setting": "Report member — LG-ALL-members-10; UX-ALL-members-06",
+      "a16": "P½",
+      "iphone": "P½",
+      "ft": "part",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Member report POST, receipt, new reports GET and Back.",
+      "pending": "Fullhost fixture omits target_summary for the new row; rendered target reread pending.",
+      "captures": [
+        "cp09-settings-evidence/row18-form.png",
+        "cp09-settings-evidence/row18-receipt.png",
+        "cp09-settings-evidence/row18-fresh-queue.png",
+        "cp09-settings-evidence/row18-back.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 19,
+      "family": "CP-04",
+      "setting": "Report Verse/archive/wall — LG-ALL-mod-01; LG-R-mod-06; LG-S-mod-07",
+      "a16": "P½",
+      "iphone": "—",
+      "ft": "part",
+      "up": "part",
+      "db": "½",
+      "live": "—",
+      "server": "V1–V3; V1–V3",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry Reader archive and Showcase wall member report submission.",
+      "pending": "Hub Verse target/re-entry and cross-tier variants remain unobserved.",
+      "captures": [
+        "cp09-a16-evidence/reader-member-report-entry.png",
+        "cp09-a16-evidence/reader-member-report-sent.png",
+        "cp09-a16-evidence/showcase-member-report-sent.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "part",
+        "db": "—"
+      }
+    },
+    {
+      "n": 20,
+      "family": "CP-04",
+      "setting": "Create invitation — LG-ALL-members-11; LG-C-recipe-04",
+      "a16": "P½",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "item 14 (Reader invite, existing Verses)",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Reader create/list/Back plus carried Hub creation.",
+      "pending": "Showcase/fullhost sheet not observed; existing Reader item14 release step pending.",
+      "captures": [
+        "cp09-settings-evidence/row20-22-entry.png",
+        "cp09-settings-evidence/row20-receipt.png",
+        "cp09-settings-evidence/row20-22-back.png",
+        "cp04-installed-evidence/a16-hub-invite-created.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 21,
+      "family": "CP-04",
+      "setting": "List invite links — LG-ALL-members-11",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "I2",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Fresh active links before/after revoke; nested Back.",
+      "pending": "Shared list mechanism; no real invites.",
+      "captures": [
+        "cp09-settings-evidence/row22-fresh.png",
+        "cp09-settings-evidence/row20-22-back.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 22,
+      "family": "CP-04",
+      "setting": "Revoke invite — LG-ALL-members-11",
+      "a16": "P½",
+      "iphone": "P½",
+      "ft": "part",
+      "up": "part",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "DELETE, truthful receipt and fresh revoked list.",
+      "pending": "CP04 wrapper used native fallback confirm, not production Rora sheet; fullhost confirmation pending.",
+      "captures": [
+        "cp09-settings-evidence/row22-fresh.png",
+        "cp09-settings-evidence/row22-native-confirm.png",
+        "cp09-settings-evidence/row22-receipt.png",
+        "cp09-settings-evidence/row20-22-back.png",
+        "cp04-installed-evidence/a16-invite-revoked.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "part",
+        "up": "part",
+        "db": "½"
+      }
+    },
+    {
+      "n": 23,
+      "family": "CP-04",
+      "setting": "Request Hub channel access — LG-C-members-13; UX-C-members-01",
+      "a16": "—",
+      "iphone": "—",
+      "ft": "part",
+      "up": "part",
+      "db": "—",
+      "live": "—",
+      "server": "X0–X2; X1",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Attempted installed Hub member destination; no send performed. LG-C-members-13 receipt source-fixed by b2ebe9bcf; actual component behaviour 4/4, negative control 2/4.",
+      "pending": "Fixture active-channel projection disagrees with rooms policy; native request/receipt/Back/fresh unverified. No notification/grant promise remains in corrected copy; native observation still pending.",
+      "captures": [
+        "cp09-settings-evidence/row23-fixture-path-unavailable.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "part",
+        "db": "—"
+      }
+    },
+    {
+      "n": 24,
+      "family": "CP-04",
+      "setting": "Access request/grant list — LG-C-members-12; CP04-GRANTS-UNAVAILABLE-01",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "X1/X6",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Carry waiting/request/grant reads, unavailable distinct from empty.",
+      "pending": "No new path; unchanged product.",
+      "captures": [
+        "cp09-journeys-evidence/h3-waiting-summary.png",
+        "cp09-journeys-evidence/h3-pending-request.png",
+        "cp09-journeys-evidence/h3-approved-fresh-reopen.png",
+        "cp04-installed-evidence/a16-hub-grants-unavailable.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 25,
+      "family": "CP-04",
+      "setting": "Approve access — LG-C-members-12",
+      "a16": "P",
+      "iphone": "—",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "X4–X6; X4",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry approval -> grant -> fresh re-entry chain.",
+      "pending": "No live access changes.",
+      "captures": [
+        "cp09-journeys-evidence/h3-approve-confirm.png",
+        "cp09-journeys-evidence/h3-approved.png",
+        "cp09-journeys-evidence/h3-approved-fresh-reopen.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "part",
+        "db": "—"
+      }
+    },
+    {
+      "n": 26,
+      "family": "CP-04",
+      "setting": "Decline access — LG-C-members-12",
+      "a16": "P",
+      "iphone": "—",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "X10–X11; X10",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Decline -> denied request retained/no grant -> fresh re-entry -> Back.",
+      "pending": "Fixture only.",
+      "captures": [
+        "cp09-settings-evidence/row26-back.png",
+        "cp09-settings-evidence/row26-fresh.png",
+        "cp09-settings-evidence/row26-receipt.png",
+        "cp09-settings-evidence/row26-request.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "part",
+        "db": "—"
+      }
+    },
+    {
+      "n": 27,
+      "family": "CP-04",
+      "setting": "Withdraw channel grant — LG-C-members-12",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "X8–X9; X8",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry withdrawal -> fresh no-active-grant + approved request history.",
+      "pending": "No live access changes.",
+      "captures": [
+        "cp09-journeys-evidence/h3-withdraw-confirm.png",
+        "cp09-journeys-evidence/h3-withdrawn.png",
+        "cp09-journeys-evidence/h3-final-withdrawn-fresh-history.png",
+        "cp09-journeys-evidence/h3-final-summary.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "part",
+        "db": "½"
+      }
+    },
+    {
+      "n": 28,
+      "family": "CP-04",
+      "setting": "Reports status filter/list/older — LG-C-mod-02; LG-R-mod-06; LG-S-mod-07",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Status filters, older pages, fresh queue and Back.",
+      "pending": "Shared queue mechanism; all recipe/tier combinations not repeated.",
+      "captures": [
+        "cp09-settings-evidence/row28-back.png",
+        "cp09-settings-evidence/row28-first.png",
+        "cp09-settings-evidence/row28-fresh.png",
+        "cp09-settings-evidence/row28-older.png",
+        "cp09-settings-evidence/row30-fresh.png",
+        "cp09-settings-evidence/row31-fresh.png",
+        "cp09-settings-evidence/row33-fresh.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 29,
+      "family": "CP-04",
+      "setting": "Report target/reason/detail — LG-C-mod-02; UX-C-moderation-01/02",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "G5",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Carry target and reason native observations.",
+      "pending": "No new path; unchanged product.",
+      "captures": [
+        "cp04-installed-evidence/a16-report-detail.png",
+        "cp09-journeys-evidence/r5-mod-target-reason.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 30,
+      "family": "CP-04",
+      "setting": "Mark reviewing — LG-C-mod-03",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "G6; G6",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Reviewing decision, receipt, filtered fresh read and Back.",
+      "pending": "Fixture only.",
+      "captures": [
+        "cp09-settings-evidence/row30-back.png",
+        "cp09-settings-evidence/row30-confirm.png",
+        "cp09-settings-evidence/row30-fresh.png",
+        "cp09-settings-evidence/row30-receipt.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 31,
+      "family": "CP-04",
+      "setting": "Escalate report — LG-C-mod-03",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "G7; G7",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Escalate, receipt, filtered fresh read and Back.",
+      "pending": "Fixture only.",
+      "captures": [
+        "cp09-settings-evidence/row31-back.png",
+        "cp09-settings-evidence/row31-confirm.png",
+        "cp09-settings-evidence/row31-fresh.png",
+        "cp09-settings-evidence/row31-receipt.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 32,
+      "family": "CP-04",
+      "setting": "Resolve report — LG-C-mod-03",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "migration #4",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry actual moderator resolution and truthful queue/readback; owner observation also carried.",
+      "pending": "Migration #4 pending; second-device conflict separate/unverified.",
+      "captures": [
+        "cp09-journeys-evidence/r5-mod-confirm.png",
+        "cp09-journeys-evidence/r5-mod-resolved.png",
+        "cp09-journeys-evidence/r5-open-queue-fresh.png",
+        "cp09-journeys-evidence/r5-final-resolved-queue.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 33,
+      "family": "CP-04",
+      "setting": "Dismiss report — LG-C-mod-03",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "migration #4",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Dismiss, receipt, filtered fresh read and Back.",
+      "pending": "Migration #4 pending.",
+      "captures": [
+        "cp09-settings-evidence/row33-back.png",
+        "cp09-settings-evidence/row33-confirm.png",
+        "cp09-settings-evidence/row33-fresh.png",
+        "cp09-settings-evidence/row33-receipt.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 34,
+      "family": "CP-04",
+      "setting": "Optional report decision note — LG-C-mod-03; UX-C-moderation-03",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "migration #4",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Decision note retained in fresh report data/detail.",
+      "pending": "Migration #4 pending.",
+      "captures": [
+        "cp09-journeys-evidence/r5-mod-resolved.png",
+        "cp09-journeys-evidence/r5-final-resolved-queue.png",
+        "cp09-settings-evidence/row39-fresh.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "part",
+        "db": "½"
+      }
+    },
+    {
+      "n": 35,
+      "family": "CP-04",
+      "setting": "Remove resource — LG-C-mod-05; UX-C-moderation-04",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry report resource removal action and target read.",
+      "pending": "Server removal/bytes proof carried, no real moderation.",
+      "captures": [
+        "cp04-installed-evidence/a16-report-remove-confirm.png",
+        "cp04-installed-evidence/a16-report-restored.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 36,
+      "family": "CP-04",
+      "setting": "Restore resource — LG-C-mod-05",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry report resource restore; unchanged product.",
+      "pending": "Server authorization/persistence carried D.",
+      "captures": [
+        "cp05-installed-evidence/a16-final-report-restored.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 37,
+      "family": "CP-04",
+      "setting": "Restricted channels — LG-C-mod-04",
+      "a16": "P",
+      "iphone": "—",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "G8",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Carry same edited channel name/policy in fresh restricted list and Back.",
+      "pending": "No new path; unchanged product.",
+      "captures": [
+        "cp09-journeys-evidence/h2-final-policy-saved.png",
+        "cp09-journeys-evidence/h2-final-restricted-policy.png",
+        "cp09-journeys-evidence/h2-restricted-fresh.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "—",
+        "up": "—",
+        "db": "—"
+      }
+    },
+    {
+      "n": 38,
+      "family": "CP-04",
+      "setting": "Check saved role/member change — UX-ALL-RCPT-01; LG-ALL-members-03/06",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "client receipt over rows 4–15; client journal",
+      "auth": "N/A",
+      "persist": "N/A",
+      "observed": "Lost member and role saves, Check current state, fresh saved values and Back to roster; one mutation each, no resend.",
+      "pending": "Isolated fixture recovery; real-account pending actions untouched.",
+      "captures": [
+        "cp09-settings-evidence/row38-back.png",
+        "cp09-settings-evidence/row38-checked.png",
+        "cp09-settings-evidence/row38-roles-back.png",
+        "cp09-settings-evidence/row38-roles-checked.png",
+        "cp09-settings-evidence/row38-roles-unknown.png",
+        "cp09-settings-evidence/row38-unknown.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 39,
+      "family": "CP-04",
+      "setting": "Check/retry same report decision — UX-ALL-RCPT-01; LG-C-mod-03/05",
+      "a16": "P½",
+      "iphone": "P½",
+      "ft": "part",
+      "up": "part",
+      "db": "½",
+      "live": "migration #4",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Lost decision auto-reconciled by fresh report GET; one PATCH, no resend.",
+      "pending": "Explicit retry branch and second-device decision conflict unobserved; migration #4 pending.",
+      "captures": [
+        "cp09-settings-evidence/row39-auto-checked.png",
+        "cp09-settings-evidence/row39-fresh.png",
+        "cp09-settings-evidence/row39-back.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "part",
+        "db": "½"
+      }
+    },
+    {
+      "n": 40,
+      "family": "CP-04",
+      "setting": "Dirty Back / Keep / Discard — C5; UX-ALL-RCPT-01",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "client; client journal",
+      "auth": "N/A",
+      "persist": "N/A",
+      "observed": "Carry Keep/Discard; new refusal preserves dirty draft on Back.",
+      "pending": "Not real-account drafts.",
+      "captures": [
+        "cp04-installed-evidence/a16-dirty-back-final.png",
+        "cp04-installed-evidence/a16-dirty-recheck.png",
+        "cp09-settings-evidence/row86-conflict-back.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 41,
+      "family": "CP-05",
+      "setting": "Member shared shelf — LG-ALL-AUD-05 / UX-ALL-AUD-03",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Member shelf -> detail -> Back, no management controls.",
+      "pending": "Fixture authority only; server read rules carried D.",
+      "captures": [
+        "cp09-settings-evidence/row41-back.png",
+        "cp09-settings-evidence/row41-detail.png",
+        "cp09-settings-evidence/row41-list.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 42,
+      "family": "CP-05",
+      "setting": "List and search — LG-ALL-res-01 / UX-ALL-resources-01",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "P3; paging/search I G11",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Page2 item61, description search item62, Back; carried quiet-refresh anchor proof.",
+      "pending": "Not 50-item truncation; source unchanged.",
+      "captures": [
+        "cp09-settings-evidence/row42-back.png",
+        "cp09-settings-evidence/row42-fresh.png",
+        "cp09-settings-evidence/row42-page2-detail.png",
+        "cp09-settings-evidence/row42-search-back.png",
+        "cp09-settings-evidence/row42-search.png",
+        "cp0607-installed-evidence/a16-resource-page2-return.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 43,
+      "family": "CP-05",
+      "setting": "Type / visibility filters — LG-ALL-res-01",
+      "a16": "P",
+      "iphone": "—",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "P3; filters I G11",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Type/visibility filtered request, detail and Back.",
+      "pending": "Read-only; database filter proof remains as attributed in server table.",
+      "captures": [
+        "cp09-settings-evidence/row43-back.png",
+        "cp09-settings-evidence/row43-filter.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "part",
+        "db": "—"
+      }
+    },
+    {
+      "n": 44,
+      "family": "CP-05",
+      "setting": "Archived view — LG-ALL-res-06",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Archived filter -> archived detail -> Back/fresh read.",
+      "pending": "Read-only.",
+      "captures": [
+        "cp09-settings-evidence/row44-back.png",
+        "cp09-settings-evidence/row44-fresh.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 45,
+      "family": "CP-05",
+      "setting": "Resource detail — LG-ALL-res-02 / UX-ALL-resources-02",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Fresh resource detail after search and edit, nested Back.",
+      "pending": "Read-only detail chain; server authorization carried D.",
+      "captures": [
+        "cp09-settings-evidence/row42-fresh.png",
+        "cp09-settings-evidence/row52-53-fresh.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 46,
+      "family": "CP-05",
+      "setting": "Open link — LG-ALL-res-02",
+      "a16": "P½",
+      "iphone": "—",
+      "ft": "part",
+      "up": "part",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Local fixture link opens bundled SVG; native Back returns to detail; fresh detail reopen and Back.",
+      "pending": "Different-origin external browser handoff/return unverified; only the isolated asset URL was opened.",
+      "captures": [
+        "cp09-settings-evidence/row46-back.png",
+        "cp09-settings-evidence/row46-destination.png",
+        "cp09-settings-evidence/row46-fresh.png",
+        "cp09-settings-evidence/row46-native-back.png",
+        "cp09-settings-evidence/row46-open-native.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "—",
+        "up": "—",
+        "db": "—"
+      }
+    },
+    {
+      "n": 47,
+      "family": "CP-05",
+      "setting": "Open stored file — LG-ALL-res-02",
+      "a16": "P½",
+      "iphone": "—",
+      "ft": "part",
+      "up": "part",
+      "db": "½",
+      "live": "—",
+      "server": "G12",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Stored fixture file detail -> access GET -> Back/fresh detail.",
+      "pending": "Data URL does not open a viewer; fixture lacks storage projection. Private signed-byte viewer/return remains unverified, not a product failure attribution.",
+      "captures": [
+        "cp09-settings-evidence/row47-access-read.png",
+        "cp09-settings-evidence/row47-back.png",
+        "cp09-settings-evidence/row47-destination.png",
+        "cp09-settings-evidence/row47-fresh.png",
+        "cp09-settings-evidence/row47-open-native.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "—",
+        "up": "—",
+        "db": "—"
+      }
+    },
+    {
+      "n": 48,
+      "family": "CP-05",
+      "setting": "Add link — LG-ALL-res-03",
+      "a16": "P",
+      "iphone": "—",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry native link creation with subsequent fresh detail/edit read.",
+      "pending": "No real external content created.",
+      "captures": [
+        "cp09-a16-evidence/resource-link-created.png",
+        "cp09-a16-evidence/resource-edit-saved.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "—"
+      }
+    },
+    {
+      "n": 49,
+      "family": "CP-05",
+      "setting": "Add text — LG-ALL-res-03",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry text creation and new keyed retry/fresh detail.",
+      "pending": "Fixture persistence only.",
+      "captures": [
+        "cp05-installed-evidence/a16-resource-saved.png",
+        "cp09-settings-evidence/row79-retried.png",
+        "cp09-settings-evidence/row79-fresh.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 50,
+      "family": "CP-05",
+      "setting": "Upload file/image/PDF — LG-ALL-res-04 / UX-ALL-resources-03",
+      "a16": "P½",
+      "iphone": "P½",
+      "ft": "part",
+      "up": "part",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Native synthetic PNG/PDF/TXT selection -> POST -> pending receipt -> Back/list GET.",
+      "pending": "Canned resource response is image/Moodboard for all three types; exact typed resource/admission projection still unverified. No clean approval/byte release tested.",
+      "captures": [
+        "cp09-settings-evidence/row50-file-receipt.png",
+        "cp09-settings-evidence/row50-image-receipt.png",
+        "cp09-settings-evidence/row50-pdf-receipt.png",
+        "cp09-settings-evidence/row50-file-fresh.png",
+        "cp09-settings-evidence/row50-image-fresh.png",
+        "cp09-settings-evidence/row50-pdf-fresh.png",
+        "cp09-settings-evidence/row50-file-back.png",
+        "cp09-settings-evidence/row50-image-back.png",
+        "cp09-settings-evidence/row50-pdf-back.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "part",
+        "up": "part",
+        "db": "½"
+      }
+    },
+    {
+      "n": 51,
+      "family": "CP-05",
+      "setting": "Pending uploads — LG-ALL-res-04",
+      "a16": "P½",
+      "iphone": "P½",
+      "ft": "part",
+      "up": "part",
+      "db": "½",
+      "live": "—",
+      "server": "G10; P12",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Pending shelf and held/requeue observations carried.",
+      "pending": "New fixture pendingMine omits admission projection; all review-state readbacks not proven here.",
+      "captures": [
+        "cp09-settings-evidence/row50-image-fresh.png",
+        "cp05-installed-evidence/a16-held-first.png",
+        "cp05-installed-evidence/a16-held-read.png",
+        "cp05-installed-evidence/a16-held-requeued.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "part",
+        "up": "part",
+        "db": "½"
+      }
+    },
+    {
+      "n": 52,
+      "family": "CP-05",
+      "setting": "Edit title/description — LG-ALL-res-05",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Description and public visibility save/fresh detail; title edit carried.",
+      "pending": "Confirmed in fixture after fresh request.",
+      "captures": [
+        "cp09-settings-evidence/row52-53-back.png",
+        "cp09-settings-evidence/row52-53-edit.png",
+        "cp09-settings-evidence/row52-53-fresh.png",
+        "cp09-settings-evidence/row52-53-receipt.png",
+        "cp09-a16-evidence/resource-edit-saved.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 53,
+      "family": "CP-05",
+      "setting": "Change visibility — LG-ALL-res-05",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Members -> public saved/fresh; public -> members refused, draft retained.",
+      "pending": "No live byte-access claim; server negative proof carried D.",
+      "captures": [
+        "cp09-settings-evidence/row52-53-back.png",
+        "cp09-settings-evidence/row52-53-edit.png",
+        "cp09-settings-evidence/row52-53-fresh.png",
+        "cp09-settings-evidence/row52-53-receipt.png",
+        "cp09-settings-evidence/row53-final-kept.png",
+        "cp09-settings-evidence/row53-final-refusal.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "part",
+        "db": "½"
+      }
+    },
+    {
+      "n": 54,
+      "family": "CP-05",
+      "setting": "Managed images — LG-ALL-res-13 / UX-ALL-resources-07",
+      "a16": "P½",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Managed fixture hero excluded from generic shelf.",
+      "pending": "Direct-route/bytes negatives belong to carried D; owning-feature end-to-end replacement approval not observed.",
+      "captures": [
+        "cp09-settings-evidence/row54-managed-excluded.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 55,
+      "family": "CP-05",
+      "setting": "Attach / detach — LG-ALL-res-08",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry native attach/detach with fresh placement reads.",
+      "pending": "Full client mechanism observed, database proof carried.",
+      "captures": [
+        "cp09-a16-evidence/resource-attached.png",
+        "cp09-a16-evidence/resource-detached.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 56,
+      "family": "CP-05",
+      "setting": "Archive resource — LG-ALL-res-06 / UX-ALL-resources-04",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Archive and lost-reply check -> fresh archived state -> Back.",
+      "pending": "Bytes are not purged by this fixture observation.",
+      "captures": [
+        "cp05-installed-evidence/a16-resource-archived.png",
+        "cp09-settings-evidence/row82-archive-back.png",
+        "cp09-settings-evidence/row82-archive-checked.png",
+        "cp09-settings-evidence/row82-archive-confirm.png",
+        "cp09-settings-evidence/row82-archive-unknown.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 57,
+      "family": "CP-05",
+      "setting": "Restore resource — LG-ALL-res-06",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Restore and lost-reply check -> fresh active state -> Back.",
+      "pending": "Fixture only.",
+      "captures": [
+        "cp09-a16-evidence/resource-restored.png",
+        "cp09-settings-evidence/row82-restore-back.png",
+        "cp09-settings-evidence/row82-restore-checked.png",
+        "cp09-settings-evidence/row82-restore-confirm.png",
+        "cp09-settings-evidence/row82-restore-unknown.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 58,
+      "family": "CP-05",
+      "setting": "Remove resource — LG-ALL-res-07",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Remove and lost-reply check -> fresh deleted state -> Back.",
+      "pending": "Byte purge/retention remains server D, not native proof.",
+      "captures": [
+        "cp05-installed-evidence/a16-resource-removed.png",
+        "cp09-settings-evidence/row82-remove-back.png",
+        "cp09-settings-evidence/row82-remove-checked.png",
+        "cp09-settings-evidence/row82-remove-confirm.png",
+        "cp09-settings-evidence/row82-remove-unknown.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 59,
+      "family": "CP-05",
+      "setting": "Report resource — LG-ALL-res-09",
+      "a16": "P½",
+      "iphone": "—",
+      "ft": "part",
+      "up": "part",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Resource report POST -> receipt -> fresh queue -> Back.",
+      "pending": "New report target_summary missing in fixture, exact target rendering on reread pending.",
+      "captures": [
+        "cp09-settings-evidence/row59-back.png",
+        "cp09-settings-evidence/row59-form.png",
+        "cp09-settings-evidence/row59-fresh-queue.png",
+        "cp09-settings-evidence/row59-receipt.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "—",
+        "up": "—",
+        "db": "—"
+      }
+    },
+    {
+      "n": 60,
+      "family": "CP-05",
+      "setting": "Starter pack list/preview — LG-ALL-res-10 / UX-ALL-resources-05 / CP05-PACKS-COPY-01",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "—",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "G13",
+      "auth": "I",
+      "persist": "N/A",
+      "observed": "Compatible list/preview, real two-item count; both mode previews.",
+      "pending": "G13 in-memory authorization stays I; no new D claim.",
+      "captures": [
+        "cp09-settings-evidence/row60-default-list.png",
+        "cp09-settings-evidence/row60-default-preview.png",
+        "cp09-settings-evidence/row60-library_only-list.png",
+        "cp09-settings-evidence/row60-library_only-preview.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "—",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 61,
+      "family": "CP-05",
+      "setting": "Import pack, modes — LG-ALL-res-10",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "—",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "G13; G13",
+      "auth": "I",
+      "persist": "I",
+      "observed": "Both import modes: two resources, 2/0 placements; fresh detail/shelf, Back.",
+      "pending": "G13 persistence/auth I remains; no duplicate server proof promoted.",
+      "captures": [
+        "cp09-settings-evidence/row61-default-back.png",
+        "cp09-settings-evidence/row61-default-fresh.png",
+        "cp09-settings-evidence/row61-default-receipt.png",
+        "cp09-settings-evidence/row61-default-return.png",
+        "cp09-settings-evidence/row61-library_only-back.png",
+        "cp09-settings-evidence/row61-library_only-fresh.png",
+        "cp09-settings-evidence/row61-library_only-receipt.png",
+        "cp09-settings-evidence/row61-library_only-return.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "—",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 62,
+      "family": "CP-05",
+      "setting": "Reader Add a reference — LG-R-res-11",
+      "a16": "P",
+      "iphone": "—",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Reader Add reference -> link POST -> saved resource -> Back -> fresh detail/placement -> Back.",
+      "pending": "Synthetic local URL only; no real reference added.",
+      "captures": [
+        "cp09-settings-evidence/row62-back.png",
+        "cp09-settings-evidence/row62-destination.png",
+        "cp09-settings-evidence/row62-fresh.png",
+        "cp09-settings-evidence/row62-receipt.png",
+        "cp09-fixes-evidence/setup-final-back.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "part",
+        "up": "part",
+        "db": "½"
+      }
+    },
+    {
+      "n": 63,
+      "family": "CP-05",
+      "setting": "Showcase Add a material — LG-S-res-12",
+      "a16": "P",
+      "iphone": "—",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry full Showcase material add/fresh placement/shelf/Back.",
+      "pending": "No new path; unchanged product.",
+      "captures": [
+        "cp09-targets-evidence/material-final-created.png",
+        "cp09-targets-evidence/material-final-fresh-detail.png",
+        "cp09-targets-evidence/material-final-wall-shelf.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "part",
+        "db": "—"
+      }
+    },
+    {
+      "n": 64,
+      "family": "CP-05",
+      "setting": "Hero / background image — LG-ALL-design-01 / UX-ALL-design-01",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Hero/background native synthetic replacement, being-checked result, fresh slot read and Back.",
+      "pending": "Approval and live image bytes intentionally not exercised; current image remains.",
+      "captures": [
+        "cp09-settings-evidence/row64-background-back.png",
+        "cp09-settings-evidence/row64-background-fresh.png",
+        "cp09-settings-evidence/row64-background-receipt.png",
+        "cp09-settings-evidence/row64-hero-back.png",
+        "cp09-settings-evidence/row64-hero-fresh.png",
+        "cp09-settings-evidence/row64-hero-receipt.png",
+        "cp09-images-evidence/checking-back.png",
+        "cp09-images-evidence/checking-editor.png",
+        "cp09-images-evidence/checking-index.png",
+        "cp09-images-evidence/review-back.png",
+        "cp09-images-evidence/review-editor.png",
+        "cp09-images-evidence/review-index.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 65,
+      "family": "CP-05",
+      "setting": "Search image — LG-ALL-design-02",
+      "a16": "P",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Native search image replacement, pending result, fresh slot read and Back.",
+      "pending": "Same controlled approval limit as row64.",
+      "captures": [
+        "cp09-settings-evidence/row65-search-back.png",
+        "cp09-settings-evidence/row65-search-fresh.png",
+        "cp09-settings-evidence/row65-search-receipt.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "part",
+        "db": "½"
+      }
+    },
+    {
+      "n": 66,
+      "family": "CP-05",
+      "setting": "Position existing image — LG-ALL-design-03 / L13",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "DU U9; DU U9",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Position existing hero -> PATCH -> reopen/fresh value -> Back.",
+      "pending": "Other axis/background use same contract; no Main visual change.",
+      "captures": [
+        "cp09-settings-evidence/row66-back.png",
+        "cp09-settings-evidence/row66-fresh.png",
+        "cp09-settings-evidence/row66-receipt.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 67,
+      "family": "CP-05",
+      "setting": "Design Studio — LG-ALL-design-04",
+      "a16": "P½",
+      "iphone": "—",
+      "ft": "part",
+      "up": "part",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Design -> Open Design Studio -> bootstrap -> real preview; hardware Back returns to recipe root.",
+      "pending": "Complete legacy/V1/V2 save/reset/fresh round-trips unverified. CP09-A16-STUDIO-BACK-01 proposed finding: panel-origin Back returned to recipe root. Navigation/freeze impact needs coordinator placement; no rewrite in this sweep.",
+      "captures": [
+        "cp09-settings-evidence/row67-back.png",
+        "cp09-settings-evidence/row67-design-destination.png",
+        "cp09-settings-evidence/row67-studio-open.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "part",
+        "up": "part",
+        "db": "½"
+      }
+    },
+    {
+      "n": 68,
+      "family": "CP-05",
+      "setting": "Legacy customize/reset — LG-ALL-design-05/06",
+      "a16": "P½",
+      "iphone": "—",
+      "ft": "part",
+      "up": "part",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Bound Reader Design page exposes Studio and withdraws legacy Customize, followed by Back.",
+      "pending": "Unbound legacy save/reset/fresh read unverified; current fullhost is bound and does not expose that control.",
+      "captures": [
+        "cp09-settings-evidence/row68-back.png",
+        "cp09-settings-evidence/row68-bound-legacy-absent.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "—",
+        "up": "—",
+        "db": "—"
+      }
+    },
+    {
+      "n": 69,
+      "family": "CP-05",
+      "setting": "Add-ons list/placement — LG-ALL-SVC-01 / UX-ALL-SVC-01",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "—",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "G14",
+      "auth": "I",
+      "persist": "N/A",
+      "observed": "Add-on list before/after attach/detach, fresh list and Back.",
+      "pending": "G14 list auth remains I; all section/tier placements not repeated.",
+      "captures": [
+        "cp09-settings-evidence/row69-destination.png",
+        "cp09-settings-evidence/row70-final-attached.png",
+        "cp09-settings-evidence/row70-final-back.png",
+        "cp09-settings-evidence/row70-final-confirm.png",
+        "cp09-settings-evidence/row70-final-fresh.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "—",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 70,
+      "family": "CP-05",
+      "setting": "Add-on attach/pause/resume/detach — LG-ALL-SVC-01",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Attach/detach new proof plus carried pause/resume, fresh services GET.",
+      "pending": "Fixture only; no real hosted tool activated.",
+      "captures": [
+        "cp09-settings-evidence/row70-final-attached.png",
+        "cp09-settings-evidence/row70-final-back.png",
+        "cp09-settings-evidence/row70-final-confirm.png",
+        "cp09-settings-evidence/row70-final-fresh.png",
+        "cp09-a16-evidence/addon-connected.png",
+        "cp09-a16-evidence/addon-pause-settled.png",
+        "cp09-a16-evidence/addon-resumed.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 71,
+      "family": "CP-05",
+      "setting": "Dirty Back and Exit — LG-ALL-LIFE-02",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "client; client journal",
+      "auth": "N/A",
+      "persist": "N/A",
+      "observed": "Dirty Back, Keep/Discard and pending-change guard carried.",
+      "pending": "No real drafts touched.",
+      "captures": [
+        "cp04-installed-evidence/a16-dirty-back-final.png",
+        "cp04-installed-evidence/a16-dirty-recheck.png",
+        "cp09-settings-evidence/row79-back.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 72,
+      "family": "CP-05",
+      "setting": "Archive Verse — LG-ALL-LIFE-01 / UX-ALL-LIFE-02",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry archive receipt and fresh archived list.",
+      "pending": "Client half only; live release pending.",
+      "captures": [
+        "cp09-a16-evidence/verse-archived.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 73,
+      "family": "CP-05",
+      "setting": "Restore Verse — LG-ALL-LIFE-01",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry ordinary Restore plus new uncertain recovery fresh list.",
+      "pending": "Client half only.",
+      "captures": [
+        "cp09-a16-evidence/verse-restored.png",
+        "cp09-settings-evidence/row84-fresh.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 74,
+      "family": "CP-05",
+      "setting": "Leave Verse — LG-ALL-AUD-04 / UX-ALL-LIFE-01",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry actual fixture Leave -> Main removal -> Library/rejoin same persona.",
+      "pending": "No real membership change; separate lost-response path row85.",
+      "captures": [
+        "cp09-targets-evidence/leave4-receipt.png",
+        "cp09-targets-evidence/leave4-main.png",
+        "cp09-targets-evidence/leave4-library.png",
+        "cp09-targets-evidence/leave4-persona-restored.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 75,
+      "family": "CP-05",
+      "setting": "Exit and dirty guard — LG-ALL-LIFE-02",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "client; client journal",
+      "auth": "N/A",
+      "persist": "N/A",
+      "observed": "Carry Exit/dirty guard observation.",
+      "pending": "Native wrapper/fullhost distinctions retained in original reports.",
+      "captures": [
+        "cp04-installed-evidence/a16-dirty-back-final.png",
+        "cp04-installed-evidence/a16-dirty-recheck.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 76,
+      "family": "CP-05",
+      "setting": "Reader favourites — C6-S2-RFAV / S2-R-FAV",
+      "a16": "P½",
+      "iphone": "—",
+      "ft": "part",
+      "up": "part",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Remove first favourite -> PATCH profile + PUT ordered favourite IDs -> receipt and reopened editor; Back. Mixed refusal carried.",
+      "pending": "Fresh recipeState GET occurred, but no post-save reader/runtime GET; saved favourites after an independent runtime read remain unverified. No real favourites.",
+      "captures": [
+        "cp09-settings-evidence/row76-destination.png",
+        "cp09-settings-evidence/row76-final-back.png",
+        "cp09-settings-evidence/row76-fresh.png",
+        "cp09-settings-evidence/row76-receipt.png",
+        "cp09-a16-evidence/curator-mixed-outcome.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "part",
+        "up": "part",
+        "db": "½"
+      }
+    },
+    {
+      "n": 77,
+      "family": "CP-05",
+      "setting": "Reader notes refusal — C6-S2-RNOTES / S2-R-NOTES",
+      "a16": "P½",
+      "iphone": "—",
+      "ft": "—",
+      "up": "part",
+      "db": "½",
+      "live": "—",
+      "server": "G15; G15",
+      "auth": "I",
+      "persist": "I",
+      "observed": "Carry Note2 refusal, nothing saved and draft retained.",
+      "pending": "G15 remains I; no production note writes; complete full-host re-entry not newly observed.",
+      "captures": [
+        "cp09-a16-evidence/reader-note-refused.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "—",
+        "up": "part",
+        "db": "—"
+      }
+    },
+    {
+      "n": 78,
+      "family": "CP-05",
+      "setting": "Keyed text/link/upload — CP05-RECOVERY-CLIENT-01 / LG-ALL-res-03/04",
+      "a16": "P½",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "migration #5",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Keyed text/link/native-upload requests and truthful receipts.",
+      "pending": "Exact returned upload type/admission projection remains fixture gap; migration #5 pending.",
+      "captures": [
+        "cp09-settings-evidence/row79-retried.png",
+        "cp09-settings-evidence/row50-image-receipt.png",
+        "cp09-a16-evidence/resource-link-created.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 79,
+      "family": "CP-05",
+      "setting": "Retry same addition — CP05-RECOVERY-CLIENT-01 / LG-ALL-res-03/04",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "migration #5",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Missing initial create -> status not_found -> explicit same-key/body retry -> fresh detail -> Back.",
+      "pending": "Migration #5 pending; no blind resend.",
+      "captures": [
+        "cp09-settings-evidence/row79-back.png",
+        "cp09-settings-evidence/row79-checked.png",
+        "cp09-settings-evidence/row79-final-back.png",
+        "cp09-settings-evidence/row79-fresh.png",
+        "cp09-settings-evidence/row79-retried.png",
+        "cp09-settings-evidence/row79-unknown.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 80,
+      "family": "CP-05",
+      "setting": "Retain upload text — CP05-RECOVERY-CLIENT-01 / UX-ALL-resources-03",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "client; client journal",
+      "auth": "N/A",
+      "persist": "N/A",
+      "observed": "Stored upload -> Back -> continue saved text; prior task receipt cleared.",
+      "pending": "File bytes intentionally not retained; no re-upload claim.",
+      "captures": [
+        "cp09-settings-evidence/row80-90-back.png",
+        "cp09-settings-evidence/row80-90-draft.png",
+        "cp0607-installed-evidence/a16-stored-draft-scoped.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 81,
+      "family": "CP-05",
+      "setting": "Old unkeyed pending addition — CP05-RECOVERY-CLIENT-01",
+      "a16": "P½",
+      "iphone": "—",
+      "ft": "part",
+      "up": "part",
+      "db": "½",
+      "live": "—",
+      "server": "client; client journal",
+      "auth": "N/A",
+      "persist": "N/A",
+      "observed": "Old unkeyed pending change checked, cannot safely retry/no POST.",
+      "pending": "Pending-draft dismissal/re-entry remains unobserved; old action is not recreated.",
+      "captures": [
+        "cp09-settings-evidence/row81-back.png",
+        "cp09-settings-evidence/row81-checked.png",
+        "cp09-settings-evidence/row81-pending.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "part",
+        "up": "part",
+        "db": "—"
+      }
+    },
+    {
+      "n": 82,
+      "family": "CP-05",
+      "setting": "Lost remove/archive/Restore — CP05-RECOVERY-CLIENT-01 / LG-ALL-res-06/07",
+      "a16": "P",
+      "iphone": "—",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Lost archive/remove/restore -> status read -> settled current state -> Back, one mutation each.",
+      "pending": "No resends; byte proof carried D only.",
+      "captures": [
+        "cp09-settings-evidence/row82-archive-back.png",
+        "cp09-settings-evidence/row82-archive-checked.png",
+        "cp09-settings-evidence/row82-archive-confirm.png",
+        "cp09-settings-evidence/row82-archive-unknown.png",
+        "cp09-settings-evidence/row82-remove-back.png",
+        "cp09-settings-evidence/row82-remove-checked.png",
+        "cp09-settings-evidence/row82-remove-confirm.png",
+        "cp09-settings-evidence/row82-remove-unknown.png",
+        "cp09-settings-evidence/row82-restore-back.png",
+        "cp09-settings-evidence/row82-restore-checked.png",
+        "cp09-settings-evidence/row82-restore-confirm.png",
+        "cp09-settings-evidence/row82-restore-unknown.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "—"
+      }
+    },
+    {
+      "n": 83,
+      "family": "CP-05",
+      "setting": "Lost visual upload — CP05-RECOVERY-CLIENT-01 / LG-ALL-design-01/02",
+      "a16": "P",
+      "iphone": "—",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Lost visual upload -> Check image update -> current Checking state, existing image retained -> fresh slot reopen -> Back.",
+      "pending": "No upload resend or clean approval/byte release; scoped pending-state confirmation only.",
+      "captures": [
+        "cp09-settings-evidence/row83-back.png",
+        "cp09-settings-evidence/row83-checked.png",
+        "cp09-settings-evidence/row83-fresh.png",
+        "cp09-settings-evidence/row83-unknown.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "—"
+      }
+    },
+    {
+      "n": 84,
+      "family": "CP-05",
+      "setting": "Lost Verse Restore — CP05-RECOVERY-CLIENT-01 / LG-ALL-LIFE-01",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Lost Restore -> check missing from list -> explicit same change -> active confirmed -> fresh Back/reopen.",
+      "pending": "Absence alone is not accepted as success.",
+      "captures": [
+        "cp09-settings-evidence/row84-back.png",
+        "cp09-settings-evidence/row84-before.png",
+        "cp09-settings-evidence/row84-checked.png",
+        "cp09-settings-evidence/row84-fresh.png",
+        "cp09-settings-evidence/row84-settled.png",
+        "cp09-settings-evidence/row84-unknown.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 85,
+      "family": "CP-05",
+      "setting": "Lost Leave — CP05-RECOVERY-CLIENT-01 / LG-ALL-AUD-04",
+      "a16": "P½",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Lost Leave -> explicit same-body retry -> already-left receipt -> Back.",
+      "pending": "Wrapper cannot prove Main/fresh membership after uncertain path; ordinary fullhost Leave row74 carried.",
+      "captures": [
+        "cp09-settings-evidence/row85-back.png",
+        "cp09-settings-evidence/row85-confirm.png",
+        "cp09-settings-evidence/row85-settled.png",
+        "cp09-settings-evidence/row85-unknown.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 86,
+      "family": "CP-05",
+      "setting": "Role refusal visibility — CP04-IOS-01 / UX-ALL-RCPT-01 / UX-ALL-members-05 / LG-ALL-members-0…",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "400 carried; 409 in-use/revision notices at action, draft retained, no auto-resend.",
+      "pending": "Native 200% earlier evidence carried; no OS size change this turn.",
+      "captures": [
+        "cp09-settings-evidence/row86-conflict-back.png",
+        "cp09-settings-evidence/row86-conflict-refused.png",
+        "cp09-settings-evidence/row86-inuse-back.png",
+        "cp09-settings-evidence/row86-inuse-refused.png",
+        "cp05-installed-evidence/a16-role-refusal-visible.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 87,
+      "family": "CP-05",
+      "setting": "Finalized report note — CP04-IOS-02 / LG-C-mod-03/05 / UX-C-moderation-03/04",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "migration #4",
+      "server": "G16; G16",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry finalized action-only report: optional note absent, prior decision kept.",
+      "pending": "Migration #4 pending.",
+      "captures": [
+        "cp05-installed-evidence/a16-final-report-no-note.png",
+        "cp05-installed-evidence/a16-final-report-restored.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 88,
+      "family": "CP-05",
+      "setting": "First stored/held 503 — CP05-RESOPS-CLIENT-01 / LG-ALL-res-04",
+      "a16": "P½",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "migration #5",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry stored/held 503 -> status -> explicit requeue observation.",
+      "pending": "Other failure variants remain F; migration #5 pending, no held bytes released.",
+      "captures": [
+        "cp05-installed-evidence/a16-held-first.png",
+        "cp05-installed-evidence/a16-held-read.png",
+        "cp05-installed-evidence/a16-held-requeued.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 89,
+      "family": "CP-05",
+      "setting": "Admission state — CP05-RESOPS-CLIENT-02 / LG-ALL-res-04",
+      "a16": "P½",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "migration #5",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Carry native unknown admission state presentation.",
+      "pending": "Full admission-unavailable recovery/re-entry variant not newly observed; migration #5 pending.",
+      "captures": [
+        "cp0607-installed-evidence/a16-admission-visible.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 90,
+      "family": "CP-05",
+      "setting": "Stored upload, File no longer held — CP05-RESOPS-CLIENT-02 / UX-ALL-resources-03",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "—",
+      "server": "client checkpoint; server P12 D",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Stored upload no File -> check -> open saved resource -> fresh detail -> Back/continue draft.",
+      "pending": "No retained file bytes or resend.",
+      "captures": [
+        "cp09-settings-evidence/row90-back.png",
+        "cp09-settings-evidence/row90-check.png",
+        "cp09-settings-evidence/row90-detail.png",
+        "cp09-settings-evidence/row80-90-back.png",
+        "cp09-settings-evidence/row80-90-draft.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 91,
+      "family": "CP-05",
+      "setting": "Partial / unknown placement — CP05-RESOPS-CLIENT-03 / UX-ALL-RCPT-01 / LG-ALL-res-08",
+      "a16": "P½",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "migration #5",
+      "server": "",
+      "auth": "D",
+      "persist": "D",
+      "observed": "Partial/unknown placement states distinguish applied/not-applied/unknown.",
+      "pending": "Static settlement resource ID differs from created mock item; fresh resource detail unresolved. Migration #5 pending.",
+      "captures": [
+        "cp09-settings-evidence/row91-back.png",
+        "cp09-settings-evidence/row91-checked.png",
+        "cp09-settings-evidence/row91-unknown.png",
+        "cp05-installed-evidence/a16-partial-placement.png"
+      ],
+      "baseline": {
+        "a16": "P½",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    },
+    {
+      "n": 92,
+      "family": "CP-05",
+      "setting": "Refused settlement 403 — CP05-RESOPS-CLIENT-04 / CP05-RECOVERY-CLIENT-01",
+      "a16": "P",
+      "iphone": "P",
+      "ft": "met",
+      "up": "met",
+      "db": "both",
+      "live": "migration #5",
+      "server": "client journal; server P12 D",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "Carry 403 settlement unknown, list refresh, no resend, draft kept.",
+      "pending": "Migration #5 pending.",
+      "captures": [
+        "cp05-installed-evidence/a16-access-refused.png",
+        "cp05-installed-evidence/a16-refused-draft.png"
+      ],
+      "baseline": {
+        "a16": "P",
+        "ft": "met",
+        "up": "met",
+        "db": "both"
+      }
+    },
+    {
+      "n": 93,
+      "family": "CP-05",
+      "setting": "404 / unknown settlement — CP05-RECOVERY-CLIENT-01 / UX-ALL-RCPT-01",
+      "a16": "P½",
+      "iphone": "P½",
+      "ft": "met",
+      "up": "met",
+      "db": "½",
+      "live": "migration #5",
+      "server": "client journal",
+      "auth": "D",
+      "persist": "N/A",
+      "observed": "404 settlement -> cannot confirm -> list refresh/no resend.",
+      "pending": "Back reaches dirty guard; full resumed-draft path unobserved. Unknown-code variants remain F; migration #5 pending.",
+      "captures": [
+        "cp09-settings-evidence/row93-back.png",
+        "cp09-settings-evidence/row93-checked.png",
+        "cp09-settings-evidence/row93-unknown.png"
+      ],
+      "baseline": {
+        "a16": "—",
+        "ft": "met",
+        "up": "met",
+        "db": "½"
+      }
+    }
+  ],
+  "counts": {
+    "CP-04": {
+      "rows": 40,
+      "a16": {
+        "P": 33,
+        "P½": 6,
+        "—": 1
+      },
+      "FT": {
+        "met": 35,
+        "part": 5
+      },
+      "UP": {
+        "met": 36,
+        "part": 4
+      },
+      "DB": {
+        "both": 21,
+        "½": 18,
+        "—": 1
+      },
+      "before": {
+        "FT": {
+          "met": 29,
+          "part": 10,
+          "—": 1
+        },
+        "UP": {
+          "met": 30,
+          "part": 9,
+          "—": 1
+        },
+        "DB": {
+          "½": 24,
+          "both": 11,
+          "—": 5
+        }
+      }
+    },
+    "CP-05": {
+      "rows": 53,
+      "a16": {
+        "P": 36,
+        "P½": 17
+      },
+      "FT": {
+        "met": 40,
+        "part": 9,
+        "—": 4
+      },
+      "UP": {
+        "met": 43,
+        "part": 10
+      },
+      "DB": {
+        "both": 24,
+        "½": 29
+      },
+      "before": {
+        "FT": {
+          "met": 35,
+          "part": 10,
+          "—": 8
+        },
+        "UP": {
+          "met": 38,
+          "part": 11,
+          "—": 4
+        },
+        "DB": {
+          "½": 38,
+          "—": 11,
+          "both": 4
+        }
+      }
+    },
+    "all": {
+      "rows": 93,
+      "a16": {
+        "P": 69,
+        "P½": 23,
+        "—": 1
+      },
+      "FT": {
+        "met": 75,
+        "part": 14,
+        "—": 4
+      },
+      "UP": {
+        "met": 79,
+        "part": 14
+      },
+      "DB": {
+        "both": 45,
+        "½": 47,
+        "—": 1
+      },
+      "before": {
+        "FT": {
+          "met": 64,
+          "part": 20,
+          "—": 9
+        },
+        "UP": {
+          "met": 68,
+          "part": 20,
+          "—": 5
+        },
+        "DB": {
+          "½": 62,
+          "both": 15,
+          "—": 16
+        }
+      }
+    }
+  }
+}

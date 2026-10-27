@@ -1,0 +1,32 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T04:04:01.422Z",
+  "ok": true,
+  "pid": "14833",
+  "value": {
+    "route": "/verse/71",
+    "active": "<body>\n    <div id=\"root\"><div class=\"cp-review-controls\"><details><summary>CP-04 isolated fixture</summary><button>members</button><button>reports</button><button>invites</button><button>access</button><a href=\"?family=cp04&amp;reset=1&amp;\" style=\"display: inline-block; padding: 12px;\">Reader</a><a href=\"?family=cp04&amp;reset=1&amp;recipe=channel_hub\" style=\"display: inline-block; padding: 12px",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nTimeout\n\nMember persona · Member\n\nThey will be unable to post or comment until the timeout ends.\n\nTimeout for Member persona for 30 minutes?\n\nConfirm change\nKeep editing",
+    "requests": [
+      {
+        "url": "/verses/71/members",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/roles",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/members",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/roles",
+        "method": "get"
+      }
+    ],
+    "overflow": false
+  }
+}

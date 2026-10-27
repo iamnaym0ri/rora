@@ -1,0 +1,228 @@
+{
+  "product": "741bef2a72ad8a29aad5e3dfd4817e2173afebf7",
+  "base": "112bb58f0092d1f3b385f3eb8dd3d37beddaa8b0",
+  "server": "5f938b1e404fe4aa74aef1602b747cb0bb70eb19",
+  "sharedClientTree": "f67be442c2bbbe75b96de02bd1011fbd56f51e57",
+  "artifacts": [
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-images-fixture.apk",
+      "sha256": "96b6e1bf14a63f070d57b65d272a5d2ef962029005669b9623a69994b78f043a",
+      "bytes": 25118990,
+      "source": "741bef2a72ad8a29aad5e3dfd4817e2173afebf7",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-images.apk",
+      "sha256": "92e288258e6b00ea8ae06543ba836d7fd817438cebd2d8f2a91022c28d518c2f",
+      "bytes": 25116494,
+      "source": "741bef2a72ad8a29aad5e3dfd4817e2173afebf7",
+      "fixture": false,
+      "hostname": "localhost"
+    }
+  ],
+  "installed": {
+    "path": "C:/rw/verse-s2-out/s2-cp09-images.apk",
+    "sha256": "92e288258e6b00ea8ae06543ba836d7fd817438cebd2d8f2a91022c28d518c2f",
+    "bytes": 25116494,
+    "source": "741bef2a72ad8a29aad5e3dfd4817e2173afebf7",
+    "fixture": false,
+    "hostname": "localhost",
+    "lastUpdateTime": "2026-10-27 02:00:11",
+    "fixtureAbsent": true,
+    "signingPreserved": true
+  },
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "rows": 0,
+    "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "journalEqual": true,
+    "localStorageEqual": true,
+    "sessionEqual": true,
+    "pushCookieEqual": true,
+    "route": "/profile/mr.jj",
+    "cookiesChanged": [
+      {
+        "name": "XSRF-TOKEN",
+        "after": "changed"
+      }
+    ]
+  },
+  "native": {
+    "captures": 36,
+    "readFailureCaptures": 21,
+    "stateCaptures": 11,
+    "lifecycleCaptures": 4,
+    "businessWrites": 0,
+    "origin": "https://b6-reader-fixture.local",
+    "syntheticAccount": 999072,
+    "OSFontScale": 1
+  },
+  "results": {
+    "CP09-A16-IMAGE-READ-01": "source-fixed with A16 fixture observation",
+    "UX-ALL-LIFE-01": "source-fixed with A16 fixture observation",
+    "S4": "PASS for named image read/status/next-action fixtures; historical failure retained",
+    "tests": "13/13 plus40/40 consumers; base negative2pass/11fail",
+    "freeze": "9813/9813 unchanged"
+  },
+  "final": {
+    "lock": null,
+    "forwards": null,
+    "keyboardShown": false,
+    "fontScale": 1
+  },
+  "limits": [
+    "Independent iPhone review and finalios-source pending.",
+    "TalkBack, second device, real accounts and deployed writes UNVERIFIED.",
+    "Native image checks are in the isolated component host, not a real upload/picker/worker journey.",
+    "No complete CP09, release, or owner acceptance."
+  ],
+  "screenshots": [
+    {
+      "name": "404-back.png",
+      "sha256": "8522bad3a02402de73c987f39480112cfb7374c55c47639b5d430e0da8d4a688"
+    },
+    {
+      "name": "404-editor-held.png",
+      "sha256": "af5dad884054e2ee9413df218dbb6e1427564fa6df1186cd3abf33c0aaa04ade"
+    },
+    {
+      "name": "404-editor-ready.png",
+      "sha256": "8b7b823d083a9c9502416190c19158da2796ea852c9f2bbec59ef392f5404668"
+    },
+    {
+      "name": "404-retry-1.png",
+      "sha256": "8522bad3a02402de73c987f39480112cfb7374c55c47639b5d430e0da8d4a688"
+    },
+    {
+      "name": "404-unavailable.png",
+      "sha256": "92f0c2eb1d50b9bfc87b02a73808746a1eadbb08093bb5945f0976404a7de4cf"
+    },
+    {
+      "name": "503-back.png",
+      "sha256": "f72603584f4154b7789430c7998be0153f61ac72fbc0fd7c7176450ded70e869"
+    },
+    {
+      "name": "503-editor-held.png",
+      "sha256": "9c413e3dce22b4b399c8b11312b2e4b2ab7b30c9ef6de65d3cfa65ece4eae172"
+    },
+    {
+      "name": "503-editor-ready.png",
+      "sha256": "61ece2dcc4a2955bd781267f50a408592c513725b537e3fd2c25b2c76b0165ee"
+    },
+    {
+      "name": "503-retry-1.png",
+      "sha256": "7d987ebe80d397ef10dcd1b73311fedb7312ca6705fbc8089f01538ac704f722"
+    },
+    {
+      "name": "503-retry-2.png",
+      "sha256": "cec623628426460d3e02b1095686f9d14af129db45c797d2fd035916267eea16"
+    },
+    {
+      "name": "503-unavailable.png",
+      "sha256": "7d987ebe80d397ef10dcd1b73311fedb7312ca6705fbc8089f01538ac704f722"
+    },
+    {
+      "name": "archive-cancel.png",
+      "sha256": "6f2d153b9f915679529c154b5d47b91ea9cd62d05c1eb2b772cd309e029ab556"
+    },
+    {
+      "name": "archive-confirm.png",
+      "sha256": "3816545afe7488b5165514fd1eab43d3181ac02182f8ad6d4d3dcc3596140a95"
+    },
+    {
+      "name": "checking-back.png",
+      "sha256": "a4c7ff091d77f7f423cc37152844cceba9f5ce3753915aa46a06c9929f73247d"
+    },
+    {
+      "name": "checking-editor.png",
+      "sha256": "a07e44eeea31ab24525855e16215dcccea3cad2cef5410e2e863db6fd0e77083"
+    },
+    {
+      "name": "checking-index.png",
+      "sha256": "a4c7ff091d77f7f423cc37152844cceba9f5ce3753915aa46a06c9929f73247d"
+    },
+    {
+      "name": "empty-editor.png",
+      "sha256": "24bea5bbfe86d551a6636f76702db1ce426c1cd56d092348783726fab159d56e"
+    },
+    {
+      "name": "empty-index.png",
+      "sha256": "430c27e5e9fbfb0fefd1cf1ed18a6069eefb1987c9200bb6b7c7dbbc2bd9e31e"
+    },
+    {
+      "name": "leave-cancel.png",
+      "sha256": "f4604626a1cafe5959b0c694f0f7fad281f6bcfca6f811e6125076d913c5a38e"
+    },
+    {
+      "name": "leave-confirm.png",
+      "sha256": "6268be972a8e80104cd898bef4435e4fce363e1ca020bc2c79cac8db34e990d4"
+    },
+    {
+      "name": "network-back.png",
+      "sha256": "758d59c5ea699b3c24f2e651365a105c8dffa35b1e6f5f26e8bf7757dff0dda5"
+    },
+    {
+      "name": "network-editor-held.png",
+      "sha256": "484e43087342ef06f8f5a1fdc441542657b7de35c1f387c5bf216b1dc03e9af6"
+    },
+    {
+      "name": "network-editor-ready.png",
+      "sha256": "a36cab182326bb363b5bd1acf97dd049f91d54d726ae2fbce42b75d63d4467de"
+    },
+    {
+      "name": "network-retry-1.png",
+      "sha256": "1a465af43820b8de66544b8d09c310bfee67a3f656e134b76d35258f3e80c506"
+    },
+    {
+      "name": "network-unavailable.png",
+      "sha256": "91ea849162968cd902ab1fa696ef39320cdfb8724e0a4e9de9eb779818f4e5bf"
+    },
+    {
+      "name": "refused-back.png",
+      "sha256": "170014d5f96f9e284afc1d46b93ef81b16605807d27f7a46c396290cb89ab9b4"
+    },
+    {
+      "name": "refused-editor.png",
+      "sha256": "91255c168ba8197045efbc719f82ac85908feba5c6bb5ff5f012830a4d44672a"
+    },
+    {
+      "name": "refused-index.png",
+      "sha256": "170014d5f96f9e284afc1d46b93ef81b16605807d27f7a46c396290cb89ab9b4"
+    },
+    {
+      "name": "review-back.png",
+      "sha256": "644ed5280832e2d7274408aa53a13f2b76a3e0dbcf60910b7b25a4ef9b735dba"
+    },
+    {
+      "name": "review-editor.png",
+      "sha256": "6b95b47cf5f93c5a5885476d7e65efb4a2d9f079fd300046aff63ea86b6ee4db"
+    },
+    {
+      "name": "review-index.png",
+      "sha256": "644ed5280832e2d7274408aa53a13f2b76a3e0dbcf60910b7b25a4ef9b735dba"
+    },
+    {
+      "name": "unknown-back.png",
+      "sha256": "1a465af43820b8de66544b8d09c310bfee67a3f656e134b76d35258f3e80c506"
+    },
+    {
+      "name": "unknown-editor-held.png",
+      "sha256": "92de85f7f8a7dcdf857899c96f5c82a3a987492d396bd8996f60db4c20a6bb49"
+    },
+    {
+      "name": "unknown-editor-ready.png",
+      "sha256": "523d0c0888c073802556aacde9114bef7f216483ded79a21ede08d7947f86311"
+    },
+    {
+      "name": "unknown-retry-1.png",
+      "sha256": "1a465af43820b8de66544b8d09c310bfee67a3f656e134b76d35258f3e80c506"
+    },
+    {
+      "name": "unknown-unavailable.png",
+      "sha256": "899f3644f37a06f69459ccab15b301eeb4a425dd7d6751fecfff590965ea07e7"
+    }
+  ]
+}

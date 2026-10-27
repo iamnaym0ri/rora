@@ -1,5 +1,7 @@
 import { attachmentRules } from "../../../../../main/messages/lib/attachmentTypes.js";
+import { CHANNEL_HUB_STAGE_SLOTS } from "../../../../../main/messages/lib/channelHubAttachmentRelease.js";
 import {
+  HUB_MAX_ATTACHMENTS,
   HUB_SEND_RECEIPT_STATUS,
   createHubSendAction,
 } from "../../contracts/sendRetryContract.js";
@@ -105,6 +107,23 @@ function safeAttachmentFailureReason(category) {
   return reasons[category] || "The attachment could not be staged.";
 }
 
+// A picked image's own pixels, for the composer to show while it stages and
+// until it is sent or removed. Local only: never sent and never stored.
+function localPreviewUrl(file, mimeType) {
+  if (!mimeType.startsWith("image/") || typeof Blob === "undefined" || !(file instanceof Blob)) return null;
+  try {
+    return typeof URL?.createObjectURL === "function" ? URL.createObjectURL(file) : null;
+  } catch {
+    return null;
+  }
+}
+
+function releasePreview(record) {
+  if (!record?.previewUrl) return;
+  try { URL.revokeObjectURL(record.previewUrl); } catch { /* already released */ }
+  record.previewUrl = null;
+}
+
 function validateLocalAttachment(file) {
   if (!file || typeof file.name !== "string" || typeof file.type !== "string") {
     const error = new Error("One attachment is required");
@@ -140,13 +159,22 @@ export function createReliableSendController({
   clock = () => Date.now(),
   actionStore = null,
   attemptTimeoutMs = 30000,
+  // Attachments one message carries: the release, or a test's own (never
+  // above the server's five).
+  attachmentLimit = HUB_MAX_ATTACHMENTS,
 } = {}) {
   if (!transport || typeof transport.send !== "function") {
     throw new TypeError("Reliable send controller requires a transport");
   }
 
+  const maxAttachments = Math.max(1, Math.min(5, Math.trunc(Number(attachmentLimit)) || 1));
+  // Stage slots per send identity: 0 alone while one is released; never
+  // reused within one send, since a removed file's stage stays until cleanup.
+  const maxSlot = maxAttachments > 1 ? CHANNEL_HUB_STAGE_SLOTS - 1 : 0;
   const listeners = new Set();
   const actions = new Map();
+  // Per scope, the draft's attachments: one send identity, its next free
+  // stage slot, and the files in the order they were picked.
   const stagedAttachments = new Map();
   const canonicalIds = new Map();
   let scope = null;
@@ -159,17 +187,28 @@ export function createReliableSendController({
     return scopeKey ? actions.get(scopeKey) || null : null;
   }
 
-  function attachmentForCurrentScope() {
+  function attachmentSetForCurrentScope() {
     return scopeKey ? stagedAttachments.get(scopeKey) || null : null;
   }
 
-  function touchAttachment(key, record) {
+  function attachmentsForCurrentScope() {
+    return attachmentSetForCurrentScope()?.items || [];
+  }
+
+  function attachmentIsLive(key, record) {
+    return stagedAttachments.get(key)?.items.includes(record) === true;
+  }
+
+  function abandonAttachmentSet(set) {
+    for (const record of set?.items || []) abandonAttachment(record);
+  }
+
+  function touchAttachment(key, set) {
     stagedAttachments.delete(key);
-    stagedAttachments.set(key, record);
+    stagedAttachments.set(key, set);
     while (stagedAttachments.size > MAX_ACTION_SCOPES) {
       const oldest = stagedAttachments.keys().next().value;
-      const stale = stagedAttachments.get(oldest);
-      abandonAttachment(stale);
+      abandonAttachmentSet(stagedAttachments.get(oldest));
       stagedAttachments.delete(oldest);
     }
   }
@@ -183,9 +222,11 @@ export function createReliableSendController({
       stale?.abortController?.abort();
       actions.delete(oldest);
       canonicalIds.delete(oldest);
-      const attachment = stagedAttachments.get(oldest);
-      attachment?.abortController?.abort();
-      if (attachment) attachment.file = null;
+      for (const attachment of stagedAttachments.get(oldest)?.items || []) {
+        attachment.abortController?.abort();
+        attachment.file = null;
+        releasePreview(attachment);
+      }
       stagedAttachments.delete(oldest);
     }
   }
@@ -201,24 +242,29 @@ export function createReliableSendController({
   function viewModel() {
     const draft = currentDraft();
     const record = actionForCurrentScope();
-    const attachmentRecord = attachmentForCurrentScope();
+    const attachmentRecords = attachmentsForCurrentScope();
     const retryWaitMs = record?.failure?.retryAt == null
       ? 0
       : Math.max(0, record.failure.retryAt - clock());
-    const attachmentReady = attachmentRecord?.phase === ATTACHMENT_STAGE_PHASE.READY;
-    const attachmentBlocking = !!attachmentRecord && ![
+    const attachmentReady = attachmentRecords.length > 0
+      && attachmentRecords.every((item) => item.phase === ATTACHMENT_STAGE_PHASE.READY);
+    const attachmentBlocking = attachmentRecords.some((item) => ![
       ATTACHMENT_STAGE_PHASE.READY,
       ATTACHMENT_STAGE_PHASE.COMMITTED,
       ATTACHMENT_STAGE_PHASE.REPLAYED,
-    ].includes(attachmentRecord.phase);
-    const attachmentBusy = !!attachmentRecord && [
+    ].includes(item.phase));
+    const attachmentBusy = attachmentRecords.some((item) => [
       ATTACHMENT_STAGE_PHASE.SELECTED,
       ATTACHMENT_STAGE_PHASE.VALIDATING,
       ATTACHMENT_STAGE_PHASE.STAGING,
       ATTACHMENT_STAGE_PHASE.VERIFYING,
       ATTACHMENT_STAGE_PHASE.FINALIZING,
-    ].includes(attachmentRecord.phase);
+    ].includes(item.phase));
     const attachmentActionLocked = !canStartNew(record);
+    // One attachment is replaced by the next pick; more fill up to the limit.
+    const attachmentsFull = maxAttachments > 1
+      && attachmentRecords.length >= maxAttachments
+      && !attachmentRecords.some((item) => [ATTACHMENT_STAGE_PHASE.COMMITTED, ATTACHMENT_STAGE_PHASE.REPLAYED].includes(item.phase));
     const validDraft = draft.text.length <= 2000
       && (!!draft.text.trim() || attachmentReady)
       && !attachmentBlocking;
@@ -258,11 +304,13 @@ export function createReliableSendController({
         text: draft.text,
         storageNotice: draft.storageNotice || null,
         replyToMessageId: draft.replyToMessageId,
-        attachments: attachmentRecord ? [{
+        attachments: attachmentRecords.map((attachmentRecord) => ({
+          id: attachmentRecord.id,
           phase: attachmentRecord.phase,
           name: attachmentRecord.metadata.name,
           mimeType: attachmentRecord.metadata.mimeType,
           sizeBytes: attachmentRecord.metadata.sizeBytes,
+          previewUrl: attachmentRecord.previewUrl || null,
           progress: attachmentRecord.progress,
           stageId: attachmentRecord.receipt?.stageId || null,
           expiresAt: attachmentRecord.receipt?.expiresAt || null,
@@ -271,8 +319,9 @@ export function createReliableSendController({
             retryable: attachmentRecord.failure.retryable,
             reason: safeAttachmentFailureReason(attachmentRecord.failure.category),
           } : null,
-        }] : [],
+        })),
       },
+      attachmentLimit: maxAttachments,
       canSubmit,
       offline: !online,
       sendControl: writeAvailable
@@ -283,10 +332,11 @@ export function createReliableSendController({
         : { truth: "honestly_unavailable", event: null, reason: "No retryable send is ready." },
       attachControl: typeof transport.stageAttachment === "function" && writeAvailable
         ? {
-            truth: online && !attachmentBusy && !attachmentActionLocked ? "real" : "honestly_unavailable",
-            event: online && !attachmentBusy && !attachmentActionLocked ? "attach" : null,
+            truth: online && !attachmentBusy && !attachmentActionLocked && !attachmentsFull ? "real" : "honestly_unavailable",
+            event: online && !attachmentBusy && !attachmentActionLocked && !attachmentsFull ? "attach" : null,
             reason: online
-              ? (attachmentBusy || attachmentActionLocked ? "The current attachment action must settle first." : null)
+              ? (attachmentBusy || attachmentActionLocked ? "The current attachment action must settle first."
+                : attachmentsFull ? `Up to ${maxAttachments} attachments per message.` : null)
               : "Reconnect before selecting an attachment.",
           }
         : {
@@ -335,6 +385,7 @@ export function createReliableSendController({
     record.abortController?.abort();
     record.abortController = null;
     record.file = null;
+    releasePreview(record);
     if (![ATTACHMENT_STAGE_PHASE.COMMITTED, ATTACHMENT_STAGE_PHASE.REPLAYED].includes(record.phase)) {
       record.phase = ATTACHMENT_STAGE_PHASE.ABANDONED_CLEANUP_PENDING;
     }
@@ -342,7 +393,7 @@ export function createReliableSendController({
 
   function clearAllState() {
     for (const record of actions.values()) record.abortController?.abort();
-    for (const record of stagedAttachments.values()) abandonAttachment(record);
+    for (const set of stagedAttachments.values()) abandonAttachmentSet(set);
     actions.clear();
     stagedAttachments.clear();
     canonicalIds.clear();
@@ -393,11 +444,14 @@ export function createReliableSendController({
       if (disposed || record.generation !== generation || actions.get(key) !== record) return null;
       record.abortController = null;
       record.receipt = receipt;
-      const attachment = stagedAttachments.get(key);
-      if (attachment && receipt.attachments?.[0]?.stageId === attachment.receipt?.stageId) {
+      const committedStages = new Set((receipt.attachments || []).map((item) => item.stageId));
+      for (const attachment of stagedAttachments.get(key)?.items || []) {
+        if (!attachment.receipt?.stageId || !committedStages.has(attachment.receipt.stageId)) continue;
         attachment.phase = receipt.status === HUB_SEND_RECEIPT_STATUS.DUPLICATE
           ? ATTACHMENT_STAGE_PHASE.REPLAYED
           : ATTACHMENT_STAGE_PHASE.COMMITTED;
+        // Sent: the message shows the picture now, not the composer.
+        releasePreview(attachment);
       }
       record.phase = receipt.status === HUB_SEND_RECEIPT_STATUS.DUPLICATE
         ? RELIABLE_SEND_PHASE.ACCEPTED_REPLAYED
@@ -446,18 +500,18 @@ export function createReliableSendController({
       const stageReceipt = await transport.stageAttachment({
         actionKey: record.actionKey,
         target: { verseId: scope.verseId, roomId: scope.roomId, channelId: scope.channelId },
-        ordinal: 0,
+        ordinal: record.ordinal,
         file: record.file,
       }, {
         signal: abortController.signal,
         onProgress(progress) {
-          if (record.generation !== generation || stagedAttachments.get(key) !== record) return;
+          if (record.generation !== generation || !attachmentIsLive(key, record)) return;
           record.progress = progress;
           if (progress != null && progress >= 0.99) record.phase = ATTACHMENT_STAGE_PHASE.VERIFYING;
           publish();
         },
       });
-      if (disposed || record.generation !== generation || stagedAttachments.get(key) !== record) return null;
+      if (disposed || record.generation !== generation || !attachmentIsLive(key, record)) return null;
       record.abortController = null;
       record.receipt = stageReceipt;
       record.file = null;
@@ -466,7 +520,7 @@ export function createReliableSendController({
       publish();
       return { ...stageReceipt, target: { ...stageReceipt.target }, attachment: { ...stageReceipt.attachment } };
     } catch (error) {
-      if (disposed || record.generation !== generation || stagedAttachments.get(key) !== record) return null;
+      if (disposed || record.generation !== generation || !attachmentIsLive(key, record)) return null;
       record.abortController = null;
       const retryable = error?.retryable === true;
       record.phase = retryable
@@ -488,7 +542,7 @@ export function createReliableSendController({
         || normalized.accountId !== scope.accountId
         || normalized.verseId !== scope.verseId;
       if (scopeKey && scopeKey !== nextKey) markDepartedRequest(actions.get(scopeKey));
-      if (scopeKey && scopeKey !== nextKey) abandonAttachment(stagedAttachments.get(scopeKey));
+      if (scopeKey && scopeKey !== nextKey) abandonAttachmentSet(stagedAttachments.get(scopeKey));
       if (identityChanged && scope) clearAllState();
       if (!normalized) clearAllState();
       scope = normalized;
@@ -512,8 +566,9 @@ export function createReliableSendController({
       const record = actionForCurrentScope();
       if (record && [RELIABLE_SEND_PHASE.SETTLED, RELIABLE_SEND_PHASE.CANCELLED].includes(record.phase)) {
         actions.delete(scopeKey);
-        const attachment = attachmentForCurrentScope();
-        if (attachment && [ATTACHMENT_STAGE_PHASE.COMMITTED, ATTACHMENT_STAGE_PHASE.REPLAYED].includes(attachment.phase)) {
+        const sent = attachmentsForCurrentScope();
+        if (sent.some((attachment) => [ATTACHMENT_STAGE_PHASE.COMMITTED, ATTACHMENT_STAGE_PHASE.REPLAYED].includes(attachment.phase))) {
+          sent.forEach(releasePreview);
           stagedAttachments.delete(scopeKey);
         }
       }
@@ -537,8 +592,14 @@ export function createReliableSendController({
     async selectAttachments(attachments) {
       const files = Array.from(attachments || []);
       if (files.length === 0) return viewModel();
-      if (files.length !== 1) {
-        const error = new Error("Only one attachment may be staged");
+      // With one allowed, a pick replaces the draft's attachment; with more,
+      // it adds to them under the same send identity, each in its own slot.
+      const current = attachmentSetForCurrentScope();
+      const adds = maxAttachments > 1 && current?.items.length > 0
+        && !current.items.some((item) => [ATTACHMENT_STAGE_PHASE.COMMITTED, ATTACHMENT_STAGE_PHASE.REPLAYED].includes(item.phase));
+      if (files.length + (adds ? current.items.length : 0) > maxAttachments
+        || (adds && current.nextSlot + files.length > maxSlot + 1)) {
+        const error = new Error(maxAttachments === 1 ? "Only one attachment may be staged" : `Up to ${maxAttachments} attachments may be staged`);
         error.code = "attachment_count_invalid";
         throw error;
       }
@@ -552,40 +613,60 @@ export function createReliableSendController({
         error.code = "attachment_action_locked";
         throw error;
       }
-      const metadata = validateLocalAttachment(files[0]);
-      const existing = attachmentForCurrentScope();
-      if (existing) abandonAttachment(existing);
-      const actionKey = uuidGenerator();
-      if (!uuid(actionKey)) throw new TypeError("UUID generator returned an invalid action identity");
-      const record = {
-        actionKey,
-        metadata,
-        file: files[0],
-        phase: ATTACHMENT_STAGE_PHASE.SELECTED,
-        receipt: null,
-        failure: null,
-        progress: 0,
-        generation: 0,
-        abortController: null,
-      };
-      touchAttachment(scopeKey, record);
+      const metadata = files.map(validateLocalAttachment);
+      let set = current;
+      if (!adds) {
+        if (current) abandonAttachmentSet(current);
+        const actionKey = uuidGenerator();
+        if (!uuid(actionKey)) throw new TypeError("UUID generator returned an invalid action identity");
+        set = { actionKey, nextSlot: 0, items: [] };
+      }
+      const records = files.map((file, index) => {
+        const ordinal = set.nextSlot;
+        set.nextSlot += 1;
+        return {
+          id: `${set.actionKey}:${ordinal}`,
+          actionKey: set.actionKey,
+          ordinal,
+          metadata: metadata[index],
+          file,
+          previewUrl: localPreviewUrl(file, metadata[index].mimeType),
+          phase: ATTACHMENT_STAGE_PHASE.SELECTED,
+          receipt: null,
+          failure: null,
+          progress: 0,
+          generation: 0,
+          abortController: null,
+        };
+      });
+      set.items.push(...records);
+      touchAttachment(scopeKey, set);
       publish();
+      // One upload at a time, in the order they were picked.
+      const receipts = [];
+      for (const record of records) receipts.push(await dispatchAttachment(record, scopeKey));
+      return records.length === 1 ? receipts[0] : receipts;
+    },
+    async retryAttachment(id = null) {
+      const record = attachmentsForCurrentScope().find((item) => (id == null || item.id === id)
+        && item.phase === ATTACHMENT_STAGE_PHASE.RETRYABLE_FAILURE && item.file);
+      if (!record) return null;
       return dispatchAttachment(record, scopeKey);
     },
-    async retryAttachment() {
-      const record = attachmentForCurrentScope();
-      if (!record || record.phase !== ATTACHMENT_STAGE_PHASE.RETRYABLE_FAILURE || !record.file) return null;
-      return dispatchAttachment(record, scopeKey);
-    },
-    removeAttachment() {
+    // One attachment by its id, or all of them.
+    removeAttachment(id = null) {
       if (!canStartNew(actionForCurrentScope())) {
         const error = new Error("The current send action must settle before removing its attachment");
         error.code = "attachment_action_locked";
         throw error;
       }
-      const record = attachmentForCurrentScope();
-      if (record) abandonAttachment(record);
-      if (scopeKey) stagedAttachments.delete(scopeKey);
+      const set = attachmentSetForCurrentScope();
+      if (set) {
+        const removing = set.items.filter((item) => id == null || item.id === id);
+        removing.forEach(abandonAttachment);
+        set.items = set.items.filter((item) => !removing.includes(item));
+        if (set.items.length === 0) stagedAttachments.delete(scopeKey);
+      }
       publish();
       return viewModel();
     },
@@ -596,11 +677,12 @@ export function createReliableSendController({
       if (!writeAvailable) return null;
       const draft = currentDraft();
       const body = draft.text.trim();
-      const attachment = attachmentForCurrentScope();
-      if (!body && attachment?.phase !== ATTACHMENT_STAGE_PHASE.READY) return null;
+      const staged = attachmentsForCurrentScope();
+      const ready = staged.length > 0 && staged.every((item) => item.phase === ATTACHMENT_STAGE_PHASE.READY);
+      if (!body && !ready) return null;
       if (body.length > 2000) return null;
-      if (attachment && attachment.phase !== ATTACHMENT_STAGE_PHASE.READY) return null;
-      const actionKey = attachment?.actionKey || uuidGenerator();
+      if (staged.length > 0 && !ready) return null;
+      const actionKey = (staged.length > 0 ? attachmentSetForCurrentScope().actionKey : null) || uuidGenerator();
       if (!uuid(actionKey)) throw new TypeError("UUID generator returned an invalid action identity");
       const request = freezeAction(createHubSendAction({
         actionKey,
@@ -609,11 +691,12 @@ export function createReliableSendController({
         channelId: scope.channelId,
         body,
         replyToMessageId: draft.replyToMessageId,
-        attachments: attachment ? [{
+        attachments: staged.map((attachment) => ({
           clientAttachmentId: attachment.receipt.stageId,
           name: attachment.receipt.attachment.name,
           mediaType: attachment.receipt.attachment.mimeType,
-        }] : [],
+        })),
+        maxAttachments,
       }));
       const record = {
         request,
@@ -632,7 +715,7 @@ export function createReliableSendController({
         touchAction(scopeKey, record); publish(); return null;
       }
       touchAction(scopeKey, record);
-      if (attachment) attachment.phase = ATTACHMENT_STAGE_PHASE.FINALIZING;
+      for (const attachment of staged) attachment.phase = ATTACHMENT_STAGE_PHASE.FINALIZING;
       draftMemory.save(scope, { text: "", replyToMessageId: null, attachments: [] });
       return dispatch(record, scopeKey);
     },
@@ -675,8 +758,7 @@ export function createReliableSendController({
       if (scopeKey) actionStore?.remove(scopeKey);
       record?.abortController?.abort();
       if (scopeKey) actions.delete(scopeKey);
-      const attachment = attachmentForCurrentScope();
-      if (attachment) abandonAttachment(attachment);
+      abandonAttachmentSet(attachmentSetForCurrentScope());
       if (scopeKey) stagedAttachments.delete(scopeKey);
       publish();
       return viewModel();
@@ -708,11 +790,8 @@ export function createReliableSendController({
     setOnline(value) {
       online = value === true;
       const record = actionForCurrentScope();
-      const attachment = attachmentForCurrentScope();
-      if (!online && attachment && [
-        ATTACHMENT_STAGE_PHASE.STAGING,
-        ATTACHMENT_STAGE_PHASE.VERIFYING,
-      ].includes(attachment.phase)) {
+      for (const attachment of online ? [] : attachmentsForCurrentScope()) {
+        if (![ATTACHMENT_STAGE_PHASE.STAGING, ATTACHMENT_STAGE_PHASE.VERIFYING].includes(attachment.phase)) continue;
         attachment.generation += 1;
         attachment.abortController?.abort();
         attachment.abortController = null;
@@ -736,7 +815,7 @@ export function createReliableSendController({
     },
     setWriteAvailable(value) {
       writeAvailable = value === true;
-      if (!writeAvailable) abandonAttachment(attachmentForCurrentScope());
+      if (!writeAvailable) abandonAttachmentSet(attachmentSetForCurrentScope());
       publish();
       return viewModel();
     },

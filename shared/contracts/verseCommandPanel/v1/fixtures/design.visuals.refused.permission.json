@@ -1,0 +1,12 @@
+{
+  "contract": "C6-S2-DESIGN-VISUALS",
+  "route": "POST /verses/:id/design/visuals",
+  "case": "A non-owner uploads: owner only; nothing written.",
+  "resultState": "refused_permission",
+  "status": 403,
+  "body": {
+    "error": "Only the verse owner can update design images",
+    "code": "NOT_VERSE_OWNER",
+    "traceId": "<trace id>"
+  }
+}

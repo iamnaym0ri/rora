@@ -1,0 +1,34 @@
+{
+  "inputRef": "d755443f6d7c02d1fa145371a399319cab5e1246",
+  "inputArtifacts": [
+    {
+      "path": "docs/reports/verse-batch6/stage2/imac/cp02-cc688ebc-review.md",
+      "sha256": "853c965b10db80571568e59ea5deae24378b96ce326afba9ee558cdaa33ff0be"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/imac/cp02-cc688ebc-evidence/install-receipt.json",
+      "sha256": "a7ad88856ceb139de88918657727beef23ae22cbdd8ff3c81d2d6ed7963da44e"
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/imac/cp02-cc688ebc-evidence/manifest.json",
+      "sha256": "b40cfc74e22b3134a210657634b7e57a40d8179d7f65134e27cc056080c03fdc"
+    },
+    {
+      "path": "docs/batch6/agent-context/imac.md",
+      "sha256": "9326b594d396984c722f238704e1c9aa592eca31f7c2502e81253b91863ef2a3"
+    }
+  ],
+  "base": "cc688ebc8c7c3e79c0fe5a8be4549bce8afda64f",
+  "serverSource": "55927c6af32018e247810784ec0489f082b8b906",
+  "changedFrontendFiles": [
+    "rora-frontend/src/blocks/features/commandPanelDiagnostics.jsx",
+    "rora-frontend/src/commands/governanceContract.js",
+    "rora-frontend/src/commands/pages/ChannelAccessPage.jsx",
+    "rora-frontend/src/commands/pages/commandChoice.css",
+    "rora-frontend/src/commands/pages/CommandLeaveSheet.jsx"
+  ],
+  "existingLegalBindingMatches": [],
+  "activationAllowed": false,
+  "backendAndContractsEqualServerSource": true,
+  "mainDiff": []
+}

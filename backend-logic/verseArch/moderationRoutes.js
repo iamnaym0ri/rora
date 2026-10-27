@@ -57,7 +57,9 @@ async function resolveAccess({ verseId, userId }) {
       actor: resolveVerseActor({ viewerUserId: userId, ownerUserId: verse.owner_user_id, membership: null }),
     };
   }
-  const membership = await verseModel.fetchActiveMembership(verseId, userId);
+  // VERSE-B6S2: with metadata, so a custom role (e.g. one granting
+  // `verse.moderation.review`) resolves; the row is never serialized.
+  const membership = await verseModel.fetchActiveMembership(verseId, userId, { includeMetadata: true });
   if (!membership) return { ok: false, code: 403, error: "Not a member of this verse" };
   const actor = resolveVerseActor({
     viewerUserId: userId,
@@ -74,9 +76,55 @@ async function resolveAccess({ verseId, userId }) {
 // it took `mod | moderator` while the panel ranked five more spellings as
 // moderator-equivalent and enabled rows here that answer 403. `resolveAccess`
 // now carries the resolved actor and this gate is one shared lookup, so the
-// moderation queue and the analytics summary answer exactly what the panel showed.
+// moderation queue answers exactly what the panel showed. (The analytics
+// summaries have their own gate since VERSE-B6S2: `canViewAnalytics` below.)
 function isOwnerOrMod(access) {
   return can(access?.actor, VERSE_CAPABILITY.MODERATION_REVIEW);
+}
+
+// VERSE-B6S2 (android CP04-CONTRACT-01 R1; iMac SR-EE2-01): READING the
+// queue is `verse.moderation.review`; DECIDING a report needs review AND
+// `verse.moderation.resolve`. The PATCH used the review gate alone, so a
+// review-only custom role could decide; S2-9 then checked resolve alone, so a
+// resolve-only role could decide a report it can't read. Both now need both.
+// The built-in moderator holds both, so nothing changes for it.
+function decisionRefusal(access) {
+  if (!can(access?.actor, VERSE_CAPABILITY.MODERATION_REVIEW)) return "MODERATION_REVIEW_REQUIRED";
+  if (!can(access?.actor, VERSE_CAPABILITY.MODERATION_RESOLVE)) return "MODERATION_RESOLVE_REQUIRED";
+  return null;
+}
+
+// VERSE-B6S2 (CP04-AUTH-ANALYTICS-01, coordinator under O15: each Insights part
+// is gated by its own permission). The analytics summaries are
+// `verse.analytics.view`, not the moderation review gate they used to share.
+// Owner and mod hold both, member and guest neither, so no built-in role gains
+// or loses anything; only custom roles now get what their switches say.
+function canViewAnalytics(access) {
+  return can(access?.actor, VERSE_CAPABILITY.ANALYTICS_VIEW);
+}
+const ANALYTICS_REFUSAL = Object.freeze({
+  error: "You don't have permission to read this Verse's analytics",
+  code: "ANALYTICS_VIEW_REQUIRED",
+  reason: "not_authorized",
+});
+
+// A stable `reason` for every refusal the report service returns, so a client
+// words it without reading the English `error`. The service's strings are the
+// server's own; this maps them once, here.
+function reportRefusalReason(result) {
+  if (result?.reason) return String(result.reason);
+  const status = Number(result?.code) || 500;
+  const text = String(result?.error || "").toLowerCase();
+  if (status === 503) return "unavailable";
+  if (status >= 500) return "lookup_failed";
+  if (status === 409 && text.startsWith("cannot transition")) return "invalid_transition";
+  if (status === 403 && text.includes("escalated")) return "owner_only";
+  if (status === 404 && text.includes("report not found")) return "report_not_found";
+  if (status === 403 && text.includes("report not in this verse")) return "report_not_found";
+  if (status === 404 || (status === 403 && /not in (this verse|supplied)|binding unavailable/.test(text))) return "target_not_found";
+  if (status === 403) return "not_authorized";
+  if (status === 400) return "invalid_request";
+  return "refused";
 }
 
 function rateLimit(prefix, windowSec, limit) {
@@ -118,6 +166,7 @@ router.post(
       if (!result.ok) {
         return res.status(result.code || 500).json({
           error: result.error || "Failed to create report",
+          reason: reportRefusalReason(result),
           available: result.available !== false,
           traceId: tid,
         });
@@ -150,7 +199,7 @@ router.get(
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
       if (!isOwnerOrMod(access)) {
-        return sendError(res, tid, 403, "Only owner or mod can view the queue");
+        return res.status(403).json({ error: "Only owner or mod can view the queue", code: "MODERATION_REVIEW_REQUIRED", reason: "not_authorized", traceId: tid });
       }
 
       const result = await moderationService.listReports({
@@ -196,7 +245,7 @@ router.get(
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
       if (!isOwnerOrMod(access)) {
-        return sendError(res, tid, 403, "Only owner or mod can view the queue");
+        return res.status(403).json({ error: "Only owner or mod can view the queue", code: "MODERATION_REVIEW_REQUIRED", reason: "not_authorized", traceId: tid });
       }
       const result = await moderationService.getReport({ verseId, reportId });
       if (result.error === "read_failed") {
@@ -232,8 +281,9 @@ router.patch(
       if (!Number.isFinite(reportId)) return sendError(res, tid, 400, "Invalid report id");
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
-      if (!isOwnerOrMod(access)) {
-        return sendError(res, tid, 403, "Only owner or mod can update reports");
+      const refusedCode = decisionRefusal(access);
+      if (refusedCode) {
+        return res.status(403).json({ error: "Only owner or mod can update reports", code: refusedCode, reason: "not_authorized", traceId: tid });
       }
 
       const result = await moderationService.patchReport({
@@ -246,6 +296,12 @@ router.patch(
       if (!result.ok) {
         return res.status(result.code || 500).json({
           error: result.error || "Failed to update report",
+          reason: reportRefusalReason(result),
+          // VERSE-B6S2 (SR-S214-01): a typed refusal (nothing written) carries its code.
+          ...(result.errorCode ? { code: result.errorCode } : {}),
+          // VERSE-B6S2 (iMac SR-EE2-02): someone else's committed decision, read
+          // fresh. Nothing was written; the client shows this report.
+          ...(result.conflictCode ? { code: result.conflictCode, report: moderationService.projectVerseReportForQueue(result.report, userId) } : {}),
           available: result.available !== false,
           traceId: tid,
         });
@@ -262,6 +318,8 @@ router.patch(
       return res.json({
         report: moderationService.projectVerseReportForQueue(result.report, userId),
         resourceModeration: result.resourceModeration ?? null,
+        // VERSE-B6S2: the same decision sent again (a lost answer) changes nothing.
+        ...(result.replayed ? { replayed: true } : {}),
         available: true,
         traceId: tid,
       });
@@ -362,15 +420,30 @@ router.get(
       // Owner-only per parking2 §10. Mods can be granted later.
       if (!access.isOwner) return sendError(res, tid, 403, "Only owner can read audit history");
 
+      // VERSE-B6S2 (R3): one member's history (notes and moderation of them),
+      // paged to the end with `cursor`, instead of filtering the latest 100.
+      const rawSub = req.query.subaccount_id;
+      const subaccountId = rawSub != null && rawSub !== "" ? Number(rawSub) : null;
+      if (subaccountId != null && (!Number.isSafeInteger(subaccountId) || subaccountId <= 0)) {
+        return res.status(400).json({ error: "Invalid subaccount id", code: "INVALID_REQUEST", reason: "invalid_request", traceId: tid });
+      }
       const result = await auditService.listVerseAuditEvents({
         verseId,
         eventType: req.query.type || null,
+        targetSubaccountId: subaccountId,
         limit: req.query.limit || 50,
         beforeId: req.query.cursor || null,
       });
+      // A failed read is not an empty history.
+      if (result.error === "read_failed") {
+        return res.status(503).json({ error: "Audit history could not be read", code: "AUDIT_READ_FAILED", reason: "unavailable", traceId: tid });
+      }
       return res.json({
         events: result.events,
         nextCursor: result.nextCursor,
+        // `complete`: no older event matches this filter (the window reached the start).
+        complete: result.available !== false && result.nextCursor == null,
+        filter: { type: req.query.type || null, subaccountId },
         available: result.available,
         error: result.error || null,
         traceId: tid,
@@ -451,8 +524,8 @@ router.get(
       const verseId = Number(req.params.id);
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
-      if (!isOwnerOrMod(access)) {
-        return sendError(res, tid, 403, "Only owner or mod can read analytics");
+      if (!canViewAnalytics(access)) {
+        return res.status(403).json({ ...ANALYTICS_REFUSAL, traceId: tid });
       }
       const summary = await analyticsService.getVerseAnalyticsSummary({
         verseId,
@@ -480,8 +553,8 @@ router.get(
       if (!Number.isFinite(channelId)) return sendError(res, tid, 400, "Invalid channel id");
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
-      if (!isOwnerOrMod(access)) {
-        return sendError(res, tid, 403, "Only owner or mod can read analytics");
+      if (!canViewAnalytics(access)) {
+        return res.status(403).json({ ...ANALYTICS_REFUSAL, traceId: tid });
       }
       // Validate channel belongs to this verse.
       const { data: chan } = await supabase

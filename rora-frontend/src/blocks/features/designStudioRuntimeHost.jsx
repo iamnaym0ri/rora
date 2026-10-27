@@ -11,9 +11,10 @@ import DesignStudioBootFrame from "./designStudioBootFrame.jsx";
 const LazyDesignStudioRuntime = lazy(() =>
   import("../../designStudio/runtime/DesignStudioRuntime.jsx"));
 
-export default function DesignStudioRuntimeHost({ verseId, descriptor, verseName }) {
+export default function DesignStudioRuntimeHost({ verseId, descriptor, verseName, closeRequestRef, onClose }) {
   const { emitIntent } = useVerse();
   const closeAndRestoreCommandFocus = useCallback(() => {
+    if (onClose) { onClose(); return; }
     emitIntent({
       type: "CLOSE_OVERLAY",
       from: "DesignStudioRuntime",
@@ -23,7 +24,7 @@ export default function DesignStudioRuntimeHost({ verseId, descriptor, verseName
         document.querySelector('[data-role="verse-command-launcher"]')?.focus();
       });
     }
-  }, [emitIntent]);
+  }, [emitIntent, onClose]);
   // One shared production boundary for every eligible recipe. A successful
   // Apply closes the transient Studio and reloads this exact URL once, which
   // makes the Verse re-bootstrap from canonical Config Core truth without
@@ -43,6 +44,7 @@ export default function DesignStudioRuntimeHost({ verseId, descriptor, verseName
         descriptor={descriptor}
         descriptorAuthorized={isExactDesignStudioDescriptor(descriptor, verseId)}
         onClose={closeAndRestoreCommandFocus}
+        closeRequestRef={closeRequestRef}
         onAppliedSuccess={applyConvergence.handle}
       />
     </Suspense>

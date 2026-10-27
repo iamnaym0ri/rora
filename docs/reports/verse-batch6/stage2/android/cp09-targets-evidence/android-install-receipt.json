@@ -1,0 +1,3373 @@
+{
+  "product": "96b873335672b6da223dc8134faae49f0341d7d0",
+  "base": "5239afffb9bb6fefd2f1b51380a2ac93635fb510",
+  "server": "5f938b1e404fe4aa74aef1602b747cb0bb70eb19",
+  "sharedClientTree": "497f713e660cd3512fd10b350866334dd8335a04",
+  "backendTree": "71a528701efb1c96c8c55d4724a71739c4d76aeb",
+  "contractsTree": "03da7ca8721f99365fac6184517278b521dcda82",
+  "artifacts": [
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-targets-fixture.apk",
+      "sha256": "2ccc8c80ec64530a0107811d735e65b076e0d0e9a7d26d4fba96dacc85fb1d66",
+      "bytes": 25118990,
+      "source": "4172810de06cebea09a712c1ff52cb9392ae44ac",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-targets-fixture-final.apk",
+      "sha256": "2b868d48d22b6abaa2446f84fc8ea872bef194cdc941922f8ec67d5880b7eaf5",
+      "bytes": 25118990,
+      "source": "96b873335672b6da223dc8134faae49f0341d7d0",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-targets-fixture3.apk",
+      "sha256": "28e807b0528eeaa93716913bcb20dc8d08ca5f625f2e9e939f3426186da42d2a",
+      "bytes": 25118990,
+      "source": "e33ccdb93f762f2b75623e3600ce6a894fcc3af8",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-targets-fixture4.apk",
+      "sha256": "2598e76590d710962c16507211efc6bd16c6679707c123d518b98e2d596e9f07",
+      "bytes": 25118990,
+      "source": "04941dd1cb9e33f9fc1d370efbe173b9ee4edef2",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-targets-final.apk",
+      "sha256": "486f914a0b799eaa43f85df3caf5aae3fa1c7dea3fc9b26d9dcf27f11eb7cbf9",
+      "bytes": 25116494,
+      "source": "96b873335672b6da223dc8134faae49f0341d7d0",
+      "fixture": false,
+      "hostname": "localhost"
+    }
+  ],
+  "installed": {
+    "path": "C:/rw/verse-s2-out/s2-cp09-targets-final.apk",
+    "sha256": "486f914a0b799eaa43f85df3caf5aae3fa1c7dea3fc9b26d9dcf27f11eb7cbf9",
+    "bytes": 25116494,
+    "source": "96b873335672b6da223dc8134faae49f0341d7d0",
+    "fixture": false,
+    "hostname": "localhost",
+    "lastUpdateTime": "2026-10-27 01:35:00",
+    "fixtureAbsent": true,
+    "signingPreserved": true
+  },
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "rows": 0,
+    "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "journalEqual": true,
+    "localStorageEqual": true,
+    "sessionEqual": true,
+    "pushCookieEqual": true,
+    "route": "/profile/mr.jj",
+    "cookieChanges": [
+      {
+        "name": "XSRF-TOKEN",
+        "after": "absent from final disk snapshot"
+      }
+    ]
+  },
+  "font": {
+    "original": 1,
+    "observed": 1.08,
+    "restored": 1,
+    "effectiveNormalRangeSteps": 1
+  },
+  "proof": {
+    "targets": {
+      "raisedCaptures": 63,
+      "defaultNestedCaptures": 27,
+      "under44": 0,
+      "criterion": "Accepted44px; universal48dp remains failed"
+    },
+    "roles": "Duplicate identity and unknown role: one request each, refusal in place, unknown assignment unchanged",
+    "material": "One scoped create; fresh detail/placement; wall shelf GET and visible title",
+    "leave": "One leave; Main Joined removes row; Library preview Join; same persona. Join POST enter plus normal runtime enter read/open are separate observed requests.",
+    "population": {
+      "sourceFixtureRows": 72,
+      "nativeEntryRecords": 30,
+      "allNineLayouts": true,
+      "limits": "Inventory, not 72 installed journeys or every write/error path"
+    },
+    "ordinary": "Profile menu + native Back only"
+  },
+  "targets": [
+    {
+      "file": "duplicate-role-refused-targets.json",
+      "at": "2026-10-27T06:09:20.880Z",
+      "pid": "26256",
+      "root": "cp-prototype",
+      "count": 17,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "extra-100-access-targets.json",
+      "at": "2026-10-27T06:18:44.384Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-100-Background-image-targets.json",
+      "at": "2026-10-27T06:17:21.752Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-100-create-channel-targets.json",
+      "at": "2026-10-27T06:18:04.494Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 13,
+      "below44": [],
+      "below48": 12
+    },
+    {
+      "file": "extra-100-create-room-targets.json",
+      "at": "2026-10-27T06:18:22.561Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 8,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "extra-100-edit-channel-targets.json",
+      "at": "2026-10-27T06:18:34.944Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 12,
+      "below44": [],
+      "below48": 11
+    },
+    {
+      "file": "extra-100-edit-room-targets.json",
+      "at": "2026-10-27T06:18:28.817Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "extra-100-health-detail-targets.json",
+      "at": "2026-10-27T06:17:41.825Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "extra-100-Hero-image-targets.json",
+      "at": "2026-10-27T06:17:14.617Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-100-member-detail-targets.json",
+      "at": "2026-10-27T06:15:32.947Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 13,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "extra-100-member-history-targets.json",
+      "at": "2026-10-27T06:15:51.309Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-100-owner-note-targets.json",
+      "at": "2026-10-27T06:15:44.841Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 8,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-100-packs-targets.json",
+      "at": "2026-10-27T06:17:03.262Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "extra-100-report-decision-targets.json",
+      "at": "2026-10-27T06:18:59.555Z",
+      "pid": "26256",
+      "root": "cp-prototype",
+      "count": 11,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "extra-100-report-detail-targets.json",
+      "at": "2026-10-27T06:18:54.870Z",
+      "pid": "26256",
+      "root": "cp-prototype",
+      "count": 8,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "extra-100-report-sheet-targets.json",
+      "at": "2026-10-27T06:19:17.793Z",
+      "pid": "26256",
+      "root": "v-sheet",
+      "count": 5,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "extra-100-resource-archive-targets.json",
+      "at": "2026-10-27T06:16:23.465Z",
+      "pid": "26256",
+      "root": "v-command-panel-confirm",
+      "count": 2,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "extra-100-resource-detail-targets.json",
+      "at": "2026-10-27T06:16:12.179Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "extra-100-resource-edit-targets.json",
+      "at": "2026-10-27T06:16:16.644Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "extra-100-resource-File-targets.json",
+      "at": "2026-10-27T06:16:56.258Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 12,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "extra-100-resource-Link-targets.json",
+      "at": "2026-10-27T06:16:42.816Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "extra-100-resource-remove-targets.json",
+      "at": "2026-10-27T06:16:33.871Z",
+      "pid": "26256",
+      "root": "v-command-panel-confirm",
+      "count": 2,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "extra-100-resource-Text-targets.json",
+      "at": "2026-10-27T06:16:49.509Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [],
+      "below48": 9
+    },
+    {
+      "file": "extra-100-role-assignment-targets.json",
+      "at": "2026-10-27T06:15:38.113Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "extra-100-role-editor-targets.json",
+      "at": "2026-10-27T06:15:23.218Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 22,
+      "below44": [],
+      "below48": 7
+    },
+    {
+      "file": "extra-100-roles-targets.json",
+      "at": "2026-10-27T06:15:18.206Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-100-timeout-targets.json",
+      "at": "2026-10-27T06:15:58.032Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "extra-100-Verse-search-image-targets.json",
+      "at": "2026-10-27T06:17:28.492Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-108-access-targets.json",
+      "at": "2026-10-27T06:07:49.382Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-108-Background-image-targets.json",
+      "at": "2026-10-27T06:06:45.825Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-108-create-channel-targets.json",
+      "at": "2026-10-27T06:07:17.470Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 13,
+      "below44": [],
+      "below48": 12
+    },
+    {
+      "file": "extra-108-create-room-targets.json",
+      "at": "2026-10-27T06:07:27.106Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 8,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "extra-108-edit-channel-targets.json",
+      "at": "2026-10-27T06:07:39.645Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 12,
+      "below44": [],
+      "below48": 11
+    },
+    {
+      "file": "extra-108-edit-room-targets.json",
+      "at": "2026-10-27T06:07:33.399Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "extra-108-health-detail-targets.json",
+      "at": "2026-10-27T06:07:02.291Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "extra-108-Hero-image-targets.json",
+      "at": "2026-10-27T06:06:39.358Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-108-member-detail-targets.json",
+      "at": "2026-10-27T06:05:00.458Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 13,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "extra-108-member-history-targets.json",
+      "at": "2026-10-27T06:05:19.725Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-108-owner-note-targets.json",
+      "at": "2026-10-27T06:05:12.862Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 8,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-108-packs-targets.json",
+      "at": "2026-10-27T06:06:29.500Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "extra-108-report-decision-targets.json",
+      "at": "2026-10-27T06:08:03.856Z",
+      "pid": "26256",
+      "root": "cp-prototype",
+      "count": 11,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "extra-108-report-detail-targets.json",
+      "at": "2026-10-27T06:07:59.161Z",
+      "pid": "26256",
+      "root": "cp-prototype",
+      "count": 8,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "extra-108-report-sheet-targets.json",
+      "at": "2026-10-27T06:08:42.131Z",
+      "pid": "26256",
+      "root": "v-sheet",
+      "count": 5,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "extra-108-resource-archive-targets.json",
+      "at": "2026-10-27T06:05:53.076Z",
+      "pid": "26256",
+      "root": "v-command-panel-confirm",
+      "count": 2,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "extra-108-resource-detail-targets.json",
+      "at": "2026-10-27T06:05:40.361Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "extra-108-resource-edit-targets.json",
+      "at": "2026-10-27T06:05:44.830Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "extra-108-resource-File-targets.json",
+      "at": "2026-10-27T06:06:23.304Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 12,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "extra-108-resource-Link-targets.json",
+      "at": "2026-10-27T06:06:10.843Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "extra-108-resource-remove-targets.json",
+      "at": "2026-10-27T06:06:02.000Z",
+      "pid": "26256",
+      "root": "v-command-panel-confirm",
+      "count": 2,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "extra-108-resource-Text-targets.json",
+      "at": "2026-10-27T06:06:17.034Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [],
+      "below48": 9
+    },
+    {
+      "file": "extra-108-role-assignment-targets.json",
+      "at": "2026-10-27T06:05:06.444Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "extra-108-role-editor-targets.json",
+      "at": "2026-10-27T06:04:50.960Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 22,
+      "below44": [],
+      "below48": 7
+    },
+    {
+      "file": "extra-108-roles-targets.json",
+      "at": "2026-10-27T06:04:45.577Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "extra-108-timeout-targets.json",
+      "at": "2026-10-27T06:05:26.575Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "extra-108-Verse-search-image-targets.json",
+      "at": "2026-10-27T06:06:52.258Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "final-100-checkbox-targets.json",
+      "at": "2026-10-27T05:54:45.384Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "final-100-health-targets.json",
+      "at": "2026-10-27T05:54:27.912Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "final-100-link-targets.json",
+      "at": "2026-10-27T05:54:38.967Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "hub-100-about-targets.json",
+      "at": "2026-10-27T05:43:12.635Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 3,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "hub-100-activity-targets.json",
+      "at": "2026-10-27T05:42:17.804Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 5,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "hub-100-content-and-identity-targets.json",
+      "at": "2026-10-27T05:42:31.635Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 17,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "hub-100-create-channel-targets.json",
+      "at": "2026-10-27T05:44:02.878Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 13,
+      "below44": [],
+      "below48": 12
+    },
+    {
+      "file": "hub-100-design-targets.json",
+      "at": "2026-10-27T05:42:51.837Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "hub-100-health-targets.json",
+      "at": "2026-10-27T05:42:58.798Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [
+        {
+          "tag": "SUMMARY",
+          "label": "Technical details",
+          "role": null,
+          "width": 348,
+          "height": 21,
+          "top": 639.7333374023438,
+          "bottom": 660.7333374023438,
+          "disabled": false
+        }
+      ],
+      "below48": 6
+    },
+    {
+      "file": "hub-100-index-targets.json",
+      "at": "2026-10-27T05:41:58.596Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "hub-100-insights-targets.json",
+      "at": "2026-10-27T05:42:11.008Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 7
+    },
+    {
+      "file": "hub-100-members-targets.json",
+      "at": "2026-10-27T05:42:38.415Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "hub-100-moderation-targets.json",
+      "at": "2026-10-27T05:42:45.129Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "hub-100-overview-targets.json",
+      "at": "2026-10-27T05:42:03.994Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "hub-100-resources-targets.json",
+      "at": "2026-10-27T05:42:24.555Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "hub-100-setup-targets.json",
+      "at": "2026-10-27T05:43:05.655Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "hub-108-about-targets.json",
+      "at": "2026-10-27T06:03:02.702Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 3,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "hub-108-activity-targets.json",
+      "at": "2026-10-27T06:02:07.571Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 5,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "hub-108-content-and-identity-targets.json",
+      "at": "2026-10-27T06:02:21.814Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 17,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "hub-108-design-targets.json",
+      "at": "2026-10-27T06:02:42.140Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "hub-108-health-targets.json",
+      "at": "2026-10-27T06:02:48.723Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "hub-108-index-targets.json",
+      "at": "2026-10-27T06:01:47.587Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "hub-108-insights-targets.json",
+      "at": "2026-10-27T06:02:00.422Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 7
+    },
+    {
+      "file": "hub-108-members-targets.json",
+      "at": "2026-10-27T06:02:28.586Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "hub-108-moderation-targets.json",
+      "at": "2026-10-27T06:02:35.300Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 16,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "hub-108-overview-targets.json",
+      "at": "2026-10-27T06:01:53.273Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "hub-108-resources-targets.json",
+      "at": "2026-10-27T06:02:14.989Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "hub-108-setup-targets.json",
+      "at": "2026-10-27T06:02:55.458Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "leave-confirm-targets.json",
+      "at": "2026-10-27T06:14:13.876Z",
+      "pid": "26256",
+      "root": "v-command-panel-confirm",
+      "count": 2,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "leave3-confirm-targets.json",
+      "at": "2026-10-27T06:20:51.141Z",
+      "pid": "10658",
+      "root": "v-command-panel-confirm",
+      "count": 2,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "leave3-main-targets.json",
+      "at": "2026-10-27T06:21:04.020Z",
+      "pid": "10658",
+      "root": "main-shell-stage section-verses",
+      "count": 34,
+      "below44": [
+        {
+          "tag": "BUTTON",
+          "label": "Joined",
+          "role": null,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "bottom": 142.71111297607422,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Library",
+          "role": null,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "bottom": 142.71111297607422,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Owned",
+          "role": null,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "bottom": 142.71111297607422,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Create",
+          "role": null,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "bottom": 142.71111297607422,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Enter",
+          "role": null,
+          "width": 104,
+          "height": 34,
+          "top": 385.1333312988281,
+          "bottom": 419.1333312988281,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Like Verse, – likes",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 382.1333312988281,
+          "bottom": 422.1333312988281,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "– comments, open Verse comments",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 382.1333312988281,
+          "bottom": 422.1333312988281,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Share Verse, – shares",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 382.1333312988281,
+          "bottom": 422.1333312988281,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Enter",
+          "role": null,
+          "width": 104,
+          "height": 34,
+          "top": 660.5555419921875,
+          "bottom": 694.5555419921875,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Like Verse, – likes",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 657.5555419921875,
+          "bottom": 697.5555419921875,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "– comments, open Verse comments",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 657.5555419921875,
+          "bottom": 697.5555419921875,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Share Verse, – shares",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 657.5555419921875,
+          "bottom": 697.5555419921875,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Enter",
+          "role": null,
+          "width": 104,
+          "height": 34,
+          "top": 935.977783203125,
+          "bottom": 969.977783203125,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Like Verse, – likes",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 932.977783203125,
+          "bottom": 972.977783203125,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "– comments, open Verse comments",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 932.977783203125,
+          "bottom": 972.977783203125,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Share Verse, – shares",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 932.977783203125,
+          "bottom": 972.977783203125,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Enter",
+          "role": null,
+          "width": 104,
+          "height": 34,
+          "top": 1211.4000244140625,
+          "bottom": 1245.4000244140625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Like Verse, – likes",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1208.4000244140625,
+          "bottom": 1248.4000244140625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "– comments, open Verse comments",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1208.4000244140625,
+          "bottom": 1248.4000244140625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Share Verse, – shares",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1208.4000244140625,
+          "bottom": 1248.4000244140625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Enter",
+          "role": null,
+          "width": 104,
+          "height": 34,
+          "top": 1486.822265625,
+          "bottom": 1520.822265625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Like Verse, – likes",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1483.822265625,
+          "bottom": 1523.822265625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "– comments, open Verse comments",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1483.822265625,
+          "bottom": 1523.822265625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Share Verse, – shares",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1483.822265625,
+          "bottom": 1523.822265625,
+          "disabled": false
+        }
+      ],
+      "below48": 29
+    },
+    {
+      "file": "leave3-receipt-targets.json",
+      "at": "2026-10-27T06:20:57.287Z",
+      "pid": "10658",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 5,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "leave4-confirm-targets.json",
+      "at": "2026-10-27T06:26:25.246Z",
+      "pid": "12992",
+      "root": "v-command-panel-confirm",
+      "count": 2,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "leave4-main-targets.json",
+      "at": "2026-10-27T06:26:39.415Z",
+      "pid": "12992",
+      "root": "main-shell-stage section-verses",
+      "count": 34,
+      "below44": [
+        {
+          "tag": "BUTTON",
+          "label": "Joined",
+          "role": null,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "bottom": 142.71111297607422,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Library",
+          "role": null,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "bottom": 142.71111297607422,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Owned",
+          "role": null,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "bottom": 142.71111297607422,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Create",
+          "role": null,
+          "width": 88.64444732666016,
+          "height": 34,
+          "top": 108.71111297607422,
+          "bottom": 142.71111297607422,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Enter",
+          "role": null,
+          "width": 104,
+          "height": 34,
+          "top": 385.1333312988281,
+          "bottom": 419.1333312988281,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Like Verse, – likes",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 382.1333312988281,
+          "bottom": 422.1333312988281,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "– comments, open Verse comments",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 382.1333312988281,
+          "bottom": 422.1333312988281,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Share Verse, – shares",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 382.1333312988281,
+          "bottom": 422.1333312988281,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Enter",
+          "role": null,
+          "width": 104,
+          "height": 34,
+          "top": 660.5555419921875,
+          "bottom": 694.5555419921875,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Like Verse, – likes",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 657.5555419921875,
+          "bottom": 697.5555419921875,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "– comments, open Verse comments",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 657.5555419921875,
+          "bottom": 697.5555419921875,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Share Verse, – shares",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 657.5555419921875,
+          "bottom": 697.5555419921875,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Enter",
+          "role": null,
+          "width": 104,
+          "height": 34,
+          "top": 935.977783203125,
+          "bottom": 969.977783203125,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Like Verse, – likes",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 932.977783203125,
+          "bottom": 972.977783203125,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "– comments, open Verse comments",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 932.977783203125,
+          "bottom": 972.977783203125,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Share Verse, – shares",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 932.977783203125,
+          "bottom": 972.977783203125,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Enter",
+          "role": null,
+          "width": 104,
+          "height": 34,
+          "top": 1211.4000244140625,
+          "bottom": 1245.4000244140625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Like Verse, – likes",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1208.4000244140625,
+          "bottom": 1248.4000244140625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "– comments, open Verse comments",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1208.4000244140625,
+          "bottom": 1248.4000244140625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Share Verse, – shares",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1208.4000244140625,
+          "bottom": 1248.4000244140625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Enter",
+          "role": null,
+          "width": 104,
+          "height": 34,
+          "top": 1486.822265625,
+          "bottom": 1520.822265625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Like Verse, – likes",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1483.822265625,
+          "bottom": 1523.822265625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "– comments, open Verse comments",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1483.822265625,
+          "bottom": 1523.822265625,
+          "disabled": false
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Share Verse, – shares",
+          "role": null,
+          "width": 35.14444351196289,
+          "height": 40,
+          "top": 1483.822265625,
+          "bottom": 1523.822265625,
+          "disabled": false
+        }
+      ],
+      "below48": 29
+    },
+    {
+      "file": "leave4-receipt-targets.json",
+      "at": "2026-10-27T06:26:31.317Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 5,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "material-created-targets.json",
+      "at": "2026-10-27T05:46:26.862Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [
+        {
+          "tag": "A",
+          "label": "example.invalid",
+          "role": null,
+          "width": 348,
+          "height": 20.155555725097656,
+          "top": 398.71112060546875,
+          "bottom": 418.8666763305664,
+          "disabled": false
+        }
+      ],
+      "below48": 10
+    },
+    {
+      "file": "material-final-created-targets.json",
+      "at": "2026-10-27T06:10:49.987Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "material-final-fresh-detail-targets.json",
+      "at": "2026-10-27T06:11:00.483Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "material-final-keyboard-targets.json",
+      "at": "2026-10-27T06:10:41.802Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "material-final-wall-shelf-targets.json",
+      "at": "2026-10-27T06:11:09.283Z",
+      "pid": "26256",
+      "count": 0,
+      "below44": [],
+      "below48": 0
+    },
+    {
+      "file": "material-fresh-detail-targets.json",
+      "at": "2026-10-27T05:46:37.694Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [
+        {
+          "tag": "A",
+          "label": "example.invalid",
+          "role": null,
+          "width": 348,
+          "height": 20.155555725097656,
+          "top": 374.71112060546875,
+          "bottom": 394.8666763305664,
+          "disabled": false
+        }
+      ],
+      "below48": 10
+    },
+    {
+      "file": "material-keyboard-targets.json",
+      "at": "2026-10-27T05:46:18.600Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "checkbox",
+          "role": null,
+          "width": 348,
+          "height": 38,
+          "top": 641.3278198242188,
+          "bottom": 679.3278198242188,
+          "disabled": false
+        }
+      ],
+      "below48": 10
+    },
+    {
+      "file": "normal-material-create-targets.json",
+      "at": "2026-10-27T05:45:50.536Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "checkbox",
+          "role": null,
+          "width": 348,
+          "height": 38,
+          "top": 641.3278198242188,
+          "bottom": 679.3278198242188,
+          "disabled": false
+        }
+      ],
+      "below48": 10
+    },
+    {
+      "file": "normal-report-decision-targets.json",
+      "at": "2026-10-27T05:51:09.076Z",
+      "pid": "19146",
+      "root": "cp-prototype",
+      "count": 11,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "normal-report-detail-targets.json",
+      "at": "2026-10-27T05:50:43.942Z",
+      "pid": "19146",
+      "root": "cp-prototype",
+      "count": 8,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "normal-report-remove-targets.json",
+      "at": "2026-10-27T05:51:16.270Z",
+      "pid": "19146",
+      "root": "cp-prototype",
+      "count": 11,
+      "below44": [],
+      "below48": 10
+    },
+    {
+      "file": "normal-reports-list-targets.json",
+      "at": "2026-10-27T05:50:40.629Z",
+      "pid": "19146",
+      "root": "cp-prototype",
+      "count": 9,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "normal-role-edit-targets.json",
+      "at": "2026-10-27T05:39:15.677Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 22,
+      "below44": [],
+      "below48": 7
+    },
+    {
+      "file": "normal-roles-targets.json",
+      "at": "2026-10-27T05:39:13.648Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "population-Hub-Map-targets.json",
+      "at": "2026-10-27T06:24:27.834Z",
+      "pid": "10658",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "population-Hub-member-targets.json",
+      "at": "2026-10-27T06:28:04.394Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 8,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "population-Hub-mod-targets.json",
+      "at": "2026-10-27T06:30:20.497Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 12,
+      "below44": [],
+      "below48": 12
+    },
+    {
+      "file": "population-Hub-no_analytics-targets.json",
+      "at": "2026-10-27T06:30:56.784Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 8,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "population-Hub-partial_moderation-targets.json",
+      "at": "2026-10-27T06:31:34.929Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 11
+    },
+    {
+      "file": "population-Hub-resource_manager-targets.json",
+      "at": "2026-10-27T06:31:15.851Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 11
+    },
+    {
+      "file": "population-Hub-revoked-targets.json",
+      "at": "2026-10-27T06:31:52.709Z",
+      "pid": "12992",
+      "count": 0,
+      "below44": [],
+      "below48": 0
+    },
+    {
+      "file": "population-Hub-Stage-targets.json",
+      "at": "2026-10-27T06:24:12.151Z",
+      "pid": "10658",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "population-Hub-Switchboard-targets.json",
+      "at": "2026-10-27T06:24:03.481Z",
+      "pid": "10658",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "population-Hub-visitor-targets.json",
+      "at": "2026-10-27T06:30:37.880Z",
+      "pid": "12992",
+      "count": 0,
+      "below44": [],
+      "below48": 0
+    },
+    {
+      "file": "population-Reader-Broadsheet-targets.json",
+      "at": "2026-10-27T06:23:39.549Z",
+      "pid": "10658",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "population-Reader-Ink-targets.json",
+      "at": "2026-10-27T06:23:54.734Z",
+      "pid": "10658",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "population-Reader-member-targets.json",
+      "at": "2026-10-27T06:27:48.887Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 8,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "population-Reader-mod-targets.json",
+      "at": "2026-10-27T06:28:36.533Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 12,
+      "below44": [],
+      "below48": 12
+    },
+    {
+      "file": "population-Reader-no_analytics-targets.json",
+      "at": "2026-10-27T06:29:09.318Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 8,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "population-Reader-partial_moderation-targets.json",
+      "at": "2026-10-27T06:29:43.616Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 11
+    },
+    {
+      "file": "population-Reader-Reading-Room-targets.json",
+      "at": "2026-10-27T06:23:30.973Z",
+      "pid": "10658",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "population-Reader-resource_manager-targets.json",
+      "at": "2026-10-27T06:29:26.387Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 11
+    },
+    {
+      "file": "population-Reader-revoked-targets.json",
+      "at": "2026-10-27T06:30:01.109Z",
+      "pid": "12992",
+      "count": 0,
+      "below44": [],
+      "below48": 0
+    },
+    {
+      "file": "population-Reader-visitor-targets.json",
+      "at": "2026-10-27T06:28:52.711Z",
+      "pid": "12992",
+      "count": 0,
+      "below44": [],
+      "below48": 0
+    },
+    {
+      "file": "population-Showcase-Cabinet-targets.json",
+      "at": "2026-10-27T06:24:45.220Z",
+      "pid": "10658",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "population-Showcase-Home-Rail-targets.json",
+      "at": "2026-10-27T06:24:36.430Z",
+      "pid": "10658",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "population-Showcase-member-targets.json",
+      "at": "2026-10-27T06:28:19.595Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 8,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "population-Showcase-mod-targets.json",
+      "at": "2026-10-27T06:32:11.943Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 12,
+      "below44": [],
+      "below48": 12
+    },
+    {
+      "file": "population-Showcase-no_analytics-targets.json",
+      "at": "2026-10-27T06:32:51.070Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 8,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "population-Showcase-partial_moderation-targets.json",
+      "at": "2026-10-27T06:33:32.225Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 11
+    },
+    {
+      "file": "population-Showcase-Promenade-targets.json",
+      "at": "2026-10-27T06:25:00.561Z",
+      "pid": "10658",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "population-Showcase-resource_manager-targets.json",
+      "at": "2026-10-27T06:33:11.545Z",
+      "pid": "12992",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 11
+    },
+    {
+      "file": "population-Showcase-revoked-targets.json",
+      "at": "2026-10-27T06:33:51.220Z",
+      "pid": "12992",
+      "count": 0,
+      "below44": [],
+      "below48": 0
+    },
+    {
+      "file": "population-Showcase-visitor-targets.json",
+      "at": "2026-10-27T06:32:30.982Z",
+      "pid": "12992",
+      "count": 0,
+      "below44": [],
+      "below48": 0
+    },
+    {
+      "file": "reader-100-about-targets.json",
+      "at": "2026-10-27T05:38:11.044Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 3,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "reader-100-activity-targets.json",
+      "at": "2026-10-27T05:37:17.716Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 5,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "reader-100-archive-confirm-targets.json",
+      "at": "2026-10-27T05:49:09.285Z",
+      "pid": "19146",
+      "root": "v-command-panel-confirm",
+      "count": 2,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "reader-100-background-targets.json",
+      "at": "2026-10-27T05:48:24.378Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "reader-100-content-and-identity-targets.json",
+      "at": "2026-10-27T05:37:30.864Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "reader-100-create-file-targets.json",
+      "at": "2026-10-27T05:48:53.124Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 12,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "checkbox",
+          "role": null,
+          "width": 348,
+          "height": 38,
+          "top": 1067.9500732421875,
+          "bottom": 1105.9500732421875,
+          "disabled": false
+        }
+      ],
+      "below48": 10
+    },
+    {
+      "file": "reader-100-create-link-targets.json",
+      "at": "2026-10-27T05:48:40.918Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "checkbox",
+          "role": null,
+          "width": 348,
+          "height": 38,
+          "top": 814.1278076171875,
+          "bottom": 852.1278076171875,
+          "disabled": false
+        }
+      ],
+      "below48": 10
+    },
+    {
+      "file": "reader-100-create-text-targets.json",
+      "at": "2026-10-27T05:48:46.906Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "checkbox",
+          "role": null,
+          "width": 348,
+          "height": 38,
+          "top": 735.138916015625,
+          "bottom": 773.138916015625,
+          "disabled": false
+        }
+      ],
+      "below48": 9
+    },
+    {
+      "file": "reader-100-design-targets.json",
+      "at": "2026-10-27T05:37:50.954Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "reader-100-health-targets.json",
+      "at": "2026-10-27T05:37:57.644Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [
+        {
+          "tag": "SUMMARY",
+          "label": "Technical details",
+          "role": null,
+          "width": 348,
+          "height": 21,
+          "top": 639.7333374023438,
+          "bottom": 660.7333374023438,
+          "disabled": false
+        }
+      ],
+      "below48": 6
+    },
+    {
+      "file": "reader-100-hero-targets.json",
+      "at": "2026-10-27T05:47:42.091Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "reader-100-index-targets.json",
+      "at": "2026-10-27T05:36:58.835Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "reader-100-insights-targets.json",
+      "at": "2026-10-27T05:37:11.073Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "reader-100-member-detail-targets.json",
+      "at": "2026-10-27T05:40:24.679Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 13,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "reader-100-member-history-targets.json",
+      "at": "2026-10-27T05:40:41.699Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "reader-100-members-targets.json",
+      "at": "2026-10-27T05:37:37.561Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "reader-100-moderation-targets.json",
+      "at": "2026-10-27T05:37:44.431Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 4,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "reader-100-overview-targets.json",
+      "at": "2026-10-27T05:37:04.392Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 12,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "reader-100-owner-note-targets.json",
+      "at": "2026-10-27T05:40:35.543Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 8,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "reader-100-packs-targets.json",
+      "at": "2026-10-27T05:48:59.251Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "reader-100-remove-confirm-targets.json",
+      "at": "2026-10-27T05:50:08.989Z",
+      "pid": "19146",
+      "root": "v-command-panel-confirm",
+      "count": 2,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "reader-100-resource-detail-targets.json",
+      "at": "2026-10-27T05:41:00.627Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [
+        {
+          "tag": "A",
+          "label": "example.com",
+          "role": null,
+          "width": 348,
+          "height": 20.155555725097656,
+          "top": 407.2778015136719,
+          "bottom": 427.43335723876953,
+          "disabled": false
+        }
+      ],
+      "below48": 10
+    },
+    {
+      "file": "reader-100-resource-edit-targets.json",
+      "at": "2026-10-27T05:41:04.463Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 8
+    },
+    {
+      "file": "reader-100-resources-targets.json",
+      "at": "2026-10-27T05:37:24.268Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 17,
+      "below44": [],
+      "below48": 12
+    },
+    {
+      "file": "reader-100-role-assignment-targets.json",
+      "at": "2026-10-27T05:40:29.446Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "reader-100-search-image-targets.json",
+      "at": "2026-10-27T05:48:30.863Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "reader-100-setup-targets.json",
+      "at": "2026-10-27T05:38:04.403Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "reader-100-timeout-targets.json",
+      "at": "2026-10-27T05:40:47.954Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "reader-108-about-targets.json",
+      "at": "2026-10-27T06:01:25.220Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 3,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "reader-108-activity-targets.json",
+      "at": "2026-10-27T06:00:29.401Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 5,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "reader-108-content-and-identity-targets.json",
+      "at": "2026-10-27T06:00:43.091Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "reader-108-design-targets.json",
+      "at": "2026-10-27T06:01:03.934Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "reader-108-health-targets.json",
+      "at": "2026-10-27T06:01:11.153Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "reader-108-index-targets.json",
+      "at": "2026-10-27T06:00:09.928Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "reader-108-insights-targets.json",
+      "at": "2026-10-27T06:00:22.548Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "reader-108-members-targets.json",
+      "at": "2026-10-27T06:00:50.034Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "reader-108-moderation-targets.json",
+      "at": "2026-10-27T06:00:56.841Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "reader-108-overview-targets.json",
+      "at": "2026-10-27T06:00:15.623Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 12,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "reader-108-resources-targets.json",
+      "at": "2026-10-27T06:00:36.265Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 17,
+      "below44": [],
+      "below48": 12
+    },
+    {
+      "file": "reader-108-setup-targets.json",
+      "at": "2026-10-27T06:01:18.248Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "showcase-100-about-targets.json",
+      "at": "2026-10-27T05:45:30.093Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 3,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "showcase-100-activity-targets.json",
+      "at": "2026-10-27T05:44:31.568Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 5,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "showcase-100-content-and-identity-targets.json",
+      "at": "2026-10-27T05:44:47.527Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "showcase-100-design-targets.json",
+      "at": "2026-10-27T05:45:08.428Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "showcase-100-health-targets.json",
+      "at": "2026-10-27T05:45:15.429Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [
+        {
+          "tag": "SUMMARY",
+          "label": "Technical details",
+          "role": null,
+          "width": 348,
+          "height": 21,
+          "top": 639.7333374023438,
+          "bottom": 660.7333374023438,
+          "disabled": false
+        }
+      ],
+      "below48": 6
+    },
+    {
+      "file": "showcase-100-index-targets.json",
+      "at": "2026-10-27T05:44:10.549Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 15
+    },
+    {
+      "file": "showcase-100-insights-targets.json",
+      "at": "2026-10-27T05:44:23.413Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "showcase-100-members-targets.json",
+      "at": "2026-10-27T05:44:54.618Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "showcase-100-moderation-targets.json",
+      "at": "2026-10-27T05:45:01.430Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 4,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "showcase-100-overview-targets.json",
+      "at": "2026-10-27T05:44:16.219Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "showcase-100-resources-targets.json",
+      "at": "2026-10-27T05:44:40.189Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 16,
+      "below44": [],
+      "below48": 12
+    },
+    {
+      "file": "showcase-100-setup-targets.json",
+      "at": "2026-10-27T05:45:22.986Z",
+      "pid": "19146",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "showcase-108-about-targets.json",
+      "at": "2026-10-27T06:04:26.091Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 3,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "showcase-108-activity-targets.json",
+      "at": "2026-10-27T06:03:31.097Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 5,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "showcase-108-content-and-identity-targets.json",
+      "at": "2026-10-27T06:03:45.118Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "showcase-108-design-targets.json",
+      "at": "2026-10-27T06:04:05.592Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 7,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "showcase-108-health-targets.json",
+      "at": "2026-10-27T06:04:12.484Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "showcase-108-index-targets.json",
+      "at": "2026-10-27T06:03:11.634Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "file": "showcase-108-insights-targets.json",
+      "at": "2026-10-27T06:03:24.302Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "file": "showcase-108-members-targets.json",
+      "at": "2026-10-27T06:03:51.999Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 15,
+      "below44": [],
+      "below48": 5
+    },
+    {
+      "file": "showcase-108-moderation-targets.json",
+      "at": "2026-10-27T06:03:58.759Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "showcase-108-overview-targets.json",
+      "at": "2026-10-27T06:03:17.135Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "showcase-108-resources-targets.json",
+      "at": "2026-10-27T06:03:38.256Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 16,
+      "below44": [],
+      "below48": 12
+    },
+    {
+      "file": "showcase-108-setup-targets.json",
+      "at": "2026-10-27T06:04:19.154Z",
+      "pid": "26256",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 11,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "unknown-role-before-targets.json",
+      "at": "2026-10-27T06:09:53.261Z",
+      "pid": "26256",
+      "root": "cp-prototype",
+      "count": 5,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "file": "unknown-role-confirm-targets.json",
+      "at": "2026-10-27T06:09:58.369Z",
+      "pid": "26256",
+      "root": "cp-prototype",
+      "count": 4,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "file": "unknown-role-refused-targets.json",
+      "at": "2026-10-27T06:10:03.985Z",
+      "pid": "26256",
+      "root": "cp-prototype",
+      "count": 5,
+      "below44": [],
+      "below48": 3
+    }
+  ],
+  "final": {
+    "lock": null,
+    "forwards": null,
+    "keyboardShown": false,
+    "fontScale": 1
+  },
+  "limits": [
+    "All mutations use isolated memory fixtures; no production or installed-backend write proof.",
+    "Image503/404 reads show unknown slots as Not set; S4 next-action/current-value clause remains partial, P2 proposed.",
+    "TalkBack, second-device conflict, real-account/deployed writes and all other explicit CP09 gaps remain unverified.",
+    "Main target sizes are outside this Verse-only correction; the raw Main captures are integration evidence, not part of the CP target pass.",
+    "Final iOS source and candidate pending; no owner acceptance or release claim."
+  ],
+  "screenshots": [
+    {
+      "name": "duplicate-role-refused.png",
+      "sha256": "42789dd900e8cd3854ec0c927e9cb5a029c57b6fc57e86c4486b33edf0f5d0d0"
+    },
+    {
+      "name": "extra-100-access.png",
+      "sha256": "1b52227ee7dcf333103c075aa2fdf13be22822bb979304f42a0f7f6e79112f33"
+    },
+    {
+      "name": "extra-100-Background-image.png",
+      "sha256": "72c824c328e374054b6250020bcf7da52adcd3ba9b158309e4ab0535c1dac5b1"
+    },
+    {
+      "name": "extra-100-create-channel.png",
+      "sha256": "597fa14aeff9120f270d8da59e2a709245e7c6fec642b18d21e4179e1639feb3"
+    },
+    {
+      "name": "extra-100-create-room.png",
+      "sha256": "0f09ec38dedeb599bcb123f6dba5562f89db89ec20edfbbf06e8234fcb85c563"
+    },
+    {
+      "name": "extra-100-edit-channel.png",
+      "sha256": "5286fa07c335ead32167d618cbf9ee8d3f5e4f33083c54a81d979df643d846c9"
+    },
+    {
+      "name": "extra-100-edit-room.png",
+      "sha256": "96dcc685f0c8a51df6e06d964b2f85332cb5480c1d834dd921b300a9584234fc"
+    },
+    {
+      "name": "extra-100-health-detail.png",
+      "sha256": "a3ba5c9f457b9a7ced498f12a2d164314a3f46c9c5ab3df7021e14879c7dd9ad"
+    },
+    {
+      "name": "extra-100-Hero-image.png",
+      "sha256": "ef695727ba7e5bece8e582b50fd9116cd9f77a5633174d3a0dddcc48a6cec239"
+    },
+    {
+      "name": "extra-100-member-detail.png",
+      "sha256": "e783bc6a69361f4ce1607116351a27b96267e09812765b3d34acdd58d521431e"
+    },
+    {
+      "name": "extra-100-member-history.png",
+      "sha256": "5ddc35bacad7354047475cf235edfbc6f26d367429250a8e2a26280b27d1f727"
+    },
+    {
+      "name": "extra-100-owner-note.png",
+      "sha256": "5141377cdc41acbf1355c4af40c6db716336ad62aacc4585d35d768f4e47e4c3"
+    },
+    {
+      "name": "extra-100-packs.png",
+      "sha256": "65440fcdaf07b82a620649e66282eee92d9293798110dcf09b79372f22dc1a59"
+    },
+    {
+      "name": "extra-100-report-decision.png",
+      "sha256": "52e5a02789cd11c9036702a3c52685986bc7953e2840dd8288a05f0fce1e7ae5"
+    },
+    {
+      "name": "extra-100-report-detail.png",
+      "sha256": "60f983bf55fa5ff292d8693954251a314398c7dbc7031015b14538740fcb9d42"
+    },
+    {
+      "name": "extra-100-report-sheet.png",
+      "sha256": "1c41894a80bab5a6ccdfeff893efe5f0001c9e37b9aa458be490d73653c055a8"
+    },
+    {
+      "name": "extra-100-resource-archive.png",
+      "sha256": "2a919857ec5e6d6dadc340defda1c598a930e57e8ab8c9c0c7f9504770896001"
+    },
+    {
+      "name": "extra-100-resource-detail.png",
+      "sha256": "4f23dcdd0819f813fe8dad6636a2da79f9ae7a8412623f2493913c70a23d7f36"
+    },
+    {
+      "name": "extra-100-resource-edit.png",
+      "sha256": "590ade33a7fafe219ff9ed812962389ade74d2793173c2428c3438ba22d50e92"
+    },
+    {
+      "name": "extra-100-resource-File.png",
+      "sha256": "ee12ebcd1f64776ffb27e9d2766a7ff874bffea1abe8b100a7743c0983b60f5c"
+    },
+    {
+      "name": "extra-100-resource-Link.png",
+      "sha256": "1991c7dbe2db2bccae37217c05ce19178fccca844386c8206c526c1aa553127c"
+    },
+    {
+      "name": "extra-100-resource-remove.png",
+      "sha256": "a0db884eef71abf4ca76fca39a70f7028ed6d36cde94b709532178a735d6cf78"
+    },
+    {
+      "name": "extra-100-resource-Text.png",
+      "sha256": "993c16c7d55154b1f07780ed1b96d53de7f66f5b434745b892e4e3ffc6f6e232"
+    },
+    {
+      "name": "extra-100-role-assignment.png",
+      "sha256": "67a047ed9e6ca1ec01e30313aef9b195a2de356c9a9816aab613aa9674b2c019"
+    },
+    {
+      "name": "extra-100-role-editor.png",
+      "sha256": "18666c481838429cedf13a83a0b783301a64aeaac652d40b5c9b3acd478fc80c"
+    },
+    {
+      "name": "extra-100-roles.png",
+      "sha256": "af07d11a04c3f808cfc44ad1e432f88c37a398b23f54542e8f63ce04ac6fd2cb"
+    },
+    {
+      "name": "extra-100-timeout.png",
+      "sha256": "e0632681a2643c3dbc4e0e3fdfb942e8482157d54bf7be816c43b34972f9d9af"
+    },
+    {
+      "name": "extra-100-Verse-search-image.png",
+      "sha256": "8f45a7deaab63c84cd6b5db3e79db565e8544c36cbbac8258e069a61810eef2c"
+    },
+    {
+      "name": "extra-108-access.png",
+      "sha256": "fa487d86d897e236bb34f61c5b5aad72384b10a1bc18f263cc5e496a9778c6ac"
+    },
+    {
+      "name": "extra-108-Background-image.png",
+      "sha256": "b54e1d7250a6de0bc47d2b7f965754c275ece1a1485a34716cffd83d7c040985"
+    },
+    {
+      "name": "extra-108-create-channel.png",
+      "sha256": "7eb42742f253fcdb0d0965e7bdaf75c39fb434b91d2fa7a72bd266a57d6b6c49"
+    },
+    {
+      "name": "extra-108-create-room.png",
+      "sha256": "3cdd4204df94a5d9a96a0099f5dd500ff3e4aa0fb0fe819daa3eb8db08fa2057"
+    },
+    {
+      "name": "extra-108-edit-channel.png",
+      "sha256": "384331fb520b1a608de7674262e05eeb8220007cd2d68319af389774c2225c8b"
+    },
+    {
+      "name": "extra-108-edit-room.png",
+      "sha256": "9b754b46952cf23c7324497ae1196b32d98e20798f97d2f0b0500b1d39a8ae37"
+    },
+    {
+      "name": "extra-108-health-detail.png",
+      "sha256": "8aeae023ff8e7105c1a72ad2f04f512addd1f253f1bb8fafe4b8f9ff0a35e7be"
+    },
+    {
+      "name": "extra-108-Hero-image.png",
+      "sha256": "62e621558991515660ffb545f73dde94275fd98ba1aff07e5d65faf1be89ce2c"
+    },
+    {
+      "name": "extra-108-member-detail.png",
+      "sha256": "8040b107e5a72537adff90f0a6acc46d6c91bf904cd21bb6b40859d36d579397"
+    },
+    {
+      "name": "extra-108-member-history.png",
+      "sha256": "9a7671d4c1077a606e75003815a73a363b76bc93c9be1ff97de6455de6c845b8"
+    },
+    {
+      "name": "extra-108-owner-note.png",
+      "sha256": "d22e8393ff0848b78d3bb786584d719dd8b90a391bebe6f774a8e25097752dbd"
+    },
+    {
+      "name": "extra-108-packs.png",
+      "sha256": "980874bd5fae37655f40364bf22e5be57fb7b33ab4a9700ed06c785f418d2aa4"
+    },
+    {
+      "name": "extra-108-report-decision.png",
+      "sha256": "0f61487dcef6250638ab10601db38f85e9460b1d65a10cf58e95459afce56d77"
+    },
+    {
+      "name": "extra-108-report-detail.png",
+      "sha256": "89a1926dfef9a7ac7218796973f0facefb53ef7014657c93816b6b665f05afd1"
+    },
+    {
+      "name": "extra-108-report-sheet.png",
+      "sha256": "baeb988c151c95cb7e41ada6a4e1674653e92d1f58c2d16328a860c7f2c50832"
+    },
+    {
+      "name": "extra-108-resource-archive.png",
+      "sha256": "9975211eca9265bce5ce191a1c99f727f4072f17ec3ef60c4d90f82f1a6817ad"
+    },
+    {
+      "name": "extra-108-resource-detail.png",
+      "sha256": "0fc5cfccca9e9bc91d17d087927371e15ed6d6d7f939ef8a7564e05cd4786cee"
+    },
+    {
+      "name": "extra-108-resource-edit.png",
+      "sha256": "5977b5df6648d3a0147dd28e331d7893307e2b886ba1b62d9858aa98c428a108"
+    },
+    {
+      "name": "extra-108-resource-File.png",
+      "sha256": "0686529195599d89b457330d1707a782dcb8613d6e8f8227a4035e6f952d55eb"
+    },
+    {
+      "name": "extra-108-resource-Link.png",
+      "sha256": "21ae4016c0bbccf131679d8165d93925ef8c108df6c85a5d599dff64997b6dd6"
+    },
+    {
+      "name": "extra-108-resource-remove.png",
+      "sha256": "dc722ce26adeb50331f8ea3d57653b91136454ed4a55e8bd15131dddc2bfbd05"
+    },
+    {
+      "name": "extra-108-resource-Text.png",
+      "sha256": "4c0194a1bbb7772dbd7d4f904428bbc5cd1b8e07937883b12236eb4900a7b0c8"
+    },
+    {
+      "name": "extra-108-role-assignment.png",
+      "sha256": "e0214bd593a48927dc8da6c66e2dce604116af4fa9f9e297cff2382dd11eae13"
+    },
+    {
+      "name": "extra-108-role-editor.png",
+      "sha256": "e71a906e0830f2e30ade80e8095f7ffdddaa1ed53e22fd76bb6f958eebfb7d30"
+    },
+    {
+      "name": "extra-108-roles.png",
+      "sha256": "38b9f4d17061f043480740e1f034abe6c89fe23553f192379b40eb19a1d1329b"
+    },
+    {
+      "name": "extra-108-timeout.png",
+      "sha256": "5f28ac24cca03d3bbf91bef0ce18f82bd439fdc818d00fae84175d34b77371c5"
+    },
+    {
+      "name": "extra-108-Verse-search-image.png",
+      "sha256": "ee26e7f5e3303fe5ba383de5e16d56d85462b45703097eb3f50e2e4d615c0cd2"
+    },
+    {
+      "name": "final-100-checkbox.png",
+      "sha256": "5b1fc948fda69126e847100a5c05bedd27f1f87f56625dbedb6ff5f80b277d38"
+    },
+    {
+      "name": "final-100-health.png",
+      "sha256": "3d3543dcd67634595a91845b602ce9e9841a4fdc2feaa24cd92d16b15b6d4e78"
+    },
+    {
+      "name": "final-100-link.png",
+      "sha256": "cc54430c686ea9927ed9edee47daffdbd6c80dfc8878d23c063cfb6c16c3d2ef"
+    },
+    {
+      "name": "font-original.png",
+      "sha256": "665ff8f3a4d8083b8c8b8a46d79e89fca5586e29fc77fc850b0fcbfec6970274"
+    },
+    {
+      "name": "font-raised.png",
+      "sha256": "3b77bd3d09d7d57874944d284aad5bf3e4b1dfd7db8d28c564b5de921ac4a074"
+    },
+    {
+      "name": "font-restored.png",
+      "sha256": "10ebe6414113c829b4a16f91f0b8de57650a758b910260ad8e6f9ab0864d8888"
+    },
+    {
+      "name": "hub-100-about.png",
+      "sha256": "a8e42bfa7e8a52d0ee4afe84f10ae9e54800c43c4c543d7020eac93340681c2d"
+    },
+    {
+      "name": "hub-100-activity.png",
+      "sha256": "694acf15d8057cc3e40bf614ad5403e6b6d8930f5e35ee6ec1a9eaac18bd0e63"
+    },
+    {
+      "name": "hub-100-content-and-identity.png",
+      "sha256": "f9597d0129025254244692da0e61026aad8327feddf6a829304ff2c37b721c5b"
+    },
+    {
+      "name": "hub-100-create-channel.png",
+      "sha256": "7e8efa499dc1784b6f0077a04a2372bcf361f49d1dc286b7a062f630ca57dcfe"
+    },
+    {
+      "name": "hub-100-design.png",
+      "sha256": "a1c37b192f3997687a333ac95bdda6b05a47f8204c5f1760e9ef2c4acc655ab3"
+    },
+    {
+      "name": "hub-100-health.png",
+      "sha256": "49be4d87177dce0c97128e3ec979118a067e57fa3198e7fc09905bc05f5efc4c"
+    },
+    {
+      "name": "hub-100-index.png",
+      "sha256": "baf4b9788fca8928d0d3416463dc0c14602e717b96944a29fa2fe2ddab5f7b50"
+    },
+    {
+      "name": "hub-100-insights.png",
+      "sha256": "d44995495102960f3d6d88f75bc107e811e63be620e6d53770fd9120806ba203"
+    },
+    {
+      "name": "hub-100-members.png",
+      "sha256": "537de41f256a10fc6fb00a8fc82d3331e5a4ba4541b5869e124be374b1067c66"
+    },
+    {
+      "name": "hub-100-moderation.png",
+      "sha256": "2233ed3a29ef85aac48d8760eb68d55c8c7054e8117fba7671b64664deb6823c"
+    },
+    {
+      "name": "hub-100-overview.png",
+      "sha256": "d456f0714913ab9e16af82f42962727ab4c91a8e6c0bc702bc12ea91504f1540"
+    },
+    {
+      "name": "hub-100-resources.png",
+      "sha256": "f7e5065ac464d3898dbde9636cd794e54b5270262377274fb4e2c4210f890409"
+    },
+    {
+      "name": "hub-100-setup.png",
+      "sha256": "8f8c3f846becaa0d4efd1d5f9fbaedb3a72362395aca7cb96999515044b4acbb"
+    },
+    {
+      "name": "hub-108-about.png",
+      "sha256": "501cc0294543d9e39194e0932d2ec833e56bf3e9178213a1fa46ad63212c0f71"
+    },
+    {
+      "name": "hub-108-activity.png",
+      "sha256": "3e6966a1fbf966e865c6f05d56db9288494762cc93d70b28a42d11b7373a8324"
+    },
+    {
+      "name": "hub-108-content-and-identity.png",
+      "sha256": "634ca7acd4c2e7db9db4362969f3c7e1d95f2c30a6fcc95d0d6ed863dda6bdc1"
+    },
+    {
+      "name": "hub-108-design.png",
+      "sha256": "e672f2644c317a4be18af52c720cfad21e3e187785d27fc074bc860bd01be426"
+    },
+    {
+      "name": "hub-108-health.png",
+      "sha256": "48b2d5fd4fe6d126ab5aa5716f15d087431bd0c3e1ec417da8bb586081250e85"
+    },
+    {
+      "name": "hub-108-index.png",
+      "sha256": "5d08c9f02ffc5675e024dd8072a136c17a725d608718a83472877df9912081de"
+    },
+    {
+      "name": "hub-108-insights.png",
+      "sha256": "311e1a3f21d6289bd42772f392a696b5787eb0c8470972f2e99eea340b818b2e"
+    },
+    {
+      "name": "hub-108-members.png",
+      "sha256": "e1dd956726d3be6302681f6abc14e37f1fdd127f040cad3a3714fbdbf6e9f79b"
+    },
+    {
+      "name": "hub-108-moderation.png",
+      "sha256": "c80cf06b486df4bd393ab49bb01e30278f2992d6135ea4d09640b43812f8bdfc"
+    },
+    {
+      "name": "hub-108-overview.png",
+      "sha256": "953376759514e8cc880b755de8d3179d6377987b168034980b02cf682b2c7545"
+    },
+    {
+      "name": "hub-108-resources.png",
+      "sha256": "d04e24b2c7c25298385367110d56d8c4689579dc51a7a92af0b8a14b635dd7e4"
+    },
+    {
+      "name": "hub-108-setup.png",
+      "sha256": "40da220698272508795377f1d3c9794a6dff2234d4a9a97801452b26e8f20fb7"
+    },
+    {
+      "name": "images-failed.png",
+      "sha256": "26ea34cff3cebf02753eb4204755f31a59f1c028080fadcfa545ffd8741a40e5"
+    },
+    {
+      "name": "images-held.png",
+      "sha256": "42f940e6958d4f94efd5ada6c424c8e1d7e3383f40b5f2f43603a31a753cc97c"
+    },
+    {
+      "name": "images-missing.png",
+      "sha256": "33cd12ae771de71d10b16d7a0b5c2f1aa7d1567a46fdd4600c432a371682afed"
+    },
+    {
+      "name": "images-refused.png",
+      "sha256": "c763f066afaaed6a2032c004b111e262e6347f0e04067622471b4821254dd388"
+    },
+    {
+      "name": "leave-full-confirm.png",
+      "sha256": "d91c6aa78c97374577e1ab94cc68861ecdc5e0e2ef2410305413e5e32ab8e4e4"
+    },
+    {
+      "name": "leave-full-result.png",
+      "sha256": "de8cc328063ef716226ac48f9975668cb6cf030316c4616af083fabe206cd6c1"
+    },
+    {
+      "name": "leave3-confirm.png",
+      "sha256": "a1e3c86e05b306a8a813b8c210fcc742136678efb31db1ac1e64e63b9fa2ea51"
+    },
+    {
+      "name": "leave3-library.png",
+      "sha256": "272a4ba9f87754b6fe66997780218b40ac4f27af9b4ed44d0abb33bddbab7741"
+    },
+    {
+      "name": "leave3-main.png",
+      "sha256": "261e8a32cb7e7d95ba62789a8f879bf2ee3de4cb2b760b93d2a5996579d8c9ca"
+    },
+    {
+      "name": "leave3-receipt.png",
+      "sha256": "e305b21ae8d48fe12b62471a65e89c3c8ba2cd8c84c159d8709a4efa38a530b6"
+    },
+    {
+      "name": "leave4-confirm.png",
+      "sha256": "cde944508b5d153e916576fc8a18d8ba2edd7f1bceaf0b03ee8a58c8ef348f62"
+    },
+    {
+      "name": "leave4-library.png",
+      "sha256": "22cd240cdc97296f1500ceaf8348b8c210d81ab10b32ae0012aa5493ff69d66e"
+    },
+    {
+      "name": "leave4-main.png",
+      "sha256": "1110e85416c77e2ae72eecdcd612e0c78c55ffe06dd76c606d416b24928420d2"
+    },
+    {
+      "name": "leave4-persona-restored.png",
+      "sha256": "6c3e92d1ed530e0297f17962249b9e3bc08cf70144d25a998f03813e316f91cd"
+    },
+    {
+      "name": "leave4-preview.png",
+      "sha256": "4af7ba18580476a8d5b7f2b9e7a413fc3e610412fff1fb9ff1d4947f2e5782c2"
+    },
+    {
+      "name": "leave4-receipt.png",
+      "sha256": "f1d7163c9449d6990ce9a26343d05fed381368ae32acf1185257f119b7423ff5"
+    },
+    {
+      "name": "leave4-rejoined.png",
+      "sha256": "00cfa8aebe1bd5fb9447862757bac776f26564ac03ae59197458afc8df2f1686"
+    },
+    {
+      "name": "material-created.png",
+      "sha256": "ae86d90bdb96b65556fa857437f266c0aa8d6f052b431339fb7419995bcd19b7"
+    },
+    {
+      "name": "material-final-created.png",
+      "sha256": "2751acf7ef54cf9531f6398716a1f3f5816c4a92cfc116444477b5182bd24512"
+    },
+    {
+      "name": "material-final-fresh-detail.png",
+      "sha256": "474d5fe9a37d336b25f69b8f1f1c4db9f73c2f7489a201e72021f0fd498eb29e"
+    },
+    {
+      "name": "material-final-keyboard.png",
+      "sha256": "666c4262e39eea5c9a50255013fd92e4c0517581a81da84cb23a86d981e054a9"
+    },
+    {
+      "name": "material-final-wall-shelf.png",
+      "sha256": "3e1133304506fae2cefee3bf9d5402070c9ccc81ddbee75a8c57dbe424149598"
+    },
+    {
+      "name": "material-fresh-detail.png",
+      "sha256": "3fd98dc485ece3653db9c9c4fe700b56acc4406e874b0f6c4ad55b2be65facc9"
+    },
+    {
+      "name": "material-keyboard.png",
+      "sha256": "1327304d7c8e8bd99d6cf113be795e68c1421170c7b1b156212fe3b1eae6a9f3"
+    },
+    {
+      "name": "material-wall-shelf.png",
+      "sha256": "8711155e9d11c63ed02e1ce3f0f44c1fe754eb59c740baa04ebabca72e9732ee"
+    },
+    {
+      "name": "normal-report-decision.png",
+      "sha256": "b57d5eed012f165ef46762592b794e33fe281fa543b9680439444d2adb122a16"
+    },
+    {
+      "name": "normal-report-detail.png",
+      "sha256": "d64d6346d3d7ca0e91154c707f56781c7ac75bc7f606a37746f043d6ee579f6f"
+    },
+    {
+      "name": "normal-report-remove.png",
+      "sha256": "981c79c1f17f1cf4d8de0526778479925a0e37a1fe2fe57fca55cb533da945a7"
+    },
+    {
+      "name": "normal-role-edit.png",
+      "sha256": "b5797e3a373c3bbc4b188d909cb7b453ed2227417c7b6ba0483cb8d9373fec76"
+    },
+    {
+      "name": "population-Hub-Map.png",
+      "sha256": "37d8b1caa9e4510da3118081111fca07dee3085ef0fd292b946828da8e0b64fd"
+    },
+    {
+      "name": "population-Hub-member.png",
+      "sha256": "caedb11e253e4b07271003461c0c7a69b162968567e9956ce43a09b1e84a99e1"
+    },
+    {
+      "name": "population-Hub-mod.png",
+      "sha256": "b568beeb44be8f93be94b90c41261aa27ca017c11fa2868b21c986c2ac73cebf"
+    },
+    {
+      "name": "population-Hub-no_analytics.png",
+      "sha256": "9f98e2f6a6546fb14bb543ac195d1982d2a23487817c6040f28a6ac37cc96923"
+    },
+    {
+      "name": "population-Hub-partial_moderation.png",
+      "sha256": "7d028b4510faf020c09148c1ea6908aef113f3487f9ad5c120592f5d0bf70b87"
+    },
+    {
+      "name": "population-Hub-resource_manager.png",
+      "sha256": "225ce474a5359c9b2a5da5ca89fa1041d8f26ee56da66459dc4d0a75519efce4"
+    },
+    {
+      "name": "population-Hub-revoked.png",
+      "sha256": "72e306204a121bd255a06d7370c05f5498e861a1644650c187e8b532fc80ee00"
+    },
+    {
+      "name": "population-Hub-Stage.png",
+      "sha256": "37d8b1caa9e4510da3118081111fca07dee3085ef0fd292b946828da8e0b64fd"
+    },
+    {
+      "name": "population-Hub-Switchboard.png",
+      "sha256": "37d8b1caa9e4510da3118081111fca07dee3085ef0fd292b946828da8e0b64fd"
+    },
+    {
+      "name": "population-Hub-visitor.png",
+      "sha256": "ebac5ee831c20fbf49bf9325702cdfb3271c24e953d224a3749a1e759ab8bfbd"
+    },
+    {
+      "name": "population-Reader-Broadsheet.png",
+      "sha256": "172f0c8e64cb828d252e3f6ba870d629a0a3ba20866a1eb1bc9cd242aa8d4f10"
+    },
+    {
+      "name": "population-Reader-Ink.png",
+      "sha256": "bb1b511c1217d5af71c9b75a87a1f04e0d8d41d642c1cb31e89391e5c3248c93"
+    },
+    {
+      "name": "population-Reader-member.png",
+      "sha256": "9a2af473cd2d8de447b55d6ab48e204da4b0af567606a77a9ca902b97a4d9d48"
+    },
+    {
+      "name": "population-Reader-mod.png",
+      "sha256": "72b4ec0a03459fdd1826c6ef2ff24090c9972e18451d869af2241822d190806f"
+    },
+    {
+      "name": "population-Reader-no_analytics.png",
+      "sha256": "f59842f0e24363b197a405eab217ff3dcb04456c25b243573113509c0c226618"
+    },
+    {
+      "name": "population-Reader-partial_moderation.png",
+      "sha256": "bcfa364f11c659c08de3e3f50d3b9ed82677c22b2904b21347c10fc3d4193233"
+    },
+    {
+      "name": "population-Reader-Reading-Room.png",
+      "sha256": "172f0c8e64cb828d252e3f6ba870d629a0a3ba20866a1eb1bc9cd242aa8d4f10"
+    },
+    {
+      "name": "population-Reader-resource_manager.png",
+      "sha256": "bcfa364f11c659c08de3e3f50d3b9ed82677c22b2904b21347c10fc3d4193233"
+    },
+    {
+      "name": "population-Reader-revoked.png",
+      "sha256": "977d638679d4ab1abd5665b69113be2ce9aa7a63b3a46c4e2f923d7d1a22f5f8"
+    },
+    {
+      "name": "population-Reader-visitor.png",
+      "sha256": "e8fd29d00998c2695a2201c10f27eea35f3222a42336515ba7eccf4b56ae5087"
+    },
+    {
+      "name": "population-Showcase-Cabinet.png",
+      "sha256": "aeb7106c5737f59f1f162354c2e97c77a4eb51d9a06813963c7929118b76c097"
+    },
+    {
+      "name": "population-Showcase-Home-Rail.png",
+      "sha256": "232484d2513731a0d71dc591ea83ab7ec599e63db2bd0dda8b34d7fc86d06e94"
+    },
+    {
+      "name": "population-Showcase-member.png",
+      "sha256": "43ab8162441acd7b7efe37528fd424eb879d831fc6cd114b8c41d8c0f1aac5c9"
+    },
+    {
+      "name": "population-Showcase-mod.png",
+      "sha256": "e37655db8c36a68a335a3b05cdc80aeffd3a8a2ce67165b2c937b488feb882b6"
+    },
+    {
+      "name": "population-Showcase-no_analytics.png",
+      "sha256": "9f95d6d51ece5d94167f865003c77c18639974d383821377e15b164e830b58ce"
+    },
+    {
+      "name": "population-Showcase-partial_moderation.png",
+      "sha256": "1d0bade437a8f9de37f4eb56bff919a1b3dded00ddc70cdf31eee154066f0aa4"
+    },
+    {
+      "name": "population-Showcase-Promenade.png",
+      "sha256": "a139b92328c0165f0fd684bde531deb8b0bfaec719d01f0f9bd1c4a83b26cadb"
+    },
+    {
+      "name": "population-Showcase-resource_manager.png",
+      "sha256": "1d0bade437a8f9de37f4eb56bff919a1b3dded00ddc70cdf31eee154066f0aa4"
+    },
+    {
+      "name": "population-Showcase-revoked.png",
+      "sha256": "226a2e5de4b87d7e00c312ac740fb458e5fb91934f67837155837454c2725228"
+    },
+    {
+      "name": "population-Showcase-visitor.png",
+      "sha256": "f7094e9219dfb0da054eadf4e65afcf95c251c8bba88e3446ea7f8be91e834e4"
+    },
+    {
+      "name": "reader-100-about.png",
+      "sha256": "89c6be26a5f5530102905d9b3267d275718992c2148ef6f0d80f286d06562267"
+    },
+    {
+      "name": "reader-100-activity.png",
+      "sha256": "1517da8e385ae9cc8476de0c9b9ebf8156b6d8cf99b5476706b0dc3b51351a78"
+    },
+    {
+      "name": "reader-100-archive-confirm.png",
+      "sha256": "9859986d63cdee685ba53341a44966e30daf30d61ebb719b5c37e2ff28cac001"
+    },
+    {
+      "name": "reader-100-background.png",
+      "sha256": "1aba3980befb0b8b3fdb5aaf0f4ebed54a1c951ac82d0689432cf688fdc99c44"
+    },
+    {
+      "name": "reader-100-content-and-identity.png",
+      "sha256": "fba47580724098222843424cfdf0a3c23391af8d2b16d12418b53da2b18cb352"
+    },
+    {
+      "name": "reader-100-create-file.png",
+      "sha256": "8a6c6cf340885e690979d376fe2169ae452077c267bbd33659a42ced3f34571f"
+    },
+    {
+      "name": "reader-100-create-link.png",
+      "sha256": "efdff080e52845e767e2d23d4e644655a736d927aedcb0d16d6f83e2ee413198"
+    },
+    {
+      "name": "reader-100-create-text.png",
+      "sha256": "7330435ccc2104cc742a1df0c5421f4e3eae8b0b9eb6dfce68e63d9823d7aafb"
+    },
+    {
+      "name": "reader-100-design.png",
+      "sha256": "e4f8c460af46fa7599c6b23247c8f20d861f62ac8f37549a60de326f70cdc4d7"
+    },
+    {
+      "name": "reader-100-health.png",
+      "sha256": "2294acc2c56df6239f577844aa9b53ce95a80b505f796dc52231329a18ddc175"
+    },
+    {
+      "name": "reader-100-hero.png",
+      "sha256": "a207fbbfa1d9de5d4f24216925d3748daece1407f61d03992d501b62142cc2c3"
+    },
+    {
+      "name": "reader-100-index.png",
+      "sha256": "d70f1a12af36448eb2cba496ed16b809695b1ae9f97a1a9f1fac2072ab3d7bb8"
+    },
+    {
+      "name": "reader-100-insights.png",
+      "sha256": "a95b25f85de65e681e572e561021f95e2a581d00b0f7fb3db175f447e57946eb"
+    },
+    {
+      "name": "reader-100-member-detail.png",
+      "sha256": "1a3ac658d08b2ec35161ad780caca28fd53fe37701ffa9181e86d872aedb4954"
+    },
+    {
+      "name": "reader-100-member-history.png",
+      "sha256": "683d8f2a064dab361ad9a3fded55ffbc464d37224745a47896d864364a8776e9"
+    },
+    {
+      "name": "reader-100-members.png",
+      "sha256": "16eddb84cb36c7b2f377901672315dab5d2d59b549c2fde6d128e1598f10b0f3"
+    },
+    {
+      "name": "reader-100-moderation.png",
+      "sha256": "669190b8d8c06d1f1307becbfb3f9203029326cdfa2de54f9b13ab3b76666065"
+    },
+    {
+      "name": "reader-100-overview.png",
+      "sha256": "0c50e05634242a3f7bbc59f5a744d46a173c1d692495d8864c55caa2e904c353"
+    },
+    {
+      "name": "reader-100-owner-note.png",
+      "sha256": "140db189d6de53c42e1ddf3e1b40bb9fee25366147d7bcd1fb57f9d0a83a96ab"
+    },
+    {
+      "name": "reader-100-packs.png",
+      "sha256": "a1a5c7cfd9028f5a9532d615e4307cf4e85425057ec93c6dd341b40992a734b9"
+    },
+    {
+      "name": "reader-100-remove-confirm.png",
+      "sha256": "e5b085448c23f74763501abcb8c22e2231f39dfc350c91b3d8243c6bafefb809"
+    },
+    {
+      "name": "reader-100-resource-detail.png",
+      "sha256": "c17797dd1d5f0fded97da39df5e4979349ca0b400ef907311de512703c6cd088"
+    },
+    {
+      "name": "reader-100-resource-edit.png",
+      "sha256": "7b4da79e7d446e3f79307814275d27f5c75ca6a24885376470097b3f3ed05e48"
+    },
+    {
+      "name": "reader-100-resources.png",
+      "sha256": "95f32837a43d7bede9ddaee277fc531a82f0ea434890ccfd342faa2aaa5f98c6"
+    },
+    {
+      "name": "reader-100-role-assignment.png",
+      "sha256": "a41442e2ea76040c7987bd3bc33bf9694ed337e1364e6186455d9fd11473043e"
+    },
+    {
+      "name": "reader-100-search-image.png",
+      "sha256": "a371f9d63595066a8f9af5a621011c8d2af47e94bfba911a2703601e95340798"
+    },
+    {
+      "name": "reader-100-setup.png",
+      "sha256": "be538e01b41285de56d2189923713ea5e6ec1a4de45acf7b2fc6e2f5f53c01d8"
+    },
+    {
+      "name": "reader-100-timeout.png",
+      "sha256": "c1ffff8c31de64284459fc7509a15397f4ac7d6a3c0c0c92c87542478426b75c"
+    },
+    {
+      "name": "reader-108-about.png",
+      "sha256": "3a9428249dae93bb48fbdc7a6782750eb5cc9492974aaf5ab2723a8eedff90c3"
+    },
+    {
+      "name": "reader-108-activity.png",
+      "sha256": "e00af6c47d4839cb37e47fcca50c10f6c10583b91b2026d2237ca8552b407929"
+    },
+    {
+      "name": "reader-108-content-and-identity.png",
+      "sha256": "e3f2ee5dfb195c9d9b554f4d11a8c64fff8a5cb595d037efc6172600342ab2da"
+    },
+    {
+      "name": "reader-108-design.png",
+      "sha256": "213dd1288e3a95128c0e45b55cc15c08ed4b11ec1cca77969df5039842bdcd59"
+    },
+    {
+      "name": "reader-108-health.png",
+      "sha256": "fbc98eb7392e8a2e1d4f194c28133dbfacab3cf9c0e3ae86ece9ef8c5264319a"
+    },
+    {
+      "name": "reader-108-index.png",
+      "sha256": "3bb0b88a9b94f052fce794e8ea770c167b295cd17627c586aa1eecc8d950014b"
+    },
+    {
+      "name": "reader-108-insights.png",
+      "sha256": "950e06e465d0978f220f4f39bd0f05594549b2ad25242a16faf0cecfa6e6d7b1"
+    },
+    {
+      "name": "reader-108-members.png",
+      "sha256": "afd013693b3d065925438041ac1e39b2adf73df989c5b733f020a2e507455ac3"
+    },
+    {
+      "name": "reader-108-moderation.png",
+      "sha256": "8848a807ebf2d517925004afa6072b6b89e54d74c15918175e1cecfcdce1ce40"
+    },
+    {
+      "name": "reader-108-overview.png",
+      "sha256": "2355dc6264de05d6c4192f73ace062401b0e3360f879c47dabab2ea49d25e844"
+    },
+    {
+      "name": "reader-108-resources.png",
+      "sha256": "9cb464124e356352b7fc9721ea31afef8871af8f6c96d857434247783a806442"
+    },
+    {
+      "name": "reader-108-setup.png",
+      "sha256": "392758df1e4a05bae488d13600deed0b6db7b354d6f86bb69d85e8c5db2f4159"
+    },
+    {
+      "name": "showcase-100-about.png",
+      "sha256": "029058bb7334cf2e4fc11fa1d44b42f7ce757b9cc590a2f38878bc5f61ba3b6d"
+    },
+    {
+      "name": "showcase-100-activity.png",
+      "sha256": "728325b4f2dc70c826fdf270645685cbeeade80cad369aead8ec55425f5262f1"
+    },
+    {
+      "name": "showcase-100-content-and-identity.png",
+      "sha256": "18c56629a7a804687e610e82f7d63a6c7b8ae4bf2fc8c085064e1bc8bed037f5"
+    },
+    {
+      "name": "showcase-100-design.png",
+      "sha256": "5b03376c4780804d2c761eb81cbaedff74212b6ca9b89b3c1825408036191a56"
+    },
+    {
+      "name": "showcase-100-health.png",
+      "sha256": "c17f9ee7c13f15754cfa5b9f1f2a657dc5d1be74214bba92bfad5e6069c04834"
+    },
+    {
+      "name": "showcase-100-index.png",
+      "sha256": "2f327847c3750362ff26d819dfac852954473db7691279a1e204e2d8ca0c7293"
+    },
+    {
+      "name": "showcase-100-insights.png",
+      "sha256": "a02edcae1aad639d821b2d63bb60d40a5fbfef7a3c0f323c6a2a68f3fd80e800"
+    },
+    {
+      "name": "showcase-100-members.png",
+      "sha256": "13df9508e709fd05c9f6bc3c57d6d8855009b9decb56329cc9b6adc197bad23c"
+    },
+    {
+      "name": "showcase-100-moderation.png",
+      "sha256": "f6ebe40b470afad76b50cbaa499512d5aa99f3b5567b614246674956e1015c6b"
+    },
+    {
+      "name": "showcase-100-overview.png",
+      "sha256": "639e3f16bee26efc8e4fd259b80ba3f6be0f73295e0d7c85eb72eed201c26141"
+    },
+    {
+      "name": "showcase-100-resources.png",
+      "sha256": "b1341a39a116eef94fb2960d75c6a5fe3fc91597fb9bf037c3b4c0fb5e9d5fe3"
+    },
+    {
+      "name": "showcase-100-setup.png",
+      "sha256": "367dcb41c0fc486bca89c44dc1215eadeccea2a5cab78ef12a575259d96470d2"
+    },
+    {
+      "name": "showcase-108-about.png",
+      "sha256": "26e0db37aa03a00516cb405d15dad68076a255374cbb09c974465a4d177f6b5b"
+    },
+    {
+      "name": "showcase-108-activity.png",
+      "sha256": "1cf37c91d5e3017d5e075d7bfb09ed93477cf49834be33dc208ff91d05e5a666"
+    },
+    {
+      "name": "showcase-108-content-and-identity.png",
+      "sha256": "01aaff4d80104e60af8df32fd2b3e1d5ae7a148ff68676cb78e6b26918072841"
+    },
+    {
+      "name": "showcase-108-design.png",
+      "sha256": "f82d24bd15ffefe12975b6e5bf698e927acadaf5b5e1e35a0279ff8396111e2d"
+    },
+    {
+      "name": "showcase-108-health.png",
+      "sha256": "4ede7d21a9d84dd44a1d97cabb47dab56b5713749e7f1c92985010bfa54939d5"
+    },
+    {
+      "name": "showcase-108-index.png",
+      "sha256": "7485671c022270d64267dfc2bc69fff25f3983c83f4e2d83be82ddad8bee0128"
+    },
+    {
+      "name": "showcase-108-insights.png",
+      "sha256": "5b89ae06cf7b58560acaa47dd48f83e550b3ace287281ae023d25d074f402bbd"
+    },
+    {
+      "name": "showcase-108-members.png",
+      "sha256": "b27b17e9e89d08ac9844468b82bf82082b4b09d46bda24ae83ca90e5c5d07417"
+    },
+    {
+      "name": "showcase-108-moderation.png",
+      "sha256": "9ed05e77604139f06fd49e09b3f7135199303aee587531b8d5958f16902cc2e8"
+    },
+    {
+      "name": "showcase-108-overview.png",
+      "sha256": "b1be2d4e49168a07aa110c9aa82271586c3c979d2ae100c44cac8040a5a76de6"
+    },
+    {
+      "name": "showcase-108-resources.png",
+      "sha256": "d2cf41ac1aae513689cda05de023f843607204ad35ce8e49d782a226edc03ca2"
+    },
+    {
+      "name": "showcase-108-setup.png",
+      "sha256": "744f94297c8f9d734a5ceb520df2ba6eef88e3d055dca2c508ed752979470636"
+    },
+    {
+      "name": "unknown-role-before.png",
+      "sha256": "c5063f827e47084f6abe467e2a4af171e63dd67049f91f92e266e5e984b343d9"
+    },
+    {
+      "name": "unknown-role-confirm.png",
+      "sha256": "3f2ec20cc0f4a3f67dacf44de9929efa61712153cd9511b5f2139d459e33172c"
+    },
+    {
+      "name": "unknown-role-refused.png",
+      "sha256": "4ad60fbc2767915d75d34cd5b77442a4ee29a4b797488f481f966710242ad1a2"
+    }
+  ]
+}

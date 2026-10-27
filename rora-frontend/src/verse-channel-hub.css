@@ -7830,3 +7830,29 @@ select.v-sheet-input {
 }
 .v-command-panel[data-phone-page="true"] .v-command-panel-phone-icon { display: block; }
 .v-command-panel[data-phone-page="true"] .v-command-panel-utility-label { display: none; }
+
+/* Phone Command Panel inputs share the accepted 44px action target. The
+   search wrapper includes its border without shrinking the input hit area. */
+.v-command-panel[data-phone-page="true"] :is(button, select, textarea,
+  input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])) {
+  min-width: 44px;
+  min-height: 44px;
+}
+.v-command-panel[data-phone-page="true"] .v-command-panel-search {
+  height: auto;
+  min-height: 46px;
+}
+.v-command-panel[data-phone-page="true"] summary {
+  min-height: 44px;
+  padding-block: 12px;
+  box-sizing: border-box;
+}
+.v-command-panel[data-phone-page="true"] a[href] {
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.v-command-panel[data-phone-page="true"] label:has(input:is([type="checkbox"], [type="radio"])) {
+  min-height: 44px;
+}

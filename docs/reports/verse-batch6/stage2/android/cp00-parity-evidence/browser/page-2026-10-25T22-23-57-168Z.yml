@@ -1,0 +1,7 @@
+- generic [active] [ref=e6]:
+  - complementary "CP00 fixture controls" [ref=e1]:
+    - button "Fixture 100%" [ref=e2] [cursor=pointer]
+    - button "Fixture 130%" [ref=e3] [cursor=pointer]
+    - button "Fixture 200%" [ref=e4] [cursor=pointer]
+    - button "Next fixture" [ref=e5] [cursor=pointer]
+  - button "Advance fixture time 28 minutes" [ref=e377] [cursor=pointer]

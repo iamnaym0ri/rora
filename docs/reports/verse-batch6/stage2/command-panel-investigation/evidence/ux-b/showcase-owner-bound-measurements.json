@@ -1,0 +1,185 @@
+{
+  "showcase-owner-bound-sections": [
+    {
+      "key": "overview",
+      "label": "Verse Home"
+    },
+    {
+      "key": "insights",
+      "label": "Insights"
+    },
+    {
+      "key": "logs",
+      "label": "Verse Logs"
+    },
+    {
+      "key": "resources",
+      "label": "Resources"
+    },
+    {
+      "key": "recipe",
+      "label": "Content and identity"
+    },
+    {
+      "key": "members",
+      "label": "Members"
+    },
+    {
+      "key": "design",
+      "label": "Design"
+    },
+    {
+      "key": "setup",
+      "label": "Setup"
+    },
+    {
+      "key": "diagnostics",
+      "label": "Diagnostics"
+    }
+  ],
+  "showcase-owner-bound-design": {
+    "headline": "Design",
+    "pageHeight": 1554,
+    "screensTall": 1.9,
+    "interactiveCount": 4,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "9": 5,
+      "12": 1,
+      "16": 1,
+      "20": 1,
+      "13.4": 5,
+      "11.5": 1,
+      "10.6": 10,
+      "9.9": 2,
+      "9.3": 1,
+      "14.1": 1,
+      "10.2": 1
+    },
+    "minFont": 9,
+    "monoTextCount": 11,
+    "monoSamples": [
+      "Set",
+      "Replace image",
+      "Apply replacement",
+      "Optional",
+      "Choose image",
+      "Add image",
+      "Live edit preview",
+      "Choose a new hero or background image to adjust it",
+      "Verse search preview",
+      "Navbar + Verse Library",
+      "Search image or GIF"
+    ],
+    "upperTextCount": 5,
+    "upperSamples": [
+      "Set",
+      "Optional",
+      "Live edit preview",
+      "Verse search preview",
+      "Search image or GIF"
+    ],
+    "tinyText": [
+      {
+        "s": "Images for your Verse’s cards, search and other Ro",
+        "fs": 11.5
+      },
+      {
+        "s": "The primary image people see when this Verse opens",
+        "fs": 10.6
+      },
+      {
+        "s": "Set",
+        "fs": 9
+      },
+      {
+        "s": "Replace image",
+        "fs": 10.6
+      },
+      {
+        "s": "Apply replacement",
+        "fs": 10.6
+      },
+      {
+        "s": "The atmospheric image behind the Verse surface.",
+        "fs": 10.6
+      },
+      {
+        "s": "Set",
+        "fs": 9
+      },
+      {
+        "s": "Replace image",
+        "fs": 10.6
+      },
+      {
+        "s": "Apply replacement",
+        "fs": 10.6
+      },
+      {
+        "s": "The image or GIF shown in navbar and Verse Library",
+        "fs": 10.6
+      },
+      {
+        "s": "Optional",
+        "fs": 9
+      },
+      {
+        "s": "Choose image",
+        "fs": 10.6
+      },
+      {
+        "s": "Add image",
+        "fs": 10.6
+      },
+      {
+        "s": "Live edit preview",
+        "fs": 9.9
+      },
+      {
+        "s": "Choose a new hero or background image to adjust it",
+        "fs": 9
+      },
+      {
+        "s": "Verse search preview",
+        "fs": 9.9
+      },
+      {
+        "s": "Navbar + Verse Library",
+        "fs": 9
+      },
+      {
+        "s": "Search image or GIF",
+        "fs": 9.3
+      },
+      {
+        "s": "These additional tools come from this Verse’s reci",
+        "fs": 10.6
+      },
+      {
+        "s": "Open Design Studio",
+        "fs": 12
+      }
+    ],
+    "chars": 720,
+    "textNodes": 29,
+    "clipped": [
+      {
+        "text": "Preview and apply this Verse’s authorized visual contract.",
+        "sw": 297,
+        "cw": 278
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Design\nVerse images\nImages for your Verse’s cards, search and other Rora surfaces.\nHero image\nThe primary image people see when this Verse opens.\nSET\nReplace image\nApply replacement\nBackground image\nThe atmospheric image behind the Verse surface.\nSET\nReplace image\nApply replacement\nVerse search image\nThe image or GIF shown in navbar and Verse Library search results.\nOPTIONAL\nChoose image\nAdd image\nLIVE EDIT PREVIEW\nChoose a new hero or background image to adjust its position before applying.\nAtelier North\nVERSE SEARCH PREVIEW\nNavbar + Verse Library\nSEARCH IMAGE OR GIF\nAtelier North\nVerse-specific design tools\nThese additional tools come from this Verse’s recipe.\nOpen Design Studio\nPreview and apply this Verse’s authorized visual contract."
+  },
+  "showcase-owner-bound-design-tools": [
+    "Open Design Studio\nPreview and apply this Verse’s authorized visual contract."
+  ]
+}

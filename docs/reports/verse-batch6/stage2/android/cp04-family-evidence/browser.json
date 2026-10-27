@@ -1,0 +1,382 @@
+{
+  "results": [
+    {
+      "name": "reader-roster",
+      "overflow": false,
+      "text": "Fixture community\n\nMembers\nSearch members\nRoles\nChoose what each role can do\nInvite someone\nCreate a link to share\n6 members\nOwner persona\nOwner\nMod persona\nModerator\nMember persona\nMember\nHelper persona\nHelper\nCurator persona\nCurator\nTimeout until 10/26/2026, 5:00:00 AM\nMod2 persona\nModerator"
+    },
+    {
+      "name": "reader-member",
+      "overflow": false,
+      "text": "Fixture community\n\nMember persona\n\nMember\n\nTimeout\nRemove member\nBan\nChange role\nOwner only\nAdd private note\nMember history\nReport member"
+    },
+    {
+      "name": "reader-assigned",
+      "overflow": false,
+      "text": "Fixture community\n\nMember persona\n\nChange role saved for Member persona.\n\nHelper\n\nTimeout\nRemove member\nBan\nChange role\nOwner only\nAdd private note\nMember history\nReport member"
+    },
+    {
+      "name": "reader-role",
+      "overflow": false,
+      "text": "Fixture community\n\nHelper renamed\nRole name\n\nThese permissions replace their usual role permissions. “Every member” permissions stay available to all active members.\n\nAccess and participation\nCreate and revoke invite links\nConfigure recipe controls\nSee attached services\nInformation\nRead Verse analytics\nRead this Verse's health and diagnostics\nPeople and reports\nMute, unmute and remove members\nSee the member roster\nEvery member\nReport content\nEvery member\nResolve moderation reports\nRead the moderation queue\nContent\nCreate, edit and remove Verse resources\nRead Verse resources\nEvery member\nSave role\nRemove role"
+    },
+    {
+      "recipe": "reader",
+      "requests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/members/9703/moderate",
+          "method": "post",
+          "body": {
+            "action": "set_role",
+            "targetRole": "helper"
+          }
+        },
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "intent": "REFRESH_VERSE_MEMBERS",
+          "payload": {
+            "verseId": 71,
+            "subaccount_id": 9703
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "put",
+          "body": {
+            "roles": [
+              {
+                "id": "curator",
+                "label": "Curator",
+                "capabilities": [
+                  "verse.resources.manage",
+                  "verse.resources.view"
+                ]
+              },
+              {
+                "id": "helper",
+                "label": "Helper renamed",
+                "capabilities": [
+                  "verse.members.moderate",
+                  "verse.members.view"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "name": "channel_hub-roster",
+      "overflow": false,
+      "text": "Fixture community\n\nMembers\nSearch members\nRoles\nChoose what each role can do\nInvite someone\nCreate a link to share\n6 members\nOwner persona\nOwner\nMod persona\nModerator\nMember persona\nMember\nHelper persona\nHelper\nCurator persona\nCurator\nTimeout until 10/26/2026, 5:00:00 AM\nMod2 persona\nModerator"
+    },
+    {
+      "name": "channel_hub-member",
+      "overflow": false,
+      "text": "Fixture community\n\nMember persona\n\nMember\n\nTimeout\nRemove member\nBan\nChange role\nOwner only\nAdd private note\nMember history\nReport member"
+    },
+    {
+      "name": "channel_hub-assigned",
+      "overflow": false,
+      "text": "Fixture community\n\nMember persona\n\nChange role saved for Member persona.\n\nHelper\n\nTimeout\nRemove member\nBan\nChange role\nOwner only\nAdd private note\nMember history\nReport member"
+    },
+    {
+      "name": "channel_hub-role",
+      "overflow": false,
+      "text": "Fixture community\n\nHelper renamed\nRole name\n\nThese permissions replace their usual role permissions. “Every member” permissions stay available to all active members.\n\nAccess and participation\nCreate and revoke invite links\nConfigure recipe controls\nSee attached services\nInformation\nRead Verse analytics\nRead this Verse's health and diagnostics\nContent\nPost in Verse chat\nCreate, edit and remove Verse resources\nRead Verse resources\nEvery member\nPeople and reports\nMute, unmute and remove members\nSee the member roster\nEvery member\nReport content\nEvery member\nResolve moderation reports\nRead the moderation queue\nSave role\nRemove role"
+    },
+    {
+      "recipe": "channel_hub",
+      "requests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/members/9703/moderate",
+          "method": "post",
+          "body": {
+            "action": "set_role",
+            "targetRole": "helper"
+          }
+        },
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "intent": "REFRESH_VERSE_MEMBERS",
+          "payload": {
+            "verseId": 71,
+            "subaccount_id": 9703
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "put",
+          "body": {
+            "roles": [
+              {
+                "id": "curator",
+                "label": "Curator",
+                "capabilities": [
+                  "verse.resources.manage",
+                  "verse.resources.view"
+                ]
+              },
+              {
+                "id": "helper",
+                "label": "Helper renamed",
+                "capabilities": [
+                  "verse.members.moderate",
+                  "verse.members.view"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "name": "showcase_wall-roster",
+      "overflow": false,
+      "text": "Fixture community\n\nMembers\nSearch members\nRoles\nChoose what each role can do\nInvite someone\nCreate a link to share\n6 members\nOwner persona\nOwner\nMod persona\nModerator\nMember persona\nMember\nHelper persona\nHelper\nCurator persona\nCurator\nTimeout until 10/26/2026, 5:00:00 AM\nMod2 persona\nModerator"
+    },
+    {
+      "name": "showcase_wall-member",
+      "overflow": false,
+      "text": "Fixture community\n\nMember persona\n\nMember\n\nTimeout\nRemove member\nBan\nChange role\nOwner only\nAdd private note\nMember history\nReport member"
+    },
+    {
+      "name": "showcase_wall-assigned",
+      "overflow": false,
+      "text": "Fixture community\n\nMember persona\n\nChange role saved for Member persona.\n\nHelper\n\nTimeout\nRemove member\nBan\nChange role\nOwner only\nAdd private note\nMember history\nReport member"
+    },
+    {
+      "name": "showcase_wall-role",
+      "overflow": false,
+      "text": "Fixture community\n\nHelper renamed\nRole name\n\nThese permissions replace their usual role permissions. “Every member” permissions stay available to all active members.\n\nAccess and participation\nCreate and revoke invite links\nConfigure recipe controls\nSee attached services\nInformation\nRead Verse analytics\nRead this Verse's health and diagnostics\nPeople and reports\nMute, unmute and remove members\nSee the member roster\nEvery member\nReport content\nEvery member\nResolve moderation reports\nRead the moderation queue\nContent\nCreate, edit and remove Verse resources\nRead Verse resources\nEvery member\nSave role\nRemove role"
+    },
+    {
+      "recipe": "showcase_wall",
+      "requests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/members/9703/moderate",
+          "method": "post",
+          "body": {
+            "action": "set_role",
+            "targetRole": "helper"
+          }
+        },
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "intent": "REFRESH_VERSE_MEMBERS",
+          "payload": {
+            "verseId": 71,
+            "subaccount_id": 9703
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "put",
+          "body": {
+            "roles": [
+              {
+                "id": "curator",
+                "label": "Curator",
+                "capabilities": [
+                  "verse.resources.manage",
+                  "verse.resources.view"
+                ]
+              },
+              {
+                "id": "helper",
+                "label": "Helper renamed",
+                "capabilities": [
+                  "verse.members.moderate",
+                  "verse.members.view"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "name": "reports-list",
+      "overflow": false,
+      "text": "Fixture community\n\nReports\nStatus\nopen\nreviewing\nescalated\nresolved\ndismissed\nAll\nPrice list\nOther\nopen\nAnother Lay\nOther\nopen\ngeneral\nOther\nopen\nNight Market\nOther\nopen\nContent awaiting review\nSpam\nopen\nBuy followers now xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…\nSpam\nopen\nMember persona\nHarassment\nopen"
+    },
+    {
+      "name": "report-resource",
+      "overflow": false,
+      "text": "Fixture community\n\nReport details\nPrice list\n\nReason: Other\n\nReported by a member · open\n\nReview report\nResolve report\nDismiss report\nEscalate report\nRemove resource\nRestore resource"
+    },
+    {
+      "name": "resource-removed",
+      "overflow": false,
+      "text": "Fixture community\n\nReport details\n\nResource removed from view.\n\nPrice list\n\nReason: Other\n\nReported by a member · resolved\n\nRemove resource\nRestore resource"
+    },
+    {
+      "reportRequests": [
+        {
+          "url": "/verses/71/moderation/reports",
+          "method": "get",
+          "params": {
+            "status": "open",
+            "limit": 25
+          }
+        },
+        {
+          "url": "/verses/71/moderation/reports",
+          "method": "get",
+          "params": {
+            "status": "open",
+            "limit": 25
+          }
+        },
+        {
+          "url": "/verses/71/moderation/reports/7",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/moderation/reports/7",
+          "method": "patch",
+          "body": {
+            "status": "resolved",
+            "resolution_action": "remove_target"
+          }
+        },
+        {
+          "url": "/verses/71/moderation/reports",
+          "method": "get",
+          "params": {
+            "status": "open",
+            "limit": 25
+          }
+        },
+        {
+          "url": "/verses/71/moderation/reports/7",
+          "method": "get"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

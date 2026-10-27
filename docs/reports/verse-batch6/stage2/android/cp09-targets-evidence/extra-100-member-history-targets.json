@@ -1,0 +1,141 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:15:51.309Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 210.71112060546875,
+        "bottom": 254.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Try again",
+        "role": null,
+        "width": 90.227783203125,
+        "height": 45.42222213745117,
+        "top": 334.71112060546875,
+        "bottom": 380.1333427429199,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create invite linkCreate a link to share with someone you want to invite.",
+        "role": null,
+        "width": 348,
+        "height": 100.71111297607422,
+        "top": 486.4444580078125,
+        "bottom": 587.1555709838867,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Active invite linksSee every invite link this Verse has created, when it expires, and revoke any of them.",
+        "role": null,
+        "width": 348,
+        "height": 100,
+        "top": 587.1555786132812,
+        "bottom": 687.1555786132812,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 210.71112060546875,
+        "bottom": 254.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Try again",
+        "role": null,
+        "width": 90.227783203125,
+        "height": 45.42222213745117,
+        "top": 334.71112060546875,
+        "bottom": 380.1333427429199,
+        "disabled": false
+      }
+    ]
+  }
+}

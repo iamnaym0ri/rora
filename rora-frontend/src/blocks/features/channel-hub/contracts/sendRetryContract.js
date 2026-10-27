@@ -1,4 +1,8 @@
 import { MESSAGE_ATTACHMENT_BYTES } from "../../../../main/messages/lib/attachmentRelease.js";
+import {
+  CHANNEL_HUB_ATTACHMENT_RELEASE,
+  CHANNEL_HUB_STAGE_SLOTS,
+} from "../../../../main/messages/lib/channelHubAttachmentRelease.js";
 // Stable Channel Hub send/retry identity reserved by R1A and implemented by
 // the additive R4A reliable-send route. The legacy sender remains unchanged.
 
@@ -17,6 +21,12 @@ export const HUB_SEND_RECEIPT_STATUS = Object.freeze({
 
 export const HUB_ATTACHMENT_STAGE_STATUS = Object.freeze({ VERIFIED: "verified" });
 
+// Attachments per message, and the highest stage slot one send may use: slot
+// 0 only while one is released (the server's rule today).
+export const HUB_MAX_ATTACHMENTS = Math.max(1, Math.min(5, CHANNEL_HUB_ATTACHMENT_RELEASE.maxFiles));
+export const HUB_MAX_STAGE_ORDINAL = HUB_MAX_ATTACHMENTS > 1 ? CHANNEL_HUB_STAGE_SLOTS - 1 : 0;
+const stageOrdinal = (value) => Number.isSafeInteger(value) && value >= 0 && value <= HUB_MAX_STAGE_ORDINAL;
+
 function positiveId(value) {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
@@ -26,8 +36,9 @@ function uuid(value) {
     .test(String(value || ""));
 }
 
-export function validateHubSendAction(value) {
+export function validateHubSendAction(value, { maxAttachments = HUB_MAX_ATTACHMENTS } = {}) {
   const issues = [];
+  const attachmentLimit = Math.max(1, Math.min(5, Math.trunc(Number(maxAttachments)) || 1));
   if (value?.version !== HUB_SEND_CONTRACT_VERSION) issues.push("unsupported_version");
   if (!uuid(value?.actionKey)) issues.push("invalid_action_key");
   if (!positiveId(value?.target?.verseId)) issues.push("invalid_verse_id");
@@ -37,9 +48,12 @@ export function validateHubSendAction(value) {
   if (value?.replyToMessageId != null && !uuid(value.replyToMessageId)) {
     issues.push("invalid_reply_target");
   }
-  if (!Array.isArray(value?.attachments) || value.attachments.length > 1) {
+  if (!Array.isArray(value?.attachments) || value.attachments.length > attachmentLimit) {
     issues.push("invalid_attachments");
   } else {
+    if (new Set(value.attachments.map((attachment) => attachment?.clientAttachmentId)).size !== value.attachments.length) {
+      issues.push("duplicate_attachment_id");
+    }
     for (const attachment of value.attachments) {
       if (!uuid(attachment?.clientAttachmentId)) issues.push("invalid_attachment_id");
       if (typeof attachment?.name !== "string" || attachment.name.length > 255) {
@@ -62,6 +76,7 @@ export function createHubSendAction({
   body = "",
   replyToMessageId = null,
   attachments = [],
+  maxAttachments = HUB_MAX_ATTACHMENTS,
 } = {}) {
   const value = {
     version: HUB_SEND_CONTRACT_VERSION,
@@ -81,7 +96,7 @@ export function createHubSendAction({
         }))
       : attachments,
   };
-  const validation = validateHubSendAction(value);
+  const validation = validateHubSendAction(value, { maxAttachments });
   if (!validation.ok) {
     const error = new Error(`Invalid Channel Hub send action: ${validation.issues.join(", ")}`);
     error.code = "send_action_invalid";
@@ -168,15 +183,16 @@ export function validateHubReliableSendReceipt(value, expectedAction = null) {
   if (!positiveId(value?.target?.roomId)) issues.push("invalid_room_id");
   if (!positiveId(value?.target?.channelId)) issues.push("invalid_channel_id");
   if (Object.hasOwn(value || {}, "attachments")) {
-    if (!Array.isArray(value.attachments) || value.attachments.length > 1) {
+    if (!Array.isArray(value.attachments) || value.attachments.length > HUB_MAX_ATTACHMENTS) {
       issues.push("invalid_receipt_attachments");
     } else {
-      for (const attachment of value.attachments) {
+      // A message's attachments are bound in send order: ordinal = position.
+      for (const [index, attachment] of value.attachments.entries()) {
         if (!exactKeys(attachment, [
           "id", "stageId", "ordinal", "name", "mediaClass", "mimeType", "sizeBytes",
         ])) issues.push("invalid_receipt_attachment_shape");
         if (!uuid(attachment?.id) || !uuid(attachment?.stageId)) issues.push("invalid_receipt_attachment_id");
-        if (attachment?.ordinal !== 0) issues.push("invalid_receipt_attachment_ordinal");
+        if (attachment?.ordinal !== index) issues.push("invalid_receipt_attachment_ordinal");
         if (typeof attachment?.name !== "string" || !attachment.name || attachment.name.length > 255) issues.push("invalid_receipt_attachment_name");
         if (!["image", "document"].includes(attachment?.mediaClass)) issues.push("invalid_receipt_attachment_class");
         if (typeof attachment?.mimeType !== "string" || attachment.mimeType.length > 128) issues.push("invalid_receipt_attachment_type");
@@ -230,7 +246,7 @@ export function validateHubAttachmentStageReceipt(value, expected = null) {
   if (!uuid(value?.stageId) || !uuid(value?.actionKey)) issues.push("invalid_stage_identity");
   if (!exactKeys(value?.target, ["verseId", "roomId", "channelId"])) issues.push("target_shape_invalid");
   if (!positiveId(value?.target?.verseId) || !positiveId(value?.target?.roomId) || !positiveId(value?.target?.channelId)) issues.push("invalid_target");
-  if (value?.ordinal !== 0) issues.push("invalid_ordinal");
+  if (!stageOrdinal(value?.ordinal)) issues.push("invalid_ordinal");
   if (!exactKeys(value?.attachment, ["name", "mediaClass", "mimeType", "sizeBytes"])) issues.push("attachment_shape_invalid");
   if (typeof value?.attachment?.name !== "string" || !value.attachment.name || value.attachment.name.length > 255) issues.push("invalid_attachment_name");
   if (!["image", "document"].includes(value?.attachment?.mediaClass)) issues.push("invalid_attachment_class");
@@ -242,6 +258,7 @@ export function validateHubAttachmentStageReceipt(value, expected = null) {
   if (expected) {
     if (value?.actionKey !== expected.actionKey) issues.push("action_mismatch");
     if (value?.target?.verseId !== expected.verseId || value?.target?.roomId !== expected.roomId || value?.target?.channelId !== expected.channelId) issues.push("target_mismatch");
+    if (Object.hasOwn(expected, "ordinal") && value?.ordinal !== expected.ordinal) issues.push("ordinal_mismatch");
   }
   return { ok: issues.length === 0, issues };
 }

@@ -1,0 +1,294 @@
+✔ provenance: all 27 files retain the published server bytes (50.6248ms)
+✔ CP03 M4 / LG-ALL-TERM-02: intent keeps permission refusal, never manufactures Done (297.3451ms)
+✔ CP03 M4 / LG-ALL-TERM-02: intent keeps unavailable destination, never manufactures Done (70.1177ms)
+✔ CP03 M4 / LG-ALL-TERM-02: intent keeps partial save, never manufactures Done (47.7852ms)
+✔ CP03 C6-S2-RS / LG-ALL-res-04: HTTP resources.create.pdf.pending-review is awaiting review (45.1548ms)
+✔ CP03 C6-S2-RS / LG-ALL-res-04: HTTP resources.create.image.pending-review is awaiting review (38.8159ms)
+✖ CP03 C6-S2-RS: partial HTTP response keeps both outcomes without declaration-specific hints (43.0359ms)
+✖ CP03 confirmed control: a saved text entity receives success and one request (54.7802ms)
+✖ CP03 definite refusal control: resources.refused.managed remains in place, never uncertain or success (35.7645ms)
+✖ CP03 definite refusal control: resources.refused.narrowing remains in place, never uncertain or success (31.8196ms)
+✖ CP03 definite refusal control: resources.refused.reserved-metadata remains in place, never uncertain or success (34.097ms)
+✖ CP03 definite refusal control: resources.refused.permission remains in place, never uncertain or success (34.2355ms)
+✖ CP03 definite refusal control: roles.refused.in-use remains in place, never uncertain or success (29.5251ms)
+✔ CP03 controls stop a late response after unmount (25.7236ms)
+✖ CP03 C6-S2-RS: a lost write response is uncertain, with no automatic resend (32.605ms)
+✖ CP03 a 500 error body cannot conceal an uncertain write outcome (32.3889ms)
+✖ CP02-IOS-01: unknown HTTP operation retains its identity and exact body independently of receipt (21.609ms)
+✔ CP03 changing the form subject discards an older operation receipt (19.6526ms)
+✔ CP05 / LG-ALL-res-04: resource form names awaiting_review (23.6129ms)
+✔ CP05 / LG-ALL-res-04: resource form names checking (20.7752ms)
+✔ CP05 C6-S2-RS / UX-ALL-STATE-01: partial receipt says what saved and what did not (22.0785ms)
+✔ CP05 denied creation control: no transport or receipt (17.6123ms)
+✔ CP05 / LG-ALL-res-08: attach refreshes the shelf named by changedScopes (30.7721ms)
+✔ CP05 / LG-ALL-res-04: first page retains the uploader pendingMine projection (22.1847ms)
+✔ C6-S2-RES-PENDING: failed held-upload read stays unavailable, not empty (25.7733ms)
+✔ CP05 / LG-ALL-res-01: resource page sends search to the server (20.2844ms)
+✔ CP05 / LG-ALL-res-01: a short page retains nextCursor for continuation (21.0276ms)
+✔ CP05 revoked read control: clear previously displayed privileged data (14.5926ms)
+✔ CP05 API control: preserve pendingMine and q/cursor without flattening (1.8681ms)
+✔ CP03 M1 / LG-ALL-AUD-03: declared staff surface cannot swallow member Report intent (32.7908ms)
+✔ CP03 O17 / UX-ALL-RCPT-01: pure embedded navigation leaves no outcome receipt (25.5741ms)
+✔ CP03 / LG-ALL-RCPT-07: changing panel page clears the old operation receipt (27.8821ms)
+✔ CP03 / LG-ALL-RCPT-07: a previous page operation cannot publish into the new page (31.1619ms)
+✔ CP03 denied command control: no navigation or handler call (16.0202ms)
+✔ CP03 tier-inaccessible declared destination is unavailable, without fallback (17.4282ms)
+✔ CP03 authorized embedded navigation is silent and goes to the declared page (14.2979ms)
+✔ CP03 M3 / LG-ALL-SETUP-01m: missing declared Setup id does not fall through to unrelated intent (10.5363ms)
+✔ CP06 / LG-ALL-DIAG-02: stale monitoring outranks a legacy nothing_unusual claim (82.894ms)
+✔ CP06 C6-S2-CHA / LG-C-recipe-03: channel activity reads channel.analytics.summary.ok (14.4879ms)
+✔ CP06 C6-S2-CHA / LG-C-recipe-03: channel activity reads channel.analytics.summary.read-failed (12.3602ms)
+✔ CP06 M5 control: not_applicable stays hidden; measured zero and unavailable remain distinct (0.3646ms)
+✔ S2-8 role removal unavailable is definite and names the unchanged result (4.273ms)
+✔ C6-S2-RS precedence: navigated {"navigated":true} (0.7356ms)
+✔ C6-S2-RS precedence: confirmed {"response":{"status":200,"data":{"changed":false}}} (0.4616ms)
+✔ C6-S2-RS precedence: refused_invalid {"error":{"response":{"status":409,"data":{"error":"This ima (0.7123ms)
+✔ C6-S2-RS precedence: refused_permission {"error":{"response":{"status":403,"data":{"error":"manager  (0.3851ms)
+✔ C6-S2-RS precedence: stale {"response":{"status":409,"data":{"code":"READER_STALE_WRITE (0.2169ms)
+✔ C6-S2-RS precedence: pending_review {"response":{"status":202,"data":{"ok":true,"resource":{"id" (0.4548ms)
+✔ C6-S2-RS precedence: partial {"response":{"status":202,"data":{"ok":true,"resource":{"id" (1.8312ms)
+✔ C6-S2-RS precedence: unavailable {"response":{"status":503,"data":{"code":"NOT_AVAILABLE"}}} (1.9758ms)
+✔ C6-S2-RS precedence: uncertain {"error":{}} (0.611ms)
+✔ C6-S2-RS precedence: uncertain {"response":{"status":503,"data":{}}} (0.3118ms)
+✔ wire secrets do not enter command outcomes (1.4329ms)
+✔ role_removed names the vanished role and recovery; rank refusal is understandable (0.3735ms)
+✔ navigation and cancellation are silent; pending and refusal are not (0.8846ms)
+✔ a refused held upload never claims it is being checked or published (0.4061ms)
+✔ Q13 Main default label and markup unchanged: expanded=false (30.1796ms)
+✔ Q13 Main default label and markup unchanged: expanded=true (3.9678ms)
+✔ Q13 a nonexpandable sheet still says Close overlay (1.8761ms)
+✔ room and channel reads compare every submitted field, including a leftover submitting operation (3.9253ms)
+✔ room/channel retry reads first, resends exact payload once, and reads after a D conflict (3.0094ms)
+✔ failed status read, changed account and other Verse never resend (1.7843ms)
+✔ archive checks active list; invite creation lists without minting or recovering a secret (0.8769ms)
+✔ report recovery distinguishes another actor and never asserts a content effect (0.6969ms)
+✔ report status-first explicit retry returns replay or conflict; remove effect stays partial (3.6126ms)
+✔ S2-15 decision null summary preserves the loaded target, status words never invent a role (0.5941ms)
+✔ real surface recovery settles legacy submitting row and uses scoped success copy (298.4812ms)
+✔ real surface legacy unsupported row has an explicit unconfirmed exit, never a false success (67.8348ms)
+✔ S2-11: six exact source fixtures with provenance, no deployment assertion (11.5459ms)
+✔ S2-11 report conflict: returned winner, finished state, exactly one PATCH, no resend (3.2635ms)
+✔ S2-11 decided report target action sends resolution_action alone; replay never implies target success (15.5849ms)
+✔ S2-11 grant recovery: exact GET after unknown DELETE; capped, complete or missing lists never prove withdrawal (2.7914ms)
+✔ S2-11 report authority: review AND resolve; neither one-sided role gains a decision (4.357ms)
+✔ directive 128: both Hub commands and page use analytics authority; denied page performs no read (268.195ms)
+✔ S2-9 provenance: 27 new + one changed fixture, exact published bytes, not deployed (47.1807ms)
+✔ S2-9 result classification: access.approve.confirmed.json (2.4985ms)
+✔ S2-9 result classification: access.approve.replayed.json (3.4722ms)
+✔ S2-9 result classification: access.decline.confirmed.json (5.0531ms)
+✔ S2-9 result classification: access.decline.replayed.json (9.5526ms)
+✔ S2-9 result classification: access.grant.not-found.json (5.1309ms)
+✔ S2-9 result classification: access.grant.withdrawn.json (1.5701ms)
+✔ S2-9 result classification: access.refused.owner-only.json (1.7862ms)
+✔ S2-9 result classification: access.refused.unavailable-request.json (1.4981ms)
+✔ S2-9 result classification: access.request.already-granted.json (1.758ms)
+✔ S2-9 result classification: access.request.created.json (6.8747ms)
+✔ S2-9 result classification: invites.create.confirmed.json (1.5625ms)
+✔ S2-9 result classification: invites.list.owner.json (2.2676ms)
+✔ S2-9 result classification: invites.refused.permission.json (2.5877ms)
+✔ S2-9 result classification: invites.refused.rate-limit.json (2.0211ms)
+✔ S2-9 result classification: invites.revoke.confirmed.json (1.1659ms)
+✔ S2-9 result classification: members.history.page.json (4.4038ms)
+✔ S2-9 result classification: members.history.read-failed.json (1.5887ms)
+✔ S2-9 result classification: members.note.saved.json (2.0821ms)
+✔ S2-9 result classification: members.refused.rank-custom-peer.json (1.3706ms)
+✔ S2-9 result classification: reports.create.duplicate.json (1.4827ms)
+✔ S2-9 result classification: reports.create.member.json (1.2051ms)
+✔ S2-9 result classification: reports.decide.replayed.json (0.4755ms)
+✔ S2-9 result classification: reports.decide.resolved.json (1.805ms)
+✔ S2-9 result classification: reports.refused.owner-only.json (1.2385ms)
+✔ S2-9 result classification: reports.refused.resolve-required.json (9.1609ms)
+✔ S2-9 result classification: reports.refused.review-required.json (3.2955ms)
+✔ S2-9 result classification: reports.refused.transition.json (4.1313ms)
+✔ S2-9 result classification: roles.removed.confirmed.json (1.8324ms)
+✔ R1 typed 403 overrides generic reason, retaining a permission refusal (7.445ms)
+✔ R1 replay confirms the decision without claiming target removal or retaining notes (1.9423ms)
+✔ R1 uncertain decision directs a fresh report AND target read, no automatic resend (0.2912ms)
+✔ R2 invite creation is not delivery; safe receipt and transient share data stay separate (4.3487ms)
+✔ R2 lost create offers list recovery, never another POST or fabricated link (0.2725ms)
+✔ R3 uses server labels and hides inapplicable switches without dropping existing grants (5.6903ms)
+✔ R3 owner history sends member filter/cursor and retains bounded completeness (6.358ms)
+✔ R3 denied tiers fetch nothing; failed/old/unfiltered reads are not empty history (4.8542ms)
+✔ R4 existing transport accepts decline and approval replay with one request (13.7296ms)
+✔ R4 withdrawal 404 needs an exact grant read (S2-11 supersedes list-absence recovery) (1.5974ms)
+✔ RC-INC1-05: Retry-After seconds and date are honoured; absent/expired headers never retry instantly (10.1635ms)
+✔ CP02-IOS-01: real account-scoped operation store survives remount; wrong operation cannot settle it (172.5342ms)
+✔ RC-INC1-04: member/message/held context never implies a missing target (0.4934ms)
+✔ RC-INC1-06: role labels come from the projection; counts exclude other statuses and resolved items (1.6345ms)
+ℹ tests 117
+ℹ suites 0
+ℹ pass 107
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2347.0944
+
+✖ failing tests:
+
+test at tests\contracts\verseCommandPanel.cp-v1.test.mjs:73:1
+✖ CP03 C6-S2-RS: partial HTTP response keeps both outcomes without declaration-specific hints (43.0359ms)
+  AssertionError [ERR_ASSERTION]: partial response must not become completed
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp-v1.test.mjs:77:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp-v1.test.mjs:81:1
+✖ CP03 confirmed control: a saved text entity receives success and one request (54.7802ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(['confirmed', 'completed'].includes(h.state.receipt.state))
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp-v1.test.mjs:84:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp-v1.test.mjs:88:3
+✖ CP03 definite refusal control: resources.refused.managed remains in place, never uncertain or success (35.7645ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'We couldn’t confirm this change. Keep your input and check its status before trying again.'
+  - 'This image belongs to a Showcase work. Change it from the work.'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp-v1.test.mjs:92:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'We couldn’t confirm this change. Keep your input and check its status before trying again.',
+    expected: 'This image belongs to a Showcase work. Change it from the work.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp-v1.test.mjs:88:3
+✖ CP03 definite refusal control: resources.refused.narrowing remains in place, never uncertain or success (31.8196ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'We couldn’t confirm this change. Keep your input and check its status before trying again.'
+  - "This file was shared publicly, so it can't be limited now. Upload it again for members only, then remove this copy."
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp-v1.test.mjs:92:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'We couldn’t confirm this change. Keep your input and check its status before trying again.',
+    expected: "This file was shared publicly, so it can't be limited now. Upload it again for members only, then remove this copy.",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp-v1.test.mjs:88:3
+✖ CP03 definite refusal control: resources.refused.reserved-metadata remains in place, never uncertain or success (34.097ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'We couldn’t confirm this change. Keep your input and check its status before trying again.'
+  - "metadata.authority is set by Rora and can't be supplied"
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp-v1.test.mjs:92:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'We couldn’t confirm this change. Keep your input and check its status before trying again.',
+    expected: "metadata.authority is set by Rora and can't be supplied",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp-v1.test.mjs:88:3
+✖ CP03 definite refusal control: resources.refused.permission remains in place, never uncertain or success (34.2355ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'We couldn’t confirm this change. Keep your input and check its status before trying again.'
+  - 'manager role required to delete resources'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp-v1.test.mjs:92:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'We couldn’t confirm this change. Keep your input and check its status before trying again.',
+    expected: 'manager role required to delete resources',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp-v1.test.mjs:88:3
+✖ CP03 definite refusal control: roles.refused.in-use remains in place, never uncertain or success (29.5251ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'We couldn’t confirm this change. Keep your input and check its status before trying again.'
+  - 'Members hold this role. Confirm removing it; they stay in the Verse as members.'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp-v1.test.mjs:92:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'We couldn’t confirm this change. Keep your input and check its status before trying again.',
+    expected: 'Members hold this role. Confirm removing it; they stay in the Verse as members.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp-v1.test.mjs:109:1
+✖ CP03 C6-S2-RS: a lost write response is uncertain, with no automatic resend (32.605ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp-v1.test.mjs:113:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp-v1.test.mjs:117:1
+✖ CP03 a 500 error body cannot conceal an uncertain write outcome (32.3889ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp-v1.test.mjs:122:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp-v1.test.mjs:125:1
+✖ CP02-IOS-01: unknown HTTP operation retains its identity and exact body independently of receipt (21.609ms)
+  TypeError: Cannot read properties of null (reading 'phase')
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp-v1.test.mjs:129:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

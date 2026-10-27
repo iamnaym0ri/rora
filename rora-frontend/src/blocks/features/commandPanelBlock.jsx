@@ -1,3 +1,6 @@
+import { informationSections } from '../../commands/commandInformation.js';
+import CommandSetupPage from '../../commands/pages/CommandSetupPage.jsx';
+import { intentOutcome, isSilentCommandOutcome } from "../../commands/commandOutcome.js";
 // PHASE 11UX command-panel-upgrade — Admin-portal command palette.
 //
 // parking2 §2 + §5 — the panel renders as a dense, black, command-center
@@ -14,11 +17,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { CommandPanelAnalyticsSection, CommandPanelDiagnosticsSection } from "./commandPanelTelemetrySections.jsx";
 import { CommandPageGuard } from "../../commands/pages/commandPageGuard.js";
+import { adaptGovernanceControls, declaresReports } from '../../commands/governanceDeclaration.js';
+import CommandLeaveSheet from '../../commands/pages/CommandLeaveSheet.jsx';
 import ModerationReportsPage from "../../commands/pages/ModerationReportsPage.jsx";
 import ChannelActivityPage from "../../commands/pages/ChannelActivityPage.jsx";
 import ChannelAccessPage from "../../commands/pages/ChannelAccessPage.jsx";
 import { useVerse } from "../../verseContext.js";
-import { VerseCommentsSetting } from '../../main/engagement/VerseOwnerControls.jsx';
+import CommandCommentsSetting from '../../commands/pages/CommandCommentsSetting.jsx';
 import {
   filterCommands,
   getGroupConfig,
@@ -28,7 +33,7 @@ import {
 } from "../../commandRegistry.js";
 import {
   Activity,
-  ArrowLeft,
+  ChevronLeft,
   BarChart3,
   FolderOpen,
   Gauge,
@@ -54,12 +59,14 @@ import {
   COMMAND_FOCUS,
   COMMAND_REASON,
   cancelled,
-  completed,
+  accepted,
+  unavailable,
   failed,
   mintCorrelationId,
   normalizeCommandResult,
 } from "../../commands/commandResult.js";
 import { emitResultSignal, reportCommandResult } from "../../commands/commandResultReporter.jsx";
+import VerseCommandIcon from "./verseCommandIcon.jsx";
 import { emitCommandResultTelemetry } from "../../commands/operationalTelemetry.js";
 import {
   handlerFor,
@@ -77,7 +84,7 @@ import {
   terminalSuggestions,
 } from "../../commands/commandTerminal.js";
 import CommandTerminalResult from "../../commands/commandTerminalResult.jsx";
-import { confirmDestructive, CONSENT_ACTION } from "../../commands/commandConfirmation.js";
+import { confirmDestructive } from "../../commands/commandConfirmation.js";
 import ConfirmDestructiveDialog from "../../commands/ConfirmDestructiveDialog.jsx";
 import {
   PANEL_TIER,
@@ -112,10 +119,10 @@ import CommandPanelOverviewSection, {
 import { CommandPanelServicesForSection } from "./commandPanelServices.jsx";
 import {
   CommandPanelRecipeControlsSection,
-  CommandPanelSetupSection,
 } from "./commandPanelOperationalSections.jsx";
 import {
   CommandPanelAudienceHomeSection,
+  CommandPanelAboutSection,
   CommandPanelVerseLifecycleControl,
 } from "./commandPanelAudienceSections.jsx";
 import "../../verse.css";
@@ -138,7 +145,8 @@ const SECTION_ICONS = Object.freeze({
 });
 
 function resolveInitialSection(payload) {
-  const requested = String(payload?.initialSection || "").trim().toLowerCase();
+  const raw = String(payload?.initialSection || "").trim().toLowerCase();
+  const requested = raw === "analytics" ? "insights" : raw;
   return requested || "overview";
 }
 
@@ -187,16 +195,20 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     // refresh. Relocating the surface must not change what happens after the
     // write any more than it changes the write.
     refreshVerseRooms,
+    refreshRecipeState,
   } = useVerse();
 
   const [query, setQuery] = useState(String(payload?.initialQuery || ""));
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectionExplicit, setSelectionExplicit] = useState(false);
   const [terminalResult, setTerminalResult] = useState(null);
+  const operationView = useRef(0);
+  useEffect(() => () => { operationView.current++; }, []);
   // parking §7 — a member command can re-open the panel focused on a section
   // (e.g. "Open member directory" → initialSection: "members").
   const [activeSection, setActiveSection] = useState(() => resolveInitialSection(payload));
   const [activeSectionPayload, setActiveSectionPayload] = useState(() => payload || {});
+  const setupOrigin = useRef(null);
   const [liveRecipeState, setLiveRecipeState] = useState(null);
   const [terminalMemberState, setTerminalMemberState] = useState(() => {
     const seed = Array.isArray(rawPayload?.verse?.members) ? rawPayload.verse.members : [];
@@ -207,9 +219,11 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const [phoneSection, setPhoneSection] = useState(Boolean(payload?.initialSection || payload?.initialQuery));
   const editedRef = useRef(false);
   const decisionGuardRef = useRef(null);
+  const [leavePage, setLeavePage] = useState(false);
+  const leaveAction = useRef(null);
   const guardPage = useCallback(async (proceed) => {
     if (decisionGuardRef.current?.()) return;
-    if (phonePage && editedRef.current && !(await confirmDestructive(CONSENT_ACTION.PANEL_LEAVE))) return;
+    if (phonePage && editedRef.current) { leaveAction.current = proceed; setLeavePage(true); return; }
     editedRef.current = false;
     proceed();
   }, [phonePage]);
@@ -349,7 +363,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   // every Verse has these presentation fields, so this section must not depend
   // on an archetype/recipe declaring a design command first.
   const visibleSections = useMemo(() => {
-    const resolved = panelTier === PANEL_TIER.OPERATOR
+    const base = panelTier === PANEL_TIER.OPERATOR
       ? resolveCommandPanelSections({
         manifest: verseManifest,
         commands: allCommands,
@@ -360,6 +374,11 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
         tier: panelTier,
         canActor: (capability) => can(actor, capability),
       });
+    const resolved = informationSections(base, actor, declaredSections);
+    if (panelTier === PANEL_TIER.MEMBER && can(actor, VERSE_CAPABILITY.MODERATION_REPORT)
+      && allCommands.some(command => command.intent === 'OPEN_REPORT_TARGET_SHEET' && command.enabled !== false)) {
+      resolved.push({ key: 'moderation', label: 'Report', groups: ['moderation'], supply: 'commands', status: 'available' });
+    }
     if (!nativeDesignAllowed) return resolved;
 
     const nativeDesign = {
@@ -382,7 +401,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     const next = resolved.slice();
     next.splice(setupIndex >= 0 ? setupIndex : next.length, 0, nativeDesign);
     return next;
-  }, [verseManifest, allCommands, actor, panelTier, nativeDesignAllowed]);
+  }, [verseManifest, allCommands, actor, panelTier, nativeDesignAllowed, declaredSections]);
 
   const effectiveActiveSection = useMemo(
     () => visibleSections.some((section) => section.key === activeSection)
@@ -394,6 +413,11 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   useEffect(() => {
     if (effectiveActiveSection !== activeSection) setActiveSection(effectiveActiveSection);
   }, [effectiveActiveSection, activeSection]);
+
+  useEffect(() => {
+    operationView.current++;
+    setTerminalResult(null);
+  }, [effectiveActiveSection, phoneSection, verseId]);
 
   const sectionedCommands = useMemo(() => {
     const q = String(query || "").trim();
@@ -430,7 +454,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   // command list. We swap in the in-panel directory when it's the active
   // section and there's no global command query (global search still spans all
   // sections, including the member workflow commands).
-  const showMembersDirectory = !query.trim() && effectiveActiveSection === "members";
+  const showMembersDirectory = !query.trim() && effectiveActiveSection === "members" && !activeSectionPayload?.focusCommandId;
   const showResourceLibrary = !query.trim() && effectiveActiveSection === "resources";
   const showVerseHome = !query.trim() && effectiveActiveSection === "overview";
   const showAudienceVerseHome = showVerseHome && panelTier !== PANEL_TIER.OPERATOR;
@@ -441,7 +465,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   // recipe — the compiler already derived that into `sections[].supply` — so
   // the panel renders the control surface there instead of a list of rows that
   // hand off. A recipe declaring no sectioned control reaches none of this.
-  const declaredControls = useMemo(() => readOperationalControls(verseManifest), [verseManifest]);
+  const declaredControls = useMemo(() => adaptGovernanceControls(readOperationalControls(verseManifest)), [verseManifest]);
   const declaredOptionSources = useMemo(() => readOptionSources(verseManifest), [verseManifest]);
   const embeddedSurfaceByCommandId = useMemo(() => {
     const destinations = new Map();
@@ -464,14 +488,15 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     ),
     [declaredControls],
   );
-  const showSectionControls = panelTier === PANEL_TIER.OPERATOR
+  const showSectionControls = (panelTier === PANEL_TIER.OPERATOR || can(actor, VERSE_CAPABILITY.MODERATION_REPORT))
     && !query.trim()
     && effectiveActiveSection !== "recipe"
-    && surfacedSections.has(effectiveActiveSection);
+    && surfacedSections.has(effectiveActiveSection)
+    && (effectiveActiveSection !== 'moderation' || activeSectionPayload?.focusCommandId);
   // SHEET ELIMINATION — the two section flips. Neither carries a
   // declaration: the components are Phase 4's and Phase 7's already, and
   // only their host was a sheet.
-  const showAnalytics = !query.trim() && effectiveActiveSection === "analytics";
+  const showAnalytics = !query.trim() && ["analytics", "insights"].includes(effectiveActiveSection) && Boolean(activeSectionPayload?.channelId);
   const showDiagnostics = !query.trim() && effectiveActiveSection === "diagnostics";
   const showSetup = !query.trim() && effectiveActiveSection === "setup";
   const showNativeDesign = !query.trim()
@@ -480,11 +505,14 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const showModerationServices = !query.trim()
     && effectiveActiveSection === "moderation"
     && panelTier === PANEL_TIER.OPERATOR;
+  const reportsAvailable = declaresReports(verseManifest?.runtime?.commandPanel?.capabilities)
+    && can(actor, VERSE_CAPABILITY.MODERATION_REVIEW);
   // Owner-only Insights overview (salvaged owner-panel surface). Defensive
   // role gate in addition to hiding the nav button for non-owners.
-  const showInsights = !query.trim() && effectiveActiveSection === "insights" && can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
+  const showInsights = !query.trim() && effectiveActiveSection === "insights" && can(actor, VERSE_CAPABILITY.ANALYTICS_VIEW);
+  const showAbout = !query.trim() && effectiveActiveSection === "about";
   const showVerseLogs = !query.trim() && effectiveActiveSection === "logs" && can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
-  const showDataSection = showVerseHome || showMembersDirectory || showResourceLibrary
+  const showDataSection = showAbout || showVerseHome || showMembersDirectory || showResourceLibrary
     || showRecipeControls || showSectionControls || showSetup || showInsights || showVerseLogs
     || showAnalytics || showDiagnostics || showNativeDesign;
 
@@ -520,11 +548,14 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       const target = Array.from(root?.querySelectorAll?.("[data-command-id]") || [])
         .find((element) => element.getAttribute("data-command-id") === String(commandId));
       if (!target) return;
-      target.scrollIntoView?.({ behavior: "smooth", block: "center" });
-      const focusable = target.matches?.("button, input, select, textarea, [tabindex]")
-        ? target
-        : target.querySelector?.("input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]");
-      try { focusable?.focus?.({ preventScroll: true }); } catch { /* focus is best-effort */ }
+      // A long phone form must enter at its task heading, not the centre of
+      // the whole form (which can hide the title and first label at large text).
+      const entry = phonePage
+        ? target.closest('.cp-task-page')?.querySelector('.cp-task-heading h2') || target
+        : target;
+      entry.scrollIntoView?.({ behavior: "auto", block: phonePage ? "start" : "center" });
+      entry.setAttribute("tabindex", "-1");
+      try { entry.focus?.({ preventScroll: true }); } catch { /* best effort */ }
     };
     const frame = typeof requestAnimationFrame === "function"
       ? requestAnimationFrame(focusSurface)
@@ -533,7 +564,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
       else clearTimeout(frame);
     };
-  }, [activeSectionPayload?.focusCommandId, effectiveActiveSection, query]);
+  }, [activeSectionPayload?.focusCommandId, effectiveActiveSection, query, phonePage]);
 
   // Autofocus input on mount.
   useEffect(() => {
@@ -549,20 +580,49 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const close = useCallback(() => {
     guardPage(() => emitIntent({ type: 'CLOSE_OVERLAY', from: 'CommandPanelBlock' }));
   }, [emitIntent, guardPage]);
+  const returnToSetup = useCallback(() => {
+    const origin = setupOrigin.current;
+    if (!origin) return;
+    setupOrigin.current = null;
+    operationView.current++;
+    setTerminalResult(null);
+    setActiveSection('setup');
+    setActiveSectionPayload(origin.payload);
+    setPhoneSection(true);
+    setQuery('');
+    requestAnimationFrame(() => {
+      const scroll = panelRef.current?.querySelector('.v-command-panel-body');
+      if (scroll) scroll.scrollTop = origin.scrollTop;
+      const row = Array.from(panelRef.current?.querySelectorAll('[data-setup-key]') || [])
+        .find(element => element.getAttribute('data-setup-key') === origin.key);
+      row?.focus({ preventScroll: true });
+    });
+  }, []);
   const goBack = useCallback(() => {
     guardPage(() => {
-      if (phonePage && phoneSection) {
+      operationView.current++;
+      setTerminalResult(null);
+      if (phonePage && setupOrigin.current) {
+        returnToSetup();
+      } else if (phonePage && activeSectionPayload?.focusCommandId) {
+        setActiveSectionPayload({});
+      } else if (phonePage && phoneSection) {
         setPhoneSection(false);
         setQuery('');
         setActiveSectionPayload({});
       } else emitIntent({ type: "CLOSE_OVERLAY", from: "CommandPanelBlock" });
     });
-  }, [emitIntent, guardPage, phonePage, phoneSection]);
+  }, [emitIntent, guardPage, phonePage, phoneSection, activeSectionPayload, returnToSetup]);
   useEffect(() => {
     if (!phonePage || !commandBackRef) return undefined;
-    commandBackRef.current = goBack;
+    // The panel's index is its own home: Back and the edge swipe stop there,
+    // and only the Command Panel button closes it (owner, 23 Oct).
+    const back = () => goBack();
+    back.atIndex = !phoneSection;
+    back.returnPayload = { initialSection: phoneSection ? activeSection : undefined, initialQuery: query };
+    commandBackRef.current = back;
     return () => { commandBackRef.current = null; };
-  }, [phonePage, commandBackRef, goBack]);
+  }, [phonePage, commandBackRef, goBack, phoneSection, activeSection, query]);
 
   const exitVerse = useCallback(() => {
     guardPage(() => emitIntent({
@@ -577,14 +637,23 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   // overlay with a fresh instance; the receipt and the section can then
   // coexist without a close/reopen flicker or lost terminal state.
   const applyEmbeddedNavigation = useCallback((nextPayload = {}) => {
+    operationView.current++;
+    setTerminalResult(null);
     const next = nextPayload && typeof nextPayload === "object" ? nextPayload : {};
-    setActiveSection(resolveInitialSection(next));
+    if (phonePage && phoneSection && effectiveActiveSection === 'setup' && resolveInitialSection(next) !== 'setup') {
+      setupOrigin.current = {
+        payload: activeSectionPayload,
+        key: document.activeElement?.closest('[data-setup-key]')?.getAttribute('data-setup-key'),
+        scrollTop: panelRef.current?.querySelector('.v-command-panel-body')?.scrollTop || 0,
+      };
+    } else if (resolveInitialSection(next) !== effectiveActiveSection) setupOrigin.current = null;
+    setActiveSection(next.channelId && next.initialSection === "analytics" ? "insights" : resolveInitialSection(next));
     setPhoneSection(true);
     setActiveSectionPayload(next);
     setQuery(Object.prototype.hasOwnProperty.call(next, "initialQuery")
       ? String(next.initialQuery || "")
       : "");
-  }, []);
+  }, [phonePage, phoneSection, effectiveActiveSection, activeSectionPayload]);
 
   // Command Panel V2 — Phase 0 execution seam, Phase 8 terminal settlement.
   //
@@ -613,6 +682,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     captureCommandTrigger();
     setTerminalResult(null);
     const startedAt = Date.now();
+    const operation = ++operationView.current;
     const correlationId = mintCorrelationId();
     const identity = { commandId: command.id, intent: command.intent, correlationId };
     const resolvedHandler = handlerFor(command.intent);
@@ -620,9 +690,10 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
 
     const settle = (raw, { keepOpen = false } = {}) => {
       const result = completeTerminalResult(
-        normalizeCommandResult(raw, identity),
+        normalizeCommandResult(intentOutcome(raw), identity),
         { command, input: terminalInput, handler: registryHandler },
       );
+      if (operation !== operationView.current) return result;
       const staysInPanel = keepOpen || shouldKeepCommandPanelOpen(result, registryHandler);
       if (result.commandId && result.intent) {
         void emitCommandResultTelemetry({
@@ -637,7 +708,9 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       // Inline receipts own reporting while the panel remains. Handoffs use
       // the platform reporter because this component is about to disappear.
       // `surfaced` still suppresses duplicates for shared handler arms.
-      if (result.surfaced === true) {
+      if (isSilentCommandOutcome(result)) {
+        setTerminalResult(null);
+      } else if (result.surfaced === true) {
         reportCommandResult(result);
       } else if (staysInPanel) {
         setTerminalResult(result);
@@ -696,12 +769,16 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     // the header instead of its embedded form. Design Studio has no declared
     // surface and remains the intentional external handoff.
     const embeddedDestination = embeddedSurfaceByCommandId.get(command.id);
-    if (embeddedDestination) {
+    // These commands own a focused task page/form; their legacy declarations
+    // must not intercept them into a staff-only section.
+    const ownsTask = command.intent === "OPEN_REPORT_TARGET_SHEET" || command.payload?.moderationPage;
+    if (embeddedDestination && !ownsTask) {
+      const section = embeddedDestination.initialSection || embeddedDestination.section;
+      if (!visibleSections.some(item => item.key === section && item.status !== "unavailable")) {
+        return settle(unavailable(COMMAND_REASON.TARGET_ABSENT, "This setting is not available for your access level."), { keepOpen: true });
+      }
       applyEmbeddedNavigation(embeddedDestination);
-      return settle(completed({
-        focus: COMMAND_FOCUS.DESTINATION,
-        message: "The requested control is ready.",
-      }), { keepOpen: true });
+      return intentOutcome(accepted({ focus: COMMAND_FOCUS.DESTINATION }));
     }
 
     // 1. The allowlist. `manifestCommands` is the one provider whose rows are
@@ -748,7 +825,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       raw = await emitIntent({
         type: command.intent,
         from: "CommandPanelBlock",
-        payload: command.payload || {},
+        payload: { ...(command.payload || {}), ...(['READER_RUNTIME_ACTION', 'SHOWCASE_RUNTIME_ACTION'].includes(command.intent)
+          ? { commandPanelOrigin: { initialSection: effectiveActiveSection, initialQuery: query } } : {}) },
         correlationId,
         onPanelNavigate: applyEmbeddedNavigation,
       });
@@ -760,7 +838,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     }
 
     return settle(raw);
-  }, [query, emitIntent, applyEmbeddedNavigation, embeddedSurfaceByCommandId, close, verseId]);
+  }, [query, emitIntent, applyEmbeddedNavigation, embeddedSurfaceByCommandId, visibleSections, close, verseId, effectiveActiveSection]);
 
   const runTerminalInput = useCallback((selectedSuggestion = null) => {
     const resolution = resolveTerminalInput({
@@ -820,7 +898,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   }, [flat, activeIndex, runCommand, runTerminalInput, goBack, showDataSection, query, selectionExplicit]);
 
   const phoneTaskPage = phonePage && phoneSection && (
-    (showModerationServices && allCommands.some(command => command.payload?.moderationPage))
+    (showModerationServices && reportsAvailable)
     || (showAnalytics && Boolean(activeSectionPayload?.channelId))
   );
 
@@ -884,7 +962,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       data-phone-page={phonePage ? 'true' : undefined}
       data-phone-section={phoneSection ? 'true' : 'false'}
       onInputCapture={phonePage ? (event) => {
-        if (!event.target.closest('.v-command-panel-search') && event.target.closest('form, [data-command-id]')) editedRef.current = true;
+        if (!event.target.closest('[data-cp-owned-dirty]') && !event.target.closest('.v-command-panel-search') && event.target.closest('form, [data-command-id]')) editedRef.current = true;
       } : undefined}
       tabIndex={-1}
       onKeyDown={panelTier === PANEL_TIER.OPERATOR ? undefined : (event) => {
@@ -898,8 +976,12 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       aria-label={panelTier === PANEL_TIER.OPERATOR ? "Verse command panel" : "Verse menu"}
     >
       <div className="v-command-panel-head">
-        {phonePage && <button type="button" className="rd-btn" onClick={goBack} aria-label={phoneSection ? 'Back to Verse menu' : 'Back to Verse'}><ArrowLeft size={20} aria-hidden="true" /></button>}
-        {phonePage && <div className="rd-command-name">{rawPayload?.verse?.name || rawPayload?.verse?.compiled_payload?.name || 'Verse menu'}</div>}
+        {/* Stage 2 (owner, 23 Oct): on a phone the page is named Command Panel
+            in every Verse, centred. Its index has no Back; a page inside it
+            has a bare <. The lit >_ button at the far right closes it. */}
+        {phonePage && phoneSection && <button type="button" className="rd-command-back" onClick={goBack} aria-label="Back to Command Panel"><ChevronLeft size={28} strokeWidth={2} aria-hidden="true" /></button>}
+        {phonePage && <div className="rd-command-name">Command Panel</div>}
+        {phonePage && <button type="button" className="rd-command-toggle" onClick={close} aria-pressed="true" aria-label="Close Command Panel"><VerseCommandIcon /></button>}
         <span className="v-command-panel-head-glyph" aria-hidden="true">
           {panelTier === PANEL_TIER.OPERATOR
             ? <Terminal size={17} strokeWidth={2} />
@@ -972,7 +1054,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                 data-role="command-panel-section-button"
                 data-section={section.key}
                 data-active={active ? "true" : "false"}
-                onClick={() => guardPage(() => { setActiveSection(section.key); setPhoneSection(true); })}
+                onClick={() => guardPage(() => applyEmbeddedNavigation({ initialSection: section.key }))}
               >
                 <span className="v-command-panel-section-main">
                   <span className="v-command-panel-section-icon" aria-hidden="true">
@@ -1001,7 +1083,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                 ? (phonePage ? `Results for "${query}"` : `Terminal suggestions for "${query}"`)
               : (phonePage && effectiveActiveSection === 'recipe' ? 'Content and identity' : (visibleSections.find((section) => section.key === effectiveActiveSection)?.label || "Verse Home"))}
           </div>
-          {!phoneTaskPage && <CommandTerminalResult
+          {<CommandTerminalResult
             result={terminalResult}
             onClear={() => {
               setTerminalResult(null);
@@ -1009,9 +1091,9 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             }}
           />}
           {showOperatorVerseHome && (
-            <CommandPanelOverviewSection commands={allCommands} onRunCommand={runCommand} />
+            <CommandPanelOverviewSection commands={allCommands} onRunCommand={runCommand} sections={visibleSections} onNavigate={next => guardPage(() => applyEmbeddedNavigation(next))} />
           )}
-          {showOperatorVerseHome && actor.role === 'owner' && verseId ? <VerseCommentsSetting verseId={verseId} /> : null}
+          {showOperatorVerseHome && actor.role === 'owner' && verseId ? <CommandCommentsSetting /> : null}
           {showAudienceVerseHome && (
             <CommandPanelAudienceHomeSection
               actor={actor}
@@ -1027,14 +1109,16 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             <CommandPanelMembersSection
               initialMemberId={activeSectionPayload?.initialMemberId ?? null}
               initialMemberQuery={activeSectionPayload?.initialMemberQuery || ""}
-              inviteAvailable={allCommands.some((command) => command?.id === "comms:invite")}
+              inviteAvailable={allCommands.some((command) => command?.id === "comms:invite" && command.enabled !== false)}
+              reportAvailable={declaresReports(verseManifest?.runtime?.commandPanel?.capabilities)}
               onOpenInvite={() => {
                 const inviteCommand = allCommands.find((command) => command?.id === "comms:invite") || null;
                 if (inviteCommand) void runCommand(inviteCommand, { terminalInput: inviteCommand.label });
               }}
             />
           )}
-          {showInsights && <CommandPanelInsightsSection />}
+          {showAbout && <CommandPanelAboutSection actor={actor} />}
+          {showInsights && !showAnalytics && <CommandPanelInsightsSection />}
           {showVerseLogs && <CommandPanelVerseLogsSection />}
           {showAnalytics && (activeSectionPayload?.channelId
             ? <ChannelActivityPage key={`${verseId}:${activeSectionPayload.channelId}`} actor={actor} channelId={activeSectionPayload.channelId} />
@@ -1043,38 +1127,43 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
           {showNativeDesign && (
             <CommandPanelDesignSection commands={allCommands} onRunCommand={runCommand} />
           )}
-          {showModerationServices && !phoneTaskPage && <CommandPanelServicesForSection section="moderation" />}
-          {showModerationServices && allCommands.some(command => command.payload?.moderationPage) && (
+          {showModerationServices && <CommandPanelServicesForSection section="moderation" />}
+          {showModerationServices && reportsAvailable && !activeSectionPayload?.focusCommandId && (
             activeSectionPayload?.moderationPage === 'access'
               ? <ChannelAccessPage key={verseId} ctx={{ verseId, isOwner: actor.role === 'owner' }} />
-              : <ModerationReportsPage key={verseId} actor={actor} initialPage={activeSectionPayload?.moderationPage} />
+              : <ModerationReportsPage key={verseId} actor={actor} initialPage={activeSectionPayload?.moderationPage}
+                allowRestricted={allCommands.some(command => command.payload?.moderationPage === 'restricted' && command.enabled !== false)} />
           )}
           {showResourceLibrary && (
             <CommandPanelResourcesSection
               initialAction={activeSectionPayload?.resourceAction || null}
               initialPlacement={activeSectionPayload?.resourcePlacement || null}
+              onExit={setupOrigin.current ? returnToSetup : undefined}
               attachmentScopes={readAttachmentScopes(verseManifest)}
-              mineOnly={panelTier === PANEL_TIER.MEMBER}
+              mineOnly={false}
             />
           )}
-          {!phoneTaskPage && (showRecipeControls || showSectionControls) && (
+          {(showRecipeControls || showSectionControls) && (
             <>
               {showRecipeControls && (
                 <CommandPanelVerseLifecycleControl actor={actor} onSurfaceResult={setTerminalResult} />
               )}
               <CommandPanelRecipeControlsSection
                 phonePage={phonePage}
+                focusCommandId={activeSectionPayload?.focusCommandId}
+                focusSubject={activeSectionPayload?.focusSubject}
+                onOpenControl={(commandId, focusSubject) => guardPage(() => applyEmbeddedNavigation({ initialSection: effectiveActiveSection, focusCommandId: commandId, focusSubject }))}
                 controls={declaredControls}
                 commands={allCommands}
                 onRunCommand={runCommand}
                 section={effectiveActiveSection}
                 optionSources={declaredOptionSources}
                 // A control surface reports its own typed result in its own body,
-                // beside the control that produced it. It goes through the same
-                // terminal receipt every other in-panel result uses, so there is
-                // one place a result is rendered and one shape it has.
-                onSurfaceResult={setTerminalResult}
+                // beside the control that produced it. The parent only resets
+                // its dirty guard on a confirmed save, without a second receipt.
+                onSurfaceResult={result => { if (["confirmed", "pending_review"].includes(result.outcomeState)) editedRef.current = false; }}
                 onRefresh={async () => {
+                  if (typeof refreshRecipeState === "function") await refreshRecipeState({ quiet: true });
                   if (typeof refreshVerseRooms === "function") {
                     try { await refreshVerseRooms(); } catch { /* best-effort, as the sheet host was */ }
                   }
@@ -1083,7 +1172,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             </>
           )}
           {showSetup && (
-            <CommandPanelSetupSection
+            <CommandSetupPage
               rawPayload={rawPayload}
               verseManifest={verseManifest}
               recipeState={recipeState}
@@ -1101,7 +1190,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                 : "No commands are available in this section yet."}
             </div>
           )}
-          {!phoneTaskPage && !showDataSection && grouped.map((group) => (
+          {!showDataSection && grouped.map((group) => (
             <div className="v-command-panel-group" key={group.key} data-group={group.key}>
               <div className="v-command-panel-group-label">{group.label}</div>
               {group.items.map((cmd) => {
@@ -1204,6 +1293,9 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       */}
       <ConfirmDestructiveDialog />
     </div>
+    <CommandLeaveSheet open={leavePage} onKeepEditing={() => { leaveAction.current = null; setLeavePage(false); }} onDiscard={() => {
+      const proceed = leaveAction.current; leaveAction.current = null; editedRef.current = false; setLeavePage(false); proceed?.();
+    }} />
     </CommandPageGuard.Provider>
   );
 }

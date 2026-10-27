@@ -60,6 +60,13 @@ function makeMemoryDb(seed = {}) {
     eq(col, val) { this.filters.push({ type: "eq", col, val }); return this; }
     in(col, vals) { this.filters.push({ type: "in", col, vals }); return this; }
     is(col, val) { this.filters.push({ type: "is", col, val }); return this; }
+    // VERSE-B6S2 CP-03: the library list's managed-image exclusion,
+    // .not("metadata", "cs", '{"authority":"…"}') (PostgREST not.cs).
+    not(col, op, val) {
+      if (op !== "cs") throw new Error(`fake db: unsupported not(${op})`);
+      this.filters.push({ type: "notcs", col, val: typeof val === "string" ? JSON.parse(val) : val });
+      return this;
+    }
     or(str) { this.orFilter = str; return this; }
     ilike() { return this; }
     order(col, opts) { this._order.push({ col, asc: !opts || opts.ascending !== false }); return this; }
@@ -69,6 +76,11 @@ function makeMemoryDb(seed = {}) {
         if (f.type === "eq") { if (String(row[f.col]) !== String(f.val)) return false; }
         else if (f.type === "in") { if (!f.vals.map(String).includes(String(row[f.col]))) return false; }
         else if (f.type === "is") { if (f.val === null && row[f.col] != null) return false; }
+        else if (f.type === "notcs") {
+          const actual = row[f.col];
+          if (actual && typeof actual === "object"
+            && Object.entries(f.val).every(([key, value]) => actual[key] === value)) return false;
+        }
       }
       return true;
     }
@@ -263,7 +275,19 @@ assert("[schema] channel.named:<slug> is a recognized intent", schemas.isKnownPl
 // ════════════════════════════════════════════════════════════════════════════
 // Compatibility policy (pure)
 // ════════════════════════════════════════════════════════════════════════════
-assert("[compat] generic pack compatible with any verse", resolver.evaluatePackCompatibility(registry.getPack("verse-starter-kit"), { recipeKey: "channel_hub" }).compatible === true);
+// VERSE-B6S2 O10 (SR-PACK-GENERIC-01): the Verse Starter Kit names a chat
+// community's features, so it is Channel Hub's; every recipe keeps a kit.
+assert("[compat] the Verse Starter Kit is Channel Hub's: compatible with channel_hub only (O10)",
+  resolver.evaluatePackCompatibility(registry.getPack("verse-starter-kit"), { archetypeKey: "chat_community", recipeKey: "channel_hub" }).compatible === true
+  && resolver.evaluatePackCompatibility(registry.getPack("verse-starter-kit"), { archetypeKey: null, recipeKey: "channel_hub" }).compatible === true
+  && ["reader", "showcase_wall", "hearth", "open_hours", "collection_atlas", "discovery_loop"].every((recipeKey) =>
+    resolver.evaluatePackCompatibility(registry.getPack("verse-starter-kit"), { recipeKey }).compatible === false)
+  && resolver.evaluatePackCompatibility(registry.getPack("verse-starter-kit"), { recipeKey: null }).compatible === false);
+assert("[compat] O10 condition: every supported recipe keeps at least one compatible pack",
+  [["editorial_journal", "reader"], ["gallery_showcase", "showcase_wall"], ["chat_community", "channel_hub"], ["hybrid_club", "hearth"],
+    ["hybrid_club", "open_hours"], ["boards_collections", "collection_atlas"], ["media_social", "discovery_loop"]]
+    .every(([archetypeKey, recipeKey]) => registry.listPacks().some((pack) => pack.status === "active"
+      && resolver.evaluatePackCompatibility(pack, { archetypeKey, recipeKey }).compatible)));
 assert("[compat] open_hours pack compatible with open_hours verse", resolver.evaluatePackCompatibility(registry.getPack("open-hours-host-kit"), { archetypeKey: "hybrid_club", recipeKey: "open_hours" }).compatible === true);
 assert("[compat] open_hours pack INCOMPATIBLE with hearth verse", resolver.evaluatePackCompatibility(registry.getPack("open-hours-host-kit"), { archetypeKey: "hybrid_club", recipeKey: "hearth" }).compatible === false);
 assert("[compat] reader pack compatible with editorial_journal.reader", resolver.evaluatePackCompatibility(registry.getPack("reader-reference-starter-kit"), { archetypeKey: "editorial_journal", recipeKey: "reader" }).compatible === true);
@@ -276,14 +300,18 @@ assert("[compat] collection atlas pack INCOMPATIBLE with showcase_wall", resolve
 // ════════════════════════════════════════════════════════════════════════════
 // List
 // ════════════════════════════════════════════════════════════════════════════
-await assertAsync("[list] manager lists packs; matching pack compatible, mismatching marked incompatible", async () => {
+// VERSE-B6S2 owner O10 (compatible packs only): the list offers only the packs
+// made for this recipe (or recipe-neutral ones) and counts the rest. Before O10
+// it listed every pack and marked the mismatching ones incompatible.
+await assertAsync("[list] manager lists only compatible packs (O10); the others are counted, never offered", async () => {
   const db = seedWorld();
   const r = await packService.listResourcePacks(OWNER_OH, db);
   if (!r.ok) return false;
   const oh = r.packs.find((p) => p.slug === "open-hours-host-kit");
   const hearth = r.packs.find((p) => p.slug === "hearth-room-starter-kit");
   const generic = r.packs.find((p) => p.slug === "verse-starter-kit");
-  return oh.compatible === true && hearth.compatible === false && generic.compatible === true
+  return oh.compatible === true && hearth === undefined && generic === undefined
+    && r.packs.every((p) => p.compatible === true) && r.withheldIncompatible > 0
     && oh.itemCount === 5 && oh.alreadyImported === false;
 });
 await assertAsync("[list] member CANNOT list packs (FORBIDDEN)", async () => {
@@ -341,10 +369,17 @@ await assertAsync("[preview] incompatible pack in default mode is NOT importable
   const r = await packService.previewResourcePack(OWNER_OH, "hearth-room-starter-kit", {}, db);
   return r.ok && r.compatible === false && r.canImport === false && !!r.blockedReason;
 });
-await assertAsync("[preview] incompatible pack in library_only mode IS importable", async () => {
+// O10: library_only is no longer an escape for another recipe's kit.
+await assertAsync("[preview] incompatible pack in library_only mode is NOT importable either (O10)", async () => {
   const db = seedWorld();
   const r = await packService.previewResourcePack(OWNER_OH, "hearth-room-starter-kit", { mode: "library_only" }, db);
-  return r.ok && r.compatible === false && r.canImport === true;
+  return r.ok && r.compatible === false && r.canImport === false && !!r.blockedReason;
+});
+await assertAsync("[import] incompatible pack refused in library_only mode too (O10): PACK_INCOMPATIBLE, nothing written", async () => {
+  const db = seedWorld();
+  const before = JSON.stringify(db._tables);
+  const r = await packService.importResourcePack(OWNER_OH, "hearth-room-starter-kit", { mode: "library_only" }, db);
+  return r.ok === false && r.code === "PACK_INCOMPATIBLE" && JSON.stringify(db._tables) === before;
 });
 await assertAsync("[preview] unknown pack rejected", async () => {
   const db = seedWorld();
@@ -393,11 +428,19 @@ await assertAsync("[import] incompatible pack blocked in default mode (PACK_INCO
   const r = await packService.importResourcePack(OWNER_OH, "hearth-room-starter-kit", {}, db);
   return r.ok === false && r.code === "PACK_INCOMPATIBLE";
 });
-await assertAsync("[import] generic pack imports into a recipe-less verse (verse.library only)", async () => {
+// O10: the Verse Starter Kit imports into a Channel Hub Verse (Library only) and
+// is refused, with nothing written, for a recipe-less Verse.
+await assertAsync("[import] the Verse Starter Kit imports into a Channel Hub verse (verse.library only)", async () => {
   const db = seedWorld();
+  const r = await packService.importResourcePack(OWNER_CHANNEL, "verse-starter-kit", {}, db);
+  const links = db._tables.verse_resource_links.filter((l) => l.verse_id === 400 && l.resource_id && r.createdResources?.some((c) => String(c.id) === String(l.resource_id)));
+  return r.ok && r.createdResources.length === 4 && links.length === 4 && links.every((l) => l.scope_type === "verse");
+});
+await assertAsync("[import] the Verse Starter Kit is refused for a recipe-less verse (O10): PACK_INCOMPATIBLE, nothing written", async () => {
+  const db = seedWorld();
+  const before = JSON.stringify(db._tables);
   const r = await packService.importResourcePack(OWNER_GENERIC, "verse-starter-kit", {}, db);
-  const links = db._tables.verse_resource_links.filter((l) => l.verse_id === 500);
-  return r.ok && r.createdResources.length === 4 && links.every((l) => l.scope_type === "verse");
+  return r.ok === false && r.code === "PACK_INCOMPATIBLE" && JSON.stringify(db._tables) === before;
 });
 
 // ════════════════════════════════════════════════════════════════════════════

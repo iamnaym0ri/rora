@@ -1,0 +1,311 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:37:24.268Z",
+  "ok": true,
+  "pid": "19146",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Search resources",
+        "role": "resource-search-input",
+        "width": 348,
+        "height": 45.42222213745117,
+        "top": 355.3111267089844,
+        "bottom": 400.73334884643555,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource type",
+        "role": "resource-type-filter",
+        "width": 168,
+        "height": 44,
+        "top": 424.73333740234375,
+        "bottom": 468.73333740234375,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource visibility",
+        "role": "resource-visibility-filter",
+        "width": 168,
+        "height": 44,
+        "top": 424.73333740234375,
+        "bottom": 468.73333740234375,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource status",
+        "role": "resource-status-filter",
+        "width": 168,
+        "height": 44,
+        "top": 480.73333740234375,
+        "bottom": 524.7333374023438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Link",
+        "role": "resource-create-link",
+        "width": 76.96111297607422,
+        "height": 44,
+        "top": 524.7333374023438,
+        "bottom": 568.7333374023438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Text",
+        "role": "resource-create-text",
+        "width": 77.85556030273438,
+        "height": 44,
+        "top": 524.7333374023438,
+        "bottom": 568.7333374023438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "File",
+        "role": "resource-create-file",
+        "width": 73.50555419921875,
+        "height": 44,
+        "top": 524.7333374023438,
+        "bottom": 568.7333374023438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Import starter pack",
+        "role": "resource-import-pack",
+        "width": 187.4277801513672,
+        "height": 44,
+        "top": 580.7333374023438,
+        "bottom": 624.7333374023438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About resource storage",
+        "role": "resource-storage-note-toggle",
+        "width": 44,
+        "height": 44,
+        "top": 580.7333374023438,
+        "bottom": 624.7333374023438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Primary Source Paper (1974 reprint, annotated by the Marginalia Working Group, second corrected impression)The complete scanned paper with the working group's annotations, including the corrected appendix tables.PDFPublicpublic file",
+        "role": "resource-row",
+        "width": 348,
+        "height": 186.11111450195312,
+        "top": 624.7333374023438,
+        "bottom": 810.8444519042969,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Source Linkexample.comLinkPublic",
+        "role": "resource-row",
+        "width": 348,
+        "height": 110.51111602783203,
+        "top": 818.844482421875,
+        "bottom": 929.355598449707,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Member NoteA members-only note used for the text-note overlay.Text noteMembers",
+        "role": "resource-row",
+        "width": 348,
+        "height": 127.31111145019531,
+        "top": 937.3555908203125,
+        "bottom": 1064.6667022705078,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Field Recording IndexA supporting file.FilePublicpublic file",
+        "role": "resource-row",
+        "width": 348,
+        "height": 110.51111602783203,
+        "top": 1072.666748046875,
+        "bottom": 1183.177864074707,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Plate IVA scanned plate.ImagePublicpublic file",
+        "role": "resource-row",
+        "width": 348,
+        "height": 110.51111602783203,
+        "top": 1191.1778564453125,
+        "bottom": 1301.6889724731445,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Search resources",
+        "role": "resource-search-input",
+        "width": 348,
+        "height": 45.42222213745117,
+        "top": 355.3111267089844,
+        "bottom": 400.73334884643555,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource type",
+        "role": "resource-type-filter",
+        "width": 168,
+        "height": 44,
+        "top": 424.73333740234375,
+        "bottom": 468.73333740234375,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource visibility",
+        "role": "resource-visibility-filter",
+        "width": 168,
+        "height": 44,
+        "top": 424.73333740234375,
+        "bottom": 468.73333740234375,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Resource status",
+        "role": "resource-status-filter",
+        "width": 168,
+        "height": 44,
+        "top": 480.73333740234375,
+        "bottom": 524.7333374023438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Link",
+        "role": "resource-create-link",
+        "width": 76.96111297607422,
+        "height": 44,
+        "top": 524.7333374023438,
+        "bottom": 568.7333374023438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Text",
+        "role": "resource-create-text",
+        "width": 77.85556030273438,
+        "height": 44,
+        "top": 524.7333374023438,
+        "bottom": 568.7333374023438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "File",
+        "role": "resource-create-file",
+        "width": 73.50555419921875,
+        "height": 44,
+        "top": 524.7333374023438,
+        "bottom": 568.7333374023438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Import starter pack",
+        "role": "resource-import-pack",
+        "width": 187.4277801513672,
+        "height": 44,
+        "top": 580.7333374023438,
+        "bottom": 624.7333374023438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About resource storage",
+        "role": "resource-storage-note-toggle",
+        "width": 44,
+        "height": 44,
+        "top": 580.7333374023438,
+        "bottom": 624.7333374023438,
+        "disabled": false
+      }
+    ]
+  }
+}

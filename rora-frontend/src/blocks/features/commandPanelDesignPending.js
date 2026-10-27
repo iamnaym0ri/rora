@@ -14,6 +14,6 @@ export function pendingLabel(view) {
 /** The notice after an upload: "updated" only when it is actually live. */
 export function uploadNotice(label, response) {
   return response?.status === 202 || response?.data?.pending === true
-    ? { tone: "info", message: `${label} uploaded. It appears once it has been checked.` }
+    ? { tone: "info", message: `${label} uploaded. ${response?.data?._moderation?.admission?.state === 'checking' ? 'Being checked' : 'Awaiting review'}. The current image stays until the replacement is approved.` }
     : { tone: "success", message: `${label} updated.` };
 }

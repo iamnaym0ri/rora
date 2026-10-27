@@ -10,10 +10,14 @@
   container-type: size; container-name: sw-phone;
 }
 .verse-surface:has(.sw-phone) > .rora-cmd-launcher { display: none; }
+/* Stage 2 (owner, 23 Oct): Verse header = title at the start edge + the
+   Command Panel; no Back (Exit Verse lives in the panel). A public wall,
+   which has no panel, keeps its Back. */
 .sw.sw-phone .sw-phone-chrome {
-  flex: none; display: flex; align-items: center; gap: 8px; padding: 5px 8px;
+  flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 16px;
   background: var(--wall); border-bottom: 1px solid var(--lineS); min-width: 0;
 }
+.sw.sw-phone .sw-phone-chrome:has(> button:first-child) { padding-inline-start: 8px; }
 .sw.sw-phone button { touch-action: manipulation; }
 .sw.sw-phone :is(button, .sw-iconbtn, .sw-ghostbtn, .sw-btn) { min-width: 44px; min-height: 44px; }
 .sw.sw-phone .sw-phone-chrome button, .sw.sw-phone .sw-phone-work-actions button,
@@ -21,9 +25,13 @@
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   border: 1px solid var(--lineS); border-radius: 12px; background: var(--panel); color: var(--tx);
 }
+/* The Command Panel button: the same centred 44px circle in every Verse. */
+.sw.sw-phone .sw-phone-chrome .sw-phone-menu {
+  box-sizing: border-box; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%;
+}
 .sw.sw-phone .sw-phone-title {
   flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font: 600 20px/1.2 var(--swz-verse-title-font, "Cormorant Garamond", serif);
+  font: 600 23px/1.2 var(--swz-verse-title-font, "Cormorant Garamond", serif);
   color: var(--swz-verse-title-color, var(--tx));
 }
 .sw.sw-phone :is(.sw-body, .sp-root, .sc-root) { flex: 1; min-height: 0; height: auto; overflow: hidden; }
@@ -130,3 +138,285 @@
 .sw.sw-phone .sw-cmt .who .av { background: var(--panel); color: var(--tx); border-color: var(--lineS); }
 .sw.sw-phone .sw-disc .sw-alink { color: var(--tx); }
 .sw.sw-phone .rora-native-compose > .primary { background: var(--tx); border-color: var(--tx); color: var(--wall); }
+
+/* ── Stage 2 (owner, 24 Oct) ────────────────────────────────────────────── */
+/* The stage's entry motion lets go once it ends: a kept transform would make
+   the stage the frame of the full-screen work and the discussion sheet. */
+.sw.sw-phone .sw-pad > * { animation-fill-mode: backwards; }
+/* The page scrolls without a gutter, so both of its edges match. */
+.sw.sw-phone :is(.sw-scroll, .sp-room-canvas, .sc-canvas) { scrollbar-width: none; }
+.sw.sw-phone :is(.sw-scroll, .sp-room-canvas, .sc-canvas)::-webkit-scrollbar { display: none; }
+
+/* Section bars: the tabs stand apart and rounder, each icon centred in its
+   own tile. */
+.sw.sw-phone .sw-tabbar { gap: 8px; padding: 6px 12px; }
+.sw.sw-phone .sw-tabbar button { justify-content: center; gap: 0; height: 44px; padding: 0; border-radius: 14px; }
+.sw.sw-phone .sc-strip { gap: 8px; padding: 6px 12px; }
+.sw.sw-phone .sc-strip > .sc-sp { display: none; }
+.sw.sw-phone .sc-tab { justify-content: center; gap: 0; height: 44px; min-height: 44px; padding: 0; border-radius: 14px; }
+.sw.sw-phone .sc-tab .ic { display: grid; place-items: center; }
+
+/* Home: a featured work is announced in script, centred, and runs the whole
+   width of the page at the picture's own height. */
+.sw.sw-phone .sw-phone-intro.is-featured { margin-bottom: 14px; }
+.sw.sw-phone .sw-phone-intro.is-featured h1 {
+  text-align: center; font: 400 30px/1.45 "Playwrite IS", "Courgette", cursive;
+  color: var(--swz-verse-title-color, var(--tx));
+}
+.sw.sw-phone .sw-phone-piece.is-lead { width: auto; margin-inline: -16px; }
+.sw.sw-phone .sw-phone-piece.is-lead .sw-alt-art { aspect-ratio: auto; border: 0; border-radius: 0; background: transparent; }
+.sw.sw-phone .sw-phone-piece.is-lead .sw-alt-art:has(> .ph) { aspect-ratio: 4 / 3; background: var(--panel); }
+.sw.sw-phone .sw-phone-piece.is-lead .sw-alt-art img { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; }
+.sw.sw-phone .sw-phone-piece.is-lead .sw-phone-plaque { padding-inline: 16px; }
+.sw.sw-phone .sw-phone-statement { margin: 0 0 8px; color: var(--dim); font-size: 14px; line-height: 1.45; }
+/* "All works" is the same circle as the header's. */
+.sw.sw-phone .sw-phone-collection > header button { width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+/* An empty wall is the same card as every other empty page of the Verse,
+   in the Verse's own colours. */
+.sw.sw-phone .sw-phone-home > :is(.sw-empty, .sw-eb) { margin-top: 18px; }
+.sw.sw-phone .sw-empty { background: linear-gradient(180deg, var(--elev), var(--panel)); }
+.sw.sw-phone .sw-empty :is(h2, h3) {
+  margin: 0 0 10px; font: 600 25px/1.2 var(--disp); letter-spacing: -0.02em; color: var(--tx);
+}
+
+/* Work: the piece leads its page and fills its frame; Share, the discussion
+   and Full are circles beside its title. */
+.sw.sw-phone .sw-wv-stage { width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.sw.sw-phone .sw-wv-stage::before { display: none; }
+.sw.sw-phone .sw-wv-frame { width: 100%; }
+.sw.sw-phone .sw-wv-frame .matte { border: 0; border-radius: 0; }
+.sw.sw-phone .sw-wv-frame .sw-art { width: 100%; border: 0; border-radius: 6px; background: transparent; }
+.sw.sw-phone .sw-wv-frame .sw-art img { width: 100%; height: auto; max-height: none; }
+.sw.sw-phone .sw-wv-frame .sw-art .ph { min-height: 260px; }
+.sw.sw-phone .sw-wv-grid { align-items: stretch; }
+.sw.sw-phone .sw-wv-titlerow { display: flex; align-items: center; gap: 12px; }
+.sw.sw-phone .sw-wv-titlerow > :is(h1, h2) { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.sw.sw-phone .sw-wv-actions { display: flex; flex: none; gap: 8px; }
+.sw.sw-phone .sw-wv-circle {
+  position: relative; box-sizing: border-box; display: grid; place-items: center;
+  width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0;
+  border: 1px solid var(--lineS); border-radius: 50%; background: var(--panel); color: var(--tx); cursor: pointer;
+}
+.sw.sw-phone .sw-wv-circle::before { content: ""; position: absolute; inset: -4px; }
+.sw.sw-phone .sc-deskbar { display: none; }
+/* A catalogue record is ruled by a straight line, not a rounded box's top. */
+.sw.sw-phone .sw-phone-cabinet .is-record { border-radius: 0; }
+.sw.sw-phone .sw-phone-task-list > button.is-danger { color: var(--danger); }
+
+/* While the full view or the discussion sheet is open, the page that holds
+   it rises above the section bar and the header (the stage keeps its own
+   layer, z-index 1, the rest of the time). */
+.sw.sw-phone :is(.sw-body, .sp-root, .sc-root, .sw-stagecol, .sp-main, .sc-body, .sw-scroll, .sp-room-canvas, .sc-canvas, .sw-pad, .sp-pad, .sc-pad, .sc-deskbody):has(.main-mobile-sheet-layer, .sw-fullview) { z-index: 500; }
+
+/* Full: the whole work on black, nothing else on the screen. */
+.sw.sw-phone .sw-fullview {
+  position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: #000;
+}
+.sw.sw-phone .sw-fullview > img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+.sw.sw-phone .sw-fullview-close {
+  position: absolute; top: calc(var(--verse-safe-top, env(safe-area-inset-top, 0px)) + 8px); right: 12px;
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid rgba(255, 255, 255, .24); border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff;
+}
+
+/* The discussion board: Main's discussion sheet (the same MobileBottomSheet,
+   handle, half and full heights, composer along its foot), in this Verse's
+   colours, as in Reader. */
+.sw.sw-phone .main-mobile-sheet-layer {
+  position: fixed; inset: 0; z-index: 300; display: flex; align-items: flex-end; justify-content: center;
+  height: 100%; overflow: hidden; overscroll-behavior: none;
+}
+.sw.sw-phone .main-mobile-sheet-layer > .main-mobile-scrim {
+  position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0;
+  background: rgba(0, 0, 0, .6); animation: sw-disc-scrim .32s ease;
+}
+.sw.sw-phone .main-mobile-sheet-layer.is-closing > .main-mobile-scrim { opacity: 0; animation: none; transition: opacity .18s ease; }
+.sw.sw-phone .main-mobile-sheet-viewport {
+  position: fixed; inset: 0 0 auto; box-sizing: border-box; display: flex; align-items: flex-end; pointer-events: none;
+  height: var(--sheet-layout-height, 100%); padding-top: max(8px, var(--verse-safe-top, env(safe-area-inset-top, 0px)));
+}
+.sw.sw-phone .main-mobile-sheet.sw-disc-sheet {
+  pointer-events: auto; position: relative; z-index: 1; box-sizing: border-box;
+  display: flex; flex-direction: column; width: 100%; height: var(--sheet-half-height, 50%); max-height: 100%; margin: 0;
+  padding: 0 16px max(8px, var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  border: 1px solid var(--lineS); border-bottom: 0; border-radius: 22px 22px 0 0;
+  background: var(--panel); color: var(--tx);
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, .45); overflow: hidden;
+  transition: transform .26s cubic-bezier(.32, .72, 0, 1);
+  animation: sw-disc-rise .32s cubic-bezier(.32, .72, 0, 1);
+}
+.sw.sw-phone .main-mobile-sheet.sw-disc-sheet.is-expanded { height: var(--sheet-full-height, 100%); }
+.sw.sw-phone .main-mobile-sheet.sw-disc-sheet.is-closing { animation: none; }
+.sw.sw-phone .main-mobile-sheet.sw-disc-sheet.is-keyboard-anchored {
+  height: var(--anchored-sheet-height); min-height: var(--anchored-sheet-height); max-height: var(--anchored-sheet-height); animation: none; transform: none;
+}
+.sw.sw-phone .sw-disc-sheet .main-mobile-sheet-handle {
+  align-self: center; display: grid; place-items: center; flex: none; width: 104px; height: 28px; min-height: 28px; padding: 0;
+  border: 0; background: transparent; touch-action: none; cursor: grab;
+}
+.sw.sw-phone .sw-disc-sheet .main-mobile-sheet-handle > span { display: block; width: 42px; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--tx) 32%, transparent); }
+.sw.sw-phone .sw-disc-sheet .main-mobile-sheet-header { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 2px 8px; }
+.sw.sw-phone .sw-disc-sheet .main-mobile-sheet-header h2 { margin: 0; font: 600 16px/1.3 var(--ui); color: var(--tx); overflow-wrap: anywhere; }
+.sw.sw-phone .sw-disc-sheet .rd-discussion-sheet-verse { font-family: var(--swz-verse-title-font, var(--disp)); font-size: 18px; }
+.sw.sw-phone .sw-disc-sheet .rd-discussion-sheet-suffix { color: var(--dim); font-weight: 500; }
+.sw.sw-phone .sw-disc-sheet .main-mobile-sheet-header .main-mobile-icon-btn {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-width: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--dim);
+}
+.sw.sw-phone .sw-disc-sheet .main-mobile-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 0 12px; }
+.sw.sw-phone .sw-disc-sheet .main-mobile-sheet-footer { flex: none; padding-top: 8px; background: var(--panel); }
+.sw.sw-phone .sw-disc-sheet .rora-native-compose { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.sw.sw-phone .sw-disc-sheet .rora-native-compose { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 0; }
+.sw.sw-phone .sw-disc-sheet .rora-native-compose > :not(textarea, button[type="submit"]) { flex-basis: 100%; }
+.sw.sw-phone .sw-disc-sheet .rora-native-compose textarea {
+  flex: 1 1 0; min-width: 0; height: 44px; min-height: 44px; max-height: 96px; field-sizing: content; resize: none; box-sizing: border-box; margin: 0;
+  padding: 11px 14px; border: 1px solid var(--lineS); border-radius: 22px; background: var(--wall); color: var(--tx); font: 15px/1.4 var(--ui);
+}
+.sw.sw-phone .sw-disc-sheet .rora-native-compose > button[type="submit"] {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%;
+}
+@keyframes sw-disc-rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sw-disc-scrim { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .sw.sw-phone .main-mobile-sheet.sw-disc-sheet, .sw.sw-phone .main-mobile-sheet-layer > .main-mobile-scrim { animation: none; }
+}
+
+/* ── Stage 2 (owner, 25 Oct) ────────────────────────────────────────────── */
+/* The Verse's name leads its header at the size every recipe's header uses. */
+.sw.sw-phone .sw-phone-title { font-size: 28px; line-height: 1.2; }
+/* "Featured Work" is one heading among the page's others, not a banner. */
+.sw.sw-phone .sw-phone-intro.is-featured h1 { font-size: 22px; line-height: 1.5; }
+/* The open section's tile is outlined in the Verse's accent, as the
+   Catalogue's is; no tick riding on the tile's top edge. */
+.sw.sw-phone .sw-tabbar button.on::before { display: none; }
+.sw.sw-phone .sw-tabbar button.on { box-shadow: inset 0 0 0 1px var(--dotLn, var(--lineS)); }
+/* A destination's own title stays on one or two lines. */
+.sw.sw-phone .sw-mast { padding-bottom: 16px; }
+.sw.sw-phone .sw-mast .lbl { margin-bottom: 10px; }
+.sw.sw-phone .sw-mast h1 { font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 8px; }
+.sw.sw-phone .sw-mast .stmt { font-size: 15px; line-height: 1.45; }
+
+/* A page that leads with a reel holds still: the reel takes the height its
+   heading leaves, one slide at a time, and only the reel moves. */
+.sw.sw-phone .sw-scroll:has(> .sw-page .sw-reelpage) > .sw-page { height: 100%; padding: 0; box-sizing: border-box; }
+.sw.sw-phone .sw-scroll:has(> .sw-page .sw-reelpage) :is(.sw-wallplane, .sw-pad) { height: 100%; box-sizing: border-box; }
+.sw.sw-phone .sw-reelpage { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.sw.sw-phone .sw-reelpage > * { flex: none; }
+.sw.sw-phone .sw-reelpage > .sw-block { margin-bottom: 0; }
+.sw.sw-phone .sw-reelpage > .sw-block + .sw-block { margin-top: 12px; }
+.sw.sw-phone .sw-reelpage > .sw-block:has(.sw-reel-frame) { flex: 1 1 0; min-height: 240px; display: flex; flex-direction: column; }
+/* The Series page is headed once, by its own title. */
+.sw.sw-phone .sw-reelpage [data-role="series-shelf"] > .sw-sec { display: none; }
+.sw.sw-phone .sw-reel-frame { position: relative; flex: 1 1 0; min-height: 0; }
+.sw.sw-phone .sw-reel-frame > .sw-reel { height: 100%; padding-bottom: 0; margin-bottom: 0; box-sizing: border-box; scrollbar-width: none; }
+.sw.sw-phone .sw-reel-frame > .sw-reel::-webkit-scrollbar { display: none; }
+.sw.sw-phone .sw-reel-frame .track { height: 100%; grid-template-rows: 100%; grid-auto-columns: 100%; gap: 16px; align-items: stretch; }
+.sw.sw-phone .sw-reel-frame .sw-frame.plate { height: 100%; aspect-ratio: auto; }
+.sw.sw-phone .sw-reel-frame .sw-playlist { height: 100%; min-height: 0; }
+.sw.sw-phone .sw-reel-frame .sw-playlist .stack { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.sw.sw-phone .sw-reel-frame .sw-playlist .sheet.lead { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+/* The slide names the work; its Story is read on the work itself. */
+.sw.sw-phone .sw-frame.plate .info .story { display: none; }
+/* < and >: dark glass circles over the reel's middle. */
+.sw.sw-phone .sw-reel-step {
+  position: absolute; top: 50%; z-index: 2; box-sizing: border-box; display: grid; place-items: center;
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; transform: translateY(-50%);
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 50%;
+  background: rgba(0, 0, 0, .46); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+.sw.sw-phone .sw-reel-step.is-prev { left: 10px; }
+.sw.sw-phone .sw-reel-step.is-next { right: 10px; }
+.sw.sw-phone .sw-reel-step:active { background: rgba(0, 0, 0, .62); }
+
+/* The Catalogue's home is headed once ("Catalogue"); its records start under it. */
+.sw.sw-phone .sw-phone-cabinet .sw-phone-intro { margin-bottom: 14px; }
+
+/* Full: the work zooms in place (useShowcaseFullZoom.js); the page under it
+   never pans or zooms. */
+.sw.sw-phone .sw-fullview-stage { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; }
+.sw.sw-phone .sw-fullview-stage > img {
+  display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain;
+  transform-origin: 50% 50%; will-change: transform; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.sw.sw-phone .sw-fullview-stage[data-zoomed="true"] { cursor: grab; }
+.sw.sw-phone .sw-fullview-close { z-index: 1; }
+
+/* Empty discussion: its words sit in the middle of the sheet. */
+.sw.sw-phone .sw-disc-sheet .main-mobile-sheet-body { display: flex; flex-direction: column; }
+.sw.sw-phone .sw-disc-sheet .main-mobile-sheet-body > section:not(:has(.sw-thread)) {
+  flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+}
+.sw.sw-phone .sw-disc-sheet .main-mobile-sheet-body > section:not(:has(.sw-thread)) > p { margin: 0; color: var(--dim); font: 15px/1.45 var(--ui); }
+
+/* The Promenade's rows: one work at a time, the page held still, the same
+   step circles over the work. Each work's frame is the row's full width at
+   the work's own shape (owner, 25 Oct), and only gives way when the room is
+   too short for it. */
+.sw.sw-phone .sp-reel-frame.sw-reel-frame { display: block; }
+.sw.sw-phone .sp-galleryscroll > .sp-reel-frame.sw-reel-frame { flex: 1 1 0; min-height: 260px; }
+.sw.sw-phone .sp-reel-frame > .sp-bigtrack { height: 100%; box-sizing: border-box; align-items: flex-start; gap: 16px; padding: 12px 16px 16px; scroll-padding-inline: 16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.sw.sw-phone .sp-reel-frame > :is(.sp-bigtrack, .sp-doorways)::-webkit-scrollbar { display: none; }
+.sw.sw-phone .sp-reel-frame .sp-big { width: 100%; max-width: none; max-height: 100%; scroll-snap-align: start; }
+.sw.sw-phone .sp-reel-frame .sp-big .sw-alt-art { flex: 0 1 auto; width: 100%; min-height: 0; aspect-ratio: var(--sp-ar, 1.28); background: var(--panel); }
+.sw.sw-phone .sp-reel-frame .sp-big .sw-alt-art img { width: 100%; height: 100%; object-fit: contain; }
+.sw.sw-phone .sp-reel-frame > .sp-doorways { scroll-snap-type: x mandatory; scrollbar-width: none; }
+.sw.sw-phone .sp-reel-frame .sp-door { scroll-snap-align: start; }
+/* The circles sit at the middle of the doorway's portal, not of its caption. */
+.sw.sw-phone .sp-reel-frame:has(> .sp-doorways) > .sw-reel-step { top: calc(200px * 4 / 3 / 2); }
+.sw.sw-phone .sp-galleryscroll:has(> .sp-reel-frame.sw-reel-frame) > .sp-rail { display: none; }
+/* "All rooms" is as wide as its words. */
+.sw.sw-phone .sp-roomhd .tx > .sw-alink { align-self: flex-start; }
+.sw.sw-phone .sp-reel-frame:has(> .sp-bigtrack) > .sw-reel-step.is-prev { left: 26px; }
+.sw.sw-phone .sp-reel-frame:has(> .sp-bigtrack) > .sw-reel-step.is-next { right: 26px; }
+
+/* ── Stage 2 (owner, 25 Oct): the Exhibition Promenade, and Back ─────────── */
+/* Every page but the home has a < before the Verse title. */
+.sw.sw-phone .sw-phone-chrome:has(> .sw-phone-back) { padding-inline-start: 6px; gap: 6px; }
+.sw.sw-phone .sw-phone-chrome .sw-phone-back {
+  width: 44px; min-width: 44px; height: 44px; margin-inline: -4px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--swz-verse-title-color, var(--tx));
+}
+/* A series room's All rooms, at the Command Panel button's height. */
+.sw.sw-phone .sw-phone-chrome .sw-phone-pill {
+  box-sizing: border-box; height: 44px; min-height: 44px; padding: 0 14px 0 12px; gap: 6px; border-radius: 22px;
+  font: 500 14px/1 var(--ui); white-space: nowrap;
+}
+
+/* The wall's lead holds its place at the work's own shape and the page's
+   full width, also when its picture is unavailable. */
+.sw.sw-phone .sw-phone-piece.is-lead { width: calc(100% + 32px); }
+.sw.sw-phone .sw-phone-piece.is-lead .sw-alt-art:has(> .ph) { width: 100%; height: auto; aspect-ratio: var(--sw-ar, 4 / 3); }
+.sw.sw-phone .sw-alt-art > .ph { display: grid; place-items: center; align-content: center; gap: 10px; width: 100%; height: 100%; padding: 16px; box-sizing: border-box; text-align: center; color: var(--dim); }
+
+/* The section island: the whole pill opens the sections, as Rora's own
+   section island does. */
+.sw.sw-phone .sp-phone-bar { justify-content: center; min-height: 0; padding: 8px 16px; border-top: 0; background: transparent; }
+.sw.sw-phone .sp-phone-island {
+  box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: min(340px, 100%); min-height: 56px; padding: 5px 20px 5px 5px;
+  border: 1px solid var(--lineS); border-radius: 999px; text-align: left; cursor: pointer; color: var(--tx);
+  background: color-mix(in srgb, var(--swz-compact-rail-bg, var(--panel)) 88%, transparent);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 12px 28px rgba(0, 0, 0, .36);
+  -webkit-tap-highlight-color: transparent;
+}
+.sw.sw-phone .sp-phone-island > .ic {
+  box-sizing: border-box; display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+  border: 1px solid var(--dotLn, var(--lineS)); border-radius: 50%; background: var(--dotSoft, var(--elev)); color: var(--dot, var(--tx));
+}
+.sw.sw-phone .sp-phone-island .sp-now .l { font-size: 10px; }
+.sw.sw-phone .sp-phone-island .sp-now .t { font-size: 15px; }
+
+/* The sections sheet: Rora's bottom sheet, in the Verse's colours. */
+.sw.sw-phone .sw-disc-sheet .main-mobile-sheet-header .main-mobile-icon-btn {
+  box-sizing: border-box; border: 1px solid var(--lineS); background: var(--elev); color: var(--tx);
+}
+.sw.sw-phone .sp-sections-sheet .main-mobile-sheet-body { padding-top: 4px; }
+.sw.sw-phone .sp-sections-sheet .sp-room-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sw.sw-phone .sp-sections-sheet .sp-room-nav button { min-height: 60px; padding: 10px 12px; gap: 10px; }
+.sw.sw-phone .sp-sections-sheet .sp-sheet-tools { padding-top: 10px; }
+.sw.sw-phone .sp-sections-sheet .sp-sheet-tools > button { min-height: 44px; }
+.sw.sw-phone .sp-sheet-artist { gap: 8px; padding-inline-start: 6px; }
+.sw.sw-phone .sp-sheet-artist .av {
+  box-sizing: border-box; display: grid; place-items: center; flex: none; width: 30px; height: 30px; overflow: hidden;
+  border: 1px solid var(--lineS); border-radius: 50%; background: var(--elev); font: 600 12px/1 var(--ui); color: var(--tx);
+}
+.sw.sw-phone .sp-sheet-artist .av img { display: block; width: 100%; height: 100%; object-fit: cover; }

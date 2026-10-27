@@ -1,0 +1,5 @@
+{
+  "message": "locator.waitFor: Error: strict mode violation: locator('.cp-task-heading') resolved to 2 elements:\n    1) <header class=\"cp-task-heading\">…</header> aka locator('header').filter({ hasText: 'Operation recovery' })\n    2) <header class=\"cp-task-heading\">…</header> aka getByRole('region', { name: 'Create room' }).locator('header')\n\nCall log:\n\u001b[2m  - waiting for locator('.cp-task-heading') to be visible\u001b[22m\n",
+  "errors": [],
+  "external": []
+}

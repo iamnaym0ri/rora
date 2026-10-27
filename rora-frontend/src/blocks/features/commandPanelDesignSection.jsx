@@ -1,3 +1,9 @@
+import "../../commands/pages/commandResources.css";
+import { CommandTaskPage, CommandTaskGroup, CommandTaskRow } from "../../commands/pages/CommandTaskPage.jsx";
+import { useCommandPageBack } from "../../commands/pages/commandPageGuard.js";
+import CommandLeaveSheet from "../../commands/pages/CommandLeaveSheet.jsx";
+import useCommandOperation from "../../commands/pages/useCommandOperation.js";
+import { commandOutcome } from "../../commands/commandOutcome.js";
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -144,12 +150,27 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
     background: { ...DEFAULT_POSITION },
   });
   const [loading, setLoading] = useState(true);
+  const [readError, setReadError] = useState(null);
   const [savingSlot, setSavingSlot] = useState("");
   const [notice, setNotice] = useState(null);
   const [uncertainSlots, setUncertainSlots] = useState({});
   // Owner-only: an uploaded image still being checked, waiting for review or
   // not approved (media-safety contract). The live image stays in `current`.
   const [pendingSlots, setPendingSlots] = useState({});
+  const [activeSlot, setActiveSlot] = useState(null), [leave, setLeave] = useState(false);
+  const [savedPositions, setSavedPositions] = useState({ hero: { ...DEFAULT_POSITION }, background: { ...DEFAULT_POSITION } });
+  const operation = useCommandOperation(`verse:${verseId}:visuals`);
+  const positionDirty = activeSlot && activeSlot !== 'search' && positionValue(positions[activeSlot]) !== positionValue(savedPositions[activeSlot]);
+  const dirty = !!drafts[activeSlot]?.file || positionDirty;
+  const discard = () => {
+    const local = drafts[activeSlot]?.url;
+    if (local) { URL.revokeObjectURL(local); objectUrlsRef.current.delete(local); }
+    setDrafts(previous => { const next = { ...previous }; delete next[activeSlot]; return next; });
+    setPositions(previous => ({ ...previous, [activeSlot]: savedPositions[activeSlot] }));
+    setActiveSlot(null); setLeave(false);
+  };
+  const back = () => { if (!savingSlot) { if (dirty) setLeave(true); else setActiveSlot(null); } };
+  useCommandPageBack(!!activeSlot, back);
 
   const displayName = String(
     rawPayload?.verse?.name
@@ -160,6 +181,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
 
   const loadVisuals = useCallback(async () => {
     if (!verseId) {
+      setReadError('Current Verse images could not be loaded. Return to the Verse and try again.');
       setLoading(false);
       return;
     }
@@ -168,7 +190,8 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/design/visuals`, LOCAL_DESIGN_OUTCOME);
       // Compose the wire key so this recipe-neutral panel module does not name
       // a recipe that happens to share the legacy presentation-envelope label.
-      const visuals = response?.data?.["show" + "case"] || {};
+      const visuals = response?.data?.["show" + "case"];
+      if (!visuals || typeof visuals !== 'object' || Array.isArray(visuals)) throw new Error('unavailable');
       setCurrent({
         hero: visuals.heroImageUrl ? { url: visuals.heroImageUrl } : null,
         background: visuals.backgroundImageUrl ? { url: visuals.backgroundImageUrl } : null,
@@ -178,14 +201,17 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
         hero: parsePosition(visuals.heroImagePosition),
         background: parsePosition(visuals.backgroundImagePosition),
       });
+      setSavedPositions({ hero: parsePosition(visuals.heroImagePosition), background: parsePosition(visuals.backgroundImagePosition) });
       setPendingSlots(response?.data?.pending && typeof response.data.pending === "object" ? response.data.pending : {});
+      setReadError(null);
       setNotice(null);
-      return true;
+      return { ...visuals, pending: response?.data?.pending || {} };
     } catch (error) {
-      setNotice({
-        tone: "error",
-        message: error?.response?.data?.error || "Current Verse images could not be loaded. You can still choose replacements.",
-      });
+      // A 404 is not an empty slot: the read contract does not distinguish a
+      // missing Verse from one the caller cannot see. Keep that state unknown.
+      setReadError(error?.response?.status === 404 || error?.response?.status === 403
+        ? 'Current Verse images could not be loaded. They may be unavailable or you may no longer have access. Retry to check again.'
+        : 'Current Verse images could not be loaded. Retry before making a change.');
       return false;
     } finally {
       setLoading(false);
@@ -202,7 +228,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
   }, []);
 
   const selectFile = useCallback((slot, file) => {
-    if (!file) return;
+    if (!file || operation.current()) return;
     setUncertainSlots(previous => ({ ...previous, [slot]: false }));
     const nextUrl = URL.createObjectURL(file);
     objectUrlsRef.current.add(nextUrl);
@@ -215,11 +241,11 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       return { ...previous, [slot]: { file, url: nextUrl } };
     });
     setNotice(null);
-  }, []);
+  }, [operation]);
 
   const saveSlot = useCallback(async (slot) => {
     const draft = drafts[slot];
-    if (!verseId || !draft?.file || savingSlot) return;
+    if (!verseId || !draft?.file || savingSlot || operation.current()) return;
     setSavingSlot(slot);
     setNotice(null);
     try {
@@ -236,7 +262,12 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       if (slot === "hero" || slot === "background") {
         form.set("imagePosition", positionValue(positions[slot]));
       }
+      if (!await operation.begin({ action: 'upload', slot, previousPending: pendingSlots[slot] || null, previousUrl: current[slot]?.url || null,
+        body: { filename: draft.file.name, imagePosition: positionValue(positions[slot]) } })) throw new Error('unconfirmed');
       const response = await axios.post(`/verses/${encodeURIComponent(verseId)}/design/visuals`, form, LOCAL_DESIGN_OUTCOME);
+      if (!operation.live()) return;
+      if (!(response?.data?.ok || response?.data?.pending || response?.data?.verse)) throw new Error('unconfirmed');
+      await operation.settle();
       if (response?.data?.verse && typeof applyVerseUpdate === "function") {
         applyVerseUpdate(response.data.verse);
       }
@@ -255,7 +286,8 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       // 202: the image is admitted privately and appears once its check passes.
       setNotice(uploadNotice(label, response));
     } catch (error) {
-      const uncertain = ![400, 401, 403, 404, 413, 415, 422, 429].includes(error?.response?.status);
+      const uncertain = commandOutcome({ error }).outcomeState === "uncertain";
+      if (!uncertain) await operation.settle();
       if (uncertain) {
         setUncertainSlots(previous => ({ ...previous, [slot]: true }));
       }
@@ -267,7 +299,54 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
     } finally {
       setSavingSlot("");
     }
-  }, [applyVerseUpdate, drafts, loadVisuals, positions, savingSlot, uncertainSlots, verseId]);
+  }, [applyVerseUpdate, drafts, loadVisuals, positions, savingSlot, uncertainSlots, verseId, operation, pendingSlots, current]);
+
+  const savePosition = async slot => {
+    if (savingSlot || operation.current() || !current[slot]?.url) return;
+    const body = { slot, imagePosition: positionValue(positions[slot]), expectedUrl: current[slot].url };
+    setSavingSlot(slot); setNotice(null);
+    try {
+      if (!await operation.begin({ action: 'position', slot, body })) throw new Error('unconfirmed');
+      const response = await axios.patch(`/verses/${encodeURIComponent(verseId)}/design/visuals/position`, body, LOCAL_DESIGN_OUTCOME);
+      if (!operation.live()) return;
+      if (response.data?.ok !== true || response.data?.imagePosition !== body.imagePosition) throw new Error('unconfirmed');
+      await operation.settle();
+      if (response.data.verse) applyVerseUpdate?.(response.data.verse);
+      await loadVisuals(); setNotice({ tone: 'success', message: response.data.changed === false ? 'Position already saved.' : 'Image position saved.' });
+    } catch (error) {
+      const result = commandOutcome({ error });
+      if (result.outcomeState !== 'uncertain') await operation.settle();
+      if (error.response?.data?.code === 'VISUAL_SLOT_CHANGED') await loadVisuals();
+      setNotice({ tone: 'error', message: error.response?.data?.code === 'VISUAL_SLOT_CHANGED' ? 'This image was replaced. Review the current image and position it again.' : result.message });
+    } finally { setSavingSlot(''); }
+  };
+  const checkPending = async () => {
+    const pending = operation.current(); if (!pending || savingSlot) return;
+    setSavingSlot(pending.slot);
+    try {
+      const visuals = await loadVisuals();
+      if (!operation.live()) return;
+      if (visuals && pending.action === 'position' && visuals[`${pending.slot}ImageUrl`] === pending.body.expectedUrl
+        && positionValue(parsePosition(visuals[`${pending.slot}ImagePosition`])) === pending.body.imagePosition) {
+        await operation.settle(pending.operationId); setNotice({ tone: 'success', message: 'Image position confirmed.' });
+      } else if (visuals && pending.action === 'upload') {
+        const slotState = visuals.pending?.[pending.slot];
+        const liveUrl = visuals[pending.slot === 'search' ? 'browseAnimationUrl' : `${pending.slot}ImageUrl`];
+        const label = pendingLabel(slotState);
+        const changedPending = label && JSON.stringify(slotState) !== JSON.stringify(pending.previousPending);
+        if (changedPending || (liveUrl && liveUrl !== pending.previousUrl)) {
+          await operation.settle(pending.operationId);
+          const localUrl = drafts[pending.slot]?.url;
+          if (localUrl) { URL.revokeObjectURL(localUrl); objectUrlsRef.current.delete(localUrl); }
+          setDrafts(previous => { const next = { ...previous }; delete next[pending.slot]; return next; });
+          setUncertainSlots(previous => { const next = { ...previous }; delete next[pending.slot]; return next; });
+          setNotice({ tone: label === 'Not approved' ? 'error' : 'info', message: changedPending
+            ? `Current image status: ${label}. The existing image stays until a replacement is approved.`
+            : 'The live image changed. Review the current image before making another change.' });
+        } else setNotice({ tone: 'error', message: 'Current images were checked. The previous upload is still unconfirmed; nothing was resent.' });
+      } else setNotice({ tone: 'error', message: 'Current images were checked. The previous change is still unconfirmed; nothing was resent.' });
+    } finally { setSavingSlot(''); }
+  };
 
   const heroUrl = visualUrl(current, drafts, "hero");
   const backgroundUrl = visualUrl(current, drafts, "background");
@@ -278,15 +357,22 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
   );
 
   return (
-    <div className="v-command-panel-design" data-role="command-panel-native-design">
-      <header className="v-command-panel-design-intro">
+    <div className="v-command-panel-design" data-role="command-panel-native-design" data-cp-owned-dirty="true">
+      <CommandLeaveSheet open={leave} onKeepEditing={() => setLeave(false)} onDiscard={discard} />
+      <CommandTaskPage title={activeSlot ? VISUAL_SLOTS.find(slot => slot.key === activeSlot).label : 'Appearance'} onBack={activeSlot ? back : undefined}>
+      {readError && <div className="v-command-panel-design-notice" data-tone="error" role="status">
+        <span>{readError}</span><button type="button" disabled={loading || !!savingSlot} onClick={() => { void loadVisuals(); }}>{loading ? 'Loading…' : 'Retry'}</button>
+      </div>}
+      {!activeSlot && <CommandTaskGroup title="Verse images">{VISUAL_SLOTS.map(slot => <CommandTaskRow key={slot.key} label={slot.label} value={loading ? 'Loading…' : readError ? 'Unavailable' : pendingLabel(pendingSlots[slot.key]) || (current[slot.key]?.url ? 'Set' : 'Not set')} description={slot.description} disabled={loading || !!readError} onOpen={() => { setNotice(null); setActiveSlot(slot.key); }} />)}</CommandTaskGroup>}
+      {operation.pending && <div role="status"><p>An image change is unconfirmed.</p><button disabled={!!savingSlot} onClick={checkPending}>Check image update</button></div>}
+      {activeSlot && <header className="v-command-panel-design-intro">
         <span className="v-command-panel-design-intro-icon" aria-hidden="true"><Palette size={18} /></span>
         <div>
           <strong>Verse images</strong>
           <p>Images for your Verse’s cards, search and other Rora surfaces.</p>
         </div>
         {loading ? <LoaderCircle className="is-spinning" size={16} aria-label="Loading current Verse images" /> : null}
-      </header>
+      </header>}
 
       {notice ? (
         <div className="v-command-panel-design-notice" data-tone={notice.tone} role="status">
@@ -295,12 +381,13 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
         </div>
       ) : null}
 
-      <div className="v-command-panel-design-workspace">
+      {activeSlot && !readError && !loading && <div className="v-command-panel-design-workspace">
         <div className="v-command-panel-design-forms">
-          {VISUAL_SLOTS.map((slot) => {
+          {VISUAL_SLOTS.filter(slot => slot.key === activeSlot).map((slot) => {
             const hasDraft = !!drafts[slot.key]?.file;
             const hasCurrent = !!current[slot.key]?.url;
             const saving = savingSlot === slot.key;
+            const canPosition = slot.key !== "search" && hasCurrent && !hasDraft;
             return (
               <section key={slot.key} className="v-command-panel-design-form" data-slot={slot.key}>
                 <div className="v-command-panel-design-form-head">
@@ -311,11 +398,15 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
                   </div>
                   <span className="v-command-panel-design-state">{hasDraft ? "Ready" : pendingLabel(pendingSlots[slot.key]) || (hasCurrent ? "Set" : "Optional")}</span>
                 </div>
+                {pendingSlots[slot.key]?.admission?.state === 'checking' && <p role="status">This replacement is being checked. The current image stays until it is approved. Come back to check its status.</p>}
+                {pendingSlots[slot.key]?.admission?.state === 'awaiting_review' && <p role="status">This replacement is awaiting review. The current image stays until it is approved. Come back to check its status.</p>}
+                {pendingSlots[slot.key]?.admission?.state === 'refused' && <p role="status">This replacement was not approved. The current image stays. Choose another image to try again.</p>}
                 <div className="v-command-panel-design-form-actions">
                   <label className="v-command-panel-design-file">
                     <ImagePlus size={14} />
                     <span>{hasDraft ? "Choose another" : hasCurrent ? "Replace image" : "Choose image"}</span>
                     <NativeFileInput
+                      disabled={loading || !!savingSlot || !!operation.pending}
                       type="file"
                       accept={slot.accept}
                       onChange={(event) => {
@@ -327,14 +418,15 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
                   <button
                     type="button"
                     className="v-command-panel-design-save"
-                    disabled={!hasDraft || !!savingSlot}
+                    disabled={loading || (!hasDraft && !(canPosition && positionDirty)) || !!savingSlot || !!operation.pending}
                     aria-label={uncertainSlots[slot.key] ? "Check image update" : undefined}
-                    onClick={() => { void saveSlot(slot.key); }}
+                    onClick={() => { void (hasDraft ? saveSlot(slot.key) : savePosition(slot.key)); }}
                   >
                     {saving ? <LoaderCircle className="is-spinning" size={13} /> : <Check size={13} />}
-                    {!uncertainSlots[slot.key] && (saving ? "Applying…" : hasCurrent ? "Apply replacement" : "Add image")}
+                    {saving ? "Saving…" : canPosition ? "Save position" : hasCurrent ? "Apply replacement" : "Add image"}
                   </button>
                 </div>
+                {slot.key !== 'search' && (hasDraft || hasCurrent) && <fieldset disabled={!!savingSlot || !!operation.pending} className="cp-position-fields"><legend>Image position</legend>{['x', 'y'].map(axis => <label key={axis}>{axis === 'x' ? 'Horizontal' : 'Vertical'} ({Math.round(positions[slot.key][axis])}%)<input aria-label={`${axis === 'x' ? 'Horizontal' : 'Vertical'} position`} type="range" min="0" max="100" value={positions[slot.key][axis]} onChange={event => setPositions(previous => ({ ...previous, [slot.key]: { ...previous[slot.key], [axis]: Number(event.target.value) } }))} /></label>)}</fieldset>}
               </section>
             );
           })}
@@ -342,12 +434,12 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
 
         <aside className="v-command-panel-design-preview" aria-label="Verse image previews">
           <div className="v-command-panel-design-preview-label">
-            <span>Live edit preview</span>
-            <small>Choose a new hero or background image to adjust its position before applying.</small>
+            <span>Preview</span>
+            <small>Drag the image or use the position controls, then save.</small>
           </div>
           <PositionablePreview
             slot="background"
-            editable={Boolean(drafts.background?.file) && !savingSlot}
+            editable={activeSlot === "background" && Boolean(backgroundUrl) && !savingSlot && !operation.pending}
             url={backgroundUrl}
             position={positions.background}
             className="v-command-panel-design-stage"
@@ -357,7 +449,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
             <span className="v-command-panel-design-stage-shade" aria-hidden="true" />
             <PositionablePreview
               slot="hero"
-              editable={Boolean(drafts.hero?.file) && !savingSlot}
+              editable={activeSlot === "hero" && Boolean(heroUrl) && !savingSlot && !operation.pending}
               url={heroUrl}
               position={positions.hero}
               className="v-command-panel-design-hero"
@@ -384,9 +476,9 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
             </div>
           </div>
         </aside>
-      </div>
+      </div>}
 
-      {recipeCommands.length > 0 ? (
+      {!activeSlot && recipeCommands.length > 0 ? (
         <section className="v-command-panel-design-recipe-tools">
           <div className="v-command-panel-design-tools-head">
             <Wrench size={14} aria-hidden="true" />
@@ -411,6 +503,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
           </div>
         </section>
       ) : null}
+      </CommandTaskPage>
     </div>
   );
 }

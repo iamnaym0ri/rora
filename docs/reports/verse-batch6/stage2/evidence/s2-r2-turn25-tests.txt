@@ -1,0 +1,46 @@
+VERSE-B6S2 r2 server turn 25 (26 Oct 2026), exec server-mvpnn6qd-59lnr: test record
+Server commits: 471d20c6 (code), then docs. Base eacfbbce (turn 23) / 5fd6c47a (turn 24 review). Placeholder env; postgres:17. No production access.
+
+== 1. SR-PACK-GENERIC-01 (O10)
+resourcePacksContract.mjs: Cross-Verse Resource Packs (XR-R1) contract — 59/59 passed
+resourcePackFileBackedContract.mjs: Cross-Verse Resource Packs (XR-R2 file-backed) contract — 29/32 passed
+discoveryLoopResourcePackContract.mjs: Discovery Loop Resource Pack (Phase 4) contract — 24/29 passed
+collectionAtlasResourcePackContract.mjs: Collection Atlas Resource Pack (Phase 4) contract — 20/24 passed
+Discovery/Atlas/file-backed: failures identical to the HEAD archive (inherited); the retargeted owner_only check passes
+
+== 2. Panel writes I-PG (X access, V Verse reports, L5 code), two runs
+run 1: Command Panel writes PostgreSQL proof: 83 passed, 0 failed
+run 2: Command Panel writes PostgreSQL proof: 83 passed, 0 failed
+on 5fd6c47a code (negative control): Command Panel writes PostgreSQL proof: 81 passed, 2 failed
+  FAIL L5 a second Leave: 400 VERSE_ALREADY_LEFT (SR-LIFE-CODE-01), no write
+  FAIL LF the 8 lifecycle fixtures (C6-S2-LIFE) equal the real handlers' answers on this database
+PASS X0 the requester is an active member and the channel is restricted (read_policy mod)
+PASS X1 a member requests access: 201; the request reads back pending, theirs, on that channel
+PASS X2 a second request while one is pending: 409 REQUEST_PENDING; still one pending request
+PASS X3 a moderator can't decide (O9, owner only): 403, no write; still pending, no grant
+PASS X4 the owner approves (approve_channel_access_request_v1): 200 with an active grant; the request reads back approved by the owner; one grant row tied to the request;
+PASS X5 the same approval again (a lost reply): 200 replayed with the same grant; still one grant, one audit row
+PASS X6 the exact grant read: active for the owner; a moderator is refused 403
+PASS X7 a moderator can't withdraw: 403, no write; the grant stays active
+PASS X8 the owner withdraws: 200 revoked; the row reads back revoked with revoked_at (kept as history); the exact read says revoked; one audit row
+PASS X9 withdrawing again: 404 CHANNEL_GRANT_NOT_FOUND; the row reads back unchanged (its conditional update matched nothing); no second audit row
+PASS X10 a re-request after the withdrawal is declined: 200 denied by the owner; no grant becomes active
+PASS X11 the same decline again: 200 replayed, no write; approving a declined request: 404 ACCESS_REQUEST_UNAVAILABLE, no grant
+PASS V1 reader: a member reports the Verse itself through the route: 201; the row reads back open, target_type verse, by them
+PASS V2 reader: the same report again is the duplicate; still one row
+PASS V3 reader: a non-member is refused, with no write
+PASS V1 showcase_wall: a member reports the Verse itself through the route: 201; the row reads back open, target_type verse, by them
+PASS V2 showcase_wall: the same report again is the duplicate; still one row
+PASS V3 showcase_wall: a non-member is refused, with no write
+
+== 3. Freeze chain on android 3c2f9194 + this backend
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+Command freeze scanner contract: 24 passed, 0 failed
+Command Panel Phase 6 contract — 39/39 passed
+
+== 4. Whole backend vitest
+tests 2870 / 2876 failed 6 (the same 6 inherited; Cp05Readiness classifies the refreshed leave fixture)
+
+== 5. Legal: verseHubService.js re-bound; checkLegalRelease: the 4 inherited issues; activationAllowed=false

@@ -1,0 +1,12 @@
+{
+  "contract": "C6-S2-GOV-ROLES",
+  "case": "A custom role that may review reports but not read analytics opens Insights.",
+  "resultState": "refused_permission",
+  "status": 403,
+  "body": {
+    "error": "You don't have permission to read this Verse's analytics",
+    "code": "ANALYTICS_VIEW_REQUIRED",
+    "reason": "not_authorized",
+    "traceId": "<trace id>"
+  }
+}

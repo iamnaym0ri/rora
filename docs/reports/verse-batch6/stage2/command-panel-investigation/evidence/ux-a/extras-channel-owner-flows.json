@@ -1,0 +1,24 @@
+[
+  {
+    "name": "pause-confirm",
+    "text": "Pause \"Analytics insights\"?\n\nIt stops reading this Verse and stops producing results. What it has already produced is kept, and you can resume it.\n\nCancel\nConfirm"
+  },
+  {
+    "name": "pause-during-reload",
+    "text": "Add-ons\nLoading attached services…"
+  },
+  {
+    "name": "pause-after",
+    "text": "Add-ons\nPlatform services reading this Verse through its outlet, and what each has said. Labels and statements come from each service's own declaration.\nAnalytics insights · paused · owner-managed\nReads this Verse's own closed history and says when something is unusual, compared only against the Verse's own past. Silent when nothing is.\nLast result Oct 25, 2026, 3:00 AM (ok). Operational observations: caught up; Computed history: serving.\ninsufficient history\nINTERPRETATION\n0\nSTANDING STATEMENTS\nOct 10, 2026, 7:00 PM\nOBSERVED HISTORY SINCE\n14\nDAYS OBSERVED IN THE LAST 91\nOct 24, 2026, 7:00 PM\nCOMPUTED THROUGH\nOct 25, 2026, 3:00 AM\nLAST INTERPRETED\nResumeDetach\nPausing stops it reading this Verse and keeps what it has produced. Detaching removes its access and reading position; results already produced stay with this Verse.\nAnalytics insights is now paused.",
+    "outcome": "Analytics insights is now paused."
+  },
+  {
+    "name": "archive-accepted",
+    "text": "Content and identity\n$\nCOMPLETED\nCLEAR\nphase11-channelhub-qa is archived. Everything is kept; use Exit Verse to return.\nVerse lifecycle\nArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.\nArchived\nManage the content and identity of your Verse.\nRoom and channel controls\nCreate room\nNAME\nTOPIC\nPrivate (invite-only)\nCreate room\nEdit room\nROOM TO EDIT\nChoose a room\nWelcome\nCommunity\nMedia\nChoose the room you want to edit.\nCreate channel\nROOM\nChoose a room\nWelcome\nCommunity\nMedia\nChoose where the new channel should live.\nEdit channel\nCHANNEL TO EDIT\nChoose a channel\nWelcome / start-here\nWelcome / announcements\nWelcome / rules\nCommunity /"
+  },
+  {
+    "name": "archive-after-return",
+    "text": "Verse lifecycle\nArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.\nArchived",
+    "receipt": "Content and identity\n$\nCOMPLETED\nCLEAR\nphase11-channelhub-qa is archived. Everything is kept; use Exit Verse to return.\nVerse lifecycle\nArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.\nArchived\nManage the content and identity of your Ver"
+  }
+]

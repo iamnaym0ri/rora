@@ -1,0 +1,231 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:51:15.422Z",
+  "ok": true,
+  "pid": "3064",
+  "value": {
+    "root": "cp-prototype",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 140.08889770507812,
+        "bottom": 184.08889770507812,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Review report",
+        "role": null,
+        "width": 146.6999969482422,
+        "height": 45.42222213745117,
+        "top": 333.8500061035156,
+        "bottom": 379.2722282409668,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resolve report",
+        "role": null,
+        "width": 152.05555725097656,
+        "height": 45.42222213745117,
+        "top": 333.8500061035156,
+        "bottom": 379.2722282409668,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Dismiss report",
+        "role": null,
+        "width": 153.3944549560547,
+        "height": 45.42222213745117,
+        "top": 387.272216796875,
+        "bottom": 432.6944389343262,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Escalate report",
+        "role": null,
+        "width": 157.0500030517578,
+        "height": 45.42222213745117,
+        "top": 440.6944580078125,
+        "bottom": 486.1166801452637,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove resource",
+        "role": null,
+        "width": 145.00555419921875,
+        "height": 45.42222213745117,
+        "top": 486.1166687011719,
+        "bottom": 531.538890838623,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Restore resource",
+        "role": null,
+        "width": 142.0500030517578,
+        "height": 45.42222213745117,
+        "top": 486.1166687011719,
+        "bottom": 531.538890838623,
+        "disabled": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "label": "Report decision note",
+        "role": null,
+        "width": 308.4444580078125,
+        "height": 69.42222595214844,
+        "top": 677.6278076171875,
+        "bottom": 747.0500335693359,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Escalate report",
+        "role": null,
+        "width": 129.0500030517578,
+        "height": 45.42222213745117,
+        "top": 768.9166870117188,
+        "bottom": 814.3389091491699,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel report decision",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 765.050048828125,
+        "bottom": 809.050048828125,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 140.08889770507812,
+        "bottom": 184.08889770507812,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Review report",
+        "role": null,
+        "width": 146.6999969482422,
+        "height": 45.42222213745117,
+        "top": 333.8500061035156,
+        "bottom": 379.2722282409668,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resolve report",
+        "role": null,
+        "width": 152.05555725097656,
+        "height": 45.42222213745117,
+        "top": 333.8500061035156,
+        "bottom": 379.2722282409668,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Dismiss report",
+        "role": null,
+        "width": 153.3944549560547,
+        "height": 45.42222213745117,
+        "top": 387.272216796875,
+        "bottom": 432.6944389343262,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Escalate report",
+        "role": null,
+        "width": 157.0500030517578,
+        "height": 45.42222213745117,
+        "top": 440.6944580078125,
+        "bottom": 486.1166801452637,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove resource",
+        "role": null,
+        "width": 145.00555419921875,
+        "height": 45.42222213745117,
+        "top": 486.1166687011719,
+        "bottom": 531.538890838623,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Restore resource",
+        "role": null,
+        "width": 142.0500030517578,
+        "height": 45.42222213745117,
+        "top": 486.1166687011719,
+        "bottom": 531.538890838623,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Escalate report",
+        "role": null,
+        "width": 129.0500030517578,
+        "height": 45.42222213745117,
+        "top": 768.9166870117188,
+        "bottom": 814.3389091491699,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Cancel report decision",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 765.050048828125,
+        "bottom": 809.050048828125,
+        "disabled": false
+      }
+    ]
+  }
+}

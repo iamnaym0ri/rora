@@ -1,0 +1,11 @@
+{
+  "contract": "C6-S2-GOV-ACCESS",
+  "case": "A member the owner already admitted asks again.",
+  "resultState": "refused_invalid",
+  "status": 409,
+  "body": {
+    "error": "You already have access to this channel",
+    "code": "ACCESS_ALREADY_GRANTED",
+    "traceId": "<trace id>"
+  }
+}

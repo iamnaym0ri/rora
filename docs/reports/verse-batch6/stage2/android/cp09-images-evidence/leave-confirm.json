@@ -1,0 +1,15 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:58:09.269Z",
+  "ok": true,
+  "pid": "20350",
+  "value": {
+    "route": "/verse/71",
+    "active": "<button type=\"button\" class=\"v-command-panel-confirm-accept\" data-role=\"command-panel-confirm-accept\">Leave Fixture community</button>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nYour Verse profile\n\nThe identity attached to your membership in this space.\n\nYour account\nMEMBERSHIP\nActive\nROLE\nMember\nPROFILE\nThis Verse only\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nF\nFixture community\nShared Verse\nYour access\n\nWhat your current Verse role allows you to do.\n\nMember\n4 permissions available\nSee the member roster\nRead Verse resources\nPost in Verse chat\nReport content\nMembership controls\n\nReport a concern or manage your place in this Verse.\n\nLeave this Verse\nDeactivate your membership and return to your Verse list.\nLeave this Verse\n\nLeaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.\n\nLeave \"Fixture community\"?\n\nYour membership and subaccount are deactivated. Rejoining within 30 days restores the subaccount; after that retention window, its data is permanently removed.\n\nCancel\nLeave Fixture community",
+    "requests": [],
+    "overflow": false
+  }
+}

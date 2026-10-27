@@ -1,0 +1,69 @@
+{
+  "recipe": "reader",
+  "tier": "visitor",
+  "panelInfo": {
+    "tier": "visitor",
+    "sections": [
+      "overview=About this Verse"
+    ],
+    "hasSearch": false
+  },
+  "consoleErrors": [],
+  "ledger": [
+    {
+      "name": "reader-visitor-about-this-verse",
+      "heading": "About this Verse",
+      "scrollHeight": 775,
+      "clientHeight": 775,
+      "screens": 1,
+      "words": 44,
+      "cards": 2,
+      "metricCardWidths": [],
+      "fonts": {
+        "Inter 20px 600": 1,
+        "Inter 16px 600": 2,
+        "JetBrains Mono 12px 400": 7,
+        "JetBrains Mono 12px 700": 1,
+        "Inter 28px 600": 2,
+        "Inter 14px 400": 3
+      },
+      "smallCount": 8,
+      "small": [
+        "12px JetBrains Mono: The shared space, its owner and who can find it.",
+        "12px JetBrains Mono: T",
+        "12px JetBrains Mono: Reader",
+        "12px JetBrains Mono: Run by",
+        "12px JetBrains Mono: Access",
+        "12px JetBrains Mono: People",
+        "12px JetBrains Mono: What is available while you visit this Verse.",
+        "12px JetBrains Mono: Public Verse information"
+      ],
+      "monoCount": 8,
+      "mono": [
+        "12px: The shared space, its owner and who can find it.",
+        "12px: T",
+        "12px: Reader",
+        "12px: Run by",
+        "12px: Access",
+        "12px: People",
+        "12px: What is available while you visit this Verse.",
+        "12px: Public Verse information"
+      ],
+      "upper": [
+        "Run by",
+        "Access",
+        "People"
+      ],
+      "interactiveCount": 0,
+      "under44": [],
+      "interactive": [],
+      "clipped": [],
+      "outside": [],
+      "notes": [
+        "The shared space, its owner and who can find it.",
+        "What is available while you visit this Verse."
+      ],
+      "text": "About this Verse\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nT\nThe Ink Archive\nReader\nRUN BY\nE. Marchetti\nACCESS\nInvite Only\nPEOPLE\n4\nYour access\n\nWhat is available while you visit this Verse.\n\nVisiting\nPublic Verse information"
+    }
+  ]
+}

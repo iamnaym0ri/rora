@@ -1,0 +1,15 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T04:22:59.320Z",
+  "ok": true,
+  "pid": "31689",
+  "value": {
+    "route": "/verse/71",
+    "active": "<body>\n    <div id=\"root\"><div class=\"cp-review-controls\"><details><summary>CP-04 isolated fixture</summary><button>members</button><button>reports</button><button>invites</button><button>access</button><a href=\"?family=cp04&amp;reset=1&amp;\" style=\"display: inline-block; padding: 12px;\">Reader</a><a href=\"?family=cp04&amp;reset=1&amp;recipe=channel_hub\" style=\"display: inline-block; padding: 12px",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nChannel access\n\nApprove a request to admit that member to its channel. Their membership, role and mute still apply.\n\nRequests\n\nNo access requests yet.\n\nWho has access\n\nChannel access couldn’t be loaded. Current access is unknown.\n\nTry loading access again",
+    "requests": [],
+    "overflow": false
+  }
+}

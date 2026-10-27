@@ -1,0 +1,20 @@
+{
+  "clientBase": "4c74528cf5d9b8c6e1ac0395f2f84d4ea7a89986",
+  "serverSource": "ee289ddcd7b880909931f262bf6bf01fd7dfef6e",
+  "newClientModules": [
+    "rora-frontend/src/commands/governanceContract.js"
+  ],
+  "changedBoundFiles": [],
+  "activationAllowed": false,
+  "newModuleRuntimeImports": [],
+  "mainUiTouched": "none",
+  "builds": 0,
+  "installs": 0,
+  "productionActions": 0,
+  "backend-logic": "equal to ee289ddcd7b880909931f262bf6bf01fd7dfef6e",
+  "shared/contracts": "equal to ee289ddcd7b880909931f262bf6bf01fd7dfef6e",
+  "rora-frontend/src/main": "equal to 4c74528cf5d9b8c6e1ac0395f2f84d4ea7a89986",
+  "rora-frontend/ios": "equal to 4c74528cf5d9b8c6e1ac0395f2f84d4ea7a89986",
+  "rora-frontend/android": "equal to 4c74528cf5d9b8c6e1ac0395f2f84d4ea7a89986",
+  "backend-logic/tests/commandPanelFreeze/frozen": "equal to ee289ddcd7b880909931f262bf6bf01fd7dfef6e"
+}

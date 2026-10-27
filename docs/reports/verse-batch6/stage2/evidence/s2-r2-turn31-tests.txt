@@ -1,0 +1,34 @@
+VERSE-B6S2 r2 server turn 31 (26 Oct 2026), exec server-mvpt8gjs-i0zli (attempt 2): round-contract on android CP-05 round 755fc050 (#927 / rebind #932)
+Server code unchanged (HEAD 511c70a0 + this review's docs). No production access.
+
+== 1. Round composition (git archive 755fc0508d7913c6d3e18ad94a4e54aab6281685)
+backend-logic 6999bf1a = ca65adb0; shared/contracts b6a65760 = ca65adb0; shared differs only in shared/legal/release.json verseNav.jsx re-bind (016da4f5 = the file at 755fc050)
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+phase6: Command Panel Phase 6 contract — 39/39 passed
+scanner: Command freeze scanner contract: 24 passed, 0 failed
+
+== 2. Recovery probe (android's resourceRecovery.js + commandOutcome.js x server S2-23 fixtures): s2-r2-turn31-probe.mjs -> s2-r2-turn31-probe.json
+- 403 read (refused-permission) | refused_permission | refused_permission | sends []
+- committed, placement not attached | settled | partial | sends []
+- committed, held, check not queued, file held, no retry tap | retry | retry | sends []
+- committed, held, check not queued, file held, retry tap -> replay re-queues | settled | pending_review | sends ['upload:4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01']
+- committed, held, check not queued, file NOT held | stored_no_file | stored_no_file | sends []
+- committed, held, withdrawn by the Verse | settled | confirmed | sends []
+- committed, held, decided (refused) | settled | pending_review | sends []
+- committed, held, queued for HUMAN review (awaiting_review) | settled | pending_review | sends []
+- not_found, retry tap -> same key | settled | confirmed | sends ['create:4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01']
+- 404 read (Verse unavailable) | inaccessible | inaccessible | sends []
+- first create 503 MEDIA_ADMISSION_UNAVAILABLE {committed, held} |  | uncertain | sends 
+- 503 MEDIA_ADMISSION_STATE_UNAVAILABLE |  | uncertain | sends 
+- placement unknown (links:null, unknown[]) |  | partial | sends 
+- replay partial |  | partial | sends 
+- unknown 500 |  | uncertain | sends 
+
+== 3. Proof-table attribution checks (grep counts in server proofs)
+pendingMine in verseB6S2ResourceIntegrityPgProof: 0 (PENDING-MINE is verseB6S2ResourcesAndHealth, I)
+pack import in any *PgProof/*pgproof: 0 files (resourcePacksContract 59/59, I)
+U9 in verseB6S2DesignVisualUploadPgProof: 3; in verseB6S2CommandPanelWritesPgProof: 0
+reader/notes in verseB6S2ReaderCuratorPgProof: 0 (its "notes" are profile keys); RNOTES proof is I
+resolution_action in verseB6S2ReportDecisionPgProof: 0; action-only decision proven in verseB6S2Governance (I); status+action on PG in RI P10

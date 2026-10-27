@@ -1,0 +1,111 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:47:04.300Z",
+  "ok": true,
+  "pid": "3064",
+  "value": {
+    "root": "cp-prototype",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh members",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 161.42222595214844,
+        "bottom": 205.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "search",
+        "role": null,
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 255.42222595214844,
+        "bottom": 300.8444480895996,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RolesChoose what each role can do",
+        "role": null,
+        "width": 344,
+        "height": 78.21111297607422,
+        "top": 325.5555725097656,
+        "bottom": 403.76668548583984,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Invite someoneCreate a link to share",
+        "role": null,
+        "width": 344,
+        "height": 77.5,
+        "top": 403.76666259765625,
+        "bottom": 481.26666259765625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Member personaMember",
+        "role": null,
+        "width": 344,
+        "height": 79,
+        "top": 535.6889038085938,
+        "bottom": 614.6889038085938,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh members",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 161.42222595214844,
+        "bottom": 205.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "search",
+        "role": null,
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 255.42222595214844,
+        "bottom": 300.8444480895996,
+        "disabled": false
+      }
+    ]
+  }
+}

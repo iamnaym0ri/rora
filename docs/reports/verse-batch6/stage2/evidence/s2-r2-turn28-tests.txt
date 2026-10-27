@@ -1,0 +1,44 @@
+VERSE-B6S2 r2 server turn 28 (26 Oct 2026), exec server-mvpr78rp-u4awp: test record
+Task server-contract-request on android #918 (CP03-FREEZE-06), client 890ddcbcc283468d3d3e4b2434a927aab1f5e429 (product 627177e5) on e0854ff5.
+Server commits: daf34a5d (freeze), then docs; publishes S2-23 code 7a50a15b (turn 27). No production access, deploy or env change.
+
+== 1. CP03-FREEZE-06 (git archive 890ddcbc + this backend/shared, scratch)
+before: Command Panel freeze (Phase 0a) — 9812/9813 passed
+  ✗ [destinations] embedded.resources — `http` viaImportedHelper gains recoverResourceAddition, useDurableDraft (direct and viaClient unchanged)
+scratch regeneration walk-diff (non-line paths): 2 differences
+  destination-behaviour.json/embedded/resources/http/viaImportedHelper: +recoverResourceAddition, +useDurableDraft (applied by value)
+  intent-surface.json/arms: equal once line keys are stripped (127 = 127 arms; line keys never applied)
+useDurableDraft: rora-frontend/src/platform/useDurableDraft.js blob de5792e1, identical in 6992502c and 890ddcbc
+after:
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+Command freeze scanner contract: 24 passed, 0 failed
+Command Panel Phase 6 contract — 39/39 passed
+
+== 2. Source contracts that read client files, on 890ddcbc (inherited only)
+commandPanelExecution.contract.mjs: ✗ [registry] APPROVE_ACCESS_REQUEST and DENY_ACCESS_REQUEST no longer share an arm ✗ [executor] attention states do not auto-dismiss ✗ [defects] H09: Deny survives ✗ [defects] H09: the intent refuses locally instead of sending a doomed request Command Panel execution contract (Phase 0) — 146/150 passed 
+commandPanelPhase8.contract.mjs: Command Panel Phase 8 contract — 408/408 passed 
+interpretationLayerContract.mjs:   ✗ [scheduler] start is idempotent, arms one boot sweep and one daily interval, and stop disarms both Interpretation layer (Phase 5d) — 35/36 passed 
+commandPanelPhase4.contract.mjs: 
+verseAuthorityMatrix.mjs: 
+verseAuthorityParity.mjs: 
+FAILX resource removal semantics name deleted bytes, links, and absent restore :: The input did not match the regular expression /storedBytes: cleanupComplete \? "deleted" : "cleanup_retry_required"/. Input:
+Command Panel Phase 4 contract — 17/17 checks passed
+Verse authority matrix (fast) — 6/6 checks; client/server parity — 7/7 checks
+
+== 3. Desk-check probe: android's recoverResourceAddition + commandOutcome (890ddcbc) against the S2-23 wire fixtures
+script: s2-r2-turn28-probe.mjs; output: s2-r2-turn28-probe.json (read-only; no server, no writes, no client edit)
+  403 read: refused_permission, 0 sends (pass); copy is the raw server sentence on the retry tap and the journal stays pending (CP05-RESOPS-CLIENT-04, P3)
+  read committed-partial: settled "The saved addition is confirmed." / confirmed  (CP05-RESOPS-CLIENT-03, P2)
+  read not-queued: settled, "Uploaded. Awaiting review before others can see it." / pending_review  (CP05-RESOPS-CLIENT-02, P1)
+  first create 503 MEDIA_ADMISSION_UNAVAILABLE {committed, held}: "Not saved. Try again." / unavailable; write() settles the journal  (CP05-RESOPS-CLIENT-01, P1)
+  503 MEDIA_ADMISSION_STATE_UNAVAILABLE: "Not saved. Try again."  (CP05-RESOPS-CLIENT-01)
+  replay requeued: "Uploaded. Being checked before others can see it." / pending_review (pass)
+  replay partial: "Saved in the library. Placement not attached." / partial (pass)
+  placement unknown (links:null, unknown[]): "A dependent change did not finish" (CP05-RESOPS-CLIENT-03)
+  unknown 500: uncertain, "We couldn't confirm this change…" (pass)
+
+== 4. Backend carried at 7a50a15b (turn 27; only frozen/destination-behaviour.json changed since)
+resource integrity pgproof 74/74 (x2); verseB6S2ResourceOpsRecovery 17/17; fixtures+readiness+recovery 152/152; vitest 2913/2919 (6 inherited);
+checkLegalRelease: 4 inherited issues; activationAllowed=false. Record: s2-r2-turn27-tests.txt

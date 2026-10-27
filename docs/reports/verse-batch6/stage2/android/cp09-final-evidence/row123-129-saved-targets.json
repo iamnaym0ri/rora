@@ -1,0 +1,251 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:44:44.469Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Danger zoneArchive this Verse or restore an archived Verse you own.",
+        "role": null,
+        "width": 348,
+        "height": 100,
+        "top": -225.37777709960938,
+        "bottom": -125.37777709960938,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Choose a channelrevisedWelcome / start-here revisedrevisedWelcome / announcementsrevisedWelcome / rulesCommunity / generalCommunity / introductionsCommunity / questionsMedia / drops",
+        "role": "control-surface-subject-select",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": -6.555555820465088,
+        "bottom": 37.44444417953491,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Channel name",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 45.42222213745117,
+        "top": 155.04444885253906,
+        "bottom": 200.46667098999023,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Topic",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 45.42222213745117,
+        "top": 273.26666259765625,
+        "bottom": 318.6888847351074,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Who can post",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 391.4888916015625,
+        "bottom": 435.4888916015625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Who can read",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 508.2889099121094,
+        "bottom": 552.2889099121094,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Posting mode",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 625.0889282226562,
+        "bottom": 669.0889282226562,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Archive channel",
+        "role": "control-surface-action",
+        "width": 138.92222595214844,
+        "height": 45.42222213745117,
+        "top": 715.7999877929688,
+        "bottom": 761.2222099304199,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save",
+        "role": "control-surface-submit",
+        "width": 78.43333435058594,
+        "height": 45.42222213745117,
+        "top": 715.7999877929688,
+        "bottom": 761.2222099304199,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Choose a channelrevisedWelcome / start-here revisedrevisedWelcome / announcementsrevisedWelcome / rulesCommunity / generalCommunity / introductionsCommunity / questionsMedia / drops",
+        "role": "control-surface-subject-select",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": -6.555555820465088,
+        "bottom": 37.44444417953491,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Channel name",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 45.42222213745117,
+        "top": 155.04444885253906,
+        "bottom": 200.46667098999023,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Topic",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 45.42222213745117,
+        "top": 273.26666259765625,
+        "bottom": 318.6888847351074,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Who can post",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 391.4888916015625,
+        "bottom": 435.4888916015625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Who can read",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 508.2889099121094,
+        "bottom": 552.2889099121094,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Posting mode",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 44,
+        "top": 625.0889282226562,
+        "bottom": 669.0889282226562,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Archive channel",
+        "role": "control-surface-action",
+        "width": 138.92222595214844,
+        "height": 45.42222213745117,
+        "top": 715.7999877929688,
+        "bottom": 761.2222099304199,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save",
+        "role": "control-surface-submit",
+        "width": 78.43333435058594,
+        "height": 45.42222213745117,
+        "top": 715.7999877929688,
+        "bottom": 761.2222099304199,
+        "disabled": false
+      }
+    ]
+  }
+}

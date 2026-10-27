@@ -1,0 +1,138 @@
+{
+  "checks": [
+    {
+      "recipe": "reader",
+      "variant": "normal",
+      "kind": "leave-sheet-keep-escape-discard",
+      "geometry": {
+        "top": 518,
+        "bottom": 832,
+        "width": 384,
+        "outer": 0,
+        "primaryBackground": "rgb(48, 43, 36)",
+        "secondaryBackground": "rgba(0, 0, 0, 0)",
+        "focusedInside": true,
+        "scrim": "rgba(0, 0, 0, 0.5)"
+      },
+      "writes": 0
+    },
+    {
+      "recipe": "reader",
+      "variant": "large200",
+      "kind": "leave-sheet-keep-escape-discard",
+      "geometry": {
+        "top": 271.609375,
+        "bottom": 832,
+        "width": 384,
+        "outer": 0,
+        "primaryBackground": "rgb(48, 43, 36)",
+        "secondaryBackground": "rgba(0, 0, 0, 0)",
+        "focusedInside": true,
+        "scrim": "rgba(0, 0, 0, 0.5)"
+      },
+      "writes": 0
+    },
+    {
+      "recipe": "hub",
+      "variant": "normal",
+      "kind": "leave-sheet-keep-escape-discard",
+      "geometry": {
+        "top": 518,
+        "bottom": 832,
+        "width": 384,
+        "outer": 0,
+        "primaryBackground": "rgb(240, 245, 244)",
+        "secondaryBackground": "rgba(0, 0, 0, 0)",
+        "focusedInside": true,
+        "scrim": "rgba(0, 0, 0, 0.5)"
+      },
+      "writes": 0
+    },
+    {
+      "recipe": "hub",
+      "variant": "large200",
+      "kind": "leave-sheet-keep-escape-discard",
+      "geometry": {
+        "top": 271.609375,
+        "bottom": 832,
+        "width": 384,
+        "outer": 0,
+        "primaryBackground": "rgb(240, 245, 244)",
+        "secondaryBackground": "rgba(0, 0, 0, 0)",
+        "focusedInside": true,
+        "scrim": "rgba(0, 0, 0, 0.5)"
+      },
+      "writes": 0
+    },
+    {
+      "recipe": "showcase",
+      "variant": "normal",
+      "kind": "leave-sheet-keep-escape-discard",
+      "geometry": {
+        "top": 518,
+        "bottom": 832,
+        "width": 384,
+        "outer": 0,
+        "primaryBackground": "rgb(48, 46, 42)",
+        "secondaryBackground": "rgba(0, 0, 0, 0)",
+        "focusedInside": true,
+        "scrim": "rgba(0, 0, 0, 0.5)"
+      },
+      "writes": 0
+    },
+    {
+      "recipe": "showcase",
+      "variant": "large200",
+      "kind": "leave-sheet-keep-escape-discard",
+      "geometry": {
+        "top": 271.609375,
+        "bottom": 832,
+        "width": 384,
+        "outer": 0,
+        "primaryBackground": "rgb(48, 46, 42)",
+        "secondaryBackground": "rgba(0, 0, 0, 0)",
+        "focusedInside": true,
+        "scrim": "rgba(0, 0, 0, 0.5)"
+      },
+      "writes": 0
+    },
+    {
+      "variant": "grantsUnavailable",
+      "kind": "actual-access-page",
+      "text": "Channel access\n\nApprove a request to admit that member to its channel. Their membership, role and mute still apply.\n\nRequests\n\nNo access requests yet.\n\nWho has access\n\nChannel access couldn\u2019t be loaded. Current access is unknown.\n\nTry loading access again"
+    },
+    {
+      "variant": "grantsCapped",
+      "kind": "actual-access-page",
+      "text": "Channel access\n\nApprove a request to admit that member to its channel. Their membership, role and mute still apply.\n\nRequests\n\nNo access requests yet.\n\nWho has access\n\nShowing the most recent grants. Older grants may not appear here.\n\nField notes\n\nJordan"
+    },
+    {
+      "variant": "empty",
+      "kind": "actual-access-page",
+      "text": "Channel access\n\nApprove a request to admit that member to its channel. Their membership, role and mute still apply.\n\nRequests\n\nNo access requests yet.\n\nWho has access\n\nNo individual channel grants."
+    },
+    {
+      "kind": "owner-conflict",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "patch",
+          "url": "/verses/71/moderation/reports/1",
+          "body": {
+            "status": "resolved",
+            "resolution_note": ""
+          }
+        }
+      ]
+    },
+    {
+      "kind": "health-date",
+      "text": "We can't vouch for this Verse right now.\nRora's checks stopped reporting. What you see here may be out of date.\nLast checked in: 25 Oct 2026, 07:00\nA check-in shows that monitoring ran. A check tests whether a feature is working.\nNewest check: 26 Sep 2026, 06:00 \u00b7 Out of date"
+    }
+  ],
+  "errors": [],
+  "external": []
+}

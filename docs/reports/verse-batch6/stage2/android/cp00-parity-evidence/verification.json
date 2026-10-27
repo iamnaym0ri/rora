@@ -1,0 +1,41 @@
+{
+  "base": "fbb0411b54865b9437549c80a5d90547cfdb23cb",
+  "reviewedClient": "28178d0ad6d9c6d3d4bc1fa037dd62d1b5c34359",
+  "productCommit": "34514119a2de0732de1a3b394cabc1bbb0d9f40c",
+  "fixtureCommit": "660033216b60cf8942d193e6983a5010e7758abf",
+  "sharedTree": "a650986c00481e2139aeb19cb8bde14dcfa8f472",
+  "textScaleTests": {
+    "pass": 11,
+    "fail": 0
+  },
+  "ordinaryBuild": {
+    "isolationFiles": 17,
+    "operationsPass": 18,
+    "freezePass": 9603,
+    "bundleForbidden": 0,
+    "gradle": "pass"
+  },
+  "readerBrowserCaptures": 36,
+  "normalGeometryComparisons": 8,
+  "androidReaderScales": [
+    100,
+    130,
+    200
+  ],
+  "androidNativeEdgeBack": [
+    "Ink Archive",
+    "Reading Room",
+    "Broadsheet",
+    "Channel Hub",
+    "Showcase"
+  ],
+  "mainUiTouched": false,
+  "activationAllowed": false,
+  "fixturesReadOnlyInputs": {
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json": "fd68252e437d95096b5d7e882d55b8b6a3fcf03442c20114afb198078c534c02",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json": "5211c13ba41704c0907eb48055da8c9a211d80a946df44a22bca00a954852b3b"
+  },
+  "phoneToolSha256": "7cbf91906f798616fa73192d9710ab42da85e6513ce8d45ed0de29e99a47797c",
+  "independentSuccessorReview": "pending",
+  "ownerAccepted": false
+}

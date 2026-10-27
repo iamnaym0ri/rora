@@ -1,0 +1,121 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:55:36.911Z",
+  "ok": true,
+  "pid": "3064",
+  "value": {
+    "root": "cp-prototype",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 161.42222595214844,
+        "bottom": 205.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Check current state",
+        "role": null,
+        "width": 163.9166717529297,
+        "height": 45.42222213745117,
+        "top": 309.4222412109375,
+        "bottom": 354.8444633483887,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "number",
+        "role": null,
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 476.8444519042969,
+        "bottom": 522.266674041748,
+        "disabled": true
+      },
+      {
+        "tag": "TEXTAREA",
+        "label": "textarea",
+        "role": null,
+        "width": 344,
+        "height": 117.42222595214844,
+        "top": 572.2666625976562,
+        "bottom": 689.6888885498047,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Review change",
+        "role": null,
+        "width": 149.18333435058594,
+        "height": 48,
+        "top": 707.6889038085938,
+        "bottom": 755.6889038085938,
+        "disabled": true
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 161.42222595214844,
+        "bottom": 205.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Check current state",
+        "role": null,
+        "width": 163.9166717529297,
+        "height": 45.42222213745117,
+        "top": 309.4222412109375,
+        "bottom": 354.8444633483887,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "number",
+        "role": null,
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 476.8444519042969,
+        "bottom": 522.266674041748,
+        "disabled": true
+      }
+    ]
+  }
+}

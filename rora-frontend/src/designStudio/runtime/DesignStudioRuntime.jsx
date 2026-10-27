@@ -57,6 +57,7 @@ export default function DesignStudioRuntime({
   descriptor,
   descriptorAuthorized = false,
   onClose,
+  closeRequestRef,
   onAppliedSuccess,
   client = designStudioClient,
 }) {
@@ -285,6 +286,7 @@ export default function DesignStudioRuntime({
       onSectionDemand={loadTargets}
       onTargetRetry={retryTargets}
       onClose={onClose}
+      closeRequestRef={closeRequestRef}
     />
   );
 }

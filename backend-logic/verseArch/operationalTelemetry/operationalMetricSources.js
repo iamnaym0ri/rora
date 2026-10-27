@@ -1,6 +1,7 @@
 import { supabase } from "../../shared/db.js";
 import {
   VALUE_REASON,
+  notApplicableValue,
   okValue,
   unavailableValue,
 } from "../../roraArch/contracts/valueState.js";
@@ -29,8 +30,49 @@ export const PLATFORM_METRIC_DEFINITIONS = Object.freeze([
   Object.freeze({ metricKey: "moderation.reports.actionable", family: "moderation", kind: "gauge", label: "Reports needing you" }),
   Object.freeze({ metricKey: "platform.pins.total", family: "platform", kind: "gauge", label: "Pinned items" }),
   Object.freeze({ metricKey: "platform.access_requests.total", family: "platform", kind: "gauge", label: "Requests to join a channel" }),
-  Object.freeze({ metricKey: "platform.access_requests.pending", family: "platform", kind: "gauge", label: "Join requests waiting" }),
+  // VERSE-B6S2 turn 29: these are requests to join a CHANNEL (Channel Hub's
+  // access requests), not requests to join the Verse; the old label said so.
+  Object.freeze({ metricKey: "platform.access_requests.pending", family: "platform", kind: "gauge", label: "Channel requests waiting" }),
 ]);
+
+// VERSE-B6S2 L-11 (LG-ALL-HOME-01, LG-ALL-INS-01): platform metrics a recipe
+// has no surface for. Reader and Showcase have no rooms, pins or channel access
+// requests, so those counts were read and shown as real numbers ("Rooms open 1",
+// "Join requests waiting 0") on Verses that can't have them. They now answer
+// `not_applicable` (the three-state rule's third state), which a renderer hides.
+// Channel Hub keeps its post metrics: nothing refuses a Verse post into a
+// Channel Hub Verse, so its count can be real.
+const CHAT_SPACE_METRICS = Object.freeze([
+  "platform.rooms.active",
+  "platform.pins.total",
+  "platform.access_requests.total",
+  "platform.access_requests.pending",
+]);
+// VERSE-B6S2 turn 29 (LG-ALL-INS-01, owner O15): in Reader and Showcase every
+// post IS a work, and the recipe's own `entity.works.count` is the count it
+// names. "Posts" beside "Works" showed two numbers for one idea (3 vs 1 with an
+// archived work), so the generic post total is not this recipe's metric.
+const WORK_RECIPE_METRICS = Object.freeze([...CHAT_SPACE_METRICS, "platform.posts.total"]);
+export const PLATFORM_METRICS_NOT_APPLICABLE = Object.freeze({
+  reader: WORK_RECIPE_METRICS,
+  showcase_wall: WORK_RECIPE_METRICS,
+});
+// The same platform count in the recipe's own words (labels are server-owned).
+export const PLATFORM_METRIC_RECIPE_LABELS = Object.freeze({
+  reader: Object.freeze({ "platform.posts.likes": "Likes on works" }),
+  showcase_wall: Object.freeze({ "platform.posts.likes": "Likes on works" }),
+});
+
+/** Replace each metric the recipe can't have with a `not_applicable` envelope (slices dropped). */
+export function applyPlatformMetricApplicability(recipeKey, metrics) {
+  const excluded = new Set(PLATFORM_METRICS_NOT_APPLICABLE[String(recipeKey || "")] || []);
+  if (excluded.size === 0) return metrics;
+  return metrics.map((metric) => {
+    if (!excluded.has(metric.metricKey)) return metric;
+    const { slices, sliceDimension, ...rest } = metric;
+    return { ...rest, envelope: notApplicableValue(VALUE_REASON.NO_SUCH_ENTITY) };
+  });
+}
 
 function errorReason(error) {
   if (MISSING_TABLE_CODES.has(String(error?.code || ""))) return VALUE_REASON.BACKEND_MISSING;
@@ -619,5 +661,5 @@ export async function readCanonicalMetricSnapshots({
     }
   }
 
-  return [...byMetricKey.values(), ...(await platformPromise)];
+  return [...byMetricKey.values(), ...applyPlatformMetricApplicability(recipeKey, await platformPromise)];
 }

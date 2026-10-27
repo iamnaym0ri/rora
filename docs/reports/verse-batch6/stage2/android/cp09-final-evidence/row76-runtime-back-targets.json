@@ -1,0 +1,101 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T10:11:30.471Z",
+  "ok": true,
+  "pid": "26872",
+  "value": {
+    "root": "rd-phone-page",
+    "route": "/verse/reading-room-0/feed",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Share archive",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 366.0722351074219,
+        "bottom": 410.0722351074219,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Edit archive identity",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 366.0722351074219,
+        "bottom": 410.0722351074219,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Edit curator profile",
+        "role": null,
+        "width": 153.37777709960938,
+        "height": 44,
+        "top": 366.0722351074219,
+        "bottom": 410.0722351074219,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "1A place for thought 2",
+        "role": null,
+        "width": 306.5777893066406,
+        "height": 44.755558013916016,
+        "top": 554.1722412109375,
+        "bottom": 598.9277992248535,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Share archive",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 366.0722351074219,
+        "bottom": 410.0722351074219,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Edit archive identity",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 366.0722351074219,
+        "bottom": 410.0722351074219,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Edit curator profile",
+        "role": null,
+        "width": 153.37777709960938,
+        "height": 44,
+        "top": 366.0722351074219,
+        "bottom": 410.0722351074219,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "1A place for thought 2",
+        "role": null,
+        "width": 306.5777893066406,
+        "height": 44.755558013916016,
+        "top": 554.1722412109375,
+        "bottom": 598.9277992248535,
+        "disabled": false
+      }
+    ]
+  }
+}

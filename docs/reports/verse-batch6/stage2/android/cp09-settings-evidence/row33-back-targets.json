@@ -1,0 +1,111 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:52:33.995Z",
+  "ok": true,
+  "pid": "3064",
+  "value": {
+    "root": "cp-prototype",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Reports",
+        "role": null,
+        "width": 77.18333435058594,
+        "height": 45.42222213745117,
+        "top": 198.02223205566406,
+        "bottom": 243.44445419311523,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Restricted channels",
+        "role": null,
+        "width": 161.85556030273438,
+        "height": 45.42222213745117,
+        "top": 198.02223205566406,
+        "bottom": 243.44445419311523,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Report status",
+        "role": null,
+        "width": 114.5777816772461,
+        "height": 44,
+        "top": 293.4444580078125,
+        "bottom": 337.4444580078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Price listOtherdismissed",
+        "role": null,
+        "width": 344,
+        "height": 104.5,
+        "top": 380.15557861328125,
+        "bottom": 484.65557861328125,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Reports",
+        "role": null,
+        "width": 77.18333435058594,
+        "height": 45.42222213745117,
+        "top": 198.02223205566406,
+        "bottom": 243.44445419311523,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Restricted channels",
+        "role": null,
+        "width": 161.85556030273438,
+        "height": 45.42222213745117,
+        "top": 198.02223205566406,
+        "bottom": 243.44445419311523,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Report status",
+        "role": null,
+        "width": 114.5777816772461,
+        "height": 44,
+        "top": 293.4444580078125,
+        "bottom": 337.4444580078125,
+        "disabled": false
+      }
+    ]
+  }
+}

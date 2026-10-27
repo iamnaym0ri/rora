@@ -9,7 +9,8 @@
  *    canonical commit (C-8.2a/c, B5-11.6): 5 files of 50,000,000 bytes.
  *  - "channelHub": a Look Into reply into a Channel Hub channel, staged through
  *    `uploadReliableAttachment` (POST /verses/:id/channel-hub/attachments/stage):
- *    1 file of 50,000,000 bytes, CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME (bytes re-verified).
+ *    CHANNEL_HUB_ATTACHMENT_RELEASE.maxFiles (1 until the server takes 5) of
+ *    50,000,000 bytes, CHANNEL_HUB_ATTACHMENT_ALLOWED_MIME (bytes re-verified).
  * Legacy rollback caps remain 12 MiB / 10 MiB; MIME lists and counts are unchanged.
  *
  * The server checks the part's declared type, nothing wider. So does this: a
@@ -23,6 +24,7 @@
  */
 
 import { MESSAGE_ATTACHMENT_RELEASE, MESSAGE_ATTACHMENT_BYTES } from './attachmentRelease.js';
+import { CHANNEL_HUB_ATTACHMENT_RELEASE } from './channelHubAttachmentRelease.js';
 const MiB = 1024 * 1024;
 
 // The server's lists, verbatim (attachmentTypes.test.mjs reads multer.js and
@@ -45,7 +47,8 @@ const LEGACY_RULES = Object.freeze({
 
 export function attachmentRules(surface = 'chat', { released = MESSAGE_ATTACHMENT_RELEASE.enabled } = {}) {
   const rule = LEGACY_RULES[surface] || LEGACY_RULES.chat;
-  return released ? { ...rule, maxFiles: surface === 'chat' ? 5 : rule.maxFiles, maxBytes: MESSAGE_ATTACHMENT_BYTES } : rule;
+  const maxFiles = surface === 'chat' ? 5 : surface === 'channelHub' ? CHANNEL_HUB_ATTACHMENT_RELEASE.maxFiles : rule.maxFiles;
+  return released ? { ...rule, maxFiles, maxBytes: MESSAGE_ATTACHMENT_BYTES } : rule;
 }
 export const ATTACHMENT_RULES = Object.freeze({ chat: attachmentRules('chat'), channelHub: attachmentRules('channelHub') });
 

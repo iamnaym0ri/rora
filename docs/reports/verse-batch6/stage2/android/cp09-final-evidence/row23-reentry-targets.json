@@ -1,0 +1,91 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:37:10.813Z",
+  "ok": true,
+  "pid": "11509",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "TEXTAREA",
+        "label": "Note for the owner (optional)",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 87.57222747802734,
+        "top": 312.4222412109375,
+        "bottom": 399.99446868896484,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Send request",
+        "role": "control-surface-submit",
+        "width": 139.1555633544922,
+        "height": 45.42222213745117,
+        "top": 446.70556640625,
+        "bottom": 492.1277885437012,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Send request",
+        "role": "control-surface-submit",
+        "width": 139.1555633544922,
+        "height": 45.42222213745117,
+        "top": 446.70556640625,
+        "bottom": 492.1277885437012,
+        "disabled": false
+      }
+    ]
+  }
+}

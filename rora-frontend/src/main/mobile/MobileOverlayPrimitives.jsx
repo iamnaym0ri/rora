@@ -64,6 +64,7 @@ export function MobileOverlayStack({ active = false, children }) {
 }
 
 export function MobileBottomSheet({
+  handleLabel = 'discussion',
   open = false,
   className = "",
   title = "",
@@ -257,7 +258,7 @@ export function MobileBottomSheet({
         style={sheetStyle}
       >
         <button type="button" className="main-mobile-sheet-handle"
-          aria-label={resizeDetents ? expanded ? 'Collapse discussion' : 'Expand discussion' : 'Close overlay'}
+          aria-label={resizeDetents ? expanded ? `Collapse ${handleLabel}` : `Expand ${handleLabel}` : 'Close overlay'}
           aria-expanded={resizeDetents ? expanded : undefined} {...handleProps}
           onClick={resizeDetents ? event => { if (event.detail === 0 && phase === 'open') onExpandedChange?.(!expanded); } : handleProps.onClick}>
           <span aria-hidden="true" />

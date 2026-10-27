@@ -1,0 +1,27 @@
+✔ restore adapter preserves only the supported active status, not arbitrary lifecycle values (1.69ms)
+✔ paging and search past 50 keep the server cursor and body search (0.1823ms)
+✔ uncertain archive: fresh matching read confirms; wrong resource never does (0.1744ms)
+✔ uncertain restore: fresh matching read confirms; wrong resource never does (0.0694ms)
+✔ uncertain edit: fresh matching read confirms; wrong resource never does (0.1125ms)
+✔ uncertain attach: fresh matching read confirms; wrong resource never does (0.1376ms)
+✔ uncertain detach: fresh matching read confirms; wrong resource never does (0.1226ms)
+✔ create: an absent item or same-title item is not a confirmed receipt (0.1046ms)
+✔ delete: an absent item or same-title item is not a confirmed receipt (0.1231ms)
+✔ delete receipt distinguishes bytes deleted from cleanup pending (0.8347ms)
+✔ Restore real callback PATCH active, refresh and notify (82.3625ms)
+✔ Restore real callback refused no local success (35.621ms)
+✔ resource write journal response guarded (19.3757ms)
+✔ resource write journal definite refusal settles (18.3385ms)
+✔ position-only save ok: URL CAS, no upload, preserve uncertainty (16.1059ms)
+✔ position-only save conflict: URL CAS, no upload, preserve uncertainty (12.3843ms)
+✔ position-only save lost: URL CAS, no upload, preserve uncertainty (10.673ms)
+✔ not-offered add-on is a typed refusal with human copy (1.9046ms)
+✔ Showcase add material stays in the panel and opens a real create form (5.2302ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 598.4811

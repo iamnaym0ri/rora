@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, ChevronRight, Library, Menu } from 'lucide-react';
+import { ChevronRight, Library, ListFilter } from 'lucide-react';
+import VerseCommandIcon from '../../verseCommandIcon.jsx';
 import { useVerse } from '../../../../verseContext.js';
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
 import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
@@ -9,9 +10,10 @@ import ReaderView from '../ReaderView.jsx';
 import ReaderComposer from '../ReaderComposer.jsx';
 import ReaderReferenceShelf from '../ReaderReferenceShelf.jsx';
 import { formatWorkDate, readingMinutes } from '../readerWork.js';
+import { ReaderPaperSwitch, ReaderPhoneBack, ReaderWorkOptions } from '../parts/ReaderPhoneChrome.jsx';
 import {
   OfflineStrip, ReaderCuratorPage, ReaderFatal, ReaderNotice,
-  ReaderTopicIndex, ReaderWorkRow, ReaderWorksIndex,
+  ReaderWorkRow, ReaderWorksIndex,
 } from '../parts/ReaderParts.jsx';
 
 // Phone compositions only. The existing host still owns the sole runtime,
@@ -37,18 +39,19 @@ export default function ReaderPhoneLayout({
   const home = nav.section === 'archive' && nav.topic === 'all' && !allWorksOpen;
   const atRoot = home && !activeWork && !compose;
   const topicName = topics.find(t => t.topicKey === nav.topic)?.topic || 'All works';
-  const goHome = () => { setAllWorksOpen(false); actions.setTopic('all'); };
+  const goHome = () => { if (presentation.panelOrigin) { actions.returnToPanel(); return; } setAllWorksOpen(false); actions.setTopic('all'); };
   const openShelf = (topic) => { setAllWorksOpen(topic === 'all'); actions.setTopic(topic); };
   // A shelf is a page inside Reading Room, not a second global navigation stack.
-  // Work, editor and modal Back retain their existing owners above this layer.
-  useDismissLayer(!activeWork && !compose, atRoot ? actions.exitToMain : goHome);
+  // Back steps one page toward the home and stops there: Exit Verse in the
+  // Command Panel is the only way out (owner, 23 Oct). A work keeps history
+  // Back, so a work opened from Main still returns to Main. The editor and
+  // modals keep their own Back above this layer.
+  useDismissLayer(!compose, activeWork ? () => window.history.back() : atRoot && !presentation.panelOrigin ? null : goHome, atRoot && !presentation.panelOrigin);
   useReaderPosition({ mainRef: focusRefs.mainRef, enabled: true,
     scope: `${verse.verseId}:${server.runtime?.viewer?.subaccountId || ''}:${layout}`,
     route: compose ? `compose:${compose.work?.id || 'new'}` : activeWork ? `work:${activeWork.id}`
       : room && home ? 'rooms' : `list:${nav.section}:${nav.topic}`,
   });
-  const back = compose ? actions.closeCompose : activeWork ? actions.closeWork
-    : !home ? goHome : actions.exitToMain;
   const lead = featured[0] || sortedWorks[0];
   const also = sortedWorks.filter(work => work.id !== lead?.id).slice(0, 3);
   const destinations = [['saved', 'Saved'], ['references', 'References'], ['curator', 'Curator']];
@@ -62,6 +65,8 @@ export default function ReaderPhoneLayout({
   const roomsHome = <>
     {title('Reading room', archiveTitle)}
     <p className="rd-phone-description">{archiveDescription}</p>
+    {/* The featured (or latest) work leads the room, above its Rooms (owner, 23 Oct). */}
+    {lead && <section className="rd-room-desk"><h2>On the desk</h2><ReaderWorkRow work={lead} ctx={phoneWorkRowCtx} /></section>}
     <section className="rd-room-destinations" aria-label="Rooms">
       <h2>Rooms</h2>
       <button type="button" onClick={() => openShelf('all')}><Library aria-hidden="true" size={18} /><span>All works</span><ChevronRight aria-hidden="true" size={18} /></button>
@@ -74,21 +79,30 @@ export default function ReaderPhoneLayout({
         <span>{topic.topic}</span><small>{topic.count} {topic.count === 1 ? 'work' : 'works'}</small><ChevronRight aria-hidden="true" size={18} />
       </button>) : <p>{worksState === 'loading' ? 'Loading the shelves…' : 'Topics will appear here as works are published.'}</p>}
     </section>
-    {lead && <section className="rd-room-desk"><h2>On the desk</h2><ReaderWorkRow work={lead} ctx={phoneWorkRowCtx} /></section>}
   </>;
   const editionHome = <>
     {lead && worksState !== 'failed' ? <section className="rd-edition-lead" aria-labelledby="rd-edition-title">
       <p className="rd-kick">{lead.featured ? 'Featured' : 'Latest work'} · {lead.topic}</p>
-      <h1 id="rd-edition-title">{lead.title}</h1>
+      {/* The whole lead opens its work, like every row below it (owner, 23 Oct). */}
+      <h1 id="rd-edition-title"><button type="button" className="rd-edition-open" onClick={() => actions.openWork(lead)}>{lead.title}</button></h1>
       {lead.excerpt && <p className="rd-edition-deck">{lead.excerpt}</p>}
       <p className="rd-edition-byline">{lead.author?.name || curator.displayName}<span aria-hidden="true"> · </span>{formatWorkDate(lead.publishedAt)}<span aria-hidden="true"> · </span>{readingMinutes(lead)} min</p>
-      <button type="button" className="rd-edition-begin" aria-label="Begin reading" onClick={() => actions.openWork(lead)}><BookOpen size={20} aria-hidden="true" /></button>
     </section> : list([], worksState, { cursor: null })}
     {also.length > 0 && <section className="rd-edition-also"><h2>Also in this edition</h2>{also.map(work => <button type="button" key={work.id} onClick={() => actions.openWork(work)}>
       <small>{work.topic}</small><strong>{work.title}</strong><span>{readingMinutes(work)} min <ChevronRight size={16} aria-hidden="true" /></span>
     </button>)}</section>}
-    <section className="rd-edition-catalogue"><h2>Catalogue</h2>
-      <ReaderTopicIndex topics={topics} totalCount={works.length} activeTopic={nav.topic} onSelect={actions.setTopic} />
+    <section className="rd-edition-catalogue">
+      {/* A filter beside the title opens the phone's own picker, each topic
+          with its count (owner, 23 Oct). */}
+      <div className="rd-catalogue-head"><h2>Catalogue</h2>
+        {topics.length > 0 && <label className="rd-catalogue-filter">
+          <ListFilter size={16} aria-hidden="true" /><span>Filter</span>
+          <select aria-label="Filter the catalogue by topic" value={nav.topic} onChange={(event) => actions.setTopic(event.target.value)}>
+            <option value="all">All works ({works.length})</option>
+            {topics.map(topic => <option key={topic.topicKey} value={topic.topicKey}>{topic.topic} ({topic.count})</option>)}
+          </select>
+        </label>}
+      </div>
       {list(filteredWorks, worksState)}
     </section>
   </>;
@@ -99,7 +113,7 @@ export default function ReaderPhoneLayout({
     if (activeWork) return <ReaderView work={activeWork} resources={attachedResources} phoneReading
       resourcesLoading={resourcesState === 'loading'} onBack={actions.closeWork}
       onShare={activeWork.archivedAt ? null : actions.shareWork} onOpenResource={actions.openResource}
-      paperMode={paperMode} onTogglePaper={setPaperMode} onOpenProfile={actions.openProfile}
+      paperMode={paperMode} onTogglePaper={setPaperMode} onOpenProfile={actions.openProfile} verseTitle={verseTitle}
       onEdit={capabilities.canManageWorks ? actions.beginCompose : null} onFeature={capabilities.canManageWorks ? actions.featureWork : null}
       onArchive={capabilities.canManageWorks ? actions.requestArchive : null} onRestore={capabilities.canManageWorks ? actions.requestRestore : null}
       onDelete={capabilities.canManageWorks ? actions.requestDelete : null} onToggleSave={actions.toggleSave}
@@ -124,10 +138,15 @@ export default function ReaderPhoneLayout({
     data-reader-surface="true" data-reader-layout={layout} data-recipe="reader" data-field-reveal="contained"
     data-design-bound={resolvedDesignStyle ? 'true' : undefined} data-works-state={worksState}>
     <header className="rd-chrome">
-      <button type="button" className="rd-phone-exit" aria-label={atRoot ? 'Exit Verse to Rora' : 'Back'} onClick={back}><ArrowLeft size={20} aria-hidden="true" /></button>
+      {/* Every page but the home has a < before the title (owner, 25 Oct). */}
+      {!compose && (!atRoot || presentation.panelOrigin) && <ReaderPhoneBack label={!activeWork && presentation.panelOrigin ? 'Back to Command Panel' : 'Back'} onBack={activeWork ? actions.closeWork : goHome} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
+      {activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
+      {activeWork && !compose && capabilities.canManageWorks && <ReaderWorkOptions work={activeWork} onEdit={actions.beginCompose}
+        onFeature={actions.featureWork} onArchive={actions.requestArchive} onRestore={actions.requestRestore} onDelete={actions.requestDelete}
+        pending={activeMutationPending} />}
       <button type="button" className="rd-phone-menu" data-role="verse-command-launcher" aria-label="Open Verse menu"
-        onClick={() => verse.emitIntent({ type: 'OPEN_COMMAND_PANEL', from: 'ReaderFrame', payload: {} })}><Menu size={20} aria-hidden="true" /></button>
+        onClick={() => verse.emitIntent({ type: 'OPEN_COMMAND_PANEL', from: 'ReaderFrame', payload: {} })}><VerseCommandIcon /></button>
       {!room && <nav className="rd-nav" aria-label="Reader sections">
         <button type="button" onClick={goHome} aria-current={home ? 'page' : undefined}>Edition</button>
         {destinations.map(([key, label]) => <button key={key} type="button" aria-current={nav.section === key ? 'page' : undefined} onClick={() => actions.setSection(key)}>{label}</button>)}

@@ -1,0 +1,40 @@
+VERSE-B6S2 revision 2, server turn 1 (25 Oct), rora-Server. Base for comparisons: git archive 3dd4e7cb (server/verse-b6-s2 before this turn = R 9a2ca7cc + set 1).
+Env for vitest: SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key (inert).
+
+== New: tests/verseB6S2ResourceIntegrity.test.mjs (I, real router over memoryTables, storage/purge doubles)
+      Tests  63 passed (63)
+   negative control on base: 13 passed, 50 failed (the 13 are the controls: ordinary paths, member 403, detach, Work gate, intakes, widening)
+
+== New: tests/verseB6S2ContractFixtures.test.mjs (I, real router/serializers; fixtures byte-compared)
+      Tests  12 passed (12)
+
+== New: tests/verseB6S2ResourceIntegrityPgProof.mjs (I-PG, disposable postgres:17): 44/44; base 6/44. Full output: s2-cp03-resource-integrity-pgproof.txt
+
+== Whole backend vitest (json reporter)
+   after: 2576/2582 tests passed, 6 failed; 60/582 files not passing
+   base 3dd4e7cb: 2489/2495 tests passed, 6 failed; 61/573 files not passing
+   failing tests, identical on both sides: True
+     - tests/essentialScheduler.test.mjs :: durable leases, scheduled ticks, failure retry and restart operate with legal activation false
+     - tests/privacyResponse.test.mjs :: refuses a shared directory, symlink and excessive retention
+     - tests/privilegeStress.test.mjs :: privileged route stress harness step-up fallback pressure records success and failure run lifecycles
+     - tests/privilegeStress.test.mjs :: privileged route stress harness targeted session revocation pressure invalidates only selected sessions
+     - tests/runtimeControlsRealtime.test.mjs :: runtime admin controls apply from database on the next operation account bans are enforced on the next authenticated platform request
+     - tests/runtimeControlsRealtime.test.mjs :: runtime admin controls apply from database on the next operation account suspensions are enforced on the next authenticated platform request
+   new failing files: none; tests/legalRelease.test.mjs fails only on the base archive (ENOENT on docs/.../catalog.next.json, environmental)
+
+== Resource contract scripts (node), after vs base: identical failing sets
+   resourcePacksContract: Cross-Verse Resource Packs (XR-R1) contract — 56/56 passed
+   discoveryLoopResourcePackContract: Discovery Loop Resource Pack (Phase 4) contract — 24/29 passed
+   resourcePackFileBackedContract: Cross-Verse Resource Packs (XR-R2 file-backed) contract — 29/32 passed
+   collectionAtlasResourcePackContract: Collection Atlas Resource Pack (Phase 4) contract — 20/24 passed
+   verseResourcesContract: Verse Resources R1 core-backend contract — 129/131 passed
+   verseResourcePrivateStorageContract: 30 passed, 3 failed (same 3 on base: byte inspector refuses the fake upload bytes)
+
+== Command freeze
+Command Panel freeze (Phase 0a) — 9603/9603 passed
+
+== commandPanelPhase4.contract.mjs: aborts on BOTH sides at the same assertion (/storedBytes: cleanupComplete ? "deleted" : .../). Classified: obsolete source-text assertion; deleteResource's removal block now reads cleanup.completed / bytesDisposition (verseResourceService.js deleteResource). Not renamed PASS.
+
+== Legal: node scripts/checkLegalRelease.mjs
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+   (4 inherited issues; activationAllowed=false). tests/legalArtifactGuard.test.mjs (node --test): 2/2

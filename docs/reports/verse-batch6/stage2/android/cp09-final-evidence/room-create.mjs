@@ -1,0 +1,2 @@
+import {step,button,prefix,cap,back,text,tap} from './flow.mjs';
+text('document.querySelector("input[aria-label=Name]")','Synthetic private room');back();text('document.querySelector("input[aria-label=Topic]")','Private fixture discussion');back();tap('document.querySelector("input[type=checkbox]")');button('Create room');cap('row121-saved');back();prefix('Synthetic private room');cap('row121-fresh');back();button('Create channel');cap('row124-126-entry');

@@ -1,0 +1,82 @@
+{
+  "contract": "C6-S2-RES-MANAGED",
+  "case": "The owner's library: managed images are not listed; `managedBy` is null on every row.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "resources": [
+      {
+        "id": "00000000-0000-4000-8000-0000000000a2",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "pdf",
+        "title": "Visitor guide",
+        "description": null,
+        "url": null,
+        "visibility": "public",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {},
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-21T09:00:00.000Z",
+        "updatedAt": "2026-10-21T09:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "storage": {
+          "bucket": "rora-media",
+          "objectKey": "verse/61/resources/guide.pdf",
+          "publicUrl": "https://api.rora.test/media/v1/o/MXxtfHZlcnNlLzYxL3Jlc291cmNlcy9ndWlkZS5wZGY.NM7NaYZWM7C84-LWwCgJBg.pdf",
+          "accessMode": "public",
+          "isPrivate": false,
+          "mimeType": "application/pdf",
+          "sizeBytes": 52144,
+          "originalFilename": "guide.pdf",
+          "publicSafe": true
+        },
+        "effectiveVisibility": "public",
+        "viewerCanManage": true
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000a1",
+        "verseId": 61,
+        "recipeInstanceId": null,
+        "resourceType": "text",
+        "title": "Community guidelines",
+        "description": null,
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "clean",
+        "metadata": {
+          "body": "Be kind."
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-20T09:00:00.000Z",
+        "updatedAt": "2026-10-20T09:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "effectiveVisibility": "members",
+        "viewerCanManage": true
+      }
+    ],
+    "nextCursor": null,
+    "meta": {
+      "countKind": "loaded",
+      "loaded": 2,
+      "pageSize": 50
+    },
+    "pendingMine": [],
+    "viewer": {
+      "isMember": true,
+      "role": "owner",
+      "subaccountId": 9701,
+      "canManage": true,
+      "canCreate": true
+    }
+  }
+}

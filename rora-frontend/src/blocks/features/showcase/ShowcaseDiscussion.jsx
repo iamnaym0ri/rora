@@ -64,8 +64,10 @@ export function ShowcaseDiscussionComment({ comment, canReply, onReply, onBeginE
   );
 }
 
-export default function ShowcaseDiscussion({ coordinate, notice = "" }) {
-  return <NativeWorkDiscussion coordinate={coordinate} notice={notice} iconButtons renderComment={(comment, props) => (
+// `sheet` (phones): the discussion board opens over the work as a half
+// sheet, like Reader's, from the work's discussion circle.
+export default function ShowcaseDiscussion({ coordinate, notice = "", sheet }) {
+  return <NativeWorkDiscussion coordinate={coordinate} notice={notice} iconButtons sheet={sheet} renderComment={(comment, props) => (
     <ul className="sw-cmts"><ShowcaseDiscussionComment comment={comment} isReply={Boolean(comment.parentId)} canReply={Boolean(props.onReply)} {...props} iconButtons /></ul>
   )} />;
 }

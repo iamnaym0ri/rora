@@ -1,0 +1,43 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T04:24:01.041Z",
+  "ok": true,
+  "pid": "31689",
+  "value": {
+    "route": "/verse/71",
+    "active": "<body>\n    <div id=\"root\"><div class=\"cp-review-controls\"><details><summary>CP-06/07 isolated fixture</summary><a href=\"?recipe=channel_hub&amp;page=overview\" style=\"display: inline-block; padding: 12px;\">overview </a><a href=\"?recipe=channel_hub&amp;page=insights\" style=\"display: inline-block; padding: 12px;\">insights </a><a href=\"?recipe=channel_hub&amp;page=diagnostics\" style=\"display: inline-b",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nOverview\nOverview\n\nYour Verse at a glance.\n\nNeeds your attention\nReports needing you\n1\nChannel requests waiting\n1\nSetup steps left\n2\nIn this Verse\n0\nCHANNELS\n3\nMESSAGES\n1\nROOMS\n1\nREPORTS NEEDING YOU\n1\nCHANNEL REQUESTS WAITING\nOct 26, 2026, 4:00 AM\nLAST TIME SOMETHING HAPPENED\n3\nPEOPLE HERE\nCreate\nCreate room\nCreate channel\nManage\nResources\nContent and identity\nMembers\nAbout\nComments on Main\n\nApplies to comments on this Verse’s posts in Rora Main. Reader and Showcase discussions keep their own access rules.\n\nRequire Verse membership\n\nMain comments still follow the post’s audience. Your change was not applied.\n\nSettings\nPinned\nOpen rules / pinned\nPick a room first.",
+    "requests": [
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "url": "/rora/main/verses/71/engagement-settings",
+        "method": "get"
+      },
+      {
+        "url": "/rora/main/verses/71/engagement-settings",
+        "method": "get"
+      },
+      {
+        "url": "/rora/main/verses/71/engagement-settings",
+        "method": "patch",
+        "body": {
+          "commentsMembersOnly": true
+        }
+      },
+      {
+        "url": "/rora/main/verses/71/engagement-settings",
+        "method": "get"
+      }
+    ],
+    "overflow": false
+  }
+}

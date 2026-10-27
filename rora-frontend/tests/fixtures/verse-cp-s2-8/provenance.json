@@ -1,0 +1,22 @@
+{
+  "source": "fb33769f644258913637b24703deca2ccea73210",
+  "deployed": false,
+  "files": [
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/health.summary.stale.json",
+      "sha256": "f9b0cf972566d82840ebb58a4c00be8f36ad31040c879e5d0b9bbc273edaf3aa"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/health.summary.outage.json",
+      "sha256": "d860d9531d283f43cf096f7fa8e4e23c0d1fa84bc4444dbac2622b96cce5a3b0"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/resources.list.pending-unavailable.json",
+      "sha256": "30f3e154a7c18219d479df8a3ad738ade9aead1f6055d2472b097415c15cfac0"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/roles.removal-unavailable.json",
+      "sha256": "88de8dcf0fb0213f3837727f01d7a650760ed3d2fddb071209bfc3b622468ce7"
+    }
+  ]
+}

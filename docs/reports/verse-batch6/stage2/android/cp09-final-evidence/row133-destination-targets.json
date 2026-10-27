@@ -1,0 +1,18 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T10:34:18.112Z",
+  "ok": true,
+  "pid": "6542",
+  "value": {
+    "route": "/verse/gallery-homerail-whitecube-owner-v2",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [],
+    "below44": [],
+    "below48": []
+  }
+}

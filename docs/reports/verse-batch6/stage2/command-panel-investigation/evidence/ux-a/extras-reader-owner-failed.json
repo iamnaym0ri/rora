@@ -1,0 +1,363 @@
+[
+  {
+    "name": "service-layer-overview",
+    "text": "Rora is temporarily unavailable\n\nWe’re having trouble on our side. Please try again shortly.\n\nTry again\nClose",
+    "buttons": [
+      "Try again",
+      "Close"
+    ]
+  },
+  {
+    "name": "reader-owner-verse-home-failed",
+    "covered": true,
+    "heading": "Verse Home",
+    "scrollHeight": 904,
+    "clientHeight": 723,
+    "screens": 1.25,
+    "words": 72,
+    "cards": 2,
+    "metricCardWidths": [],
+    "fonts": {
+      "Inter 20px 600": 1,
+      "Inter 28px 600": 1,
+      "Inter 14px 400": 2,
+      "Inter 14px 600": 1,
+      "Inter 14px 500": 5,
+      "JetBrains Mono 12px 400": 5
+    },
+    "smallCount": 5,
+    "small": [
+      "12px JetBrains Mono: Manage shared Verse materials: links, text notes, and files (private signed-access or publ",
+      "12px JetBrains Mono: Open the work composer to publish an essay, paper, note, or archive record.",
+      "12px JetBrains Mono: moderation",
+      "12px JetBrains Mono: design",
+      "12px JetBrains Mono: Walk the first-run steps for your Reader archive."
+    ],
+    "monoCount": 5,
+    "mono": [
+      "12px: Manage shared Verse materials: links, text notes, and files (private signed-access or publ",
+      "12px: Open the work composer to publish an essay, paper, note, or archive record.",
+      "12px: moderation",
+      "12px: design",
+      "12px: Walk the first-run steps for your Reader archive."
+    ],
+    "upper": [],
+    "interactiveCount": 7,
+    "under44": [
+      {
+        "tag": "input:checkbox",
+        "name": "on",
+        "w": 18,
+        "h": 18
+      }
+    ],
+    "interactive": [
+      {
+        "tag": "button:button",
+        "name": "Try again",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "tag": "button:button",
+        "name": "Open resource library Manage shared Verse materials: links, ",
+        "w": 314,
+        "h": 99
+      },
+      {
+        "tag": "button:button",
+        "name": "Publish a new work Open the work composer to publish an essa",
+        "w": 314,
+        "h": 83
+      },
+      {
+        "tag": "button:button",
+        "name": "Report this archive moderation",
+        "w": 314,
+        "h": 66
+      },
+      {
+        "tag": "button:button",
+        "name": "Customize design design",
+        "w": 314,
+        "h": 66
+      },
+      {
+        "tag": "button:button",
+        "name": "Open setup checklist Walk the first-run steps for your Reade",
+        "w": 314,
+        "h": 83
+      },
+      {
+        "tag": "input:checkbox",
+        "name": "on",
+        "w": 18,
+        "h": 18
+      }
+    ],
+    "clipped": [],
+    "outside": [],
+    "notes": [
+      "Manage shared Verse materials: links, text notes, and files (private signed-access or public).",
+      "Open the work composer to publish an essay, paper, note, or archive record.",
+      "moderation",
+      "design",
+      "Walk the first-run steps for your Reader archive."
+    ],
+    "text": "Verse Home\nCouldn't load this\nThis information could not be loaded. Try again in a moment.\nQuick Access\nOpen resource library\nManage shared Verse materials: links, text notes, and files (private signed-access or public).\nPublish a new work\nOpen the work composer to publish an essay, paper, note, or archive record.\nReport this archive\nmoderation\nCustomize design\ndesign\nOpen setup checklist\nWalk the first-run steps for your Reader archive.\nComments: members only"
+  },
+  {
+    "name": "service-layer-insights",
+    "text": "Rora is temporarily unavailable\n\nWe’re having trouble on our side. Please try again shortly.\n\nTry again\nClose",
+    "buttons": [
+      "Try again",
+      "Close"
+    ]
+  },
+  {
+    "name": "reader-owner-insights-failed",
+    "covered": true,
+    "heading": "Insights",
+    "scrollHeight": 723,
+    "clientHeight": 723,
+    "screens": 1,
+    "words": 28,
+    "cards": 0,
+    "metricCardWidths": [],
+    "fonts": {
+      "Inter 20px 600": 1,
+      "JetBrains Mono 12px 400": 1,
+      "Inter 28px 600": 1,
+      "Inter 14px 400": 1
+    },
+    "smallCount": 1,
+    "small": [
+      "12px JetBrains Mono: History window"
+    ],
+    "monoCount": 1,
+    "mono": [
+      "12px: History window"
+    ],
+    "upper": [
+      "History window"
+    ],
+    "interactiveCount": 3,
+    "under44": [],
+    "interactive": [
+      {
+        "tag": "select:select-one",
+        "name": "Last 24 hours Last 7 days Last 30 days Retained history",
+        "w": 204,
+        "h": 44
+      },
+      {
+        "tag": "button:button",
+        "name": "Refresh readings",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "tag": "button:button",
+        "name": "Try again",
+        "w": 44,
+        "h": 44
+      }
+    ],
+    "clipped": [],
+    "outside": [],
+    "notes": [],
+    "text": "Insights\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nCouldn't load this\nThis information could not be loaded. Try again in a moment."
+  },
+  {
+    "name": "service-layer-logs",
+    "text": "Rora is temporarily unavailable\n\nWe’re having trouble on our side. Please try again shortly.\n\nTry again\nClose",
+    "buttons": [
+      "Try again",
+      "Close"
+    ]
+  },
+  {
+    "name": "reader-owner-logs-failed",
+    "covered": true,
+    "heading": "Verse Logs",
+    "scrollHeight": 723,
+    "clientHeight": 723,
+    "screens": 1,
+    "words": 43,
+    "cards": 1,
+    "metricCardWidths": [],
+    "fonts": {
+      "Inter 20px 600": 1,
+      "Inter 14px 600": 1,
+      "JetBrains Mono 12px 400": 2,
+      "ui-monospace 12px 500": 1
+    },
+    "smallCount": 3,
+    "small": [
+      "12px JetBrains Mono: Recorded control audit entries for this Verse. Runtime errors, ordinary member activity, a",
+      "12px JetBrains Mono: Owner audit read failed: relation \"verse_owner_audit_events\" does not exist",
+      "12px ui-monospace: Retry"
+    ],
+    "monoCount": 3,
+    "mono": [
+      "12px: Recorded control audit entries for this Verse. Runtime errors, ordinary member activity, a",
+      "12px: Owner audit read failed: relation \"verse_owner_audit_events\" does not exist",
+      "12px: Retry"
+    ],
+    "upper": [
+      "Retry"
+    ],
+    "interactiveCount": 1,
+    "under44": [],
+    "interactive": [
+      {
+        "tag": "button:button",
+        "name": "RETRY",
+        "w": 68,
+        "h": 44
+      }
+    ],
+    "clipped": [],
+    "outside": [],
+    "notes": [
+      "Recorded control audit entries for this Verse. Runtime errors, ordinary member activity, and events that were not written to this audit stream are not included.",
+      "Owner audit read failed: relation \"verse_owner_audit_events\" does not existRETRY"
+    ],
+    "text": "Verse Logs\nWhat you and your moderators have done\nRecorded control audit entries for this Verse. Runtime errors, ordinary member activity, and events that were not written to this audit stream are not included.\nOwner audit read failed: relation \"verse_owner_audit_events\" does not existRETRY"
+  },
+  {
+    "name": "service-layer-analytics",
+    "text": "Rora is temporarily unavailable\n\nWe’re having trouble on our side. Please try again shortly.\n\nTry again\nClose",
+    "buttons": [
+      "Try again",
+      "Close"
+    ]
+  },
+  {
+    "name": "reader-owner-analytics-failed",
+    "covered": true,
+    "heading": "Analytics",
+    "scrollHeight": 723,
+    "clientHeight": 723,
+    "screens": 1,
+    "words": 43,
+    "cards": 0,
+    "metricCardWidths": [],
+    "fonts": {
+      "Inter 20px 600": 1,
+      "JetBrains Mono 12px 400": 1,
+      "Inter 28px 600": 2,
+      "Inter 14px 400": 2,
+      "Inter 14px 600": 1
+    },
+    "smallCount": 1,
+    "small": [
+      "12px JetBrains Mono: History window"
+    ],
+    "monoCount": 1,
+    "mono": [
+      "12px: History window"
+    ],
+    "upper": [
+      "History window"
+    ],
+    "interactiveCount": 4,
+    "under44": [],
+    "interactive": [
+      {
+        "tag": "select:select-one",
+        "name": "Last 24 hours Last 7 days Last 30 days Retained history",
+        "w": 204,
+        "h": 44
+      },
+      {
+        "tag": "button:button",
+        "name": "Refresh readings",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "tag": "button:button",
+        "name": "Try again",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "tag": "button:button",
+        "name": "Try again",
+        "w": 44,
+        "h": 44
+      }
+    ],
+    "clipped": [],
+    "outside": [],
+    "notes": [],
+    "text": "Analytics\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nCouldn't load this\nThis information could not be loaded. Try again in a moment.\nAdd-ons\nCouldn't load this\nThis information could not be loaded. Try again in a moment."
+  },
+  {
+    "name": "service-layer-diagnostics",
+    "text": "Rora is temporarily unavailable\n\nWe’re having trouble on our side. Please try again shortly.\n\nTry again\nClose",
+    "buttons": [
+      "Try again",
+      "Close"
+    ]
+  },
+  {
+    "name": "reader-owner-diagnostics-failed",
+    "covered": true,
+    "heading": "Diagnostics",
+    "scrollHeight": 723,
+    "clientHeight": 723,
+    "screens": 1,
+    "words": 42,
+    "cards": 0,
+    "metricCardWidths": [],
+    "fonts": {
+      "Inter 20px 600": 1,
+      "JetBrains Mono 12px 400": 2,
+      "Inter 28px 600": 1,
+      "Inter 14px 400": 1
+    },
+    "smallCount": 2,
+    "small": [
+      "12px JetBrains Mono: See what is working, what needs attention, and what has not been checked yet.",
+      "12px JetBrains Mono: History window"
+    ],
+    "monoCount": 2,
+    "mono": [
+      "12px: See what is working, what needs attention, and what has not been checked yet.",
+      "12px: History window"
+    ],
+    "upper": [
+      "History window"
+    ],
+    "interactiveCount": 3,
+    "under44": [],
+    "interactive": [
+      {
+        "tag": "select:select-one",
+        "name": "Last 24 hours Last 7 days Last 30 days Retained history",
+        "w": 204,
+        "h": 44
+      },
+      {
+        "tag": "button:button",
+        "name": "Refresh readings",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "tag": "button:button",
+        "name": "Try again",
+        "w": 44,
+        "h": 44
+      }
+    ],
+    "clipped": [],
+    "outside": [],
+    "notes": [
+      "See what is working, what needs attention, and what has not been checked yet."
+    ],
+    "text": "Diagnostics\nSee what is working, what needs attention, and what has not been checked yet.\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nCouldn't load this\nThis information could not be loaded. Try again in a moment."
+  }
+]

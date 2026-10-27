@@ -1,0 +1,13 @@
+{
+  "contract": "C6-S2-RES-RESERVED",
+  "case": "A create that tries to set a server-owned metadata key.",
+  "resultState": "refused_invalid",
+  "status": 422,
+  "body": {
+    "error": "metadata.authority is set by Rora and can't be supplied",
+    "code": "RESERVED_RESOURCE_METADATA",
+    "details": {
+      "key": "authority"
+    }
+  }
+}

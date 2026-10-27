@@ -1,3 +1,8 @@
+import { useCommandPageBack } from '../../commands/pages/commandPageGuard.js';
+import useCommandOperation from '../../commands/pages/useCommandOperation.js';
+import { notifyResourceChanged } from '../../commands/resourceLifecycle.js';
+import { CommandTaskPage } from '../../commands/pages/CommandTaskPage.jsx';
+import { commandOutcome } from '../../commands/commandOutcome.js';
 // CROSS-VERSE RESOURCE PACKS — XR-R1 Command Panel import surface.
 //
 // A focused panel rendered INSIDE the Resource Library (not a separate Pack
@@ -10,7 +15,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
-  ArrowLeft,
+  ChevronLeft,
   CheckCircle2,
   Download,
   File as FileIcon,
@@ -49,6 +54,8 @@ export default function CommandPanelResourcePacksPanel({ onClose, onImported }) 
   const [status, setStatus] = useState("loading");
   const [notice, setNotice] = useState("");
   const [packs, setPacks] = useState([]);
+  const [withheld, setWithheld] = useState(0);
+  const op = useCommandOperation(`verse:${verseId}:resource-pack`);
   const [selectedSlug, setSelectedSlug] = useState(null);
   const [preview, setPreview] = useState(null);
   const [previewStatus, setPreviewStatus] = useState("idle");
@@ -67,6 +74,7 @@ export default function CommandPanelResourcePacksPanel({ onClose, onImported }) 
     try {
       const data = await resourcePacksClient.listPacks(verseId);
       setPacks(Array.isArray(data.packs) ? data.packs : []);
+      setWithheld(Number(data.withheldIncompatible) || 0);
       setStatus("ready");
     } catch (error) {
       const info = resourcePackErrorInfo(error);
@@ -112,12 +120,29 @@ export default function CommandPanelResourcePacksPanel({ onClose, onImported }) 
     setPreviewStatus("idle");
   };
 
+  const back = () => { if (!busy) { if (selectedSlug) backToList(); else onClose(); } };
+  useCommandPageBack(true, back);
+  const checkImport = async () => {
+    const pending = op.current(); if (!pending || busy) return;
+    setBusy(true);
+    try {
+      const current = await resourcePacksClient.previewPack(verseId, pending.slug, { mode: pending.body.mode });
+      if (current?.alreadyImported === true) { await op.settle(pending.operationId); setNotice('This pack is in the library.'); await loadPacks(); await onImported?.(); notifyResourceChanged([]); }
+      else setNotice('The previous import is still unconfirmed. Nothing was resent.');
+    } catch { setNotice('The import could not be checked. Nothing was resent.'); }
+    finally { setBusy(false); }
+  };
   const onImport = async () => {
-    if (!selectedSlug || busy || !preview?.canImport) return;
+    if (!selectedSlug || busy || op.current() || !preview?.canImport) return;
     setBusy(true);
     setNotice("");
     try {
+      if (!await op.begin({ slug: selectedSlug, body: { mode } })) throw new Error('unconfirmed');
       const result = await resourcePacksClient.importPack(verseId, selectedSlug, { mode });
+      if (!op.live()) return;
+      if (!(result?.ok || result?.alreadyImported || Array.isArray(result?.createdResources))) throw new Error('unconfirmed');
+      await op.settle();
+      notifyResourceChanged(result?.changedScopes || []);
       const summary = {
         alreadyImported: result?.alreadyImported === true,
         resourceCount: Array.isArray(result?.createdResources) ? result.createdResources.length : (result?.summary?.resourceCount || 0),
@@ -130,8 +155,9 @@ export default function CommandPanelResourcePacksPanel({ onClose, onImported }) 
       await loadPacks();
       await loadPreview(selectedSlug, mode);
       setImportResult(summary);
-      if (typeof onImported === "function") onImported();
+      if (typeof onImported === "function") await onImported(result);
     } catch (error) {
+      if (commandOutcome({ error }).outcomeState !== "uncertain") await op.settle();
       setNotice(resourcePackErrorInfo(error).message);
     } finally {
       setBusy(false);
@@ -139,7 +165,9 @@ export default function CommandPanelResourcePacksPanel({ onClose, onImported }) 
   };
 
   return (
-    <div className="v-command-panel-resource-packs" data-role="resource-packs-panel">
+    <CommandTaskPage title="Starter packs" onBack={back} data-role="resource-packs-panel" data-cp-owned-dirty="true">
+      {op.pending && <div role="status"><p>An import is unconfirmed.</p><button disabled={busy} onClick={checkImport}>Check import</button></div>}
+      {notice && status === 'ready' && <p role="status">{notice}</p>}
       <div className="v-command-panel-resource-packs-head">
         <span className="v-command-panel-resource-type-icon" aria-hidden="true"><Package size={18} strokeWidth={2} /></span>
         <strong>Import starter pack</strong>
@@ -173,7 +201,7 @@ export default function CommandPanelResourcePacksPanel({ onClose, onImported }) 
         <div className="v-command-panel-resource-packs-list" data-role="resource-packs-list">
           {packs.length === 0 && (
             <div className="v-command-panel-resources-state" data-role="resource-packs-empty">
-              <strong>No starter packs available.</strong>
+              <strong>{withheld ? "No compatible starter packs for this Verse." : "No starter packs available."}</strong>
               <span>Official packs compatible with this Verse will appear here.</span>
             </div>
           )}
@@ -209,7 +237,7 @@ export default function CommandPanelResourcePacksPanel({ onClose, onImported }) 
         <div className="v-command-panel-resource-pack-preview" data-role="resource-pack-preview" data-pack-slug={selectedSlug}>
           <div className="v-command-panel-resource-pack-preview-head">
             <button type="button" className="v-command-panel-resource-iconbtn" onClick={backToList} data-role="resource-pack-back">
-              <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" /> All packs
+              <ChevronLeft size={14} strokeWidth={2} aria-hidden="true" /> All packs
             </button>
           </div>
 
@@ -253,7 +281,7 @@ export default function CommandPanelResourcePacksPanel({ onClose, onImported }) 
               {!preview.compatible && (
                 <div className="v-command-panel-resource-warning" data-role="resource-pack-incompatible" data-tone="warning">
                   {preview.compatibilityReason || "This pack is not compatible with this Verse's recipe."}
-                  {mode !== "library_only" && " Switch to Library only to import into the Verse Library anyway."}
+
                 </div>
               )}
 
@@ -332,7 +360,7 @@ export default function CommandPanelResourcePacksPanel({ onClose, onImported }) 
                   className="v-command-panel-resource-btn primary"
                   data-role="resource-pack-import"
                   onClick={onImport}
-                  disabled={busy || !preview.canImport}
+                  disabled={busy || !!op.pending || !preview.canImport}
                   title={preview.blockedReason || "Import this pack"}
                 >
                   <Download size={14} strokeWidth={2} aria-hidden="true" />
@@ -346,6 +374,6 @@ export default function CommandPanelResourcePacksPanel({ onClose, onImported }) 
           )}
         </div>
       )}
-    </div>
+    </CommandTaskPage>
   );
 }

@@ -1,0 +1,241 @@
+{
+ "startedAt": "2026-10-25T23:29:16.935Z",
+ "readOnly": "on",
+ "result": {
+  "privileges": {
+   "label": "S3 table privileges",
+   "ok": true,
+   "rows": [
+    {
+     "table_name": "platform_heartbeats",
+     "role": "anon",
+     "can_insert": false,
+     "can_select": false
+    },
+    {
+     "table_name": "platform_heartbeats",
+     "role": "authenticated",
+     "can_insert": false,
+     "can_select": false
+    },
+    {
+     "table_name": "platform_heartbeats",
+     "role": "authenticator",
+     "can_insert": false,
+     "can_select": false
+    },
+    {
+     "table_name": "platform_heartbeats",
+     "role": "service_role",
+     "can_insert": true,
+     "can_select": true
+    },
+    {
+     "table_name": "platform_probe_observations",
+     "role": "anon",
+     "can_insert": false,
+     "can_select": false
+    },
+    {
+     "table_name": "platform_probe_observations",
+     "role": "authenticated",
+     "can_insert": false,
+     "can_select": false
+    },
+    {
+     "table_name": "platform_probe_observations",
+     "role": "authenticator",
+     "can_insert": false,
+     "can_select": false
+    },
+    {
+     "table_name": "platform_probe_observations",
+     "role": "service_role",
+     "can_insert": true,
+     "can_select": true
+    },
+    {
+     "table_name": "verse_operational_rollups",
+     "role": "anon",
+     "can_insert": false,
+     "can_select": false
+    },
+    {
+     "table_name": "verse_operational_rollups",
+     "role": "authenticated",
+     "can_insert": false,
+     "can_select": false
+    },
+    {
+     "table_name": "verse_operational_rollups",
+     "role": "authenticator",
+     "can_insert": false,
+     "can_select": false
+    },
+    {
+     "table_name": "verse_operational_rollups",
+     "role": "service_role",
+     "can_insert": true,
+     "can_select": true
+    }
+   ],
+   "rowCount": 12
+  },
+  "rls": {
+   "label": "S3 RLS and policies",
+   "ok": true,
+   "rows": [
+    {
+     "relname": "platform_heartbeats",
+     "rls": true,
+     "forced": false,
+     "policies": 0,
+     "owner": "postgres"
+    },
+    {
+     "relname": "platform_probe_observations",
+     "rls": true,
+     "forced": false,
+     "policies": 0,
+     "owner": "postgres"
+    }
+   ],
+   "rowCount": 2
+  },
+  "constraints": {
+   "label": "S3 unique keys (the upsert's ON CONFLICT target)",
+   "ok": true,
+   "rows": [
+    {
+     "rel": "platform_heartbeats",
+     "contype": "c",
+     "def": "CHECK ((writer_id ~ '^[a-z0-9][a-z0-9_.:-]{0,79}$'::text))"
+    },
+    {
+     "rel": "platform_heartbeats",
+     "contype": "c",
+     "def": "CHECK (((release_id IS NULL) OR (release_id ~ '^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,79}$'::text)))"
+    },
+    {
+     "rel": "platform_heartbeats",
+     "contype": "c",
+     "def": "CHECK ((retain_until > tick_at))"
+    },
+    {
+     "rel": "platform_heartbeats",
+     "contype": "c",
+     "def": "CHECK ((((EXTRACT(epoch FROM tick_at))::bigint % (cadence_seconds)::bigint) = 0))"
+    },
+    {
+     "rel": "platform_heartbeats",
+     "contype": "c",
+     "def": "CHECK (((cadence_seconds >= 30) AND (cadence_seconds <= 3600)))"
+    },
+    {
+     "rel": "platform_heartbeats",
+     "contype": "p",
+     "def": "PRIMARY KEY (tick_at, writer_id)"
+    },
+    {
+     "rel": "platform_probe_observations",
+     "contype": "c",
+     "def": "CHECK ((retain_until > tick_at))"
+    },
+    {
+     "rel": "platform_probe_observations",
+     "contype": "c",
+     "def": "CHECK ((((EXTRACT(epoch FROM tick_at))::bigint % (cadence_seconds)::bigint) = 0))"
+    },
+    {
+     "rel": "platform_probe_observations",
+     "contype": "c",
+     "def": "CHECK ((writer_id ~ '^[a-z0-9][a-z0-9_.:-]{0,79}$'::text))"
+    },
+    {
+     "rel": "platform_probe_observations",
+     "contype": "c",
+     "def": "CHECK ((outcome = ANY (ARRAY['available'::text, 'degraded'::text, 'unavailable'::text])))"
+    },
+    {
+     "rel": "platform_probe_observations",
+     "contype": "c",
+     "def": "CHECK (((cadence_seconds >= 30) AND (cadence_seconds <= 3600)))"
+    },
+    {
+     "rel": "platform_probe_observations",
+     "contype": "c",
+     "def": "CHECK ((probe_key ~ '^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$'::text))"
+    },
+    {
+     "rel": "platform_probe_observations",
+     "contype": "c",
+     "def": "CHECK (((latency_ms IS NULL) OR (latency_ms >= 0)))"
+    },
+    {
+     "rel": "platform_probe_observations",
+     "contype": "c",
+     "def": "CHECK ((((outcome = 'available'::text) AND (reason IS NULL)) OR ((outcome <> 'available'::text) AND (reason IS NOT NULL) AND ((length(reason) >= 1) AND (length(reason) <= 80)))))"
+    },
+    {
+     "rel": "platform_probe_observations",
+     "contype": "c",
+     "def": "CHECK (((release_id IS NULL) OR (release_id ~ '^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,79}$'::text)))"
+    },
+    {
+     "rel": "platform_probe_observations",
+     "contype": "p",
+     "def": "PRIMARY KEY (probe_key, tick_at, writer_id)"
+    }
+   ],
+   "rowCount": 16
+  },
+  "indexes": {
+   "label": "S3 indexes",
+   "ok": true,
+   "rows": [
+    {
+     "tablename": "platform_heartbeats",
+     "indexname": "platform_heartbeats_pkey",
+     "indexdef": "CREATE UNIQUE INDEX platform_heartbeats_pkey ON public.platform_heartbeats USING btree (tick_at, writer_id)"
+    },
+    {
+     "tablename": "platform_heartbeats",
+     "indexname": "platform_heartbeats_retention_idx",
+     "indexdef": "CREATE INDEX platform_heartbeats_retention_idx ON public.platform_heartbeats USING btree (retain_until)"
+    },
+    {
+     "tablename": "platform_heartbeats",
+     "indexname": "platform_heartbeats_tick_idx",
+     "indexdef": "CREATE INDEX platform_heartbeats_tick_idx ON public.platform_heartbeats USING btree (tick_at DESC)"
+    },
+    {
+     "tablename": "platform_probe_observations",
+     "indexname": "platform_probe_observations_latest_idx",
+     "indexdef": "CREATE INDEX platform_probe_observations_latest_idx ON public.platform_probe_observations USING btree (probe_key, tick_at DESC)"
+    },
+    {
+     "tablename": "platform_probe_observations",
+     "indexname": "platform_probe_observations_pkey",
+     "indexdef": "CREATE UNIQUE INDEX platform_probe_observations_pkey ON public.platform_probe_observations USING btree (probe_key, tick_at, writer_id)"
+    },
+    {
+     "tablename": "platform_probe_observations",
+     "indexname": "platform_probe_observations_retention_idx",
+     "indexdef": "CREATE INDEX platform_probe_observations_retention_idx ON public.platform_probe_observations USING btree (retain_until)"
+    }
+   ],
+   "rowCount": 6
+  },
+  "triggers": {
+   "label": "S3 triggers",
+   "ok": true,
+   "rows": [],
+   "rowCount": 0
+  },
+  "sessions": {
+   "label": "S3 backend sessions by application (counts only)",
+   "ok": true,
+   "note": "read during the run; omitted here (infrastructure role names, not needed for the S3 diagnosis)"
+  }
+ }
+}

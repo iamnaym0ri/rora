@@ -1,0 +1,2504 @@
+{
+ "startedAt": "2026-10-25T23:28:06.764Z",
+ "readOnly": "on",
+ "result": {
+  "R0_named": {
+   "label": "resolve the named Verses",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": 183,
+     "name": "MyArchive",
+     "recipe": "reader",
+     "status": "active",
+     "owner_user_id": "28"
+    },
+    {
+     "verse_id": 195,
+     "name": "caser",
+     "recipe": "showcase_wall",
+     "status": "active",
+     "owner_user_id": "28"
+    },
+    {
+     "verse_id": 211,
+     "name": "Another Lay",
+     "recipe": "channel_hub",
+     "status": "active",
+     "owner_user_id": "28"
+    },
+    {
+     "verse_id": 212,
+     "name": "Reader Alt layout",
+     "recipe": "reader",
+     "status": "active",
+     "owner_user_id": "28"
+    },
+    {
+     "verse_id": 214,
+     "name": "shower",
+     "recipe": "showcase_wall",
+     "status": "active",
+     "owner_user_id": "28"
+    },
+    {
+     "verse_id": 215,
+     "name": "anShow",
+     "recipe": "showcase_wall",
+     "status": "active",
+     "owner_user_id": "28"
+    },
+    {
+     "verse_id": 299,
+     "name": "my beautiful verse",
+     "recipe": "showcase_wall",
+     "status": "active",
+     "owner_user_id": "28"
+    },
+    {
+     "verse_id": 302,
+     "name": "MY HANGOUT SPOT",
+     "recipe": "channel_hub",
+     "status": "active",
+     "owner_user_id": "28"
+    },
+    {
+     "verse_id": 303,
+     "name": "MY LIBLARY",
+     "recipe": "reader",
+     "status": "active",
+     "owner_user_id": "28"
+    },
+    {
+     "verse_id": 306,
+     "name": "Artwork",
+     "recipe": "showcase_wall",
+     "status": "active",
+     "owner_user_id": "28"
+    },
+    {
+     "verse_id": 313,
+     "name": "BroadR",
+     "recipe": "reader",
+     "status": "active",
+     "owner_user_id": "30"
+    }
+   ],
+   "rowCount": 11
+  },
+  "S1_panel_contract": {
+   "label": "S1 stored panel contract per live Verse",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": 151,
+     "name": "chatC",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 152,
+     "name": "myV",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 153,
+     "name": "SecV",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 154,
+     "name": "cvx",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 158,
+     "name": "Verse",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 183,
+     "name": "MyArchive",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 189,
+     "name": "ggg",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 190,
+     "name": "arch",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 195,
+     "name": "caser",
+     "recipe": "showcase_wall",
+     "contract_version": "2",
+     "controls_with_surfaces": 1
+    },
+    {
+     "verse_id": 209,
+     "name": "new channel",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 210,
+     "name": "Diff Layout",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 211,
+     "name": "Another Lay",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 212,
+     "name": "Reader Alt layout",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 213,
+     "name": "Anotherr R",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 214,
+     "name": "shower",
+     "recipe": "showcase_wall",
+     "contract_version": "2",
+     "controls_with_surfaces": 1
+    },
+    {
+     "verse_id": 215,
+     "name": "anShow",
+     "recipe": "showcase_wall",
+     "contract_version": "2",
+     "controls_with_surfaces": 1
+    },
+    {
+     "verse_id": 216,
+     "name": "Food Medicine",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 218,
+     "name": "The Salt Line",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 219,
+     "name": "Quiet Machines",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 220,
+     "name": "The Long Field",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 227,
+     "name": "The Salt Line",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 228,
+     "name": "Quiet Machines",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 229,
+     "name": "The Long Field",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 230,
+     "name": "Kitchen Table",
+     "recipe": "showcase_wall",
+     "contract_version": "2",
+     "controls_with_surfaces": 1
+    },
+    {
+     "verse_id": 231,
+     "name": "Cast and Weld",
+     "recipe": "showcase_wall",
+     "contract_version": "2",
+     "controls_with_surfaces": 1
+    },
+    {
+     "verse_id": 232,
+     "name": "The Civic Survey",
+     "recipe": "showcase_wall",
+     "contract_version": "2",
+     "controls_with_surfaces": 1
+    },
+    {
+     "verse_id": 233,
+     "name": "The Spoke Shed",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 234,
+     "name": "Paper Two",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 235,
+     "name": "The Back Room",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 236,
+     "name": "MySpot",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 237,
+     "name": "Publisher",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 291,
+     "name": "E2E Reader mtnj9zke",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 292,
+     "name": "E2E Gallery mtnj9zke",
+     "recipe": "showcase_wall",
+     "contract_version": "2",
+     "controls_with_surfaces": 1
+    },
+    {
+     "verse_id": 293,
+     "name": "E2E Hub mtnj9zke",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 294,
+     "name": "E2E Ambiguous mtnj9zke",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 297,
+     "name": "nurse life",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 298,
+     "name": "Testing",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 299,
+     "name": "my beautiful verse",
+     "recipe": "showcase_wall",
+     "contract_version": "2",
+     "controls_with_surfaces": 1
+    },
+    {
+     "verse_id": 300,
+     "name": "just chilling",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 301,
+     "name": "HANGOUT",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 302,
+     "name": "MY HANGOUT SPOT",
+     "recipe": "channel_hub",
+     "contract_version": "2",
+     "controls_with_surfaces": 9
+    },
+    {
+     "verse_id": 303,
+     "name": "MY LIBLARY",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    },
+    {
+     "verse_id": 306,
+     "name": "Artwork",
+     "recipe": "showcase_wall",
+     "contract_version": "2",
+     "controls_with_surfaces": 1
+    },
+    {
+     "verse_id": 313,
+     "name": "BroadR",
+     "recipe": "reader",
+     "contract_version": "2",
+     "controls_with_surfaces": 3
+    }
+   ],
+   "rowCount": 44
+  },
+  "S2_instances": {
+   "label": "S2 active recipe instance per named Verse",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": "183",
+     "recipe_key": "reader",
+     "archetype_key": "editorial_journal",
+     "variant_key": "research_archive",
+     "status": "active",
+     "studio_flag": true
+    },
+    {
+     "verse_id": "195",
+     "recipe_key": "showcase_wall",
+     "archetype_key": "gallery_showcase",
+     "variant_key": "studio_lookbook",
+     "status": "active",
+     "studio_flag": true
+    },
+    {
+     "verse_id": "211",
+     "recipe_key": "channel_hub",
+     "archetype_key": "chat_community",
+     "variant_key": "public_community",
+     "status": "active",
+     "studio_flag": true
+    },
+    {
+     "verse_id": "212",
+     "recipe_key": "reader",
+     "archetype_key": "editorial_journal",
+     "variant_key": "research_archive",
+     "status": "active",
+     "studio_flag": true
+    },
+    {
+     "verse_id": "214",
+     "recipe_key": "showcase_wall",
+     "archetype_key": "gallery_showcase",
+     "variant_key": "artist_portfolio",
+     "status": "active",
+     "studio_flag": true
+    },
+    {
+     "verse_id": "215",
+     "recipe_key": "showcase_wall",
+     "archetype_key": "gallery_showcase",
+     "variant_key": "artist_portfolio",
+     "status": "active",
+     "studio_flag": true
+    },
+    {
+     "verse_id": "299",
+     "recipe_key": "showcase_wall",
+     "archetype_key": "gallery_showcase",
+     "variant_key": "artist_portfolio",
+     "status": "active",
+     "studio_flag": true
+    },
+    {
+     "verse_id": "302",
+     "recipe_key": "channel_hub",
+     "archetype_key": "chat_community",
+     "variant_key": "public_community",
+     "status": "active",
+     "studio_flag": true
+    },
+    {
+     "verse_id": "303",
+     "recipe_key": "reader",
+     "archetype_key": "editorial_journal",
+     "variant_key": "research_archive",
+     "status": "active",
+     "studio_flag": true
+    },
+    {
+     "verse_id": "306",
+     "recipe_key": "showcase_wall",
+     "archetype_key": "gallery_showcase",
+     "variant_key": "artist_portfolio",
+     "status": "active",
+     "studio_flag": true
+    },
+    {
+     "verse_id": "313",
+     "recipe_key": "reader",
+     "archetype_key": "editorial_journal",
+     "variant_key": "research_archive",
+     "status": "active",
+     "studio_flag": true
+    }
+   ],
+   "rowCount": 11
+  },
+  "S3_heartbeat_summary": {
+   "label": "S3 heartbeat store summary",
+   "ok": true,
+   "rows": [
+    {
+     "rows": 3558,
+     "earliest": "2026-08-22T04:10:00.000Z",
+     "latest": "2026-09-26T04:45:00.000Z",
+     "last_24h": 0,
+     "last_7d": 0,
+     "writers": 194
+    }
+   ],
+   "rowCount": 1
+  },
+  "S3_heartbeat_writers": {
+   "label": "S3 heartbeat writers (class, short prefix, release prefix)",
+   "ok": true,
+   "rows": [
+    {
+     "writer_class": "local",
+     "writer_prefix": "local.18",
+     "release_prefix": "",
+     "ticks": 1,
+     "first_tick": "2026-09-26T04:45:00.000Z",
+     "last_tick": "2026-09-26T04:45:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "local",
+     "writer_prefix": "local.17",
+     "release_prefix": "",
+     "ticks": 3,
+     "first_tick": "2026-09-16T20:55:00.000Z",
+     "last_tick": "2026-09-16T20:55:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf",
+     "ticks": 31,
+     "first_tick": "2026-09-03T17:05:00.000Z",
+     "last_tick": "2026-09-03T19:35:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "07bea9a2",
+     "release_prefix": "af8debbf",
+     "ticks": 22,
+     "first_tick": "2026-09-03T15:20:00.000Z",
+     "last_tick": "2026-09-03T17:05:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "34bb9bb6",
+     "release_prefix": "af8debbf",
+     "ticks": 187,
+     "first_tick": "2026-09-02T23:50:00.000Z",
+     "last_tick": "2026-09-03T15:20:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "1fb3eec6",
+     "release_prefix": "bd182d59",
+     "ticks": 60,
+     "first_tick": "2026-09-02T18:50:00.000Z",
+     "last_tick": "2026-09-02T23:45:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "local",
+     "writer_prefix": "local.26",
+     "release_prefix": "",
+     "ticks": 3,
+     "first_tick": "2026-09-02T19:25:00.000Z",
+     "last_tick": "2026-09-02T19:30:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "c76fdb25",
+     "release_prefix": "34b66283",
+     "ticks": 17,
+     "first_tick": "2026-09-02T17:30:00.000Z",
+     "last_tick": "2026-09-02T18:50:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "fe448c55",
+     "release_prefix": "34b66283",
+     "ticks": 1,
+     "first_tick": "2026-09-02T18:50:00.000Z",
+     "last_tick": "2026-09-02T18:50:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "local",
+     "writer_prefix": "local.23",
+     "release_prefix": "",
+     "ticks": 3,
+     "first_tick": "2026-09-02T18:05:00.000Z",
+     "last_tick": "2026-09-02T18:10:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "b79f4ed8",
+     "release_prefix": "c8a8a396",
+     "ticks": 245,
+     "first_tick": "2026-09-01T21:05:00.000Z",
+     "last_tick": "2026-09-02T17:25:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "local",
+     "writer_prefix": "local.15",
+     "release_prefix": "",
+     "ticks": 1,
+     "first_tick": "2026-09-02T04:50:00.000Z",
+     "last_tick": "2026-09-02T04:50:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "dff0f666",
+     "release_prefix": "c8a8a396",
+     "ticks": 7,
+     "first_tick": "2026-09-01T20:35:00.000Z",
+     "last_tick": "2026-09-01T21:05:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "6811aca2",
+     "release_prefix": "134814d5",
+     "ticks": 31,
+     "first_tick": "2026-09-01T18:00:00.000Z",
+     "last_tick": "2026-09-01T20:30:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "97c42466",
+     "release_prefix": "c8a8a396",
+     "ticks": 1,
+     "first_tick": "2026-09-01T20:30:00.000Z",
+     "last_tick": "2026-09-01T20:30:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "b4010140",
+     "release_prefix": "134814d5",
+     "ticks": 2,
+     "first_tick": "2026-09-01T17:55:00.000Z",
+     "last_tick": "2026-09-01T18:00:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "2f0e9893",
+     "release_prefix": "87aaf188",
+     "ticks": 1171,
+     "first_tick": "2026-08-26T22:25:00.000Z",
+     "last_tick": "2026-09-01T17:50:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "railway",
+     "writer_prefix": "005efd27",
+     "release_prefix": "721bd9f1",
+     "ticks": 311,
+     "first_tick": "2026-08-25T20:30:00.000Z",
+     "last_tick": "2026-08-26T22:20:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "local",
+     "writer_prefix": "local.13",
+     "release_prefix": "",
+     "ticks": 1,
+     "first_tick": "2026-08-26T21:50:00.000Z",
+     "last_tick": "2026-08-26T21:50:00.000Z",
+     "cadence": 300
+    },
+    {
+     "writer_class": "local",
+     "writer_prefix": "local.12",
+     "release_prefix": "",
+     "ticks": 1,
+     "first_tick": "2026-08-26T21:20:00.000Z",
+     "last_tick": "2026-08-26T21:20:00.000Z",
+     "cadence": 300
+    }
+   ],
+   "rowCount": 20
+  },
+  "S3_heartbeat_newest": {
+   "label": "S3 newest 20 heartbeat ticks",
+   "ok": true,
+   "rows": [
+    {
+     "tick_at": "2026-09-26T04:45:00.000Z",
+     "observed_at": "2026-09-26T04:46:25.091Z",
+     "writer_class": "local",
+     "writer_prefix": "local.18",
+     "release_prefix": ""
+    },
+    {
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "observed_at": "2026-09-16T20:57:51.529Z",
+     "writer_class": "local",
+     "writer_prefix": "local.17",
+     "release_prefix": ""
+    },
+    {
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "observed_at": "2026-09-16T20:58:20.593Z",
+     "writer_class": "local",
+     "writer_prefix": "local.17",
+     "release_prefix": ""
+    },
+    {
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "observed_at": "2026-09-16T20:58:39.660Z",
+     "writer_class": "local",
+     "writer_prefix": "local.17",
+     "release_prefix": ""
+    },
+    {
+     "tick_at": "2026-09-03T19:35:00.000Z",
+     "observed_at": "2026-09-03T19:37:55.659Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T19:30:00.000Z",
+     "observed_at": "2026-09-03T19:32:55.657Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T19:25:00.000Z",
+     "observed_at": "2026-09-03T19:27:55.657Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T19:20:00.000Z",
+     "observed_at": "2026-09-03T19:22:55.657Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T19:15:00.000Z",
+     "observed_at": "2026-09-03T19:17:55.657Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T19:10:00.000Z",
+     "observed_at": "2026-09-03T19:12:55.657Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T19:05:00.000Z",
+     "observed_at": "2026-09-03T19:07:55.657Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T19:00:00.000Z",
+     "observed_at": "2026-09-03T19:02:55.657Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T18:55:00.000Z",
+     "observed_at": "2026-09-03T18:57:55.657Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T18:50:00.000Z",
+     "observed_at": "2026-09-03T18:52:55.655Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T18:45:00.000Z",
+     "observed_at": "2026-09-03T18:47:55.655Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T18:40:00.000Z",
+     "observed_at": "2026-09-03T18:42:55.654Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T18:35:00.000Z",
+     "observed_at": "2026-09-03T18:37:55.654Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T18:30:00.000Z",
+     "observed_at": "2026-09-03T18:32:55.652Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T18:25:00.000Z",
+     "observed_at": "2026-09-03T18:27:55.652Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    },
+    {
+     "tick_at": "2026-09-03T18:20:00.000Z",
+     "observed_at": "2026-09-03T18:22:55.652Z",
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99",
+     "release_prefix": "af8debbf"
+    }
+   ],
+   "rowCount": 20
+  },
+  "S3_probe_summary": {
+   "label": "S3 probe observations per probe",
+   "ok": true,
+   "rows": [
+    {
+     "probe_key": "database.primary",
+     "rows": 3537,
+     "latest": "2026-09-26T04:45:00.000Z",
+     "last_outcome": "available",
+     "last_reason": null
+    },
+    {
+     "probe_key": "storage.attachments",
+     "rows": 3581,
+     "latest": "2026-09-26T04:45:00.000Z",
+     "last_outcome": "available",
+     "last_reason": null
+    },
+    {
+     "probe_key": "storage.media",
+     "rows": 3547,
+     "latest": "2026-09-26T04:45:00.000Z",
+     "last_outcome": "available",
+     "last_reason": null
+    },
+    {
+     "probe_key": "storage.private",
+     "rows": 3552,
+     "latest": "2026-09-26T04:45:00.000Z",
+     "last_outcome": "available",
+     "last_reason": null
+    }
+   ],
+   "rowCount": 4
+  },
+  "S3_probe_newest": {
+   "label": "S3 newest 20 probe observations",
+   "ok": true,
+   "rows": [
+    {
+     "probe_key": "storage.media",
+     "tick_at": "2026-09-26T04:45:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.18"
+    },
+    {
+     "probe_key": "database.primary",
+     "tick_at": "2026-09-26T04:45:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.18"
+    },
+    {
+     "probe_key": "storage.private",
+     "tick_at": "2026-09-26T04:45:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.18"
+    },
+    {
+     "probe_key": "storage.attachments",
+     "tick_at": "2026-09-26T04:45:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.18"
+    },
+    {
+     "probe_key": "storage.media",
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.17"
+    },
+    {
+     "probe_key": "storage.attachments",
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.17"
+    },
+    {
+     "probe_key": "storage.media",
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "outcome": "degraded",
+     "reason": "probe_slow",
+     "writer_class": "local",
+     "writer_prefix": "local.17"
+    },
+    {
+     "probe_key": "database.primary",
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.17"
+    },
+    {
+     "probe_key": "storage.attachments",
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.17"
+    },
+    {
+     "probe_key": "storage.private",
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.17"
+    },
+    {
+     "probe_key": "storage.private",
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.17"
+    },
+    {
+     "probe_key": "storage.media",
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.17"
+    },
+    {
+     "probe_key": "database.primary",
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "outcome": "degraded",
+     "reason": "probe_slow",
+     "writer_class": "local",
+     "writer_prefix": "local.17"
+    },
+    {
+     "probe_key": "database.primary",
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.17"
+    },
+    {
+     "probe_key": "storage.attachments",
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.17"
+    },
+    {
+     "probe_key": "storage.private",
+     "tick_at": "2026-09-16T20:55:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "local",
+     "writer_prefix": "local.17"
+    },
+    {
+     "probe_key": "database.primary",
+     "tick_at": "2026-09-03T19:35:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99"
+    },
+    {
+     "probe_key": "storage.attachments",
+     "tick_at": "2026-09-03T19:35:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99"
+    },
+    {
+     "probe_key": "storage.media",
+     "tick_at": "2026-09-03T19:35:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99"
+    },
+    {
+     "probe_key": "storage.private",
+     "tick_at": "2026-09-03T19:35:00.000Z",
+     "outcome": "available",
+     "reason": null,
+     "writer_class": "railway",
+     "writer_prefix": "bd9bdf99"
+    }
+   ],
+   "rowCount": 20
+  },
+  "S3_health_rollups": {
+   "label": "S3 health rollups for BroadR and Another Lay",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": "211",
+     "rows": 52,
+     "newest_bucket": "2026-10-25T19:00:00.000Z",
+     "newest_recompute": "2026-10-25T19:12:39.993Z",
+     "metrics": 2
+    },
+    {
+     "verse_id": "313",
+     "rows": 9,
+     "newest_bucket": "2026-10-25T18:00:00.000Z",
+     "newest_recompute": "2026-10-25T18:46:38.230Z",
+     "metrics": 2
+    }
+   ],
+   "rowCount": 2
+  },
+  "S4_broadr_events": {
+   "label": "S4 BroadR operational events (60 days)",
+   "ok": true,
+   "rows": [
+    {
+     "event_family": "entity",
+     "event_name": "entity.snapshot",
+     "outcome_class": "success",
+     "n": 1140,
+     "newest": "2026-10-25T18:46:44.879Z"
+    },
+    {
+     "event_family": "health",
+     "event_name": "health.read",
+     "outcome_class": "success",
+     "n": 153,
+     "newest": "2026-10-25T18:46:38.148Z"
+    },
+    {
+     "event_family": "activity",
+     "event_name": "activity.request",
+     "outcome_class": "success",
+     "n": 230,
+     "newest": "2026-10-25T18:46:38.147Z"
+    },
+    {
+     "event_family": "health",
+     "event_name": "health.dependency",
+     "outcome_class": "success",
+     "n": 6,
+     "newest": "2026-10-25T18:28:07.746Z"
+    },
+    {
+     "event_family": "command",
+     "event_name": "command.result",
+     "outcome_class": "success",
+     "n": 1,
+     "newest": "2026-10-25T18:27:12.095Z"
+    },
+    {
+     "event_family": "content",
+     "event_name": "content.created",
+     "outcome_class": "neutral",
+     "n": 4,
+     "newest": "2026-10-24T00:36:48.462Z"
+    }
+   ],
+   "rowCount": 6
+  },
+  "S4_broadr_works": {
+   "label": "S4 BroadR works (count, newest)",
+   "ok": true,
+   "rows": [
+    {
+     "works": 4,
+     "newest": "2026-10-24T07:36:48.381Z"
+    }
+   ],
+   "rowCount": 1
+  },
+  "S5_description_fields": {
+   "label": "S5 where descriptions live (presence and length only)",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": 183,
+     "bc_description": 8,
+     "bc_reader_description": null,
+     "bc_tagline": 0,
+     "bc_author_description": null,
+     "cp_tagline": null,
+     "recipe_subtitle": null
+    },
+    {
+     "verse_id": 195,
+     "bc_description": 0,
+     "bc_reader_description": null,
+     "bc_tagline": 0,
+     "bc_author_description": null,
+     "cp_tagline": null,
+     "recipe_subtitle": null
+    },
+    {
+     "verse_id": 211,
+     "bc_description": 0,
+     "bc_reader_description": null,
+     "bc_tagline": 0,
+     "bc_author_description": null,
+     "cp_tagline": null,
+     "recipe_subtitle": null
+    },
+    {
+     "verse_id": 212,
+     "bc_description": 0,
+     "bc_reader_description": null,
+     "bc_tagline": 0,
+     "bc_author_description": null,
+     "cp_tagline": null,
+     "recipe_subtitle": null
+    },
+    {
+     "verse_id": 214,
+     "bc_description": 0,
+     "bc_reader_description": null,
+     "bc_tagline": 0,
+     "bc_author_description": null,
+     "cp_tagline": null,
+     "recipe_subtitle": null
+    },
+    {
+     "verse_id": 215,
+     "bc_description": 0,
+     "bc_reader_description": null,
+     "bc_tagline": 0,
+     "bc_author_description": null,
+     "cp_tagline": null,
+     "recipe_subtitle": null
+    },
+    {
+     "verse_id": 299,
+     "bc_description": 164,
+     "bc_reader_description": null,
+     "bc_tagline": 44,
+     "bc_author_description": null,
+     "cp_tagline": null,
+     "recipe_subtitle": null
+    },
+    {
+     "verse_id": 302,
+     "bc_description": 167,
+     "bc_reader_description": null,
+     "bc_tagline": 34,
+     "bc_author_description": null,
+     "cp_tagline": null,
+     "recipe_subtitle": null
+    },
+    {
+     "verse_id": 303,
+     "bc_description": 184,
+     "bc_reader_description": null,
+     "bc_tagline": 53,
+     "bc_author_description": null,
+     "cp_tagline": null,
+     "recipe_subtitle": null
+    },
+    {
+     "verse_id": 306,
+     "bc_description": 183,
+     "bc_reader_description": null,
+     "bc_tagline": 53,
+     "bc_author_description": null,
+     "cp_tagline": null,
+     "recipe_subtitle": null
+    },
+    {
+     "verse_id": 313,
+     "bc_description": 178,
+     "bc_reader_description": null,
+     "bc_tagline": 47,
+     "bc_author_description": null,
+     "cp_tagline": null,
+     "recipe_subtitle": null
+    }
+   ],
+   "rowCount": 11
+  },
+  "S6_member_resources": {
+   "label": "S6 active resources created by someone other than the owner, per recipe",
+   "ok": true,
+   "rows": [],
+   "rowCount": 0
+  },
+  "S7_owner_log": {
+   "label": "S7 owner log action counts",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": "195",
+     "action_type": "owner.recipe.drift.detected",
+     "n": 114
+    },
+    {
+     "verse_id": "195",
+     "action_type": "resource.resource_created",
+     "n": 5
+    },
+    {
+     "verse_id": "195",
+     "action_type": "resource.resource_linked",
+     "n": 4
+    },
+    {
+     "verse_id": "195",
+     "action_type": "owner.design_studio.binding.bound",
+     "n": 1
+    },
+    {
+     "verse_id": "195",
+     "action_type": "owner.member.joined",
+     "n": 1
+    },
+    {
+     "verse_id": "211",
+     "action_type": "owner.recipe.drift.detected",
+     "n": 10
+    },
+    {
+     "verse_id": "211",
+     "action_type": "owner.member.joined",
+     "n": 1
+    },
+    {
+     "verse_id": "211",
+     "action_type": "owner.recipe.starter.seeded",
+     "n": 1
+    },
+    {
+     "verse_id": "303",
+     "action_type": "owner.service_binding.attached",
+     "n": 2
+    },
+    {
+     "verse_id": "303",
+     "action_type": "owner.config.patched",
+     "n": 1
+    },
+    {
+     "verse_id": "303",
+     "action_type": "resource.resource_created",
+     "n": 1
+    },
+    {
+     "verse_id": "303",
+     "action_type": "owner.recipe.instance.migrated",
+     "n": 1
+    }
+   ],
+   "rowCount": 12
+  },
+  "S8_setup_labels": {
+   "label": "S8 stored setup labels (system copy)",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": 183,
+     "recipe": "reader",
+     "labels": [
+      "Add archive description",
+      "Choose topics",
+      "Publish first work",
+      "Add first reference",
+      "Feature an important work",
+      "Share Reader"
+     ]
+    },
+    {
+     "verse_id": 195,
+     "recipe": "showcase_wall",
+     "labels": [
+      "Add a wall statement",
+      "Publish your first work",
+      "Add work details",
+      "Feature one work",
+      "Add a material",
+      "Create a series",
+      "Share the wall"
+     ]
+    },
+    {
+     "verse_id": 212,
+     "recipe": "reader",
+     "labels": [
+      "Add archive description",
+      "Choose topics",
+      "Publish first work",
+      "Add first reference",
+      "Feature an important work",
+      "Share Reader"
+     ]
+    },
+    {
+     "verse_id": 214,
+     "recipe": "showcase_wall",
+     "labels": [
+      "Add a wall statement",
+      "Publish your first work",
+      "Add work details",
+      "Feature one work",
+      "Add a material",
+      "Create a series",
+      "Share the wall"
+     ]
+    },
+    {
+     "verse_id": 215,
+     "recipe": "showcase_wall",
+     "labels": [
+      "Add a wall statement",
+      "Publish your first work",
+      "Add work details",
+      "Feature one work",
+      "Add a material",
+      "Create a series",
+      "Share the wall"
+     ]
+    },
+    {
+     "verse_id": 299,
+     "recipe": "showcase_wall",
+     "labels": [
+      "Add a wall statement",
+      "Publish your first work",
+      "Add work details",
+      "Feature one work",
+      "Add a material",
+      "Create a series",
+      "Share the wall"
+     ]
+    },
+    {
+     "verse_id": 303,
+     "recipe": "reader",
+     "labels": [
+      "Add archive description",
+      "Choose topics",
+      "Publish first work",
+      "Add first reference",
+      "Feature an important work",
+      "Share Reader"
+     ]
+    },
+    {
+     "verse_id": 306,
+     "recipe": "showcase_wall",
+     "labels": [
+      "Add a wall statement",
+      "Publish your first work",
+      "Add work details",
+      "Feature one work",
+      "Add a material",
+      "Create a series",
+      "Share the wall"
+     ]
+    },
+    {
+     "verse_id": 313,
+     "recipe": "reader",
+     "labels": [
+      "Add archive description",
+      "Give a work a topic",
+      "Publish first work",
+      "Add first reference",
+      "Feature an important work",
+      "Share Reader"
+     ]
+    }
+   ],
+   "rowCount": 9
+  },
+  "S9_engagement": {
+   "label": "S9 verse_engagement_settings",
+   "ok": true,
+   "rows": [
+    {
+     "rows": 1,
+     "members_only": 0
+    }
+   ],
+   "rowCount": 1
+  },
+  "S12_roles_defined": {
+   "label": "S12 Verses with custom roles defined",
+   "ok": true,
+   "rows": [],
+   "rowCount": 0
+  },
+  "S12_roles_held": {
+   "label": "S12 memberships carrying a custom role",
+   "ok": true,
+   "rows": [],
+   "rowCount": 0
+  },
+  "S13_reports": {
+   "label": "S13 reports in Reader/Showcase Verses (counts only)",
+   "ok": true,
+   "rows": [],
+   "rowCount": 0
+  },
+  "S14_access_requests": {
+   "label": "S14 access requests",
+   "ok": true,
+   "rows": [],
+   "rowCount": 0
+  },
+  "S14_grants": {
+   "label": "S14 channel grants",
+   "ok": true,
+   "rows": [],
+   "rowCount": 0
+  },
+  "S16_held_resources": {
+   "label": "S16 held file resources by type and admission state",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": "214",
+     "resource_type": "image",
+     "mime_type": "image/jpeg",
+     "admission": "pending",
+     "authority": "gallery_showcase.work",
+     "n": 1,
+     "oldest": "2026-10-25T05:26:57.180Z",
+     "newest": "2026-10-25T05:26:57.180Z"
+    },
+    {
+     "verse_id": "215",
+     "resource_type": "image",
+     "mime_type": "image/jpeg",
+     "admission": "pending",
+     "authority": "gallery_showcase.work",
+     "n": 2,
+     "oldest": "2026-10-24T18:01:35.810Z",
+     "newest": "2026-10-24T18:03:13.639Z"
+    }
+   ],
+   "rowCount": 2
+  },
+  "W1_works": {
+   "label": "W-1 works 3485/3486/3487: cover resource and its state",
+   "ok": true,
+   "rows": [
+    {
+     "work_id": "3485",
+     "verse_id": "215",
+     "created_at": "2026-10-25T01:01:37.482Z",
+     "has_cover": true,
+     "status": "active",
+     "moderation_status": "removed",
+     "storage_access_mode": "private",
+     "authority": "gallery_showcase.work",
+     "binding_status": "bound",
+     "resource_admission": "pending",
+     "mime_type": "image/jpeg",
+     "size_bytes": "62190",
+     "resource_prefix": "06895775"
+    },
+    {
+     "work_id": "3486",
+     "verse_id": "215",
+     "created_at": "2026-10-25T01:03:14.731Z",
+     "has_cover": true,
+     "status": "active",
+     "moderation_status": "removed",
+     "storage_access_mode": "private",
+     "authority": "gallery_showcase.work",
+     "binding_status": "bound",
+     "resource_admission": "pending",
+     "mime_type": "image/jpeg",
+     "size_bytes": "117197",
+     "resource_prefix": "c7da4af2"
+    },
+    {
+     "work_id": "3487",
+     "verse_id": "214",
+     "created_at": "2026-10-25T12:26:58.456Z",
+     "has_cover": true,
+     "status": "active",
+     "moderation_status": "removed",
+     "storage_access_mode": "private",
+     "authority": "gallery_showcase.work",
+     "binding_status": "bound",
+     "resource_admission": "pending",
+     "mime_type": "image/jpeg",
+     "size_bytes": "121734",
+     "resource_prefix": "a9ddf9c2"
+    }
+   ],
+   "rowCount": 3
+  },
+  "W1_admissions": {
+   "label": "W-1 admissions for those cover resources",
+   "ok": true,
+   "rows": [
+    {
+     "work_id": "3485",
+     "subject_type": "verse_resource",
+     "state": "awaiting_review",
+     "origin": "api",
+     "hold_reason": "adult_policy_violation",
+     "required_capabilities": [
+      "suitability.image"
+     ],
+     "objects": 1,
+     "classes": [
+      "image"
+     ],
+     "admitted_at": "2026-10-24T18:01:35.870Z",
+     "decided_at": "2026-10-24T18:01:50.264Z",
+     "released_at": null,
+     "has_assessment": true,
+     "decision_action": "hold_review",
+     "has_human_decision": false,
+     "target_surface": null,
+     "has_policy": true
+    },
+    {
+     "work_id": "3486",
+     "subject_type": "verse_resource",
+     "state": "awaiting_review",
+     "origin": "api",
+     "hold_reason": "adult_policy_violation",
+     "required_capabilities": [
+      "suitability.image"
+     ],
+     "objects": 1,
+     "classes": [
+      "image"
+     ],
+     "admitted_at": "2026-10-24T18:03:13.693Z",
+     "decided_at": "2026-10-24T18:03:47.366Z",
+     "released_at": null,
+     "has_assessment": true,
+     "decision_action": "hold_review",
+     "has_human_decision": false,
+     "target_surface": null,
+     "has_policy": true
+    },
+    {
+     "work_id": "3487",
+     "subject_type": "verse_resource",
+     "state": "awaiting_review",
+     "origin": "api",
+     "hold_reason": "adult_policy_violation",
+     "required_capabilities": [
+      "suitability.image"
+     ],
+     "objects": 1,
+     "classes": [
+      "image"
+     ],
+     "admitted_at": "2026-10-25T05:26:57.234Z",
+     "decided_at": "2026-10-25T05:27:49.806Z",
+     "released_at": null,
+     "has_assessment": true,
+     "decision_action": "hold_review",
+     "has_human_decision": false,
+     "target_surface": null,
+     "has_policy": true
+    }
+   ],
+   "rowCount": 3
+  },
+  "W1_jobs": {
+   "label": "W-1 screening jobs for those admissions",
+   "ok": true,
+   "rows": [
+    {
+     "work_id": "3485",
+     "status": "done",
+     "attempts": 1,
+     "available_at": "2026-10-24T18:01:35.865Z",
+     "claimed_at": "2026-10-24T18:01:48.710Z",
+     "updated_at": "2026-10-24T18:01:50.234Z",
+     "created_at": "2026-10-24T18:01:35.865Z",
+     "last_error_head": "",
+     "result_keys": [
+      "policy",
+      "schema",
+      "objects",
+      "outcome",
+      "subject",
+      "timings",
+      "decision",
+      "childSafety",
+      "suitability",
+      "capabilities"
+     ]
+    },
+    {
+     "work_id": "3486",
+     "status": "done",
+     "attempts": 1,
+     "available_at": "2026-10-24T18:03:13.688Z",
+     "claimed_at": "2026-10-24T18:03:46.436Z",
+     "updated_at": "2026-10-24T18:03:47.344Z",
+     "created_at": "2026-10-24T18:03:13.688Z",
+     "last_error_head": "",
+     "result_keys": [
+      "policy",
+      "schema",
+      "objects",
+      "outcome",
+      "subject",
+      "timings",
+      "decision",
+      "childSafety",
+      "suitability",
+      "capabilities"
+     ]
+    },
+    {
+     "work_id": "3487",
+     "status": "done",
+     "attempts": 1,
+     "available_at": "2026-10-25T05:26:57.231Z",
+     "claimed_at": "2026-10-25T05:27:48.413Z",
+     "updated_at": "2026-10-25T05:27:49.780Z",
+     "created_at": "2026-10-25T05:26:57.231Z",
+     "last_error_head": "",
+     "result_keys": [
+      "policy",
+      "schema",
+      "objects",
+      "outcome",
+      "subject",
+      "timings",
+      "decision",
+      "childSafety",
+      "suitability",
+      "capabilities"
+     ]
+    }
+   ],
+   "rowCount": 3
+  },
+  "S16_visual_admissions": {
+   "label": "S16 design-visual admissions since 24 Oct by state",
+   "ok": true,
+   "rows": [],
+   "rowCount": 0
+  },
+  "S16_admission_states": {
+   "label": "S16 all admissions by subject type and state (last 14 days)",
+   "ok": true,
+   "rows": [
+    {
+     "subject_type": "verse_chat_message",
+     "state": "released",
+     "n": 1,
+     "last_admitted": "2026-10-24T17:34:25.856Z",
+     "last_decided": "2026-10-24T17:34:30.476Z",
+     "last_released": "2026-10-24T17:34:30.498Z"
+    },
+    {
+     "subject_type": "verse_resource",
+     "state": "awaiting_review",
+     "n": 3,
+     "last_admitted": "2026-10-25T05:26:57.234Z",
+     "last_decided": "2026-10-25T05:27:49.806Z",
+     "last_released": null
+    },
+    {
+     "subject_type": "verse_resource",
+     "state": "released",
+     "n": 1,
+     "last_admitted": "2026-10-24T17:47:29.936Z",
+     "last_decided": "2026-10-24T17:47:50.777Z",
+     "last_released": "2026-10-24T17:47:50.787Z"
+    }
+   ],
+   "rowCount": 3
+  },
+  "S16_releases_daily": {
+   "label": "S16 releases and refusals per day (14 days)",
+   "ok": true,
+   "rows": [
+    {
+     "day": "2026-10-25T00:00:00.000Z",
+     "state": "awaiting_review",
+     "n": 1
+    },
+    {
+     "day": "2026-10-24T00:00:00.000Z",
+     "state": "awaiting_review",
+     "n": 2
+    },
+    {
+     "day": "2026-10-24T00:00:00.000Z",
+     "state": "released",
+     "n": 2
+    }
+   ],
+   "rowCount": 3
+  },
+  "S16_jobs": {
+   "label": "S16 admission screening jobs by status",
+   "ok": true,
+   "rows": [
+    {
+     "status": "done",
+     "n": 34,
+     "oldest_available": "2026-10-07T22:33:55.872Z",
+     "last_claimed": "2026-10-25T05:27:48.413Z",
+     "last_updated": "2026-10-25T05:27:49.780Z",
+     "max_attempts": 1
+    }
+   ],
+   "rowCount": 1
+  },
+  "S16_job_errors": {
+   "label": "S16 recent job error heads (operational, 14 days)",
+   "ok": true,
+   "rows": [],
+   "rowCount": 0
+  },
+  "S17_studio": {
+   "label": "S17 Design Studio flag per live Reader/Hub/Showcase Verse",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": 151,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 152,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 153,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 154,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 158,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 183,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 189,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 190,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 195,
+     "recipe": "showcase_wall",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 209,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 210,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 211,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 212,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 213,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 214,
+     "recipe": "showcase_wall",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 215,
+     "recipe": "showcase_wall",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 216,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 218,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 219,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 220,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 227,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 228,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 229,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 230,
+     "recipe": "showcase_wall",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 231,
+     "recipe": "showcase_wall",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 232,
+     "recipe": "showcase_wall",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 233,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 234,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 235,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 236,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 237,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 291,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 292,
+     "recipe": "showcase_wall",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 293,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 294,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 297,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 298,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 299,
+     "recipe": "showcase_wall",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 300,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 301,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 302,
+     "recipe": "channel_hub",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 303,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 306,
+     "recipe": "showcase_wall",
+     "studio_flag": true,
+     "studio_status": null
+    },
+    {
+     "verse_id": 313,
+     "recipe": "reader",
+     "studio_flag": true,
+     "studio_status": null
+    }
+   ],
+   "rowCount": 44
+  },
+  "S22_measures": {
+   "label": "S22 per-work measures that hold data (aggregates)",
+   "ok": true,
+   "rows": [
+    {
+     "kind": "reader",
+     "works": 49,
+     "with_views": 0,
+     "with_saves": 0,
+     "with_likes": 3,
+     "views": "0"
+    },
+    {
+     "kind": "showcase",
+     "works": 6,
+     "with_views": 6,
+     "with_saves": 0,
+     "with_likes": 0,
+     "views": "12"
+    }
+   ],
+   "rowCount": 2
+  },
+  "S22_view_rows": {
+   "label": "S22 rora_post_views rows for Reader/Showcase works",
+   "ok": true,
+   "rows": [
+    {
+     "n": 12
+    }
+   ],
+   "rowCount": 1
+  },
+  "S25_managed_in_library": {
+   "label": "S25 managed images among active resources",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": "195",
+     "authority": "gallery_showcase.work",
+     "resource_type": "image",
+     "n": 1
+    },
+    {
+     "verse_id": "214",
+     "authority": "gallery_showcase.work",
+     "resource_type": "image",
+     "n": 2
+    },
+    {
+     "verse_id": "215",
+     "authority": "gallery_showcase.work",
+     "resource_type": "image",
+     "n": 2
+    },
+    {
+     "verse_id": "297",
+     "authority": "verse_creation_visual",
+     "resource_type": "image",
+     "n": 1
+    },
+    {
+     "verse_id": "300",
+     "authority": "verse_creation_visual",
+     "resource_type": "image",
+     "n": 1
+    },
+    {
+     "verse_id": "301",
+     "authority": "verse_creation_visual",
+     "resource_type": "image",
+     "n": 1
+    },
+    {
+     "verse_id": "302",
+     "authority": "verse_creation_visual",
+     "resource_type": "image",
+     "n": 1
+    },
+    {
+     "verse_id": "303",
+     "authority": "verse_creation_visual",
+     "resource_type": "image",
+     "n": 1
+    }
+   ],
+   "rowCount": 8
+  },
+  "S26_drift": {
+   "label": "S26 drift entries per Verse (top 30)",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": "195",
+     "n": 114,
+     "first": "2026-07-15T15:23:51.868Z",
+     "last": "2026-10-25T19:22:27.520Z"
+    },
+    {
+     "verse_id": "183",
+     "n": 94,
+     "first": "2026-07-15T15:22:26.191Z",
+     "last": "2026-10-25T19:42:33.224Z"
+    },
+    {
+     "verse_id": "151",
+     "n": 82,
+     "first": "2026-05-25T18:49:08.568Z",
+     "last": "2026-10-24T03:36:19.810Z"
+    },
+    {
+     "verse_id": "153",
+     "n": 72,
+     "first": "2026-05-25T18:48:10.180Z",
+     "last": "2026-08-24T22:20:58.834Z"
+    },
+    {
+     "verse_id": "209",
+     "n": 59,
+     "first": "2026-07-24T08:28:21.405Z",
+     "last": "2026-10-18T17:23:28.214Z"
+    },
+    {
+     "verse_id": "159",
+     "n": 35,
+     "first": "2026-07-15T21:21:47.972Z",
+     "last": "2026-09-02T20:11:09.762Z"
+    },
+    {
+     "verse_id": "161",
+     "n": 32,
+     "first": "2026-07-15T21:22:01.345Z",
+     "last": "2026-09-02T20:11:07.453Z"
+    },
+    {
+     "verse_id": "154",
+     "n": 21,
+     "first": "2026-05-22T07:18:33.404Z",
+     "last": "2026-09-04T01:32:19.302Z"
+    },
+    {
+     "verse_id": "300",
+     "n": 17,
+     "first": "2026-09-11T19:30:12.687Z",
+     "last": "2026-10-22T19:12:12.831Z"
+    },
+    {
+     "verse_id": "158",
+     "n": 13,
+     "first": "2026-06-10T08:24:42.485Z",
+     "last": "2026-08-24T03:51:02.245Z"
+    },
+    {
+     "verse_id": "152",
+     "n": 12,
+     "first": "2026-05-30T08:36:43.008Z",
+     "last": "2026-08-24T08:36:03.000Z"
+    },
+    {
+     "verse_id": "190",
+     "n": 11,
+     "first": "2026-07-25T01:52:52.341Z",
+     "last": "2026-10-18T17:23:28.241Z"
+    },
+    {
+     "verse_id": "211",
+     "n": 10,
+     "first": "2026-08-15T05:19:30.863Z",
+     "last": "2026-10-25T18:50:17.151Z"
+    },
+    {
+     "verse_id": "189",
+     "n": 9,
+     "first": "2026-08-07T22:42:39.816Z",
+     "last": "2026-10-18T17:23:28.304Z"
+    },
+    {
+     "verse_id": "302",
+     "n": 9,
+     "first": "2026-09-12T16:37:49.339Z",
+     "last": "2026-10-25T19:36:31.949Z"
+    },
+    {
+     "verse_id": "301",
+     "n": 9,
+     "first": "2026-09-12T16:35:40.321Z",
+     "last": "2026-10-22T18:58:39.340Z"
+    },
+    {
+     "verse_id": "236",
+     "n": 7,
+     "first": "2026-08-18T18:21:53.506Z",
+     "last": "2026-10-18T17:23:28.190Z"
+    },
+    {
+     "verse_id": "216",
+     "n": 6,
+     "first": "2026-08-17T16:01:30.905Z",
+     "last": "2026-09-11T18:04:06.089Z"
+    },
+    {
+     "verse_id": "297",
+     "n": 5,
+     "first": "2026-09-11T17:58:06.406Z",
+     "last": "2026-09-19T17:09:01.914Z"
+    },
+    {
+     "verse_id": "210",
+     "n": 4,
+     "first": "2026-08-15T05:14:00.639Z",
+     "last": "2026-10-18T17:23:28.287Z"
+    },
+    {
+     "verse_id": "298",
+     "n": 2,
+     "first": "2026-10-18T01:45:44.430Z",
+     "last": "2026-10-18T17:23:27.821Z"
+    },
+    {
+     "verse_id": "164",
+     "n": 1,
+     "first": "2026-08-07T22:53:07.290Z",
+     "last": "2026-08-07T22:53:07.290Z"
+    }
+   ],
+   "rowCount": 22
+  },
+  "S26_drift_shape": {
+   "label": "S26 one drift entry per recipe: metadata keys and sizes",
+   "ok": true,
+   "rows": [
+    {
+     "recipe_key": "channel_hub",
+     "verse_id": "302",
+     "created_at": "2026-10-25T19:36:31.949Z",
+     "metadata_keys": [
+      "recipe_instance_id"
+     ],
+     "after_keys": [
+      "has_drift",
+      "live_owner_added",
+      "live_recipe_hash",
+      "live_starter_present",
+      "missing_starter",
+      "recipe_definition_changed",
+      "starter_expected",
+      "stored_recipe_hash"
+     ],
+     "missing_rooms": 0,
+     "missing_channels": 0,
+     "reason": null
+    },
+    {
+     "recipe_key": "hearth",
+     "verse_id": "159",
+     "created_at": "2026-09-02T20:11:09.762Z",
+     "metadata_keys": [
+      "recipe_instance_id"
+     ],
+     "after_keys": [
+      "has_drift",
+      "live_owner_added",
+      "live_recipe_hash",
+      "live_starter_present",
+      "missing_starter",
+      "recipe_definition_changed",
+      "starter_expected",
+      "stored_recipe_hash"
+     ],
+     "missing_rooms": 0,
+     "missing_channels": 0,
+     "reason": null
+    },
+    {
+     "recipe_key": "open_hours",
+     "verse_id": "161",
+     "created_at": "2026-09-02T20:11:07.453Z",
+     "metadata_keys": [
+      "recipe_instance_id"
+     ],
+     "after_keys": [
+      "has_drift",
+      "live_owner_added",
+      "live_recipe_hash",
+      "live_starter_present",
+      "missing_starter",
+      "recipe_definition_changed",
+      "starter_expected",
+      "stored_recipe_hash"
+     ],
+     "missing_rooms": 0,
+     "missing_channels": 0,
+     "reason": null
+    },
+    {
+     "recipe_key": "reader",
+     "verse_id": "183",
+     "created_at": "2026-10-25T19:42:33.224Z",
+     "metadata_keys": [
+      "recipe_instance_id"
+     ],
+     "after_keys": [
+      "has_drift",
+      "live_owner_added",
+      "live_recipe_hash",
+      "live_starter_present",
+      "missing_starter",
+      "recipe_definition_changed",
+      "starter_expected",
+      "stored_recipe_hash"
+     ],
+     "missing_rooms": 0,
+     "missing_channels": 0,
+     "reason": null
+    },
+    {
+     "recipe_key": "showcase_wall",
+     "verse_id": "195",
+     "created_at": "2026-10-25T19:22:27.520Z",
+     "metadata_keys": [
+      "recipe_instance_id"
+     ],
+     "after_keys": [
+      "has_drift",
+      "live_owner_added",
+      "live_recipe_hash",
+      "live_starter_present",
+      "missing_starter",
+      "recipe_definition_changed",
+      "starter_expected",
+      "stored_recipe_hash"
+     ],
+     "missing_rooms": 0,
+     "missing_channels": 0,
+     "reason": null
+    }
+   ],
+   "rowCount": 5
+  },
+  "S26_drift_state": {
+   "label": "S26 recorded drift_state on instances (keys only)",
+   "ok": true,
+   "rows": [
+    {
+     "recipe_key": "channel_hub",
+     "instances": 25,
+     "with_drift": 15
+    },
+    {
+     "recipe_key": "collection_atlas",
+     "instances": 1,
+     "with_drift": 0
+    },
+    {
+     "recipe_key": "discovery_loop",
+     "instances": 1,
+     "with_drift": 0
+    },
+    {
+     "recipe_key": "hearth",
+     "instances": 1,
+     "with_drift": 1
+    },
+    {
+     "recipe_key": "open_hours",
+     "instances": 4,
+     "with_drift": 2
+    },
+    {
+     "recipe_key": "reader",
+     "instances": 24,
+     "with_drift": 4
+    },
+    {
+     "recipe_key": "showcase_wall",
+     "instances": 16,
+     "with_drift": 2
+    }
+   ],
+   "rowCount": 7
+  },
+  "S27_starter_notes": {
+   "label": "S27 resources older than 1 Aug in the four Showcase Verses",
+   "ok": true,
+   "rows": [
+    {
+     "verse_id": "195",
+     "resource_type": "text",
+     "created_at": "2026-07-01T05:40:04.932Z",
+     "no_creator": false,
+     "by_owner": true,
+     "metadata_keys": [
+      "body",
+      "provenance",
+      "summary",
+      "tags"
+     ],
+     "origin": null,
+     "pack_key": null,
+     "seed": null,
+     "title_if_seeded": "[21 chars]"
+    },
+    {
+     "verse_id": "195",
+     "resource_type": "text",
+     "created_at": "2026-07-01T05:40:05.536Z",
+     "no_creator": false,
+     "by_owner": true,
+     "metadata_keys": [
+      "body",
+      "provenance",
+      "summary",
+      "tags"
+     ],
+     "origin": null,
+     "pack_key": null,
+     "seed": null,
+     "title_if_seeded": "[20 chars]"
+    },
+    {
+     "verse_id": "195",
+     "resource_type": "text",
+     "created_at": "2026-07-01T05:40:06.055Z",
+     "no_creator": false,
+     "by_owner": true,
+     "metadata_keys": [
+      "body",
+      "provenance",
+      "summary",
+      "tags"
+     ],
+     "origin": null,
+     "pack_key": null,
+     "seed": null,
+     "title_if_seeded": "[21 chars]"
+    },
+    {
+     "verse_id": "195",
+     "resource_type": "file",
+     "created_at": "2026-07-01T05:40:06.885Z",
+     "no_creator": false,
+     "by_owner": true,
+     "metadata_keys": [
+      "asset",
+      "provenance",
+      "summary",
+      "tags"
+     ],
+     "origin": null,
+     "pack_key": null,
+     "seed": null,
+     "title_if_seeded": "[33 chars]"
+    }
+   ],
+   "rowCount": 4
+  }
+ }
+}

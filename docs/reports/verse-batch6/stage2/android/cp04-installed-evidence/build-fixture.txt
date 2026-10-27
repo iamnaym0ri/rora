@@ -1,0 +1,35 @@
+vite v6.4.3 building for native-trial...
+transforming...
+✓ 1787 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-mobile/index.html                   1.50 kB │ gzip:   0.84 kB
+dist-mobile/assets/index-7VD8pRmD.css   13.31 kB │ gzip:   3.31 kB
+dist-mobile/assets/web-0SNRk_1N.js       0.36 kB │ gzip:   0.25 kB
+dist-mobile/assets/web-CHRoTslx.js       0.38 kB │ gzip:   0.25 kB
+dist-mobile/assets/web-C0nmV4sC.js       0.84 kB │ gzip:   0.40 kB
+dist-mobile/assets/index-BKe1fdpD.js   607.22 kB │ gzip: 176.35 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.55s
+√ Copying web assets from dist-mobile to android\app\src\main\assets\public in 132.30ms
+√ Creating capacitor.config.json in android\app\src\main\assets in 1.53ms
+√ copy android in 175.83ms
+√ Updating Android plugins in 9.88ms
+[info] Found 6 Capacitor plugins for android:
+       @capacitor/app@8.1.1
+       @capacitor/browser@8.0.4
+       @capacitor/camera@8.0.2
+       @capacitor/filesystem@8.1.3
+       @capacitor/push-notifications@8.1.2
+       @capacitor/share@8.0.2
+√ update android in 346.89ms
+[info] Sync finished in 0.578s
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          28F903E9F0CA00A7A72B01CA50C0EFB88CF6CF941F0513FB69F6A37337137850       C:\rw\verse-s2-out\s2-cp04-fixt…
+

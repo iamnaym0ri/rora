@@ -1,0 +1,184 @@
+{
+  "contract": "C6-S2-DECL",
+  "case": "Command Panel declarations applied for CP-07 (turn 29): `existing` = stored before (the source with the CP-07 patch reversed); `new` = compiled now (new Verses, and existing ones after item 14's refresh). Real compiler; Showcase operationalControls (owner O13) and the Channel Hub create forms' autoFocus (LG-C-recipe-05).",
+  "showcase_wall": {
+    "existing": [
+      {
+        "key": "publishing",
+        "label": "Publishing controls",
+        "commandIds": [
+          "showcase:new-work"
+        ]
+      },
+      {
+        "key": "access",
+        "label": "Access controls",
+        "commandIds": [
+          "comms:invite",
+          "access:invite-links"
+        ]
+      },
+      {
+        "key": "reporting",
+        "label": "Report",
+        "commandIds": [
+          "showcase:report-wall"
+        ]
+      }
+    ],
+    "new": [
+      {
+        "key": "publishing",
+        "label": "Publishing controls",
+        "commandIds": [
+          "showcase:new-work"
+        ]
+      },
+      {
+        "key": "wall-identity",
+        "label": "Wall identity",
+        "commandIds": [
+          "showcase:edit-statement",
+          "showcase:share-wall"
+        ]
+      },
+      {
+        "key": "works",
+        "label": "Works, series and featured",
+        "commandIds": [
+          "showcase:open-works",
+          "showcase:open-sets"
+        ]
+      },
+      {
+        "key": "materials",
+        "label": "Materials",
+        "commandIds": [
+          "showcase:open-materials",
+          "showcase:add-material"
+        ]
+      },
+      {
+        "key": "access",
+        "label": "Access controls",
+        "commandIds": [
+          "comms:invite",
+          "access:invite-links"
+        ]
+      },
+      {
+        "key": "reporting",
+        "label": "Report",
+        "commandIds": [
+          "showcase:report-wall"
+        ]
+      }
+    ]
+  },
+  "channel_hub": {
+    "existing": [
+      {
+        "submitLabel": "Create room",
+        "fields": [
+          {
+            "key": "name",
+            "autoFocus": true
+          },
+          {
+            "key": "topic",
+            "autoFocus": false
+          },
+          {
+            "key": "isPrivate",
+            "autoFocus": false
+          }
+        ]
+      },
+      {
+        "submitLabel": "Create channel",
+        "fields": [
+          {
+            "key": "name",
+            "autoFocus": true
+          },
+          {
+            "key": "slug",
+            "autoFocus": false
+          },
+          {
+            "key": "topic",
+            "autoFocus": false
+          },
+          {
+            "key": "kind",
+            "autoFocus": false
+          },
+          {
+            "key": "writePolicy",
+            "autoFocus": false
+          },
+          {
+            "key": "readPolicy",
+            "autoFocus": false
+          },
+          {
+            "key": "postingMode",
+            "autoFocus": false
+          }
+        ]
+      }
+    ],
+    "new": [
+      {
+        "submitLabel": "Create room",
+        "fields": [
+          {
+            "key": "name",
+            "autoFocus": false
+          },
+          {
+            "key": "topic",
+            "autoFocus": false
+          },
+          {
+            "key": "isPrivate",
+            "autoFocus": false
+          }
+        ]
+      },
+      {
+        "submitLabel": "Create channel",
+        "fields": [
+          {
+            "key": "name",
+            "autoFocus": false
+          },
+          {
+            "key": "slug",
+            "autoFocus": false
+          },
+          {
+            "key": "topic",
+            "autoFocus": false
+          },
+          {
+            "key": "kind",
+            "autoFocus": false
+          },
+          {
+            "key": "writePolicy",
+            "autoFocus": false
+          },
+          {
+            "key": "readPolicy",
+            "autoFocus": false
+          },
+          {
+            "key": "postingMode",
+            "autoFocus": false
+          }
+        ]
+      }
+    ]
+  }
+}

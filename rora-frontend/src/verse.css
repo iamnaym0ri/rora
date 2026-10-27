@@ -18358,6 +18358,29 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
   }
 
+  /* Report sheets use the existing Verse IME inset. Keep the header fixed
+     inside the safe area; only the form scrolls when the keyboard is open. */
+  .rora-verse-runtime.is-phone .v-overlay-root.variant-modal > .v-overlay-panel:not(.v-overlay-ch-account):not(.v-overlay-panel--verse-owner):not(.v-overlay-panel--command-panel):not(.v-overlay-panel--design-studio):has(> .v-sheet[data-sheet="reportTarget"]) {
+    --report-available-height: min(90dvh, calc(100dvh - var(--verse-safe-top, 0px) - var(--mobile-keyboard-inset, 0px) - 12px));
+    max-height: var(--report-available-height) !important;
+    padding-bottom: 0 !important;
+    display: flex;
+    overflow: hidden;
+  }
+  .rora-verse-runtime.is-phone .v-sheet[data-sheet="reportTarget"] {
+    height: auto;
+    min-height: 0;
+    max-height: var(--report-available-height);
+  }
+  .rora-verse-runtime.is-phone .v-sheet[data-sheet="reportTarget"] .v-sheet-body {
+    min-height: 0;
+    overscroll-behavior: contain;
+    padding-bottom: max(16px, calc(var(--verse-safe-bottom, 0px) + 8px));
+  }
+  .rora-verse-runtime.is-phone .v-sheet[data-sheet="reportTarget"] :is(.v-sheet-row, .v-sheet-foot) { flex-shrink: 0; }
+  .rora-verse-runtime.is-phone .v-sheet[data-sheet="reportTarget"] .v-sheet-close { width: 44px; height: 44px; flex-shrink: 0; }
+  .rora-verse-runtime.is-phone .v-sheet[data-sheet="reportTarget"] :is(.v-sheet-btn, select) { min-height: 44px; }
+
   .rora-verse-runtime.is-phone .v-overlay-root.variant-modal:has(> .v-overlay-panel--command-panel) {
     place-items: center stretch;
     padding:

@@ -1,0 +1,4014 @@
+{
+  "channel-moderator-panel-open-on-arrival": false,
+  "channel-moderator-after-pick-url": "http://127.0.0.1:4293/verse/phase11-channelhub-qa/messages?room=1000&channel=2000",
+  "channel-moderator-pick-channel-ms": 837,
+  "channel-moderator-sections": [
+    {
+      "key": "overview",
+      "label": "Verse Home"
+    },
+    {
+      "key": "resources",
+      "label": "Resources"
+    },
+    {
+      "key": "recipe",
+      "label": "Content and identity"
+    },
+    {
+      "key": "analytics",
+      "label": "Analytics"
+    },
+    {
+      "key": "members",
+      "label": "Members"
+    },
+    {
+      "key": "moderation",
+      "label": "Moderation"
+    },
+    {
+      "key": "setup",
+      "label": "Setup"
+    },
+    {
+      "key": "diagnostics",
+      "label": "Diagnostics"
+    }
+  ],
+  "channel-moderator-index": {
+    "headline": "Verse Home",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 9,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "16": 9
+    },
+    "minFont": 16,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [],
+    "chars": 91,
+    "textNodes": 9,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Verse Home\nResources\nContent and identity\nAnalytics\nMembers\nModeration\nSetup\nDiagnostics\nExit Verse"
+  },
+  "channel-moderator-members": {
+    "headline": "Members",
+    "pageHeight": 1960,
+    "screensTall": 2.4,
+    "interactiveCount": 15,
+    "smallTargetCount": 5,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "text": "7",
+        "w": 284,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Create invite",
+        "w": 105,
+        "h": 36,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Revoke link",
+        "w": 99,
+        "h": 36,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Send request",
+        "w": 110,
+        "h": 36,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 58,
+      "14": 18,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 7,
+    "upperSamples": [
+      "8",
+      "people",
+      "owner",
+      "mod",
+      "banned",
+      "Expires in (days)",
+      "Note for the owner (optional)"
+    ],
+    "tinyText": [
+      {
+        "s": "8",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "F",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "curator",
+        "fs": 12
+      },
+      {
+        "s": "owner",
+        "fs": 12
+      },
+      {
+        "s": "N",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "noor",
+        "fs": 12
+      },
+      {
+        "s": "mod",
+        "fs": 12
+      },
+      {
+        "s": "V",
+        "fs": 12
+      },
+      {
+        "s": "· you",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "visual_user",
+        "fs": 12
+      },
+      {
+        "s": "mod",
+        "fs": 12
+      },
+      {
+        "s": "A",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "ada",
+        "fs": 12
+      },
+      {
+        "s": "K",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      }
+    ],
+    "chars": 848,
+    "textNodes": 77,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [
+      195,
+      180
+    ],
+    "taskArticleHeights": [],
+    "text": "Members\n8 PEOPLE\nF\nFixture Curator\n@curator\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nV\nVisual User · you\n@visual_user\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED\nManage the content and identity of your Verse.\nAccess controls\nInvite members\nVerse-scoped invite. Anyone with this link can join.\nEXPIRES IN (DAYS)\nCreate invite\nActive invite links\nEvery link this Verse has minted, newest first. Revoking one is immediate and cannot be undone — anyone still holding it simply stops being able to join.\nx7Q2pa\nstate: active\nexpires: 2026-10-30T10:00:00.000Z\nuses: 2\ncreated by: Fixture Curator\ncreated: 2026-10-23T10:00:00.000Z\nRevoke link\nLm93Rt\nstate: expired\nexpires: 2026-10-10T10:00:00.000Z\nuses: 5\nmax: 10\ncreated by: Fixture Curator\ncreated: 2026-10-03T10:00:00.000Z\nChannel access\nRequest access to this channel\nNOTE FOR THE OWNER (OPTIONAL)\nSend request"
+  },
+  "channel-moderator-members-kb-search": {
+    "fieldTop": 187,
+    "fieldBottom": 227,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "channel-moderator-members-detail-position": {
+    "rowTapY": 443.796875,
+    "previewBox": {
+      "x": 30,
+      "y": 241,
+      "width": 324,
+      "height": 551.671875
+    }
+  },
+  "channel-moderator-members-detail": {
+    "headline": "Members",
+    "pageHeight": 2524,
+    "screensTall": 3,
+    "interactiveCount": 22,
+    "smallTargetCount": 8,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 270,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "Portfolio",
+        "w": 46,
+        "h": 18,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Timeout End timeout Kick",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "text": "60",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "text": "7",
+        "w": 284,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Create invite",
+        "w": 105,
+        "h": 36,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Revoke link",
+        "w": 99,
+        "h": 36,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Send request",
+        "w": 110,
+        "h": 36,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 65,
+      "14": 21,
+      "20": 1,
+      "28": 1,
+      "13.1": 1,
+      "17.6": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 2,
+    "monoSamples": [
+      "What this person set up for themselves in this Ver",
+      "Report"
+    ],
+    "upperTextCount": 9,
+    "upperSamples": [
+      "member",
+      "Report",
+      "8",
+      "people",
+      "owner",
+      "mod",
+      "banned",
+      "Expires in (days)",
+      "Note for the owner (optional)"
+    ],
+    "tinyText": [
+      {
+        "s": "@ada",
+        "fs": 12
+      },
+      {
+        "s": "member",
+        "fs": 12
+      },
+      {
+        "s": "Joined",
+        "fs": 12
+      },
+      {
+        "s": "Mar 1, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Portfolio",
+        "fs": 12
+      },
+      {
+        "s": "What this person set up for themselves in this Ver",
+        "fs": 12
+      },
+      {
+        "s": "Report",
+        "fs": 12
+      },
+      {
+        "s": "8",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "F",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "curator",
+        "fs": 12
+      },
+      {
+        "s": "owner",
+        "fs": 12
+      },
+      {
+        "s": "N",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "noor",
+        "fs": 12
+      },
+      {
+        "s": "mod",
+        "fs": 12
+      },
+      {
+        "s": "V",
+        "fs": 12
+      },
+      {
+        "s": "· you",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      }
+    ],
+    "chars": 1077,
+    "textNodes": 90,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [
+      195,
+      180
+    ],
+    "taskArticleHeights": [],
+    "text": "Members\nA\nAda Lindqvist\n@ada\nMEMBER\nJoined Mar 1, 2026\n×\nHere for the long reads and the margin notes.\nPortfolio\nWhat this person set up for themselves in this Verse. Messaging is deferred and is not exposed here.\nMember controls\nTimeout\nEnd timeout\nKick\nApply action\nREPORT\n8 PEOPLE\nF\nFixture Curator\n@curator\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nV\nVisual User · you\n@visual_user\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED\nManage the content and identity of your Verse.\nAccess controls\nInvite members\nVerse-scoped invite. Anyone with this link can join.\nEXPIRES IN (DAYS)\nCreate invite\nActive invite links\nEvery link this Verse has minted, newest first. Revoking one is immediate and cannot be undone — anyone still holding it simply stops being able to join.\nx7Q2pa\nstate: active\nexpires: 2026-10-30T10:00:00.000Z\nuses: 2\ncreated by: Fixture Curator\ncreated: 2026-10-23T10:00:00.000Z\nRevoke link\nLm93Rt\nstate: expired\nexpires: 2026-10-10T10:00:00.000Z\nuses: 5\nmax: 10\ncreated by: Fixture Curator\ncreated: 2026-10-03T10:00:00.000Z\nChannel access\nRequest access to this channel\nNOTE FOR THE OWNER (OPTIONAL)\nSend request"
+  },
+  "channel-moderator-members-action-options": [
+    "Timeout",
+    "End timeout",
+    "Kick"
+  ],
+  "channel-moderator-members-confirm": {
+    "headline": "Members",
+    "pageHeight": 2524,
+    "screensTall": 3,
+    "interactiveCount": 62,
+    "smallTargetCount": 41,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search commands",
+        "w": 311,
+        "h": 42,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 270,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "Portfolio",
+        "w": 46,
+        "h": 18,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Timeout End timeout Kick",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "text": "60",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "text": "7",
+        "w": 284,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Create invite",
+        "w": 105,
+        "h": 36,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Revoke link",
+        "w": 99,
+        "h": 36,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Send request",
+        "w": 110,
+        "h": 36,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Cancel",
+        "w": 322,
+        "h": 29,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Confirm",
+        "w": 322,
+        "h": 29,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Back",
+        "w": 36,
+        "h": 44,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Channels",
+        "w": 91,
+        "h": 32,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "People",
+        "w": 77,
+        "h": 32,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Material",
+        "w": 84,
+        "h": 32,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "References",
+        "w": 101,
+        "h": 32,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 171,
+        "h": 41,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "11": 4,
+      "12": 67,
+      "13": 1,
+      "14": 23,
+      "16": 12,
+      "20": 2,
+      "21": 1,
+      "28": 3,
+      "13.1": 1,
+      "17.6": 1,
+      "12.5": 2,
+      "13.4": 24
+    },
+    "minFont": 11,
+    "monoTextCount": 3,
+    "monoSamples": [
+      "What this person set up for themselves in this Ver",
+      "Report",
+      "LE"
+    ],
+    "upperTextCount": 9,
+    "upperSamples": [
+      "member",
+      "Report",
+      "8",
+      "people",
+      "owner",
+      "mod",
+      "banned",
+      "Expires in (days)",
+      "Note for the owner (optional)"
+    ],
+    "tinyText": [
+      {
+        "s": "@ada",
+        "fs": 12
+      },
+      {
+        "s": "member",
+        "fs": 12
+      },
+      {
+        "s": "Joined",
+        "fs": 12
+      },
+      {
+        "s": "Mar 1, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Portfolio",
+        "fs": 12
+      },
+      {
+        "s": "What this person set up for themselves in this Ver",
+        "fs": 12
+      },
+      {
+        "s": "Report",
+        "fs": 12
+      },
+      {
+        "s": "8",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "F",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "curator",
+        "fs": 12
+      },
+      {
+        "s": "owner",
+        "fs": 12
+      },
+      {
+        "s": "N",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "noor",
+        "fs": 12
+      },
+      {
+        "s": "mod",
+        "fs": 12
+      },
+      {
+        "s": "V",
+        "fs": 12
+      },
+      {
+        "s": "· you",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      }
+    ],
+    "chars": 2208,
+    "textNodes": 141,
+    "clipped": [
+      {
+        "text": "",
+        "sw": 175,
+        "cw": 1
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [
+      195,
+      180
+    ],
+    "taskArticleHeights": [],
+    "text": "Command Panel\nMembers\nA\nAda Lindqvist\n@ada\nMEMBER\nJoined Mar 1, 2026\n×\nHere for the long reads and the margin notes.\nPortfolio\nWhat this person set up for themselves in this Verse. Messaging is deferred and is not exposed here.\nMember controls\nTimeout\nEnd timeout\nKick\nApply action\nREPORT\n8 PEOPLE\nF\nFixture Curator\n@curator\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nV\nVisual User · you\n@visual_user\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED\nManage the content and identity of your Verse.\nAccess controls\nInvite members\nVerse-scoped invite. Anyone with this link can join.\nEXPIRES IN (DAYS)\nCreate invite\nActive invite links\nEvery link this Verse has minted, newest first. Revoking one is immediate and cannot be undone — anyone still holding it simply stops being able to join.\nx7Q2pa\nstate: active\nexpires: 2026-10-30T10:00:00.000Z\nuses: 2\ncreated by: Fixture Curator\ncreated: 2026-10-23T10:00:00.000Z\nRevoke link\nLm93Rt\nstate: expired\nexpires: 2026-10-10T10:00:00.000Z\nuses: 5\nmax: 10\ncreated by: Fixture Curator\ncreated: 2026-10-03T10:00:00.000Z\nChannel access\nRequest access to this channel\nNOTE FOR THE OWNER (OPTIONAL)\nSend request\nMute Ada Lindqvist for 60 minutes?\nThey stay in the Verse but cannot post in chat until the mute expires.\nCancel\nConfirm\nKiln Assembly\nChannels\nPeople\nMaterial\nReferences\nOpen conversation\nA place for thoughtful conversation.\nLE\nLena\nOct 21 · 12:00 UTC\nObservation 1. There is room for each idea and every voice.\nObservation 2. There is room for each idea and every voice.\nObservation 3. There is room for each idea and every voice.\nObservation 4. There is room for each idea and every voice.\nObservation 5. There is room for each idea and every voice.\nObservation 6. There is room for each idea and every voice.\nObservation 7. There is room for each idea and every voice.\nObservation 8. There is room for each idea and every voice.\nObservation 9. There is room for each idea and every voice.\nObservation 10. There is room for each idea and every voice.\nObservation 11. There is room for each idea and every voice.\nObservation 12. There is room for each idea and every voice."
+  },
+  "channel-moderator-members-report": {
+    "headline": null,
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 40,
+    "smallTargetCount": 6,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Back",
+        "w": 36,
+        "h": 44,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Channels",
+        "w": 91,
+        "h": 32,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "People",
+        "w": 77,
+        "h": 32,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Material",
+        "w": 84,
+        "h": 32,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "References",
+        "w": 101,
+        "h": 32,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "text": "",
+        "w": 1,
+        "h": 1,
+        "named": false
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 182,
+        "h": 44,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 182,
+        "h": 44,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 182,
+        "h": 44,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 182,
+        "h": 44,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 182,
+        "h": 44,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 182,
+        "h": 44,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 182,
+        "h": 44,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 182,
+        "h": 44,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 182,
+        "h": 44,
+        "named": false
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "",
+        "w": 182,
+        "h": 44,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "11": 4,
+      "12": 2,
+      "13": 2,
+      "14": 1,
+      "16": 12,
+      "20": 1,
+      "28": 1,
+      "22.4": 1,
+      "13.6": 3,
+      "12.5": 2,
+      "14.4": 2,
+      "13.4": 24
+    },
+    "minFont": 11,
+    "monoTextCount": 1,
+    "monoSamples": [
+      "LE"
+    ],
+    "upperTextCount": 2,
+    "upperSamples": [
+      "Reason",
+      "Details (optional)"
+    ],
+    "tinyText": [
+      {
+        "s": "Reason",
+        "fs": 12.5
+      },
+      {
+        "s": "Details (optional)",
+        "fs": 12.5
+      },
+      {
+        "s": "Channels",
+        "fs": 11
+      },
+      {
+        "s": "People",
+        "fs": 11
+      },
+      {
+        "s": "Material",
+        "fs": 11
+      },
+      {
+        "s": "References",
+        "fs": 11
+      },
+      {
+        "s": "A place for thoughtful conversation.",
+        "fs": 12
+      },
+      {
+        "s": "Oct 21 · 12:00 UTC",
+        "fs": 12
+      }
+    ],
+    "chars": 1109,
+    "textNodes": 55,
+    "clipped": [
+      {
+        "text": "",
+        "sw": 175,
+        "cw": 1
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Report\n×\nReporting:\nAda Lindqvist\n. A verse moderator will review this.\nREASON\nSpam\nHarassment\nHate\nSexual content\nViolence\nScam / fraud\nOff-topic\nOther\nDETAILS (OPTIONAL)\nCancel\nSend report\nKiln Assembly\nChannels\nPeople\nMaterial\nReferences\nOpen conversation\nA place for thoughtful conversation.\nLE\nLena\nOct 21 · 12:00 UTC\nObservation 1. There is room for each idea and every voice.\nObservation 2. There is room for each idea and every voice.\nObservation 3. There is room for each idea and every voice.\nObservation 4. There is room for each idea and every voice.\nObservation 5. There is room for each idea and every voice.\nObservation 6. There is room for each idea and every voice.\nObservation 7. There is room for each idea and every voice.\nObservation 8. There is room for each idea and every voice.\nObservation 9. There is room for each idea and every voice.\nObservation 10. There is room for each idea and every voice.\nObservation 11. There is room for each idea and every voice.\nObservation 12. There is room for each idea and every voice."
+  },
+  "channel-moderator-members-kb-report": {
+    "fieldTop": 271,
+    "fieldBottom": 367,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "channel-moderator-members-report-close-lands-on": "verse",
+  "channel-moderator-members-invite-button": 0,
+  "channel-moderator-members-ms": 14368,
+  "channel-moderator-moderation": {
+    "headline": "Moderation",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 10,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "14": 2,
+      "15": 8,
+      "18": 7,
+      "20": 1
+    },
+    "minFont": 14,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [],
+    "chars": 184,
+    "textNodes": 18,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [
+      221,
+      198
+    ],
+    "text": "Moderation\nReports\nReports\nStatus \nopen\nreviewing\nescalated\nresolved\ndismissed\nAll\nharassment · message\nReported by a member · open\nRepeated replies aimed at one member in #general.\nspam · user\nReported by a member · open\nLink dump in a reply thread."
+  },
+  "channel-moderator-moderation-decision": {
+    "headline": "Moderation",
+    "pageHeight": 984,
+    "screensTall": 1.2,
+    "interactiveCount": 13,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "14": 4,
+      "15": 10,
+      "18": 7,
+      "20": 1
+    },
+    "minFont": 14,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [],
+    "chars": 268,
+    "textNodes": 22,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [
+      221,
+      198
+    ],
+    "text": "Moderation\nReports\nReports\nStatus \nopen\nreviewing\nescalated\nresolved\ndismissed\nAll\nharassment · message\nReported by a member · open\nRepeated replies aimed at one member in #general.\nspam · user\nReported by a member · open\nLink dump in a reply thread.\nResolve report? The reported content will stay unchanged.\nOptional noteResolve report"
+  },
+  "channel-moderator-moderation-kb-decision": {
+    "fieldTop": 300,
+    "fieldBottom": 370,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "channel-moderator-moderation-ms": 6282,
+  "channel-moderator-access-landed": {
+    "headline": "Content and identity",
+    "section": "recipe"
+  },
+  "channel-moderator-access": {
+    "headline": "Content and identity",
+    "pageHeight": 1255,
+    "screensTall": 1.5,
+    "interactiveCount": 2,
+    "smallTargetCount": 2,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Dismiss request",
+        "w": 128,
+        "h": 36,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 11,
+      "14": 10,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 5,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Open access requests"
+    ],
+    "upperTextCount": 3,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Open access requests",
+        "fs": 12
+      },
+      {
+        "s": "Manage the content and identity of your Verse.",
+        "fs": 12
+      },
+      {
+        "s": "This control is not available in the current conte",
+        "fs": 12
+      },
+      {
+        "s": "This control is not available in the current conte",
+        "fs": 12
+      },
+      {
+        "s": "This control is not available in the current conte",
+        "fs": 12
+      },
+      {
+        "s": "This control is not available in the current conte",
+        "fs": 12
+      },
+      {
+        "s": "This queue records requests; it cannot grant acces",
+        "fs": 12
+      }
+    ],
+    "chars": 696,
+    "textNodes": 22,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [
+      112,
+      34
+    ],
+    "taskArticleHeights": [],
+    "text": "Content and identity\n$\nCOMPLETED\nCLEAR\n› Open access requests\nThe requested control is ready.\nManage the content and identity of your Verse.\nRoom and channel controls\nCreate room\nThis control is not available in the current context.\nEdit room\nThis control is not available in the current context.\nCreate channel\nThis control is not available in the current context.\nEdit channel\nThis control is not available in the current context.\nAccess requests\nOpen access requests (1 pending)\nThis queue records requests; it cannot grant access. To let someone in, send an Invite or change the channel’s visibility. Dismissing a request only clears it from this list.\nI'd like to post the monthly workshop notes.\nDismiss request"
+  },
+  "channel-moderator-access-ms": 3191,
+  "channel-moderator-channel-activity-landed": {
+    "headline": "Analytics",
+    "section": "analytics"
+  },
+  "channel-moderator-channel-activity": {
+    "headline": "Analytics",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 1,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "14": 7,
+      "18": 1,
+      "20": 1
+    },
+    "minFont": 14,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [],
+    "chars": 72,
+    "textNodes": 9,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Analytics\nChannel activity\nPeriod \n24 hours\n7 days\n30 days\nMessages\n123\nPeople posting\n9\nPins\nUnavailable"
+  },
+  "channel-moderator-channel-activity-ms": 1913,
+  "channel-moderator-report-verse-landed": {
+    "headline": "Moderation",
+    "section": "moderation"
+  },
+  "channel-moderator-report-verse": {
+    "headline": "Moderation",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 10,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "14": 2,
+      "15": 8,
+      "18": 7,
+      "20": 1
+    },
+    "minFont": 14,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [],
+    "chars": 184,
+    "textNodes": 18,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [
+      221,
+      198
+    ],
+    "text": "Moderation\nReports\nReports\nStatus \nopen\nreviewing\nescalated\nresolved\ndismissed\nAll\nharassment · message\nReported by a member · open\nRepeated replies aimed at one member in #general.\nspam · user\nReported by a member · open\nLink dump in a reply thread."
+  },
+  "channel-moderator-report-verse-ms": 2023,
+  "channel-moderator-restricted-search-row-absent": true,
+  "channel-moderator-restricted-search-ms": 632,
+  "channel-moderator-invite-links-landed": {
+    "headline": "Members",
+    "section": "members"
+  },
+  "channel-moderator-invite-links": {
+    "headline": "Members",
+    "pageHeight": 2084,
+    "screensTall": 2.5,
+    "interactiveCount": 16,
+    "smallTargetCount": 6,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "text": "7",
+        "w": 284,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Create invite",
+        "w": 105,
+        "h": 36,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Revoke link",
+        "w": 99,
+        "h": 36,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Send request",
+        "w": 110,
+        "h": 36,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 63,
+      "14": 19,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 5,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Active invite links"
+    ],
+    "upperTextCount": 10,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "8",
+      "people",
+      "owner",
+      "mod",
+      "banned",
+      "Expires in (days)",
+      "Note for the owner (optional)"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Active invite links",
+        "fs": 12
+      },
+      {
+        "s": "8",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "F",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "curator",
+        "fs": 12
+      },
+      {
+        "s": "owner",
+        "fs": 12
+      },
+      {
+        "s": "N",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "noor",
+        "fs": 12
+      },
+      {
+        "s": "mod",
+        "fs": 12
+      },
+      {
+        "s": "V",
+        "fs": 12
+      },
+      {
+        "s": "· you",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "visual_user",
+        "fs": 12
+      },
+      {
+        "s": "mod",
+        "fs": 12
+      }
+    ],
+    "chars": 914,
+    "textNodes": 83,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [
+      195,
+      180
+    ],
+    "taskArticleHeights": [],
+    "text": "Members\n$\nCOMPLETED\nCLEAR\n› Active invite links\nThe requested control is ready.\n8 PEOPLE\nF\nFixture Curator\n@curator\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nV\nVisual User · you\n@visual_user\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED\nManage the content and identity of your Verse.\nAccess controls\nInvite members\nVerse-scoped invite. Anyone with this link can join.\nEXPIRES IN (DAYS)\nCreate invite\nActive invite links\nEvery link this Verse has minted, newest first. Revoking one is immediate and cannot be undone — anyone still holding it simply stops being able to join.\nx7Q2pa\nstate: active\nexpires: 2026-10-30T10:00:00.000Z\nuses: 2\ncreated by: Fixture Curator\ncreated: 2026-10-23T10:00:00.000Z\nRevoke link\nLm93Rt\nstate: expired\nexpires: 2026-10-10T10:00:00.000Z\nuses: 5\nmax: 10\ncreated by: Fixture Curator\ncreated: 2026-10-03T10:00:00.000Z\nChannel access\nRequest access to this channel\nNOTE FOR THE OWNER (OPTIONAL)\nSend request"
+  },
+  "channel-moderator-invite-links-ms": 3473,
+  "channel-moderator-resources": {
+    "headline": "Resources",
+    "pageHeight": 1462,
+    "screensTall": 1.8,
+    "interactiveCount": 14,
+    "smallTargetCount": 5,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 33,
+      "14": 6,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 9,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Active invite links",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack"
+    ],
+    "upperTextCount": 15,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Text note",
+      "Public",
+      "active",
+      "Members",
+      "flagged",
+      "public file",
+      "PDF",
+      "Owner only"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Active invite links",
+        "fs": 12
+      },
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "How we talk to each other here.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      }
+    ],
+    "chars": 547,
+    "textNodes": 40,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      118,
+      118,
+      145,
+      145
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\n$\nCOMPLETED\nCLEAR\n› Active invite links\nThe requested control is ready.\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nCommunity guidelines\nHow we talk to each other here.\nTEXT NOTE\nPUBLIC\nACTIVE\nOct 11, 2026\nMaker resources index\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nWorkshop kit\nTemplates for the monthly workshop.\nFILE\nPUBLIC\nACTIVE\nFLAGGED\nPUBLIC FILE\nOct 13, 2026\nSafety sheet\nKiln and tool safety basics.\nPDF\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nPick something to see its details and what you can do with it."
+  },
+  "channel-moderator-resources-detail-position": {
+    "detailBox": {
+      "x": 18,
+      "y": 1202.171875,
+      "width": 348,
+      "height": 676.703125
+    },
+    "viewport": 832
+  },
+  "channel-moderator-resources-detail": {
+    "headline": "Resources",
+    "pageHeight": 1909,
+    "screensTall": 2.3,
+    "interactiveCount": 21,
+    "smallTargetCount": 7,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 42,
+      "14": 10,
+      "20": 1,
+      "28": 2,
+      "12.8": 4,
+      "10.6": 3
+    },
+    "minFont": 10.6,
+    "monoTextCount": 12,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Active invite links",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Attach Current Channel",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 23,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Text note",
+      "Public",
+      "active",
+      "Members",
+      "flagged",
+      "public file",
+      "PDF",
+      "Owner only",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Attach Current Channel",
+      "Archive",
+      "Remove from library"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Active invite links",
+        "fs": 12
+      },
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "How we talk to each other here.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      }
+    ],
+    "chars": 857,
+    "textNodes": 62,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      118,
+      118,
+      145,
+      145
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\n$\nCOMPLETED\nCLEAR\n› Active invite links\nThe requested control is ready.\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nCommunity guidelines\nHow we talk to each other here.\nTEXT NOTE\nPUBLIC\nACTIVE\nOct 11, 2026\nMaker resources index\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nWorkshop kit\nTemplates for the monthly workshop.\nFILE\nPUBLIC\nACTIVE\nFLAGGED\nPUBLIC FILE\nOct 13, 2026\nSafety sheet\nKiln and tool safety basics.\nPDF\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nCommunity guidelines\nText note · Public\nHow we talk to each other here.\nSTATUS\nactive\nMODERATION\nclean\nCREATED\nOct 1, 2026\nUPDATED\nOct 11, 2026\nWhere it’s used\nVerse library\nDETACH\nChannel 2010 · members\nDETACH\nATTACH CURRENT CHANNEL\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "channel-moderator-resources-edit": {
+    "headline": "Resources",
+    "pageHeight": 1880,
+    "screensTall": 2.3,
+    "interactiveCount": 21,
+    "smallTargetCount": 9,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Community guidelines",
+        "w": 288,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Owner only Members Public",
+        "w": 288,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 41,
+      "14": 5,
+      "16": 1,
+      "20": 1,
+      "28": 2,
+      "12.8": 3
+    },
+    "minFont": 12,
+    "monoTextCount": 9,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Active invite links",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack"
+    ],
+    "upperTextCount": 19,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Text note",
+      "Public",
+      "active",
+      "Members",
+      "flagged",
+      "public file",
+      "PDF",
+      "Owner only",
+      "Title",
+      "Description",
+      "Visibility",
+      "Detach"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Active invite links",
+        "fs": 12
+      },
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "How we talk to each other here.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      }
+    ],
+    "chars": 639,
+    "textNodes": 53,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      118,
+      118,
+      145,
+      145
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\n$\nCOMPLETED\nCLEAR\n› Active invite links\nThe requested control is ready.\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nCommunity guidelines\nHow we talk to each other here.\nTEXT NOTE\nPUBLIC\nACTIVE\nOct 11, 2026\nMaker resources index\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nWorkshop kit\nTemplates for the monthly workshop.\nFILE\nPUBLIC\nACTIVE\nFLAGGED\nPUBLIC FILE\nOct 13, 2026\nSafety sheet\nKiln and tool safety basics.\nPDF\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nCommunity guidelines\nText note · Public\nTITLE\nDESCRIPTION\nVISIBILITY\nOwner only\nMembers\nPublic\nWhere it’s used\nVerse library\nDETACH\nChannel 2010 · members\nDETACH"
+  },
+  "channel-moderator-resources-detail-link": {
+    "headline": "Resources",
+    "pageHeight": 2186,
+    "screensTall": 2.6,
+    "interactiveCount": 22,
+    "smallTargetCount": 7,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 46,
+      "14": 14,
+      "20": 1,
+      "28": 2,
+      "13.1": 1,
+      "12.8": 4,
+      "10.6": 3
+    },
+    "minFont": 10.6,
+    "monoTextCount": 12,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Active invite links",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Attach Current Channel",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 26,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Text note",
+      "Public",
+      "active",
+      "Members",
+      "flagged",
+      "public file",
+      "PDF",
+      "Owner only",
+      "MIME",
+      "Size",
+      "Storage",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Attach Current Channel",
+      "Archive"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Active invite links",
+        "fs": 12
+      },
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "How we talk to each other here.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      }
+    ],
+    "chars": 1091,
+    "textNodes": 71,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      118,
+      118,
+      145,
+      145
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\n$\nCOMPLETED\nCLEAR\n› Active invite links\nThe requested control is ready.\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nCommunity guidelines\nHow we talk to each other here.\nTEXT NOTE\nPUBLIC\nACTIVE\nOct 11, 2026\nMaker resources index\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nWorkshop kit\nTemplates for the monthly workshop.\nFILE\nPUBLIC\nACTIVE\nFLAGGED\nPUBLIC FILE\nOct 13, 2026\nSafety sheet\nKiln and tool safety basics.\nPDF\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nWorkshop kit\nFile · Public\nPublic files use a permanent public link — anyone with the URL can open it, even without joining this Verse. Only mark a file Public if its contents are safe to share openly.\nTemplates for the monthly workshop.\nFILE\nworkshop-kit.zip\nMIME\napplication/zip\nSIZE\n2.3 MB\nSTORAGE\nPublic link\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nChannel 2010 · members\nDETACH\nATTACH CURRENT CHANNEL\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "channel-moderator-resources-create-link": {
+    "headline": "Resources",
+    "pageHeight": 2714,
+    "screensTall": 3.3,
+    "interactiveCount": 30,
+    "smallTargetCount": 11,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "https://...",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Owner only Members Public",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "on",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "text": "",
+        "w": 318,
+        "h": 88,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "12": 50,
+      "14": 14,
+      "20": 1,
+      "28": 3,
+      "13.1": 2,
+      "10.6": 4,
+      "12.8": 4
+    },
+    "minFont": 10.6,
+    "monoTextCount": 13,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Active invite links",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Create resource",
+      "Attach Current Channel",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 31,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Title",
+      "URL",
+      "Description",
+      "Visibility",
+      "Create resource",
+      "Text note",
+      "Public",
+      "active",
+      "Members",
+      "flagged",
+      "public file",
+      "PDF",
+      "Owner only",
+      "MIME",
+      "Size",
+      "Storage",
+      "Status",
+      "Moderation"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Active invite links",
+        "fs": 12
+      },
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Title",
+        "fs": 12
+      },
+      {
+        "s": "URL",
+        "fs": 12
+      },
+      {
+        "s": "Description",
+        "fs": 12
+      },
+      {
+        "s": "Visibility",
+        "fs": 12
+      },
+      {
+        "s": "Create resource",
+        "fs": 10.6
+      },
+      {
+        "s": "How we talk to each other here.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      }
+    ],
+    "chars": 1166,
+    "textNodes": 78,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      118,
+      118,
+      145,
+      145
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\n$\nCOMPLETED\nCLEAR\n› Active invite links\nThe requested control is ready.\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nAdd link\nTITLE\nURL\nDESCRIPTION\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nCREATE RESOURCE\nCommunity guidelines\nHow we talk to each other here.\nTEXT NOTE\nPUBLIC\nACTIVE\nOct 11, 2026\nMaker resources index\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nWorkshop kit\nTemplates for the monthly workshop.\nFILE\nPUBLIC\nACTIVE\nFLAGGED\nPUBLIC FILE\nOct 13, 2026\nSafety sheet\nKiln and tool safety basics.\nPDF\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nWorkshop kit\nFile · Public\nPublic files use a permanent public link — anyone with the URL can open it, even without joining this Verse. Only mark a file Public if its contents are safe to share openly.\nTemplates for the monthly workshop.\nFILE\nworkshop-kit.zip\nMIME\napplication/zip\nSIZE\n2.3 MB\nSTORAGE\nPublic link\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nChannel 2010 · members\nDETACH\nATTACH CURRENT CHANNEL\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "channel-moderator-resources-kb-link-title": {
+    "fieldTop": 273,
+    "fieldBottom": 311,
+    "submitText": "CREATE RESOURCE",
+    "submitTop": 637,
+    "submitBottom": 681,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": false
+  },
+  "channel-moderator-resources-kb-link-description": {
+    "fieldTop": 378,
+    "fieldBottom": 466,
+    "submitText": "CREATE RESOURCE",
+    "submitTop": 599,
+    "submitBottom": 643,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": false
+  },
+  "channel-moderator-resources-create-text": {
+    "headline": "Resources",
+    "pageHeight": 2688,
+    "screensTall": 3.2,
+    "interactiveCount": 29,
+    "smallTargetCount": 10,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Owner only Members Public",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "on",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "text": "",
+        "w": 318,
+        "h": 134,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "12": 49,
+      "14": 14,
+      "20": 1,
+      "28": 3,
+      "13.1": 2,
+      "10.6": 4,
+      "12.8": 4
+    },
+    "minFont": 10.6,
+    "monoTextCount": 13,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Active invite links",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Create resource",
+      "Attach Current Channel",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 30,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Title",
+      "Body",
+      "Visibility",
+      "Create resource",
+      "Text note",
+      "Public",
+      "active",
+      "Members",
+      "flagged",
+      "public file",
+      "PDF",
+      "Owner only",
+      "MIME",
+      "Size",
+      "Storage",
+      "Status",
+      "Moderation",
+      "Created"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Active invite links",
+        "fs": 12
+      },
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Title",
+        "fs": 12
+      },
+      {
+        "s": "Body",
+        "fs": 12
+      },
+      {
+        "s": "Visibility",
+        "fs": 12
+      },
+      {
+        "s": "Create resource",
+        "fs": 10.6
+      },
+      {
+        "s": "How we talk to each other here.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      }
+    ],
+    "chars": 1161,
+    "textNodes": 77,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      118,
+      118,
+      145,
+      145
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\n$\nCOMPLETED\nCLEAR\n› Active invite links\nThe requested control is ready.\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nAdd text note\nTITLE\nBODY\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nCREATE RESOURCE\nCommunity guidelines\nHow we talk to each other here.\nTEXT NOTE\nPUBLIC\nACTIVE\nOct 11, 2026\nMaker resources index\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nWorkshop kit\nTemplates for the monthly workshop.\nFILE\nPUBLIC\nACTIVE\nFLAGGED\nPUBLIC FILE\nOct 13, 2026\nSafety sheet\nKiln and tool safety basics.\nPDF\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nWorkshop kit\nFile · Public\nPublic files use a permanent public link — anyone with the URL can open it, even without joining this Verse. Only mark a file Public if its contents are safe to share openly.\nTemplates for the monthly workshop.\nFILE\nworkshop-kit.zip\nMIME\napplication/zip\nSIZE\n2.3 MB\nSTORAGE\nPublic link\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nChannel 2010 · members\nDETACH\nATTACH CURRENT CHANNEL\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "channel-moderator-resources-create-file": {
+    "headline": "Resources",
+    "pageHeight": 2897,
+    "screensTall": 3.5,
+    "interactiveCount": 31,
+    "smallTargetCount": 12,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "File Image PDF",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Owner only Members Public",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "on",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "text": "",
+        "w": 318,
+        "h": 88,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "12": 51,
+      "14": 14,
+      "20": 1,
+      "28": 3,
+      "13.1": 3,
+      "10.6": 4,
+      "12.8": 4
+    },
+    "minFont": 10.6,
+    "monoTextCount": 13,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Active invite links",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Upload resource",
+      "Attach Current Channel",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 31,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Title",
+      "Type",
+      "Description",
+      "Visibility",
+      "Upload resource",
+      "Text note",
+      "Public",
+      "active",
+      "Members",
+      "flagged",
+      "public file",
+      "PDF",
+      "Owner only",
+      "MIME",
+      "Size",
+      "Storage",
+      "Status",
+      "Moderation"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Active invite links",
+        "fs": 12
+      },
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Title",
+        "fs": 12
+      },
+      {
+        "s": "Type",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Description",
+        "fs": 12
+      },
+      {
+        "s": "Visibility",
+        "fs": 12
+      },
+      {
+        "s": "Upload resource",
+        "fs": 10.6
+      },
+      {
+        "s": "How we talk to each other here.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 1313,
+    "textNodes": 80,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      118,
+      118,
+      145,
+      145
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\n$\nCOMPLETED\nCLEAR\n› Active invite links\nThe requested control is ready.\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nUpload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTITLE\nTYPE\nFile\nImage\nPDF\nFILE\nDESCRIPTION\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nUPLOAD RESOURCE\nCommunity guidelines\nHow we talk to each other here.\nTEXT NOTE\nPUBLIC\nACTIVE\nOct 11, 2026\nMaker resources index\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nWorkshop kit\nTemplates for the monthly workshop.\nFILE\nPUBLIC\nACTIVE\nFLAGGED\nPUBLIC FILE\nOct 13, 2026\nSafety sheet\nKiln and tool safety basics.\nPDF\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nWorkshop kit\nFile · Public\nPublic files use a permanent public link — anyone with the URL can open it, even without joining this Verse. Only mark a file Public if its contents are safe to share openly.\nTemplates for the monthly workshop.\nFILE\nworkshop-kit.zip\nMIME\napplication/zip\nSIZE\n2.3 MB\nSTORAGE\nPublic link\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nChannel 2010 · members\nDETACH\nATTACH CURRENT CHANNEL\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "channel-moderator-resources-storage-note": {
+    "headline": "Resources",
+    "pageHeight": 2393,
+    "screensTall": 2.9,
+    "interactiveCount": 22,
+    "smallTargetCount": 7,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 46,
+      "14": 14,
+      "20": 1,
+      "28": 2,
+      "13.1": 4,
+      "12.8": 4,
+      "10.6": 3
+    },
+    "minFont": 10.6,
+    "monoTextCount": 12,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Active invite links",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Attach Current Channel",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 26,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Text note",
+      "Public",
+      "active",
+      "Members",
+      "flagged",
+      "public file",
+      "PDF",
+      "Owner only",
+      "MIME",
+      "Size",
+      "Storage",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Attach Current Channel",
+      "Archive"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Active invite links",
+        "fs": 12
+      },
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "How we talk to each other here.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      }
+    ],
+    "chars": 1505,
+    "textNodes": 74,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      118,
+      118,
+      145,
+      145
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\n$\nCOMPLETED\nCLEAR\n› Active invite links\nThe requested control is ready.\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nPublic files use a permanent public link — anyone with the URL can open it, even without joining this Verse. Only mark a file Public if its contents are safe to share openly.\nFiles uploaded before private storage remain public-safe and open through their original public link.\nCommunity guidelines\nHow we talk to each other here.\nTEXT NOTE\nPUBLIC\nACTIVE\nOct 11, 2026\nMaker resources index\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nWorkshop kit\nTemplates for the monthly workshop.\nFILE\nPUBLIC\nACTIVE\nFLAGGED\nPUBLIC FILE\nOct 13, 2026\nSafety sheet\nKiln and tool safety basics.\nPDF\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nWorkshop kit\nFile · Public\nPublic files use a permanent public link — anyone with the URL can open it, even without joining this Verse. Only mark a file Public if its contents are safe to share openly.\nTemplates for the monthly workshop.\nFILE\nworkshop-kit.zip\nMIME\napplication/zip\nSIZE\n2.3 MB\nSTORAGE\nPublic link\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nChannel 2010 · members\nDETACH\nATTACH CURRENT CHANNEL\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "channel-moderator-resources-packs": {
+    "headline": "Resources",
+    "pageHeight": 2521,
+    "screensTall": 3,
+    "interactiveCount": 26,
+    "smallTargetCount": 7,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 57,
+      "14": 14,
+      "20": 1,
+      "28": 3,
+      "13.1": 3,
+      "12.8": 4,
+      "10.6": 3
+    },
+    "minFont": 10.6,
+    "monoTextCount": 13,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Active invite links",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Refresh",
+      "Attach Current Channel",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 33,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Refresh",
+      "3",
+      "item",
+      "s",
+      "compatible",
+      "4",
+      "incompatible",
+      "Text note",
+      "Public",
+      "active",
+      "Members",
+      "flagged",
+      "public file",
+      "PDF",
+      "Owner only",
+      "MIME",
+      "Size",
+      "Storage"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Active invite links",
+        "fs": 12
+      },
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Refresh",
+        "fs": 12
+      },
+      {
+        "s": "A neutral starting set for any new Verse.",
+        "fs": 12
+      },
+      {
+        "s": "3",
+        "fs": 12
+      },
+      {
+        "s": "item",
+        "fs": 12
+      },
+      {
+        "s": "s",
+        "fs": 12
+      },
+      {
+        "s": "compatible",
+        "fs": 12
+      },
+      {
+        "s": "Starter notes and links for running an Open Hours ",
+        "fs": 12
+      },
+      {
+        "s": "4",
+        "fs": 12
+      },
+      {
+        "s": "item",
+        "fs": 12
+      },
+      {
+        "s": "s",
+        "fs": 12
+      }
+    ],
+    "chars": 1286,
+    "textNodes": 85,
+    "clipped": [
+      {
+        "text": "Starter notes and links for running an Open Hours session.",
+        "sw": 313,
+        "cw": 246
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      118,
+      118,
+      145,
+      145
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\n$\nCOMPLETED\nCLEAR\n› Active invite links\nThe requested control is ready.\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nImport starter pack\nREFRESH\nVerse Starter Kit\nA neutral starting set for any new Verse.\n3 ITEMS\nCOMPATIBLE\nOpen Hours Host Kit\nStarter notes and links for running an Open Hours session.\n4 ITEMS\nINCOMPATIBLE\nCommunity guidelines\nHow we talk to each other here.\nTEXT NOTE\nPUBLIC\nACTIVE\nOct 11, 2026\nMaker resources index\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nWorkshop kit\nTemplates for the monthly workshop.\nFILE\nPUBLIC\nACTIVE\nFLAGGED\nPUBLIC FILE\nOct 13, 2026\nSafety sheet\nKiln and tool safety basics.\nPDF\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nWorkshop kit\nFile · Public\nPublic files use a permanent public link — anyone with the URL can open it, even without joining this Verse. Only mark a file Public if its contents are safe to share openly.\nTemplates for the monthly workshop.\nFILE\nworkshop-kit.zip\nMIME\napplication/zip\nSIZE\n2.3 MB\nSTORAGE\nPublic link\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nChannel 2010 · members\nDETACH\nATTACH CURRENT CHANNEL\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "channel-moderator-resources-pack-preview": {
+    "headline": "Resources",
+    "pageHeight": 3072,
+    "screensTall": 3.7,
+    "interactiveCount": 29,
+    "smallTargetCount": 7,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 79,
+      "14": 18,
+      "20": 1,
+      "28": 4,
+      "10.6": 7,
+      "13.1": 1,
+      "12.8": 4
+    },
+    "minFont": 10.6,
+    "monoTextCount": 18,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Active invite links",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Refresh",
+      "All packs",
+      "Default",
+      "Library only",
+      "Cancel",
+      "Import pack",
+      "Attach Current Channel",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 36,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Refresh",
+      "All packs",
+      "Import mode",
+      "Default",
+      "Library only",
+      "Verse library",
+      "channel.default",
+      "· skipped",
+      "Cancel",
+      "Import pack",
+      "Text note",
+      "Public",
+      "active",
+      "Members",
+      "flagged",
+      "public file",
+      "PDF",
+      "Owner only"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Active invite links",
+        "fs": 12
+      },
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Refresh",
+        "fs": 12
+      },
+      {
+        "s": "All packs",
+        "fs": 12
+      },
+      {
+        "s": "v",
+        "fs": 12
+      },
+      {
+        "s": "1.0.0",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "3",
+        "fs": 12
+      },
+      {
+        "s": "item",
+        "fs": 12
+      },
+      {
+        "s": "s",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "Rora",
+        "fs": 12
+      }
+    ],
+    "chars": 1563,
+    "textNodes": 114,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      118,
+      118,
+      145,
+      145
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\n$\nCOMPLETED\nCLEAR\n› Active invite links\nThe requested control is ready.\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nImport starter pack\nREFRESH\nALL PACKS\nVerse Starter Kit\nv1.0.0 · 3 items · Rora\nA neutral starting set for any new Verse.\n#starter\n#generic\nIMPORT MODE\nDEFAULT\nLIBRARY ONLY\nImports resources and places them where this Verse supports them.\nWelcome to this space\nText note · Members\nA short welcome note.\nVERSE LIBRARY\nCommunity guidelines\nText note · Members\nBaseline norms.\nVERSE LIBRARY\nCHANNEL.DEFAULT · SKIPPED\nOwner setup checklist\nText note · Owner only\nA quick checklist.\nVERSE LIBRARY\nCANCEL\nIMPORT PACK\nCommunity guidelines\nHow we talk to each other here.\nTEXT NOTE\nPUBLIC\nACTIVE\nOct 11, 2026\nMaker resources index\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nWorkshop kit\nTemplates for the monthly workshop.\nFILE\nPUBLIC\nACTIVE\nFLAGGED\nPUBLIC FILE\nOct 13, 2026\nSafety sheet\nKiln and tool safety basics.\nPDF\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nWorkshop kit\nFile · Public\nPublic files use a permanent public link — anyone with the URL can open it, even without joining this Verse. Only mark a file Public if its contents are safe to share openly.\nTemplates for the monthly workshop.\nFILE\nworkshop-kit.zip\nMIME\napplication/zip\nSIZE\n2.3 MB\nSTORAGE\nPublic link\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nChannel 2010 · members\nDETACH\nATTACH CURRENT CHANNEL\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "channel-moderator-resources-ms": 27135,
+  "channel-moderator-design-absent": true,
+  "channel-moderator-design-ms": 4,
+  "channel-moderator-recipe": {
+    "headline": "Content and identity",
+    "pageHeight": 1255,
+    "screensTall": 1.5,
+    "interactiveCount": 2,
+    "smallTargetCount": 2,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "CLEAR",
+        "w": 57,
+        "h": 28,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Dismiss request",
+        "w": 128,
+        "h": 36,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 11,
+      "14": 10,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 5,
+    "monoSamples": [
+      "$",
+      "completed",
+      "Clear",
+      "›",
+      "Active invite links"
+    ],
+    "upperTextCount": 3,
+    "upperSamples": [
+      "$",
+      "completed",
+      "Clear"
+    ],
+    "tinyText": [
+      {
+        "s": "$",
+        "fs": 12
+      },
+      {
+        "s": "completed",
+        "fs": 12
+      },
+      {
+        "s": "Clear",
+        "fs": 12
+      },
+      {
+        "s": "›",
+        "fs": 12
+      },
+      {
+        "s": "Active invite links",
+        "fs": 12
+      },
+      {
+        "s": "Manage the content and identity of your Verse.",
+        "fs": 12
+      },
+      {
+        "s": "This control is not available in the current conte",
+        "fs": 12
+      },
+      {
+        "s": "This control is not available in the current conte",
+        "fs": 12
+      },
+      {
+        "s": "This control is not available in the current conte",
+        "fs": 12
+      },
+      {
+        "s": "This control is not available in the current conte",
+        "fs": 12
+      },
+      {
+        "s": "This queue records requests; it cannot grant acces",
+        "fs": 12
+      }
+    ],
+    "chars": 695,
+    "textNodes": 22,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [
+      112,
+      34
+    ],
+    "taskArticleHeights": [],
+    "text": "Content and identity\n$\nCOMPLETED\nCLEAR\n› Active invite links\nThe requested control is ready.\nManage the content and identity of your Verse.\nRoom and channel controls\nCreate room\nThis control is not available in the current context.\nEdit room\nThis control is not available in the current context.\nCreate channel\nThis control is not available in the current context.\nEdit channel\nThis control is not available in the current context.\nAccess requests\nOpen access requests (1 pending)\nThis queue records requests; it cannot grant access. To let someone in, send an Invite or change the channel’s visibility. Dismissing a request only clears it from this list.\nI'd like to post the monthly workshop notes.\nDismiss request"
+  },
+  "channel-moderator-recipe-buttons": [],
+  "channel-moderator-recipe-ms": 2571
+}

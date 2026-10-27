@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { readZip, entryBytes } from '../../../../../../rora-frontend/scripts/mobile/zipEntries.mjs';
+const base = new URL('.', import.meta.url);
+const json = name => JSON.parse(readFileSync(new URL(name, base), 'utf8').replace(/^\uFEFF/, ''));
+const pre = json('pre-fixture.json'), post = json('post-ordinary.json');
+assert.deepEqual(post.accountIds, pre.accountIds);
+assert.deepEqual(post.accountIds, ['30']);
+assert.equal(post.journalHash, pre.journalHash);
+assert.deepEqual(post.rows, pre.rows);
+assert.deepEqual(post.localStorage, pre.localStorage);
+const cookieChanges = pre.cookies.map(cookie => ({ host: cookie.host, name: cookie.name, unchanged: post.cookies.some(after => after.host === cookie.host && after.name === cookie.name && after.hash === cookie.hash) }));
+assert.ok(cookieChanges.find(c => c.name === 'connect.sid')?.unchanged);
+assert.ok(cookieChanges.find(c => c.name === 'rora_push_install')?.unchanged);
+const artifacts = [];
+for (const fixture of [false, true]) {
+  const path = `C:/rw/verse-s2-out/s2-cp-inc1${fixture ? '-fixture' : ''}.apk`;
+  const bytes = readFileSync(path), entries = readZip(bytes);
+  const config = JSON.parse(entryBytes(bytes, entries.find(e => e.name === 'assets/capacitor.config.json')));
+  const js = entries.filter(e => e.name.startsWith('assets/public/') && e.name.endsWith('.js')).map(e => entryBytes(bytes, e).toString('utf8')).join('\n');
+  assert.equal(config.server.hostname, fixture ? 'b6-reader-fixture.local' : 'localhost');
+  assert.equal(js.includes('__CP02_FIXTURE__'), fixture);
+  if (!fixture) assert.ok(!js.includes('/__cp02/'));
+  artifacts.push({ path, sha256: createHash('sha256').update(bytes).digest('hex'), source: execFileSync('git', ['rev-parse', fixture ? '2b39ee7e0' : '3fdf8f52c'], { encoding: 'utf8' }).trim(), hostname: config.server.hostname, cp02FixturePresent: fixture });
+}
+assert.ok(readFileSync(new URL('installed-apk.txt',base),'utf8').includes(artifacts[0].sha256));
+assert.ok(readFileSync(new URL('signature.txt',base),'utf8').includes('2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556'));
+const status=json('phone-final-status.json');
+assert.equal(status.lock,null); assert.equal(status.forwards,null); assert.equal(status.screen.keyboardShown,false);
+const receipt={proof:'P2/installed + C/artifact', artifacts, sharedClientTree:execFileSync('git',['rev-parse','HEAD:rora-frontend/src'],{encoding:'utf8'}).trim(), accountIds:post.accountIds, journalUnchanged:true, journalHash:post.journalHash, drafts:post.rows.filter(r=>r.type==='draft').length, pendingActions:post.rows.filter(r=>r.type==='action').length, localStorageUnchanged:true, cookieChanges, sessionCookieUnchanged:true, note:'Only the XSRF cookie rotated during ordinary startup. No login/account switch. Fixture writes were memory-only on a separate origin.', ordinaryRoute:post.route, phoneReleased:true};
+writeFileSync(new URL('android-install-receipt.json',base),JSON.stringify(receipt,null,2)+'\n');
+process.stdout.write(`PASS: ordinary APK ${artifacts[0].sha256}; account 30, journal, localStorage, session and push cookie preserved; fixture absent; lock released\n`);

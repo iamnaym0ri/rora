@@ -22,7 +22,7 @@ import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 import { useRef } from "react";
 import {
   Archive, BookOpen, Bookmark, ChevronRight, Clock, CloudOff, ExternalLink, FileText, Library, Link2,
-  ListFilter, Loader2, Lock, MessageCircle, PenLine, Plus, RotateCcw, Send as Share2, Star, TriangleAlert,
+  ListFilter, Loader2, Lock, MessageCircle, PenLine, Plus, RotateCcw, Send as Share2, Star, StickyNote, TriangleAlert,
   Trash2, User, Users, X,
 } from "lucide-react";
 
@@ -712,6 +712,20 @@ export function ReaderNoteBoard({ notes, canEditNotes, onEdit, bounded = null })
       ) : null}
     </aside>
   );
+}
+
+// Stage 2 (owner, 23 Oct): on a phone the curator's notes sit in the archive's
+// own introduction, a board beside its title, subtitle and curator, instead of
+// only on the Curator page. It is static: the curator writes notes in the
+// archive identity editor, and the board shows the first one. With none,
+// readers see a quiet empty state and the curator a reminder to write one.
+export function ReaderNoteSquare({ notes, canEditNotes }) {
+  const preview = useDraftPreview();
+  const text = preview ? preview.copy.notes : notes[0]?.text;
+  return <aside className={`rd-note-square${text ? "" : " is-empty"}`} aria-label="Curator notes">
+    <span className="rd-note-square-label"><StickyNote size={11} aria-hidden="true" /> Notes</span>
+    <p>{text || (canEditNotes ? "Pin a note for your readers" : "No notes from the curator yet")}</p>
+  </aside>;
 }
 
 /* ── owner setup ─────────────────────────────────────────────────────────── */

@@ -1,0 +1,7 @@
+reader-100-member-detail captured
+reader-100-role-assignment captured
+reader-100-owner-note captured
+reader-100-member-history captured
+reader-100-timeout captured
+reader-100-resource-detail captured
+reader-100-resource-edit captured

@@ -1,0 +1,25 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T04:24:10.492Z",
+  "ok": true,
+  "pid": "31689",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_1_\" tabindex=\"-1\">Resources</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nResources\n\nShared links, notes and files. Choose an item to open or manage it.\n\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nLink\nText\nFile\nImport starter pack\nYour uploads\n\nThese uploads are yours. Others can’t see them yet.\n\nUpload 1\nIts check hasn't started\nUpload 2\nAwaiting review\nUpload 3\nNot accepted\nUpload 4\nWithdrawn\nUpload 5\nCheck status unavailable\nField guide 1\nA useful reference for this community.\nText note\nMembers\nField guide 2\nA useful reference for this community.\nText note\nMembers\nField guide 3\nA useful reference for this community.\nText note\nMembers\nField guide 5\nA useful reference for this community.\nText note\nMembers\nField guide 6\nA useful reference for this community.\nText note\nMembers\nField guide 7\nA useful reference for this community.\nText note\nMembers\nField guide 8\nA useful reference for this community.\nText note\nMembers\nField guide 9\nA useful reference for this community.\nText note\nMembers\nField guide 10\nA useful reference for this community.\nText note\nMembers\nField guide 11\nA useful reference for this community.\nText note\nMembers\nField guide 12\nA useful reference for this community.\nText note\nMembers\nField guide 13\nA useful reference for this community.\nText note\nMembers\nField guide 14\nA useful reference for this community.\nText note\nMembers\nField guide 15\nA useful reference for this community.\nText note\nMembers\nField guide 16\nA useful reference for this community.\nText note\nMembers\nField guide 17\nA useful reference for this community.\nText note\nMembers\nField guide 18\nA useful reference for this community.\nText note\nMembers\nField guide 19\nA useful reference for this community.\nText note\nMembers\nField guide 20\nA useful reference for this community.\nText note\nMembers\nField guide 21\nA useful reference for this community.\nText note\nMembers\nField guide 22\nA useful reference for this community.\nText note\nMembers\nField guide 23\nA useful reference for this community.\nText note\nMembers\nField guide 24\nA useful reference for this community.\nText note\nMembers\nField guide 25\nA useful reference for this community.\nText note\nMembers\nField guide 26\nA useful reference for this community.\nText note\nMembers\nField guide 27\nA useful reference for this community.\nText note\nMembers\nField guide 28\nA useful reference for this community.\nText note\nMembers\nField guide 29\nA useful reference for this community.\nText note\nMembers\nField guide 30\nA useful reference for this community.\nText note\nMembers\nField guide 31\nA useful reference for this community.\nText note\nMembers\nField guide 32\nA useful reference for this community.\nText note\nMembers\nField guide 33\nA useful reference for this community.\nText note\nMembers\nField guide 34\nA useful reference for this community.\nText note\nMembers\nField guide 35\nA useful reference for this community.\nText note\nMembers\nField guide 36\nA useful reference for this community.\nText note\nMembers\nField guide 37\nA useful reference for this community.\nText note\nMembers\nField guide 38\nA useful reference for this community.\nText note\nMembers\nField guide 39\nA useful reference for this community.\nText note\nMembers\nField guide 40\nA useful reference for this community.\nText note\nMembers\nField guide 41\nA useful reference for this community.\nText note\nMembers\nField guide 42\nA useful reference for this community.\nText note\nMembers\nField guide 43\nA useful reference for this community.\nText note\nMembers\nField guide 44\nA useful reference for this community.\nText note\nMembers\nField guide 45\nA useful reference for this community.\nText note\nMembers\nField guide 46\nA useful reference for this community.\nText note\nMembers\nField guide 47\nA useful reference for this community.\nText note\nMembers\nField guide 48\nA useful reference for this community.\nText note\nMembers\nField guide 49\nA useful reference for this community.\nText note\nMembers\nField guide 50\nA useful reference for this community.\nText note\nMembers\nField guide 51\nA useful reference for this community.\nText note\nMembers\nLoad more",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/resources",
+        "body": {},
+        "params": {
+          "status": "active",
+          "limit": 50
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

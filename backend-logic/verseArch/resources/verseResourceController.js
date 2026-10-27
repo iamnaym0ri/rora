@@ -21,7 +21,13 @@ function userId(req) {
 function send(res, result) {
   if (result && result.ok) return res.json(result);
   const status = result?.httpStatus || 400;
-  return res.status(status).json({ error: result?.error || "request failed", code: result?.code || "ERROR" });
+  // `details` is additive (VERSE-B6S2 CP-03): the typed refusals carry what the
+  // client needs to say why, e.g. `managedBy` or the visibility pair.
+  return res.status(status).json({
+    error: result?.error || "request failed",
+    code: result?.code || "ERROR",
+    ...(result?.details ? { details: result.details } : {}),
+  });
 }
 
 function guard(handler, label) {
@@ -84,8 +90,27 @@ export const listHearthResources = guard(async ({ res, vid, uid }) => {
 
 export const createResource = guard(async ({ req, res, vid, uid }) => {
   const file = req.file || null;
-  return send(res, await service.createResource({ verseId: vid, userId: uid }, req.body || {}, file));
+  // CP-03: a request can't create a row that poses as a managed image or carries
+  // an admission marker. Server-side callers (the creation visuals) call the
+  // service directly and keep setting their own authority.
+  const reservedKey = service.findReservedResourceMetadataKey(req.body?.metadata);
+  if (reservedKey) {
+    return send(res, {
+      ok: false, httpStatus: 422, code: "RESERVED_RESOURCE_METADATA",
+      error: `metadata.${reservedKey} is set by Rora and can't be supplied`, details: { key: reservedKey },
+    });
+  }
+  // CP05-RECOVERY-01: an optional Idempotency-Key makes a lost answer settleable.
+  const op = await service.resourceOperationFrom(req.get?.("Idempotency-Key"), { verseId: vid, userId: uid, payload: req.body || {}, file });
+  if (!op.ok) return send(res, op);
+  return send(res, await service.createResource({ verseId: vid, userId: uid }, req.body || {}, file, undefined, { operation: op.operation }));
 }, "createResource");
+
+// CP05-RECOVERY-01: the settlement read for a create whose answer was lost.
+// Only the caller's own operation is read; nothing about anyone else's leaks.
+export const getResourceOperation = guard(async ({ req, res, vid, uid }) => {
+  return send(res, await service.readResourceOperation({ verseId: vid, userId: uid }, req.params.operationId));
+}, "getResourceOperation");
 
 export const getResource = guard(async ({ req, res, vid, uid }) => {
   return send(res, await service.getResource({ verseId: vid, userId: uid }, req.params.resourceId));

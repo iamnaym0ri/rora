@@ -33,6 +33,7 @@ import {
 } from "./commandNormalize.js";
 import { mergeGroupConfig } from "./commandGroups.js";
 import { resolveActorCapabilities, resolveVerseActor } from "./verseAuthority.js";
+import { declaresControl, declaresReports } from './governanceDeclaration.js';
 
 function resolveActiveRoom({ verseRooms, routeState }) {
   if (!Array.isArray(verseRooms)) return null;
@@ -220,7 +221,13 @@ export function isCommandPanelEnabled(input) {
 export function getVerseCommands(input) {
   if (!isCommandPanelEnabled(input)) return [];
   const ctx       = buildPanelContext(input);
-  const collected = runProviders(ctx);
+  const collected = runProviders(ctx).filter(command => {
+    if (!['reader', 'channel_hub', 'showcase_wall'].includes(ctx.recipeKey)) return true;
+    if (command.id === 'members:report') return declaresReports(ctx.capabilities) && ctx.actorCapabilities.includes(command.requiredCapability);
+    const id = command.id === 'comms:invite-people' ? 'comms:invite' : command.id;
+    if (!['comms:invite', 'access:invite-links', 'reader:report-archive', 'showcase:report-wall', 'owner:access-requests'].includes(id)) return true;
+    return declaresControl(ctx.capabilities, id) && (!command.requiredCapability || ctx.actorCapabilities.includes(command.requiredCapability));
+  });
   const groupCfg  = mergeGroupConfig(input?.manifest?.runtime?.commandPanel?.groups);
 
   const visible       = filterVisibleCommands(collected);

@@ -1,6 +1,7 @@
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import useModalFocus from "../../mobile/useModalFocus.js";
+import { MobileBottomSheet } from "../../mobile/MobileOverlayPrimitives.jsx";
 import { X as XIcon, ChevronDown } from "lucide-react";
 import { fetchGifSearch, fetchGifTrending, mapGifProviderError } from "../lib/gifProviderClient.js";
 import LoadingState from "../../../components/LoadingState.jsx";
@@ -16,7 +17,11 @@ export default function GifPickerModal({
   cooldownUntil = 0,
   onSelect,
   iconUtilities = false,
+  // A Verse's phone composer: a half sheet from the bottom (Main's own
+  // MobileBottomSheet) that its handle lifts higher, instead of the dialog.
+  sheet = false,
 }) {
+  const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -107,28 +112,40 @@ export default function GifPickerModal({
     return () => clearTimeout(timer);
   }, [cancelInFlight, loadResults, open, query]);
 
+  const resetPicker = useCallback(() => {
+    setQuery("");
+    setResults([]);
+    setLoading(false);
+    setLoadingMore(false);
+    setNextPos(null);
+    setErrorMessage("");
+  }, []);
+
   useEffect(() => {
     if (!open) {
-      setQuery("");
-      setResults([]);
-      setLoading(false);
-      setLoadingMore(false);
-      setNextPos(null);
-      setErrorMessage("");
+      // A sheet keeps its page while it slides away and starts fresh when it
+      // next opens; it owns its own Escape and Back.
+      if (!sheet) resetPicker();
       return;
     }
+    if (sheet) return;
 
     const onEscape = (event) => {
       if (event.key === "Escape") onClose?.();
     };
     window.addEventListener("keydown", onEscape);
     return () => window.removeEventListener("keydown", onEscape);
-  }, [open, onClose]);
-  useDismissLayer(Boolean(open), onClose);
+  }, [open, onClose, sheet, resetPicker]);
+  useEffect(() => {
+    if (!sheet || !open) return;
+    resetPicker();
+    setExpanded(false);
+  }, [open, sheet, resetPicker]);
+  useDismissLayer(Boolean(open) && !sheet, onClose);
   // The shared focus contract (its own Escape handler stays): focus moves in on
   // open and back to the composer on close, and what is behind is inert.
   const cardRef = useRef(null);
-  useModalFocus({ active: Boolean(open), containerRef: cardRef });
+  useModalFocus({ active: Boolean(open) && !sheet, containerRef: cardRef });
 
   useEffect(() => {
     if (!open) return;
@@ -138,7 +155,7 @@ export default function GifPickerModal({
     return () => clearInterval(timer);
   }, [cooldownUntil, open]);
 
-  if (!open) return null;
+  if (!open && !sheet) return null;
 
   const now = clockTick;
   const cooldownMs = Math.max(0, Number(cooldownUntil || 0) - now);
@@ -146,17 +163,7 @@ export default function GifPickerModal({
   const unavailableText = unavailableMessage || "GIFs unavailable right now.";
   const hasResults = results.length > 0;
 
-  return (
-    <div className="main-gif-modal" role="dialog" aria-modal="true" aria-label="GIF picker" onClick={onClose}>
-      <div ref={cardRef} className="main-gif-modal-card" onClick={(event) => event.stopPropagation()}>
-        <header>
-          <h4>GIF Picker</h4>
-          <button type="button" className="main-gif-close-btn" onClick={onClose} aria-label="Close GIF picker">
-            <XIcon size={14} strokeWidth={2.4} color="#f4f7ff" />
-          </button>
-        </header>
-
-        {!enabled ? (
+  const picker = !enabled ? (
           <div className="main-empty-state is-warn">
             <p>{cooldownSeconds > 0 ? `Slow down. Try again in ${cooldownSeconds}s.` : unavailableText}</p>
           </div>
@@ -211,7 +218,28 @@ export default function GifPickerModal({
               <small>Powered by GIPHY</small>
             </footer>
           </>
-        )}
+        );
+
+  if (sheet) {
+    return (
+      <MobileBottomSheet open={Boolean(open)} onClose={onClose} title="GIF Picker" labelledBy="main-gif-sheet-title"
+        expandable expanded={expanded} onExpandedChange={setExpanded} containViewport className="main-gif-sheet">
+        {picker}
+      </MobileBottomSheet>
+    );
+  }
+
+  return (
+    <div className="main-gif-modal" role="dialog" aria-modal="true" aria-label="GIF picker" onClick={onClose}>
+      <div ref={cardRef} className="main-gif-modal-card" onClick={(event) => event.stopPropagation()}>
+        <header>
+          <h4>GIF Picker</h4>
+          <button type="button" className="main-gif-close-btn" onClick={onClose} aria-label="Close GIF picker">
+            <XIcon size={14} strokeWidth={2.4} color="#f4f7ff" />
+          </button>
+        </header>
+
+        {picker}
       </div>
     </div>
   );

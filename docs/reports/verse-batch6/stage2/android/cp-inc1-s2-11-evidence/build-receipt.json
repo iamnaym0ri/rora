@@ -1,0 +1,16 @@
+{
+  "proof": "C / built artifact only, NOT installed",
+  "source": "2d8c2e7c0e664a54f870c98af3f6320429ddde7d",
+  "serverSource": "d3a9cf4afc92ea7391dbd2df062e7f040c65a0d8",
+  "sharedClientTree": "3ebecc585469afd8adedd5e9d3b1bc5c8ae24b66",
+  "path": "C:/rw/verse-s2-out/s2-cp-inc1-s2-11.apk",
+  "sha256": "31c82d71e293a3bbd687f264802947ee371efdad5d042bfcf8969634e595f292",
+  "bytes": 25116494,
+  "packagedAssets": 152,
+  "allAssetsMatch": true,
+  "fixtureAbsent": true,
+  "signatureMatchesInstalledBaseline": true,
+  "activationAllowed": false,
+  "installed": false,
+  "reason": "Fresh owner safe stopping point required; live bug-report sheet/recent activity."
+}

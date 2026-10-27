@@ -1,0 +1,24 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:34:03.907Z",
+  "ok": true,
+  "pid": "11509",
+  "value": {
+    "route": "/verse/71",
+    "active": "<div class=\"v-command-panel v-command-panel--admin\" data-role=\"command-panel\" data-tier=\"operator\" data-phone-page=\"true\" data-phone-section=\"true\" tabindex=\"-1\" role=\"region\" aria-label=\"Verse command panel\"><div class=\"v-command-panel-head\"><button type=\"button\" class=\"rd-command-back\" aria-label=\"Back to Command Panel\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"28\" viewBox=\"0 0 ",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nInsights\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nWhat's in this Verse\n2\nTOPICS\n2\nWORKS\nReports\n1\nREPORTS NEEDING YOU\n0\nREPORTS PASSED UP\n1\nREPORTS WAITING\n0\nREPORTS DEALT WITH\n0\nREPORTS BEING LOOKED AT\nPeople and activity\nOct 22, 2026, 4:00 AM\nLAST TIME SOMETHING HAPPENED\n3\nPEOPLE HERE\n4\nLIKES ON WORKS\nOver time",
+    "requests": [
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

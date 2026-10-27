@@ -1,0 +1,15 @@
+{
+  "contract": "C6-S2-RES-NARROW",
+  "case": "A Public file narrowed to Members.",
+  "resultState": "refused_invalid",
+  "status": 409,
+  "body": {
+    "error": "This file was shared publicly, so it can't be limited now. Upload it again for members only, then remove this copy.",
+    "code": "RESOURCE_VISIBILITY_NARROWING_REFUSED",
+    "details": {
+      "currentVisibility": "public",
+      "requestedVisibility": "members",
+      "storageAccessMode": "public"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+✔ setup badge counts remaining, never completion records (1.3218ms)
+✔ unknown setup is not a count: null (0.1743ms)
+✔ unknown setup is not a count: undefined (0.0921ms)
+✔ unknown setup is not a count: {} (0.1157ms)
+✔ unknown setup is not a count: {"total":5,"done":2,"remaining":-1,"unknown":1,"steps":[]} (0.1712ms)
+✔ unknown setup is not a count: {"total":5,"done":2,"remaining":"2","unknown":1,"steps":[]} (0.1157ms)
+✔ no invented count from old API completions (0.2426ms)
+✔ moderator receives no setup even with stray summary (0.18ms)
+✔ unknown setup does not become remaining (0.4255ms)
+✔ reader serializer metrics keep not-applicable separate (0.4527ms)
+✔ reader About uses its compiled projection, no recipe boilerplate (0.4401ms)
+✔ reader/owner information exposure (0.4291ms)
+✔ reader/mod information exposure (0.0908ms)
+✔ reader/member information exposure (0.0812ms)
+✔ reader/visitor information exposure (0.0538ms)
+✔ reader real command setup and About are reachable (2.8553ms)
+✔ channel_hub serializer metrics keep not-applicable separate (0.0629ms)
+✖ channel_hub About uses its compiled projection, no recipe boilerplate (1.2107ms)
+✔ channel_hub/owner information exposure (0.1108ms)
+✔ channel_hub/mod information exposure (0.0922ms)
+✔ channel_hub/member information exposure (0.0669ms)
+✔ channel_hub/visitor information exposure (0.0493ms)
+✔ channel_hub real command setup and About are reachable (1.1129ms)
+✔ showcase_wall serializer metrics keep not-applicable separate (0.05ms)
+✔ showcase_wall About uses its compiled projection, no recipe boilerplate (0.0493ms)
+✔ showcase_wall/owner information exposure (0.07ms)
+✔ showcase_wall/mod information exposure (0.0543ms)
+✔ showcase_wall/member information exposure (0.0418ms)
+✔ showcase_wall/visitor information exposure (0.0353ms)
+✔ showcase_wall real command setup and About are reachable (0.4748ms)
+✔ Verse info opens About in the current panel (0.7087ms)
+✔ attention rows require value, capability AND an existing destination (0.4699ms)
+✔ system and actorless legacy audit entries never appear as authored (0.2412ms)
+✔ Reader identity 400 refusal keeps independent results and draft (103.3416ms)
+✔ Reader identity 403 refusal keeps independent results and draft (44.6693ms)
+✔ Reader identity 422 refusal keeps independent results and draft (36.5696ms)
+✔ Main comment adapter confirmed: exact payload and truthful receipt (6.8697ms)
+✔ Main comment adapter 403: exact payload and truthful receipt (5.5551ms)
+✔ Main comment adapter 503: exact payload and truthful receipt (4.5848ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 38
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 575.5645
+
+✖ failing tests:
+
+test at tests\contracts\verseCommandPanel.cp0607.test.mjs:31:3
+✖ channel_hub About uses its compiled projection, no recipe boilerplate (1.2107ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + null
+  - 'A place for careful conversations.'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp0607.test.mjs:31:92)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'A place for careful conversations.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

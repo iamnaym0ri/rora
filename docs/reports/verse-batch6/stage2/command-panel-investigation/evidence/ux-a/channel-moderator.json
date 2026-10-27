@@ -1,0 +1,1159 @@
+{
+  "recipe": "channel",
+  "tier": "moderator",
+  "panelInfo": {
+    "tier": "operator",
+    "sections": [
+      "overview=Verse Home",
+      "resources=Resources",
+      "recipe=Content and identity",
+      "analytics=Analytics",
+      "members=Members",
+      "moderation=Moderation",
+      "setup=Setup",
+      "diagnostics=Diagnostics"
+    ],
+    "hasSearch": true
+  },
+  "consoleErrors": [],
+  "ledger": [
+    {
+      "name": "channel-moderator-verse-home",
+      "heading": "Verse Home",
+      "scrollHeight": 1169,
+      "clientHeight": 723,
+      "screens": 1.62,
+      "words": 98,
+      "cards": 10,
+      "metricCardWidths": [
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        314
+      ],
+      "fonts": {
+        "Archivo 20px 600": 1,
+        "Archivo 12px 400": 15,
+        "Archivo 14px 600": 9,
+        "Archivo 14px 500": 5
+      },
+      "smallCount": 15,
+      "small": [
+        "12px Archivo: How your Verse is doing right now",
+        "12px Archivo: Rooms",
+        "12px Archivo: Channels",
+        "12px Archivo: Messages",
+        "12px Archivo: People here",
+        "12px Archivo: Reports needing you",
+        "12px Archivo: Join requests waiting",
+        "12px Archivo: Last time something happened",
+        "12px Archivo: Browse and search everyone in this Verse, then open a member's profile.",
+        "12px Archivo: Manage shared Verse materials: links, text notes, and files (private signed-access or publ",
+        "12px Archivo: owner",
+        "12px Archivo: Live queue: review, resolve, dismiss, escalate.",
+        "12px Archivo: verse",
+        "12px Archivo: Manage the content and identity of your Verse.",
+        "12px Archivo: Pick a room first."
+      ],
+      "monoCount": 0,
+      "mono": [],
+      "upper": [
+        "How your Verse is doing right now",
+        "Rooms",
+        "Channels",
+        "Messages",
+        "People here",
+        "Reports needing you",
+        "Join requests waiting",
+        "Last time something happened"
+      ],
+      "interactiveCount": 6,
+      "under44": [],
+      "interactive": [
+        {
+          "tag": "button:button",
+          "name": "Refresh overview",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Open member directory Browse and search everyone in this Ver",
+          "w": 314,
+          "h": 81
+        },
+        {
+          "tag": "button:button",
+          "name": "Open resource library Manage shared Verse materials: links, ",
+          "w": 314,
+          "h": 81
+        },
+        {
+          "tag": "button:button",
+          "name": "Open access requests owner",
+          "w": 314,
+          "h": 64
+        },
+        {
+          "tag": "button:button",
+          "name": "Open moderation queue Live queue: review, resolve, dismiss, ",
+          "w": 314,
+          "h": 64
+        },
+        {
+          "tag": "button:button",
+          "name": "View Verse info verse",
+          "w": 314,
+          "h": 64
+        }
+      ],
+      "clipped": [],
+      "outside": [],
+      "notes": [
+        "Browse and search everyone in this Verse, then open a member's profile.",
+        "Manage shared Verse materials: links, text notes, and files (private signed-access or public).",
+        "owner",
+        "Live queue: review, resolve, dismiss, escalate.",
+        "verse",
+        "Manage the content and identity of your Verse.",
+        "Pick a room first."
+      ],
+      "text": "Verse Home\nHOW YOUR VERSE IS DOING RIGHT NOW\n3\nROOMS\n8\nCHANNELS\n126\nMESSAGES\n12\nPEOPLE HERE\n1\nREPORTS NEEDING YOU\n1\nJOIN REQUESTS WAITING\nOct 25, 2026, 2:42 AM\nLAST TIME SOMETHING HAPPENED\nQuick Access\nOpen member directory\nBrowse and search everyone in this Verse, then open a member's profile.\nOpen resource library\nManage shared Verse materials: links, text notes, and files (private signed-access or public).\nOpen access requests\nowner\nOpen moderation queue\nLive queue: review, resolve, dismiss, escalate.\nView Verse info\nverse\nManage the content and identity of your Verse.\nPinned\nPick a room first."
+    },
+    {
+      "name": "channel-moderator-analytics",
+      "heading": "Analytics",
+      "scrollHeight": 2447,
+      "clientHeight": 723,
+      "screens": 3.38,
+      "words": 274,
+      "cards": 35,
+      "metricCardWidths": [
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        153,
+        136,
+        136,
+        136,
+        136,
+        136,
+        136
+      ],
+      "fonts": {
+        "Archivo 20px 600": 1,
+        "Archivo 12px 400": 41,
+        "Archivo 14px 600": 38,
+        "Archivo 14px 700": 10
+      },
+      "smallCount": 41,
+      "small": [
+        "12px Archivo: History window",
+        "12px Archivo: Values below are current gauges. The history window scopes retained-history presence; it d",
+        "12px Archivo: Rooms",
+        "12px Archivo: Channels",
+        "12px Archivo: Messages",
+        "12px Archivo: People here",
+        "12px Archivo: Posts",
+        "12px Archivo: Likes on posts",
+        "12px Archivo: Rooms open",
+        "12px Archivo: Last time something happened",
+        "12px Archivo: Pinned items",
+        "12px Archivo: Requests to join a channel",
+        "12px Archivo: Join requests waiting",
+        "12px Archivo: Reports waiting",
+        "12px Archivo: Reports being looked at",
+        "12px Archivo: Reports passed up",
+        "12px Archivo: Reports dealt with",
+        "12px Archivo: Reports needing you",
+        "12px Archivo: Current gauges grouped by channel . Each recorded slice belongs to the Verse total above.",
+        "12px Archivo: Messages",
+        "12px Archivo: Pinned items",
+        "12px Archivo: Messages",
+        "12px Archivo: Pinned items",
+        "12px Archivo: Messages",
+        "12px Archivo: Pinned items",
+        "12px Archivo: Messages",
+        "12px Archivo: Pinned items",
+        "12px Archivo: Messages",
+        "12px Archivo: Pinned items",
+        "12px Archivo: Breakdown history is retained 400 days, which is shorter than the Verse-wide row.",
+        "12px Archivo: Retained since 10/10/2026, 7:00:00 PM",
+        "12px Archivo: The full history is under Insights.",
+        "12px Archivo: Platform services reading this Verse through its outlet, and what each has said. Labels an",
+        "12px Archivo: Reads this Verse's own closed history and says when something is unusual, compared only ag",
+        "12px Archivo: Last result Oct 25, 2026, 3:00 AM (ok). Operational observations: caught up; Computed hist",
+        "12px Archivo: Interpretation",
+        "12px Archivo: Standing statements",
+        "12px Archivo: Observed history since",
+        "12px Archivo: Days observed in the last 91",
+        "12px Archivo: Computed through"
+      ],
+      "monoCount": 0,
+      "mono": [],
+      "upper": [
+        "History window",
+        "Rooms",
+        "Channels",
+        "Messages",
+        "People here",
+        "Posts",
+        "Likes on posts",
+        "Rooms open",
+        "Last time something happened",
+        "Pinned items",
+        "Requests to join a channel",
+        "Join requests waiting",
+        "Reports waiting",
+        "Reports being looked at",
+        "Reports passed up",
+        "Reports dealt with",
+        "Reports needing you",
+        "Messages",
+        "Pinned items",
+        "Messages",
+        "Pinned items",
+        "Messages",
+        "Pinned items",
+        "Messages",
+        "Pinned items",
+        "Messages",
+        "Pinned items",
+        "Retained since 10/10/2026, 7:00:00 PM",
+        "Interpretation",
+        "Standing statements"
+      ],
+      "interactiveCount": 2,
+      "under44": [],
+      "interactive": [
+        {
+          "tag": "select:select-one",
+          "name": "Last 24 hours Last 7 days Last 30 days Retained history",
+          "w": 166,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Refresh readings",
+          "w": 44,
+          "h": 44
+        }
+      ],
+      "clipped": [],
+      "outside": [],
+      "notes": [
+        "Values below are current gauges. The history window scopes retained-history presence; it does not turn gauges into window totals.",
+        "Current gauges grouped by channel. Each recorded slice belongs to the Verse total above.",
+        "Breakdown history is retained 400 days, which is shorter than the Verse-wide row.",
+        "The full history is under Insights.",
+        "Platform services reading this Verse through its outlet, and what each has said. Labels and statements come from each service's own declaration.",
+        "Reads this Verse's own closed history and says when something is unusual, compared only against the Verse's own past. Silent when nothing is.",
+        "Last result Oct 25, 2026, 3:00 AM (ok). Operational observations: caught up; Computed history: serving."
+      ],
+      "text": "Analytics\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nVerse totals\nValues below are current gauges. The history window scopes retained-history presence; it does not turn gauges into window totals.\n3\nROOMS\n8\nCHANNELS\n126\nMESSAGES\n12\nPEOPLE HERE\n0\nPOSTS\n0\nLIKES ON POSTS\n3\nROOMS OPEN\nOct 25, 2026, 2:42 AM\nLAST TIME SOMETHING HAPPENED\n2\nPINNED ITEMS\n3\nREQUESTS TO JOIN A CHANNEL\n1\nJOIN REQUESTS WAITING\n1\nREPORTS WAITING\n0\nREPORTS BEING LOOKED AT\n0\nREPORTS PASSED UP\n2\nREPORTS DEALT WITH\n1\nREPORTS NEEDING YOU\nBroken down by channel\nCurrent gauges grouped by channel. Each recorded slice belongs to the Verse total above.\nstart-here\nMESSAGES\n4\nstart-here\nPINNED ITEMS\n1\nannouncements\nMESSAGES\n9\nannouncements\nPINNED ITEMS\n1\ngeneral\nMESSAGES\n71\ngeneral\nPINNED ITEMS\n0\nintroductions\nMESSAGES\n22\nintroductions\nPINNED ITEMS\n0\nquestions\nMESSAGES\n20\nquestions\nPINNED ITEMS\n0\nBreakdown history is retained 400 days, which is shorter than the Verse-wide row.\nRETAINED SINCE 10/10/2026, 7:00:00 PM\nThe full history is under Insights.\nAdd-ons\nPlatform services reading this Verse through its outlet, and what each has said. Labels and statements come from each service's own declaration.\nAnalytics insights · active · owner-managed\nReads this Verse's own closed history and says when something is unusual, compared only against the Verse's own past. Silent when nothing is.\nLast result Oct 25, 2026, 3:00 AM (ok). Operational observations: caught up; Computed history: serving.\ninsufficient history\nINTERPRETATION\n0\nSTANDING STATEMENTS\nOct 10, 2026, 7:00 PM\nOBSERVED HISTORY SINCE\n14\nDAYS OBSERVED IN THE LAST 91\nOct 24, 2026, 7:00 PM\nCOMPUTED THROUGH\nOct 25, 2026, 3:00 AM\nLAST INTERPRETED"
+    },
+    {
+      "name": "channel-moderator-analytics-window-picker",
+      "box": {
+        "x": 149.984375,
+        "y": 189,
+        "width": 166,
+        "height": 44
+      },
+      "options": [
+        "Last 24 hours",
+        "Last 7 days",
+        "Last 30 days",
+        "Retained history"
+      ]
+    },
+    {
+      "name": "channel-moderator-setup",
+      "heading": "Setup",
+      "scrollHeight": 1231,
+      "clientHeight": 723,
+      "screens": 1.7,
+      "words": 127,
+      "cards": 3,
+      "metricCardWidths": [],
+      "fonts": {
+        "Archivo 20px 600": 1,
+        "Archivo 14px 600": 3,
+        "Archivo 12px 400": 15,
+        "Archivo 14px 700": 5,
+        "Archivo 14px 500": 1
+      },
+      "smallCount": 15,
+      "small": [
+        "12px Archivo: Steps are checked off only after they are completed.",
+        "12px Archivo: To do",
+        "12px Archivo: The starter rooms are a shape, not a plan — add the first channel that is yours.",
+        "12px Archivo: To do",
+        "12px Archivo: An empty room reads as abandoned. Say the first thing.",
+        "12px Archivo: To do",
+        "12px Archivo: One line under the channel name tells members what belongs there.",
+        "12px Archivo: To do",
+        "12px Archivo: Pin the message you want every new member to land on.",
+        "12px Archivo: To do",
+        "12px Archivo: Nobody arrives on their own. Make the link and send it.",
+        "12px Archivo: Where things are pinned in this Verse.",
+        "12px Archivo: Welcome — read this first",
+        "12px Archivo: House rules",
+        "12px Archivo: Opens where this lives."
+      ],
+      "monoCount": 0,
+      "mono": [],
+      "upper": [
+        "To do",
+        "To do",
+        "To do",
+        "To do",
+        "To do"
+      ],
+      "interactiveCount": 6,
+      "under44": [],
+      "interactive": [
+        {
+          "tag": "button:button",
+          "name": "Open Add a channel of your own",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Open Post the first message",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Open Give a channel a topic",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Open Pin a welcome",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Open Create an invite link",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Invite members Opens where this lives.",
+          "w": 314,
+          "h": 62
+        }
+      ],
+      "clipped": [],
+      "outside": [],
+      "notes": [
+        "Steps are checked off only after they are completed.",
+        "The starter rooms are a shape, not a plan — add the first channel that is yours.",
+        "An empty room reads as abandoned. Say the first thing.",
+        "One line under the channel name tells members what belongs there.",
+        "Pin the message you want every new member to land on.",
+        "Nobody arrives on their own. Make the link and send it.",
+        "Where things are pinned in this Verse.",
+        "Opens where this lives."
+      ],
+      "text": "Setup\nGetting set up\nSteps are checked off only after they are completed.\nTO DO\nAdd a channel of your own\nThe starter rooms are a shape, not a plan — add the first channel that is yours.\nTO DO\nPost the first message\nAn empty room reads as abandoned. Say the first thing.\nTO DO\nGive a channel a topic\nOne line under the channel name tells members what belongs there.\nTO DO\nPin a welcome\nPin the message you want every new member to land on.\nTO DO\nCreate an invite link\nNobody arrives on their own. Make the link and send it.\nPins\nWhere things are pinned in this Verse.\nWelcome — read this first\nHouse rules\nInvites\nInvite members\nOpens where this lives."
+    },
+    {
+      "name": "channel-moderator-diagnostics",
+      "heading": "Diagnostics",
+      "scrollHeight": 3417,
+      "clientHeight": 723,
+      "screens": 4.73,
+      "words": 330,
+      "cards": 19,
+      "metricCardWidths": [],
+      "fonts": {
+        "Archivo 20px 600": 1,
+        "Archivo 12px 400": 55,
+        "Archivo 28px 600": 7,
+        "Archivo 24px 700": 6,
+        "Archivo 14px 400": 9,
+        "ui-monospace 12px 400": 85,
+        "Archivo 16.8px 700": 3,
+        "Archivo 16px 700": 15,
+        "Archivo 12px 700": 3,
+        "Archivo 12px 600": 18,
+        "Archivo 14px 600": 1
+      },
+      "smallCount": 161,
+      "small": [
+        "12px Archivo: See what is working, what needs attention, and what has not been checked yet.",
+        "12px Archivo: History window",
+        "12px Archivo: Trend checks need 14 days of history; 3 days are ready.",
+        "12px Archivo: Complete",
+        "12px Archivo: of 288 check-ins",
+        "12px ui-monospace: 2 server s reported",
+        "12px Archivo: What this proves",
+        "12px ui-monospace: Every expected check-in slot has at least one record. At least one server instance checked",
+        "12px Archivo: 2 working",
+        "12px Archivo: Checks the shared services your Verse depends on every 5 minutes.",
+        "12px Archivo: Sending messages",
+        "12px Archivo: Loading channels",
+        "12px ui-monospace: Checked 2 minutes ago",
+        "12px Archivo: Probe details",
+        "12px ui-monospace: Database: available",
+        "12px Archivo: What live chat needs",
+        "12px ui-monospace: Checked 2 minutes ago",
+        "12px Archivo: Probe details",
+        "12px ui-monospace: Database: available",
+        "12px Archivo: What these checks cover",
+        "12px ui-monospace: Probes call the shared services this Verse depends on. Writes are not probed on a schedule",
+        "12px Archivo: Still learning",
+        "12px Archivo: Trend checks need 14 days of history; 3 days are ready.",
+        "12px Archivo: Checks still waiting",
+        "12px ui-monospace: They need more of this Verse's own history first.",
+        "12px Archivo: 5 measurements",
+        "12px Archivo: Last thing saved successfully",
+        "12px Archivo: How this was measured",
+        "12px ui-monospace: Based on 3 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px Archivo: Saves that failed",
+        "12px ui-monospace: Full period monitored.",
+        "12px Archivo: How this was measured",
+        "12px ui-monospace: Based on 24 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px Archivo: Things that loaded badly",
+        "12px ui-monospace: Full period monitored.",
+        "12px Archivo: How this was measured",
+        "12px ui-monospace: Based on 24 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px Archivo: Parts that weren’t answering",
+        "12px ui-monospace: Checked 2 minutes ago",
+        "12px Archivo: How this was measured"
+      ],
+      "monoCount": 85,
+      "mono": [
+        "12px: 2 server s reported",
+        "12px: Every expected check-in slot has at least one record. At least one server instance checked",
+        "12px: Checked 2 minutes ago",
+        "12px: Database: available",
+        "12px: Checked 2 minutes ago",
+        "12px: Database: available",
+        "12px: Probes call the shared services this Verse depends on. Writes are not probed on a schedule",
+        "12px: They need more of this Verse's own history first.",
+        "12px: Based on 3 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: Full period monitored.",
+        "12px: Based on 24 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: Full period monitored.",
+        "12px: Based on 24 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: Checked 2 minutes ago",
+        "12px: Based on 24 recorded checks covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: Typical: 210 ms. Slowest: 842 ms. 37 timed requests. Based on 24 recorded checks covering ",
+        "12px: 10/24/2026, 10:00:00 PM",
+        "12px: Slowest 5%: 360 ms",
+        "12px: Based on 1 recorded check covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: 10/24/2026, 11:00:00 PM",
+        "12px: Slowest 5%: 380 ms",
+        "12px: Based on 1 recorded check covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: 10/25/2026, 12:00:00 AM",
+        "12px: Slowest 5%: 400 ms",
+        "12px: Based on 1 recorded check covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: 10/25/2026, 1:00:00 AM",
+        "12px: Slowest 5%: 420 ms",
+        "12px: Based on 1 recorded check covering 10/24/2026, 4:00:00 AM to 10/25/2026, 4:00:00 AM.",
+        "12px: 10/25/2026, 2:00:00 AM",
+        "12px: Slowest 5%: 440 ms"
+      ],
+      "upper": [
+        "History window",
+        "Complete",
+        "2 working",
+        "Sending messages",
+        "Loading channels",
+        "What live chat needs",
+        "Still learning",
+        "5 measurements",
+        "Last thing saved successfully",
+        "Saves that failed",
+        "Things that loaded badly",
+        "Parts that weren’t answering",
+        "Slowest hour for loading",
+        "Up to 12 hours per check",
+        "Retained since 10/10/2026, 7:00:00 PM",
+        "Sending messages",
+        "Saves that failed",
+        "0",
+        "Loading channels",
+        "Loads that went badly",
+        "0",
+        "What live chat needs",
+        "Unavailable observations",
+        "0",
+        "Last 3 recorded hour s",
+        "Commands run",
+        "Completed",
+        "Failed",
+        "Cancelled",
+        "Commands run"
+      ],
+      "interactiveCount": 33,
+      "under44": [
+        {
+          "tag": "summary",
+          "name": "What this proves",
+          "w": 314,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "Probe details",
+          "w": 127,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "Probe details",
+          "w": 288,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "What these checks cover",
+          "w": 314,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "Checks still waiting",
+          "w": 314,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 288,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        }
+      ],
+      "interactive": [
+        {
+          "tag": "select:select-one",
+          "name": "Last 24 hours Last 7 days Last 30 days Retained history",
+          "w": 166,
+          "h": 44
+        },
+        {
+          "tag": "button:button",
+          "name": "Refresh readings",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "summary",
+          "name": "What this proves",
+          "w": 314,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "Probe details",
+          "w": 127,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "Probe details",
+          "w": 288,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "What these checks cover",
+          "w": 314,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "Checks still waiting",
+          "w": 314,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 127,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "How this was measured",
+          "w": 288,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "SENDING MESSAGES SAVES THAT FAILED 0",
+          "w": 127,
+          "h": 102
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "LOADING CHANNELS LOADS THAT WENT BADLY 0",
+          "w": 127,
+          "h": 102
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 109,
+          "h": 34
+        },
+        {
+          "tag": "summary",
+          "name": "WHAT LIVE CHAT NEEDS UNAVAILABLE OBSERVATIONS 0",
+          "w": 288,
+          "h": 65
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        },
+        {
+          "tag": "summary",
+          "name": "",
+          "w": 270,
+          "h": 17
+        }
+      ],
+      "clipped": [],
+      "outside": [],
+      "notes": [
+        "See what is working, what needs attention, and what has not been checked yet.",
+        "Every expected monitoring check-in was recorded.",
+        "Checks the shared services your Verse depends on every 5 minutes.",
+        "Checked only when someone uses this feature.",
+        "The latest automatic check answered.",
+        "Checked 2 minutes ago",
+        "The latest automatic check answered.",
+        "Checked 2 minutes ago",
+        "Trend checks need 14 days of history; 3 days are ready.",
+        "When your Verse last saved successfully.",
+        "Saves that failed in this period.",
+        "Full period monitored.",
+        "Loads that were slow or incomplete.",
+        "Full period monitored.",
+        "Parts of your Verse that did not answer.",
+        "Checked 2 minutes ago",
+        "The slowest observed load time in one hour.",
+        "SAVES THAT FAILED",
+        "LOADS THAT WENT BADLY",
+        "UNAVAILABLE OBSERVATIONS",
+        "Manage the content and identity of your Verse.",
+        "You cannot use this control."
+      ],
+      "text": "Diagnostics\nSee what is working, what needs attention, and what has not been checked yet.\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nStill learning this Verse\nTrend checks need 14 days of history; 3 days are ready.\nMonitoring coverage\nCOMPLETE\n288\nof 288 check-ins\n\nEvery expected monitoring check-in was recorded.\n\n2 servers reported\nWhat this proves\nAutomatic check-ins\n2 WORKING\n\nChecks the shared services your Verse depends on every 5 minutes.\n\nSENDING MESSAGES\nNot checked automatically\n\nChecked only when someone uses this feature.\n\nLOADING CHANNELS\nWorking\n\nThe latest automatic check answered.\n\nChecked 2 minutes ago\nProbe details\nWHAT LIVE CHAT NEEDS\nWorking\n\nThe latest automatic check answered.\n\nChecked 2 minutes ago\nProbe details\nWhat these checks cover\nConditions monitored\nSTILL LEARNING\n\nTrend checks need 14 days of history; 3 days are ready.\n\nChecks still waiting\nCurrent checks\n5 MEASUREMENTS\nLAST THING SAVED SUCCESSFULLY\nOct 25, 2026, 2:41 AM\n\nWhen your Verse last saved successfully.\n\nHow this was measured\nSAVES THAT FAILED\n0\n\nSaves that failed in this period.\n\nFull period monitored.\nHow this was measured\nTHINGS THAT LOADED BADLY\n1\n\nLoads that were slow or incomplete.\n\nFull period monitored.\nHow this was measured\nPARTS THAT WEREN’T ANSWERING\n0\n\nParts of your Verse that did not answer.\n\nChecked 2 minutes ago\nHow this was measured\nSLOWEST HOUR FOR LOADING\n842\nms\n\nThe slowest observed load time in one hour.\n\nHow this was measured\nRecent check history\nUP TO 12 HOURS PER CHECK\nRETAINED SINCE 10/10/2026, 7:00:00 PM\nSENDING MESSAGES\nSAVES THAT FAILED\n0\nLOADING CHANNELS\nLOADS THAT WENT BADLY\n0\nWHAT LIVE CHAT NEEDS\nUNAVAILABLE OBSERVATIONS\n0\nCommands you’ve run\nLAST 3 RECORDED HOURS\n10/25/2026, 1:00:00 AM\nCOMMANDS RUN\n3\nCOMPLETED\n2\nFAILED\n0\nCANCELLED\n1\n10/25/2026, 2:00:00 AM\nCOMMANDS RUN\n4\nCOMPLETED\n3\nFAILED\n1\nCANCELLED\n1\n10/25/2026, 3:00:00 AM\nCOMMANDS RUN\n5\nCOMPLETED\n4\nFAILED\n0\nCANCELLED\n1\nManage the content and identity of your Verse.\nAudit history\nYou cannot use this control."
+    },
+    {
+      "name": "channel-moderator-diagnostics-window-picker",
+      "box": {
+        "x": 149.984375,
+        "y": 254.59375,
+        "width": 166,
+        "height": 44
+      },
+      "options": [
+        "Last 24 hours",
+        "Last 7 days",
+        "Last 30 days",
+        "Retained history"
+      ]
+    },
+    {
+      "name": "channel-moderator-moderation-addons",
+      "missing": true
+    },
+    {
+      "name": "channel-moderator-search",
+      "heading": "Results for \"channel\"",
+      "scrollHeight": 877,
+      "clientHeight": 723,
+      "screens": 1.21,
+      "words": 77,
+      "cards": 0,
+      "metricCardWidths": [],
+      "fonts": {
+        "Archivo 20px 600": 1,
+        "Archivo 28px 600": 3,
+        "Archivo 12px 500": 12,
+        "Archivo 14px 600": 9
+      },
+      "smallCount": 12,
+      "small": [
+        "12px Archivo: R",
+        "12px Archivo: R",
+        "12px Archivo: R",
+        "12px Archivo: R",
+        "12px Archivo: R",
+        "12px Archivo: R",
+        "12px Archivo: R",
+        "12px Archivo: R",
+        "12px Archivo: disabled",
+        "12px Archivo: Pick a channel first.",
+        "12px Archivo: G",
+        "12px Archivo: Resource Library is API-backed, supports private signed-access file storage plus legacy pu"
+      ],
+      "monoCount": 0,
+      "mono": [],
+      "upper": [
+        "disabled"
+      ],
+      "interactiveCount": 9,
+      "under44": [],
+      "interactive": [
+        {
+          "tag": "button:button",
+          "name": "R Go to channel: #announcements",
+          "w": 348,
+          "h": 54
+        },
+        {
+          "tag": "button:button",
+          "name": "R Go to channel: #drops",
+          "w": 348,
+          "h": 54
+        },
+        {
+          "tag": "button:button",
+          "name": "R Go to channel: #general",
+          "w": 348,
+          "h": 54
+        },
+        {
+          "tag": "button:button",
+          "name": "R Go to channel: #introductions",
+          "w": 348,
+          "h": 54
+        },
+        {
+          "tag": "button:button",
+          "name": "R Go to channel: #questions",
+          "w": 348,
+          "h": 54
+        },
+        {
+          "tag": "button:button",
+          "name": "R Go to channel: #rules",
+          "w": 348,
+          "h": 54
+        },
+        {
+          "tag": "button:button",
+          "name": "R Go to channel: #start-here",
+          "w": 348,
+          "h": 54
+        },
+        {
+          "tag": "button:button",
+          "name": "R View channel activity DISABLED Pick a channel first.",
+          "w": 348,
+          "h": 72
+        },
+        {
+          "tag": "button:button",
+          "name": "G Open resource status Resource Library is API-backed, suppo",
+          "w": 348,
+          "h": 122
+        }
+      ],
+      "clipped": [],
+      "outside": [],
+      "notes": [],
+      "text": "Results for \"channel\"\nNavigation\nR\nGo to channel: #announcements\nR\nGo to channel: #drops\nR\nGo to channel: #general\nR\nGo to channel: #introductions\nR\nGo to channel: #questions\nR\nGo to channel: #rules\nR\nGo to channel: #start-here\nStats\nR\nView channel activity\nDISABLED\nPick a channel first.\nDiagnostics\nG\nOpen resource status\nResource Library is API-backed, supports private signed-access file storage plus legacy public files, with runtime adapters in Channel Hub, Open Hours, and Hearth."
+    },
+    {
+      "name": "channel-moderator-search-rows",
+      "query": "channel",
+      "groups": [
+        "Navigation",
+        "Stats",
+        "Diagnostics"
+      ],
+      "rows": [
+        {
+          "label": "Go to channel: #announcements",
+          "source": "R",
+          "tags": [],
+          "badge": null,
+          "reason": null,
+          "kind": "command",
+          "group": "navigation",
+          "h": 54,
+          "disabled": false
+        },
+        {
+          "label": "Go to channel: #drops",
+          "source": "R",
+          "tags": [],
+          "badge": null,
+          "reason": null,
+          "kind": "command",
+          "group": "navigation",
+          "h": 54,
+          "disabled": false
+        },
+        {
+          "label": "Go to channel: #general",
+          "source": "R",
+          "tags": [],
+          "badge": null,
+          "reason": null,
+          "kind": "command",
+          "group": "navigation",
+          "h": 54,
+          "disabled": false
+        },
+        {
+          "label": "Go to channel: #introductions",
+          "source": "R",
+          "tags": [],
+          "badge": null,
+          "reason": null,
+          "kind": "command",
+          "group": "navigation",
+          "h": 54,
+          "disabled": false
+        },
+        {
+          "label": "Go to channel: #questions",
+          "source": "R",
+          "tags": [],
+          "badge": null,
+          "reason": null,
+          "kind": "command",
+          "group": "navigation",
+          "h": 54,
+          "disabled": false
+        },
+        {
+          "label": "Go to channel: #rules",
+          "source": "R",
+          "tags": [],
+          "badge": null,
+          "reason": null,
+          "kind": "command",
+          "group": "navigation",
+          "h": 54,
+          "disabled": false
+        },
+        {
+          "label": "Go to channel: #start-here",
+          "source": "R",
+          "tags": [],
+          "badge": null,
+          "reason": null,
+          "kind": "command",
+          "group": "navigation",
+          "h": 54,
+          "disabled": false
+        },
+        {
+          "label": "View channel activity",
+          "source": "R",
+          "tags": [
+            "DISABLED"
+          ],
+          "badge": null,
+          "reason": "Pick a channel first.",
+          "kind": "command",
+          "group": "stats",
+          "h": 72,
+          "disabled": true
+        },
+        {
+          "label": "Open resource status",
+          "source": "G",
+          "tags": [],
+          "badge": null,
+          "reason": "Resource Library is API-backed, supports private signed-access file storage plus legacy public files, with runtime adapters in Channel Hub, Open Hours, and Hearth.",
+          "kind": "command",
+          "group": "diagnostics",
+          "h": 122,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "name": "channel-moderator-search-empty",
+      "text": "Results for \"zzz\"\nNo terminal suggestions match \"zzz\"."
+    },
+    {
+      "name": "channel-moderator-search-at",
+      "text": "Results for \"@\"\nCommunication\nG\n@owner_one\nE. Marchetti · owner · active\nG\n@ada\nAda Moderator · mod · active\nG\n@reader_guest\nReader Guest · member · active\nG\n@lena\nLena · member · active"
+    }
+  ]
+}

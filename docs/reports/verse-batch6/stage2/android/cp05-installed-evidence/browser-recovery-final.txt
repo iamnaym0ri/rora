@@ -1,0 +1,7 @@
+### Error
+Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Check image update', exact: true }) resolved to 2 elements:
+    1) <button>Check image update</button> aka getByText('Check image update')
+    2) <button disabled type="button" aria-label="Check image update" class="v-command-panel-design-save">…</button> aka getByLabel('Check image update')
+
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Check image update', exact: true })[22m

@@ -1,0 +1,10 @@
+{
+  "contract": "C6-S2-RES-PENDING",
+  "case": "The shelf loads; the uploader's own held uploads couldn't be read: unavailable, never an empty list.",
+  "resultState": "partial",
+  "status": 200,
+  "body": {
+    "pendingMine": null,
+    "pendingMineState": "unavailable"
+  }
+}

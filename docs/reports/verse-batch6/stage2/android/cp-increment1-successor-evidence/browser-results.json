@@ -1,0 +1,247 @@
+{
+  "status": "pass",
+  "captures": [
+    "reader-unknown",
+    "reader-unknown-reentry",
+    "reader-status-unavailable",
+    "reader-status-confirmed",
+    "reader-rate-limited",
+    "reader-refusal",
+    "reader-role-denied",
+    "reader-report-finished",
+    "reader-health-technical",
+    "reader-large130",
+    "reader-large200",
+    "hub-unknown",
+    "hub-unknown-reentry",
+    "hub-status-unavailable",
+    "hub-status-confirmed",
+    "hub-rate-limited",
+    "hub-refusal",
+    "hub-role-denied",
+    "hub-report-finished",
+    "hub-health-technical",
+    "hub-large130",
+    "hub-large200",
+    "showcase-unknown",
+    "showcase-unknown-reentry",
+    "showcase-status-unavailable",
+    "showcase-status-confirmed",
+    "showcase-rate-limited",
+    "showcase-refusal",
+    "showcase-role-denied",
+    "showcase-report-finished",
+    "showcase-health-technical",
+    "showcase-large130",
+    "showcase-large200"
+  ],
+  "recovery": [
+    {
+      "recipe": "reader",
+      "original": {
+        "operationId": "50f6162d-48c3-4ad7-9af5-b38bfbf2d297",
+        "phase": "uncertain",
+        "method": "patch",
+        "url": "/__cp02/role",
+        "body": {
+          "name": "Community helper",
+          "resources": true,
+          "reports": false
+        },
+        "fields": {
+          "name": "Community helper",
+          "resources": true,
+          "reports": false
+        },
+        "previousValues": {
+          "name": "Helper",
+          "resources": true,
+          "reports": false
+        }
+      },
+      "restored": {
+        "operationId": "50f6162d-48c3-4ad7-9af5-b38bfbf2d297",
+        "phase": "uncertain",
+        "method": "patch",
+        "url": "/__cp02/role",
+        "body": {
+          "name": "Community helper",
+          "resources": true,
+          "reports": false
+        },
+        "fields": {
+          "name": "Community helper",
+          "resources": true,
+          "reports": false
+        },
+        "previousValues": {
+          "name": "Helper",
+          "resources": true,
+          "reports": false
+        }
+      },
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "patch",
+          "url": "/__cp02/role",
+          "body": {
+            "name": "Community helper",
+            "resources": true,
+            "reports": false
+          }
+        },
+        {
+          "method": "get",
+          "url": "/__cp02/role"
+        },
+        {
+          "method": "get",
+          "url": "/__cp02/role"
+        }
+      ]
+    },
+    {
+      "recipe": "hub",
+      "original": {
+        "operationId": "e14ab7e9-e1e1-4168-a9c6-b7ce735ab15f",
+        "phase": "uncertain",
+        "method": "patch",
+        "url": "/__cp02/role",
+        "body": {
+          "name": "Community helper",
+          "resources": true,
+          "reports": false
+        },
+        "fields": {
+          "name": "Community helper",
+          "resources": true,
+          "reports": false
+        },
+        "previousValues": {
+          "name": "Helper",
+          "resources": true,
+          "reports": false
+        }
+      },
+      "restored": {
+        "operationId": "e14ab7e9-e1e1-4168-a9c6-b7ce735ab15f",
+        "phase": "uncertain",
+        "method": "patch",
+        "url": "/__cp02/role",
+        "body": {
+          "name": "Community helper",
+          "resources": true,
+          "reports": false
+        },
+        "fields": {
+          "name": "Community helper",
+          "resources": true,
+          "reports": false
+        },
+        "previousValues": {
+          "name": "Helper",
+          "resources": true,
+          "reports": false
+        }
+      },
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "patch",
+          "url": "/__cp02/role",
+          "body": {
+            "name": "Community helper",
+            "resources": true,
+            "reports": false
+          }
+        },
+        {
+          "method": "get",
+          "url": "/__cp02/role"
+        },
+        {
+          "method": "get",
+          "url": "/__cp02/role"
+        }
+      ]
+    },
+    {
+      "recipe": "showcase",
+      "original": {
+        "operationId": "081aed77-3ccc-4699-8f25-9b9ff516a737",
+        "phase": "uncertain",
+        "method": "patch",
+        "url": "/__cp02/role",
+        "body": {
+          "name": "Community helper",
+          "resources": true,
+          "reports": false
+        },
+        "fields": {
+          "name": "Community helper",
+          "resources": true,
+          "reports": false
+        },
+        "previousValues": {
+          "name": "Helper",
+          "resources": true,
+          "reports": false
+        }
+      },
+      "restored": {
+        "operationId": "081aed77-3ccc-4699-8f25-9b9ff516a737",
+        "phase": "uncertain",
+        "method": "patch",
+        "url": "/__cp02/role",
+        "body": {
+          "name": "Community helper",
+          "resources": true,
+          "reports": false
+        },
+        "fields": {
+          "name": "Community helper",
+          "resources": true,
+          "reports": false
+        },
+        "previousValues": {
+          "name": "Helper",
+          "resources": true,
+          "reports": false
+        }
+      },
+      "requests": [
+        {
+          "method": "get",
+          "url": "/__cp02/roles"
+        },
+        {
+          "method": "patch",
+          "url": "/__cp02/role",
+          "body": {
+            "name": "Community helper",
+            "resources": true,
+            "reports": false
+          }
+        },
+        {
+          "method": "get",
+          "url": "/__cp02/role"
+        },
+        {
+          "method": "get",
+          "url": "/__cp02/role"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "proof": "I/browser fixture; not native touch"
+}

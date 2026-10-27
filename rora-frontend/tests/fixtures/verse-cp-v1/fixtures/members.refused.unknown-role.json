@@ -1,0 +1,11 @@
+{
+  "contract": "C6-S2-GOV-ASSIGN",
+  "case": "A role id this Verse doesn't define.",
+  "resultState": "refused_invalid",
+  "status": 400,
+  "body": {
+    "error": "This Verse has no role with that id",
+    "reason": "unknown_role",
+    "traceId": "<trace id>"
+  }
+}

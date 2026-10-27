@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
 
 import axios from "../../axios.jsx";
@@ -18,6 +18,13 @@ import {
   visibleMetricRows,
 } from "./commandPanelMetricGrid.js";
 import CommandPanelWindowPicker from "./commandPanelWindowPicker.jsx";
+
+import { can, VERSE_CAPABILITY } from '../../commands/verseAuthority.js';
+import { attentionItems, auditDisplay, quickCreateCommands } from '../../commands/commandInformation.js';
+import useCommandRead from '../../commands/pages/useCommandRead.js';
+import { useCommandPageBack } from '../../commands/pages/commandPageGuard.js';
+import { CommandTaskPage, CommandTaskGroup, CommandTaskRow, CommandTaskState } from '../../commands/pages/CommandTaskPage.jsx';
+import { declaredMetricBreakdowns } from './commandPanelMetricGrid.js';
 
 const OVERVIEW_PLATFORM_KEYS = Object.freeze([
   "platform.members.active",
@@ -51,8 +58,9 @@ function currentRows(telemetry) {
 }
 
 function historyRows(telemetry) {
+  const notApplicable = new Set(currentRows(telemetry).filter(row => row.values?.[metricField(row)]?.state === 'not_applicable').map(row => row.metricKey));
   return (Array.isArray(telemetry?.rows) ? telemetry.rows : [])
-    .filter((row) => row?.bucket?.kind !== "current" && row?.sliced !== true);
+    .filter((row) => row?.bucket?.kind !== "current" && row?.sliced !== true && !notApplicable.has(row.metricKey));
 }
 
 function rowsByFamily(rows) {
@@ -70,14 +78,6 @@ function formatAuditTime(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleString();
-}
-
-function auditTone(actionType) {
-  const value = String(actionType || "").toLowerCase();
-  if (value.includes("moder") || value.includes("ban") || value.includes("remove")) return "danger";
-  if (value.includes("config") || value.includes("design") || value.includes("update")) return "config";
-  if (value.includes("member") || value.includes("invite")) return "member";
-  return "default";
 }
 
 function metricField(row) {
@@ -110,109 +110,24 @@ function MetricCard({ row }) {
   );
 }
 
-function QuickActions({ commands, onRunCommand }) {
-  const actions = useMemo(() => {
-    const chosen = [];
-    const groups = new Set();
-    for (const command of Array.isArray(commands) ? commands : []) {
-      if (!command?.enabled || !command?.intent || groups.has(command.group)) continue;
-      if (["stats", "diagnostics", "support", "navigation"].includes(command.group)) continue;
-      chosen.push(command);
-      groups.add(command.group);
-      if (chosen.length === 5) break;
-    }
-    return chosen;
-  }, [commands]);
-
-  return (
-    <section className="v-command-panel-home-actions v-command-panel-section-card" data-role="command-panel-home-actions">
-      <div className="v-command-panel-insights-subhead">Quick Access</div>
-      {actions.length === 0 ? (
-        <div className="v-command-panel-insights-note">
-          There is nothing here for you to do right now.
-        </div>
-      ) : actions.map((command) => (
-        <button
-          key={command.id}
-          type="button"
-          className="v-command-panel-home-action"
-          data-command-id={command.id}
-          data-tone={command.danger ? "danger" : undefined}
-          onClick={() => { void onRunCommand?.(command); }}
-        >
-          <span>{command.label}</span>
-          <small>{command.description || command.group}</small>
-        </button>
-      ))}
-    </section>
-  );
-}
-
-// The former Overview command list is now the recipe-neutral Verse landing
-// surface. "Verse Home" is the Phase 4 proposed label; the report records the
-// naming decision explicitly.
-export default function CommandPanelOverviewSection({ commands = [], onRunCommand = null }) {
-  const { verseId } = useVerse();
-  const telemetryState = useOperationalTelemetry({
-    transport: axios,
-    verseId,
-    scope: "analytics",
-    window: "7d",
-  });
-
-  const rows = useMemo(() => {
-    const available = currentRows(telemetryState.telemetry);
-    return renderableMetricRows([
-      ...available.filter((row) => row.family === "entity"),
-      ...OVERVIEW_PLATFORM_KEYS
-        .map((key) => available.find((row) => row.metricKey === key))
-        .filter(Boolean),
-    ]);
-  }, [telemetryState.telemetry]);
-
-  if (telemetryState.status !== "ready") {
-    return (
-      <div className="v-command-panel-insights" data-role="command-panel-home">
-        <TelemetryReadState
-          status={telemetryState.status}
-          error={telemetryState.error}
-          onRetry={telemetryState.reload}
-          label="your Verse"
-        />
-        <QuickActions commands={commands} onRunCommand={onRunCommand} />
-      </div>
-    );
-  }
-
-  if (telemetryState.telemetry?.available === false) {
-    return (
-      <div className="v-command-panel-insights" data-role="command-panel-home">
-        <TelemetryAvailabilityState telemetry={telemetryState.telemetry} onRetry={telemetryState.reload} label="your Verse" />
-        <QuickActions commands={commands} onRunCommand={onRunCommand} />
-      </div>
-    );
-  }
-
-  return (
-    <div className="v-command-panel-insights" data-role="command-panel-home">
-      <section className="v-command-panel-metric-family" data-family="overview">
-        <div className="v-command-panel-insights-head">
-          <span className="v-command-panel-insights-count">How your Verse is doing right now</span>
-          <button type="button" className="v-command-panel-insights-refresh v-command-panel-utility" onClick={telemetryState.reload} aria-label="Refresh overview">
-            <RotateCcw className="v-command-panel-phone-icon" size={18} aria-hidden="true" /><span className="v-command-panel-utility-label">Refresh</span>
-          </button>
-        </div>
-        <div
-          className="v-command-panel-insights-metrics"
-          data-role="command-panel-home-metrics"
-          style={metricGridStyle(rows.length)}
-        >
-          {rows.map((row) => <MetricCard key={row.metricKey} row={row} />)}
-        </div>
-      </section>
-      <QuickActions commands={commands} onRunCommand={onRunCommand} />
-    </div>
-  );
+export default function CommandPanelOverviewSection({ commands = [], onRunCommand = null, sections = [], onNavigate }) {
+  const { verseId, verseActor: actor, recipeState } = useVerse();
+  const allowed = can(actor, VERSE_CAPABILITY.ANALYTICS_VIEW);
+  const telemetryState = useOperationalTelemetry({ transport: axios, verseId, scope: 'analytics', window: '7d', enabled: allowed });
+  const attention = attentionItems({ telemetry: allowed && telemetryState.status === 'ready' ? telemetryState.telemetry : null, actor, recipeState, sections });
+  const rows = renderableMetricRows(currentRows(telemetryState.telemetry).filter(row => row.family === 'entity' || OVERVIEW_PLATFORM_KEYS.includes(row.metricKey)));
+  const quick = quickCreateCommands(commands);
+  return <CommandTaskPage title="Overview" description="Your Verse at a glance.">
+    {attention.length > 0 && <CommandTaskGroup title="Needs your attention">{attention.map(item => <CommandTaskRow key={item.key} label={item.label} value={item.count} onOpen={() => onNavigate?.(item.payload)} />)}</CommandTaskGroup>}
+    {allowed && <section className="v-command-panel-metric-family">
+      <div className="v-command-panel-insights-head"><h3>In this Verse</h3><button type="button" className="cp-task-icon" aria-label="Refresh overview" onClick={telemetryState.reload}><RotateCcw size={20} aria-hidden="true" /></button></div>
+      {telemetryState.status !== 'ready' ? <TelemetryReadState status={telemetryState.status} error={telemetryState.error} onRetry={telemetryState.reload} label="this Verse" />
+        : telemetryState.telemetry?.available === false ? <TelemetryAvailabilityState telemetry={telemetryState.telemetry} onRetry={telemetryState.reload} label="this Verse" />
+        : <div className="v-command-panel-insights-metrics" style={metricGridStyle(rows.length)}>{rows.map(row => <MetricCard key={row.metricKey} row={row} />)}</div>}
+    </section>}
+    {quick.length > 0 && <CommandTaskGroup title="Create">{quick.map(row => <CommandTaskRow key={row.id} label={row.label} description={row.description} onOpen={() => onRunCommand?.(row)} />)}</CommandTaskGroup>}
+    <CommandTaskGroup title="Manage">{sections.filter(section => ['recipe', 'resources', 'members', 'about'].includes(section.key) && section.status !== 'unavailable').map(section => <CommandTaskRow key={section.key} label={section.label} onOpen={() => onNavigate?.({ initialSection: section.key })} />)}</CommandTaskGroup>
+  </CommandTaskPage>;
 }
 
 function HistorySeries({ row, field, fieldLabel }) {
@@ -335,80 +250,53 @@ function HistoricalTelemetry({ telemetry }) {
 }
 
 export function CommandPanelVerseLogsSection() {
-  const { verseId } = useVerse();
-  const [state, setState] = useState({ status: "loading", audit: null, error: "" });
-  const load = useCallback(async () => {
-    if (!verseId) return;
-    setState((current) => ({ ...current, status: "loading", error: "" }));
-    try {
-      const response = await axios.get(`/verses/${encodeURIComponent(String(verseId))}/admin/audit`, {
-        params: { limit: 25 },
-      });
-      setState({ status: "ready", audit: response.data?.audit || null, error: "" });
-    } catch (error) {
-      setState({
-        status: "error",
-        audit: null,
-        error: error?.response?.data?.error || "This could not be loaded just now.",
-      });
-    }
-  }, [verseId]);
-
-  useEffect(() => { void load(); }, [load]);
-
-  const entries = Array.isArray(state.audit?.entries) ? state.audit.entries : [];
-  return (
-    <div className="v-command-panel-insights v-command-panel-verse-logs" data-role="command-panel-verse-logs">
-      <section className="v-command-panel-insights-auditwrap" data-role="owner-control-activity">
-        <div className="v-command-panel-insights-subhead">What you and your moderators have done</div>
-        <div className="v-command-panel-insights-note">
-          Recorded control audit entries for this Verse. Runtime errors, ordinary member activity, and events that were not written to this audit stream are not included.
-        </div>
-        {state.status === "loading" ? (
-          <div className="v-command-panel-insights-note">Loading…</div>
-        ) : state.status === "error" || state.audit?.available === false ? (
-          <div className="v-command-panel-insights-note is-unavailable" data-value-state="unavailable">
-            {state.error || state.audit?.reason || "This could not be loaded just now."}
-            <button type="button" className="v-command-panel-insights-retry" onClick={load}>Retry</button>
-          </div>
-        ) : entries.length === 0 ? (
-          <div className="v-command-panel-insights-note">Nothing yet. Actions you take in this panel are recorded here.</div>
-        ) : (
-          <ul className="v-command-panel-insights-audit">
-            {entries.map((entry) => (
-              <li key={entry.id} className="v-command-panel-insights-audit-row">
-                <span className={`v-command-panel-insights-audit-tag tag-${auditTone(entry.actionType)}`}>
-                  {String(entry.actionType || "event").split(".").pop()}
-                </span>
-                <span className="v-command-panel-insights-audit-summary">
-                  {entry.summary || entry.actionType || "An action in this Verse"}
-                </span>
-                <time className="v-command-panel-insights-audit-time" dateTime={entry.createdAt || undefined}>
-                  {formatAuditTime(entry.createdAt)}
-                </time>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
-  );
+  const { verseId, verseActor: actor, rawPayload } = useVerse();
+  const [technical, setTechnical] = useState(false);
+  useCommandPageBack(technical, () => setTechnical(false));
+  const allowed = can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
+  const read = useCommandRead(`verse:${verseId}:audit`, async ({ signal }) => {
+    const response = await axios.get(`/verses/${encodeURIComponent(String(verseId))}/admin/audit`, { signal, params: { limit: 100 }, roraLocalVerseRead: true });
+    return response.data?.audit;
+  }, allowed);
+  if (!allowed) return <CommandTaskState state="denied" title="Only the owner can read these changes." />;
+  const entries = (read.data?.entries || []).map(entry => ({ ...auditDisplay(entry, rawPayload?.verse?.members), id: entry.id }));
+  const shown = entries.filter(entry => technical ? !entry.authored : entry.authored);
+  return <CommandTaskPage title={technical ? 'Technical activity' : 'Changes to this Verse'}
+    description={technical ? 'Rora’s setup, resource and recipe checks.' : 'Recent recorded changes. Member decisions are in member history and Reports.'}
+    onBack={technical ? () => setTechnical(false) : undefined}
+    actions={<button type="button" className="cp-task-icon" aria-label="Refresh activity" onClick={read.load}><RotateCcw size={20} aria-hidden="true" /></button>}>
+    {read.state !== 'ready' && <CommandTaskState state={read.state} title={read.state === 'loading' ? 'Loading changes…' : read.state === 'denied' ? 'Access to these changes was removed.' : 'Changes could not be loaded'} onRetry={read.load} />}
+    {read.state === 'ready' && <>
+      {!shown.length && <CommandTaskState state="empty" title="No recorded changes in this read" />}
+      <ol className="cp-activity-list">{shown.map(entry => <li key={entry.id}>
+        <strong className="cp-native-name">{entry.actor}</strong><p>{entry.action}</p><span>{entry.target}</span>
+        <time dateTime={entry.at || undefined}>{formatAuditTime(entry.at)}</time>
+        {technical && <code>{entry.technical}</code>}
+      </li>)}</ol>
+      <p className="cp-task-description">Showing the latest {entries.length} recorded events, up to 100. This is not a complete history.</p>
+    </>}
+    {!technical && <CommandTaskRow label="Technical activity" description="System checks and recipe updates" onOpen={() => setTechnical(true)} />}
+  </CommandTaskPage>;
 }
 
 export function CommandPanelInsightsSection() {
-  const { verseId } = useVerse();
+  const { verseId, verseActor } = useVerse();
+  const allowed = can(verseActor, VERSE_CAPABILITY.ANALYTICS_VIEW);
   const [window, setWindow] = useState("7d");
   const telemetryState = useOperationalTelemetry({
     transport: axios,
     verseId,
     scope: "analytics",
     window,
+    enabled: allowed,
   });
   const grouped = useMemo(
     () => rowsByFamily(currentRows(telemetryState.telemetry)),
     [telemetryState.telemetry],
   );
 
+  const breakdowns = declaredMetricBreakdowns(telemetryState.telemetry?.dimensions || [], (telemetryState.telemetry?.rows || []).filter(row => row.bucket?.kind === 'current'));
+  if (!allowed) return <CommandTaskState state="denied" title="The owner hasn’t given you access to this Verse’s numbers." />;
   return (
     <div className="v-command-panel-insights" data-role="command-panel-insights">
       <CommandPanelWindowPicker
@@ -441,8 +329,11 @@ export function CommandPanelInsightsSection() {
               </section>
             );
           })}
-          <div className="v-command-panel-insights-subhead">Over time</div>
-          <HistoricalTelemetry telemetry={telemetryState.telemetry} />
+          {breakdowns.map(({ dimension, rows }) => <details key={dimension.key} className="cp-info-detail"><summary>By {dimension.label.toLowerCase()}</summary>
+            {!rows.length && <p>No values have been recorded for this breakdown yet.</p>}
+            {rows.map(row => <CommandTaskRow key={`${row.metricKey}:${row.coordinate.key}`} label={dimension.values?.[row.coordinate.key] || row.coordinate.key} description={row.label} value={<TelemetryValue envelope={row.values?.value} kind={row.kind} />} />)}
+          </details>)}
+          <details className="cp-info-detail"><summary>Over time</summary><HistoricalTelemetry telemetry={telemetryState.telemetry} /></details>
         </>
       )}
     </div>

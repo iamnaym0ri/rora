@@ -1,0 +1,41 @@
+BUILD worktree=C:/rw/main-b4 head=4fc70d951f0b dirtySrcFiles=0 tag=cp0607-a3
+
+> rora-frontend@0.0.0 build:mobile
+> node scripts/mobile/build.mjs
+
+
+> backend-logic@1.0.0 test:command-panel-phase2
+> node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: panel/compiler contract names recipes:
+  rora-frontend\src\blocks\features\commandPanelInsightsSection.jsx :: reader
+  rora-frontend\src\blocks\features\commandPanelInsightsSection.jsx :: showcase
++ actual - expected
+
++ [
++   'rora-frontend\\src\\blocks\\features\\commandPanelInsightsSection.jsx :: reader',
++   'rora-frontend\\src\\blocks\\features\\commandPanelInsightsSection.jsx :: showcase'
++ ]
+- []
+
+    at file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsIsolation.mjs:67:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:377:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:671:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'rora-frontend\\src\\blocks\\features\\commandPanelInsightsSection.jsx :: reader',
+    'rora-frontend\\src\\blocks\\features\\commandPanelInsightsSection.jsx :: showcase'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.11.1
+BUILD FAILED at build:mobile (freeze gate, vite or bundle guard)

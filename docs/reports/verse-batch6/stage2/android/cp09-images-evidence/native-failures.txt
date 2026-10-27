@@ -1,0 +1,22 @@
+503-unavailable captured
+503-editor-held captured
+503-retry-1 captured
+503-retry-2 captured
+503-editor-ready captured
+503-back captured
+404-unavailable captured
+404-editor-held captured
+404-retry-1 captured
+404-editor-ready captured
+404-back captured
+network-unavailable captured
+network-editor-held captured
+network-retry-1 captured
+network-editor-ready captured
+network-back captured
+unknown-unavailable captured
+unknown-editor-held captured
+unknown-retry-1 captured
+unknown-editor-ready captured
+unknown-back captured
+{"group":"failures","captures":21,"passed":true}

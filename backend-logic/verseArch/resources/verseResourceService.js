@@ -4,8 +4,11 @@ import {
   isResourcePendingAdmission,
   pendingResourceMarker,
   RESOURCE_HELD_STATUS,
+  RESOURCE_SUBJECT,
   WITHDRAWN_MARKER_STATE,
 } from "./resourceMediaAdmission.js";
+import { latestAdmissions } from "../../roraArch/models/mediaAdmissionModel.js";
+import { ownerAdmissionView } from "../../shared/mediaAdmission.js";
 import { requireMediaPurgeCheckpoint, runMediaRemovalTask } from '../../mediaArch/mediaInvalidation.js';
 // VERSE RESOURCES — R1 Service (backend, orchestration)
 // Owner: business logic for the verse resource core — load verse context,
@@ -23,6 +26,7 @@ import { requireMediaPurgeCheckpoint, runMediaRemovalTask } from '../../mediaArc
 // rows are all `public` and remain openable through their stored public URL.
 
 import crypto from "node:crypto";
+import { verifierDigest, parseVerifier, constantTimeEqual } from "../../shared/protectedData.js";
 
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
@@ -30,6 +34,7 @@ import {
   uploadResourceObject,
   createResourceSignedUrl,
   deleteResourceObject,
+  readResourceObject,
   resolveAccessModeForVisibility,
   normalizeAccessMode,
   RESOURCE_SIGNED_URL_TTL_SECONDS,
@@ -108,6 +113,8 @@ export const __deps = {
   uploadResourceObject,
   createResourceSignedUrl,
   deleteResourceObject,
+  // SR-RESOPS-02: read a held upload's exact stored bytes to re-queue its check.
+  readResourceObject,
   // Media admission seam: contract tests observe the admission without a
   // database (resourceMediaAdmission.js).
   admitResourceMedia,
@@ -144,6 +151,70 @@ const MANAGED_IMAGE_ADAPTERS = Object.freeze({
 const PROFILE_AUTHORITY = "channel_hub.profile";
 export const SHOWCASE_WORK_IMAGE_AUTHORITY = "gallery_showcase.work";
 export const SHOWCASE_WORK_IMAGE_RENDITION = "work.main";
+
+// VERSE-B6S2 CP-03 (LG-ALL-res-13, S25): Resource rows a feature owns. Each is
+// created by that feature's own intake (createProfileImageResource for member
+// profiles and Showcase works, the creation visuals in translationRoutes) and
+// is referenced by that feature's own state: a profile, a Work's
+// coverResourceId, the Verse design's hero, background or search image. The
+// generic library is not their management surface. It lists them nowhere and
+// refuses to edit, archive, delete or attach them, so "Remove from library" can
+// no longer purge bytes a profile, a Work or the Verse design still shows. Each
+// feature keeps its own replace and discard path. Detach stays open: it only
+// removes a placement and is the undo of an attach made before this guard.
+// The value is the public `managedBy` name the client can show.
+export const MANAGED_RESOURCE_AUTHORITIES = Object.freeze({
+  "channel_hub.profile": "profile_image",
+  "gallery_showcase.work": "showcase_work_image",
+  "verse_creation_visual": "design_visual",
+});
+
+const MANAGED_RESOURCE_REFUSALS = Object.freeze({
+  profile_image: "This image is a member's profile picture. It can only be changed from that profile.",
+  showcase_work_image: "This image belongs to a Showcase work. Change it from the work.",
+  design_visual: "This image is part of the Verse design. Change it under Design.",
+});
+
+/** The managing authority of a Resource row, or null for an ordinary library row. */
+export function managedResourceAuthority(row) {
+  const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : null;
+  const authority = metadata ? String(metadata.authority || "") : "";
+  return Object.prototype.hasOwnProperty.call(MANAGED_RESOURCE_AUTHORITIES, authority) ? authority : null;
+}
+
+function refuseManagedResource(row) {
+  const managedBy = MANAGED_RESOURCE_AUTHORITIES[managedResourceAuthority(row)];
+  return fail("RESOURCE_MANAGED_ELSEWHERE", MANAGED_RESOURCE_REFUSALS[managedBy], 409, { managedBy });
+}
+
+// A Showcase work image is readable only through the Work media gate
+// (resolveDelegatedImage*), which decides on the WORK's visibility: a Private
+// Work's image must be refused even to an active member. The Resource row is a
+// members row, so the generic detail, access and byte routes (and the
+// `renditions/work.main` route that delegates to them) would serve it to any
+// member who had its id. They answer 404 instead, as for a missing row.
+function workGatedResource(row) {
+  return managedResourceAuthority(row) === SHOWCASE_WORK_IMAGE_AUTHORITY;
+}
+
+// Server-owned metadata keys: the managed-image markers above, the media
+// admission marker and the removal bookkeeping. A generic create or edit can
+// neither set nor remove them, so a library row can't pose as a managed image
+// and an edit can't strip a held file's admission marker.
+export const RESERVED_RESOURCE_METADATA_KEYS = Object.freeze([
+  "authority", "mediaAdmission", "bindingStatus", "profileSlot", "showcaseSlot",
+  "visualSlot", "cleanupStatus", "bytesDisposition",
+]);
+
+/** The first reserved key a caller-supplied metadata value carries, or null. Accepts the multipart JSON string form. */
+export function findReservedResourceMetadataKey(raw) {
+  let metadata = raw;
+  if (typeof metadata === "string") {
+    try { metadata = JSON.parse(metadata); } catch { return null; }
+  }
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return null;
+  return RESERVED_RESOURCE_METADATA_KEYS.find((key) => Object.prototype.hasOwnProperty.call(metadata, key)) || null;
+}
 
 /** Every rendition key any managed-image adapter can emit. */
 const MANAGED_RENDITION_KEYS = new Set(
@@ -194,8 +265,8 @@ function isMatchingProfileIntake(row, loaded, { normalizedSlot, fileFingerprint,
     && Number(row.created_by_subaccount_id) === Number(loaded.context.subaccountId);
 }
 
-function fail(code, error, httpStatus = 400) {
-  return { ok: false, code, error, httpStatus };
+function fail(code, error, httpStatus = 400, details = null) {
+  return details ? { ok: false, code, error, httpStatus, details } : { ok: false, code, error, httpStatus };
 }
 
 function coerceId(value) {
@@ -260,6 +331,8 @@ export function shapeResource(row, { context = null, link = null } = {}) {
     updatedAt: row.updated_at || null,
     archivedAt: row.archived_at || null,
     deletedAt: row.deleted_at || null,
+    // CP-03: null for a library row; otherwise the feature that manages it.
+    managedBy: MANAGED_RESOURCE_AUTHORITIES[managedResourceAuthority(row)] || null,
   };
   if (storageBacked) {
     // R6 storage block. accessMode drives everything:
@@ -481,6 +554,8 @@ export async function listResources(ctxInput, rawFilters = {}, db = supabase) {
       q: filters.q || null,
       includeRemoved: false,
       resourceIds,
+      // CP-03: managed images are not library items (MANAGED_RESOURCE_AUTHORITIES).
+      excludeMetadataAuthorities: Object.keys(MANAGED_RESOURCE_AUTHORITIES),
       limit: pageSize + 1,
       beforeCreatedAt: decodedCursor.value?.createdAt || null,
       beforeId: decodedCursor.value?.id || null,
@@ -490,18 +565,106 @@ export async function listResources(ctxInput, rawFilters = {}, db = supabase) {
 
   // Final per-row permission pass (defense in depth over the query filter).
   const visibleRows = rows
-    .filter((row) => canViewResource(loaded.context, row))
+    .filter((row) => canViewResource(loaded.context, row) && !managedResourceAuthority(row))
     .slice(0, pageSize);
   const resources = visibleRows.map((row) => shapeResource(row, { context: loaded.context }));
   const last = visibleRows[visibleRows.length - 1];
+
+  // VERSE-B6S2 (LG-ALL-res-04, L-9): the caller's OWN uploads that are still
+  // being checked are outside the list (it shows released rows only), so an
+  // upload used to vanish after "Resource created.". The first page carries
+  // them separately, newest first, marked with the owner's admission view.
+  // Only the uploader ever receives a held row; nobody else's appears here.
+  // iMac SR-C00-04: a failed read is `pendingMine: null` with
+  // `pendingMineState: "unavailable"`, never an empty list that reads as "none".
+  const pending = (!decodedCursor.value && !filters.scope_type)
+    ? await listOwnPendingUploads(loaded, filters, db)
+    : null;
 
   return {
     ok: true,
     resources,
     nextCursor: rows.length > pageSize && last ? encodeResourceListCursor(last, bindingFingerprint) : null,
     meta: { countKind: "loaded", loaded: resources.length, pageSize },
+    ...(pending ? { pendingMine: pending.items, pendingMineState: pending.state } : {}),
     viewer: shapeViewer(loaded.context),
   };
+}
+
+const PENDING_MINE_LIMIT = 20;
+
+// One held upload's check, in the operation read's words (C6-S2-RES-OPS):
+// withdrawn, not_queued (no check record yet), queued (being checked or
+// awaiting a person) or decided (closed).
+function pendingAdmissionState(row, record, view) {
+  if (row?.metadata?.mediaAdmission?.state === WITHDRAWN_MARKER_STATE) return "withdrawn";
+  if (!record) return "not_queued";
+  return view && OPEN_ADMISSION_STATES.has(view.admission.state) ? "queued" : "decided";
+}
+
+// `{ items, state }`: `ok`; `partial` (the uploads were read, their review
+// state wasn't, so no `_moderation`); `unavailable` (they couldn't be read:
+// `items` is null).
+async function listOwnPendingUploads(loaded, filters, db) {
+  const userId = coerceId(loaded.context.userId);
+  if (userId == null) return { items: [], state: "ok" };
+  try {
+    const rows = (await model.listResourcesForVerse({
+      verseId: loaded.verseId,
+      statuses: ["active"],
+      allowedVisibilities: null,
+      resourceType: filters.resource_type || null,
+      q: filters.q || null,
+      moderationStatuses: [RESOURCE_HELD_STATUS],
+      createdByUserId: userId,
+      excludeMetadataAuthorities: Object.keys(MANAGED_RESOURCE_AUTHORITIES),
+      limit: PENDING_MINE_LIMIT,
+    }, db)).filter((row) => isResourcePendingAdmission(row) && Number(row.created_by_user_id) === userId
+      && !managedResourceAuthority(row));
+    if (!rows.length) return { items: [], state: "ok" };
+    let admissions = new Map();
+    let state = "ok";
+    try {
+      admissions = await latestAdmissions(RESOURCE_SUBJECT, rows.map((row) => row.id), { db });
+    } catch (err) {
+      logger.warn({ err, verseId: loaded.verseId }, "own pending uploads: admission state unavailable");
+      state = "partial";
+    }
+    return {
+      state,
+      items: rows.map((row) => {
+        const record = admissions.get(String(row.id)) || null;
+        const view = ownerAdmissionView(record);
+        return {
+          ...shapeResource(row, { context: loaded.context }),
+          ...(view ? { _moderation: view } : {}),
+          // SR-PENDINGMINE-ADMISSION-01 (additive): the same states as the
+          // operation read (C6-S2-RES-OPS), so "check not started" is sayable.
+          // Omitted when the review state couldn't be read (state "partial").
+          ...(state === "ok" ? { admission: { state: pendingAdmissionState(row, record, view) } } : {}),
+        };
+      }),
+    };
+  } catch (err) {
+    logger.warn({ err, verseId: loaded.verseId }, "own pending uploads could not be read");
+    return { items: null, state: "unavailable" };
+  }
+}
+
+// VERSE-B6S2 (LG-ALL-res-08/10): the placements a write changed, so a shelf
+// (Reader's Reference Shelf, Showcase Materials, a channel's shelf) knows to
+// refresh itself without guessing.
+export function changedScopesOf(links) {
+  const seen = new Map();
+  for (const link of Array.isArray(links) ? links : []) {
+    if (!link) continue;
+    const scopeType = link.scope_type ?? link.scopeType ?? null;
+    if (!scopeType) continue;
+    const rawId = link.scope_id ?? link.scopeId ?? null;
+    const scopeId = rawId == null ? null : String(rawId);
+    seen.set(`${scopeType}\0${scopeId}`, { scopeType, scopeId });
+  }
+  return [...seen.values()];
 }
 
 export async function getResource(ctxInput, resourceId, db = supabase) {
@@ -509,7 +672,7 @@ export async function getResource(ctxInput, resourceId, db = supabase) {
   if (!loaded.ok) return loaded;
   const row = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!row) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
-  if (!canViewResource(loaded.context, row)) {
+  if (!canViewResource(loaded.context, row) || workGatedResource(row)) {
     // Do not leak existence to a viewer who cannot see it.
     return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
   }
@@ -544,7 +707,7 @@ export async function getResourceAccess(ctxInput, resourceId, db = supabase) {
   if (!row) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
 
   // Permission gate BEFORE any URL is produced or minted.
-  if (!canViewResource(loaded.context, row)) {
+  if (!canViewResource(loaded.context, row) || workGatedResource(row)) {
     return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
   }
 
@@ -631,7 +794,7 @@ export async function getResourceContentTarget(ctxInput, resourceId, db = supaba
 
   const row = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!row) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
-  if (!canViewResource(loaded.context, row)) {
+  if (!canViewResource(loaded.context, row) || workGatedResource(row)) {
     return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
   }
   if (!["file", "image", "pdf"].includes(String(row.resource_type))) {
@@ -1336,11 +1499,239 @@ async function admitCreatedResource({ resource, loaded, file, storage, db }) {
     return { ok: true, view: admitted.view };
   } catch (err) {
     logger.error({ err, verseId: loaded.verseId, context: "resource.admission" }, "Resource media admission failed; the resource stays pending");
-    return fail("MEDIA_ADMISSION_UNAVAILABLE", "The file was stored but could not be queued for checking. Please retry.", 503);
+    // Additive (SR-RESOPS-02): the item IS stored and held. With an operation
+    // key, resending the same request re-queues this check (no second upload).
+    return fail("MEDIA_ADMISSION_UNAVAILABLE", "The file was stored but could not be queued for checking. Please retry.", 503,
+      { committed: true, resourceId: String(resource.id), held: true });
   }
 }
 
-export async function createResource(ctxInput, rawPayload = {}, file = null, db = supabase, { trustedRepoAsset = null } = {}) {
+// ─── Operation identity (VERSE-B6S2 CP05-RECOVERY-01) ───────────────────────
+// A create whose answer was lost can't be settled by reading the library: the
+// item may be held, refused, or still in flight, and titles aren't unique. The
+// client may send `Idempotency-Key: <uuid>` (B5's header and semantics): the
+// same key and the same payload answer the committed resource as `replayed`
+// with nothing written again; a different payload is 409; and
+// GET …/resources/operations/:operationId reads the outcome without the bytes.
+// Stored on the row (migration #5: client_operation_id, unique per creator).
+const OPERATION_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const RELIABLE_UNAVAILABLE = ["reliable_operation_unavailable", "This change could not be saved reliably right now. Nothing was changed; try again shortly.", 503];
+
+function canonicalValue(value) {
+  if (Array.isArray(value)) return value.map(canonicalValue);
+  if (value && typeof value === "object" && !Buffer.isBuffer(value)) {
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonicalValue(value[key])]));
+  }
+  return value;
+}
+
+/**
+ * Parse the optional key; the request fingerprint covers the body and the file's bytes.
+ * A key that isn't a UUID is ignored (the create is unkeyed, as before): the
+ * shared client has added `Idempotency-Key` to every multipart request since
+ * 6beda348, and where `crypto.randomUUID` is missing that key is
+ * `client-<time>-<hex>`. Refusing it would break uploads that work today.
+ */
+export async function resourceOperationFrom(key, { verseId, userId, payload = {}, file = null }) {
+  if (key == null || String(key) === "") return { ok: true, operation: null };
+  if (!OPERATION_ID_PATTERN.test(String(key))) return { ok: true, operation: null, ignoredKey: "not_uuid" };
+  const id = String(key).toLowerCase();
+  let fileFacts = null;
+  if (file) {
+    const bytes = file.buffer || null;
+    fileFacts = { name: file.originalname || null, type: file.mimetype || null, size: bytes ? bytes.length : (file.size ?? null),
+      sha256: bytes ? crypto.createHash("sha256").update(bytes).digest("hex") : null };
+  }
+  const secret = JSON.stringify(canonicalValue({ kind: "verse_resource", verseId: Number(verseId), body: payload, file: fileFacts }));
+  const context = `${Number(userId)}:verse_resource:${id}`;
+  try {
+    return { ok: true, operation: { id, context, secret, requestHash: verifierDigest({ purpose: "client-operation", context, secret }) } };
+  } catch (err) {
+    logger.warn({ err, verseId }, "resource operation fingerprint unavailable");
+    return fail(...RELIABLE_UNAVAILABLE);
+  }
+}
+
+function sameOperationRequest(stored, operation) {
+  const kid = parseVerifier(stored)?.kid;
+  if (!kid) return false;
+  return constantTimeEqual(stored, verifierDigest({ purpose: "client-operation", context: operation.context, secret: operation.secret, kid }));
+}
+
+async function priorOperationResource({ loaded, operationId, db }) {
+  try {
+    return { ok: true, prior: await model.getResourceByOperation({ verseId: loaded.verseId, userId: loaded.context.userId, operationId }, db) };
+  } catch (err) {
+    if (err?.code === model.RESOURCE_OPERATION_UNAVAILABLE) return fail(...RELIABLE_UNAVAILABLE);
+    throw err;
+  }
+}
+
+// ─── What a committed operation left behind (SR-RESOPS-01/02, iMac #916) ─────
+// A replay and the settlement read describe the WHOLE submitted command, not
+// just the row: the requested placement (stored with the key, migration #5)
+// and, for a held upload, whether its check is queued. Each part is read; a
+// part that can't be read is reported as unknown, never as an empty success.
+const OPEN_ADMISSION_STATES = new Set(["checking", "awaiting_review"]);
+const ADMISSION_STATE_UNAVAILABLE = ["MEDIA_ADMISSION_STATE_UNAVAILABLE", "The item is saved and held, but its check status couldn't be read. Nothing was changed; check again shortly.", 503];
+
+function requestedPlacementOf(value) {
+  if (!value?.scope_type) return null;
+  return { scopeType: String(value.scope_type), scopeId: scopeRequiresId(value.scope_type) && value.scope_id != null ? String(value.scope_id) : null };
+}
+
+function storedPlacement(raw) {
+  if (!raw || typeof raw !== "object" || !raw.scopeType) return null;
+  return { scopeType: String(raw.scopeType), scopeId: raw.scopeId == null ? null : String(raw.scopeId) };
+}
+
+/** The held upload's check: queued (open), decided, withdrawn, not_queued (no record) or unknown (read failed). */
+async function admissionStateOf(resource, db) {
+  if (!isResourcePendingAdmission(resource)) return { state: "not_required" };
+  let record;
+  try {
+    record = (await latestAdmissions(RESOURCE_SUBJECT, [resource.id], { db })).get(String(resource.id)) || null;
+  } catch (err) {
+    logger.warn({ err, resourceId: resource.id }, "resource operation: admission state unavailable");
+    return { state: "unknown" };
+  }
+  const view = record ? ownerAdmissionView(record) || null : null;
+  // Removed by the Verse while held: the removal stands, and no check is re-queued.
+  if (resource.metadata?.mediaAdmission?.state === WITHDRAWN_MARKER_STATE) return { state: "withdrawn", view };
+  if (!record) return { state: "not_queued" };
+  return { state: view && OPEN_ADMISSION_STATES.has(view.admission.state) ? "queued" : "decided", view };
+}
+
+/**
+ * Re-queue the check of a held upload whose admission never recorded (the
+ * first answer was 503 MEDIA_ADMISSION_UNAVAILABLE). The admission is built
+ * from the EXACT stored object, read back from storage, so it never depends on
+ * the resend's bytes; nothing is uploaded again and nothing is released.
+ */
+async function requeueStoredAdmission({ prior, loaded, db }) {
+  try {
+    const buffer = await __deps.readResourceObject({ bucket: prior.storage_bucket, objectKey: prior.storage_object_key });
+    const admitted = await __deps.admitResourceMedia({
+      resourceId: prior.id,
+      ownerUserId: loaded.context.userId,
+      file: { buffer, mimetype: prior.mime_type || null, originalname: prior.original_filename || null, size: buffer.length },
+      storage: prior,
+      db,
+    });
+    return { ok: true, view: admitted.view || null };
+  } catch (err) {
+    logger.error({ err, verseId: loaded.verseId, context: "resource.admission.requeue" }, "Held resource admission could not be re-queued; it stays held");
+    return { ok: false };
+  }
+}
+
+async function settledParts({ prior, loaded, db }) {
+  let links = null;
+  try {
+    links = (await model.listResourceLinks({ resourceId: prior.id, verseId: loaded.verseId }, db)).map(shapeLink);
+  } catch (err) {
+    logger.warn({ err, resourceId: prior.id }, "resource operation: placements unavailable");
+  }
+  const requested = storedPlacement(prior.client_requested_placement);
+  const outcome = { state: "completed", applied: ["resource_created"], notApplied: [] };
+  let placed = null;
+  if (requested && links === null) {
+    Object.assign(outcome, { state: "partially_applied", reason: "PLACEMENT_STATE_UNAVAILABLE",
+      message: "The item is saved; whether it was placed where you asked couldn't be checked. Check again shortly.",
+      unknown: ["requested_placement_attached"] });
+  } else if (requested) {
+    placed = links.find((link) => link.scopeType === requested.scopeType && (link.scopeId ?? null) === requested.scopeId) || null;
+    if (placed) outcome.applied.push("requested_placement_attached");
+    else Object.assign(outcome, { state: "partially_applied", reason: "REQUESTED_PLACEMENT_NOT_ATTACHED",
+      message: "The item is saved to the library, but it isn't placed where you asked.", notApplied: ["requested_placement_attached"] });
+  }
+  return { links, outcome, changedScopes: changedScopesOf(placed ? [placed] : []) };
+}
+
+function heldHeadline(admission) {
+  if (admission.state === "queued") return { pending: true, ...(admission.view ? { _moderation: admission.view } : {}) };
+  if (["decided", "withdrawn"].includes(admission.state) && admission.view) return { _moderation: admission.view };
+  return {};
+}
+
+async function replayCreate({ prior, operation, loaded, db }) {
+  if (!sameOperationRequest(prior.client_request_hash, operation)) {
+    return fail("idempotency_conflict", "This retry differs from the original submission. Recover the original before sending again.", 409);
+  }
+  if (String(prior.status) === "deleted") {
+    // 409, not B5's 410: C6-S2-RS classifies it as a definite refusal.
+    return fail("operation_committed_unavailable", "This submission was saved, then removed. It can't be retried.", 409,
+      { committed: true, resourceId: String(prior.id) });
+  }
+  const held = { committed: true, resourceId: String(prior.id), held: true };
+  let admission = await admissionStateOf(prior, db);
+  if (admission.state === "unknown") return fail(...ADMISSION_STATE_UNAVAILABLE, held);
+  let recovered = false;
+  if (admission.state === "not_queued") {
+    const requeued = await requeueStoredAdmission({ prior, loaded, db });
+    if (!requeued.ok) return fail("MEDIA_ADMISSION_UNAVAILABLE", "The file was stored but could not be queued for checking. Please retry.", 503, held);
+    admission = { state: "queued", view: requeued.view };
+    recovered = true;
+  }
+  const parts = await settledParts({ prior, loaded, db });
+  return {
+    ok: true,
+    replayed: true,
+    resource: shapeResource(prior, { context: loaded.context }),
+    ...heldHeadline(admission),
+    ...(admission.state === "not_required" ? {} : { admission: { state: admission.state } }),
+    permissions: { canManage: true },
+    links: parts.links,
+    changedScopes: parts.changedScopes,
+    outcome: recovered ? { ...parts.outcome, recovered: ["media_check_queued"] } : parts.outcome,
+  };
+}
+
+/**
+ * GET …/resources/operations/:operationId: the settlement read for a lost create
+ * answer. Only someone who may create resources here now may read it (that is
+ * who could resend), and a committed item is disclosed only through the ordinary
+ * read's gate (SR-RESOPS-03): anyone else gets the create route's own 403,
+ * whether or not the operation committed.
+ */
+export async function readResourceOperation(ctxInput, operationId, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!OPERATION_ID_PATTERN.test(String(operationId || ""))) return fail("invalid_operation_identity", "operation id must be a UUID", 400);
+  const refused = () => fail("FORBIDDEN", "owner, cohost, or mod role required to create resources", 403);
+  if (!canCreateResource(loaded.context)) return refused();
+  const id = String(operationId).toLowerCase();
+  const found = await priorOperationResource({ loaded, operationId: id, db });
+  if (!found.ok) return found;
+  const { prior } = found;
+  if (!prior) return { ok: true, operation: { id, state: "not_found" } };
+  if (String(prior.status) === "deleted") return { ok: true, operation: { id, state: "committed_removed", resourceId: String(prior.id) } };
+  if (!canViewResource(loaded.context, prior) || workGatedResource(prior)) return refused();
+  const admission = await admissionStateOf(prior, db);
+  if (admission.state === "unknown") return fail(...ADMISSION_STATE_UNAVAILABLE, { committed: true, resourceId: String(prior.id), held: true });
+  const parts = await settledParts({ prior, loaded, db });
+  const notQueued = admission.state === "not_queued";
+  const outcome = notQueued
+    ? { ...parts.outcome, state: "partially_applied", reason: parts.outcome.reason || "MEDIA_CHECK_NOT_QUEUED",
+      message: parts.outcome.message || "The file is saved and held, but its check isn't queued. Send the same upload again to queue it, or remove it.",
+      notApplied: [...parts.outcome.notApplied, "media_check_queued"] }
+    : parts.outcome;
+  return {
+    ok: true,
+    operation: {
+      id,
+      state: "committed",
+      resource: shapeResource(prior, { context: loaded.context }),
+      ...heldHeadline(admission),
+      ...(admission.state === "not_required" ? {} : { admission: { state: admission.state } }),
+      links: parts.links,
+      changedScopes: parts.changedScopes,
+      outcome,
+    },
+  };
+}
+
+export async function createResource(ctxInput, rawPayload = {}, file = null, db = supabase, { trustedRepoAsset = null, operation = null } = {}) {
   const loaded = await loadContext({ ...ctxInput, db });
   if (!loaded.ok) return loaded;
   if (!canCreateResource(loaded.context)) {
@@ -1353,6 +1744,14 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
 
   if (!isKnownResourceType(value.resource_type)) {
     return fail("UNKNOWN_RESOURCE_TYPE", `unknown resource_type "${value.resource_type}"`, 422);
+  }
+
+  // CP05-RECOVERY-01: an operation that already committed is answered before
+  // any storage write; a different payload under the same key is refused.
+  if (operation) {
+    const found = await priorOperationResource({ loaded, operationId: operation.id, db });
+    if (!found.ok) return found;
+    if (found.prior) return replayCreate({ prior: found.prior, operation, loaded, db });
   }
 
   // File-backed types: validate + upload to the bucket dictated by visibility.
@@ -1400,8 +1799,20 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
 
   const built = await buildResourceRow({ loaded, value, storage, trustedRepoAsset: trustedRepoAssetVerified });
   if (!built.ok) return fail(built.code, built.error, 422);
+  if (operation) Object.assign(built.row, { client_operation_id: operation.id, client_request_hash: operation.requestHash, client_requested_placement: requestedPlacementOf(value) });
 
   const result = await model.createResource(built.row, db);
+  if (!result.ok && operation && String(result.code) === "23505") {
+    // The same key committed concurrently: this attempt's stored bytes are
+    // removed, and the committed resource is answered.
+    if (storage?.storage_object_key) {
+      await __deps.deleteResourceObject({ bucket: storage.storage_bucket, objectKey: storage.storage_object_key }).catch((err) => {
+        logger.warn({ err, verseId: loaded.verseId }, "resource operation race: duplicate upload cleanup failed");
+      });
+    }
+    const found = await priorOperationResource({ loaded, operationId: operation.id, db });
+    if (found.ok && found.prior) return replayCreate({ prior: found.prior, operation, loaded, db });
+  }
   if (!result.ok) {
     if (result.code === model.VERSE_RESOURCE_TABLES_ABSENT) {
       return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
@@ -1446,6 +1857,7 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
     ...(admission.view ? { pending: true, _moderation: admission.view } : {}),
     permissions: { canManage: true },
     links: link ? [shapeLink(link)] : [],
+    changedScopes: changedScopesOf(link ? [link] : []),
     outcome: placementOutcome || {
       state: "completed",
       applied: ["resource_created"],
@@ -1476,15 +1888,48 @@ export async function updateResource(ctxInput, resourceId, rawPayload = {}, db =
 
   const existing = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!existing) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  if (managedResourceAuthority(existing)) return refuseManagedResource(existing);
 
   const parsed = validateUpdate(rawPayload);
   if (!parsed.ok) return fail(parsed.code, parsed.error, 422);
+  const reservedKey = findReservedResourceMetadataKey(parsed.value.metadata);
+  if (reservedKey) {
+    return fail("RESERVED_RESOURCE_METADATA", `metadata.${reservedKey} is set by Rora and can't be edited`, 422, { key: reservedKey });
+  }
+
+  // CP-03 (LG-ALL-res-05, L-9): a Public file's bytes sit in the public bucket,
+  // which only the public media authority serves, and only while the row is
+  // public. Narrowing the row would not move the bytes: copies already fetched
+  // or cached stay out, and the members it was narrowed to would lose the file
+  // too, since its URL is the public one. Refused, with what to do instead. A
+  // members file made public keeps its private bytes and the byte route serves
+  // the wider audience, so widening stays allowed.
+  if (parsed.value.visibility !== undefined && parsed.value.visibility !== existing.visibility
+    && ["file", "image", "pdf"].includes(String(existing.resource_type))
+    && existing.storage_object_key
+    && normalizeAccessMode(existing.storage_access_mode, "public") === "public"
+    && resolveAccessModeForVisibility(parsed.value.visibility) === "private") {
+    return fail(
+      "RESOURCE_VISIBILITY_NARROWING_REFUSED",
+      "This file was shared publicly, so it can't be limited now. Upload it again for members only, then remove this copy.",
+      409,
+      { currentVisibility: existing.visibility || null, requestedVisibility: parsed.value.visibility, storageAccessMode: "public" },
+    );
+  }
 
   const patch = {};
   if (parsed.value.title !== undefined) patch.title = parsed.value.title;
   if (parsed.value.description !== undefined) patch.description = parsed.value.description;
   if (parsed.value.visibility !== undefined) patch.visibility = parsed.value.visibility;
-  if (parsed.value.metadata !== undefined) patch.metadata = parsed.value.metadata || {};
+  if (parsed.value.metadata !== undefined) {
+    // The stored server-owned keys (a held file's admission marker) survive a
+    // metadata replace.
+    const stored = existing.metadata && typeof existing.metadata === "object" ? existing.metadata : {};
+    const kept = Object.fromEntries(RESERVED_RESOURCE_METADATA_KEYS
+      .filter((key) => Object.prototype.hasOwnProperty.call(stored, key))
+      .map((key) => [key, stored[key]]));
+    patch.metadata = { ...(parsed.value.metadata || {}), ...kept };
+  }
   if (parsed.value.status !== undefined) {
     patch.status = parsed.value.status;
     patch.archived_at = parsed.value.status === "archived" ? new Date().toISOString() : null;
@@ -1504,6 +1949,11 @@ export async function archiveResource(ctxInput, resourceId, db = supabase) {
 
   const existing = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!existing) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  if (managedResourceAuthority(existing)) return refuseManagedResource(existing);
+  // CP05-RECOVERY-01: archiving an archived item is a replay; nothing is rewritten.
+  if (String(existing.status) === "archived") {
+    return { ok: true, replayed: true, resource: shapeResource(existing, { context: loaded.context }) };
+  }
 
   const updated = await model.archiveResource({ resourceId, verseId: loaded.verseId }, db);
   if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
@@ -1519,15 +1969,26 @@ export async function deleteResource(ctxInput, resourceId, db = supabase) {
 
   const existing = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!existing) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  // Before the soft delete and the purge: a managed image's bytes are still shown.
+  if (managedResourceAuthority(existing)) return refuseManagedResource(existing);
 
-  const updated = await model.deleteResource({ resourceId, verseId: loaded.verseId }, db);
-  if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
+  // CP05-RECOVERY-01: removing a removed item is a replay. The row isn't
+  // rewritten; an unfinished cleanup is still retried (the documented
+  // `cleanup_retry_required` path); a finished one is answered from the row.
+  const repeat = String(existing.status) === "deleted";
+  let updated = existing;
+  if (!repeat) {
+    updated = await model.deleteResource({ resourceId, verseId: loaded.verseId }, db);
+    if (!updated) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
+  }
 
-  const cleanup = await runMediaRemovalTask({ kind: 'resource', id: resourceId, db });
+  const cleanup = repeat && existing.metadata?.cleanupStatus === "complete"
+    ? { completed: true }
+    : await runMediaRemovalTask({ kind: 'resource', id: resourceId, db });
   const finalRow = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db) || updated;
-  await emitResourceEvent({ event: RESOURCE_EVENTS.DELETED, verseId: loaded.verseId, context: loaded.context, resource: finalRow });
+  if (!repeat) await emitResourceEvent({ event: RESOURCE_EVENTS.DELETED, verseId: loaded.verseId, context: loaded.context, resource: finalRow });
   return {
-    ok: true, resource: shapeResource(finalRow, { context: loaded.context }),
+    ok: true, ...(repeat ? { replayed: true } : {}), resource: shapeResource(finalRow, { context: loaded.context }),
     removal: { state: "removed_from_library", resourceRow: "soft_deleted",
       storedBytes: cleanup.completed ? (finalRow.metadata?.bytesDisposition === 'retained_current_reference' ? 'retained_current_reference' : 'deleted') : "cleanup_retry_required",
       placementLinks: cleanup.completed ? "deleted" : "cleanup_retry_required", restoreAvailableHere: false },
@@ -1636,10 +2097,11 @@ export async function attachResource(ctxInput, resourceId, scopePayload = {}, db
   }
   const resource = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!resource) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  if (managedResourceAuthority(resource)) return refuseManagedResource(resource);
 
   const attach = await attachResourceInternal({ loaded, resource, scope: scopePayload, db });
   if (!attach.ok) return attach;
-  return { ok: true, link: shapeLink(attach.link) };
+  return { ok: true, link: shapeLink(attach.link), changedScopes: changedScopesOf([attach.link]) };
 }
 
 export async function detachResource(ctxInput, resourceId, linkId, db = supabase) {
@@ -1661,7 +2123,7 @@ export async function detachResource(ctxInput, resourceId, linkId, db = supabase
   if (!removed.ok) return fail("VERSE_RESOURCE_TABLES_ABSENT", "verse resource tables are not applied yet", 503);
 
   await emitResourceEvent({ event: RESOURCE_EVENTS.UNLINKED, verseId: loaded.verseId, context: loaded.context, resource, link });
-  return { ok: true, removed: removed.removed };
+  return { ok: true, removed: removed.removed, changedScopes: changedScopesOf([link]) };
 }
 
 export async function listLinks(ctxInput, resourceId, db = supabase) {
@@ -1776,6 +2238,7 @@ export async function attachOpenHoursCadenceResource(ctxInput, resourceId, caden
 
   const resource = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db);
   if (!resource) return fail("RESOURCE_NOT_FOUND", "resource not found in this verse", 404);
+  if (managedResourceAuthority(resource)) return refuseManagedResource(resource);
 
   const attach = await attachResourceInternal({ loaded, resource, scope: scopePayload, db });
   if (!attach.ok) return attach;
@@ -1857,6 +2320,11 @@ export async function moderateResource(
   // the release effect puts it back to `removed` if screening later clears it.
   if (isResourcePendingAdmission(existing) && nextStatus === "removed") {
     const metadata = existing.metadata && typeof existing.metadata === "object" ? existing.metadata : {};
+    // VERSE-B6S2 (iMac SR-EE2-04): already withdrawn by the Verse: the removal
+    // stands, nothing to write, and the answer says so.
+    if (metadata.mediaAdmission?.state === WITHDRAWN_MARKER_STATE) {
+      return { ok: true, changed: false, previousModerationStatus: "pending", newModerationStatus: "removed", resource: shapeResource(existing) };
+    }
     const updated = await model.updateResourceRow({ resourceId, verseId: vid, patch: {
       metadata: { ...metadata, mediaAdmission: { ...(metadata.mediaAdmission || {}), state: WITHDRAWN_MARKER_STATE, withdrawnAt: new Date().toISOString() } },
     } }, db);

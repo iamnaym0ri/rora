@@ -5,20 +5,21 @@ import { createFullscreenBackDismiss } from './fullscreenBack.js';
 import { historyBackAction } from './historyBack.js';
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
-function bridgeHandler(dismissFullscreen, calls, { layer = false, modal = false, idx = 1 } = {}) {
+function bridgeHandler(dismissFullscreen, calls, { layer = false, modal = false, idx = 1, pastVerse = null } = {}) {
   const source = readFileSync(process.env.C7_BRIDGE_SOURCE || new URL('./NativePlatformBridge.jsx', import.meta.url), 'utf8');
   const marker = "void add(App.addListener('backButton', () => {";
   const begin = source.indexOf(marker) + marker.length;
   assert.ok(begin >= marker.length);
   const body = source.slice(begin, source.indexOf('\n    }));', begin));
   // Execute the actual registered callback, not a second implementation of its order.
-  return () => Function('dismissFullscreen', 'dismissNativeTop', 'escapeTopModal', 'historyBackAction', 'current', 'window', 'App', 'verseKeyboard', body)(
+  return () => Function('dismissFullscreen', 'dismissNativeTop', 'escapeTopModal', 'historyBackAction', 'backPastLeftVerse', 'current', 'window', 'App', 'verseKeyboard', body)(
     dismissFullscreen,
     () => { calls.push('layer'); return layer; },
     () => { calls.push('modal'); return modal; },
     historyBackAction,
+    () => pastVerse,
     { current: { navigate: n => calls.push(`navigate:${n}`) } },
-    { history: { state: { idx }, length: 2 } },
+    { history: { state: { idx }, length: 2, go: n => calls.push(`go:${n}`) } },
     { minimizeApp: () => calls.push('minimize') },
     { dismiss: () => false },
   );
@@ -80,4 +81,17 @@ test('on-screen/browser fullscreen exit leaves a later Back available and remoun
   const doc = { fullscreenElement: {}, exitFullscreen() { this.fullscreenElement = null; } };
   const next = createFullscreenBackDismiss(doc);
   assert.equal(next(), true); await tick(); assert.equal(next(), false);
+});
+
+test('the screen a Verse was left to steps back past the Verse, after every layer', () => {
+  const calls = [];
+  const dismiss = createFullscreenBackDismiss({ fullscreenElement: null });
+  bridgeHandler(dismiss, calls, { pastVerse: { delta: -4 } })();
+  assert.deepEqual(calls, ['layer', 'modal', 'go:-4']);
+  const none = [];
+  bridgeHandler(dismiss, none, { pastVerse: { minimize: true } })();
+  assert.deepEqual(none, ['layer', 'modal', 'minimize']);
+  const open = [];
+  bridgeHandler(dismiss, open, { layer: true, pastVerse: { delta: -4 } })();
+  assert.deepEqual(open, ['layer']);
 });

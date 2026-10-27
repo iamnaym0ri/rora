@@ -1,0 +1,101 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T04:08:15.248Z",
+  "ok": true,
+  "pid": "14833",
+  "value": {
+    "route": "/verse/71",
+    "active": "<body>\n    <div id=\"root\"><div class=\"cp-review-controls\"><details><summary>CP-05 isolated fixture</summary><button>resources</button><button>appearance</button><button>lifecycle</button><button>services</button><button>member</button><button>Quiet refresh</button><a href=\"?reset=1&amp;page=overview\">CP06/07</a><a href=\"?reset=1&amp;\" style=\"display: inline-block; padding: 12px;\">Reader</a><a href",
+    "vh": 832,
+    "outer": 40.17777633666992,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nResource\n\nArchived. Restore it from Archived resources whenever you need it.\n\nCP09 reference revised\n\nLink · Members\n\nexample.invalid\nStatus\narchived\nModeration\nclean\nCreated\nOct 25, 2026\nUpdated\nOct 25, 2026\nWhere it’s used\nThis isn’t placed anywhere in the Verse yet.\nAttach to shared shelf\nRestore\nRemove from library\nArchive hides this resource and keeps its file for Restore. Remove from library deletes the stored file and its placements and cannot be undone.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/resources",
+        "body": {},
+        "params": {
+          "status": "active",
+          "limit": 50
+        }
+      },
+      {
+        "method": "post",
+        "url": "/verses/71/resources",
+        "body": {
+          "resource_type": "link",
+          "title": "CP09 reference",
+          "visibility": "members",
+          "description": "",
+          "url": "https://example.invalid/cp09",
+          "scope_type": "verse"
+        },
+        "operationId": "42d8a6ce-e169-4a96-a7bd-74eb23c3689a"
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/resources",
+        "body": {},
+        "params": {
+          "status": "active",
+          "limit": 50
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/resources/165",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/resources/165/links",
+        "body": {}
+      },
+      {
+        "method": "patch",
+        "url": "/verses/71/resources/165",
+        "body": {
+          "title": "CP09 reference revised",
+          "description": "",
+          "visibility": "members"
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/resources",
+        "body": {},
+        "params": {
+          "status": "active",
+          "limit": 50
+        }
+      },
+      {
+        "method": "post",
+        "url": "/verses/71/resources/165/links",
+        "body": {
+          "scope_type": "verse"
+        }
+      },
+      {
+        "method": "delete",
+        "url": "/verses/71/resources/165/links/link-1",
+        "body": {}
+      },
+      {
+        "method": "post",
+        "url": "/verses/71/resources/165/archive",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/resources",
+        "body": {},
+        "params": {
+          "status": "active",
+          "limit": 50
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

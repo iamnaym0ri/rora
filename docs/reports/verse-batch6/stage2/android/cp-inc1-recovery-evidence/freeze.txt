@@ -1,0 +1,6 @@
+✗ [destinations] embedded.recipe — `http` changed from {"direct":[],"viaClient":[],"viaImportedHelper":["useMemo"]} to {"direct":[],"viaClient":[],"viaImportedHelper":["createControlRecovery","useMemo","useVerse"]}
+
+The frozen baseline and the live panel disagree. If this change was
+intended, say so in the phase report and regenerate deliberately:
+  node tests/commandPanelFreeze/regenerate.mjs
+Command Panel freeze (Phase 0a) — 9602/9603 passed

@@ -1,0 +1,171 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:44:16.219Z",
+  "ok": true,
+  "pid": "19146",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/gallery-homerail-whitecube-owner-v2",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Setup steps left4",
+        "role": null,
+        "width": 348,
+        "height": 79,
+        "top": 325.022216796875,
+        "bottom": 404.022216796875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh overview",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 483.5278015136719,
+        "bottom": 527.5278015136719,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Add a new workOpen the work composer to hang a new piece — image, title, and statement.",
+        "role": null,
+        "width": 348,
+        "height": 100,
+        "top": 860.772216796875,
+        "bottom": 960.772216796875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resources",
+        "role": null,
+        "width": 348,
+        "height": 52.71111297607422,
+        "top": 1015.1944580078125,
+        "bottom": 1067.9055709838867,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Content and identity",
+        "role": null,
+        "width": 348,
+        "height": 52.71111297607422,
+        "top": 1067.9056396484375,
+        "bottom": 1120.6167526245117,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Members",
+        "role": null,
+        "width": 348,
+        "height": 52.71111297607422,
+        "top": 1120.61669921875,
+        "bottom": 1173.3278121948242,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About",
+        "role": null,
+        "width": 348,
+        "height": 52,
+        "top": 1173.3277587890625,
+        "bottom": 1225.3277587890625,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 51.68333435058594,
+        "top": 1375.75,
+        "bottom": 1427.433334350586,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh overview",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 483.5278015136719,
+        "bottom": 527.5278015136719,
+        "disabled": false
+      }
+    ]
+  }
+}

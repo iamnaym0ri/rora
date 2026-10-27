@@ -1,0 +1,793 @@
+{
+  "evidence": "observation",
+  "at": "2026-10-27T05:05:56.726Z",
+  "ok": true,
+  "topActivity": "com.android.settings/.SubSettings",
+  "packages": [
+    "com.android.settings"
+  ],
+  "count": 53,
+  "nodes": [
+    {
+      "text": "",
+      "desc": "",
+      "cls": "FrameLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1170
+      ],
+      "size": [
+        1080,
+        2340
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1170
+      ],
+      "size": [
+        1080,
+        2340
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "FrameLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1170
+      ],
+      "size": [
+        1080,
+        2340
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "action_bar_root",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1170
+      ],
+      "size": [
+        1080,
+        2340
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "content",
+      "cls": "FrameLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1170
+      ],
+      "size": [
+        1080,
+        2340
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "included_window_inset",
+      "cls": "FrameLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1220
+      ],
+      "size": [
+        1080,
+        2240
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "content_parent",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1220
+      ],
+      "size": [
+        1080,
+        2240
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "coordinator",
+      "cls": "ScrollView",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1220
+      ],
+      "size": [
+        1080,
+        2240
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "app_bar",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        202
+      ],
+      "size": [
+        1080,
+        203
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "collapsing_app_bar",
+      "cls": "FrameLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        202
+      ],
+      "size": [
+        1080,
+        203
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "sesl_floating_toolbar_layout",
+      "cls": "FrameLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        202
+      ],
+      "size": [
+        1080,
+        203
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "action_bar",
+      "cls": "ViewGroup",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        202
+      ],
+      "size": [
+        1080,
+        203
+      ]
+    },
+    {
+      "text": "",
+      "desc": "Navigate up",
+      "cls": "ImageButton",
+      "pkg": "com.android.settings",
+      "clickable": true,
+      "at": [
+        85,
+        213
+      ],
+      "size": [
+        169,
+        180
+      ]
+    },
+    {
+      "text": "Font size and style",
+      "desc": "",
+      "cls": "TextView",
+      "pkg": "com.android.settings",
+      "at": [
+        447,
+        213
+      ],
+      "size": [
+        556,
+        88
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "LinearLayoutCompat",
+      "pkg": "com.android.settings",
+      "at": [
+        1041,
+        213
+      ],
+      "size": [
+        79,
+        180
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "content_layout",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "content_frame",
+      "cls": "FrameLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "main_content",
+      "cls": "FrameLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "portrait_layout",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "FrameLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "font_size_preference_container",
+      "cls": "FrameLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "container_material",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "list_container",
+      "cls": "FrameLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "recycler_view",
+      "cls": "RecyclerView",
+      "pkg": "com.android.settings",
+      "focused": true,
+      "at": [
+        540,
+        1322
+      ],
+      "size": [
+        1080,
+        2037
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "FrameLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        771
+      ],
+      "size": [
+        1024,
+        936
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        771
+      ],
+      "size": [
+        1024,
+        936
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "font_size_preview_layout",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        771
+      ],
+      "size": [
+        1024,
+        936
+      ]
+    },
+    {
+      "text": "Main text will look like this.",
+      "desc": "",
+      "id": "text_preview_sample_text_view",
+      "cls": "TextView",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        732
+      ],
+      "size": [
+        888,
+        78
+      ]
+    },
+    {
+      "text": "1234567890!@#%&amp;*()_+-=",
+      "desc": "",
+      "id": "text_preview_symbol_text_view",
+      "cls": "TextView",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        810
+      ],
+      "size": [
+        888,
+        78
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "TextView",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1267
+      ],
+      "size": [
+        1024,
+        56
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "clickable": true,
+      "at": [
+        540,
+        1397
+      ],
+      "size": [
+        1024,
+        204
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "RelativeLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        554,
+        1397
+      ],
+      "size": [
+        950,
+        204
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "title_frame",
+      "cls": "RelativeLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        207,
+        1369
+      ],
+      "size": [
+        255,
+        70
+      ]
+    },
+    {
+      "text": "Font style",
+      "desc": "",
+      "id": "title",
+      "cls": "TextView",
+      "pkg": "com.android.settings",
+      "at": [
+        207,
+        1369
+      ],
+      "size": [
+        255,
+        70
+      ]
+    },
+    {
+      "text": "Default",
+      "desc": "",
+      "id": "summary",
+      "cls": "TextView",
+      "pkg": "com.android.settings",
+      "at": [
+        159,
+        1432
+      ],
+      "size": [
+        160,
+        56
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "clickable": true,
+      "at": [
+        540,
+        1578
+      ],
+      "size": [
+        1024,
+        158
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        554,
+        1578
+      ],
+      "size": [
+        950,
+        148
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "RelativeLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        481,
+        1578
+      ],
+      "size": [
+        804,
+        148
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "title_frame",
+      "cls": "RelativeLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        199,
+        1578
+      ],
+      "size": [
+        239,
+        70
+      ]
+    },
+    {
+      "text": "Bold font",
+      "desc": "",
+      "id": "title",
+      "cls": "TextView",
+      "pkg": "com.android.settings",
+      "at": [
+        199,
+        1578
+      ],
+      "size": [
+        239,
+        70
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "widget_frame",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        956,
+        1578
+      ],
+      "size": [
+        146,
+        148
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "switch_widget",
+      "cls": "Switch",
+      "pkg": "com.android.settings",
+      "clickable": true,
+      "at": [
+        945,
+        1578
+      ],
+      "size": [
+        90,
+        58
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "TextView",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1784
+      ],
+      "size": [
+        1024,
+        253
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "font_size_seek_bar_container",
+      "cls": "LinearLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        2197
+      ],
+      "size": [
+        1024,
+        197
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "cls": "RelativeLayout",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        2196
+      ],
+      "size": [
+        934,
+        90
+      ]
+    },
+    {
+      "text": "",
+      "desc": "Decrease font size",
+      "id": "font_size_seek_bar_smaller_button",
+      "cls": "ImageButton",
+      "pkg": "com.android.settings",
+      "clickable": true,
+      "at": [
+        118,
+        2196
+      ],
+      "size": [
+        90,
+        90
+      ]
+    },
+    {
+      "text": "",
+      "desc": "3",
+      "id": "font_size_seek_bar",
+      "cls": "SeekBar",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        2196
+      ],
+      "size": [
+        754,
+        90
+      ]
+    },
+    {
+      "text": "",
+      "desc": "Increase font size",
+      "id": "font_size_seek_bar_larger_button",
+      "cls": "ImageButton",
+      "pkg": "com.android.settings",
+      "clickable": true,
+      "at": [
+        962,
+        2196
+      ],
+      "size": [
+        90,
+        90
+      ]
+    },
+    {
+      "text": "",
+      "desc": "",
+      "id": "round_corner",
+      "cls": "View",
+      "pkg": "com.android.settings",
+      "at": [
+        540,
+        1220
+      ],
+      "size": [
+        1024,
+        2240
+      ]
+    }
+  ]
+}

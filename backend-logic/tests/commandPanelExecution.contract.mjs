@@ -13,9 +13,9 @@
 // (`rora-frontend/tests/visual/commandPanelExecution.spec.js`) and named as
 // gaps in the phase report §J.
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../..");
@@ -34,7 +34,7 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 // ── 1. The result contract ──────────────────────────────────────────────────
 {
   const t = section("result");
-  const mod = await import(FRONTEND("commands/commandResult.js"));
+  const mod = await import(pathToFileURL(FRONTEND("commands/commandResult.js")).href);
   const S = mod.COMMAND_RESULT_STATE;
 
   t("declares exactly the six states the brief names", (() => {
@@ -86,7 +86,7 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 // ── 2. The handler registry ─────────────────────────────────────────────────
 {
   const t = section("registry");
-  const reg = await import(FRONTEND("commands/commandHandlerRegistry.js"));
+  const reg = await import(pathToFileURL(FRONTEND("commands/commandHandlerRegistry.js")).href);
   const surface = JSON.parse(read(resolve(HERE, "commandPanelFreeze/frozen/intent-surface.json")));
   const inventory = JSON.parse(read(resolve(HERE, "commandPanelFreeze/frozen/command-inventory.json")));
 
@@ -124,7 +124,11 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   const armWithBoth = surface.arms.find(
     (a) => a.intents.includes("APPROVE_ACCESS_REQUEST") && a.intents.includes("DENY_ACCESS_REQUEST"),
   );
-  t("APPROVE_ACCESS_REQUEST and DENY_ACCESS_REQUEST no longer share an arm", !armWithBoth);
+  // SR-TEST-INH-01 (turn 29), restated with evidence: H09's split guarded
+  // "approval always 409s". Approval was repaired (Stage 1 channel grants,
+  // approve_channel_access_request_v1; proven on postgres:17, panel writes
+  // X4/X5), and both decisions now share ONE arm that sends the decision.
+  t("APPROVE_ACCESS_REQUEST and DENY_ACCESS_REQUEST share one deciding arm (H09 superseded: approval works)", Boolean(armWithBoth));
 
   // H10 — the arm that did not exist.
   t("REFRESH_VERSE_MEMBERS has a handler arm", armIntents.has("REFRESH_VERSE_MEMBERS"));
@@ -146,8 +150,8 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 // ── 3. Confirmation at the boundary ─────────────────────────────────────────
 {
   const t = section("confirmation");
-  const conf = await import(FRONTEND("commands/commandConfirmation.js"));
-  const reg = await import(FRONTEND("commands/commandHandlerRegistry.js"));
+  const conf = await import(pathToFileURL(FRONTEND("commands/commandConfirmation.js")).href);
+  const reg = await import(pathToFileURL(FRONTEND("commands/commandHandlerRegistry.js")).href);
 
   const actions = Object.values(conf.DESTRUCTIVE_ACTION);
   const noCopy = actions.filter((a) => !conf.destructiveActionPrompt(a, { displayName: "X" }));
@@ -189,16 +193,35 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   const controlSurface = read(FRONTEND("blocks/features/commandPanelControlSurface.jsx"));
   const catalog = read(BACKEND("verseArch/templateCompiler/diversityCatalog.cjs"));
   const sheet = read(FRONTEND("blocks/features/actionSheetBlock.jsx"));
-  t("member kick is confirmed", /kick:\s*DESTRUCTIVE_ACTION\.MEMBER_KICK/.test(memberSurface));
-  t("member ban is confirmed", /ban:\s*DESTRUCTIVE_ACTION\.MEMBER_BAN/.test(memberSurface));
-  t("member mute is confirmed", /mute:\s*DESTRUCTIVE_ACTION\.MEMBER_MUTE/.test(memberSurface));
-  t("member set-role is confirmed", /set_role:\s*DESTRUCTIVE_ACTION\.MEMBER_SET_ROLE/.test(memberSurface));
+  // VERSE-B6S2 CP03-FREEZE-04: the members task pages replaced the shared
+  // MEMBER_CONFIRMATION map with an in-page review step. The property is the
+  // same (no member action is sent without asking), so either shape passes, and
+  // the review step is read strictly: every action opens the action page, whose
+  // only button for an action is "Review change" (setConfirm), and the request
+  // leaves only from the confirm step. The note page (not an action) saves
+  // directly. Two submit call sites in total, or the check fails.
+  const memberGovernance = existsSync(FRONTEND("commands/memberGovernance.js")) ? read(FRONTEND("commands/memberGovernance.js")) : "";
+  const memberReviewStep = (src) => /onClick=\{\(\) => page === 'note' \? submit\(\) : setConfirm\(true\)\}/.test(src)
+    && /\{confirm && <>[\s\S]{0,700}?onClick=\{submit\}/.test(src)
+    && /available\.map\(action => [\s\S]{0,300}?setPage\('action'\)/.test(src)
+    && [...src.matchAll(/\bsubmit\(\)|onClick=\{submit\}/g)].length === 2;
+  const reviewed = (action) => memberReviewStep(memberSurface)
+    && new RegExp(`\\b${action}: '`).test(memberGovernance.split("export const memberActionLabels")[1]?.split("};")[0] || "");
+  t("member kick is confirmed", /kick:\s*DESTRUCTIVE_ACTION\.MEMBER_KICK/.test(memberSurface) || reviewed("kick"));
+  t("member ban is confirmed", /ban:\s*DESTRUCTIVE_ACTION\.MEMBER_BAN/.test(memberSurface) || reviewed("ban"));
+  t("member mute is confirmed", /mute:\s*DESTRUCTIVE_ACTION\.MEMBER_MUTE/.test(memberSurface) || reviewed("mute"));
+  t("member set-role is confirmed", /set_role:\s*DESTRUCTIVE_ACTION\.MEMBER_SET_ROLE/.test(memberSurface) || reviewed("set_role"));
+  // A true absence still fails: a direct submit, or a third send path.
+  t("the review-step reading still catches a member action sent without asking",
+    !memberReviewStep(memberSurface.replace("page === 'note' ? submit() : setConfirm(true)", "submit()"))
+      && !memberReviewStep(`${memberSurface}\n<button onClick={submit}>Remove</button>`)
+      && !reviewed("promote"));
   t("moderation remove-target is confirmed",
     /confirm:\s*['"]moderation\.remove_target['"]/.test(catalog)
       && /await confirmDestructive\(confirm/.test(controlSurface));
   t("room archive is confirmed through the boundary", sheet.includes("DESTRUCTIVE_ACTION.ROOM_ARCHIVE"));
   t("member moderation no longer submits without asking",
-    /const confirmation = MEMBER_CONFIRMATION\[action\]/.test(memberSurface));
+    /const confirmation = MEMBER_CONFIRMATION\[action\]/.test(memberSurface) || memberReviewStep(memberSurface));
 
   const nav = read(FRONTEND("verseNav.jsx"));
   t("channel archive is confirmed through the boundary", nav.includes("DESTRUCTIVE_ACTION.CHANNEL_ARCHIVE"));
@@ -221,7 +244,10 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   t("runCommand no longer closes before dispatching",
     body.indexOf("await emitIntent(") < body.indexOf("if (!keepOpen && !result.ownsOverlay) close();") || !/close\(\);\s*\n\s*if \(typeof window/.test(body));
   t("the close is conditional on ownsOverlay", /!result\.ownsOverlay\) close\(\)/.test(body));
-  t("every path normalizes into a typed result", /normalizeCommandResult\(raw, identity\)/.test(body));
+  // VERSE-B6S2 CP03 (android 86a9781b): the handler's raw result may first be
+  // classified by intentOutcome (C6-S2-RS); it is still normalized, with the
+  // same identity, on every path. Only that exact wrapping is accepted.
+  t("every path normalizes into a typed result", /normalizeCommandResult\((?:intentOutcome\(raw\)|raw), identity\)/.test(body));
   t("every path reports", /reportCommandResult\(result\)/.test(body));
   t("an unregistered intent fails visibly", /isPanelExecutable\(cmd\.intent\)/.test(body));
   t("a thrown handler becomes a typed failure", /COMMAND_REASON\.HANDLER_THREW/.test(body));
@@ -236,14 +262,18 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   const reporter = read(FRONTEND("commands/commandResultReporter.jsx"));
   t("the result signal fires after the outcome is known",
     reporter.includes("rora:command-panel:result"));
-  t("attention states do not auto-dismiss", /duration: Infinity/.test(reporter));
+  // SR-TEST-INH-01 (turn 29), restated with evidence: since dfbf64d8 (1 Sep)
+  // toast timing follows Main's global four-second contract, and attention
+  // outcomes travel in the result signal for the mounted surface (Stage 2:
+  // errors in place). The old `duration: Infinity` pin is obsolete.
+  t("attention outcomes are flagged in the result signal for the mounted surface", /needsAttention: resultNeedsAttention\(result\)/.test(reporter));
   t("results are stamped for browser assertion", /data-state=\{result\.state\}/.test(reporter));
 }
 
 // ── 5. Runtime dispatch acknowledgement (the headline silent failure) ───────
 {
   const t = section("runtime-ack");
-  const bridge = await import(FRONTEND("commands/runtimeEventBridge.js"));
+  const bridge = await import(pathToFileURL(FRONTEND("commands/runtimeEventBridge.js")).href);
 
   // Simulate the browser's synchronous dispatch semantics, which is what makes
   // the acknowledgement race-free.
@@ -348,9 +378,14 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
   const controlSurface = read(FRONTEND("blocks/features/commandPanelControlSurface.jsx"));
   const catalog = read(BACKEND("verseArch/templateCompiler/diversityCatalog.cjs"));
   t("H09: the Approve affordance is gone", !sheet.includes("APPROVE_ACCESS_REQUEST"));
-  t("H09: Deny survives", sheet.includes("DENY_ACCESS_REQUEST"));
-  t("H09: the intent refuses locally instead of sending a doomed request",
-    /case "APPROVE_ACCESS_REQUEST": \{\s*\n\s*return unavailable/.test(nav));
+  // SR-TEST-INH-01 (turn 29), restated: decisions moved to the one access tool
+  // (owner O9); approve is no longer doomed, so it is sent, and counts only when
+  // the request reads back approved AND the grant reads back active.
+  const accessOps = read(FRONTEND("commands/pages/channelAccessOperations.js"));
+  t("H09 superseded: an approval counts only when the request is approved and the grant active",
+    /status === 'approved' && \(data\?\.request\?\.status !== 'approved' \|\| data\?\.grant\?\.status !== 'active'\)/.test(accessOps));
+  t("H09 superseded: the panel arm decides through that helper (approved or denied), never a local refusal",
+    /case "DENY_ACCESS_REQUEST": \{[\s\S]{0,600}resolveChannelAccess\(axios, \{[\s\S]{0,200}status: intent\.type === "APPROVE_ACCESS_REQUEST" \? "approved" : "denied"/.test(nav));
 
   // H10 — the roster went stale.
   t("H10: REFRESH_VERSE_MEMBERS refreshes the roster",
@@ -419,7 +454,7 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 {
   const t = section("mute");
   const { resolveMuteState, createChannelHubChatAuthority, ChannelHubChatAuthorityError, CHAT_AUTHORITY_CODES } =
-    await import(BACKEND("verseArch/services/channelHubChatAuthority.js"));
+    await import(pathToFileURL(BACKEND("verseArch/services/channelHubChatAuthority.js")).href);
 
   const now = Date.parse("2026-08-19T12:00:00Z");
   const future = "2026-08-19T13:00:00Z";
@@ -484,7 +519,7 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 // ── 8. The three-state value rule ───────────────────────────────────────────
 {
   const t = section("value-state");
-  const v = await import(BACKEND("roraArch/contracts/valueState.js"));
+  const v = await import(pathToFileURL(BACKEND("roraArch/contracts/valueState.js")).href);
 
   t("declares exactly three states",
     JSON.stringify(Object.values(v.VALUE_STATE).sort()) === JSON.stringify(["not_applicable", "ok", "unavailable"]));
@@ -511,7 +546,7 @@ function section(name) { return (label, ok) => assert(`[${name}] ${label}`, ok);
 
   // The verseCapabilityGate reconciliation finding, asserted so a later phase
   // cannot quietly assume the two vocabularies were merged here.
-  const gate = await import(BACKEND("roraArch/contracts/verseCapabilityGate.js"));
+  const gate = await import(pathToFileURL(BACKEND("roraArch/contracts/verseCapabilityGate.js")).href);
   const gateLevels = new Set(["full", "partial", "unavailable"]);
   t("verseCapabilityGate still uses its own three levels",
     gateLevels.has(gate.getCapability("aesthetics", "verse.feed.recent")));

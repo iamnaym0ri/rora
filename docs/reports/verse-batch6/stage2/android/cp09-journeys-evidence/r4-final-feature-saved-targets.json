@@ -1,0 +1,182 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:24:58.305Z",
+  "ok": true,
+  "pid": "26514",
+  "value": {
+    "root": "rd-phone-page",
+    "route": "/verse/broadsheet-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Dismiss message",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 240.51112365722656,
+        "bottom": 284.51112365722656,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open discussion",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 358.5888977050781,
+        "bottom": 394.5888977050781,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save work",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 358.5888977050781,
+        "bottom": 394.5888977050781,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share work",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 358.5888977050781,
+        "bottom": 394.5888977050781,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Focus",
+        "role": "reader-focus-toggle",
+        "width": 36,
+        "height": 36,
+        "top": 358.5888977050781,
+        "bottom": 394.5888977050781,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 71.3499984741211,
+        "height": 44,
+        "top": 501.16668701171875,
+        "bottom": 545.1666870117188,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "BUTTON",
+        "label": "Open discussion",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 358.5888977050781,
+        "bottom": 394.5888977050781,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save work",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 358.5888977050781,
+        "bottom": 394.5888977050781,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share work",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 358.5888977050781,
+        "bottom": 394.5888977050781,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Focus",
+        "role": "reader-focus-toggle",
+        "width": 36,
+        "height": 36,
+        "top": 358.5888977050781,
+        "bottom": 394.5888977050781,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Dismiss message",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 240.51112365722656,
+        "bottom": 284.51112365722656,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open discussion",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 358.5888977050781,
+        "bottom": 394.5888977050781,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Save work",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 358.5888977050781,
+        "bottom": 394.5888977050781,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share work",
+        "role": null,
+        "width": 36,
+        "height": 36,
+        "top": 358.5888977050781,
+        "bottom": 394.5888977050781,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Focus",
+        "role": "reader-focus-toggle",
+        "width": 36,
+        "height": 36,
+        "top": 358.5888977050781,
+        "bottom": 394.5888977050781,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 71.3499984741211,
+        "height": 44,
+        "top": 501.16668701171875,
+        "bottom": 545.1666870117188,
+        "disabled": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "contract": "C6-S2-GOV-ACCESS",
+  "case": "A member asks to join a channel their role can't read.",
+  "resultState": "confirmed",
+  "status": 201,
+  "body": {
+    "request": {
+      "id": 799,
+      "verse_id": 1,
+      "channel_id": 1004,
+      "user_id": 11,
+      "note": "I help run events.",
+      "status": "pending",
+      "requested_at": "2026-10-26T09:00:00.000Z"
+    },
+    "traceId": "<trace id>"
+  }
+}

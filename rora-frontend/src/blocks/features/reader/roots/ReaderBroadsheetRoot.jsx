@@ -21,7 +21,7 @@ import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 
 import { useRef, useState } from "react";
 import {
-  ArrowLeft, BookOpen, Bookmark, ChevronRight, Clock, Loader2, PenLine, Send as Share2, Star, User, Users,
+  BookOpen, Bookmark, ChevronLeft, ChevronRight, Clock, Loader2, PenLine, Send as Share2, Star, User, Users,
 } from "lucide-react";
 
 import ReaderComposer from "../ReaderComposer.jsx";
@@ -625,7 +625,7 @@ function ReaderBroadsheetDesktopRoot({
           {activeWork || compose ? (
             <button type="button" className="rd-mastbtn sm"
               onClick={() => (compose ? actions.closeCompose() : actions.closeWork())}>
-              <ArrowLeft size={13} aria-hidden="true" /> {phone ? "Back" : "Back to the edition"}
+              <ChevronLeft size={13} aria-hidden="true" /> {phone ? "Back" : "Back to the edition"}
             </button>
           ) : null}
           <button type="button" className="rd-mastbtn sm" aria-expanded={sheetOpen} onClick={() => setSheetOpen(true)}>

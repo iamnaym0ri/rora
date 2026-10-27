@@ -1,0 +1,15 @@
+✔ R4: feature, fresh featured query, unrelated work excluded and response snapshot stable (69.635ms)
+✔ H2: channel policy/name PATCH changes restricted fresh read; ordinary channel excluded (50.4492ms)
+✔ H3: waiting metric, real client approval/withdraw receipts, fresh grants and preserved history (53.4833ms)
+✔ R5: moderator decision persists, open queue drops it, resolved queue/detail agree (51.8062ms)
+✔ fixture rejects report decision by member without a mutation (69.4214ms)
+✔ fixture rejects report decision by partial_moderation without a mutation (44.7668ms)
+✔ fixture refuses moderator grant authority and does not expose owner list (44.1626ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 490.2288

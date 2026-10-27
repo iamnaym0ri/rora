@@ -1,0 +1,5 @@
+leave-confirm captured
+leave-cancel captured
+archive-confirm captured
+archive-cancel captured
+{"group":"lifecycle","captures":4,"passed":true}

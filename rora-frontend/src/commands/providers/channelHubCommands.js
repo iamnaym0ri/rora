@@ -41,6 +41,7 @@ export function buildCommands(ctx) {
   const actor     = ctx?.actor || resolveVerseActor({ role: role ?? null });
   const isOwner   = actor.role === VERSE_ROLE.OWNER;
   const isMod     = can(actor, VERSE_CAPABILITY.MODERATION_REVIEW);
+  const canViewAnalytics = can(actor, VERSE_CAPABILITY.ANALYTICS_VIEW);
   // Every invite control resolves ONE capability, the same one the endpoint
   // resolves. While `verse.access.manage` is owner-exclusive this is exactly
   // `isOwner`; when the descriptor widens, these rows widen with it and no
@@ -275,8 +276,8 @@ export function buildCommands(ctx) {
     keywords: ["access", "requests", "pending", "approve"],
     intent:   "OPEN_COMMAND_PANEL",
     payload:  { initialSection: "moderation", moderationPage: "access" },
-    enabled:  canManageAccess,
-    requiredCapability: VERSE_CAPABILITY.ACCESS_MANAGE,
+    enabled:  isOwner,
+    requiredCapability: VERSE_CAPABILITY.SETTINGS_MANAGE,
     badge:    pendingAccess > 0 ? pendingAccess : null,
     source:   COMMAND_SOURCE.RECIPE,
     priority: 50,
@@ -368,8 +369,8 @@ export function buildCommands(ctx) {
       keywords: ["stats", "activity", "channel", "metrics"],
       intent:   "OPEN_COMMAND_PANEL",
       payload:   { initialSection: "analytics", channelId: activeChannelId },
-      enabled:  activeChannelId != null && (isOwner || isMod),
-      disabledReason: activeChannelId == null ? "Pick a channel first." : !isOwner && !isMod ? "Owners and mods only." : null,
+      enabled:  activeChannelId != null && canViewAnalytics,
+      disabledReason: activeChannelId == null ? "Pick a channel first." : !canViewAnalytics ? "Needs permission to view this Verse's activity." : null,
       status:   COMMAND_STATUS.LIVE,
       description: "Activity in the selected channel, with a window selector.",
       source:   COMMAND_SOURCE.RECIPE,
@@ -383,8 +384,8 @@ export function buildCommands(ctx) {
       keywords: ["stats", "verse", "overview", "metrics"],
       intent:   "OPEN_COMMAND_PANEL",
       payload:   { initialSection: "analytics" },
-      enabled:  isOwner || isMod,
-      disabledReason: (!isOwner && !isMod) ? "Owners and mods only." : null,
+      enabled:  canViewAnalytics,
+      disabledReason: !canViewAnalytics ? "Needs permission to view this Verse's activity." : null,
       status:   COMMAND_STATUS.LIVE,
       description: "Live analytics summary with window selector.",
       source:   COMMAND_SOURCE.RECIPE,

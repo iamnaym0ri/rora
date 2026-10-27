@@ -1,0 +1,443 @@
+{
+  "results": [
+    {
+      "recipe": "reader",
+      "variant": "role-refused",
+      "text": "“Curator”: The Verse has reached its custom role limit; remove an unused role before adding another. “Curator”: A permission is no longer recognised; refresh the roles and review the selected permissions. “Curator”: A selected permission belongs only to the owner and cannot be granted to a role.",
+      "requests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "put",
+          "body": {
+            "roles": [
+              {
+                "id": "curator",
+                "label": "Curator",
+                "capabilities": [
+                  "verse.resources.manage",
+                  "verse.resources.view"
+                ]
+              },
+              {
+                "id": "helper",
+                "label": "Helper renamed",
+                "capabilities": [
+                  "verse.members.moderate",
+                  "verse.members.view"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "roles": [
+        {
+          "id": "curator",
+          "label": "Curator",
+          "capabilities": [
+            "verse.resources.manage",
+            "verse.resources.view"
+          ]
+        },
+        {
+          "id": "helper",
+          "label": "Helper",
+          "capabilities": [
+            "verse.members.view",
+            "verse.members.moderate"
+          ],
+          "holderCount": 1
+        }
+      ],
+      "operations": [],
+      "overflow": false
+    },
+    {
+      "recipe": "channel_hub",
+      "variant": "role-refused",
+      "text": "“Curator”: The Verse has reached its custom role limit; remove an unused role before adding another. “Curator”: A permission is no longer recognised; refresh the roles and review the selected permissions. “Curator”: A selected permission belongs only to the owner and cannot be granted to a role.",
+      "requests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "put",
+          "body": {
+            "roles": [
+              {
+                "id": "curator",
+                "label": "Curator",
+                "capabilities": [
+                  "verse.resources.manage",
+                  "verse.resources.view"
+                ]
+              },
+              {
+                "id": "helper",
+                "label": "Helper renamed",
+                "capabilities": [
+                  "verse.members.moderate",
+                  "verse.members.view"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "roles": [
+        {
+          "id": "curator",
+          "label": "Curator",
+          "capabilities": [
+            "verse.resources.manage",
+            "verse.resources.view"
+          ]
+        },
+        {
+          "id": "helper",
+          "label": "Helper",
+          "capabilities": [
+            "verse.members.view",
+            "verse.members.moderate"
+          ],
+          "holderCount": 1
+        }
+      ],
+      "operations": [],
+      "overflow": false
+    },
+    {
+      "recipe": "showcase_wall",
+      "variant": "role-refused",
+      "text": "“Curator”: The Verse has reached its custom role limit; remove an unused role before adding another. “Curator”: A permission is no longer recognised; refresh the roles and review the selected permissions. “Curator”: A selected permission belongs only to the owner and cannot be granted to a role.",
+      "requests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "put",
+          "body": {
+            "roles": [
+              {
+                "id": "curator",
+                "label": "Curator",
+                "capabilities": [
+                  "verse.resources.manage",
+                  "verse.resources.view"
+                ]
+              },
+              {
+                "id": "helper",
+                "label": "Helper renamed",
+                "capabilities": [
+                  "verse.members.moderate",
+                  "verse.members.view"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "roles": [
+        {
+          "id": "curator",
+          "label": "Curator",
+          "capabilities": [
+            "verse.resources.manage",
+            "verse.resources.view"
+          ]
+        },
+        {
+          "id": "helper",
+          "label": "Helper",
+          "capabilities": [
+            "verse.members.view",
+            "verse.members.moderate"
+          ],
+          "holderCount": 1
+        }
+      ],
+      "operations": [],
+      "overflow": false
+    },
+    {
+      "recipe": "reader",
+      "variant": "role-in-use",
+      "text": "“New volunteers” still has members. Nothing was saved. Review the current roles before saving again; your draft is kept.",
+      "requests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "put",
+          "body": {
+            "roles": [
+              {
+                "id": "curator",
+                "label": "Curator",
+                "capabilities": [
+                  "verse.resources.manage",
+                  "verse.resources.view"
+                ]
+              },
+              {
+                "id": "helper",
+                "label": "Helper renamed",
+                "capabilities": [
+                  "verse.members.moderate",
+                  "verse.members.view"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        }
+      ],
+      "roles": [
+        {
+          "id": "curator",
+          "label": "Curator",
+          "capabilities": [
+            "verse.resources.manage",
+            "verse.resources.view"
+          ]
+        },
+        {
+          "id": "helper",
+          "label": "Helper",
+          "capabilities": [
+            "verse.members.view",
+            "verse.members.moderate"
+          ],
+          "holderCount": 1
+        },
+        {
+          "id": "new_volunteers",
+          "label": "New volunteers",
+          "capabilities": [
+            "verse.members.view"
+          ],
+          "holderCount": 3
+        }
+      ],
+      "operations": [],
+      "overflow": false
+    },
+    {
+      "recipe": "channel_hub",
+      "variant": "role-in-use",
+      "text": "“New volunteers” still has members. Nothing was saved. Review the current roles before saving again; your draft is kept.",
+      "requests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "put",
+          "body": {
+            "roles": [
+              {
+                "id": "curator",
+                "label": "Curator",
+                "capabilities": [
+                  "verse.resources.manage",
+                  "verse.resources.view"
+                ]
+              },
+              {
+                "id": "helper",
+                "label": "Helper renamed",
+                "capabilities": [
+                  "verse.members.moderate",
+                  "verse.members.view"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        }
+      ],
+      "roles": [
+        {
+          "id": "curator",
+          "label": "Curator",
+          "capabilities": [
+            "verse.resources.manage",
+            "verse.resources.view"
+          ]
+        },
+        {
+          "id": "helper",
+          "label": "Helper",
+          "capabilities": [
+            "verse.members.view",
+            "verse.members.moderate"
+          ],
+          "holderCount": 1
+        },
+        {
+          "id": "new_volunteers",
+          "label": "New volunteers",
+          "capabilities": [
+            "verse.members.view"
+          ],
+          "holderCount": 3
+        }
+      ],
+      "operations": [],
+      "overflow": false
+    },
+    {
+      "recipe": "showcase_wall",
+      "variant": "role-in-use",
+      "text": "“New volunteers” still has members. Nothing was saved. Review the current roles before saving again; your draft is kept.",
+      "requests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "put",
+          "body": {
+            "roles": [
+              {
+                "id": "curator",
+                "label": "Curator",
+                "capabilities": [
+                  "verse.resources.manage",
+                  "verse.resources.view"
+                ]
+              },
+              {
+                "id": "helper",
+                "label": "Helper renamed",
+                "capabilities": [
+                  "verse.members.moderate",
+                  "verse.members.view"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        }
+      ],
+      "roles": [
+        {
+          "id": "curator",
+          "label": "Curator",
+          "capabilities": [
+            "verse.resources.manage",
+            "verse.resources.view"
+          ]
+        },
+        {
+          "id": "helper",
+          "label": "Helper",
+          "capabilities": [
+            "verse.members.view",
+            "verse.members.moderate"
+          ],
+          "holderCount": 1
+        },
+        {
+          "id": "new_volunteers",
+          "label": "New volunteers",
+          "capabilities": [
+            "verse.members.view"
+          ],
+          "holderCount": 3
+        }
+      ],
+      "operations": [],
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

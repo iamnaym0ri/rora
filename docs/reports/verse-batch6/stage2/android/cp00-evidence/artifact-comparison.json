@@ -1,0 +1,19 @@
+{
+  "sourceCommit": "28178d0ad6d9c6d3d4bc1fa037dd62d1b5c34359",
+  "installedApkSha256": "30cc6af7af22c073f6db416e8e2fcdb482f8953f50dabe971781cbf4aa497ceb",
+  "builtApkSha256": "21bda3f47c79f56cdcadfc8cdbde1912a4ec577c50250eaca5e50105dd492101",
+  "installedBytes": 19764761,
+  "builtBytes": 25116494,
+  "publicAssetCount": 152,
+  "publicEqual": 152,
+  "publicDifferences": [],
+  "otherApkDifferences": [],
+  "distFileCount": 150,
+  "distEqualsInstalled": true,
+  "distDifferencesFromInstalled": [],
+  "allEntryCount": 1181,
+  "sameEntryNames": true,
+  "compressionDifferenceCount": 0,
+  "compressionDifferences": [],
+  "zipCommentEqual": true
+}

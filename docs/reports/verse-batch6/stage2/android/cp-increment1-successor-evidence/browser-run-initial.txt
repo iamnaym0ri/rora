@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Not saved\..*public link.*Current value:/s. Input:
+
+"Not saved. This file was shared publicly, so it can't be limited now. Upload it again for members only, then remove this copy. Current value: Anyone with the link."
+
+    at file:///C:/rw/main-b4/rora-frontend/tests/visual/verse-cp02-successor.mjs:67:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: "Not saved. This file was shared publicly, so it can't be limited now. Upload it again for members only, then remove this copy. Current value: Anyone with the link.",
+  expected: /Not saved\..*public link.*Current value:/s,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

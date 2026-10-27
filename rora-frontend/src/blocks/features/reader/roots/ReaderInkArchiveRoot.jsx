@@ -8,11 +8,13 @@
 // It receives the already-authorized grouped model from `ReaderArchiveHost`.
 
 import { useRef } from 'react';
+import useDismissLayer from '../../../../platform/useDismissLayer.js';
 import useVerseFieldReveal from '../../../../platform/useVerseFieldReveal.js';
 import useVerseSystemBars from '../../../../platform/useVerseSystemBars.js';
 import {
-  Archive, ArrowLeft, Bookmark, Library, ListFilter, Loader2, Menu, PenLine, Send as Share2, Star, User,
+  Archive, Bookmark, Library, ListFilter, Loader2, PenLine, Send as Share2, Star, User,
 } from "lucide-react";
+import VerseCommandIcon from "../../verseCommandIcon.jsx";
 import { useVerse } from "../../../../verseContext.js";
 import useMobileViewport from "../../../../main/mobile/useMobileViewport.js";
 import useReaderPosition from "../useReaderPosition.js";
@@ -20,9 +22,10 @@ import useReaderPosition from "../useReaderPosition.js";
 import ReaderComposer from "../ReaderComposer.jsx";
 import ReaderReferenceShelf from "../ReaderReferenceShelf.jsx";
 import ReaderView from "../ReaderView.jsx";
+import { ReaderPaperSwitch, ReaderPhoneBack, ReaderWorkOptions } from "../parts/ReaderPhoneChrome.jsx";
 import {
   OfflineStrip, ReaderCuratorCard, ReaderCuratorPage, ReaderFatal, ReaderFeaturedCard,
-  ReaderNoteBoard, ReaderNotice, ReaderSetupPanel, ReaderTopicIndex, ReaderWorkRow,
+  ReaderNoteBoard, ReaderNoteSquare, ReaderNotice, ReaderSetupPanel, ReaderTopicIndex, ReaderWorkRow,
   ReaderWorksIndex,
 } from "../parts/ReaderParts.jsx";
 // Track A / A2a — outreach draft preview mode (null for every live archive).
@@ -76,6 +79,11 @@ export default function ReaderInkArchiveRoot({
   const isFirstRun = !preview && nav.section === "archive" && nav.topic === "all"
     && worksState === "empty" && works.length === 0;
   const suggestedTopics = topicPresets.slice(0, 3);
+  // On a phone, Back steps one page toward the archive home through Reader's
+  // own history and stops there: Exit Verse in the Command Panel is the only
+  // way out (owner, 23 Oct). The editor and modals keep their own Back.
+  const atHome = nav.section === "archive" && nav.topic === "all" && !activeWork;
+  useDismissLayer(isPhone && !compose, atHome && !presentation.panelOrigin ? null : () => { if (presentation.panelOrigin && !activeWork) actions.returnToPanel(); else window.history.back(); }, atHome && !presentation.panelOrigin);
 
   const focusMain = () => {
     const node = focusRefs.mainRef.current;
@@ -87,13 +95,16 @@ export default function ReaderInkArchiveRoot({
   // title is gone — the title itself is now the identity.
   const renderChrome = () => (
     <div className="rd-chrome">
-      {isPhone && <button type="button" className="rd-phone-exit" onClick={actions.exitToMain} aria-label="Exit Verse to Rora">
-        <ArrowLeft size={20} aria-hidden="true" />
-      </button>}
+      {/* Every page but the home has a < before the title (owner, 25 Oct). */}
+      {isPhone && !compose && (!atHome || presentation.panelOrigin) && <ReaderPhoneBack label={!activeWork && presentation.panelOrigin ? 'Back to Command Panel' : 'Back'} onBack={activeWork ? actions.closeWork : presentation.panelOrigin ? actions.returnToPanel : () => window.history.back()} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
+      {isPhone && activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
+      {isPhone && activeWork && !compose && capabilities.canManageWorks && <ReaderWorkOptions work={activeWork} onEdit={actions.beginCompose}
+        onFeature={actions.featureWork} onArchive={actions.requestArchive} onRestore={actions.requestRestore} onDelete={actions.requestDelete}
+        pending={activeMutationPending} />}
       {isPhone && <button type="button" className="rd-phone-menu" data-role="verse-command-launcher"
         onClick={() => verse.emitIntent({ type: "OPEN_COMMAND_PANEL", from: "ReaderFrame", payload: {} })} aria-label="Open Verse menu">
-        <Menu size={20} aria-hidden="true" />
+        <VerseCommandIcon />
       </button>}
       <nav className="rd-nav" aria-label="Reader sections">
         {[
@@ -239,6 +250,7 @@ export default function ReaderInkArchiveRoot({
             <span className="sep" aria-hidden="true" /><span>{referenceCountKnown ? `${stats.references} references loaded` : "Counting references…"}</span>
           </p>
         )}
+        {isPhone && <ReaderNoteSquare notes={notes} canEditNotes={capabilities.canEditNotes} />}
       </header>
       {isFirstRun ? (
         <section className="rd-first rd-ink-first" data-role="reader-first-run" data-owner={capabilities.canManageWorks ? "true" : "false"}
@@ -318,7 +330,6 @@ export default function ReaderInkArchiveRoot({
         countsKnown={countsKnown}
         referenceCountKnown={referenceCountKnown}
       />
-      {isPhone && <ReaderNoteBoard notes={notes} canEditNotes={capabilities.canEditNotes} onEdit={actions.openIdentityEditor} />}
     </div>
   );
 
@@ -404,6 +415,7 @@ export default function ReaderInkArchiveRoot({
           onDelete={capabilities.canManageWorks ? actions.requestDelete : null}
           onOpenProfile={actions.openProfile}
           onToggleSave={actions.toggleSave}
+          verseTitle={verseTitle}
           savePending={pending[`save-work:${activeWork.id}`] === true}
           discussion={discussion}
           mutationPending={activeMutationPending} />

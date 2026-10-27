@@ -1,0 +1,8 @@
+(node:9440) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("../rora-frontend/tests/contracts/windowsSourceLoader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+✗ [registry] APPROVE_ACCESS_REQUEST and DENY_ACCESS_REQUEST no longer share an arm
+✗ [executor] attention states do not auto-dismiss
+✗ [defects] H09: Deny survives
+✗ [defects] H09: the intent refuses locally instead of sending a doomed request
+Command Panel execution contract (Phase 0) — 145/149 passed

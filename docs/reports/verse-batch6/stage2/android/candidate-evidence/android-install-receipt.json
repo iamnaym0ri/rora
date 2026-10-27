@@ -1,0 +1,168 @@
+{
+  "base": "3c5c32d35f368bbf95f2248575de1f2f8c71b7c8",
+  "product": "eef4bf0f1933e2c3061ed1ff50a5eb33e940129f",
+  "server": "5f938b1e404fe4aa74aef1602b747cb0bb70eb19",
+  "ios": "95ae9d7773d0976f60ff0b2d3794b7c57fe8d3be",
+  "sharedClientTree": "2524d738b925f1babe3e8eabe29a84f7671587fe",
+  "paths": [
+    "rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx",
+    "rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseStatementEditor.jsx",
+    "rora-frontend/src/commands/commandInformation.js"
+  ],
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "backendAndContractsEqual": true,
+  "mainUnchanged": true,
+  "inputArtifactHashes": {
+    "docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-review.md": "02ded4a9850ba98af375004a526c6590cb74ec2fc7c5751d12a2212eeb334d57",
+    "docs/reports/verse-batch6/stage2/imac/final-ios-source-20261027.md": "f745a7f5b0835949c8358f924e4d3ea5cc9302d0e372aea73e7b69fcae50f091",
+    "docs/reports/verse-batch6/stage2/imac/cp09-iphone-proof-table.md": "e8c53bf300588938bfc2c927aafd3b68c10c1f81d6795313e9c60618ddeb438d",
+    "docs/reports/verse-batch6/stage2/imac/cp09-iphone-setting-delta.md": "38aa826b73206be2042559bd8226595e8d2c149bfa8c8468401aa57fe404bdfc",
+    "docs/reports/verse-batch6/stage2/imac/cp09-ce76bc7f-evidence/ios-install-receipt.json": "c035a1589cb64720a68b3bc6549012dde3c6ab1114a56f5c92287b523c040151",
+    "docs/batch6/agent-context/imac.md": "7acab1d345c92e8b7a05fc50bc91b6b18ecb8863ba9a92e1ad1988caa60e8c20"
+  },
+  "artifacts": [
+    {
+      "path": "C:/rw/verse-s2-out/s2-candidate-fixture.apk",
+      "source": "a724a2ca328e283ecbd6a3ea5d712afbcd7901fd",
+      "sha256": "f824fb3608741f59a26af6ec13c0e4669d79c4cb62bb9968d00170d495ec2e86",
+      "bytes": 25118990,
+      "hostname": "b6-reader-fixture.local",
+      "fixture": true,
+      "installed": false,
+      "bundledAssetCount": 178
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-candidate-fixture2.apk",
+      "source": "eef4bf0f1933e2c3061ed1ff50a5eb33e940129f",
+      "sha256": "00ec311fe34029db2ea9a8443a30df8c9ccd9dc4d46e2bc1f0fa9a60dc627da7",
+      "bytes": 25118990,
+      "hostname": "b6-reader-fixture.local",
+      "fixture": true,
+      "installed": true,
+      "bundledAssetCount": 178
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-candidate-ordinary.apk",
+      "source": "eef4bf0f1933e2c3061ed1ff50a5eb33e940129f",
+      "sha256": "44efaea6f079983890c91b8b0d88dd583f8841b3fbc7535c93aa2b80949cdb50",
+      "bytes": 25116494,
+      "hostname": "localhost",
+      "fixture": false,
+      "installed": true,
+      "bundledAssetCount": 152
+    }
+  ],
+  "installed": {
+    "path": "C:/rw/verse-s2-out/s2-candidate-ordinary.apk",
+    "source": "eef4bf0f1933e2c3061ed1ff50a5eb33e940129f",
+    "sha256": "44efaea6f079983890c91b8b0d88dd583f8841b3fbc7535c93aa2b80949cdb50",
+    "bytes": 25116494,
+    "hostname": "localhost",
+    "fixture": false,
+    "installed": true,
+    "bundledAssetCount": 152,
+    "signer": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "signingPreserved": true,
+    "fixtureAbsent": true,
+    "lastUpdateTime": "2026-10-27 06:08:31"
+  },
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "route": "/profile/mr.jj",
+    "durableRows": 0,
+    "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "journalEqual": true,
+    "localStorageEqual": true,
+    "sessionEqual": true,
+    "pushEqual": true,
+    "cookieChanges": [
+      {
+        "name": "XSRF-TOKEN",
+        "host": "api.rorasocial.com",
+        "state": "absent"
+      }
+    ]
+  },
+  "final": {
+    "fontScale": 1,
+    "osSizeChanged": false,
+    "resourceFixtureCssScale": "130%",
+    "keyboardShown": false,
+    "lock": null,
+    "forwards": null,
+    "smoke": "PASS"
+  },
+  "tests": {
+    "focused": "5/5",
+    "oldSource": "1 pass / 4 fail: text, blank, Edit entry, Reader label",
+    "isolation": 17,
+    "operations": 18,
+    "freeze": "9813/9813",
+    "legal": "activationAllowed=false; same four inherited readiness failures; no bound source changed"
+  },
+  "observations": {
+    "statement": {
+      "writes": 1,
+      "freshRuntimeRead": true,
+      "reopenedValueEqual": true,
+      "rawBlankFallback": "focused test only"
+    },
+    "resource": {
+      "scroll": 0,
+      "heading": [
+        {
+          "text": "Edit resource",
+          "top": 196.44444274902344
+        }
+      ],
+      "scale": "130%",
+      "active": "H2"
+    },
+    "about": "Reader member label; no changed capabilities or request"
+  },
+  "limits": [
+    "Development candidate, not combined R2 or release install.",
+    "18 P-half rows stay UNVERIFIED with their existing reasons; no fixture reruns or promotions.",
+    "Fresh statement runtime GET is recorded but the predecessor fixture does not snapshot that GET response; updated wall capture and reopened value support client projection only.",
+    "Resource CSS130 is not an OS text-size proof; prior normal OS passes carry; iPhone successor review remains required.",
+    "No production access, real business writes, new DB proof or owner acceptance."
+  ],
+  "screenshots": [
+    {
+      "name": "reader-about-label.png",
+      "sha256": "5d7e2cebb3efab90870789a11879becb8c600edefccb722b226303a1d316ef6f"
+    },
+    {
+      "name": "resource-detail-return.png",
+      "sha256": "b8f285363972da608b16748fb62102a0a2833b197ab3983d96b5ae3223935c8c"
+    },
+    {
+      "name": "resource-detail-scrolled.png",
+      "sha256": "c0c0f32b06f739ae3dc321f8b62210e1d6d18222e40eb62f70fd363cfec9a72a"
+    },
+    {
+      "name": "resource-edit-entry.png",
+      "sha256": "06193a1eb7e8a8dc6c7ffc552d768b9601408741c80a94adf439926f526d7be6"
+    },
+    {
+      "name": "resource-list-return.png",
+      "sha256": "3fe159fa5ecfb46e237f161372e10872c7cd7b79d46bbe390038e1ee8e6c5a2a"
+    },
+    {
+      "name": "statement-before.png",
+      "sha256": "aa5a35178cfbff9a2fe2908f2c9c02e27ba5a98434151c9d374580ed71016b40"
+    },
+    {
+      "name": "statement-reopened.png",
+      "sha256": "e7d7aeeb31ab8b0187867dd6ee49f5fc2a2e7af7af8b4ffc94ae8da3dedbe7da"
+    },
+    {
+      "name": "statement-saved.png",
+      "sha256": "eedb06e005cd65d290b3f433ca899db0077cab1a92772fc53966948388dd45b7"
+    }
+  ]
+}

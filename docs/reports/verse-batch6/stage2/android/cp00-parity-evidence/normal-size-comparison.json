@@ -1,0 +1,80 @@
+[
+  {
+    "width": 384,
+    "slug": "night-margins",
+    "sameTitleGlyphMenuPaperHeader": true,
+    "beforeEdges": [
+      false,
+      false
+    ],
+    "afterEdges": [
+      true,
+      true
+    ]
+  },
+  {
+    "width": 384,
+    "slug": "reading-room-0",
+    "sameTitleGlyphMenuPaperHeader": true,
+    "beforeEdges": [
+      false,
+      false
+    ],
+    "afterEdges": [
+      true,
+      true
+    ]
+  },
+  {
+    "width": 384,
+    "slug": "broadsheet-0",
+    "sameTitleGlyphMenuPaperHeader": true,
+    "beforeEdges": [
+      false,
+      false
+    ],
+    "afterEdges": [
+      true,
+      true
+    ]
+  },
+  {
+    "width": 414,
+    "slug": "night-margins",
+    "sameTitleGlyphMenuPaperHeader": true,
+    "beforeEdges": [
+      false,
+      false
+    ],
+    "afterEdges": [
+      true,
+      true
+    ]
+  },
+  {
+    "width": 414,
+    "slug": "reading-room-0",
+    "sameTitleGlyphMenuPaperHeader": true,
+    "beforeEdges": [
+      false,
+      false
+    ],
+    "afterEdges": [
+      true,
+      true
+    ]
+  },
+  {
+    "width": 414,
+    "slug": "broadsheet-0",
+    "sameTitleGlyphMenuPaperHeader": true,
+    "beforeEdges": [
+      false,
+      false
+    ],
+    "afterEdges": [
+      true,
+      true
+    ]
+  }
+]

@@ -236,6 +236,17 @@ export function makeVerseLifecycleService(deps) {
     // could not be delivered. Only real transitions notify — re-archiving an
     // already-archived Verse changes nothing and should say nothing.
     if (before !== nextStatus) {
+      // VERSE-B6S2 (B6-2.09): Main's Overview serves a per-user snapshot for
+      // up to 45 s. An archive or restore drops every snapshot this process
+      // holds, so the Verse leaves (or returns to) Overview at once here,
+      // for the owner who just acted and for its members. Other replicas'
+      // snapshots expire within their 45 s. Best effort, like the notice.
+      try {
+        const { invalidateSnapshotCache } = await import("../../roraArch/services/recommendationService.js");
+        invalidateSnapshotCache();
+      } catch (err) {
+        logger.warn?.({ err, verseId, nextStatus, where: "verseLifecycle.snapshot" }, "Overview snapshot invalidation failed");
+      }
       const eventType = LIFECYCLE_NOTICE_EVENT[nextStatus];
       if (eventType) {
         try {

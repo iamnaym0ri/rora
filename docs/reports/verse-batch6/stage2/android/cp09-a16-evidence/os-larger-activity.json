@@ -1,0 +1,23 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T03:43:58.799Z",
+  "ok": true,
+  "pid": "14833",
+  "value": {
+    "route": "/verse/71",
+    "active": "<div class=\"v-command-panel v-command-panel--admin\" data-role=\"command-panel\" data-tier=\"operator\" data-phone-page=\"true\" data-phone-section=\"true\" tabindex=\"-1\" role=\"region\" aria-label=\"Verse command panel\"><div class=\"v-command-panel-head\"><button type=\"button\" class=\"rd-command-back\" aria-label=\"Back to Command Panel\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"28\" viewBox=\"0 0 ",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nActivity\nChanges to this Verse\n\nRecent recorded changes. Member decisions are in member history and Reports.\n\nAlexandria Montgomery-Winterbourne\n\nUpdated the Verse description\n\nverse\n10/26/2026, 7:00:00 AM\n\nShowing the latest 2 recorded events, up to 100. This is not a complete history.\n\nTechnical activity\nSystem checks and recipe updates",
+    "requests": [
+      {
+        "url": "/verses/71/admin/audit",
+        "method": "get",
+        "params": {
+          "limit": 100
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

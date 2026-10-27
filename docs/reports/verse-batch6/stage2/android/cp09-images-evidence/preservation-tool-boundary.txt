@@ -1,0 +1,1 @@
+Ordinary preserve.mjs refused the fixture origin with Rora WebView page not found on DevTools. It did not reach a journal read or an install. Fixture snapshot uses the same read-only helper with the existing fixture-aware phone path; ordinary account preservation is verified again after restoration.

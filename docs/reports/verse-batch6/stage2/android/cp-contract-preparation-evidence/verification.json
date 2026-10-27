@@ -1,0 +1,25 @@
+{
+  "baseClient": "01b9bddb438bc9c93deabe2e228ffde253009617",
+  "serverSource": "c00ed65547704e1667e40c4a3dece763d81294a5",
+  "unchangedProtectedPaths": [
+    "rora-frontend/src",
+    "rora-frontend/android",
+    "rora-frontend/ios",
+    "backend-logic",
+    "shared",
+    "rora-admin-portal"
+  ],
+  "clientSourceTree": "a650986c00481e2139aeb19cb8bde14dcfa8f472",
+  "pageFamilies": 34,
+  "tierRows": 136,
+  "canonicalIntakeIdsReferenced": 150,
+  "testBaseline": {
+    "total": 35,
+    "pass": 14,
+    "fail": 21,
+    "skipped": 0,
+    "todo": 0
+  },
+  "contextBytes": 11283,
+  "activationAllowed": false
+}

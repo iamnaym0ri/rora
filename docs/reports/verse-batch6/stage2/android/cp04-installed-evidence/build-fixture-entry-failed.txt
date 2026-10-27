@@ -1,0 +1,97 @@
+vite v6.4.3 building for native-trial...
+transforming...
+✓ 2881 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) C:/rw/main-b4/rora-frontend/node_modules/@capacitor/share/dist/esm/index.js is dynamically imported by C:/rw/main-b4/rora-frontend/src/platform/nativeFiles.js but also statically imported by C:/rw/main-b4/rora-frontend/src/platform/externalShare.js, C:/rw/main-b4/rora-frontend/src/platform/native.js, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist-mobile/index.html                                          1.50 kB │ gzip:     0.84 kB
+dist-mobile/assets/1-C5gXzlRd.png                               7.16 kB
+dist-mobile/assets/star-Dh0mySMb.png                            7.84 kB
+dist-mobile/assets/tiktok-CcPZyqEj.png                         13.98 kB
+dist-mobile/assets/RoraSM-BKTRAio9.png                         30.78 kB
+dist-mobile/assets/messages-pOMm6UA2.png                      413.90 kB
+dist-mobile/assets/feed-msBbOH2-.png                          630.89 kB
+dist-mobile/assets/overview-BaVPC4ei.png                      635.67 kB
+dist-mobile/assets/profile-D4f79lfP.png                     1,472.38 kB
+dist-mobile/assets/verses-6fkRDvQJ.png                      1,631.91 kB
+dist-mobile/assets/DesignStudioRuntime-s-_s0vOR.css            46.71 kB │ gzip:     8.68 kB
+dist-mobile/assets/index-BforIr8L.css                       2,434.99 kB │ gzip:   375.93 kB
+dist-mobile/assets/inherit.reset.v1-DsxXADiu.js                 0.10 kB │ gzip:     0.11 kB
+dist-mobile/assets/shadow.preset.v1-BQSykDYM.js                 0.15 kB │ gzip:     0.15 kB
+dist-mobile/assets/typography.weight.v1-46ldBfc5.js             0.15 kB │ gzip:     0.14 kB
+dist-mobile/assets/resource.image.v1-Ch7yfQGS.js                0.15 kB │ gzip:     0.15 kB
+dist-mobile/assets/typography.family.v1-D9b-ugSZ.js             0.16 kB │ gzip:     0.15 kB
+dist-mobile/assets/enum.select.v1-NtGz1PPc.js                   0.22 kB │ gzip:     0.18 kB
+dist-mobile/assets/color.solid.v1-qBURZ5mm.js                   0.23 kB │ gzip:     0.19 kB
+dist-mobile/assets/length.range.v1-owa7o6cL.js                  0.23 kB │ gzip:     0.19 kB
+dist-mobile/assets/number.range.v1-DPMHz2QC.js                  0.23 kB │ gzip:     0.19 kB
+dist-mobile/assets/radius.range.v1-BAkz9d_8.js                  0.23 kB │ gzip:     0.19 kB
+dist-mobile/assets/boolean.toggle.v1-CWSBOp_U.js                0.23 kB │ gzip:     0.19 kB
+dist-mobile/assets/color.palette.v1-D0fOHBHF.js                 0.23 kB │ gzip:     0.19 kB
+dist-mobile/assets/enum.segmented.v1-Bt2-Ng7a.js                0.23 kB │ gzip:     0.19 kB
+dist-mobile/assets/spacing.range.v1-BEBToqHf.js                 0.23 kB │ gzip:     0.19 kB
+dist-mobile/assets/seriesPreview-DmZweYyv.js                    0.24 kB │ gzip:     0.19 kB
+dist-mobile/assets/artistPreview-BKs7B8-a.js                    0.24 kB │ gzip:     0.19 kB
+dist-mobile/assets/composerPreview-ntAZEXGW.js                  0.24 kB │ gzip:     0.20 kB
+dist-mobile/assets/homeRailPreview-Bas3A6T_.js                  0.25 kB │ gzip:     0.20 kB
+dist-mobile/assets/workPlatePreview-BHftsZPo.js                 0.25 kB │ gzip:     0.20 kB
+dist-mobile/assets/compositionPreview-B-ArEVoX.js               0.25 kB │ gzip:     0.20 kB
+dist-mobile/assets/wallCanvasPreview-W2phvxgX.js                0.25 kB │ gzip:     0.20 kB
+dist-mobile/assets/compositionSurfacePreview-gg2eOixo.js        0.25 kB │ gzip:     0.20 kB
+dist-mobile/assets/railSectionsPreview-BZlayVSR.js              0.25 kB │ gzip:     0.20 kB
+dist-mobile/assets/worksHeadingPreview-Dq4dr8L3.js              0.25 kB │ gzip:     0.21 kB
+dist-mobile/assets/showcaseShellPreview-D_1vI31V.js             0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/verseIdentityPreview-BWc8Ee9m.js             0.26 kB │ gzip:     0.21 kB
+dist-mobile/assets/workDiscussionPreview-tKcEnM-u.js            0.26 kB │ gzip:     0.21 kB
+dist-mobile/assets/studioMaterialsPreview-Cbz1HarC.js           0.26 kB │ gzip:     0.21 kB
+dist-mobile/assets/featuringHeadingPreview-CTF2zDXP.js          0.26 kB │ gzip:     0.21 kB
+dist-mobile/assets/workDetailStoryPreview-DxtIHXfX.js           0.26 kB │ gzip:     0.21 kB
+dist-mobile/assets/readerShellPreview-DIt98aoI.js               0.27 kB │ gzip:     0.21 kB
+dist-mobile/assets/floorPreview-BfYBonz_.js                     0.27 kB │ gzip:     0.22 kB
+dist-mobile/assets/stagePreview-38fiV03Q.js                     0.27 kB │ gzip:     0.22 kB
+dist-mobile/assets/composerPreview-DwTXpBUp.js                  0.27 kB │ gzip:     0.22 kB
+dist-mobile/assets/compositionPreview-ByOzx5T1.js               0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/verseShellPreview-u4272sV_.js                0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/domainMastPreview-HSWXkL9i.js                0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/channelNodePreview-C4kK35Fq.js               0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/contextPanePreview-S3qo51D8.js               0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/profileOverlayPreview-oLtqwD6c.js            0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/readerMastPreview-DN-IaQR-.js                0.36 kB │ gzip:     0.27 kB
+dist-mobile/assets/web-LqoiovTg.js                              0.36 kB │ gzip:     0.25 kB
+dist-mobile/assets/readerTopicRailPreview-DZVBzlTE.js           0.36 kB │ gzip:     0.28 kB
+dist-mobile/assets/readerDiscussionPreview-BH9Qi7-A.js          0.36 kB │ gzip:     0.28 kB
+dist-mobile/assets/readerCuratorPreview-ae1TSH2s.js             0.37 kB │ gzip:     0.28 kB
+dist-mobile/assets/readerFeaturedPreview-CTafwskE.js            0.37 kB │ gzip:     0.28 kB
+dist-mobile/assets/readerWorksPreview-DgdhXziq.js               0.38 kB │ gzip:     0.29 kB
+dist-mobile/assets/web-CyA9MQn4.js                              0.38 kB │ gzip:     0.25 kB
+dist-mobile/assets/readerIdentityPreview-DVf__sVT.js            0.47 kB │ gzip:     0.33 kB
+dist-mobile/assets/rangeControls-Capl9v3Q.js                    0.69 kB │ gzip:     0.36 kB
+dist-mobile/assets/readerCompositionPreview-d-Mo9FAd.js         0.75 kB │ gzip:     0.42 kB
+dist-mobile/assets/web-DBRTtIme.js                              0.84 kB │ gzip:     0.40 kB
+dist-mobile/assets/enumControls-Mj9MEGxU.js                     0.98 kB │ gzip:     0.46 kB
+dist-mobile/assets/index-CrnjJgCM.js                            1.40 kB │ gzip:     0.73 kB
+dist-mobile/assets/colorControls-FMWehbjh.js                    1.53 kB │ gzip:     0.83 kB
+dist-mobile/assets/typographyControls-D0cB3a2T.js               1.68 kB │ gzip:     0.87 kB
+dist-mobile/assets/controlPrimitives-BUM9bEhA.js                3.15 kB │ gzip:     1.36 kB
+dist-mobile/assets/index-BrnUoBKH.js                            4.46 kB │ gzip:     1.69 kB
+dist-mobile/assets/showcasePreviewPrimitives--PCY9ozT.js        5.19 kB │ gzip:     1.75 kB
+dist-mobile/assets/paint.surface.v1-DAMiyPwt.js                 6.42 kB │ gzip:     2.63 kB
+dist-mobile/assets/channelHubPreviewPrimitives-CYRocA5p.js      8.29 kB │ gzip:     2.49 kB
+dist-mobile/assets/web-DRRfMuYH.js                              8.77 kB │ gzip:     2.99 kB
+dist-mobile/assets/readerPreviewPrimitives-0H1-BTt0.js         11.99 kB │ gzip:     3.54 kB
+dist-mobile/assets/DraftPreviewRoute-BigjFAyj.js               15.26 kB │ gzip:     5.45 kB
+dist-mobile/assets/DesignStudioRuntime-C2ezHP97.js            209.21 kB │ gzip:    59.61 kB
+dist-mobile/assets/index-UtE3IKUe.js                        5,516.58 kB │ gzip: 1,515.18 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 12.95s
+Exception: C:\rw\main-b4\docs\reports\verse-batch6\stage2\android\cp04-installed-evidence\build-fixture.ps1:17
+Line |
+  17 |  if(!$entry){throw 'Refuse stale fixture: CP02 marker missing from the …
+     |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Refuse stale fixture: CP02 marker missing from the cap webDir

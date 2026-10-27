@@ -18,17 +18,25 @@ import { validatePackDefinition, COMPATIBILITY_WILDCARD } from "./resourcePackSc
 // Keep this list small + reviewable. New packs are added here through normal
 // code review (no marketplace, no user authoring in XR-R1).
 const PACK_DEFINITIONS = [
-  // 7.1 — Generic Verse Starter Kit. Compatible with ANY archetype/recipe
-  // because every placement is recipe-neutral (verse.library only).
+  // 7.1 — Verse Starter Kit. Its placements are recipe-neutral (verse.library
+  // only), but its words are a chat community's: "say hello", moderators,
+  // "Pin a welcome message" (Channel Hub's own `pin-welcome` setup step),
+  // inviting a co-host. VERSE-B6S2 owner O10 (compatible packs only;
+  // SR-PACK-GENERIC-01, coordinator decision): it is offered to Channel Hub
+  // only. Every other recipe has its own kit (Reader, Showcase, Hearth, Open
+  // Hours, Collection Atlas, Discovery Loop), and earlier imports stay as they
+  // are (one completed import per slug@version; the items are unchanged).
   {
     slug: "verse-starter-kit",
     version: "1.0.0",
     title: "Verse Starter Kit",
-    description: "A neutral starting set — a welcome note, community guidelines, and an owner checklist — for any new Verse.",
+    description: "A starting set for a chat community — a welcome note, community guidelines, and an owner checklist.",
     status: "active",
     sourceType: "official",
+    // The recipe decides (channel_hub exists only under chat_community); the
+    // archetype stays open so a Verse whose instance lacks one isn't refused.
     compatibleArchetypes: [COMPATIBILITY_WILDCARD],
-    compatibleRecipeKeys: [COMPATIBILITY_WILDCARD],
+    compatibleRecipeKeys: ["channel_hub"],
     tags: ["starter", "generic", "welcome"],
     sortIndex: 10,
     createdByLabel: "Rora",

@@ -1,0 +1,22 @@
+### Page
+- Page URL: http://127.0.0.1:4197/?reset=1&before=1
+- Page Title: Rora
+- Console: 1 errors, 0 warnings
+### Snapshot
+```yaml
+- generic [ref=f8e3]:
+  - generic [ref=f8e4]: "[plugin:vite:import-analysis] Failed to resolve import \"react-router-dom\" from \"tests/fixtures/verse-cp05-family.jsx\". Does the file exist?"
+  - generic [ref=f8e5]: C:/rw/main-b4/rora-frontend/tests/fixtures/verse-cp05-family.jsx:1:30
+  - generic [ref=f8e6]: "16 | } 17 | var _s = $RefreshSig$(); 18 | import { BrowserRouter } from \"react-router-dom\"; | ^ 19 | import React, { useRef, useState, useEffect } from \"react\"; 20 | import { createRoot } from \"react-dom/client\";"
+  - generic [ref=f8e7]: at TransformPluginContext._formatLog (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42658:41) at TransformPluginContext.error (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42655:16) at normalizeUrl (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:40634:23) at async file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:40753:37 at async Promise.all (index 88) at async TransformPluginContext.transform (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:40680:7) at async EnvironmentPluginContainer.transform (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42453:18) at async loadAndTransform (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:35845:27
+  - generic [ref=f8e8]:
+    - text: Click outside, press Esc key, or fix the code to dismiss.You can also disable this overlay by setting
+    - code [ref=f8e9]: server.hmr.overlay
+    - text: to
+    - code [ref=f8e10]: "false"
+    - text: in
+    - code [ref=f8e11]: verse-cp05-family.vite.mjs
+    - text: .
+```
+### Events
+- New console entries: .playwright-cli\console-2026-10-26T19-58-55-614Z.log#L25-L27

@@ -1,0 +1,102 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:38:41.245Z",
+  "ok": true,
+  "pid": "27171",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Leave this Verse",
+        "role": null,
+        "width": 286.5777893066406,
+        "height": 40,
+        "top": 723.0667114257812,
+        "bottom": 763.0667114257812,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Retry leaving",
+        "role": null,
+        "width": 91.477783203125,
+        "height": 21.200000762939453,
+        "top": 1007.5778198242188,
+        "bottom": 1028.7778205871582,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "BUTTON",
+        "label": "Leave this Verse",
+        "role": null,
+        "width": 286.5777893066406,
+        "height": 40,
+        "top": 723.0667114257812,
+        "bottom": 763.0667114257812,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Retry leaving",
+        "role": null,
+        "width": 91.477783203125,
+        "height": 21.200000762939453,
+        "top": 1007.5778198242188,
+        "bottom": 1028.7778205871582,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Leave this Verse",
+        "role": null,
+        "width": 286.5777893066406,
+        "height": 40,
+        "top": 723.0667114257812,
+        "bottom": 763.0667114257812,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Retry leaving",
+        "role": null,
+        "width": 91.477783203125,
+        "height": 21.200000762939453,
+        "top": 1007.5778198242188,
+        "bottom": 1028.7778205871582,
+        "disabled": false
+      }
+    ]
+  }
+}

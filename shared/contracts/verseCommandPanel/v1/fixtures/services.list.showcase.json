@@ -1,0 +1,35 @@
+{
+  "contract": "C6-S2-SVC-OFFER",
+  "case": "A Showcase Verse's add-ons: only the moderation add-on is offered; analytics is withheld (no Analytics section).",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "services": {
+      "ok": true,
+      "outletSchemaVersion": 1,
+      "state": "ok",
+      "reason": null,
+      "attached": [],
+      "available": [
+        {
+          "serviceKey": "moderation_pipeline",
+          "label": "Moderation pipeline",
+          "panelSection": "moderation"
+        }
+      ],
+      "tapsReadable": true,
+      "resultsReadable": true,
+      "offer": {
+        "scope": "declared_sections",
+        "withheld": [
+          {
+            "serviceKey": "analytics_insights",
+            "panelSection": "analytics",
+            "reason": "section_not_in_this_verse"
+          }
+        ]
+      }
+    },
+    "traceId": "<trace id>"
+  }
+}

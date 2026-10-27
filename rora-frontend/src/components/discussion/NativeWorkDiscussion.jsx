@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, ArrowUp, X, RotateCcw, ChevronDown } from 'lucide-react';
 import { AuthContext } from '../../authContext.js';
 import { canReplyToComment, commentResource, shouldSendComment } from '../../main/feed/commentModel.js';
@@ -10,17 +10,21 @@ import useComposerReveal from './useComposerReveal.js';
 import './discussion.css';
 import { useUserModeration } from '../../main/moderation/userModerationContext.js';
 import { commentReportSubject } from '../../main/moderation/reportSubmission.js';
+import { MobileBottomSheet } from '../../main/mobile/MobileOverlayPrimitives.jsx';
 
-export default function NativeWorkDiscussion({ coordinate, renderComment, notice = '', iconButtons = false }) {
+// `sheet` ({ open, onClose, returnFocus, verseTitle }) shows the discussion in
+// Main's half-height discussion sheet, which pulls up to full height, with the
+// composer along its foot; without it the discussion renders in place.
+export default function NativeWorkDiscussion({ coordinate, renderComment, notice = '', iconButtons = false, sheet = null }) {
   const accountId = useContext(AuthContext)?.user?.id;
   const packet = useMemo(() => ({ verse: { verseId: coordinate?.verseId, recipeKey: coordinate?.recipeKey },
     content: { contentId: coordinate?.workId } }), [coordinate?.verseId, coordinate?.recipeKey, coordinate?.workId]);
   const resource = useMemo(() => commentResource(packet), [packet]);
   if (!resource?.native || !accountId) return null;
-  return <WorkDiscussion key={`${accountId}:${resource.key}`} {...{ resource, accountId, renderComment, notice, iconButtons }} />;
+  return <WorkDiscussion key={`${accountId}:${resource.key}`} {...{ resource, accountId, renderComment, notice, iconButtons, sheet }} />;
 }
 
-function WorkDiscussion({ resource, accountId, renderComment, notice, iconButtons }) {
+function WorkDiscussion({ resource, accountId, renderComment, notice, iconButtons, sheet }) {
   const { openReport } = useUserModeration();
   const reportTarget = row => commentReportSubject(row, { viewerId: accountId, verseType: 'self', verseOwned: true });
   const model = useCommentController({ resource, accountId, open: true });
@@ -40,6 +44,8 @@ function WorkDiscussion({ resource, accountId, renderComment, notice, iconButton
   const reader = resource.recipeKey === 'reader';
   const prefix = reader ? 'rd' : 'sw';
   const writable = edit || capabilities.canComment || reply && capabilities.canReply;
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => { if (sheet?.open) setExpanded(false); }, [sheet?.open]);
   const disabled = busy || Boolean(model.action.pending) || !composerText?.trim() || composerText.trim().length > 2000
     || (edit ? !canEdit || editBlocked : !(reply ? capabilities.canReply && canReplyToComment(replyTarget) : capabilities.canComment));
   const rowView = row => <div key={row.id} className={row.pending ? 'rora-native-pending' : undefined}>
@@ -55,9 +61,7 @@ function WorkDiscussion({ resource, accountId, renderComment, notice, iconButton
       {!model.deliveryPending && !model.action.pending?.stopped ? <button type="button" aria-label="Cancel" onClick={model.cancel}>{iconButtons ? <X size={18} aria-hidden="true" /> : "Cancel"}</button> : null}
     </div> : null}
   </div>;
-  return <section className={`${reader ? 'rd-discussion' : 'sw-disc'} rora-native-discussion`} data-role={`${reader ? 'reader' : 'showcase'}-discussion`} aria-label="Discussion">
-    <div className={reader ? 'rd-sec' : 'sw-sec collection tight'}><h2 className={reader ? undefined : 'sw-collh'}>Discussion</h2></div>
-    {writable ? <form ref={form} className={reader ? 'rd-comment-compose rora-native-compose' : 'sw-disc-compose rora-native-compose'} onSubmit={event => { event.preventDefault(); void submit(); }}>
+  const composer = writable ? <form ref={form} className={reader ? 'rd-comment-compose rora-native-compose' : 'sw-disc-compose rora-native-compose'} onSubmit={event => { event.preventDefault(); void submit(); }}>
       {edit || reply ? <div className={reader ? 'rd-replying' : 'rt'}>
         <span>{edit ? 'Editing your comment.' : `Replying to ${replyTarget?.author?.displayName || 'a member'}`}</span>
         <button type="button" className={`${prefix}-alink`} aria-label={edit ? "Cancel edit" : "Cancel reply"} onClick={() => { model.setEdit(null); model.setReply(false); model.setMutationError(''); }}>{iconButtons ? <X size={18} aria-hidden="true" /> : edit ? 'Cancel edit' : 'Cancel reply'}</button>
@@ -75,7 +79,8 @@ function WorkDiscussion({ resource, accountId, renderComment, notice, iconButton
         {busy ? <Loader2 size={14} className={`${prefix}-spin`} aria-hidden="true" /> : <ArrowUp size={14} aria-hidden="true" />}
         {!iconButtons && (busy ? 'Sending…' : edit ? 'Update comment' : reply ? 'Post reply' : 'Post comment')}
       </button>
-    </form> : loaded ? <p className={`${prefix}-disc-notice`}>{notice || 'Discussion is read-only for you right now.'}</p> : null}
+    </form> : loaded ? <p className={`${prefix}-disc-notice`}>{notice || 'Discussion is read-only for you right now.'}</p> : null;
+  const entries = <>
     <span className="rora-sr-only" role="status">{model.announcement}</span>
     {error ? <div className={`rora-native-read-error${!threads.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>
       {!readRetryBlocked ? <button type="button" aria-label="Try again" disabled={loading || busy} onClick={() => load(failedPage.current)}>{iconButtons ? <RotateCcw size={18} aria-hidden="true" /> : "Try again"}</button> : null}</div> : null}
@@ -96,5 +101,18 @@ function WorkDiscussion({ resource, accountId, renderComment, notice, iconButton
     {cursor ? <button type="button" className={`${prefix}-btn`} aria-label="Load earlier discussion" disabled={loading} onClick={() => load(cursor)}>{iconButtons ? <ChevronDown size={18} aria-hidden="true" /> : loading ? 'Loading…' : 'Load earlier discussion'}</button> : null}
     {model.draftState.notice ? <p role="status">{model.draftState.notice}</p> : null}
     {model.replyState.notice ? <p role="status">{model.replyState.notice}</p> : null}
+  </>;
+  if (sheet) {
+    return <MobileBottomSheet open={sheet.open} onClose={sheet.onClose} returnFocus={sheet.returnFocus}
+      title={<>{sheet.verseTitle ? <span className="rd-discussion-sheet-verse">{sheet.verseTitle}</span> : null} <span className="rd-discussion-sheet-suffix">discussion board</span></>}
+      labelledBy="rd-discussion-sheet-title" expandable expanded={expanded} onExpandedChange={setExpanded} resizeWithHandle containViewport
+      className={`rora-native-discussion ${reader ? 'rd-discussion-sheet' : 'sw-disc-sheet'}`} footer={composer}>
+      <section data-role={`${reader ? 'reader' : 'showcase'}-discussion`} aria-label="Discussion">{entries}</section>
+    </MobileBottomSheet>;
+  }
+  return <section className={`${reader ? 'rd-discussion' : 'sw-disc'} rora-native-discussion`} data-role={`${reader ? 'reader' : 'showcase'}-discussion`} aria-label="Discussion">
+    <div className={reader ? 'rd-sec' : 'sw-sec collection tight'}><h2 className={reader ? undefined : 'sw-collh'}>Discussion</h2></div>
+    {composer}
+    {entries}
   </section>;
 }

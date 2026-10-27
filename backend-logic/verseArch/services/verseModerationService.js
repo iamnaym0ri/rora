@@ -10,6 +10,7 @@
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { recordVerseAuditEvent } from "./auditService.js";
+import { openMessageRow } from "../../roraArch/contracts/protectedConversations.js";
 // Hybrid Club Phase 2 — Prompt Engine moderation targets (instance-native;
 // resolve a prompt / prompt_response to THIS verse, never via templateKey).
 import { getPromptById, getResponseById } from "../promptEngine/promptEngineModel.js";
@@ -535,21 +536,16 @@ async function deleteReportAfterActionFailure({ db, reportId, verseId }) {
   }
 }
 
-async function rollbackReportPatch({ db, existing, reportId, verseId, updateKeys }) {
-  const rollback = {};
-  for (const key of updateKeys) rollback[key] = existing[key] ?? null;
-  if (Object.keys(rollback).length === 0) return;
-  try {
-    const { error } = await db
-      .from("verse_moderation_reports")
-      .update(rollback)
-      .eq("id", Number(reportId));
-    if (error) {
-      logger.error({ err: error, reportId, verseId }, "failed to rollback report after action insert failure");
-    }
-  } catch (err) {
-    logger.error({ err, reportId, verseId }, "rollbackReportPatch threw");
-  }
+// VERSE-B6S2 migration #4 (iMac SR-EE2-02, #851): a report decision and its
+// history row commit in ONE transaction, so nothing is ever compensated: a
+// failure writes neither, and a report row that shows a decision is final.
+export const REPORT_DECISION_RPC = "decide_verse_moderation_report_v1";
+
+function isMissingDecisionFunction(error) {
+  const code = String(error?.code || "").trim();
+  if (code === "PGRST202" || code === "42883") return true;
+  const msg = String(error?.message || "").toLowerCase();
+  return msg.includes(REPORT_DECISION_RPC) && (msg.includes("does not exist") || msg.includes("could not find"));
 }
 
 function auditEventTypeForAction(actionType) {
@@ -931,7 +927,138 @@ export function projectVerseReportForQueue(row, viewerUserId = null) {
       ? { kind: "member", isYou: viewer != null && reporterId === viewer }
       : { kind: "service", service: row.reporter_ref ? String(row.reporter_ref).slice(0, 160) : null, isYou: false },
     ...(row.resource_snapshot ? { resource_snapshot: row.resource_snapshot } : {}),
+    // VERSE-B6S2 (S20, LG-C-mod-02, CP-04): what the report is about, in words
+    // an operator can act on. Null when it couldn't be read; never the
+    // reporter.
+    target_summary: row.target_summary ?? null,
   };
+}
+
+const EXCERPT_LIMIT = 140;
+const excerptOf = (text) => {
+  const value = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (!value) return null;
+  return value.length > EXCERPT_LIMIT ? `${value.slice(0, EXCERPT_LIMIT - 1)}…` : value;
+};
+const personaName = (row) => {
+  const pd = row?.profiledata && typeof row.profiledata === "object" ? row.profiledata : {};
+  const name = pd.displayName || pd.display_name || pd.username || null;
+  return name ? String(name).slice(0, 80) : null;
+};
+
+/**
+ * VERSE-B6S2: a safe summary of each report's target, for the owner's and the
+ * moderators' queue (the only readers of this projection).
+ *   member  → the person's persona IN THIS VERSE (never their Main identity)
+ *   message → an excerpt (≤ 140 characters), its author's persona and channel;
+ *             a message still held for media review, or gone, has no excerpt
+ *   post    → the work's title (Reader or Showcase), else an excerpt
+ *   resource→ the title recorded when it was reported
+ *   channel → its name; verse → the Verse's name
+ * Every read is batched per type and best-effort: a failed read leaves that
+ * summary null, never the queue unreadable.
+ */
+async function hydrateReportTargets(rows, { db, verseId }) {
+  const list = Array.isArray(rows) ? rows : [];
+  if (list.length === 0) return list;
+  const vid = Number(verseId);
+  const byType = (type) => list.filter((row) => String(row?.target_type || "").toLowerCase() === type);
+  const ids = (values) => [...new Set(values.filter((v) => v != null && String(v).trim() !== "").map(String))];
+  const safeRead = async (label, run) => {
+    try { return await run(); } catch (err) { logger.warn({ err, verseId: vid, label }, "report target summary read failed"); return null; }
+  };
+
+  const messageIds = ids(byType("message").map((row) => row.message_id));
+  const postIds = ids(byType("post").map((row) => row.message_id)).filter((id) => /^\d+$/.test(id));
+  const messages = messageIds.length ? await safeRead("messages", async () => {
+    const { data, error } = await db.from("verse_chat_messages")
+      .select("id, channel_id, sender_subaccount_id, content, content_enc, visible_at")
+      .in("id", messageIds);
+    if (error) throw error;
+    return new Map((data || []).map((m) => {
+      const opened = openMessageRow({ table: "verse_chat_messages", row: m });
+      return [String(m.id), opened];
+    }));
+  }) : new Map();
+
+  const channelIds = ids([
+    ...list.map((row) => row.channel_id),
+    ...[...(messages?.values() || [])].map((m) => m.channel_id),
+  ]);
+  const channels = channelIds.length ? await safeRead("channels", async () => {
+    const { data, error } = await db.from("verse_chat_channels").select("id, verse_id, name, slug").in("id", channelIds);
+    if (error) throw error;
+    return new Map((data || []).filter((c) => Number(c.verse_id) === vid).map((c) => [String(c.id), c.name || c.slug || null]));
+  }) : new Map();
+
+  const memberUserIds = ids(byType("user").map((row) => row.reported_user_id));
+  const senderSubIds = ids([...(messages?.values() || [])].map((m) => m.sender_subaccount_id));
+  const personas = (memberUserIds.length || senderSubIds.length) ? await safeRead("personas", async () => {
+    const out = { byUser: new Map(), bySub: new Map() };
+    if (memberUserIds.length) {
+      const { data, error } = await db.from("verse_sub_accounts").select("id, user_id, verse_id, profiledata").eq("verse_id", vid).in("user_id", memberUserIds);
+      if (error) throw error;
+      for (const row of data || []) out.byUser.set(String(row.user_id), { subaccountId: Number(row.id), displayName: personaName(row) });
+    }
+    if (senderSubIds.length) {
+      const { data, error } = await db.from("verse_sub_accounts").select("id, user_id, verse_id, profiledata").in("id", senderSubIds);
+      if (error) throw error;
+      for (const row of data || []) if (Number(row.verse_id) === vid) out.bySub.set(String(row.id), personaName(row));
+    }
+    return out;
+  }) : { byUser: new Map(), bySub: new Map() };
+
+  const posts = postIds.length ? await safeRead("posts", async () => {
+    const { data, error } = await db.from("rora_posts").select("id, verse_id, text_content, metadata").in("id", postIds);
+    if (error) throw error;
+    return new Map((data || []).filter((p) => Number(p.verse_id) === vid).map((p) => {
+      const meta = p.metadata && typeof p.metadata === "object" ? p.metadata : {};
+      const title = meta.reader?.title || meta.showcase?.title || null;
+      return [String(p.id), { title: title ? String(title).slice(0, 120) : null, excerpt: title ? null : excerptOf(p.text_content) }];
+    }));
+  }) : new Map();
+
+  const verseName = byType("verse").length ? await safeRead("verse", async () => {
+    const { data, error } = await db.from("verses").select("verse_id, name").eq("verse_id", vid).maybeSingle();
+    if (error) throw error;
+    return data?.name || null;
+  }) : null;
+
+  const channelName = (id) => (id != null && channels ? channels.get(String(id)) ?? null : null);
+  return list.map((row) => {
+    const type = String(row?.target_type || "").toLowerCase();
+    let summary = null;
+    if (type === "user") {
+      if (personas) {
+        const persona = personas.byUser.get(String(row.reported_user_id)) || null;
+        summary = { kind: "member", displayName: persona?.displayName ?? null, subaccountId: persona?.subaccountId ?? null };
+      }
+    } else if (type === "message") {
+      if (messages) {
+        const m = messages.get(String(row.message_id)) || null;
+        const visible = m && ("visible_at" in m ? m.visible_at != null : true);
+        summary = m
+          ? { kind: "message", excerpt: visible ? excerptOf(m.content) : null, held: !visible,
+            author: personas?.bySub.get(String(m.sender_subaccount_id)) ?? null, channel: channelName(m.channel_id ?? row.channel_id) }
+          : { kind: "message", excerpt: null, held: false, gone: true, author: null, channel: channelName(row.channel_id) };
+      }
+    } else if (type === "post") {
+      if (posts) {
+        const p = posts.get(String(row.message_id)) || null;
+        summary = p ? { kind: "post", title: p.title, excerpt: p.excerpt } : { kind: "post", title: null, excerpt: null, gone: true };
+      }
+    } else if (type === "resource") {
+      const snap = row.resource_snapshot && typeof row.resource_snapshot === "object" ? row.resource_snapshot : null;
+      summary = { kind: "resource", title: snap?.title ? String(snap.title).slice(0, 200) : null };
+    } else if (type === "channel") {
+      summary = { kind: "channel", name: channelName(row.channel_id) };
+    } else if (type === "verse") {
+      summary = { kind: "verse", name: verseName };
+    } else if (type) {
+      summary = { kind: type };
+    }
+    return summary ? { ...row, target_summary: summary } : row;
+  });
 }
 
 // Resource reports carry the snapshot recorded when they were filed.
@@ -1001,7 +1128,11 @@ export async function listReports({
     }
     const rows = Array.isArray(data) ? data : [];
     const nextCursor = rows.length === cap ? rows[rows.length - 1]?.id || null : null;
-    return { available: true, reports: await hydrateResourceSnapshots(rows, { db, verseId }), nextCursor };
+    return {
+      available: true,
+      reports: await hydrateReportTargets(await hydrateResourceSnapshots(rows, { db, verseId }), { db, verseId }),
+      nextCursor,
+    };
   } catch (err) {
     logger.error({ err, verseId }, "listReports threw");
     return { available: true, reports: [], nextCursor: null, error: "read_failed" };
@@ -1029,7 +1160,7 @@ export async function getReport({ verseId, reportId, db = supabase }) {
       return { available: true, report: null, error: "read_failed" };
     }
     if (!data) return { available: true, report: null };
-    const [hydrated] = await hydrateResourceSnapshots([data], { db, verseId });
+    const [hydrated] = await hydrateReportTargets(await hydrateResourceSnapshots([data], { db, verseId }), { db, verseId });
     return { available: true, report: hydrated };
   } catch (err) {
     logger.error({ err, verseId, reportId }, "getReport threw");
@@ -1037,6 +1168,7 @@ export async function getReport({ verseId, reportId, db = supabase }) {
   }
 }
 
+const FINAL_REPORT_STATUSES = new Set(["resolved", "dismissed"]);
 const ALLOWED_TRANSITIONS = {
   open:       new Set(["reviewing", "resolved", "dismissed", "escalated"]),
   reviewing:  new Set(["resolved", "dismissed", "escalated"]),
@@ -1125,63 +1257,116 @@ export async function patchReport({
     }
   }
 
+  // VERSE-B6S2 (R1; iMac SR-EE2-02): a decision the report already holds is a
+  // replay only when it IS this decision: the same status, the same note when
+  // one is sent, and the same person who committed it. Another person's
+  // committed decision is a conflict (REVISION_CONFLICT, nothing written),
+  // never a silent success. A target action on a decided report is sent on its
+  // own ({resolution_action}, no status).
+  const committedDecider = async (report) => {
+    if (FINAL_REPORT_STATUSES.has(report.status)) return report.resolved_by == null ? null : Number(report.resolved_by);
+    const { data: last } = await db
+      .from("verse_moderation_actions")
+      .select("actor_user_id, to_status")
+      .eq("report_id", Number(reportId))
+      .order("id", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return last && last.to_status === report.status && last.actor_user_id != null ? Number(last.actor_user_id) : null;
+  };
+  const isThisDecision = async (report) => {
+    if (!nextStatus || report.status !== nextStatus) return false;
+    if (note != null && note !== report.resolution_note) return false;
+    return (await committedDecider(report)) === Number(actorUserId);
+  };
+  const decidedElsewhere = (report) => ({
+    ok: false, code: 409, conflictCode: "REVISION_CONFLICT", reason: "decided_elsewhere",
+    error: "This report was decided by someone else. Reload it to see the decision.",
+    report, available: true,
+  });
+  // The target half of a replay is its own outcome: `resourceModeration`
+  // says whether it changed, was already so, or failed (iMac SR-EE2-04).
+  const replay = async (report) => {
+    const resourceModeration = resolutionAction ? await applyResourceResolution() : null;
+    return { ok: true, report, resourceModeration, available: true, replayed: true };
+  };
+
+  const transition = Boolean(nextStatus && nextStatus !== existing.status);
   const updates = {};
-  if (nextStatus) {
+  if (transition) {
     updates.status = nextStatus;
-    if (nextStatus === "resolved" || nextStatus === "dismissed") {
+    if (FINAL_REPORT_STATUSES.has(nextStatus)) {
       updates.resolved_at = new Date().toISOString();
       updates.resolved_by = Number(actorUserId);
     }
   }
-  if (note != null) updates.resolution_note = note;
+  if (note != null && note !== existing.resolution_note) updates.resolution_note = note;
 
   if (Object.keys(updates).length === 0) {
-    // No report-field change, but a resource state change may still be requested
-    // (e.g. "remove the resource" without transitioning the report).
+    if (nextStatus) {
+      if (await isThisDecision(existing)) return replay(existing);
+      return decidedElsewhere(existing);
+    }
+    // No status: a target action on its own (e.g. restore the resource of a
+    // decided report). The report is untouched.
     if (resolutionAction) {
       const resourceModeration = await applyResourceResolution();
       return { ok: true, report: existing, resourceModeration, available: true };
     }
-    return { ok: true, report: existing, available: true };
-  }
-
-  const updateKeys = Object.keys(updates);
-  const { data: updated, error: updateErr } = await db
-    .from("verse_moderation_reports")
-    .update(updates)
-    .eq("id", Number(reportId))
-    .select("*")
-    .maybeSingle();
-  if (updateErr) {
-    logger.error({ err: updateErr, reportId }, "patchReport update failed");
-    return { ok: false, code: 500, error: "failed to update report" };
+    return { ok: true, report: existing, available: true, replayed: note != null };
   }
 
   // Record action + audit. Action type mirrors the requested transition.
   let actionType = "note_added";
-  if (nextStatus && nextStatus !== existing.status) {
+  if (transition) {
     if (nextStatus === "resolved") actionType = "resolved";
     else if (nextStatus === "dismissed") actionType = "dismissed";
     else if (nextStatus === "escalated") actionType = "escalated";
     else actionType = "status_changed";
   }
 
-  const actionResult = await insertModerationAction({
-    db,
-    row: {
-      report_id: Number(reportId),
-      verse_id: Number(verseId),
+  // Compare-and-set on the status this decision was made against, and the
+  // history row, in one transaction (migration #4): a decision committed
+  // meanwhile makes it match no row, so it can't overwrite the winner's fields
+  // or history; a failed history write leaves the report untouched.
+  const { data: decided, error: decideErr } = await db.rpc(REPORT_DECISION_RPC, {
+    p_report_id: Number(reportId),
+    p_verse_id: Number(verseId),
+    p_expected_status: existing.status,
+    p_updates: updates,
+    p_action: withActorIdentity({
       actor_user_id: Number(actorUserId),
       action: actionType,
       from_status: existing.status,
       to_status: nextStatus || existing.status,
       note,
       metadata: resolutionAction ? { resolution_action: resolutionAction } : {},
-    },
+    }),
   });
-  if (!actionResult.ok) {
-    await rollbackReportPatch({ db, existing, reportId, verseId, updateKeys });
-    return actionResult;
+  if (decideErr) {
+    if (isMissingDecisionFunction(decideErr) || isMissingTable(decideErr)) {
+      // Until migration #4 is applied, decisions are refused (nothing written).
+      // The typed code (SR-S214-01) makes it `unavailable` ("Not saved") under
+      // C6-S2-RS; a 503 without one would read as `uncertain`.
+      logger.error({ err: decideErr, verseId, reportId }, "patchReport decision function unavailable");
+      return { ok: false, code: 503, error: "moderation backend not available", available: false, errorCode: "MODERATION_DECISION_UNAVAILABLE" };
+    }
+    logger.error({ err: decideErr, reportId }, "patchReport decision failed");
+    return { ok: false, code: 500, error: "failed to update report" };
+  }
+  const updated = decided?.outcome === "committed" ? decided.report || null : null;
+  if (!updated) {
+    const { data: current, error: rereadErr } = await db
+      .from("verse_moderation_reports")
+      .select("*")
+      .eq("id", Number(reportId))
+      .maybeSingle();
+    if (rereadErr || !current) {
+      logger.error({ err: rereadErr, reportId }, "patchReport conflict re-read failed");
+      return { ok: false, code: 500, error: "lookup failed" };
+    }
+    if (await isThisDecision(current)) return replay(current);
+    return decidedElsewhere(current);
   }
 
   // R4 — apply the resource state change after the report transition is durable.
@@ -1198,7 +1383,7 @@ export async function patchReport({
     targetType: existing.target_type || null,
     reason: existing.reason || null,
     severity: existing.severity || null,
-    actionId: actionResult.action?.id || null,
+    actionId: decided.actionId || null,
   });
 
   return { ok: true, report: updated, resourceModeration, available: true };

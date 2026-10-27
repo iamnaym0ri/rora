@@ -1,0 +1,11 @@
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+export const device=fileURLToPath(new URL('device.mjs',import.meta.url));
+export const step=(...args)=>JSON.parse(execFileSync(process.execPath,[device,...args],{encoding:'utf8'}));
+export const tap=expr=>{step('reveal',expr);return step('edge',expr);};
+export const button=text=>tap(`[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)})`);
+export const prefix=text=>tap(`[...document.querySelectorAll('button')].find(e=>e.textContent.trim().startsWith(${JSON.stringify(text)}))`);
+export const cap=name=>{step('audit',name+'-targets');step('shot',name);process.stdout.write(name+' captured\n');};
+export const back=()=>step('key','BACK');
+export const choose=(expr,value)=>{const options=step('read',`[...(${expr}).options].map(o=>o.value)`).value;const index=options.indexOf(value);if(index<0)throw Error('Option absent');tap(expr);for(let i=0;i<options.length;i++)step('key','19');for(let i=0;i<index;i++)step('key','20');step('key','ENTER');};
+export const text=(expr,value)=>{tap(expr);step('text',value);};

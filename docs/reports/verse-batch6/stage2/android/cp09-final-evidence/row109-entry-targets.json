@@ -1,0 +1,61 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:35:02.093Z",
+  "ok": true,
+  "pid": "11509",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "bottom": 90,
+        "disabled": false
+      }
+    ]
+  }
+}

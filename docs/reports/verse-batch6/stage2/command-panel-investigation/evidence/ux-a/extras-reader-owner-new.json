@@ -1,0 +1,325 @@
+[
+  {
+    "name": "reader-owner-verse-home-new",
+    "heading": "Verse Home",
+    "scrollHeight": 1075,
+    "clientHeight": 723,
+    "screens": 1.49,
+    "words": 87,
+    "cards": 9,
+    "metricCardWidths": [
+      153,
+      153,
+      153,
+      153,
+      153,
+      153
+    ],
+    "fonts": {
+      "Inter 20px 600": 1,
+      "JetBrains Mono 12px 400": 12,
+      "Inter 14px 600": 7,
+      "Inter 14px 500": 5,
+      "Inter 14px 400": 1
+    },
+    "smallCount": 12,
+    "small": [
+      "12px JetBrains Mono: How your Verse is doing right now",
+      "12px JetBrains Mono: Works",
+      "12px JetBrains Mono: Topics",
+      "12px JetBrains Mono: People here",
+      "12px JetBrains Mono: Reports needing you",
+      "12px JetBrains Mono: Join requests waiting",
+      "12px JetBrains Mono: Last time something happened",
+      "12px JetBrains Mono: Manage shared Verse materials: links, text notes, and files (private signed-access or publ",
+      "12px JetBrains Mono: Open the work composer to publish an essay, paper, note, or archive record.",
+      "12px JetBrains Mono: moderation",
+      "12px JetBrains Mono: design",
+      "12px JetBrains Mono: Walk the first-run steps for your Reader archive."
+    ],
+    "monoCount": 12,
+    "mono": [
+      "12px: How your Verse is doing right now",
+      "12px: Works",
+      "12px: Topics",
+      "12px: People here",
+      "12px: Reports needing you",
+      "12px: Join requests waiting",
+      "12px: Last time something happened",
+      "12px: Manage shared Verse materials: links, text notes, and files (private signed-access or publ",
+      "12px: Open the work composer to publish an essay, paper, note, or archive record.",
+      "12px: moderation",
+      "12px: design",
+      "12px: Walk the first-run steps for your Reader archive."
+    ],
+    "upper": [
+      "How your Verse is doing right now",
+      "Works",
+      "Topics",
+      "People here",
+      "Reports needing you",
+      "Join requests waiting",
+      "Last time something happened"
+    ],
+    "interactiveCount": 7,
+    "under44": [
+      {
+        "tag": "input:checkbox",
+        "name": "on",
+        "w": 18,
+        "h": 18
+      }
+    ],
+    "interactive": [
+      {
+        "tag": "button:button",
+        "name": "Refresh overview",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "tag": "button:button",
+        "name": "Open resource library Manage shared Verse materials: links, ",
+        "w": 314,
+        "h": 99
+      },
+      {
+        "tag": "button:button",
+        "name": "Publish a new work Open the work composer to publish an essa",
+        "w": 314,
+        "h": 83
+      },
+      {
+        "tag": "button:button",
+        "name": "Report this archive moderation",
+        "w": 314,
+        "h": 66
+      },
+      {
+        "tag": "button:button",
+        "name": "Customize design design",
+        "w": 314,
+        "h": 66
+      },
+      {
+        "tag": "button:button",
+        "name": "Open setup checklist Walk the first-run steps for your Reade",
+        "w": 314,
+        "h": 83
+      },
+      {
+        "tag": "input:checkbox",
+        "name": "on",
+        "w": 18,
+        "h": 18
+      }
+    ],
+    "clipped": [],
+    "outside": [],
+    "notes": [
+      "Manage shared Verse materials: links, text notes, and files (private signed-access or public).",
+      "Open the work composer to publish an essay, paper, note, or archive record.",
+      "moderation",
+      "design",
+      "Walk the first-run steps for your Reader archive."
+    ],
+    "text": "Verse Home\nHOW YOUR VERSE IS DOING RIGHT NOW\n0\nWORKS\n0\nTOPICS\n0\nPEOPLE HERE\n0\nREPORTS NEEDING YOU\n0\nJOIN REQUESTS WAITING\nNo activity yet\nLAST TIME SOMETHING HAPPENED\nQuick Access\nOpen resource library\nManage shared Verse materials: links, text notes, and files (private signed-access or public).\nPublish a new work\nOpen the work composer to publish an essay, paper, note, or archive record.\nReport this archive\nmoderation\nCustomize design\ndesign\nOpen setup checklist\nWalk the first-run steps for your Reader archive.\nComments: members only"
+  },
+  {
+    "name": "reader-owner-insights-new",
+    "heading": "Insights",
+    "scrollHeight": 1277,
+    "clientHeight": 723,
+    "screens": 1.77,
+    "words": 102,
+    "cards": 18,
+    "metricCardWidths": [
+      153,
+      153,
+      153,
+      153,
+      153,
+      153,
+      153,
+      153,
+      153,
+      153,
+      153,
+      153,
+      153,
+      153,
+      314
+    ],
+    "fonts": {
+      "Inter 20px 600": 1,
+      "JetBrains Mono 12px 400": 16,
+      "Inter 14px 600": 19,
+      "Inter 28px 600": 1,
+      "Inter 12px 400": 1
+    },
+    "smallCount": 17,
+    "small": [
+      "12px JetBrains Mono: History window",
+      "12px JetBrains Mono: Works",
+      "12px JetBrains Mono: Topics",
+      "12px JetBrains Mono: People here",
+      "12px JetBrains Mono: Posts",
+      "12px JetBrains Mono: Likes on posts",
+      "12px JetBrains Mono: Rooms open",
+      "12px JetBrains Mono: Last time something happened",
+      "12px JetBrains Mono: Pinned items",
+      "12px JetBrains Mono: Requests to join a channel",
+      "12px JetBrains Mono: Join requests waiting",
+      "12px JetBrains Mono: Reports waiting",
+      "12px JetBrains Mono: Reports being looked at",
+      "12px JetBrains Mono: Reports passed up",
+      "12px JetBrains Mono: Reports dealt with",
+      "12px JetBrains Mono: Reports needing you",
+      "12px Inter: This starts filling in once your Verse has been used for a while. Nothing is wrong."
+    ],
+    "monoCount": 16,
+    "mono": [
+      "12px: History window",
+      "12px: Works",
+      "12px: Topics",
+      "12px: People here",
+      "12px: Posts",
+      "12px: Likes on posts",
+      "12px: Rooms open",
+      "12px: Last time something happened",
+      "12px: Pinned items",
+      "12px: Requests to join a channel",
+      "12px: Join requests waiting",
+      "12px: Reports waiting",
+      "12px: Reports being looked at",
+      "12px: Reports passed up",
+      "12px: Reports dealt with",
+      "12px: Reports needing you"
+    ],
+    "upper": [
+      "History window",
+      "Works",
+      "Topics",
+      "People here",
+      "Posts",
+      "Likes on posts",
+      "Rooms open",
+      "Last time something happened",
+      "Pinned items",
+      "Requests to join a channel",
+      "Join requests waiting",
+      "Reports waiting",
+      "Reports being looked at",
+      "Reports passed up",
+      "Reports dealt with",
+      "Reports needing you"
+    ],
+    "interactiveCount": 2,
+    "under44": [],
+    "interactive": [
+      {
+        "tag": "select:select-one",
+        "name": "Last 24 hours Last 7 days Last 30 days Retained history",
+        "w": 204,
+        "h": 44
+      },
+      {
+        "tag": "button:button",
+        "name": "Refresh readings",
+        "w": 44,
+        "h": 44
+      }
+    ],
+    "clipped": [],
+    "outside": [],
+    "notes": [],
+    "text": "Insights\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nWhat's in this Verse\n0\nWORKS\n0\nTOPICS\nPeople and activity\n0\nPEOPLE HERE\n0\nPOSTS\n0\nLIKES ON POSTS\n0\nROOMS OPEN\nNo activity yet\nLAST TIME SOMETHING HAPPENED\n0\nPINNED ITEMS\n0\nREQUESTS TO JOIN A CHANNEL\n0\nJOIN REQUESTS WAITING\nReports\n0\nREPORTS WAITING\n0\nREPORTS BEING LOOKED AT\n0\nREPORTS PASSED UP\n0\nREPORTS DEALT WITH\n0\nREPORTS NEEDING YOU\nOver time\nNothing to show over time yet\nThis starts filling in once your Verse has been used for a while. Nothing is wrong."
+  },
+  {
+    "name": "reader-owner-logs-new",
+    "heading": "Verse Logs",
+    "scrollHeight": 723,
+    "clientHeight": 723,
+    "screens": 1,
+    "words": 45,
+    "cards": 1,
+    "metricCardWidths": [],
+    "fonts": {
+      "Inter 20px 600": 1,
+      "Inter 14px 600": 1,
+      "JetBrains Mono 12px 400": 2
+    },
+    "smallCount": 2,
+    "small": [
+      "12px JetBrains Mono: Recorded control audit entries for this Verse. Runtime errors, ordinary member activity, a",
+      "12px JetBrains Mono: Nothing yet. Actions you take in this panel are recorded here."
+    ],
+    "monoCount": 2,
+    "mono": [
+      "12px: Recorded control audit entries for this Verse. Runtime errors, ordinary member activity, a",
+      "12px: Nothing yet. Actions you take in this panel are recorded here."
+    ],
+    "upper": [],
+    "interactiveCount": 0,
+    "under44": [],
+    "interactive": [],
+    "clipped": [],
+    "outside": [],
+    "notes": [
+      "Recorded control audit entries for this Verse. Runtime errors, ordinary member activity, and events that were not written to this audit stream are not included.",
+      "Nothing yet. Actions you take in this panel are recorded here."
+    ],
+    "text": "Verse Logs\nWhat you and your moderators have done\nRecorded control audit entries for this Verse. Runtime errors, ordinary member activity, and events that were not written to this audit stream are not included.\nNothing yet. Actions you take in this panel are recorded here."
+  },
+  {
+    "name": "reader-owner-diagnostics-new",
+    "heading": "Diagnostics",
+    "scrollHeight": 723,
+    "clientHeight": 723,
+    "screens": 1,
+    "words": 41,
+    "cards": 0,
+    "metricCardWidths": [],
+    "fonts": {
+      "Inter 20px 600": 1,
+      "JetBrains Mono 12px 400": 2,
+      "Inter 28px 600": 1,
+      "Inter 14px 400": 1
+    },
+    "smallCount": 2,
+    "small": [
+      "12px JetBrains Mono: See what is working, what needs attention, and what has not been checked yet.",
+      "12px JetBrains Mono: History window"
+    ],
+    "monoCount": 2,
+    "mono": [
+      "12px: See what is working, what needs attention, and what has not been checked yet.",
+      "12px: History window"
+    ],
+    "upper": [
+      "History window"
+    ],
+    "interactiveCount": 2,
+    "under44": [],
+    "interactive": [
+      {
+        "tag": "select:select-one",
+        "name": "Last 24 hours Last 7 days Last 30 days Retained history",
+        "w": 204,
+        "h": 44
+      },
+      {
+        "tag": "button:button",
+        "name": "Refresh readings",
+        "w": 44,
+        "h": 44
+      }
+    ],
+    "clipped": [],
+    "outside": [],
+    "notes": [
+      "See what is working, what needs attention, and what has not been checked yet."
+    ],
+    "text": "Diagnostics\nSee what is working, what needs attention, and what has not been checked yet.\nHISTORY WINDOW\nLast 24 hours\nLast 7 days\nLast 30 days\nRetained history\nNot switched on here\nThis Verse isn't set up to record activity yet."
+  }
+]

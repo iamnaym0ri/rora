@@ -1,0 +1,89 @@
+✖ CP07-IOS-CURATOR-01: profile 422, favourites 503 keep independent outcomes (137.3051ms)
+✖ CP07-IOS-CURATOR-01: profile 503, favourites 422 keep independent outcomes (52.4832ms)
+✔ CP07-IOS-CURATOR-01: profile 403, favourites 200 keep independent outcomes (48.2483ms)
+✖ CP07-IOS-CURATOR-01: profile 200, favourites 422 keep independent outcomes (30.7783ms)
+✔ CP07-IOS-CURATOR-01: profile 200, favourites 503 keep independent outcomes (27.0339ms)
+✔ CP07-IOS-CURATOR-01: profile 503, favourites 200 keep independent outcomes (22.7416ms)
+✔ CP07-IOS-CURATOR-01: profile 408, favourites 503 keep independent outcomes (27.6502ms)
+✖ CP07-IOS-CURATOR-01: profile 422, favourites 422 keep independent outcomes (25.8864ms)
+✔ CP07-IOS-CURATOR-01: profile 200, favourites 200 keep independent outcomes (24.9008ms)
+✔ CP07-IOS-HUB-SCROLL-01: phone heading entry (24.8152ms)
+✔ CP07-IOS-HUB-SCROLL-01: desktop surface entry (16.9696ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 7
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 898.0445
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 422, favourites 503 keep independent outcomes (137.3051ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not accepted|can't be used|could not be accepted|couldn’t be saved/i. Input:
+  
+  "Profile not saved. This wasn’t saved because it appears to break Rora’s rules. Change it and try again. Favourite works couldn't be confirmed. Your edits are kept."
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:30:52)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Profile not saved. This wasn’t saved because it appears to break Rora’s rules. Change it and try again. Favourite works couldn't be confirmed. Your edits are kept.",
+    expected: /not accepted|can't be used|could not be accepted|couldn’t be saved/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 503, favourites 422 keep independent outcomes (52.4832ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not accepted|can't be used|could not be accepted|couldn’t be saved/i. Input:
+  
+  "Profile couldn't be confirmed. Favourite works not saved. This wasn’t saved because it appears to break Rora’s rules. Change it and try again. Your edits are kept."
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:30:52)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "Profile couldn't be confirmed. Favourite works not saved. This wasn’t saved because it appears to break Rora’s rules. Change it and try again. Your edits are kept.",
+    expected: /not accepted|can't be used|could not be accepted|couldn’t be saved/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 200, favourites 422 keep independent outcomes (30.7783ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not accepted|can't be used|could not be accepted|couldn’t be saved/i. Input:
+  
+  'Profile saved. Favourite works not saved. This wasn’t saved because it appears to break Rora’s rules. Change it and try again. Your edits are kept.'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:30:52)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Profile saved. Favourite works not saved. This wasn’t saved because it appears to break Rora’s rules. Change it and try again. Your edits are kept.',
+    expected: /not accepted|can't be used|could not be accepted|couldn’t be saved/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-parity.test.mjs:8:3
+✖ CP07-IOS-CURATOR-01: profile 422, favourites 422 keep independent outcomes (25.8864ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not accepted|can't be used|could not be accepted|couldn’t be saved/i. Input:
+  
+  'Profile not saved. This wasn’t saved because it appears to break Rora’s rules. Change it and try again. Favourite works not saved. This wasn’t saved because it appears to break Rora’s rules. Change it and try again. Your edits are kept.'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-parity.test.mjs:30:52)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Profile not saved. This wasn’t saved because it appears to break Rora’s rules. Change it and try again. Favourite works not saved. This wasn’t saved because it appears to break Rora’s rules. Change it and try again. Your edits are kept.',
+    expected: /not accepted|can't be used|could not be accepted|couldn’t be saved/i,
+    operator: 'match',
+    diff: 'simple'
+  }

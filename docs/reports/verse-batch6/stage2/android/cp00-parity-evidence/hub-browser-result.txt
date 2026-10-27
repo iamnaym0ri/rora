@@ -1,0 +1,121 @@
+### Result
+[
+  {
+    "phase": "before",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 56,
+      "top": 0,
+      "right": 414,
+      "bottom": 56,
+      "left": 0
+    },
+    "back": {
+      "x": 6,
+      "y": 6,
+      "width": 36,
+      "height": 44,
+      "top": 6,
+      "right": 42,
+      "bottom": 50,
+      "left": 6
+    },
+    "glyph": {
+      "x": 10,
+      "y": 14,
+      "width": 28,
+      "height": 28,
+      "top": 14,
+      "right": 38,
+      "bottom": 42,
+      "left": 10
+    },
+    "title": {
+      "x": 48,
+      "y": 11.203125,
+      "width": 304,
+      "height": 33.59375,
+      "top": 11.203125,
+      "right": 352,
+      "bottom": 44.796875,
+      "left": 48
+    },
+    "menu": {
+      "x": 358,
+      "y": 6,
+      "width": 44,
+      "height": 44,
+      "top": 6,
+      "right": 402,
+      "bottom": 50,
+      "left": 358
+    },
+    "edges": [
+      false,
+      false
+    ]
+  },
+  {
+    "phase": "after",
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 56,
+      "top": 0,
+      "right": 414,
+      "bottom": 56,
+      "left": 0
+    },
+    "back": {
+      "x": 2,
+      "y": 6,
+      "width": 44,
+      "height": 44,
+      "top": 6,
+      "right": 46,
+      "bottom": 50,
+      "left": 2
+    },
+    "glyph": {
+      "x": 10,
+      "y": 14,
+      "width": 28,
+      "height": 28,
+      "top": 14,
+      "right": 38,
+      "bottom": 42,
+      "left": 10
+    },
+    "title": {
+      "x": 48,
+      "y": 11.203125,
+      "width": 304,
+      "height": 33.59375,
+      "top": 11.203125,
+      "right": 352,
+      "bottom": 44.796875,
+      "left": 48
+    },
+    "menu": {
+      "x": 358,
+      "y": 6,
+      "width": 44,
+      "height": 44,
+      "top": 6,
+      "right": 402,
+      "bottom": 50,
+      "left": 358
+    },
+    "edges": [
+      true,
+      true
+    ]
+  }
+]
+### Ran Playwright code
+```js
+await page.evaluate('async () => { const s=[...document.querySelectorAll(\'style[data-vite-dev-id]\')].find(s=>s.dataset.viteDevId.endsWith(\'/channelHubPhone.css\'));const current=s.textContent; const out=[]; for(const phase of [\'before\',\'after\']){s.textContent=phase===\'before\'?await(await fetch(\'/__cp00_baseline?file=2\')).text():current;const h=document.querySelector(\'.ch-phone-chrome\'),b=h.querySelector(\'.ch-phone-back\'),r=e=>e.getBoundingClientRect().toJSON();out.push({phase,header:r(h),back:r(b),glyph:r(b.querySelector(\'svg\')),title:r(h.querySelector(\'.ch-phone-title\')),menu:r(h.querySelector(\'.ch-phone-menu\')),edges:[3,45].map(x=>document.elementFromPoint(x,b.getBoundingClientRect().y+22)?.closest(\'button\')===b)});}return out;}');
+```

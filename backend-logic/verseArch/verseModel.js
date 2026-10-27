@@ -3959,10 +3959,17 @@ export async function fetchInviteByToken(token) {
   return data;
 }
 
-export async function fetchActiveMembership(verseId, userId) {
+// VERSE-B6S2: `includeMetadata` is opt-in. The metadata column holds the custom
+// role id and the owner-facing moderation notes, so only callers that need the
+// role (member moderation, the roster's requester) or must rewrite the column
+// whole (member moderation) ask for it; nothing else starts carrying the notes.
+const MEMBERSHIP_COLUMNS = "id, verse_id, user_id, role, subaccount_id, status, joined_at";
+const membershipColumns = (includeMetadata) => (includeMetadata ? `${MEMBERSHIP_COLUMNS}, metadata` : MEMBERSHIP_COLUMNS);
+
+export async function fetchActiveMembership(verseId, userId, { includeMetadata = false } = {}) {
   const { data, error } = await supabase
     .from("verse_memberships")
-    .select("id, verse_id, user_id, role, subaccount_id, status, joined_at")
+    .select(membershipColumns(includeMetadata))
     .eq("verse_id", verseId)
     .eq("user_id", userId)
     .eq("status", "active")
@@ -3971,10 +3978,10 @@ export async function fetchActiveMembership(verseId, userId) {
   return data;
 }
 
-export async function fetchActiveMembershipBySubAccId({ verseId, subAccId }) {
+export async function fetchActiveMembershipBySubAccId({ verseId, subAccId, includeMetadata = false }) {
   const { data, error } = await supabase
     .from("verse_memberships")
-    .select("id, verse_id, user_id, role, subaccount_id, status, joined_at")
+    .select(membershipColumns(includeMetadata))
     .eq("verse_id", verseId)
     .eq("subaccount_id", subAccId)
     .eq("status", "active")
@@ -3983,10 +3990,10 @@ export async function fetchActiveMembershipBySubAccId({ verseId, subAccId }) {
   return data;
 }
 
-export async function fetchMembershipBySubAccId({ verseId, subAccId }) {
+export async function fetchMembershipBySubAccId({ verseId, subAccId, includeMetadata = false }) {
   const { data, error } = await supabase
     .from("verse_memberships")
-    .select("id, verse_id, user_id, role, subaccount_id, status, joined_at")
+    .select(membershipColumns(includeMetadata))
     .eq("verse_id", verseId)
     .eq("subaccount_id", subAccId)
     .order("joined_at", { ascending: false })
@@ -4781,6 +4788,11 @@ export const VERSE_CHANNEL_POLICY_VALUES = Object.freeze({
 
 export const VERSE_CHANNEL_POLICY_INVALID = "VERSE_CHANNEL_POLICY_INVALID";
 
+// The channel kinds a Verse creates (the panel's declared form options and the
+// recipe starters). Checked on create (SR-CHANNEL-KIND-01): an unknown kind
+// stored by a direct request would be a channel no client renders.
+export const VERSE_CHANNEL_KINDS = Object.freeze(["text", "announcements", "rules", "media"]);
+
 function assertChannelPolicyValue(column, value) {
   const allowed = VERSE_CHANNEL_POLICY_VALUES[column];
   const normalized = String(value).trim().toLowerCase();
@@ -4999,6 +5011,8 @@ export {
   listActiveChannelGrantIds,
   listChannelAccessMembers,
   listVerseChannelGrants,
+  listVerseChannelGrantsBounded,
+  readChannelGrantStatus,
   revokeChannelGrant,
 } from "./channelHub/access/channelGrants.js";
 
@@ -5083,26 +5097,76 @@ export async function archiveVerseChannel({ channelId }) {
 // `metadata` because Phase 6 stores the custom role there — `verse_memberships.role`
 // keeps a grade the database's chat authority recognises (see
 // `CUSTOM_ROLE_METADATA_KEY`).
+//
+// VERSE-B6S2 (SR-D55-02): counted from the complete paged holder read below,
+// not one unpaged read of every active membership, which a response cap
+// (1,000 rows) cut short in a large Verse.
 export async function countCustomRoleHolders({ verseId, metadataKey }, db = supabase) {
-  const { data, error } = await db
-    .from("verse_memberships")
-    .select("metadata")
-    .eq("verse_id", verseId)
-    .eq("status", "active");
-  if (error) throw error;
   const counts = {};
-  for (const row of data || []) {
-    const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : null;
-    const id = String(metadata?.[metadataKey] ?? "").trim().toLowerCase();
-    if (id) counts[id] = (counts[id] || 0) + 1;
+  for (const row of await listCustomRoleHolderRows({ verseId, metadataKey }, db)) {
+    if (row.status === "active") counts[row.customRoleId] = (counts[row.customRoleId] || 0) + 1;
   }
   return counts;
+}
+
+// VERSE-B6S2 (LG-ALL-members-04/05; iMac SR-D55-02): every membership row, in
+// any status, that carries a custom role id: read page by page in id order to
+// the end, because a response is capped (1,000 rows by default) and a holder
+// past the cap must never be missed. A read past HOLDER_ROW_LIMIT refuses
+// rather than answering with an incomplete list.
+const HOLDER_PAGE = 500;
+const HOLDER_ROW_LIMIT = 100000;
+export async function listCustomRoleHolderRows({ verseId, metadataKey }, db = supabase) {
+  const rows = [];
+  for (let from = 0; ; from += HOLDER_PAGE) {
+    const { data, error } = await db
+      .from("verse_memberships")
+      .select("id, user_id, subaccount_id, role, status, metadata")
+      .eq("verse_id", verseId)
+      .not(`metadata->>${metadataKey}`, "is", null)
+      .order("id", { ascending: true })
+      .range(from, from + HOLDER_PAGE - 1);
+    if (error) throw error;
+    const page = Array.isArray(data) ? data : [];
+    rows.push(...page);
+    if (page.length < HOLDER_PAGE) break;
+    if (rows.length >= HOLDER_ROW_LIMIT) {
+      const incomplete = new Error("custom role holder read incomplete");
+      incomplete.code = "HOLDER_READ_INCOMPLETE";
+      throw incomplete;
+    }
+  }
+  return rows.map((row) => ({
+    ...row,
+    customRoleId: String(row?.metadata?.[metadataKey] ?? "").trim().toLowerCase() || null,
+  })).filter((row) => row.customRoleId);
+}
+
+// VERSE-B6S2 (SR-D55-01): role definitions and holder clears in one database
+// transaction (migration B6S2_2026-10-26_verse_custom_role_identity).
+export async function applyVerseCustomRoles({ verseId, actorUserId, roles, removeRoleIds = [], expectedRoles = null }, db = supabase) {
+  const { data, error } = await db.rpc("apply_verse_custom_roles_v1", {
+    p_verse_id: Number(verseId),
+    p_actor_user_id: Number(actorUserId),
+    p_roles: roles,
+    p_remove_role_ids: removeRoleIds,
+    // SR-ROLES-CAS-01: compared with the stored list under the row lock; only
+    // sent when the client asked for a compare-and-set.
+    ...(Array.isArray(expectedRoles) ? { p_expected_roles: expectedRoles } : {}),
+  });
+  if (error) throw error;
+  return Array.isArray(data) ? data[0] ?? null : data;
+}
+
+/** PostgREST "function not found" or Postgres "undefined function". */
+export function isMissingDatabaseFunction(error) {
+  return ["PGRST202", "42883"].includes(String(error?.code || ""));
 }
 
 // PHASE 11UX Phase 3 — Verse membership listing (used by the Member rail
 // to render truthful owner / mod / member groups instead of a static
 // placeholder set). Caller is expected to be a verse member.
-export async function listVerseMembershipsForRail({ verseId, includeHistorical = false }, db = supabase) {
+export async function listVerseMembershipsForRail({ verseId, includeHistorical = false, includeRestriction = false }, db = supabase) {
   let membershipQuery = db
     .from("verse_memberships")
     // PHASE 6 — `metadata` is selected for ONE field: the custom role id. The
@@ -5166,8 +5230,21 @@ export async function listVerseMembershipsForRail({ verseId, includeHistorical =
         ...metadata,
         identifier: metadata.identifier || `ch-${verseId}-${r.user_id}`,
       },
+      // VERSE-B6S2 (S20): the timeout an operator needs to see, and only that.
+      // Read from the membership row's metadata like `custom_role`; the notes
+      // beside it (`mute_note`, …) stay owner-facing and never leave here. Only
+      // when the caller is an operator (the handler decides), and only a
+      // timeout that hasn't ended.
+      ...(includeRestriction ? { restriction: projectMembershipRestriction(r.metadata) } : {}),
     }];
   });
+}
+
+/** `{ mutedUntil }` for a timeout still running, else null. Exported for tests. */
+export function projectMembershipRestriction(membershipMetadata, now = Date.now()) {
+  const metadata = membershipMetadata && typeof membershipMetadata === "object" ? membershipMetadata : null;
+  const until = metadata?.muted_until ? Date.parse(String(metadata.muted_until)) : NaN;
+  return Number.isFinite(until) && until > now ? { mutedUntil: new Date(until).toISOString() } : null;
 }
 
 export async function sendRoomMessageByRoomId({

@@ -1,0 +1,61 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T10:23:46.407Z",
+  "ok": true,
+  "pid": "26872",
+  "value": {
+    "root": "v-sheet",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": "sheet-close",
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": null,
+        "width": 71.61666870117188,
+        "height": 44,
+        "top": 187.02223205566406,
+        "bottom": 231.02223205566406,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": "sheet-close",
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "role": null,
+        "width": 71.61666870117188,
+        "height": 44,
+        "top": 187.02223205566406,
+        "bottom": 231.02223205566406,
+        "disabled": false
+      }
+    ]
+  }
+}

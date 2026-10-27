@@ -148,7 +148,7 @@ const COPY = Object.freeze({
   },
   [DESTRUCTIVE_ACTION.RESOURCE_ARCHIVE]: {
     severity: "elevated",
-    prompt: "Archive this resource? It will leave the default active library view.",
+    prompt: "Archive this resource?\n\nIt leaves the library and its shelves. Its file is kept; use Archived resources to restore it.",
   },
   [DESTRUCTIVE_ACTION.RESOURCE_DELETE]: {
     severity: "severe",
@@ -202,7 +202,8 @@ const COPY = Object.freeze({
   },
   [VERSE_LIFECYCLE_ACTION.VERSE_ARCHIVE]: {
     severity: "severe",
-    prompt: (ctx) => `Archive ${ctx?.name ? `"${ctx.name}"` : "this Verse"}?\n\nIt stops resolving and disappears from active lists. Everything is kept, and you can restore it from your Verse settings.`,
+    prompt: (ctx) => `Archive ${ctx?.name ? `"${ctx.name}"` : "this Verse"}?\n\nPeople can no longer enter it and it disappears from active lists. Everything is kept. Restore it here, or from the Danger zone in another Verse you own.`,
+    confirmLabel: "Archive Verse",
   },
   [VERSE_LIFECYCLE_ACTION.VERSE_LEAVE]: {
     severity: "severe",
@@ -219,12 +220,12 @@ export function destructiveActionSeverity(action) {
   return COPY[action]?.severity || "elevated";
 }
 
-function confirmationActionPresentation(action) {
+function confirmationActionPresentation(action, context = {}) {
   const entry = COPY[action];
   if (!entry) return null;
   return {
     presentation: entry.presentation || "consequence",
-    confirmLabel: entry.confirmLabel || null,
+    confirmLabel: context.confirmLabel || entry.confirmLabel || null,
     cancelLabel: entry.cancelLabel || "Cancel",
   };
 }
@@ -290,7 +291,7 @@ export function isConfirmationOpen() {
 export async function confirmDestructive(action, context = {}) {
   const prompt = destructiveActionPrompt(action, context);
   if (!prompt) return false;
-  const presentation = confirmationActionPresentation(action);
+  const presentation = confirmationActionPresentation(action, context);
 
   // SINGLE FLIGHT. `window.confirm` blocked the main thread, so a second
   // destructive command could not be issued while one was open. A React dialog

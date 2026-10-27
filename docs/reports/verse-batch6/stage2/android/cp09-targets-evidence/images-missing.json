@@ -1,0 +1,21 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:11:51.296Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_1_\" tabindex=\"-1\">Appearance</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nNot set\nThe primary image people see when this Verse opens.\nBackground image\nNot set\nThe atmospheric image behind the Verse surface.\nVerse search image\nNot set\nThe image or GIF shown in navbar and Verse Library search results.\nCurrent Verse images could not be loaded. Try again before making a change.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ],
+    "overflow": false
+  }
+}

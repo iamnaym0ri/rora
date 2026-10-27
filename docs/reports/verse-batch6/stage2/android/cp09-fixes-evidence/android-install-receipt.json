@@ -1,0 +1,432 @@
+{
+  "product": "ed47ded9c15fed730fa28bd230f4c2d4ed40d2a3",
+  "base": "02a61e7bdfe86b416e817beea5ac01bd928b51a7",
+  "server": "7c4e6cc45c8d5ab65874c657125518112866cdb1",
+  "sharedClientTree": "1ef92c7abbb9c2245243498e2f8578966d9ffaa3",
+  "artifacts": [
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-fixes-fixture.apk",
+      "sha256": "1e0cfba150a5b9a09f37bc2659e1c8a9cc29ccaf78810858ab6a8608ec8e5af2",
+      "bytes": 25118990,
+      "source": "3d8a1f88ec637eb9d178ca5c0eb97ea93e09874c",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-fixes-fixture3.apk",
+      "sha256": "041050a69248bb9e6dc6cc6ee9ee1f13d4823df44caa114600d7981844e1180c",
+      "bytes": 25118990,
+      "source": "ed47ded9c15fed730fa28bd230f4c2d4ed40d2a3",
+      "fixture": true,
+      "hostname": "b6-reader-fixture.local"
+    },
+    {
+      "path": "C:/rw/verse-s2-out/s2-cp09-fixes-final3.apk",
+      "sha256": "87dc5ea33d4e893b708c352de0e23818256874c4b777e083214328deb05b66be",
+      "bytes": 25116494,
+      "source": "ed47ded9c15fed730fa28bd230f4c2d4ed40d2a3",
+      "fixture": false,
+      "hostname": "localhost"
+    }
+  ],
+  "installed": {
+    "path": "C:/rw/verse-s2-out/s2-cp09-fixes-final3.apk",
+    "sha256": "87dc5ea33d4e893b708c352de0e23818256874c4b777e083214328deb05b66be",
+    "bytes": 25116494,
+    "source": "ed47ded9c15fed730fa28bd230f4c2d4ed40d2a3",
+    "fixture": false,
+    "hostname": "localhost",
+    "lastUpdateTime": "2026-10-27 00:18:04",
+    "fixtureAbsent": true,
+    "signingPreserved": true
+  },
+  "preservation": {
+    "accountIds": [
+      "30"
+    ],
+    "rows": 0,
+    "journalHash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "journalEqual": true,
+    "localStorageEqual": true,
+    "sessionEqual": true,
+    "pushCookieEqual": true,
+    "route": "/profile/mr.jj",
+    "cookieChanges": [
+      {
+        "name": "XSRF-TOKEN",
+        "after": "absent from final disk snapshot"
+      }
+    ]
+  },
+  "font": {
+    "original": 1,
+    "observed": 1.08,
+    "restored": 1,
+    "effectiveNormalRangeSteps": 1
+  },
+  "proof": {
+    "report": {
+      "closeTop": 48.71111297607422,
+      "safeTop": 36,
+      "detailsBottom": 370.0444641113281,
+      "sendBottom": 438.75555419921875,
+      "keyboardTop": 474,
+      "outer": 0,
+      "requests": 1
+    },
+    "setup": "Visible and native Back to Setup; final index navigation does not retain Setup origin",
+    "resources": "One PATCH; fresh GET/reopen; Save bottom443.86 above IME474 at OS1.08; unchanged resource code from 3d8a1f88",
+    "channel": "One allowed-value create request; synthetic 400 reason retained; no resend",
+    "ordinary": "Profile menu + hardware Back, no real business actions"
+  },
+  "targets": [
+    {
+      "name": "larger-about-targets.json",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 3,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "text",
+          "role": "command-panel-input",
+          "width": 311.5777893066406,
+          "height": 42.57777786254883,
+          "top": 94.71111297607422,
+          "bottom": 137.28889083862305,
+          "disabled": false
+        }
+      ],
+      "below48": 3
+    },
+    {
+      "name": "larger-activity-targets.json",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 5,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "text",
+          "role": "command-panel-input",
+          "width": 311.5777893066406,
+          "height": 42.57777786254883,
+          "top": 94.71111297607422,
+          "bottom": 137.28889083862305,
+          "disabled": false
+        }
+      ],
+      "below48": 4
+    },
+    {
+      "name": "larger-health-targets.json",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 5,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "text",
+          "role": "command-panel-input",
+          "width": 311.5777893066406,
+          "height": 42.57777786254883,
+          "top": 94.71111297607422,
+          "bottom": 137.28889083862305,
+          "disabled": false
+        }
+      ],
+      "below48": 5
+    },
+    {
+      "name": "larger-hub-targets.json",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 13,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "text",
+          "role": "command-panel-input",
+          "width": 311.5777893066406,
+          "height": 42.57777786254883,
+          "top": 94.71111297607422,
+          "bottom": 137.28889083862305,
+          "disabled": false
+        },
+        {
+          "tag": "SELECT",
+          "label": "Choose a roomWelcomeCommunityMedia",
+          "role": "control-surface-subject-select",
+          "width": 318.5777893066406,
+          "height": 38,
+          "top": 242.37222290039062,
+          "bottom": 280.3722229003906,
+          "disabled": false
+        }
+      ],
+      "below48": 11
+    },
+    {
+      "name": "larger-insights-targets.json",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 5,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "text",
+          "role": "command-panel-input",
+          "width": 311.5777893066406,
+          "height": 42.57777786254883,
+          "top": 94.71111297607422,
+          "bottom": 137.28889083862305,
+          "disabled": false
+        }
+      ],
+      "below48": 5
+    },
+    {
+      "name": "larger-member-detail-targets.json",
+      "root": "cp-prototype",
+      "count": 9,
+      "below44": [],
+      "below48": 2
+    },
+    {
+      "name": "larger-members-targets.json",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "text",
+          "role": "command-panel-input",
+          "width": 311.5777893066406,
+          "height": 42.57777786254883,
+          "top": 94.71111297607422,
+          "bottom": 137.28889083862305,
+          "disabled": false
+        }
+      ],
+      "below48": 6
+    },
+    {
+      "name": "larger-overview-targets.json",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 12,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "text",
+          "role": "command-panel-input",
+          "width": 311.5777893066406,
+          "height": 42.57777786254883,
+          "top": 94.71111297607422,
+          "bottom": 137.28889083862305,
+          "disabled": false
+        }
+      ],
+      "below48": 4
+    },
+    {
+      "name": "larger-report-decision-targets.json",
+      "root": "cp-prototype",
+      "count": 6,
+      "below44": [],
+      "below48": 6
+    },
+    {
+      "name": "larger-roles-targets.json",
+      "root": "cp-prototype",
+      "count": 17,
+      "below44": [],
+      "below48": 3
+    },
+    {
+      "name": "larger-setup-targets.json",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 10,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "text",
+          "role": "command-panel-input",
+          "width": 311.5777893066406,
+          "height": 42.57777786254883,
+          "top": 94.71111297607422,
+          "bottom": 137.28889083862305,
+          "disabled": false
+        }
+      ],
+      "below48": 4
+    },
+    {
+      "name": "report-final-keyboard-targets.json",
+      "root": "v-sheet",
+      "count": 5,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "name": "report-final-send-targets.json",
+      "root": "v-sheet",
+      "count": 5,
+      "below44": [],
+      "below48": 4
+    },
+    {
+      "name": "resource-edit-targets.json",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 9,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "text",
+          "role": "command-panel-input",
+          "width": 311.5777893066406,
+          "height": 42.57777786254883,
+          "top": 94.71111297607422,
+          "bottom": 137.28889083862305,
+          "disabled": false
+        }
+      ],
+      "below48": 8
+    },
+    {
+      "name": "resources-list-targets.json",
+      "root": "v-command-panel v-command-panel--admin",
+      "count": 17,
+      "below44": [
+        {
+          "tag": "INPUT",
+          "label": "text",
+          "role": "command-panel-input",
+          "width": 311.5777893066406,
+          "height": 42.57777786254883,
+          "top": 94.71111297607422,
+          "bottom": 137.28889083862305,
+          "disabled": false
+        }
+      ],
+      "below48": 12
+    }
+  ],
+  "final": {
+    "lock": null,
+    "forwards": null,
+    "keyboardShown": false,
+    "fontScale": 1
+  },
+  "limits": [
+    "No production mutation or installed backend write proof; all writes use isolated memory fixtures.",
+    "All-target >=48dp criterion fails; accepted circles are44px. Shell input42.58px and Hub room select38px are new P2 findings, for coordinator disposition.",
+    "Members detail, Roles and report decisions use component fixtures; no full-host a11y certification.",
+    "TalkBack and all remaining CP09 inventory remain unverified.",
+    "iPhone successor/final ios-source and final candidate pending; no owner acceptance or release claim."
+  ],
+  "screenshots": [
+    {
+      "name": "channel-field-refusal.png",
+      "sha256": "b2991b65d91246037502b34a5226b803e951fa9b4ed400335e380129ff3e7f90"
+    },
+    {
+      "name": "font-original.png",
+      "sha256": "8edf8ac11088b6d3343c960deabc1e5b9704b537bec255d55c48815b40f66423"
+    },
+    {
+      "name": "font-restored.png",
+      "sha256": "12075acfdf6bbf41869a9ea7e68a8dd2c89b49dcb6434a8f75dad8672f7fb415"
+    },
+    {
+      "name": "larger-about.png",
+      "sha256": "d5817a6324815feb89b088170817b83ebc2907b6223fcee04eeb815617ed1d33"
+    },
+    {
+      "name": "larger-activity.png",
+      "sha256": "180f9a1c38f49396491d729d007b3f5cfaa1928ffffa8d5ee3988b105538cabf"
+    },
+    {
+      "name": "larger-health.png",
+      "sha256": "5ecd98b9bcd7b04d2b3324d75f3b893abea664f4c8785240bb57f78117b15046"
+    },
+    {
+      "name": "larger-hub.png",
+      "sha256": "422f2968246f66ad9e898219afff3100a6edbe7909f73796445442d2fd85d3e2"
+    },
+    {
+      "name": "larger-insights.png",
+      "sha256": "a6782fecadff5c78423e7a1bb9496de0d417fe6f2ccb1ef81476ca3d3a45c6e8"
+    },
+    {
+      "name": "larger-member-detail.png",
+      "sha256": "5ede08061dbd3973e737f240715c8b060ad541d0880482854ac3a28ceda719ee"
+    },
+    {
+      "name": "larger-members.png",
+      "sha256": "c04a92ba3137734ae376fc7713148fcea356dc06f485ce6f9925a1c4dc58314f"
+    },
+    {
+      "name": "larger-overview.png",
+      "sha256": "7fc2e4c9d2ea06b7d7d15a4ea30d8d48b8c906181f4ce27e7f353b7b43a7b5b8"
+    },
+    {
+      "name": "larger-report-decision.png",
+      "sha256": "376788998597e086efa1d7d35f38e4ce2d64341db4490c797d96fd3f9ba7377c"
+    },
+    {
+      "name": "larger-roles.png",
+      "sha256": "d59a7f4707aab2227d291a089d48ef0ecab559d727a1cdaa9685bc7d2271b60f"
+    },
+    {
+      "name": "larger-setup.png",
+      "sha256": "c47c3664614bf3c4496125113616f3ca3fcb063103f3380eadb5709bc9cc1bd4"
+    },
+    {
+      "name": "report-final-keyboard.png",
+      "sha256": "c0f3151b57e49864d1941127ac4bffc9752663acb38dd9d27bd2d9c222207bab"
+    },
+    {
+      "name": "report-final-result.png",
+      "sha256": "09d9e695a91e433bd25231f33891d0c42885e27ade77e3f0cb8c935784540b67"
+    },
+    {
+      "name": "report-final-send-keyboard.png",
+      "sha256": "758a95dfe2fc8545f6c91507a6a29711249695b95b620c8b34702ce7c325e0b1"
+    },
+    {
+      "name": "report-larger-keyboard.png",
+      "sha256": "e36f2071a159e9c46ab4e1df7c314587d4dcb11781b492ef373f4c21676f645b"
+    },
+    {
+      "name": "resource-larger-edit-keyboard.png",
+      "sha256": "7c4ed2bb4b57c8507033137b580e5ad1460bb76912f676da3aaaaaae8997a85f"
+    },
+    {
+      "name": "resource-larger-reopen.png",
+      "sha256": "2c44fdc65152f43732ed3feaf96b38a4bb92e9fdb3063e98a8d20b4f0bde064d"
+    },
+    {
+      "name": "resource-larger-save-keyboard.png",
+      "sha256": "ca8cc39b863d7927cacf9ef5ca662f49517b39df901d1eaac9282da003b853d2"
+    },
+    {
+      "name": "resource-larger-saved.png",
+      "sha256": "351db0899ab223337baec88af2a2f89cee80f2897dbf707184561b5a97ef751d"
+    },
+    {
+      "name": "setup-before.png",
+      "sha256": "aa4e5049e3ffb969cb7a91040507e20fcb00df50bfd078015945bc53d2304636"
+    },
+    {
+      "name": "setup-final-back.png",
+      "sha256": "b7ea6757951292c03b897ebb79b307f0bc60e97c7635266d043951847044c0e6"
+    },
+    {
+      "name": "setup-final-index-clear.png",
+      "sha256": "69e0f37c092edd81e25901f13a559c0ce537c8b3468741ec114e4fa4386b02f2"
+    },
+    {
+      "name": "setup-hardware-return.png",
+      "sha256": "dfc89fe862a44cf79746490b03c144f82dfeef56e7bc19fe578d426094316c48"
+    },
+    {
+      "name": "setup-return.png",
+      "sha256": "aa4e5049e3ffb969cb7a91040507e20fcb00df50bfd078015945bc53d2304636"
+    }
+  ]
+}

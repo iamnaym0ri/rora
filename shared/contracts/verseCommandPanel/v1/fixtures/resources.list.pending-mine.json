@@ -1,0 +1,61 @@
+{
+  "contract": "C6-S2-RES-PENDING",
+  "case": "The owner's library: their own PDF waits for a person; a moderator's held upload is not theirs to see.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "pendingMine": [
+      {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "verseId": 91,
+        "recipeInstanceId": null,
+        "resourceType": "pdf",
+        "title": "Held 8",
+        "description": null,
+        "url": null,
+        "visibility": "members",
+        "status": "active",
+        "moderationStatus": "pending",
+        "metadata": {
+          "mediaAdmission": {
+            "state": "pending",
+            "since": "2026-10-25T09:00:00.000Z"
+          }
+        },
+        "createdByUserId": 7,
+        "createdBySubaccountId": 9701,
+        "createdAt": "2026-10-18T09:00:00.000Z",
+        "updatedAt": "2026-10-20T09:00:00.000Z",
+        "archivedAt": null,
+        "deletedAt": null,
+        "managedBy": null,
+        "storage": {
+          "bucket": null,
+          "objectKey": null,
+          "publicUrl": null,
+          "accessMode": "private",
+          "isPrivate": true,
+          "mimeType": "application/pdf",
+          "sizeBytes": 0,
+          "originalFilename": null,
+          "publicSafe": false
+        },
+        "effectiveVisibility": "members",
+        "viewerCanManage": true,
+        "_moderation": {
+          "admission": {
+            "state": "awaiting_review",
+            "since": "2026-10-25T09:00:00.000Z",
+            "reasonCode": "unsupported_media_class"
+          },
+          "review": {
+            "stage": "human"
+          }
+        },
+        "admission": {
+          "state": "queued"
+        }
+      }
+    ]
+  }
+}

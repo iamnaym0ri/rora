@@ -71,12 +71,14 @@ function safeStageAvatar(value, verseId) {
 // (`attachSafeChannelHubAttachmentDescriptors`) rides on the message as a safe
 // descriptor with a UUID id and an available-access flag. It carries no URL,
 // object key, bucket, or hash — access is a separate deliberate call (R4B §9.4).
-function committedAttachmentOf(raw) {
+// A message may carry up to five, in their bound order.
+function committedAttachmentsOf(raw) {
   const list = Array.isArray(raw?.attachments) ? raw.attachments : [];
-  const descriptor = list.find(
-    (a) => UUID_RE.test(String(a?.id || "")) && a?.access?.available === true,
-  );
-  return descriptor ? mapCommittedAttachment(descriptor) : null;
+  return list
+    .filter((a) => UUID_RE.test(String(a?.id || "")) && a?.access?.available === true)
+    .slice(0, 5)
+    .map(mapCommittedAttachment)
+    .filter(Boolean);
 }
 
 function positiveId(value) {
@@ -139,9 +141,31 @@ export function mapChatRuntimeToStage(runtime, { verseId, roomId, channelId, act
     // R4B §9.4: surface the sanctioned committed-attachment descriptor only.
     // Legacy/media chat URLs are never projected here — access is a deliberate
     // authorized call against the committed descriptor's stable id.
-    const attachment = committedAttachmentOf(raw);
-    if (attachment) mapped.attachment = attachment;
+    const attachments = committedAttachmentsOf(raw);
+    if (attachments.length) mapped.attachment = attachments[0];
+    if (attachments.length > 1) mapped.attachments = attachments;
+    const replyToId = messageId(raw?.replyToId);
+    if (replyToId != null) {
+      mapped.replyTo = {
+        messageId: replyToId,
+        name: boundedText(raw?.replyToName, 96),
+        snippet: boundedText(raw?.replyToSnippet, 120),
+      };
+    }
     messages.push(mapped);
+  }
+  // A reply names what it answers from the message itself when it is in view.
+  const byId = new Map(messages.map((message) => [String(message.id), message]));
+  for (const message of messages) {
+    const parent = message.replyTo && byId.get(String(message.replyTo.messageId));
+    if (!parent) continue;
+    message.replyTo = {
+      messageId: message.replyTo.messageId,
+      name: parent.author?.displayName || message.replyTo.name,
+      snippet: parent.safeText
+        ? parent.safeText.slice(0, 120)
+        : parent.attachment ? (parent.attachment.mediaClass === "image" ? "Photo" : parent.attachment.name) : "",
+    };
   }
 
   return {

@@ -24,8 +24,10 @@ export function channelComposerRequirement(kind) {
   };
 }
 
-export function channelComposerRequirementMet({ kind, draftText, attachment } = {}) {
+export function channelComposerRequirementMet({ kind, draftText, attachment, attachments } = {}) {
   const requirement = channelComposerRequirement(kind);
-  if (requirement.key === "image") return attachment?.mediaClass === "image";
+  // A media channel's message is all images, however many it carries.
+  const list = Array.isArray(attachments) && attachments.length ? attachments : attachment ? [attachment] : [];
+  if (requirement.key === "image") return list.length > 0 && list.every((item) => item?.mediaClass === "image");
   return String(draftText || "").trim().length > 0;
 }

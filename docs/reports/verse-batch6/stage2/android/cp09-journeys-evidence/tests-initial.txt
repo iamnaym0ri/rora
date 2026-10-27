@@ -1,0 +1,34 @@
+✔ R4: feature, fresh featured query, unrelated work excluded and response snapshot stable (65.7636ms)
+✔ H2: channel policy/name PATCH changes restricted fresh read; ordinary channel excluded (60.1516ms)
+✖ H3: waiting metric, real client approval/withdraw receipts, fresh grants and preserved history (52.3867ms)
+✔ R5: moderator decision persists, open queue drops it, resolved queue/detail agree (60.4314ms)
+✔ fixture rejects report decision by member without a mutation (46.5859ms)
+✔ fixture rejects report decision by partial_moderation without a mutation (66.5401ms)
+✔ fixture refuses moderator grant authority and does not expose owner list (49.0606ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 507.5919
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-journeys.test.mjs:41:1
+✖ H3: waiting metric, real client approval/withdraw receipts, fresh grants and preserved history (52.3867ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-journeys.test.mjs:47:145)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

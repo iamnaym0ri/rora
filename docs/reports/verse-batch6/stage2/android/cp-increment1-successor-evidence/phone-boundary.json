@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-26T01:17:19.323Z",
+  "proof": "read-only observation, not a preservation/install receipt",
+  "lockReleasedAt": "2026-10-26T01:17:17.410Z",
+  "keyboardShown": false,
+  "forwards": null,
+  "lock": null,
+  "actions": "status and read-only WebView evaluation; no taps, typing, install or real write",
+  "installedProductUnchanged": "3fdf8f52c8d57b1ac1ac8389818982e87aaf1bfd"
+}

@@ -1,0 +1,18 @@
+{
+  "contract": "C6-S2-GOV-ROLES",
+  "case": "Before migration #2: removing a role members hold is refused, nothing written.",
+  "resultState": "unavailable",
+  "status": 503,
+  "body": {
+    "error": "Removing a role that members hold isn't available yet. Nothing was changed.",
+    "code": "ROLE_REMOVAL_UNAVAILABLE",
+    "reason": "holder_clear_requires_upgrade",
+    "roles": [
+      {
+        "id": "helper",
+        "holderCount": 1
+      }
+    ],
+    "traceId": "<trace id>"
+  }
+}

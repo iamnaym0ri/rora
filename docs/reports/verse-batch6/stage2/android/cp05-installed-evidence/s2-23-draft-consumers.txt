@@ -1,0 +1,19 @@
+✔ RC-REC-01 production recovery: own resolved (175.6828ms)
+✔ RC-REC-01 production recovery: own dismissed (65.1314ms)
+✔ RC-REC-01 production recovery: own final different note (46.9941ms)
+✔ RC-REC-01 production recovery: owner final (43.1208ms)
+✔ RC-REC-01 production recovery: other final (36.6656ms)
+✔ RC-REC-01 production recovery: escalation matches (33.4496ms)
+✔ RC-REC-01 production recovery: review matches (29.76ms)
+✔ RC-REC-01 production recovery: escalation different note (36.4066ms)
+✔ RC-REC-01 production recovery: review different note (36.6781ms)
+✔ actor takes precedence when the deciding actor is also the owner; non-final status never attributes (0.7663ms)
+✔ SR-S214-01 exact server refusal is not saved, not an uncertain decision (2.2426ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 927.0259

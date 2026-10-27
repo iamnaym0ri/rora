@@ -1,0 +1,741 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:25:47.136Z",
+  "ok": true,
+  "pid": "26514",
+  "value": {
+    "root": "rd-phone-page",
+    "route": "/verse/broadsheet-0/feed",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "The shape of a quiet morning",
+        "role": null,
+        "width": 284.522216796875,
+        "height": 44,
+        "top": 297.25555419921875,
+        "bottom": 341.25555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 403.75555419921875,
+        "bottom": 447.75555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 2",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 507.9666748046875,
+        "bottom": 551.9666748046875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 591.2166748046875,
+        "bottom": 635.2166748046875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 3",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 695.4277954101562,
+        "bottom": 739.4277954101562,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 778.6777954101562,
+        "bottom": 822.6777954101562,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 4",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 882.888916015625,
+        "bottom": 926.888916015625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 966.138916015625,
+        "bottom": 1010.138916015625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 5",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 1070.3499755859375,
+        "bottom": 1114.3499755859375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 1153.5999755859375,
+        "bottom": 1197.5999755859375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 6",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 1257.8111572265625,
+        "bottom": 1301.8111572265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 1341.0611572265625,
+        "bottom": 1385.0611572265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 7",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 1445.272216796875,
+        "bottom": 1489.272216796875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 1528.522216796875,
+        "bottom": 1572.522216796875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 8",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 1632.7333984375,
+        "bottom": 1676.7333984375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 1715.9833984375,
+        "bottom": 1759.9833984375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 9",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 1820.1944580078125,
+        "bottom": 1864.1944580078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 1903.4444580078125,
+        "bottom": 1947.4444580078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 10",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 2007.6556396484375,
+        "bottom": 2051.6556396484375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 2114.155517578125,
+        "bottom": 2158.155517578125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 11",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 2218.36669921875,
+        "bottom": 2262.36669921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 2324.86669921875,
+        "bottom": 2368.86669921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 12",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 2429.077880859375,
+        "bottom": 2473.077880859375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 2535.577880859375,
+        "bottom": 2579.577880859375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 13",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 2639.7890625,
+        "bottom": 2683.7890625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 2746.2890625,
+        "bottom": 2790.2890625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 14",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 2850.5,
+        "bottom": 2894.5,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 2957,
+        "bottom": 3001,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 15",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 3061.211181640625,
+        "bottom": 3105.211181640625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 3167.711181640625,
+        "bottom": 3211.711181640625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 16",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 3271.92236328125,
+        "bottom": 3315.92236328125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 3378.42236328125,
+        "bottom": 3422.42236328125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 17",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 3482.63330078125,
+        "bottom": 3526.63330078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 3589.13330078125,
+        "bottom": 3633.13330078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 18",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 3693.344482421875,
+        "bottom": 3737.344482421875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 3799.844482421875,
+        "bottom": 3843.844482421875,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "The shape of a quiet morning",
+        "role": null,
+        "width": 284.522216796875,
+        "height": 44,
+        "top": 297.25555419921875,
+        "bottom": 341.25555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 403.75555419921875,
+        "bottom": 447.75555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 2",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 507.9666748046875,
+        "bottom": 551.9666748046875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 591.2166748046875,
+        "bottom": 635.2166748046875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 3",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 695.4277954101562,
+        "bottom": 739.4277954101562,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 778.6777954101562,
+        "bottom": 822.6777954101562,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 4",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 882.888916015625,
+        "bottom": 926.888916015625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 966.138916015625,
+        "bottom": 1010.138916015625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 5",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 1070.3499755859375,
+        "bottom": 1114.3499755859375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 1153.5999755859375,
+        "bottom": 1197.5999755859375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 6",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 1257.8111572265625,
+        "bottom": 1301.8111572265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 1341.0611572265625,
+        "bottom": 1385.0611572265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 7",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 1445.272216796875,
+        "bottom": 1489.272216796875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 1528.522216796875,
+        "bottom": 1572.522216796875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 8",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 1632.7333984375,
+        "bottom": 1676.7333984375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 1715.9833984375,
+        "bottom": 1759.9833984375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 9",
+        "role": null,
+        "width": 205.87777709960938,
+        "height": 44,
+        "top": 1820.1944580078125,
+        "bottom": 1864.1944580078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 1903.4444580078125,
+        "bottom": 1947.4444580078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 10",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 2007.6556396484375,
+        "bottom": 2051.6556396484375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 2114.155517578125,
+        "bottom": 2158.155517578125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 11",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 2218.36669921875,
+        "bottom": 2262.36669921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 2324.86669921875,
+        "bottom": 2368.86669921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 12",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 2429.077880859375,
+        "bottom": 2473.077880859375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 2535.577880859375,
+        "bottom": 2579.577880859375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 13",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 2639.7890625,
+        "bottom": 2683.7890625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 2746.2890625,
+        "bottom": 2790.2890625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 14",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 2850.5,
+        "bottom": 2894.5,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 2957,
+        "bottom": 3001,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 15",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 3061.211181640625,
+        "bottom": 3105.211181640625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 3167.711181640625,
+        "bottom": 3211.711181640625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 16",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 3271.92236328125,
+        "bottom": 3315.92236328125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 3378.42236328125,
+        "bottom": 3422.42236328125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 17",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 3482.63330078125,
+        "bottom": 3526.63330078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 3589.13330078125,
+        "bottom": 3633.13330078125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "A place for thought 18",
+        "role": null,
+        "width": 217.87777709960938,
+        "height": 44,
+        "top": 3693.344482421875,
+        "bottom": 3737.344482421875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "E. Marchetti",
+        "role": null,
+        "width": 64.34444427490234,
+        "height": 44,
+        "top": 3799.844482421875,
+        "bottom": 3843.844482421875,
+        "disabled": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:37:04.392Z",
+  "ok": true,
+  "pid": "19146",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Reports needing you1",
+        "role": null,
+        "width": 348,
+        "height": 79.71111297607422,
+        "top": 325.022216796875,
+        "bottom": 404.7333297729492,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Setup steps left3",
+        "role": null,
+        "width": 348,
+        "height": 79,
+        "top": 404.73333740234375,
+        "bottom": 483.73333740234375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh overview",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 563.2388916015625,
+        "bottom": 607.2388916015625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Publish a new workOpen the work composer to publish an essay, paper, note, or archive record.",
+        "role": null,
+        "width": 348,
+        "height": 100,
+        "top": 940.4833374023438,
+        "bottom": 1040.4833374023438,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resources",
+        "role": null,
+        "width": 348,
+        "height": 52.71111297607422,
+        "top": 1094.9056396484375,
+        "bottom": 1147.6167526245117,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Content and identity",
+        "role": null,
+        "width": 348,
+        "height": 52.71111297607422,
+        "top": 1147.61669921875,
+        "bottom": 1200.3278121948242,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Members",
+        "role": null,
+        "width": 348,
+        "height": 52.71111297607422,
+        "top": 1200.3277587890625,
+        "bottom": 1253.0388717651367,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About",
+        "role": null,
+        "width": 348,
+        "height": 52,
+        "top": 1253.0389404296875,
+        "bottom": 1305.0389404296875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 51.68333435058594,
+        "top": 1455.461181640625,
+        "bottom": 1507.144515991211,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh overview",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 563.2388916015625,
+        "bottom": 607.2388916015625,
+        "disabled": false
+      }
+    ]
+  }
+}

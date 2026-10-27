@@ -1,3 +1,4 @@
+import useCommandOperation from '../../commands/pages/useCommandOperation.js';
 import { useCallback, useMemo, useState } from "react";
 
 import axios from "../../axios.jsx";
@@ -172,7 +173,7 @@ function AttachedService({ service, lifecycle = null, canManage = false }) {
       ) : (
         statements.length === 0 && (
           <div className="v-command-panel-empty" data-role="attached-service-no-results">
-            This service has published nothing for this Verse yet.
+            No results yet.
           </div>
         )
       )}
@@ -222,24 +223,26 @@ const LIFECYCLE_TONE = Object.freeze({
 
 function useServiceLifecycle({ transport, verseId, canManage, reload }) {
   const [pending, setPending] = useState(null);
+  const op = useCommandOperation(`verse:${verseId}:service`);
   const [outcome, setOutcome] = useState(null);
 
   const run = useCallback(async ({ serviceKey, label, action, dataLabels = [] }) => {
-    if (!canManage || pending) return;
+    if (!canManage || pending || op.current()) return;
     const confirmation = CONFIRMED_LIFECYCLE[action];
     if (confirmation && !await confirmDestructive(confirmation, { name: label, dataLabels })) {
-      // A declined confirmation is a real outcome, not silence — the same rule
-      // Phase 0 applies to a cancelled command.
-      setOutcome({ tone: "neutral", message: `No change made to ${label}.` });
       return;
     }
     setPending(`${serviceKey}:${action}`);
     setOutcome(null);
     try {
+      if (!await op.begin({ serviceKey, label, action, body: {} })) throw new Error('unconfirmed');
       const binding = await changeVerseServiceBinding({ transport, verseId, serviceKey, action });
+      if (!op.live()) return;
+      await op.settle();
       setOutcome({ tone: "success", message: `${label} is now ${String(binding.state || action).replaceAll("_", " ")}.` });
       if (typeof reload === "function") await reload();
     } catch (error) {
+      if (error?.status >= 400 && error?.status < 500 || error?.status === 503) await op.settle();
       setOutcome({
         tone: "error",
         message: `${label}: ${error?.message || "that change could not be made."}`,
@@ -248,9 +251,21 @@ function useServiceLifecycle({ transport, verseId, canManage, reload }) {
     } finally {
       setPending(null);
     }
-  }, [canManage, pending, transport, verseId, reload]);
+  }, [canManage, pending, transport, verseId, reload, op]);
 
-  return { run, pending, outcome };
+  const check = async () => {
+    const submission = op.current(); if (!submission || pending) return;
+    setPending('checking');
+    try {
+      const services = await reload();
+      const binding = services?.attached?.find(item => item.serviceKey === submission.serviceKey);
+      const expected = { attach: 'active', resume: 'active', pause: 'paused', detach: 'detached' }[submission.action];
+      if (services?.state === 'ok' && binding?.state === expected) {
+        await op.settle(submission.operationId); setOutcome({ tone: 'success', message: 'The saved add-on state confirms your change.' });
+      } else setOutcome({ tone: 'error', message: 'The previous change is still unconfirmed. Nothing was resent.' });
+    } finally { setPending(null); }
+  };
+  return { run, pending: pending || (op.pending ? 'unconfirmed' : null), outcome, unconfirmed: !!op.pending, check };
 }
 
 function LifecycleButtons({ serviceKey, label, actions, lifecycle, dataLabels = [] }) {
@@ -329,11 +344,11 @@ export function AttachedServicesSection({
     >
       <div className="v-command-panel-insights-subhead">Add-ons</div>
       <div className="v-command-panel-insights-note">
-        Platform services reading this Verse through its outlet, and what each has said. Labels and statements come from each service's own declaration.
+        Optional tools for this Verse. Each tool explains what it reads before you switch it on.
       </div>
       {attached.length === 0 ? (
         <div className="v-command-panel-empty" data-role="services-none-attached">
-          No platform service is attached to this Verse.
+          No add-on is switched on here.
         </div>
       ) : attached.map((service) => (
         <AttachedService
@@ -344,6 +359,7 @@ export function AttachedServicesSection({
         />
       ))}
 
+      {lifecycle.unconfirmed && <button type="button" onClick={lifecycle.check}>Check saved add-on</button>}
       {lifecycle.outcome && (
         <div
           className={`v-command-panel-members-feedback is-${lifecycle.outcome.tone}`}
@@ -401,7 +417,7 @@ export function AttachedServicesSection({
  */
 export function CommandPanelServicesForSection({ section }) {
   const { verseId, verseActor } = useVerse();
-  const servicesState = useVerseServices({ transport: axios, verseId });
+  const servicesState = useVerseServices({ transport: axios, verseId, enabled: can(verseActor, VERSE_CAPABILITY.SERVICES_VIEW) });
   return (
     <AttachedServicesSection
       state={servicesState}

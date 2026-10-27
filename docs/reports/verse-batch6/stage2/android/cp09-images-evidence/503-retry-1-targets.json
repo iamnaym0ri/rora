@@ -1,0 +1,91 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:53:43.990Z",
+  "ok": true,
+  "pid": "20350",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Retry",
+        "role": null,
+        "width": 62.13333511352539,
+        "height": 45.42222213745117,
+        "top": 247.02223205566406,
+        "bottom": 292.44445419311523,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Hero imageUnavailableThe primary image people see when this Verse opens.",
+        "role": null,
+        "width": 324,
+        "height": 127.71111297607422,
+        "top": 369.15557861328125,
+        "bottom": 496.86669158935547,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Background imageUnavailableThe atmospheric image behind the Verse surface.",
+        "role": null,
+        "width": 324,
+        "height": 127.71111297607422,
+        "top": 496.8666687011719,
+        "bottom": 624.5777816772461,
+        "disabled": true
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Verse search imageUnavailableThe image or GIF shown in navbar and Verse Library search results.",
+        "role": null,
+        "width": 324,
+        "height": 127,
+        "top": 624.5778198242188,
+        "bottom": 751.5778198242188,
+        "disabled": true
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Retry",
+        "role": null,
+        "width": 62.13333511352539,
+        "height": 45.42222213745117,
+        "top": 247.02223205566406,
+        "bottom": 292.44445419311523,
+        "disabled": false
+      }
+    ]
+  }
+}

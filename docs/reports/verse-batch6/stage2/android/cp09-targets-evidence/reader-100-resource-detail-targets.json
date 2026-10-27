@@ -1,0 +1,232 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:41:00.627Z",
+  "ok": true,
+  "pid": "19146",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 234.71112060546875,
+        "bottom": 278.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "A",
+        "label": "example.com",
+        "role": null,
+        "width": 348,
+        "height": 20.155555725097656,
+        "top": 407.2778015136719,
+        "bottom": 427.43335723876953,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Attach Verse",
+        "role": "resource-attach-verse",
+        "width": 116.65555572509766,
+        "height": 45.42222213745117,
+        "top": 667.8555908203125,
+        "bottom": 713.2778129577637,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Edit resource",
+        "role": "resource-edit-open",
+        "width": 44,
+        "height": 44,
+        "top": 668.5667114257812,
+        "bottom": 712.5667114257812,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Archive",
+        "role": "resource-archive",
+        "width": 100.1388931274414,
+        "height": 45.42222213745117,
+        "top": 667.8555908203125,
+        "bottom": 713.2778129577637,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove from library",
+        "role": "resource-delete",
+        "width": 191.99444580078125,
+        "height": 45.42222213745117,
+        "top": 725.2777709960938,
+        "bottom": 770.6999931335449,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report resource",
+        "role": "resource-report",
+        "width": 44,
+        "height": 44,
+        "top": 866.7000122070312,
+        "bottom": 910.7000122070312,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "A",
+        "label": "example.com",
+        "role": null,
+        "width": 348,
+        "height": 20.155555725097656,
+        "top": 407.2778015136719,
+        "bottom": 427.43335723876953,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 234.71112060546875,
+        "bottom": 278.71112060546875,
+        "disabled": false
+      },
+      {
+        "tag": "A",
+        "label": "example.com",
+        "role": null,
+        "width": 348,
+        "height": 20.155555725097656,
+        "top": 407.2778015136719,
+        "bottom": 427.43335723876953,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Attach Verse",
+        "role": "resource-attach-verse",
+        "width": 116.65555572509766,
+        "height": 45.42222213745117,
+        "top": 667.8555908203125,
+        "bottom": 713.2778129577637,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Edit resource",
+        "role": "resource-edit-open",
+        "width": 44,
+        "height": 44,
+        "top": 668.5667114257812,
+        "bottom": 712.5667114257812,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Archive",
+        "role": "resource-archive",
+        "width": 100.1388931274414,
+        "height": 45.42222213745117,
+        "top": 667.8555908203125,
+        "bottom": 713.2778129577637,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove from library",
+        "role": "resource-delete",
+        "width": 191.99444580078125,
+        "height": 45.42222213745117,
+        "top": 725.2777709960938,
+        "bottom": 770.6999931335449,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Report resource",
+        "role": "resource-report",
+        "width": 44,
+        "height": 44,
+        "top": 866.7000122070312,
+        "bottom": 910.7000122070312,
+        "disabled": false
+      }
+    ]
+  }
+}

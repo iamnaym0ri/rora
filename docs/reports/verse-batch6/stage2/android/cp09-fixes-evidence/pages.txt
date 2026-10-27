@@ -1,0 +1,7 @@
+{"page":"Overview","controls":12,"below44":1,"below48":4}
+{"page":"Insights","controls":5,"below44":1,"below48":5}
+{"page":"Health","controls":5,"below44":1,"below48":5}
+{"page":"Activity","controls":5,"below44":1,"below48":4}
+{"page":"Members","controls":10,"below44":1,"below48":6}
+{"page":"Setup","controls":10,"below44":1,"below48":4}
+{"page":"About","controls":3,"below44":1,"below48":3}

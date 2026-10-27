@@ -1,0 +1,161 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:53:07.578Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Expires in (days)",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 45.42222213745117,
+        "top": 366.4222412109375,
+        "bottom": 411.8444633483887,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create invite",
+        "role": "control-surface-submit",
+        "width": 135.6444549560547,
+        "height": 45.42222213745117,
+        "top": 458.5555725097656,
+        "bottom": 503.9777946472168,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "control-surface-shown-value",
+        "width": 314.5777893066406,
+        "height": 44,
+        "top": 560.7777709960938,
+        "bottom": 604.7777709960938,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Copy",
+        "role": "control-surface-copy",
+        "width": 54.227779388427734,
+        "height": 44,
+        "top": 604.7777709960938,
+        "bottom": 648.7777709960938,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Expires in (days)",
+        "role": "control-surface-field",
+        "width": 318.5777893066406,
+        "height": 45.42222213745117,
+        "top": 366.4222412109375,
+        "bottom": 411.8444633483887,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create invite",
+        "role": "control-surface-submit",
+        "width": 135.6444549560547,
+        "height": 45.42222213745117,
+        "top": 458.5555725097656,
+        "bottom": 503.9777946472168,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "control-surface-shown-value",
+        "width": 314.5777893066406,
+        "height": 44,
+        "top": 560.7777709960938,
+        "bottom": 604.7777709960938,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Copy",
+        "role": "control-surface-copy",
+        "width": 54.227779388427734,
+        "height": 44,
+        "top": 604.7777709960938,
+        "bottom": 648.7777709960938,
+        "disabled": false
+      }
+    ]
+  }
+}

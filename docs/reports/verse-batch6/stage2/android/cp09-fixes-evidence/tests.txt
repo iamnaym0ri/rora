@@ -1,0 +1,19 @@
+✔ Setup launches an editor with a return origin; returning restores the task and consumes that origin (148.1605ms)
+✔ Resource Back returns to Setup without a library stop (29.5343ms)
+✔ Resource Back leaves edit for detail (23.0994ms)
+✔ Resource Back preserves pending/draft guards (busy=true, dirty=false) (18.7744ms)
+✔ Resource Back preserves pending/draft guards (busy=false, dirty=true) (14.6481ms)
+✔ Resource Back preserves pending/draft guards (busy=false, dirty=false) (11.9205ms)
+✔ S2-28 CHANNEL_FIELD_INVALID is a refusal with the server reason, never saved (0.6211ms)
+✔ S2-28 declared kind values and default stay in the server vocabulary (0.2253ms)
+✔ S2-28 declared writePolicy values and default stay in the server vocabulary (0.242ms)
+✔ S2-28 declared readPolicy values and default stay in the server vocabulary (0.189ms)
+✔ S2-28 declared postingMode values and default stay in the server vocabulary (0.0972ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 596.3891

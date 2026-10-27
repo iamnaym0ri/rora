@@ -1,0 +1,21 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:58:36.128Z",
+  "ok": true,
+  "pid": "20350",
+  "value": {
+    "route": "/verse/71",
+    "active": "<button type=\"button\" class=\"cp-task-row\"><span class=\"cp-task-row-content\"><span class=\"cp-task-row-label\">Archive Fixture community</span></span><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-right\" aria-hidden=\"true\"><path d=\"m9 18 6-",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nDanger zone\n\nArchive hides a Verse from active lists and stops people entering it. Content, members and design are kept for Restore.\n\nThis Verse\nArchive Fixture community\nRestore an archived Verse\n\nNo archived Verses.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/archived",
+        "body": {}
+      }
+    ],
+    "overflow": false
+  }
+}

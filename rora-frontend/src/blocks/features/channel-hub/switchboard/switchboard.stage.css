@@ -362,6 +362,19 @@
   letter-spacing: 0.04em; text-transform: uppercase; color: var(--sbw-text-mute);
   padding: 3px 6px; border: 1px solid var(--sbw-line); border-radius: 4px;
 }
+.sbw-attach-strip { display: flex; flex-direction: column; min-width: 0; }
+/* Several images in one message: a two-column grid of squares (Main's). */
+.sbw-msg-media-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px;
+  width: min(100%, 360px); margin-top: 6px; border-radius: 10px; overflow: hidden;
+}
+.sbw-msg-media-grid > .sbw-msg-media { width: 100%; min-width: 0; max-width: none; aspect-ratio: 1; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; }
+.sbw-msg-media-grid > .sbw-msg-media-image img { display: block; width: 100%; height: 100%; max-height: none; object-fit: cover; }
+.sbw-attach-chip-thumb {
+  flex-shrink: 0; display: block; width: 40px; height: 40px; overflow: hidden;
+  border: 1px solid var(--sbw-line); border-radius: 6px; background: var(--sbw-panel);
+}
+.sbw-attach-chip-thumb > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sbw-attach-chip-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .sbw-attach-chip-name {
   font-size: 12.5px; color: var(--sbw-text); font-weight: 500;
@@ -490,4 +503,27 @@ button.sbw-msg-media-file { cursor: pointer; }
 /* R4B cert fixes: failure message live-region wrapper (Retry sits outside it) */
 /* and the local attachment-rejection note.                                    */
 .sbw-composer-failed-msg { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* A reply names what it answers, above its words; the composer says what the
+ * next message will answer until it is sent or cancelled. Two classes on the
+ * buttons, for the reason given at the composer's round controls. */
+.sbw-msg-body .sbw-msg-reply {
+  display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; margin: 1px 0 3px; padding: 2px 8px 2px 7px;
+  border: 0; border-left: 2px solid var(--sbw-line-strong); border-radius: 0 6px 6px 0; background: transparent;
+  color: var(--sbw-text-faint); font: 500 11.5px/1.35 var(--sbw-font-ui); text-align: left; cursor: pointer;
+}
+.sbw-msg-body .sbw-msg-reply > svg { flex: none; }
+.sbw-msg-reply-name { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sbw-text-dim); font-weight: 600; }
+.sbw-msg-reply-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbw-composer-reply {
+  display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0 0 8px; padding: 4px 4px 4px 12px;
+  border: 1px solid var(--sbw-line); border-radius: 12px; background: var(--sbw-panel); color: var(--sbw-text-dim);
+}
+.sbw-composer-reply > svg { flex: none; }
+.sbw-composer-reply-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sbw-composer-reply-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sbw-text); font: 600 12px/1.3 var(--sbw-font-ui); }
+.sbw-composer-reply-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 1.3; }
+.sbw-composer-reply .sbw-composer-reply-cancel {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--sbw-text-dim); cursor: pointer;
+}
 .sbw-composer-attach-reject { margin: 6px 0 0; font-size: 11.5px; color: var(--sbw-danger); }

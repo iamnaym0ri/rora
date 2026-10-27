@@ -1,0 +1,31 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:53:57.855Z",
+  "ok": true,
+  "pid": "20350",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_1_\" tabindex=\"-1\">Hero image</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nHero image\nReplace image\nSave position\nImage position\nHorizontal (50%)\nVertical (50%)\nPreview\nDrag the image or use the position controls, then save.\nFixture community\nDrag to position\nVerse search preview\nNavbar + Verse Library\nFixture community",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ],
+    "overflow": false
+  }
+}

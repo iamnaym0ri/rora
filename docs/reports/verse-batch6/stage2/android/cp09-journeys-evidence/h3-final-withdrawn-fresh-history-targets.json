@@ -1,0 +1,101 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:20:37.389Z",
+  "ok": true,
+  "pid": "26514",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "ROpen moderation queue0modLive queue: review, resolve, dismiss, escalate.",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 71.22222137451172,
+        "top": 816.2666625976562,
+        "bottom": 887.488883972168,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReview restricted channelsownerChannels whose reading or posting is limited to owners or moderators.",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 88.02222442626953,
+        "top": 895.4888916015625,
+        "bottom": 983.511116027832,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this channel",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 991.5111083984375,
+        "bottom": 1040.9333305358887,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this verse",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 1048.933349609375,
+        "bottom": 1098.3555717468262,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,811 @@
+[
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')==='Verse Hub' && e.getBoundingClientRect().width)",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:40:43.457Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 540,
+      "y": 2107,
+      "css": {
+        "x": 192,
+        "y": 749,
+        "w": 46,
+        "h": 46
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Verse Hub"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('button')].find(e=>e.textContent==='Owned')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:41:02.969Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 665,
+      "y": 354,
+      "css": {
+        "x": 236,
+        "y": 126,
+        "w": 89,
+        "h": 34
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Owned"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "document.querySelector('.main-verses-mobile-enter')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:41:25.034Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 216,
+      "y": 1131,
+      "css": {
+        "x": 77,
+        "y": 402,
+        "w": 104,
+        "h": 34
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Preview"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('button')].find(e=>e.textContent==='Enter')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:41:32.319Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 336,
+      "y": 1678,
+      "css": {
+        "x": 119,
+        "y": 597,
+        "w": 122,
+        "h": 42
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Enter"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')==='Open Verse menu')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:41:48.800Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 984,
+      "y": 180,
+      "css": {
+        "x": 350,
+        "y": 64,
+        "w": 44,
+        "h": 44
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Open Verse menu"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "eval",
+      "({view:{h:innerHeight,vh:visualViewport.height},exit:document.querySelector('.v-command-panel-index-exit')?.getBoundingClientRect().toJSON(),scroll:[...document.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+20&&getComputedStyle(e).overflowY==='auto').map(e=>({c:e.className,top:e.scrollTop,h:e.clientHeight,sh:e.scrollHeight,r:e.getBoundingClientRect().toJSON()}))})"
+    ],
+    "evidence": "js-inspection",
+    "at": "2026-10-26T06:41:58.862Z",
+    "ok": true,
+    "pid": "13076",
+    "value": {
+      "view": {
+        "h": 832,
+        "vh": 832
+      },
+      "exit": {
+        "x": 12,
+        "y": 828.7111206054688,
+        "width": 360,
+        "height": 56,
+        "top": 828.7111206054688,
+        "right": 372,
+        "bottom": 884.7111206054688,
+        "left": 12
+      },
+      "scroll": [
+        {
+          "c": "v-command-panel-section-nav",
+          "top": 0,
+          "h": 639,
+          "sh": 752,
+          "r": {
+            "x": 0,
+            "y": 144.71112060546875,
+            "width": 384,
+            "height": 639.2888793945312,
+            "top": 144.71112060546875,
+            "right": 384,
+            "bottom": 784,
+            "left": 0
+          }
+        },
+        {
+          "c": "rd-scroll",
+          "top": 0,
+          "h": 632,
+          "sh": 1315,
+          "r": {
+            "x": 0,
+            "y": 152,
+            "width": 384,
+            "height": 632,
+            "top": 152,
+            "right": 384,
+            "bottom": 784,
+            "left": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "args": [
+      "swipe",
+      "540",
+      "1800",
+      "540",
+      "1000",
+      "400",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native",
+    "at": "2026-10-26T06:42:14.411Z",
+    "ok": true,
+    "action": "swipe",
+    "from": [
+      540,
+      1800
+    ],
+    "to": [
+      540,
+      1000
+    ],
+    "ms": 300,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "eval",
+      "({exit:document.querySelector('.v-command-panel-index-exit')?.getBoundingClientRect().toJSON(),panel:document.querySelector('.v-command-panel-section-nav')?.getBoundingClientRect().toJSON(),scroll:document.querySelector('.v-command-panel-section-nav')?.scrollTop,padding:getComputedStyle(document.querySelector('.v-command-panel-section-nav')).paddingBottom,keyboard:document.documentElement.dataset.keyboard})"
+    ],
+    "evidence": "js-inspection",
+    "at": "2026-10-26T06:42:16.801Z",
+    "ok": true,
+    "pid": "13076",
+    "value": {
+      "exit": {
+        "x": 12,
+        "y": 716,
+        "width": 360,
+        "height": 56,
+        "top": 716,
+        "right": 372,
+        "bottom": 772,
+        "left": 12
+      },
+      "panel": {
+        "x": 0,
+        "y": 144.71112060546875,
+        "width": 384,
+        "height": 639.2888793945312,
+        "top": 144.71112060546875,
+        "right": 384,
+        "bottom": 784,
+        "left": 0
+      },
+      "scroll": 112.71111297607422,
+      "padding": "12px"
+    }
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('button')].find(e=>e.textContent==='Content and identity')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:42:18.134Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 540,
+      "y": 878,
+      "css": {
+        "x": 192,
+        "y": 312,
+        "w": 360,
+        "h": 56
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Content and identity"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('.v-command-panel button')].find(e=>e.textContent.startsWith('Edit archive identity'))",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:42:40.886Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 540,
+      "y": 1940,
+      "css": {
+        "x": 192,
+        "y": 690,
+        "w": 348,
+        "h": 101
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Edit archive identityEdit the archive display name and descr"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "document.querySelector('input.rd-cinput')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:43:02.144Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 540,
+      "y": 728,
+      "css": {
+        "x": 192,
+        "y": 259,
+        "w": 347,
+        "h": 45
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "input",
+      "label": ""
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "eval",
+      "({view:{h:innerHeight,vh:visualViewport.height},field:{rect:document.activeElement.getBoundingClientRect().toJSON(),outline:getComputedStyle(document.activeElement).outline,border:getComputedStyle(document.activeElement).border,shadow:getComputedStyle(document.activeElement).boxShadow},dialogs:[...document.querySelectorAll('[role=dialog]')].map(e=>({a:e.getAttribute('aria-label'),r:e.getBoundingClientRect().toJSON()}))})"
+    ],
+    "evidence": "js-inspection",
+    "at": "2026-10-26T06:43:04.260Z",
+    "ok": true,
+    "pid": "13076",
+    "value": {
+      "view": {
+        "h": 832,
+        "vh": 832
+      },
+      "field": {
+        "rect": {
+          "x": 18.711111068725586,
+          "y": 236.3944549560547,
+          "width": 346.5777893066406,
+          "height": 44.844444274902344,
+          "top": 236.3944549560547,
+          "right": 365.2889003753662,
+          "bottom": 281.23889923095703,
+          "left": 18.711111068725586
+        },
+        "outline": "rgb(239, 220, 174) solid 1.77778px",
+        "border": "0.711111px solid rgb(194, 163, 94)",
+        "shadow": "rgba(232, 234, 240, 0.16) 0px 0px 0px 3px"
+      },
+      "dialogs": [
+        {
+          "a": null,
+          "r": {
+            "x": 0,
+            "y": 36,
+            "width": 384,
+            "height": 438,
+            "top": 36,
+            "right": 384,
+            "bottom": 474,
+            "left": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "args": [
+      "key",
+      "BACK",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native",
+    "at": "2026-10-26T06:43:14.502Z",
+    "ok": true,
+    "action": "key",
+    "key": "BACK",
+    "code": 4,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "screen": {
+      "awake": true,
+      "keyguard": false,
+      "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+      "keyboardShown": false,
+      "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+    }
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')==='Close Edit archive identity')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:43:38.509Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 966,
+      "y": 633,
+      "css": {
+        "x": 343,
+        "y": 225,
+        "w": 44,
+        "h": 44
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Close Edit archive identity"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')==='Open Verse menu')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:43:39.823Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 984,
+      "y": 180,
+      "css": {
+        "x": 350,
+        "y": 64,
+        "w": 44,
+        "h": 44
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Open Verse menu"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('.v-command-panel button')].find(e=>e.textContent==='Resources')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:43:50.891Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 540,
+      "y": 1026,
+      "css": {
+        "x": 192,
+        "y": 365,
+        "w": 360,
+        "h": 56
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Resources"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('.v-command-panel input')].find(e=>e.placeholder==='Search resources...')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:44:11.933Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 572,
+      "y": 677,
+      "css": {
+        "x": 203,
+        "y": 241,
+        "w": 302,
+        "h": 39
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "input",
+      "label": ""
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "eval",
+      "({view:{h:innerHeight,vh:visualViewport.height},field:{r:document.activeElement.getBoundingClientRect().toJSON(),outline:getComputedStyle(document.activeElement).outline,shadow:getComputedStyle(document.activeElement).boxShadow},panels:[...document.querySelectorAll('[class*=command-panel]')].filter(e=>e.clientHeight>200&&e.getBoundingClientRect().width).map(e=>({c:e.className,r:e.getBoundingClientRect().toJSON(),overflow:getComputedStyle(e).overflowY})).slice(0,6)})"
+    ],
+    "evidence": "js-inspection",
+    "at": "2026-10-26T06:44:14.193Z",
+    "ok": true,
+    "pid": "13076",
+    "value": {
+      "view": {
+        "h": 832,
+        "vh": 832
+      },
+      "field": {
+        "r": {
+          "x": 52.650001525878906,
+          "y": 221.42222595214844,
+          "width": 301.6388854980469,
+          "height": 38.57777786254883,
+          "top": 221.42222595214844,
+          "right": 354.2888870239258,
+          "bottom": 260.00000381469727,
+          "left": 52.650001525878906
+        },
+        "outline": "rgb(239, 220, 174) solid 1.77778px",
+        "shadow": "color(srgb 0.937255 0.862745 0.682353 / 0.26) 0px 0px 0px 4px"
+      },
+      "panels": [
+        {
+          "c": "v-overlay-panel v-overlay-panel--command-panel",
+          "r": {
+            "x": 0,
+            "y": 36,
+            "width": 384,
+            "height": 438,
+            "top": 36,
+            "right": 384,
+            "bottom": 474,
+            "left": 0
+          },
+          "overflow": "hidden"
+        },
+        {
+          "c": "v-command-panel v-command-panel--admin",
+          "r": {
+            "x": 0,
+            "y": 36,
+            "width": 384,
+            "height": 438,
+            "top": 36,
+            "right": 384,
+            "bottom": 474,
+            "left": 0
+          },
+          "overflow": "hidden"
+        },
+        {
+          "c": "v-command-panel-body",
+          "r": {
+            "x": 0,
+            "y": 144.71112060546875,
+            "width": 384,
+            "height": 329.2889099121094,
+            "top": 144.71112060546875,
+            "right": 384,
+            "bottom": 474.0000305175781,
+            "left": 0
+          },
+          "overflow": "hidden"
+        },
+        {
+          "c": "v-command-panel-content",
+          "r": {
+            "x": 0,
+            "y": 144.71112060546875,
+            "width": 384,
+            "height": 329.2889099121094,
+            "top": 144.71112060546875,
+            "right": 384,
+            "bottom": 474.0000305175781,
+            "left": 0
+          },
+          "overflow": "auto"
+        },
+        {
+          "c": "v-command-panel-resources",
+          "r": {
+            "x": 18,
+            "y": 208.71112060546875,
+            "width": 348,
+            "height": 849.2222290039062,
+            "top": 208.71112060546875,
+            "right": 366,
+            "bottom": 1057.933349609375,
+            "left": 18
+          },
+          "overflow": "visible"
+        },
+        {
+          "c": "v-command-panel-resources-layout",
+          "r": {
+            "x": 18,
+            "y": 570.3110961914062,
+            "width": 348,
+            "height": 475.6222229003906,
+            "top": 570.3110961914062,
+            "right": 366,
+            "bottom": 1045.9333190917969,
+            "left": 18
+          },
+          "overflow": "visible"
+        }
+      ]
+    }
+  },
+  {
+    "args": [
+      "key",
+      "BACK",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native",
+    "at": "2026-10-26T06:44:15.711Z",
+    "ok": true,
+    "action": "key",
+    "key": "BACK",
+    "code": 4,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "screen": {
+      "awake": true,
+      "keyguard": false,
+      "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+      "keyboardShown": false,
+      "ime": "com.samsung.android.honeyboard/.service.HoneyBoardService"
+    }
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('.v-command-panel button')].find(e=>e.getAttribute('aria-label')==='Back to Command Panel')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:44:42.573Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 96,
+      "y": 180,
+      "css": {
+        "x": 34,
+        "y": 64,
+        "w": 44,
+        "h": 44
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Back to Command Panel"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "eval",
+      "({exit:document.querySelector('.v-command-panel-index-exit')?.getBoundingClientRect().toJSON(),panel:document.querySelector('.v-command-panel-section-nav')?.getBoundingClientRect().toJSON()})"
+    ],
+    "evidence": "js-inspection",
+    "at": "2026-10-26T06:44:43.336Z",
+    "ok": true,
+    "pid": "13076",
+    "value": {
+      "exit": {
+        "x": 12,
+        "y": 828.7111206054688,
+        "width": 360,
+        "height": 56,
+        "top": 828.7111206054688,
+        "right": 372,
+        "bottom": 884.7111206054688,
+        "left": 12
+      },
+      "panel": {
+        "x": 0,
+        "y": 144.71112060546875,
+        "width": 384,
+        "height": 639.2888793945312,
+        "top": 144.71112060546875,
+        "right": 384,
+        "bottom": 784,
+        "left": 0
+      }
+    }
+  },
+  {
+    "args": [
+      "swipe",
+      "540",
+      "1800",
+      "540",
+      "1000",
+      "400",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native",
+    "at": "2026-10-26T06:44:54.856Z",
+    "ok": true,
+    "action": "swipe",
+    "from": [
+      540,
+      1800
+    ],
+    "to": [
+      540,
+      1000
+    ],
+    "ms": 300,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "document.querySelector('.v-command-panel-index-exit')",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:44:56.089Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 540,
+      "y": 2093,
+      "css": {
+        "x": 192,
+        "y": 744,
+        "w": 360,
+        "h": 56
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Exit Verse"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  {
+    "args": [
+      "web",
+      "tap",
+      "[...document.querySelectorAll('button')].find(e=>e.getAttribute('aria-label')==='Profile'&&e.getBoundingClientRect().width)",
+      "--as",
+      "android-managed VERSE-B6S2 android-mvoujt7s-vvmjw-a2"
+    ],
+    "evidence": "native-js-located",
+    "at": "2026-10-26T06:45:11.593Z",
+    "ok": true,
+    "action": "tap",
+    "element": {
+      "x": 926,
+      "y": 2107,
+      "css": {
+        "x": 329,
+        "y": 749,
+        "w": 42,
+        "h": 42
+      },
+      "visible": true,
+      "onTop": true,
+      "tag": "button",
+      "label": "Profile"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  }
+]

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+// Migration #4 (iMac SR-EE2-02): report decisions go through one database function.
+import { withReportDecisionRpc } from "./helpers/reportDecisionRpc.mjs";
 
 // VERSE RESOURCES R4 — resource moderation + reporting contract.
 //
@@ -87,7 +89,7 @@ function makeDb(handler) {
       return Promise.resolve(handler(call)).then(resolve, reject);
     }
   }
-  return { calls, from(table) { return new Query(table); } };
+  return withReportDecisionRpc({ calls, from(table) { return new Query(table); } });
 }
 
 // A verse-scoped verse_resources read: returns the row only when BOTH the id and

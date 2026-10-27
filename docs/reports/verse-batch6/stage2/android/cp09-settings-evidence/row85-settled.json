@@ -1,0 +1,34 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:39:04.905Z",
+  "ok": true,
+  "pid": "27171",
+  "value": {
+    "route": "/verse/71",
+    "active": "<body>\n    <div id=\"root\"><div class=\"cp-review-controls\"><details><summary>CP-05 isolated fixture</summary><button>resources</button><button>appearance</button><button>lifecycle</button><button>services</button><button>member</button><button>Quiet refresh</button><a href=\"?reset=1&amp;page=overview\">CP06/07</a><a href=\"?reset=1&amp;\" style=\"display: inline-block; padding: 12px;\">Reader</a><a href",
+    "vh": 832,
+    "outer": 38.75555419921875,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nYour Verse profile\n\nThe identity attached to your membership in this space.\n\nYour account\nMEMBERSHIP\nActive\nROLE\nMember\nPROFILE\nThis Verse only\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nF\nFixture community\nShared Verse\nYour access\n\nWhat your current Verse role allows you to do.\n\nMember\n4 permissions available\nSee the member roster\nRead Verse resources\nPost in Verse chat\nReport content\nMembership controls\n\nReport a concern or manage your place in this Verse.\n\nLeave this Verse\nDeactivate your membership and return to your Verse list.\nLeave this Verse\n\nLeaving deactivates this membership. Rejoin within 30 days to restore the subaccount before its retained data is removed.\n\nYou have already left this Verse.\n\nReturn to your Verses",
+    "requests": [
+      {
+        "method": "post",
+        "url": "/rora/main/verses/leave",
+        "body": {
+          "verseKey": "reader",
+          "verseId": 71,
+          "reason": "left_from_command_panel"
+        }
+      },
+      {
+        "method": "post",
+        "url": "/rora/main/verses/leave",
+        "body": {
+          "verseKey": "reader",
+          "verseId": 71,
+          "reason": "left_from_command_panel"
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

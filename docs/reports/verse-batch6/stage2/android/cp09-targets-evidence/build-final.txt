@@ -1,0 +1,135 @@
+BUILD worktree=C:/rw/main-b4 head=96b873335672 dirtySrcFiles=0 tag=cp09-targets-final
+
+> rora-frontend@0.0.0 build:mobile
+> node scripts/mobile/build.mjs
+
+
+> backend-logic@1.0.0 test:command-panel-phase2
+> node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs
+
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Sheet elimination census — 13 registered, 8 removed, 0 still to move (none), 10 retained for the Verse runtime
+PASS all seven catalog recipes satisfy declared section and control supply
+PASS every recipe declares the four Phase 2 structured value kinds
+PASS declared-but-unsupplied sections fail the build gate
+PASS a hypothetical eighth recipe configures a working panel without panel edits
+PASS a synthetic eighth recipe declares a working control surface with no panel edits
+PASS the frontend preserves request filters and scopes each surface to referenced sources
+PASS Channel Hub declares selectable room and nested channel targets
+PASS Channel Hub editor commands remain selectable without a route target
+PASS a control declaring a section makes that section embedded for that recipe only
+PASS a control surface naming something that does not exist fails the build
+PASS the declared confirmation vocabulary matches the panel's catalogue exactly
+PASS pre-v2 manifests keep platform scopes and their declared account adapter
+PASS section resolution fails closed without actor and insider facts
+PASS the full certification matrix remains 3,024 generated / 1,008 mountable
+PASS retired recipes remain covered by the same supply gate
+PASS the frozen role-gated capability worklist is empty
+PASS schema rejects an unsafe declared attachment endpoint
+PASS declared attachment transports preserve both live routes
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+vite v6.4.3 building for native-trial...
+
+/fonts/rora-fonts.css doesn't exist at build time, it will remain unchanged to be resolved at runtime
+transforming...
+✓ 2889 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-mobile/index.html                                          1.52 kB │ gzip:     0.82 kB
+dist-mobile/assets/1-C5gXzlRd.png                               7.16 kB
+dist-mobile/assets/star-Dh0mySMb.png                            7.84 kB
+dist-mobile/assets/tiktok-CcPZyqEj.png                         13.98 kB
+dist-mobile/assets/RoraSM-BKTRAio9.png                         30.78 kB
+dist-mobile/assets/messages-pOMm6UA2.png                      413.90 kB
+dist-mobile/assets/feed-msBbOH2-.png                          630.89 kB
+dist-mobile/assets/overview-BaVPC4ei.png                      635.67 kB
+dist-mobile/assets/profile-D4f79lfP.png                     1,472.38 kB
+dist-mobile/assets/verses-6fkRDvQJ.png                      1,631.91 kB
+dist-mobile/assets/DesignStudioRuntime-s-_s0vOR.css            46.71 kB │ gzip:     8.68 kB
+dist-mobile/assets/index-CvOsN3oP.css                       2,462.41 kB │ gzip:   378.44 kB
+dist-mobile/assets/inherit.reset.v1-DsxXADiu.js                 0.10 kB │ gzip:     0.11 kB
+dist-mobile/assets/typography.weight.v1-BNqHyYkG.js             0.15 kB │ gzip:     0.14 kB
+dist-mobile/assets/typography.family.v1-DmTaCcRL.js             0.16 kB │ gzip:     0.14 kB
+dist-mobile/assets/shadow.preset.v1-Bh_u5fj4.js                 0.18 kB │ gzip:     0.17 kB
+dist-mobile/assets/resource.image.v1-CDYZhuR_.js                0.18 kB │ gzip:     0.16 kB
+dist-mobile/assets/enum.select.v1-DZPnVTcH.js                   0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/color.solid.v1-Bvu3LrtT.js                   0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/length.range.v1-DlefGuPC.js                  0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/number.range.v1-Cw-qjgSE.js                  0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/radius.range.v1-12sli2UA.js                  0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/boolean.toggle.v1-XKAOo1UP.js                0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/color.palette.v1-CLd8Hw3H.js                 0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/enum.segmented.v1-BjIDVebg.js                0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/spacing.range.v1-ac0KIUHE.js                 0.26 kB │ gzip:     0.20 kB
+dist-mobile/assets/seriesPreview-CyfENDii.js                    0.27 kB │ gzip:     0.21 kB
+dist-mobile/assets/artistPreview-DsUfg-hX.js                    0.27 kB │ gzip:     0.21 kB
+dist-mobile/assets/composerPreview-D_iZpsey.js                  0.27 kB │ gzip:     0.22 kB
+dist-mobile/assets/homeRailPreview-BXwjftMH.js                  0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/workPlatePreview-wDWta--6.js                 0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/compositionPreview-DWEmefkl.js               0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/wallCanvasPreview-D9LFjUa7.js                0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/compositionSurfacePreview-BXV2ge03.js        0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/railSectionsPreview-DcICH_fg.js              0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/worksHeadingPreview-BedIGhFI.js              0.28 kB │ gzip:     0.22 kB
+dist-mobile/assets/showcaseShellPreview-ebjjPjKF.js             0.29 kB │ gzip:     0.22 kB
+dist-mobile/assets/verseIdentityPreview-B3U7rRWR.js             0.29 kB │ gzip:     0.22 kB
+dist-mobile/assets/workDiscussionPreview-ByPPKHJA.js            0.29 kB │ gzip:     0.22 kB
+dist-mobile/assets/studioMaterialsPreview-BUB7YFdt.js           0.29 kB │ gzip:     0.22 kB
+dist-mobile/assets/featuringHeadingPreview-C9YGTq88.js          0.29 kB │ gzip:     0.22 kB
+dist-mobile/assets/workDetailStoryPreview-BnYM-Bog.js           0.29 kB │ gzip:     0.22 kB
+dist-mobile/assets/readerShellPreview-a2VTSdqu.js               0.30 kB │ gzip:     0.23 kB
+dist-mobile/assets/floorPreview-CXIAXrdM.js                     0.30 kB │ gzip:     0.23 kB
+dist-mobile/assets/stagePreview-CN106SFx.js                     0.30 kB │ gzip:     0.23 kB
+dist-mobile/assets/composerPreview-yw8P0OOT.js                  0.30 kB │ gzip:     0.23 kB
+dist-mobile/assets/compositionPreview-C9PeE5dj.js               0.30 kB │ gzip:     0.23 kB
+dist-mobile/assets/verseShellPreview-DUkx8FBy.js                0.31 kB │ gzip:     0.23 kB
+dist-mobile/assets/domainMastPreview-Dhtm2K1b.js                0.31 kB │ gzip:     0.23 kB
+dist-mobile/assets/channelNodePreview-CRmvH0gO.js               0.31 kB │ gzip:     0.23 kB
+dist-mobile/assets/contextPanePreview-B13i3oFu.js               0.31 kB │ gzip:     0.23 kB
+dist-mobile/assets/profileOverlayPreview-Bd3dAWC-.js            0.31 kB │ gzip:     0.24 kB
+dist-mobile/assets/readerMastPreview-16u48sRz.js                0.39 kB │ gzip:     0.29 kB
+dist-mobile/assets/readerTopicRailPreview-AONQKq--.js           0.39 kB │ gzip:     0.30 kB
+dist-mobile/assets/readerDiscussionPreview-BC-sIVM5.js          0.39 kB │ gzip:     0.29 kB
+dist-mobile/assets/readerCuratorPreview-CCZySOcs.js             0.40 kB │ gzip:     0.30 kB
+dist-mobile/assets/readerFeaturedPreview-BoAb_ZSK.js            0.40 kB │ gzip:     0.30 kB
+dist-mobile/assets/readerWorksPreview-C9SEwzCs.js               0.41 kB │ gzip:     0.30 kB
+dist-mobile/assets/readerIdentityPreview-CuUEu57B.js            0.50 kB │ gzip:     0.34 kB
+dist-mobile/assets/rangeControls-DgVvdQDB.js                    0.69 kB │ gzip:     0.36 kB
+dist-mobile/assets/readerCompositionPreview-CD1ljfpf.js         0.78 kB │ gzip:     0.44 kB
+dist-mobile/assets/enumControls-cRt-lv5s.js                     0.98 kB │ gzip:     0.46 kB
+dist-mobile/assets/colorControls-B01Jwq_p.js                    1.53 kB │ gzip:     0.83 kB
+dist-mobile/assets/typographyControls-CJCSMye1.js               1.68 kB │ gzip:     0.87 kB
+dist-mobile/assets/controlPrimitives-CzWdvOhy.js                3.15 kB │ gzip:     1.36 kB
+dist-mobile/assets/showcasePreviewPrimitives-DalJrYzC.js        5.22 kB │ gzip:     1.77 kB
+dist-mobile/assets/paint.surface.v1-DK2LtWwp.js                 6.45 kB │ gzip:     2.64 kB
+dist-mobile/assets/channelHubPreviewPrimitives-DocHh9fd.js      8.32 kB │ gzip:     2.51 kB
+dist-mobile/assets/readerPreviewPrimitives-BUdRSzHE.js         12.02 kB │ gzip:     3.55 kB
+dist-mobile/assets/DraftPreviewRoute-6x7JZPmx.js               15.30 kB │ gzip:     5.46 kB
+dist-mobile/assets/DesignStudioRuntime-DA5JTdZa.js            209.37 kB │ gzip:    59.61 kB
+dist-mobile/assets/vendor-CZEX1ts1.js                         894.26 kB │ gzip:   250.96 kB
+dist-mobile/assets/index-tOrbcm-u.js                        4,672.33 kB │ gzip: 1,280.05 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 14.54s
+Private-data-plane bundle assertion passed: 67 text assets, 8415729 bytes, 0 forbidden findings.
+(node:26508) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+√ Copying web assets from dist-mobile to android\app\src\main\assets\public in 177.30ms
+√ Creating capacitor.config.json in android\app\src\main\assets in 1.19ms
+√ copy android in 221.82ms
+√ Updating Android plugins in 11.09ms
+[info] Found 6 Capacitor plugins for android:
+       @capacitor/app@8.1.1
+       @capacitor/browser@8.0.4
+       @capacitor/camera@8.0.2
+       @capacitor/filesystem@8.1.3
+       @capacitor/push-notifications@8.1.2
+       @capacitor/share@8.0.2
+√ update android in 366.22ms
+[info] Sync finished in 0.645s
+APK C:/rw/verse-s2-out/s2-cp09-targets-final.apk sha256 486f914a0b799eaa43f85df3caf5aae3fa1c7dea3fc9b26d9dcf27f11eb7cbf9 bytes 25116494
+TIME web 20s, sync+gradle 14s, total 33s

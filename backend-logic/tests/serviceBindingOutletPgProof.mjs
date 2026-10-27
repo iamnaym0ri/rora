@@ -218,6 +218,23 @@ try {
     );
   });
 
+  // VERSE-B6S2 (iMac SR-C8F-01): a SUCCESSFUL pause and resume, each followed
+  // by a fresh read of the binding row itself (not only the function's answer).
+  await check("pause then resume an active binding: each reads back from verse_service_bindings, with one audit row each", async () => {
+    const state = async () => (await service.query(
+      "SELECT state FROM public.verse_service_bindings WHERE verse_id=5100 AND service_key='pulse'")).rows[0]?.state;
+    const audits = async () => (await service.query(
+      "SELECT count(*)::int n FROM public.verse_owner_audit_events WHERE verse_id=5100")).rows[0].n;
+    assert.equal(await state(), "active");
+    const before = await audits();
+    await call(service, { verseId: 5100, action: "pause", expectedState: "active", nextState: "paused" });
+    assert.equal(await state(), "paused", "pause reads back paused");
+    assert.equal(await audits(), before + 1, "pause writes one audit row");
+    await call(service, { verseId: 5100, action: "resume", expectedState: "paused", nextState: "active" });
+    assert.equal(await state(), "active", "resume reads back active");
+    assert.equal(await audits(), before + 2, "resume writes one audit row");
+  });
+
   await check("a predefined or inactive Verse is not a binding target", async () => {
     await assert.rejects(
       call(service, { verseId: 5199, action: "attach", nextState: "active" }),

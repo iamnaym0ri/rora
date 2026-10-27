@@ -1,0 +1,3672 @@
+{
+  "showcase-owner-sections": [
+    {
+      "key": "overview",
+      "label": "Verse Home"
+    },
+    {
+      "key": "insights",
+      "label": "Insights"
+    },
+    {
+      "key": "logs",
+      "label": "Verse Logs"
+    },
+    {
+      "key": "resources",
+      "label": "Resources"
+    },
+    {
+      "key": "recipe",
+      "label": "Content and identity"
+    },
+    {
+      "key": "members",
+      "label": "Members"
+    },
+    {
+      "key": "design",
+      "label": "Design"
+    },
+    {
+      "key": "setup",
+      "label": "Setup"
+    },
+    {
+      "key": "diagnostics",
+      "label": "Diagnostics"
+    }
+  ],
+  "showcase-owner-index": {
+    "headline": "Verse Home",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 10,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "16": 10
+    },
+    "minFont": 16,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [],
+    "chars": 96,
+    "textNodes": 10,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Verse Home\nInsights\nVerse Logs\nResources\nContent and identity\nMembers\nDesign\nSetup\nDiagnostics\nExit Verse"
+  },
+  "showcase-owner-comments-setting-present": 1,
+  "showcase-owner-home-comments": {
+    "headline": "Verse Home",
+    "pageHeight": 920,
+    "screensTall": 1.1,
+    "interactiveCount": 6,
+    "smallTargetCount": 1,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "on",
+        "w": 318,
+        "h": 24,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 4,
+      "14": 7,
+      "20": 1,
+      "28": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [
+      {
+        "s": "Manage shared Verse materials: links, text notes, ",
+        "fs": 12
+      },
+      {
+        "s": "Open the work composer to hang a new piece — image",
+        "fs": 12
+      },
+      {
+        "s": "Reveal the first-run steps for hanging your Showca",
+        "fs": 12
+      },
+      {
+        "s": "verse",
+        "fs": 12
+      }
+    ],
+    "chars": 422,
+    "textNodes": 13,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Verse Home\nCouldn't load this\nThis information could not be loaded. Try again in a moment.\nQuick Access\nOpen resource library\nManage shared Verse materials: links, text notes, and files (private signed-access or public).\nAdd a new work\nOpen the work composer to hang a new piece — image, title, and statement.\nOpen setup checklist\nReveal the first-run steps for hanging your Showcase Wall.\nView Verse info\nverse\nComments: members only"
+  },
+  "showcase-owner-home-ms": 2707,
+  "showcase-owner-members": {
+    "headline": "Members",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 10,
+    "smallTargetCount": 1,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 294,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 28,
+      "14": 7,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 1,
+    "monoSamples": [
+      "Roles"
+    ],
+    "upperTextCount": 6,
+    "upperSamples": [
+      "Roles",
+      "7",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "Roles",
+        "fs": 12
+      },
+      {
+        "s": "7",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "M",
+        "fs": 12
+      },
+      {
+        "s": "· you",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "mara_vale",
+        "fs": 12
+      },
+      {
+        "s": "owner",
+        "fs": 12
+      },
+      {
+        "s": "N",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "noor",
+        "fs": 12
+      },
+      {
+        "s": "mod",
+        "fs": 12
+      },
+      {
+        "s": "A",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "ada",
+        "fs": 12
+      },
+      {
+        "s": "K",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      },
+      {
+        "s": "kenji",
+        "fs": 12
+      },
+      {
+        "s": "L",
+        "fs": 12
+      },
+      {
+        "s": "@",
+        "fs": 12
+      }
+    ],
+    "chars": 162,
+    "textNodes": 36,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Members\nROLES\n7 PEOPLE\nM\nMara Vale · you\n@mara_vale\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED"
+  },
+  "showcase-owner-members-kb-search": {
+    "fieldTop": 187,
+    "fieldBottom": 227,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "showcase-owner-members-detail-position": {
+    "rowTapY": 439.796875,
+    "previewBox": {
+      "x": 30,
+      "y": 295,
+      "width": 324,
+      "height": 1076.15625
+    }
+  },
+  "showcase-owner-members-detail": {
+    "headline": "Members",
+    "pageHeight": 1840,
+    "screensTall": 2.2,
+    "interactiveCount": 19,
+    "smallTargetCount": 4,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 270,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "Portfolio",
+        "w": 48,
+        "h": 18,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Timeout End timeout Kick Ban Change role",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "text": "60",
+        "w": 294,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "10": 2,
+      "12": 42,
+      "14": 13,
+      "20": 1,
+      "28": 1,
+      "13.1": 1,
+      "17.6": 1
+    },
+    "minFont": 10,
+    "monoTextCount": 6,
+    "monoSamples": [
+      "Roles",
+      "What this person set up for themselves in this Ver",
+      "Moderation actions and owner notes for this person",
+      "Owner note",
+      "Timeout",
+      "Report"
+    ],
+    "upperTextCount": 8,
+    "upperSamples": [
+      "Roles",
+      "member",
+      "Report",
+      "7",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "Roles",
+        "fs": 12
+      },
+      {
+        "s": "@ada",
+        "fs": 12
+      },
+      {
+        "s": "member",
+        "fs": 12
+      },
+      {
+        "s": "Joined",
+        "fs": 12
+      },
+      {
+        "s": "Mar 1, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Portfolio",
+        "fs": 12
+      },
+      {
+        "s": "What this person set up for themselves in this Ver",
+        "fs": 12
+      },
+      {
+        "s": "Moderation actions and owner notes for this person",
+        "fs": 12
+      },
+      {
+        "s": "Owner note",
+        "fs": 12
+      },
+      {
+        "s": "Asked to keep threads on topic.",
+        "fs": 12
+      },
+      {
+        "s": "10/21/2026, 4:12:00 AM",
+        "fs": 12
+      },
+      {
+        "s": "Timeout",
+        "fs": 12
+      },
+      {
+        "s": "Member timed out",
+        "fs": 12
+      },
+      {
+        "s": "60",
+        "fs": 10
+      },
+      {
+        "s": "minutes",
+        "fs": 10
+      },
+      {
+        "s": "10/20/2026, 9:05:00 AM",
+        "fs": 12
+      },
+      {
+        "s": "Report",
+        "fs": 12
+      },
+      {
+        "s": "7",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "M",
+        "fs": 12
+      }
+    ],
+    "chars": 642,
+    "textNodes": 61,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Members\nROLES\nA\nAda Lindqvist\n@ada\nMEMBER\nJoined Mar 1, 2026\n×\nHere for the long reads and the margin notes.\nPortfolio\nWhat this person set up for themselves in this Verse. Messaging is deferred and is not exposed here.\nMember controls\nTimeout\nEnd timeout\nKick\nBan\nChange role\nApply action\nAdd owner note\nSave note\nMember history\nModeration actions and owner notes for this person. Not a full record of everything they’ve done.\nOwner note\nAsked to keep threads on topic.\n10/21/2026, 4:12:00 AM\nTimeout\nMember timed out\n60 minutes\n10/20/2026, 9:05:00 AM\nREPORT\n7 PEOPLE\nM\nMara Vale · you\n@mara_vale\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED"
+  },
+  "showcase-owner-members-action-options": [
+    "Timeout",
+    "End timeout",
+    "Kick",
+    "Ban",
+    "Change role"
+  ],
+  "showcase-owner-members-role-options": [
+    "Member",
+    "Mod",
+    "Editors (custom)"
+  ],
+  "showcase-owner-members-detail-role": {
+    "headline": "Members",
+    "pageHeight": 1840,
+    "screensTall": 2.2,
+    "interactiveCount": 19,
+    "smallTargetCount": 4,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 270,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "Portfolio",
+        "w": 48,
+        "h": 18,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Timeout End timeout Kick Ban Change role",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Member Mod Editors (custom)",
+        "w": 294,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "10": 2,
+      "12": 42,
+      "14": 13,
+      "20": 1,
+      "28": 1,
+      "13.1": 1,
+      "17.6": 1
+    },
+    "minFont": 10,
+    "monoTextCount": 6,
+    "monoSamples": [
+      "Roles",
+      "What this person set up for themselves in this Ver",
+      "Moderation actions and owner notes for this person",
+      "Owner note",
+      "Timeout",
+      "Report"
+    ],
+    "upperTextCount": 8,
+    "upperSamples": [
+      "Roles",
+      "member",
+      "Report",
+      "7",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "Roles",
+        "fs": 12
+      },
+      {
+        "s": "@ada",
+        "fs": 12
+      },
+      {
+        "s": "member",
+        "fs": 12
+      },
+      {
+        "s": "Joined",
+        "fs": 12
+      },
+      {
+        "s": "Mar 1, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Portfolio",
+        "fs": 12
+      },
+      {
+        "s": "What this person set up for themselves in this Ver",
+        "fs": 12
+      },
+      {
+        "s": "Moderation actions and owner notes for this person",
+        "fs": 12
+      },
+      {
+        "s": "Owner note",
+        "fs": 12
+      },
+      {
+        "s": "Asked to keep threads on topic.",
+        "fs": 12
+      },
+      {
+        "s": "10/21/2026, 4:12:00 AM",
+        "fs": 12
+      },
+      {
+        "s": "Timeout",
+        "fs": 12
+      },
+      {
+        "s": "Member timed out",
+        "fs": 12
+      },
+      {
+        "s": "60",
+        "fs": 10
+      },
+      {
+        "s": "minutes",
+        "fs": 10
+      },
+      {
+        "s": "10/20/2026, 9:05:00 AM",
+        "fs": 12
+      },
+      {
+        "s": "Report",
+        "fs": 12
+      },
+      {
+        "s": "7",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "M",
+        "fs": 12
+      }
+    ],
+    "chars": 642,
+    "textNodes": 61,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Members\nROLES\nA\nAda Lindqvist\n@ada\nMEMBER\nJoined Mar 1, 2026\n×\nHere for the long reads and the margin notes.\nPortfolio\nWhat this person set up for themselves in this Verse. Messaging is deferred and is not exposed here.\nMember controls\nTimeout\nEnd timeout\nKick\nBan\nChange role\nMember\nMod\nEditors (custom)\nApply action\nAdd owner note\nSave note\nMember history\nModeration actions and owner notes for this person. Not a full record of everything they’ve done.\nOwner note\nAsked to keep threads on topic.\n10/21/2026, 4:12:00 AM\nTimeout\nMember timed out\n60 minutes\n10/20/2026, 9:05:00 AM\nREPORT\n7 PEOPLE\nM\nMara Vale · you\n@mara_vale\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED"
+  },
+  "showcase-owner-members-confirm": {
+    "headline": "Members",
+    "pageHeight": 1840,
+    "screensTall": 2.2,
+    "interactiveCount": 39,
+    "smallTargetCount": 7,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search commands",
+        "w": 311,
+        "h": 42,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 270,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "a",
+        "type": "",
+        "text": "Portfolio",
+        "w": 48,
+        "h": 18,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Timeout End timeout Kick Ban Change role",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "number",
+        "text": "60",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Cancel",
+        "w": 322,
+        "h": 29,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Confirm",
+        "w": 322,
+        "h": 29,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "9": 1,
+      "10": 2,
+      "12": 54,
+      "14": 15,
+      "16": 2,
+      "18": 5,
+      "20": 2,
+      "21": 1,
+      "22": 3,
+      "28": 3,
+      "13.1": 1,
+      "17.6": 1,
+      "12.5": 2,
+      "13.3": 4
+    },
+    "minFont": 9,
+    "monoTextCount": 7,
+    "monoSamples": [
+      "Roles",
+      "What this person set up for themselves in this Ver",
+      "Moderation actions and owner notes for this person",
+      "Owner note",
+      "Timeout",
+      "Report",
+      "This work's image is being moved to protected stor"
+    ],
+    "upperTextCount": 8,
+    "upperSamples": [
+      "Roles",
+      "member",
+      "Report",
+      "7",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "Roles",
+        "fs": 12
+      },
+      {
+        "s": "@ada",
+        "fs": 12
+      },
+      {
+        "s": "member",
+        "fs": 12
+      },
+      {
+        "s": "Joined",
+        "fs": 12
+      },
+      {
+        "s": "Mar 1, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Portfolio",
+        "fs": 12
+      },
+      {
+        "s": "What this person set up for themselves in this Ver",
+        "fs": 12
+      },
+      {
+        "s": "Moderation actions and owner notes for this person",
+        "fs": 12
+      },
+      {
+        "s": "Owner note",
+        "fs": 12
+      },
+      {
+        "s": "Asked to keep threads on topic.",
+        "fs": 12
+      },
+      {
+        "s": "10/21/2026, 4:12:00 AM",
+        "fs": 12
+      },
+      {
+        "s": "Timeout",
+        "fs": 12
+      },
+      {
+        "s": "Member timed out",
+        "fs": 12
+      },
+      {
+        "s": "60",
+        "fs": 10
+      },
+      {
+        "s": "minutes",
+        "fs": 10
+      },
+      {
+        "s": "10/20/2026, 9:05:00 AM",
+        "fs": 12
+      },
+      {
+        "s": "Report",
+        "fs": 12
+      },
+      {
+        "s": "7",
+        "fs": 12
+      },
+      {
+        "s": "people",
+        "fs": 12
+      },
+      {
+        "s": "M",
+        "fs": 12
+      }
+    ],
+    "chars": 1324,
+    "textNodes": 96,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Command Panel\nMembers\nROLES\nA\nAda Lindqvist\n@ada\nMEMBER\nJoined Mar 1, 2026\n×\nHere for the long reads and the margin notes.\nPortfolio\nWhat this person set up for themselves in this Verse. Messaging is deferred and is not exposed here.\nMember controls\nTimeout\nEnd timeout\nKick\nBan\nChange role\nApply action\nAdd owner note\nSave note\nMember history\nModeration actions and owner notes for this person. Not a full record of everything they’ve done.\nOwner note\nAsked to keep threads on topic.\n10/21/2026, 4:12:00 AM\nTimeout\nMember timed out\n60 minutes\n10/20/2026, 9:05:00 AM\nREPORT\n7 PEOPLE\nM\nMara Vale · you\n@mara_vale\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED\nMute Ada Lindqvist for 60 minutes?\nThey stay in the Verse but cannot post in chat until the mute expires.\nCancel\nConfirm\nAtelier North\nFeatured Work\nTidewrack No. 3\nOil on linen · 2024\nMara Vale\nPaintings and works on paper from a coastal studio.\nWorks\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel · 2025\nMara Vale\nUntitled (Green Field)\nGouache · 2025\nMara Vale\nThis work's image is being moved to protected storage.\nWinter Ledger\nInk on paper · 2023\nMara Vale\nMembers Preview\nGouache · 2025\nMara Vale\nUnreleased Draft\nInk · 2025\nMara Vale\nSeries\nTidewrack\n2 works\nLong Horizons\n1 works"
+  },
+  "showcase-owner-members-kb-owner-note": {
+    "fieldTop": 258,
+    "fieldBottom": 326,
+    "submitText": "Save note",
+    "submitTop": 334,
+    "submitBottom": 378,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": true
+  },
+  "showcase-owner-members-report": {
+    "headline": null,
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 20,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "9": 1,
+      "12": 12,
+      "13": 1,
+      "14": 1,
+      "16": 2,
+      "18": 5,
+      "20": 1,
+      "22": 3,
+      "28": 1,
+      "22.4": 1,
+      "13.6": 3,
+      "12.5": 2,
+      "14.4": 2,
+      "13.3": 4
+    },
+    "minFont": 9,
+    "monoTextCount": 1,
+    "monoSamples": [
+      "This work's image is being moved to protected stor"
+    ],
+    "upperTextCount": 2,
+    "upperSamples": [
+      "Reason",
+      "Details (optional)"
+    ],
+    "tinyText": [
+      {
+        "s": "Reason",
+        "fs": 12.5
+      },
+      {
+        "s": "Details (optional)",
+        "fs": 12.5
+      },
+      {
+        "s": "Oil on linen · 2024",
+        "fs": 12
+      },
+      {
+        "s": "Mara Vale",
+        "fs": 12
+      },
+      {
+        "s": "Mixed media on panel · 2025",
+        "fs": 12
+      },
+      {
+        "s": "Mara Vale",
+        "fs": 12
+      },
+      {
+        "s": "Gouache · 2025",
+        "fs": 12
+      },
+      {
+        "s": "Mara Vale",
+        "fs": 12
+      },
+      {
+        "s": "This work's image is being moved to protected stor",
+        "fs": 9
+      },
+      {
+        "s": "Ink on paper · 2023",
+        "fs": 12
+      },
+      {
+        "s": "Mara Vale",
+        "fs": 12
+      },
+      {
+        "s": "Gouache · 2025",
+        "fs": 12
+      },
+      {
+        "s": "Mara Vale",
+        "fs": 12
+      },
+      {
+        "s": "Ink · 2025",
+        "fs": 12
+      },
+      {
+        "s": "Mara Vale",
+        "fs": 12
+      }
+    ],
+    "chars": 660,
+    "textNodes": 39,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Report\n×\nReporting:\nAda Lindqvist\n. A verse moderator will review this.\nREASON\nSpam\nHarassment\nHate\nSexual content\nViolence\nScam / fraud\nOff-topic\nOther\nDETAILS (OPTIONAL)\nCancel\nSend report\nAtelier North\nFeatured Work\nTidewrack No. 3\nOil on linen · 2024\nMara Vale\nPaintings and works on paper from a coastal studio.\nWorks\nAn Extremely Long Work Title That Keeps Going To Prove The Record Card And Caption Bar Wrap Or Truncate Gracefully Without Breaking Layout\nMixed media on panel · 2025\nMara Vale\nUntitled (Green Field)\nGouache · 2025\nMara Vale\nThis work's image is being moved to protected storage.\nWinter Ledger\nInk on paper · 2023\nMara Vale\nMembers Preview\nGouache · 2025\nMara Vale\nUnreleased Draft\nInk · 2025\nMara Vale\nSeries\nTidewrack\n2 works\nLong Horizons\n1 works"
+  },
+  "showcase-owner-members-kb-report": {
+    "fieldTop": 271,
+    "fieldBottom": 367,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "showcase-owner-members-report-close-lands-on": "verse",
+  "showcase-owner-members-roles": {
+    "headline": "Members",
+    "pageHeight": 2112,
+    "screensTall": 2.5,
+    "interactiveCount": 29,
+    "smallTargetCount": 3,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search people in this Verse",
+        "w": 294,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "editors",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Editors",
+        "w": 348,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 48,
+      "14": 16,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 19,
+    "monoSamples": [
+      "Roles",
+      "A role is a named bundle of capabilities. A member",
+      "Manage invites and access requests",
+      "Read Verse analytics",
+      "Post in Verse chat",
+      "Read audit history and diagnostics",
+      "Mute, unmute and remove members",
+      "See the member roster",
+      "· every member has this",
+      "Report content",
+      "Resolve moderation reports",
+      "Read the moderation queue",
+      "Configure recipe controls",
+      "Create, edit and remove Verse resources",
+      "Read Verse resources",
+      "See attached services",
+      "Editors",
+      ":",
+      "1 member"
+    ],
+    "upperTextCount": 20,
+    "upperSamples": [
+      "Roles",
+      "Manage invites and access requests",
+      "Read Verse analytics",
+      "Post in Verse chat",
+      "Read audit history and diagnostics",
+      "Mute, unmute and remove members",
+      "See the member roster",
+      "· every member has this",
+      "Report content",
+      "Resolve moderation reports",
+      "Read the moderation queue",
+      "Configure recipe controls",
+      "Create, edit and remove Verse resources",
+      "Read Verse resources",
+      "See attached services",
+      "7",
+      "people",
+      "owner",
+      "mod",
+      "banned"
+    ],
+    "tinyText": [
+      {
+        "s": "Roles",
+        "fs": 12
+      },
+      {
+        "s": "A role is a named bundle of capabilities. A member",
+        "fs": 12
+      },
+      {
+        "s": "Manage invites and access requests",
+        "fs": 12
+      },
+      {
+        "s": "Read Verse analytics",
+        "fs": 12
+      },
+      {
+        "s": "Post in Verse chat",
+        "fs": 12
+      },
+      {
+        "s": "Read audit history and diagnostics",
+        "fs": 12
+      },
+      {
+        "s": "Mute, unmute and remove members",
+        "fs": 12
+      },
+      {
+        "s": "See the member roster",
+        "fs": 12
+      },
+      {
+        "s": "· every member has this",
+        "fs": 12
+      },
+      {
+        "s": "Report content",
+        "fs": 12
+      },
+      {
+        "s": "· every member has this",
+        "fs": 12
+      },
+      {
+        "s": "Resolve moderation reports",
+        "fs": 12
+      },
+      {
+        "s": "Read the moderation queue",
+        "fs": 12
+      },
+      {
+        "s": "Configure recipe controls",
+        "fs": 12
+      },
+      {
+        "s": "Create, edit and remove Verse resources",
+        "fs": 12
+      },
+      {
+        "s": "Read Verse resources",
+        "fs": 12
+      },
+      {
+        "s": "· every member has this",
+        "fs": 12
+      },
+      {
+        "s": "See attached services",
+        "fs": 12
+      },
+      {
+        "s": "Editors",
+        "fs": 12
+      },
+      {
+        "s": ":",
+        "fs": 12
+      }
+    ],
+    "chars": 964,
+    "textNodes": 65,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Members\nROLES\nCustom roles (1/10)\nA role is a named bundle of capabilities. A member you put into one gets exactly what the bundle names and nothing else — including losing anything a plain member has that the bundle leaves out. Owner-only powers are not offered here: they are enforced against the Verse's owner id, so a role could hold one and it would still be refused.\nRemove\nMANAGE INVITES AND ACCESS REQUESTS\nREAD VERSE ANALYTICS\nPOST IN VERSE CHAT\nREAD AUDIT HISTORY AND DIAGNOSTICS\nMUTE, UNMUTE AND REMOVE MEMBERS\nSEE THE MEMBER ROSTER\n· EVERY MEMBER HAS THIS\nREPORT CONTENT\n· EVERY MEMBER HAS THIS\nRESOLVE MODERATION REPORTS\nREAD THE MODERATION QUEUE\nCONFIGURE RECIPE CONTROLS\nCREATE, EDIT AND REMOVE VERSE RESOURCES\nREAD VERSE RESOURCES\n· EVERY MEMBER HAS THIS\nSEE ATTACHED SERVICES\n+ Add roleSave rolesCancel\nEditors: 1 member\n7 PEOPLE\nM\nMara Vale · you\n@mara_vale\nOWNER\nN\nNoor Haddad\n@noor\nMOD\nA\nAda Lindqvist\n@ada\nK\nKenji Ito\n@kenji\nL\nLena Okafor\n@lena_o\nP\nPriya Raman\n@priya\nS\nSam Rivers\n@samr\nBANNED"
+  },
+  "showcase-owner-members-kb-role-label": {
+    "fieldTop": 272,
+    "fieldBottom": 312,
+    "submitText": "Remove",
+    "submitTop": 312,
+    "submitBottom": 356,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": true
+  },
+  "showcase-owner-members-invite-button": 0,
+  "showcase-owner-members-ms": 19783,
+  "showcase-owner-moderation-absent": true,
+  "showcase-owner-moderation-ms": 4,
+  "showcase-owner-resources": {
+    "headline": "Resources",
+    "pageHeight": 1373,
+    "screensTall": 1.7,
+    "interactiveCount": 13,
+    "smallTargetCount": 4,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 28,
+      "14": 5,
+      "20": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 4,
+    "monoSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack"
+    ],
+    "upperTextCount": 14,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Members",
+      "Text note",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Biography, statement and contact.",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Framing, photography and printing.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 468,
+    "textNodes": 34,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      147,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nPress kit 2026\nBiography, statement and contact.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nStudio portfolio\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nCredits\nFraming, photography and printing.\nTEXT NOTE\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nStudio view\nThe coastal studio in winter.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nPick something to see its details and what you can do with it."
+  },
+  "showcase-owner-resources-detail-position": {
+    "detailBox": {
+      "x": 18,
+      "y": 1113.171875,
+      "width": 348,
+      "height": 921.640625
+    },
+    "viewport": 832
+  },
+  "showcase-owner-resources-detail": {
+    "headline": "Resources",
+    "pageHeight": 2065,
+    "screensTall": 2.5,
+    "interactiveCount": 19,
+    "smallTargetCount": 5,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 40,
+      "14": 13,
+      "20": 1,
+      "28": 2,
+      "13.1": 1,
+      "12.8": 2,
+      "10.6": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 6,
+    "monoSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 24,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Members",
+      "Text note",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "MIME",
+      "Size",
+      "Storage",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Archive",
+      "Remove from library"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Biography, statement and contact.",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Framing, photography and printing.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 954,
+    "textNodes": 61,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      147,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nPress kit 2026\nBiography, statement and contact.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nStudio portfolio\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nCredits\nFraming, photography and printing.\nTEXT NOTE\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nStudio view\nThe coastal studio in winter.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nPress kit 2026\nPDF · Public\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nBiography, statement and contact.\nFILE\npress-kit-2026.pdf\nMIME\napplication/pdf\nSIZE\n2.3 MB\nSTORAGE\nPrivate — only people here can open it\nSTATUS\nactive\nMODERATION\nclean\nCREATED\nOct 1, 2026\nUPDATED\nOct 11, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "showcase-owner-resources-edit": {
+    "headline": "Resources",
+    "pageHeight": 1818,
+    "screensTall": 2.2,
+    "interactiveCount": 19,
+    "smallTargetCount": 7,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Press kit 2026",
+        "w": 288,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Owner only Members Public",
+        "w": 288,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 35,
+      "14": 4,
+      "16": 1,
+      "20": 1,
+      "28": 2,
+      "13.1": 1,
+      "12.8": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 4,
+    "monoSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack"
+    ],
+    "upperTextCount": 18,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Members",
+      "Text note",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Title",
+      "Description",
+      "Visibility",
+      "Detach"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Biography, statement and contact.",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Framing, photography and printing.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 662,
+    "textNodes": 45,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      147,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nPress kit 2026\nBiography, statement and contact.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nStudio portfolio\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nCredits\nFraming, photography and printing.\nTEXT NOTE\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nStudio view\nThe coastal studio in winter.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nPress kit 2026\nPDF · Public\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTITLE\nDESCRIPTION\nVISIBILITY\nOwner only\nMembers\nPublic\nWhere it’s used\nVerse library\nDETACH"
+  },
+  "showcase-owner-resources-detail-link": {
+    "headline": "Resources",
+    "pageHeight": 1735,
+    "screensTall": 2.1,
+    "interactiveCount": 18,
+    "smallTargetCount": 5,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 36,
+      "14": 9,
+      "20": 1,
+      "28": 2,
+      "12.8": 2,
+      "10.6": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 6,
+    "monoSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 21,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Members",
+      "Text note",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Archive",
+      "Remove from library"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Biography, statement and contact.",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Framing, photography and printing.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 721,
+    "textNodes": 52,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      147,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nPress kit 2026\nBiography, statement and contact.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nStudio portfolio\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nCredits\nFraming, photography and printing.\nTEXT NOTE\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nStudio view\nThe coastal studio in winter.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nCredits\nText note · Public\nFraming, photography and printing.\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "showcase-owner-resources-create-link": {
+    "headline": "Resources",
+    "pageHeight": 2263,
+    "screensTall": 2.7,
+    "interactiveCount": 26,
+    "smallTargetCount": 9,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "https://...",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Owner only Members Public",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "on",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "text": "",
+        "w": 318,
+        "h": 88,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "12": 40,
+      "14": 9,
+      "20": 1,
+      "28": 3,
+      "13.1": 1,
+      "10.6": 3,
+      "12.8": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 7,
+    "monoSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Create resource",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 26,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Title",
+      "URL",
+      "Description",
+      "Visibility",
+      "Create resource",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Members",
+      "Text note",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Archive"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Title",
+        "fs": 12
+      },
+      {
+        "s": "URL",
+        "fs": 12
+      },
+      {
+        "s": "Description",
+        "fs": 12
+      },
+      {
+        "s": "Visibility",
+        "fs": 12
+      },
+      {
+        "s": "Create resource",
+        "fs": 10.6
+      },
+      {
+        "s": "Biography, statement and contact.",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 796,
+    "textNodes": 59,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      147,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nAdd link\nTITLE\nURL\nDESCRIPTION\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nCREATE RESOURCE\nPress kit 2026\nBiography, statement and contact.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nStudio portfolio\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nCredits\nFraming, photography and printing.\nTEXT NOTE\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nStudio view\nThe coastal studio in winter.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nCredits\nText note · Public\nFraming, photography and printing.\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "showcase-owner-resources-kb-link-title": {
+    "fieldTop": 273,
+    "fieldBottom": 311,
+    "submitText": "CREATE RESOURCE",
+    "submitTop": 637,
+    "submitBottom": 681,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": false
+  },
+  "showcase-owner-resources-kb-link-description": {
+    "fieldTop": 378,
+    "fieldBottom": 466,
+    "submitText": "CREATE RESOURCE",
+    "submitTop": 599,
+    "submitBottom": 643,
+    "overlayBottom": 474,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": false
+  },
+  "showcase-owner-resources-create-text": {
+    "headline": "Resources",
+    "pageHeight": 2237,
+    "screensTall": 2.7,
+    "interactiveCount": 25,
+    "smallTargetCount": 8,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Owner only Members Public",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "on",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "text": "",
+        "w": 318,
+        "h": 134,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "12": 39,
+      "14": 9,
+      "20": 1,
+      "28": 3,
+      "13.1": 1,
+      "10.6": 3,
+      "12.8": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 7,
+    "monoSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Create resource",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 25,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Title",
+      "Body",
+      "Visibility",
+      "Create resource",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Members",
+      "Text note",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Archive",
+      "Remove from library"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Title",
+        "fs": 12
+      },
+      {
+        "s": "Body",
+        "fs": 12
+      },
+      {
+        "s": "Visibility",
+        "fs": 12
+      },
+      {
+        "s": "Create resource",
+        "fs": 10.6
+      },
+      {
+        "s": "Biography, statement and contact.",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      }
+    ],
+    "chars": 791,
+    "textNodes": 58,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      147,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nAdd text note\nTITLE\nBODY\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nCREATE RESOURCE\nPress kit 2026\nBiography, statement and contact.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nStudio portfolio\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nCredits\nFraming, photography and printing.\nTEXT NOTE\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nStudio view\nThe coastal studio in winter.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nCredits\nText note · Public\nFraming, photography and printing.\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "showcase-owner-resources-create-file": {
+    "headline": "Resources",
+    "pageHeight": 2446,
+    "screensTall": 2.9,
+    "interactiveCount": 27,
+    "smallTargetCount": 10,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "File Image PDF",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Owner only Members Public",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "input",
+        "type": "checkbox",
+        "text": "on",
+        "w": 318,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "input",
+        "type": "file",
+        "text": "",
+        "w": 318,
+        "h": 38,
+        "named": false
+      },
+      {
+        "tag": "textarea",
+        "type": "textarea",
+        "text": "",
+        "w": 318,
+        "h": 88,
+        "named": false
+      }
+    ],
+    "fontSizes": {
+      "12": 41,
+      "14": 9,
+      "20": 1,
+      "28": 3,
+      "13.1": 2,
+      "10.6": 3,
+      "12.8": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 7,
+    "monoSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Upload resource",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 26,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Title",
+      "Type",
+      "Description",
+      "Visibility",
+      "Upload resource",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Members",
+      "Text note",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Archive"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Title",
+        "fs": 12
+      },
+      {
+        "s": "Type",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Description",
+        "fs": 12
+      },
+      {
+        "s": "Visibility",
+        "fs": 12
+      },
+      {
+        "s": "Upload resource",
+        "fs": 10.6
+      },
+      {
+        "s": "Biography, statement and contact.",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      }
+    ],
+    "chars": 943,
+    "textNodes": 61,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      147,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nUpload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTITLE\nTYPE\nFile\nImage\nPDF\nFILE\nDESCRIPTION\nVISIBILITY\nOwner only\nMembers\nPublic\nAttach to Verse library\nUPLOAD RESOURCE\nPress kit 2026\nBiography, statement and contact.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nStudio portfolio\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nCredits\nFraming, photography and printing.\nTEXT NOTE\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nStudio view\nThe coastal studio in winter.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nCredits\nText note · Public\nFraming, photography and printing.\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "showcase-owner-resources-storage-note": {
+    "headline": "Resources",
+    "pageHeight": 1980,
+    "screensTall": 2.4,
+    "interactiveCount": 18,
+    "smallTargetCount": 5,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 36,
+      "14": 9,
+      "20": 1,
+      "28": 2,
+      "13.1": 3,
+      "12.8": 2,
+      "10.6": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 6,
+    "monoSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 21,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Members",
+      "Text note",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated",
+      "Detach",
+      "Archive",
+      "Remove from library"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Biography, statement and contact.",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "private file",
+        "fs": 12
+      },
+      {
+        "s": "Oct 11, 2026",
+        "fs": 12
+      },
+      {
+        "s": "example.com",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      },
+      {
+        "s": "Oct 12, 2026",
+        "fs": 12
+      },
+      {
+        "s": "Framing, photography and printing.",
+        "fs": 12
+      },
+      {
+        "s": "Text note",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 1135,
+    "textNodes": 55,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      147,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nPublic files use a permanent public link — anyone with the URL can open it, even without joining this Verse. Only mark a file Public if its contents are safe to share openly.\nFiles uploaded before private storage remain public-safe and open through their original public link.\nPress kit 2026\nBiography, statement and contact.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nStudio portfolio\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nCredits\nFraming, photography and printing.\nTEXT NOTE\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nStudio view\nThe coastal studio in winter.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nCredits\nText note · Public\nFraming, photography and printing.\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "showcase-owner-resources-packs": {
+    "headline": "Resources",
+    "pageHeight": 2072,
+    "screensTall": 2.5,
+    "interactiveCount": 22,
+    "smallTargetCount": 5,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 47,
+      "14": 9,
+      "20": 1,
+      "28": 3,
+      "13.1": 2,
+      "12.8": 2,
+      "10.6": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 7,
+    "monoSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Refresh",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 28,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Refresh",
+      "3",
+      "item",
+      "s",
+      "compatible",
+      "4",
+      "incompatible",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Members",
+      "Text note",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status",
+      "Moderation",
+      "Created",
+      "Updated"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Refresh",
+        "fs": 12
+      },
+      {
+        "s": "A neutral starting set for any new Verse.",
+        "fs": 12
+      },
+      {
+        "s": "3",
+        "fs": 12
+      },
+      {
+        "s": "item",
+        "fs": 12
+      },
+      {
+        "s": "s",
+        "fs": 12
+      },
+      {
+        "s": "compatible",
+        "fs": 12
+      },
+      {
+        "s": "Starter notes and links for running an Open Hours ",
+        "fs": 12
+      },
+      {
+        "s": "4",
+        "fs": 12
+      },
+      {
+        "s": "item",
+        "fs": 12
+      },
+      {
+        "s": "s",
+        "fs": 12
+      },
+      {
+        "s": "incompatible",
+        "fs": 12
+      },
+      {
+        "s": "Biography, statement and contact.",
+        "fs": 12
+      },
+      {
+        "s": "PDF",
+        "fs": 12
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "active",
+        "fs": 12
+      }
+    ],
+    "chars": 916,
+    "textNodes": 66,
+    "clipped": [
+      {
+        "text": "Starter notes and links for running an Open Hours session.",
+        "sw": 335,
+        "cw": 246
+      }
+    ],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      147,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nImport starter pack\nREFRESH\nVerse Starter Kit\nA neutral starting set for any new Verse.\n3 ITEMS\nCOMPATIBLE\nOpen Hours Host Kit\nStarter notes and links for running an Open Hours session.\n4 ITEMS\nINCOMPATIBLE\nPress kit 2026\nBiography, statement and contact.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nStudio portfolio\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nCredits\nFraming, photography and printing.\nTEXT NOTE\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nStudio view\nThe coastal studio in winter.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nCredits\nText note · Public\nFraming, photography and printing.\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "showcase-owner-resources-pack-preview": {
+    "headline": "Resources",
+    "pageHeight": 2621,
+    "screensTall": 3.2,
+    "interactiveCount": 25,
+    "smallTargetCount": 5,
+    "smallTargets": [
+      {
+        "tag": "input",
+        "type": "text",
+        "text": "Search resources...",
+        "w": 301,
+        "h": 38,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All types Link Text note File Image PDF",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "All visibility Owner only Members Public",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "select",
+        "type": "select-one",
+        "text": "Active Archived",
+        "w": 348,
+        "h": 40,
+        "named": true
+      },
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "DETACH",
+        "w": 75,
+        "h": 28,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 69,
+      "14": 13,
+      "20": 1,
+      "28": 4,
+      "10.6": 6,
+      "12.8": 2
+    },
+    "minFont": 10.6,
+    "monoTextCount": 12,
+    "monoSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Refresh",
+      "All packs",
+      "Default",
+      "Library only",
+      "Cancel",
+      "Import pack",
+      "Archive",
+      "Remove from library"
+    ],
+    "upperTextCount": 31,
+    "upperSamples": [
+      "Link",
+      "Text",
+      "File",
+      "Import starter pack",
+      "Refresh",
+      "All packs",
+      "Import mode",
+      "Default",
+      "Library only",
+      "Verse library",
+      "channel.default",
+      "· skipped",
+      "Cancel",
+      "Import pack",
+      "PDF",
+      "Public",
+      "active",
+      "private file",
+      "Members",
+      "Text note",
+      "flagged",
+      "Image",
+      "Owner only",
+      "public file",
+      "Status"
+    ],
+    "tinyText": [
+      {
+        "s": "Sizes, dates and placements come from the files th",
+        "fs": 12
+      },
+      {
+        "s": "Link",
+        "fs": 12
+      },
+      {
+        "s": "Text",
+        "fs": 12
+      },
+      {
+        "s": "File",
+        "fs": 12
+      },
+      {
+        "s": "Import starter pack",
+        "fs": 12
+      },
+      {
+        "s": "Refresh",
+        "fs": 12
+      },
+      {
+        "s": "All packs",
+        "fs": 12
+      },
+      {
+        "s": "v",
+        "fs": 12
+      },
+      {
+        "s": "1.0.0",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "3",
+        "fs": 12
+      },
+      {
+        "s": "item",
+        "fs": 12
+      },
+      {
+        "s": "s",
+        "fs": 12
+      },
+      {
+        "s": "·",
+        "fs": 12
+      },
+      {
+        "s": "Rora",
+        "fs": 12
+      },
+      {
+        "s": "#",
+        "fs": 12
+      },
+      {
+        "s": "starter",
+        "fs": 12
+      },
+      {
+        "s": "#",
+        "fs": 12
+      },
+      {
+        "s": "generic",
+        "fs": 12
+      },
+      {
+        "s": "Import mode",
+        "fs": 12
+      }
+    ],
+    "chars": 1193,
+    "textNodes": 95,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [
+      147,
+      120,
+      147,
+      147
+    ],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Resources\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nSizes, dates and placements come from the files themselves.\nLINK\nTEXT\nFILE\nIMPORT STARTER PACK\nImport starter pack\nREFRESH\nALL PACKS\nVerse Starter Kit\nv1.0.0 · 3 items · Rora\nA neutral starting set for any new Verse.\n#starter\n#generic\nIMPORT MODE\nDEFAULT\nLIBRARY ONLY\nImports resources and places them where this Verse supports them.\nWelcome to this space\nText note · Members\nA short welcome note.\nVERSE LIBRARY\nCommunity guidelines\nText note · Members\nBaseline norms.\nVERSE LIBRARY\nCHANNEL.DEFAULT · SKIPPED\nOwner setup checklist\nText note · Owner only\nA quick checklist.\nVERSE LIBRARY\nCANCEL\nIMPORT PACK\nPress kit 2026\nBiography, statement and contact.\nPDF\nPUBLIC\nACTIVE\nPRIVATE FILE\nOct 11, 2026\nStudio portfolio\nexample.com\nLINK\nMEMBERS\nACTIVE\nOct 12, 2026\nCredits\nFraming, photography and printing.\nTEXT NOTE\nPUBLIC\nACTIVE\nFLAGGED\nOct 13, 2026\nStudio view\nThe coastal studio in winter.\nIMAGE\nOWNER ONLY\nACTIVE\nPUBLIC FILE\nOct 14, 2026\nCredits\nText note · Public\nFraming, photography and printing.\nSTATUS\nactive\nMODERATION\nflagged\nCREATED\nOct 3, 2026\nUPDATED\nOct 13, 2026\nWhere it’s used\nVerse library\nDETACH\nARCHIVE\nREMOVE FROM LIBRARY\n“Remove from library” soft-deletes the resource row. Stored bytes and placement links remain, and this panel has no restore control."
+  },
+  "showcase-owner-resources-ms": 26320,
+  "showcase-owner-design": {
+    "headline": "Design",
+    "pageHeight": 1412,
+    "screensTall": 1.7,
+    "interactiveCount": 3,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "9": 5,
+      "16": 1,
+      "20": 1,
+      "13.4": 4,
+      "11.5": 1,
+      "10.6": 9,
+      "9.9": 2,
+      "9.3": 1,
+      "14.1": 1
+    },
+    "minFont": 9,
+    "monoTextCount": 11,
+    "monoSamples": [
+      "Set",
+      "Replace image",
+      "Apply replacement",
+      "Optional",
+      "Choose image",
+      "Add image",
+      "Live edit preview",
+      "Choose a new hero or background image to adjust it",
+      "Verse search preview",
+      "Navbar + Verse Library",
+      "Search image or GIF"
+    ],
+    "upperTextCount": 5,
+    "upperSamples": [
+      "Set",
+      "Optional",
+      "Live edit preview",
+      "Verse search preview",
+      "Search image or GIF"
+    ],
+    "tinyText": [
+      {
+        "s": "Images for your Verse’s cards, search and other Ro",
+        "fs": 11.5
+      },
+      {
+        "s": "The primary image people see when this Verse opens",
+        "fs": 10.6
+      },
+      {
+        "s": "Set",
+        "fs": 9
+      },
+      {
+        "s": "Replace image",
+        "fs": 10.6
+      },
+      {
+        "s": "Apply replacement",
+        "fs": 10.6
+      },
+      {
+        "s": "The atmospheric image behind the Verse surface.",
+        "fs": 10.6
+      },
+      {
+        "s": "Set",
+        "fs": 9
+      },
+      {
+        "s": "Replace image",
+        "fs": 10.6
+      },
+      {
+        "s": "Apply replacement",
+        "fs": 10.6
+      },
+      {
+        "s": "The image or GIF shown in navbar and Verse Library",
+        "fs": 10.6
+      },
+      {
+        "s": "Optional",
+        "fs": 9
+      },
+      {
+        "s": "Choose image",
+        "fs": 10.6
+      },
+      {
+        "s": "Add image",
+        "fs": 10.6
+      },
+      {
+        "s": "Live edit preview",
+        "fs": 9.9
+      },
+      {
+        "s": "Choose a new hero or background image to adjust it",
+        "fs": 9
+      },
+      {
+        "s": "Verse search preview",
+        "fs": 9.9
+      },
+      {
+        "s": "Navbar + Verse Library",
+        "fs": 9
+      },
+      {
+        "s": "Search image or GIF",
+        "fs": 9.3
+      }
+    ],
+    "chars": 564,
+    "textNodes": 25,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Design\nVerse images\nImages for your Verse’s cards, search and other Rora surfaces.\nHero image\nThe primary image people see when this Verse opens.\nSET\nReplace image\nApply replacement\nBackground image\nThe atmospheric image behind the Verse surface.\nSET\nReplace image\nApply replacement\nVerse search image\nThe image or GIF shown in navbar and Verse Library search results.\nOPTIONAL\nChoose image\nAdd image\nLIVE EDIT PREVIEW\nChoose a new hero or background image to adjust its position before applying.\nAtelier North\nVERSE SEARCH PREVIEW\nNavbar + Verse Library\nSEARCH IMAGE OR GIF\nAtelier North"
+  },
+  "showcase-owner-design-tools": [],
+  "showcase-owner-design-ms": 2626,
+  "showcase-owner-recipe": {
+    "headline": "Content and identity",
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 2,
+    "smallTargetCount": 0,
+    "smallTargets": [],
+    "unnamedControls": [],
+    "fontSizes": {
+      "12": 3,
+      "13": 1,
+      "14": 2,
+      "20": 1,
+      "28": 1
+    },
+    "minFont": 12,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [
+      {
+        "s": "Archive removes the Verse from circulation but kee",
+        "fs": 12
+      },
+      {
+        "s": "Manage the content and identity of your Verse.",
+        "fs": 12
+      },
+      {
+        "s": "Open the work composer to hang a new piece — image",
+        "fs": 12
+      }
+    ],
+    "chars": 311,
+    "textNodes": 8,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Content and identity\nVerse lifecycle\nArchive removes the Verse from circulation but keeps its content, members, settings and design for restoration.\nArchive Verse\nManage the content and identity of your Verse.\nPublishing controls\nAdd a new work\nOpen the work composer to hang a new piece — image, title, and statement."
+  },
+  "showcase-owner-recipe-buttons": [
+    "Add a new work\nOpen the work composer to hang a new piece — image, title, and statement."
+  ],
+  "showcase-owner-recipe-ms": 1256,
+  "showcase-owner-handoff-Add a new work-panel-open": 0,
+  "showcase-owner-handoff-add-a-new-work": {
+    "headline": null,
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 23,
+    "smallTargetCount": 1,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Back",
+        "w": 36,
+        "h": 44,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "10": 2,
+      "11": 1,
+      "12": 3,
+      "13": 5,
+      "16": 5,
+      "28": 1,
+      "34": 1,
+      "15.5": 1,
+      "12.5": 8,
+      "9.5": 10,
+      "11.5": 1
+    },
+    "minFont": 9.5,
+    "monoTextCount": 12,
+    "monoSamples": [
+      "New work",
+      "required",
+      "behind this work",
+      "0",
+      "/",
+      "1200",
+      "On the plaque",
+      "groups works that share the name",
+      "optional",
+      "Studio materials",
+      "from the shelf",
+      "Advanced details"
+    ],
+    "upperTextCount": 12,
+    "upperSamples": [
+      "New work",
+      "required",
+      "behind this work",
+      "0",
+      "/",
+      "1200",
+      "On the plaque",
+      "groups works that share the name",
+      "optional",
+      "Studio materials",
+      "from the shelf",
+      "Advanced details"
+    ],
+    "tinyText": [
+      {
+        "s": "New work",
+        "fs": 10
+      },
+      {
+        "s": "PNG, JPG, WEBP or GIF",
+        "fs": 11
+      },
+      {
+        "s": "Title",
+        "fs": 12.5
+      },
+      {
+        "s": "required",
+        "fs": 9.5
+      },
+      {
+        "s": "Story",
+        "fs": 12.5
+      },
+      {
+        "s": "behind this work",
+        "fs": 9.5
+      },
+      {
+        "s": "0",
+        "fs": 9.5
+      },
+      {
+        "s": "/",
+        "fs": 9.5
+      },
+      {
+        "s": "1200",
+        "fs": 9.5
+      },
+      {
+        "s": "Shown in full on the work’s own page, and as a sho",
+        "fs": 11.5
+      },
+      {
+        "s": "Medium",
+        "fs": 12.5
+      },
+      {
+        "s": "Year",
+        "fs": 12.5
+      },
+      {
+        "s": "Visibility",
+        "fs": 12.5
+      },
+      {
+        "s": "Public",
+        "fs": 12
+      },
+      {
+        "s": "Members",
+        "fs": 12
+      },
+      {
+        "s": "Private",
+        "fs": 12
+      },
+      {
+        "s": "On the plaque",
+        "fs": 9.5
+      },
+      {
+        "s": "Series",
+        "fs": 12.5
+      },
+      {
+        "s": "groups works that share the name",
+        "fs": 9.5
+      },
+      {
+        "s": "Credits",
+        "fs": 12.5
+      }
+    ],
+    "chars": 532,
+    "textNodes": 38,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Add a new work is open.\nAtelier North\nNEW WORK\nHang a new work\nAn image and a title are all you need to hang a work. Everything else can be added later.\nAdd the work image\nPNG, JPG, WEBP or GIF\nTitle\nREQUIRED\nStory\nBEHIND THIS WORK\n0/1200\nShown in full on the work’s own page, and as a short excerpt on the wall.\nMedium\nYear\nVisibility\nPublic\nMembers\nPrivate\nON THE PLAQUE\nSeries\nGROUPS WORKS THAT SHARE THE NAME\nCredits\nOPTIONAL\nSTUDIO MATERIALS\nAttach materials\nFROM THE SHELF\nPress kit 2026\npdf\nStudio portfolio\nlink\nCredits\ntext\nStudio view\nimage\nADVANCED DETAILS"
+  },
+  "showcase-owner-handoff-kb-add-a-new-work": {
+    "fieldTop": 265,
+    "fieldBottom": 266,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": null,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "showcase-owner-handoff-Add a new work-ms": 4173,
+  "showcase-owner-handoff-Edit wall statement-panel-open": 0,
+  "showcase-owner-handoff-edit-wall-statement": {
+    "headline": null,
+    "pageHeight": 832,
+    "screensTall": 1,
+    "interactiveCount": 10,
+    "smallTargetCount": 1,
+    "smallTargets": [
+      {
+        "tag": "button",
+        "type": "button",
+        "text": "Back",
+        "w": 36,
+        "h": 44,
+        "named": true
+      }
+    ],
+    "unnamedControls": [],
+    "fontSizes": {
+      "16": 5,
+      "28": 1,
+      "34": 1,
+      "15.5": 1
+    },
+    "minFont": 15.5,
+    "monoTextCount": 0,
+    "monoSamples": [],
+    "upperTextCount": 0,
+    "upperSamples": [],
+    "tinyText": [],
+    "chars": 220,
+    "textNodes": 8,
+    "clipped": [],
+    "outside": [],
+    "memberRowHeights": [],
+    "resourceRowHeights": [],
+    "controlRowHeights": [],
+    "taskArticleHeights": [],
+    "text": "Edit wall statement is open.\nAtelier North\nWall statement\nIntroduce this gallery. Leaving this blank uses your Verse description.\nStatement\n51/100 · Closing keeps your draft."
+  },
+  "showcase-owner-handoff-kb-edit-wall-statement": {
+    "fieldTop": 220,
+    "fieldBottom": 316,
+    "submitText": null,
+    "submitTop": null,
+    "submitBottom": null,
+    "overlayBottom": null,
+    "activeIsField": true,
+    "visibleHeight": 474,
+    "fieldVisible": true,
+    "submitVisible": null
+  },
+  "showcase-owner-handoff-Edit wall statement-ms": 4044
+}

@@ -21,7 +21,6 @@
   .rd-reader-phone .rd-edition-lead h1 { font-family: var(--rdz-work-title-font, var(--rd-italic)); color: var(--rd-tx); font-size: 36px; line-height: 1.12; }
   .rd-reader-phone .rd-edition-deck { font: 18px/1.55 var(--rd-serif); color: var(--rd-tx); margin: 12px 0; }
   .rd-reader-phone .rd-edition-byline { font: 12px/1.7 var(--rd-mono); color: var(--rd-dim); }
-  .rd-reader-phone .rd-edition-begin { display: grid; place-items: center; min-width: 48px; min-height: 48px; margin-top: 16px; border: 1px solid var(--rd-line-s); border-radius: 50%; background: var(--rd-elev); color: var(--rd-tx); }
   .rd-reader-phone .rd-edition-also { margin-block: 24px; }
   .rd-reader-phone .rd-edition-also > button { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; min-height: 64px; width: 100%; padding: 16px 0; text-align: start; border: 0; border-bottom: 1px solid var(--rd-line); background: transparent; color: var(--rd-tx); }
   .rd-reader-phone .rd-edition-also strong { font: 400 22px/1.3 var(--rdz-work-title-font, var(--rd-italic)); }

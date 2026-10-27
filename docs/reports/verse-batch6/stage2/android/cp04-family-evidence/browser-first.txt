@@ -1,0 +1,6 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=cp04-family run-code --filename ../docs/reports/verse-batch6/stage2/android/cp04-family-evidence/browser.mjs
+### Error
+TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('New role', { exact: true })[22m

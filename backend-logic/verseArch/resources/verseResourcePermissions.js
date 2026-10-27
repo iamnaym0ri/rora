@@ -94,6 +94,13 @@ export function normalizeContext(context = {}) {
     isMember,
     isManager,
     verseAccessAllows,
+    // VERSE-B6S2: the role inputs travel with the result, so normalizing an
+    // already-normalized context (every write gate below does) gives the same
+    // answer. Without them a custom role was a manager in the viewer
+    // projection and refused by create/update/archive/delete/attach.
+    ownerUserId: context.ownerUserId ?? null,
+    customRoleId: context.customRoleId !== undefined ? context.customRoleId : (membership ? readCustomRoleId(membership) : null),
+    customRoles: context.customRoles ?? null,
   };
 }
 

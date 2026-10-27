@@ -1,0 +1,40 @@
+# VERSE-B6S2 revision 2, server turn 7 (26 Oct 2026, task server-contract-request): test record
+# Tree: server/verse-b6-s2 working tree over ce9961cdcfc1e4e55339491ed49ff795db66fdcc. Bases: ce9961cd (git archive /tmp/b6s2-ce99); clients android 86a9781b and 0e53d65d (freeze trees).
+# Env: SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=<fixture>. No production access.
+
+## SR-D55-01 (pre-migration fallback), iMac #805
+tests/verseB6S2Governance.test.mjs   65/65   base ce9961cd: 61/65. These 4 fail there:
+  the confirmed removal of a held role -> 503 ROLE_REMOVAL_UNAVAILABLE with nothing written;
+  both of the iMac's interleavings (a timeout, a reassignment committed right after the holder read: base erased them and answered 200 completed);
+  fixture roles.removal-unavailable.
+  The interleaving is real: listCustomRoleHolderRows is wrapped so the concurrent write commits right after the read.
+  The test asserts the concurrent metadata is kept exactly and the mutate RPC was never called.
+Fixtures: new roles.removal-unavailable.json (503, resultState unavailable); roles.removed.confirmed.json unchanged (now generated from the database function's answer).
+
+## CP03-FREEZE-01 (android #807/#810, client 86a9781b)
+freeze on 86a9781b + this backend: before 9600/9603 (the three named destinations), after 9603/9603; operations 18/18.
+Applied: exactly sheets.commandPanel, embedded.controlSurface, embedded.resources: their "http" (viaImportedHelper names only). Old value == the request's "before"; the regenerated value == the request's "proposed".
+direct and viaClient are identical; no other field of these entries changed.
+Not applied: regenerate's other output (command-inventory.json verseNavLine, intent-surface.json line: source line numbers only, not asserted).
+Removed names (completed, failed): still exported by commandResult.js (unchanged since 0e53d65d) and used through commandOutcome.js.
+No importer in rora-admin-portal, iOS native (android head and ios/verse-b6-s2) or backend-logic, other than server source-text tests.
+
+## Classifications
+commandPanelExecution.contract.mjs line 224 "every path normalizes into a typed result": OBSOLETE source-text assertion.
+  Behaviour kept: normalizeCommandResult(intentOutcome(raw), identity). Restated to accept exactly that wrapping.
+  Result: 145/149 on 86a9781b and on 0e53d65d, the same 4 inherited: registry APPROVE/DENY arm; attention auto-dismiss; H09 x2.
+commandPanelPhase8.contract.mjs "[rendering] the body receipt...": 407/408 on 86a9781b (not reported by android).
+  The receipt no longer prints the raw applied/notApplied keys; it renders result.message.
+  Restated, equivalent or stricter: the receipt renders {result.message}; EVERY client partiallyApplied({...}) call carries a message; commandOutcome builds it from outcome.applied and outcome.notApplied.
+  Now 408/408 on both clients. Negative check: removing one call's message fails it (407/408).
+
+## Whole backend vitest
+after: 2687/2693; failing = the same 6 inherited. ce9961cd: 2685/2691, the same 6 (+2 new governance tests).
+Node: Phase 6 39/39, confirmationBoundary 31/31, verseAuthorityContract 51/51; panel-writes I-PG 31/31 (roles R1-R6 on the database path unchanged).
+
+## Legal
+re-bound backend-logic/verseArch/verseModel.js; node scripts/checkLegalRelease.mjs: 4 inherited issues; activationAllowed=false.
+
+## O16 provenance (iMac #805)
+the read used FOUR READ ONLY sessions (schema probe, bundle, S3 catalog, one follow-up), all receipted in evidence/o16/.
+"Five, two follow-ups" was a miscount; corrected in cp-live-facts.md, cp-r2-turn5.md and s2-r2-turn5-tests.txt. No new access.

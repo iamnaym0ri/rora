@@ -1,0 +1,1 @@
+Verse authority client/server parity — 7/7 checks, 61440 paired assertions over 1280 actors

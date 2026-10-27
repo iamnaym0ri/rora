@@ -208,6 +208,8 @@
 .sw .sp-bigtrack { flex: 1; min-height: 220px; display: flex; align-items: stretch; gap: 26px;
   padding: 18px var(--sp-gut) 22px; overflow-x: auto; overflow-y: hidden;
   scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+/* The row's wrapper exists for the phone's step circles; elsewhere it takes no box. */
+.sw .sp-reel-frame { display: contents; }
 .sw .sp-bigtrack::-webkit-scrollbar { height: 9px; }
 .sw .sp-bigtrack::-webkit-scrollbar-thumb { background: var(--lineS); border-radius: 9px; }
 .sw .sp-bigtrack:focus-visible { outline: var(--sw-focus-w) solid var(--sw-focus); outline-offset: -3px; }

@@ -1,0 +1,52 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:38:46.847Z",
+  "ok": true,
+  "pid": "11509",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to panel",
+        "role": null,
+        "width": 95.72222137451172,
+        "height": 21.200000762939453,
+        "top": 185.6777801513672,
+        "bottom": 206.87778091430664,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to panel",
+        "role": null,
+        "width": 95.72222137451172,
+        "height": 21.200000762939453,
+        "top": 185.6777801513672,
+        "bottom": 206.87778091430664,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to panel",
+        "role": null,
+        "width": 95.72222137451172,
+        "height": 21.200000762939453,
+        "top": 185.6777801513672,
+        "bottom": 206.87778091430664,
+        "disabled": false
+      }
+    ]
+  }
+}

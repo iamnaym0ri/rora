@@ -1,0 +1,111 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:12:16.083Z",
+  "ok": true,
+  "pid": "19989",
+  "value": {
+    "root": "cp-prototype",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Expires in (days)",
+        "role": "control-surface-field",
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 296.022216796875,
+        "bottom": 341.4444389343262,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create invite",
+        "role": "control-surface-submit",
+        "width": 131.91111755371094,
+        "height": 48,
+        "top": 375.4444580078125,
+        "bottom": 423.4444580078125,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "control-surface-shown-value",
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 475.4444580078125,
+        "bottom": 520.8666801452637,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Copy",
+        "role": "control-surface-copy",
+        "width": 61.43333435058594,
+        "height": 45.42222213745117,
+        "top": 520.86669921875,
+        "bottom": 566.2889213562012,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "Expires in (days)",
+        "role": "control-surface-field",
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 296.022216796875,
+        "bottom": 341.4444389343262,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "control-surface-shown-value",
+        "width": 344,
+        "height": 45.42222213745117,
+        "top": 475.4444580078125,
+        "bottom": 520.8666801452637,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Copy",
+        "role": "control-surface-copy",
+        "width": 61.43333435058594,
+        "height": 45.42222213745117,
+        "top": 520.86669921875,
+        "bottom": 566.2889213562012,
+        "disabled": false
+      }
+    ]
+  }
+}

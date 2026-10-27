@@ -1,0 +1,33 @@
+{
+  "entries": [
+    {
+      "commit": "81906461df7d179aa267574ebed5aa6b62d9acfa",
+      "path": "docs/reports/verse-batch6/stage2/server/round-contract-inc1-4c74528c.md",
+      "sha256": "47a41e0507d2a9eae26ec1e8ce78853ef65731beefac4df68e948d6f47645b1a",
+      "expectedMatch": true
+    },
+    {
+      "commit": "81906461df7d179aa267574ebed5aa6b62d9acfa",
+      "path": "docs/batch6/agent-context/server.md",
+      "sha256": "c525ad256c76bc3e0752579221c9cc68f28fa81736efeed057d39d77f0f43db0",
+      "expectedMatch": true
+    },
+    {
+      "commit": "0e9d0ced5a55ada8265a73eb1cf9cb3acbed6e22",
+      "path": "docs/reports/verse-batch6/stage2/imac/cp02-4c74528c-review.md",
+      "sha256": "76328ac7af40f3b9bd33baf8dee27c439202e48c09ed80acd24fdd948f296b48",
+      "expectedMatch": null
+    }
+  ],
+  "clientBase": "e1c8715519e2d626c1d1056ed55f348f6bc137e5",
+  "serverSource": "ee289ddcd7b880909931f262bf6bf01fd7dfef6e",
+  "deployed": false,
+  "changedProduct": [
+    "rora-frontend/src/blocks/features/commandPanelControlSurface.jsx",
+    "rora-frontend/src/commands/commandOutcome.js",
+    "rora-frontend/src/commands/pages/useCommandOperation.js"
+  ],
+  "mainTouched": false,
+  "boundChangedProduct": [],
+  "activationAllowed": false
+}

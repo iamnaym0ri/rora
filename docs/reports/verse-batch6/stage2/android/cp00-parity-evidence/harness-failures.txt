@@ -1,0 +1,55 @@
+CP-00 proof harness failures, 25 Oct 2026. These remain failures of the stated
+attempts; later corrected checks are separate evidence. Excerpts transcribed
+from this task's tool output. Browser console logs retain the HTTP stack trace.
+
+1. CLI default browser:
+Error: Browser "chromium" is not installed; expected executable at
+C:\Users\Joshua\AppData\Local\ms-playwright\chromium_headless_shell-1247\chrome-headless-shell-win64\chrome-headless-shell.exe.
+Disposition: fixture/environment. Used installed Chrome, no installation.
+
+2. HTTP fixture:
+TypeError: crypto.randomUUID is not a function
+    at useCommentController
+Disposition: fixture/environment. Secure-context flag restricted to local
+b6-reader-fixture.local:4186. Product security unchanged.
+
+3. First CLI multiline invocation through npm on Windows:
+SyntaxError: Unexpected token ')'
+Disposition: invocation quoting. Used Python subprocess argument array to
+the existing CLI JS entry, without a shell interpreting the script.
+
+4. Optional pixel comparison:
+ModuleNotFoundError: No module named 'PIL'
+Disposition: environment. Not installed; no pixel-equality claim. Normal
+geometry comparisons and actual render captures are the available evidence.
+
+5. Ordinary phone helper with isolated host:
+Rora WebView page not found on DevTools
+Disposition: harness selector accepts localhost only. Fixture adapter changes
+only the selector; ordinary tool untouched. No input was made by that attempt.
+
+6. Native selector/navigation readiness attempts:
+"target is not visible and unobstructed; not tapping", "element": null
+One initial selector used .rd-feat-card rather than actual .rd-featc; two
+later attempts ran before the next synthetic route mounted. Refused input
+was not injected. Removed this holder's lingering9222 forward, read fresh
+targets, corrected selector/readiness (false must remain false, not an object).
+
+7. Fixture controls:
+Error: Wrong fixture or scale
+Error: Fixture control covered
+The initial toolbar overlapped Android navigation. Fixture2 moves it up;
+the old test-clock overlay then covered it. Its native button removes the
+overlay while advancing only synthetic time. No product code changed here.
+
+8. Showcase selector invocation:
+SyntaxError: missing ) after argument list
+Disposition: PowerShell quoting of embedded CSS quotes. Used an attribute
+comparison with single-quoted JS strings; no input from the failed attempt.
+
+9. Showcase edge assertion:
+Error: Back target invalid
+Raw metric in phone-actions.jsonl: back x4/width44, tested absolute x3/45,
+edges false/true. x3 was outside Showcase's accepted inset. Corrected the
+probe to measured left+1/right-1; native right-edge Back then returned to Wall.
+No product change was needed. Original negative remains in the log.

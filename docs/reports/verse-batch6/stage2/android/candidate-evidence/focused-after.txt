@@ -1,0 +1,13 @@
+✔ statement: confirmed text survives reopen, fresh wall read and unchanged configuration (79.5552ms)
+✔ statement: confirmed blank survives reopen, fresh wall read and unchanged configuration (23.7079ms)
+✔ statement: uncertain PATCH preserves keyed draft and never publishes a saved value (7.1661ms)
+✔ resource: Edit starts at top, then Back restores detail and original page-2 list anchors separately (88.5639ms)
+✔ Reader About labels the existing member capability without granting it or changing other recipes (17.5603ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 560.6065

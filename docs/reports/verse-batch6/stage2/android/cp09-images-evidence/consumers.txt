@@ -1,0 +1,48 @@
+✔ restore adapter preserves only the supported active status, not arbitrary lifecycle values (3.0922ms)
+✔ paging and search past 50 keep the server cursor and body search (0.4153ms)
+✔ uncertain archive: fresh matching read confirms; wrong resource never does (0.3942ms)
+✔ uncertain restore: fresh matching read confirms; wrong resource never does (0.1283ms)
+✔ uncertain edit: fresh matching read confirms; wrong resource never does (0.1903ms)
+✔ uncertain attach: fresh matching read confirms; wrong resource never does (0.2956ms)
+✔ uncertain detach: fresh matching read confirms; wrong resource never does (0.2005ms)
+✔ create: an absent item or same-title item is not a confirmed receipt (0.1896ms)
+✔ delete: an absent item or same-title item is not a confirmed receipt (0.1849ms)
+✔ delete receipt distinguishes bytes deleted from cleanup pending (1.1232ms)
+✔ Restore real callback PATCH active, refresh and notify (115.4774ms)
+✔ Restore real callback refused no local success (54.9305ms)
+✔ resource write journal response guarded (35.2735ms)
+✔ resource write journal definite refusal settles (28.5524ms)
+✔ position-only save ok: URL CAS, no upload, preserve uncertainty (21.3894ms)
+✔ position-only save conflict: URL CAS, no upload, preserve uncertainty (19.1154ms)
+✔ position-only save lost: URL CAS, no upload, preserve uncertainty (20.1586ms)
+✔ not-offered add-on is a typed refusal with human copy (1.5749ms)
+✔ Showcase add material stays in the panel and opens a real create form (7.786ms)
+✔ Reader note refusal is definitive and names the refused note while keeping confirmed identity (40.157ms)
+✔ a pre-contract journal UUID was not sent to the server: never reuse it as proof of noncommit (1.6859ms)
+✔ resource text explicit UUID transport, exact same body after read-first retry (26.476ms)
+✔ resource link explicit UUID transport, exact same body after read-first retry (0.9102ms)
+✔ resource image explicit UUID transport, exact same body after read-first retry (1.3236ms)
+✔ settlement committed never sends automatically, including missing upload bytes (0.2785ms)
+✔ settlement committed_removed never sends automatically, including missing upload bytes (0.1188ms)
+✔ settlement not_found never sends automatically, including missing upload bytes (0.1477ms)
+✔ a denied operation read cannot authorize resend (0.457ms)
+✔ a unavailable operation read cannot authorize resend (0.1771ms)
+✔ a wrong_id operation read cannot authorize resend (0.2356ms)
+✔ a stale operation read cannot authorize resend (0.1161ms)
+✔ actual create callback journals full type/payload before explicit keyed send (177.8264ms)
+✔ removed detail settles without inaccessible placement read; 404 is never deletion (0.3198ms)
+✔ a concurrent removal between not_found and retry is reported as removed (0.5661ms)
+✔ Verse Restore recovery read then no send (13.5854ms)
+✔ Verse Restore recovery read then explicit same-body retry (8.527ms)
+✔ Leave uncertainty resends original body; already-left settles without replacing it (12.8477ms)
+✔ lost visual upload settles from changed pending slot: checking (23.4918ms)
+✔ lost visual upload settles from changed pending slot: awaiting_review (18.0841ms)
+✔ lost visual upload settles from changed pending slot: refused (20.4236ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 798.5144

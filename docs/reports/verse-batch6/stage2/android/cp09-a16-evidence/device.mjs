@@ -1,0 +1,45 @@
+import {execFileSync} from 'node:child_process';
+import {appendFileSync,writeFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+const root=new URL('.',import.meta.url),phone='C:/rw/main-b4/docs/reports/verse-batch6/stage2/android/cp00-parity-evidence/fixture-phone.mjs';
+const holder='android-managed VERSE-B6S2 android-mvq4edo4-c5l8u';
+const run=args=>{const r=JSON.parse(execFileSync(process.execPath,[phone,...args],{encoding:'utf8'}));appendFileSync(new URL('actions.jsonl',root),JSON.stringify({args,...r})+'\n');if(!r.ok)throw Error(JSON.stringify(r));return r;};
+const check=run(['web','eval',`({origin:location.origin,fixture:!!(window.__B6_DEVICE_FIXTURE__||window.__CP04_FIXTURE__||window.__CP05_FIXTURE__||window.__CP0607_FIXTURE__)})`]);
+if(check.value.origin!=='https://b6-reader-fixture.local'||!check.value.fixture)throw Error('Refuse nonfixture');
+const [kind,...args]=process.argv.slice(2),expr=args.join(' ');
+const select=(tag,text)=>`[...document.querySelectorAll(${JSON.stringify(tag)})].find(e=>(e.textContent||'').trim()===${JSON.stringify(text)})`;
+const tap=expr=>run(['web','tap',expr,'--as',holder]);
+let result;
+if(kind==='goto') {if(!run(['web','eval',"document.querySelector('.cp09-launcher')?.open"]).value)tap("document.querySelector('.cp09-launcher summary')");execFileSync(process.execPath,[fileURLToPath(import.meta.url),'reveal',select('.cp09-launcher a',expr)]);result=tap(select('.cp09-launcher a',expr));}
+else if(kind==='goto-key') {
+ if(!run(['web','eval',"document.querySelector('.cp09-launcher')?.open"]).value)tap("document.querySelector('.cp09-launcher summary')");
+ for(let i=0;i<65;i++){const active=run(['web','eval',"({label:document.activeElement?.textContent,launcher:!!document.activeElement?.closest('.cp09-launcher')})"]).value;if(active.launcher&&active.label===expr){result=run(['key','ENTER','--as',holder]);break;}run(['key','61','--as',holder]);}
+ if(!result)throw Error('Launcher key target not found');
+}
+else if(kind==='tap')result=tap(expr);
+else if(kind==='edge'){
+ const point=run(['web','eval',`(()=>{const e=(${expr}),r=e?.getBoundingClientRect();if(!r||!r.width||!r.height)return null;for(const x of [r.x+5,r.right-5]){const y=r.y+r.height/2,t=document.elementFromPoint(x,y);if(t&&(t===e||e.contains(t)))return {x:Math.round(x*devicePixelRatio),y:Math.round(y*devicePixelRatio),label:e.getAttribute('aria-label')||e.textContent};}return null})()`]).value;
+ if(!point)throw Error('No visible target edge');result=run(['tap',String(point.x),String(point.y),'--as',holder]);
+}
+else if(kind==='aria')result=tap(`[...document.querySelectorAll('[aria-label]')].find(e=>e.getAttribute('aria-label')===${JSON.stringify(expr)})`);
+else if(kind==='command')result=tap(`[...document.querySelectorAll('[data-command-id]')].find(e=>e.getAttribute('data-command-id')===${JSON.stringify(expr)})`);
+else if(kind==='prefix')result=tap(`[...document.querySelectorAll('button')].find(e=>(e.textContent||'').trim().startsWith(${JSON.stringify(expr)}))`);
+else if(kind==='label')result=tap(`(()=>{const l=[...document.querySelectorAll('label')].find(e=>(e.textContent||'').trim().startsWith(${JSON.stringify(expr)}));return l?.querySelector('input,textarea,select')||document.getElementById(l?.htmlFor)})()`);
+else if(kind==='button'||kind==='link')result=tap(select(kind==='button'?'button':'a',expr));
+else if(kind==='reveal'){
+ for(let i=0;i<7;i++){
+  const v=run(['web','eval',`(()=>{const e=(${expr}),r=e?.getBoundingClientRect();let a=e?.parentElement;while(a&&!getComputedStyle(a).overflowY.match(/auto|scroll/))a=a.parentElement;const clip=a?.getBoundingClientRect();return {exists:!!e,top:r?.top,bottom:r?.bottom,lo:Math.max(100,clip?.top||0),h:Math.min(innerHeight-48,innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rora-keyboard-cover'))||0),clip?.bottom||innerHeight),w:innerWidth,dpr:devicePixelRatio}})()`]).value;
+  if(!v.exists)throw Error('Target missing');
+  if(v.top>=v.lo&&v.bottom<=v.h+0.5){result=v;break;}
+  const above=v.top<v.lo, distance=Math.min((v.h-v.lo)*.5,Math.max(45,above?v.lo-v.top+24:v.bottom-v.h+24));
+  const start=above?v.lo+60:v.h-Math.min(110,(v.h-v.lo)/3), end=start+(above?distance:-distance), x=Math.round(v.w*.48*v.dpr);
+  run(['swipe',String(x),String(Math.round(start*v.dpr)),String(x),String(Math.round(end*v.dpr)),'--ms','600','--as',holder]);
+ }
+ if(!result)throw Error('Target not reachable');
+}
+else if(kind==='state')result=run(['web','eval',`({route:location.pathname,text:document.querySelector('.v-command-panel')?.innerText||document.querySelector('main')?.innerText||document.getElementById('root').innerText,controls:[...document.querySelectorAll('button,input,textarea,select')].filter(e=>e.getBoundingClientRect().height).map(e=>({tag:e.tagName,text:e.textContent?.trim()||e.getAttribute('aria-label')||e.type,name:e.getAttribute('aria-label'),value:e.value,top:e.getBoundingClientRect().top,bottom:e.getBoundingClientRect().bottom})),h:innerHeight,vh:visualViewport?.height,outer:scrollY,overflow:document.documentElement.scrollWidth>innerWidth})`]);
+else if(kind==='read')result=run(['web','eval',expr]);
+else if(kind==='shot'){result=run(['shot',fileURLToPath(new URL(expr+'.png',root))]);const state=run(['web','eval',`({route:location.pathname,active:document.activeElement?.outerHTML?.slice(0,400),vh:visualViewport?.height,outer:scrollY,text:document.getElementById('root').innerText,requests:(window.__CP09_FULL__||window.__CP04_FIXTURE__||window.__CP05_FIXTURE__||window.__CP0607_FIXTURE__)?.requests,overflow:document.documentElement.scrollWidth>innerWidth})`]);writeFileSync(new URL(expr+'.json',root),JSON.stringify(state,null,2));}
+else if(['text','key','swipe','tapnode'].includes(kind))result=run([kind,...args,'--as',holder]);
+else throw Error('Unknown step');
+process.stdout.write(JSON.stringify(result));

@@ -1,0 +1,19 @@
+✔ RC-CC6-01 owner attribution across returned 409 (2.7345ms)
+✔ RC-CC6-01 owner attribution across rejected 409 (0.2506ms)
+✔ CP04-GRANTS-UNAVAILABLE-01 failed grant list retains usable requests, never reports no access (63.8631ms)
+✔ failed grant flag wins even over an inconsistent empty or old populated list (53.009ms)
+✔ a successful empty grant read is distinct from unknown (22.9235ms)
+✔ a capped grant list states its truthful history limit (20.6416ms)
+✔ an empty partial grant list never claims global absence (16.6089ms)
+✔ an unavailable list does not prevent an exact recovery read; 503 keeps outcome unknown (32.5551ms)
+✔ malformed unflagged grant data still fails closed (14.452ms)
+✔ non-owner receives no access page or enabled read (11.7311ms)
+✔ Health uses Sep consistently, without seconds (29.2712ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 807.7269

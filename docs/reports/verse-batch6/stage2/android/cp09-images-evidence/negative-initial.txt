@@ -1,0 +1,242 @@
+✖ Image read 503 remains unknown until explicit successful retry (179.7003ms)
+✖ Image read 404 remains unknown until explicit successful retry (106.1738ms)
+✖ Image read 403 remains unknown until explicit successful retry (102.8482ms)
+✖ Image read 429 remains unknown until explicit successful retry (99.2233ms)
+✖ Image read network remains unknown until explicit successful retry (97.5303ms)
+✖ Malformed successful read is not an empty set: {} (96.0848ms)
+✖ Malformed successful read is not an empty set: {"showcase":null} (102.2364ms)
+✖ Malformed successful read is not an empty set: {"showcase":[]} (90.9958ms)
+✖ Malformed successful read is not an empty set: {"showcase":"unknown"} (86.0451ms)
+✖ An explicit valid empty image envelope is empty, not a read failure (89.8437ms)
+✖ Lifecycle request names its action: verse.leave (0.9527ms)
+✖ Lifecycle request names its action: verse.archive (0.2041ms)
+✔ Unchanged confirmation callers retain their prior defaults (0.1877ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 1
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1461.7065
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-images.test.mjs:20:50
+✖ Image read 503 remains unknown until explicit successful retry (179.7003ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-images.test.mjs:24:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /could not be loaded/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-images.test.mjs:20:50
+✖ Image read 404 remains unknown until explicit successful retry (106.1738ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-images.test.mjs:24:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /could not be loaded/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-images.test.mjs:20:50
+✖ Image read 403 remains unknown until explicit successful retry (102.8482ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-images.test.mjs:24:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /could not be loaded/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-images.test.mjs:20:50
+✖ Image read 429 remains unknown until explicit successful retry (99.2233ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-images.test.mjs:24:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /could not be loaded/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-images.test.mjs:20:50
+✖ Image read network remains unknown until explicit successful retry (97.5303ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-images.test.mjs:24:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /could not be loaded/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-images.test.mjs:34:89
+✖ Malformed successful read is not an empty set: {} (96.0848ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   pending: {}
+  + }
+  - false
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-images.test.mjs:35:36)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { pending: {} },
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-images.test.mjs:34:89
+✖ Malformed successful read is not an empty set: {"showcase":null} (102.2364ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   pending: {}
+  + }
+  - false
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-images.test.mjs:35:36)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { pending: {} },
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-images.test.mjs:34:89
+✖ Malformed successful read is not an empty set: {"showcase":[]} (90.9958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   pending: {}
+  + }
+  - false
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-images.test.mjs:35:36)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { pending: {} },
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-images.test.mjs:34:89
+✖ Malformed successful read is not an empty set: {"showcase":"unknown"} (86.0451ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   '0': 'u',
+  +   '1': 'n',
+  +   '2': 'k',
+  +   '3': 'n',
+  +   '4': 'o',
+  +   '5': 'w',
+  +   '6': 'n',
+  +   pending: {}
+  + }
+  - false
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-images.test.mjs:35:36)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '0': 'u', '1': 'n', '2': 'k', '3': 'n', '4': 'o', '5': 'w', '6': 'n', pending: {} },
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-images.test.mjs:37:1
+✖ An explicit valid empty image envelope is empty, not a read failure (89.8437ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-images.test.mjs:39:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-images.test.mjs:47:181
+✖ Lifecycle request names its action: verse.leave (0.9527ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + null
+  - 'Leave The long-named community'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-images.test.mjs:50:130)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'Leave The long-named community',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.cp09-images.test.mjs:47:181
+✖ Lifecycle request names its action: verse.archive (0.2041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Archive Verse'
+  - 'Archive The long-named community'
+             ^
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp09-images.test.mjs:50:130)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Archive Verse',
+    expected: 'Archive The long-named community',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

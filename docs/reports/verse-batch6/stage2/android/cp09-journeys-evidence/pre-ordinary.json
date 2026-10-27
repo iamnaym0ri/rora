@@ -1,0 +1,90 @@
+{
+  "at": "2026-10-27T07:26:33.166Z",
+  "route": "/verse/broadsheet-0/feed",
+  "accountIds": [
+    "1001"
+  ],
+  "focused": "DIV",
+  "viewportScale": 1,
+  "journalHash": "e1fbabb5dcb0d186824f05615c06da7e6e6aa6cdf615a6a2d103f71d50779584",
+  "rows": [
+    {
+      "account": 1001,
+      "key": "draft:verse:990884:report-notes",
+      "type": "draft",
+      "valueHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  ],
+  "localStorage": [
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9624",
+      "hash": "649715adcd126b08ca78ebbf7c68fdf2924a012f30beadb395838febe6fae030"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9614",
+      "hash": "8988511b71ef97e725fc7c67b7c3e6ba5a401d43a93385464f1763154773ed00"
+    },
+    {
+      "key": "rora.recovery.v1",
+      "hash": "e1fbabb5dcb0d186824f05615c06da7e6e6aa6cdf615a6a2d103f71d50779584"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9625",
+      "hash": "649715adcd126b08ca78ebbf7c68fdf2924a012f30beadb395838febe6fae030"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9616",
+      "hash": "8988511b71ef97e725fc7c67b7c3e6ba5a401d43a93385464f1763154773ed00"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9615",
+      "hash": "8988511b71ef97e725fc7c67b7c3e6ba5a401d43a93385464f1763154773ed00"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9611",
+      "hash": "8988511b71ef97e725fc7c67b7c3e6ba5a401d43a93385464f1763154773ed00"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9612",
+      "hash": "8988511b71ef97e725fc7c67b7c3e6ba5a401d43a93385464f1763154773ed00"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9627",
+      "hash": "649715adcd126b08ca78ebbf7c68fdf2924a012f30beadb395838febe6fae030"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9613",
+      "hash": "8988511b71ef97e725fc7c67b7c3e6ba5a401d43a93385464f1763154773ed00"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9626",
+      "hash": "649715adcd126b08ca78ebbf7c68fdf2924a012f30beadb395838febe6fae030"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9628",
+      "hash": "649715adcd126b08ca78ebbf7c68fdf2924a012f30beadb395838febe6fae030"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u1001:v9623",
+      "hash": "649715adcd126b08ca78ebbf7c68fdf2924a012f30beadb395838febe6fae030"
+    }
+  ],
+  "scripts": [
+    "https://b6-reader-fixture.local/assets/index-BQpEIfdi.js"
+  ],
+  "cookieCount": 2,
+  "cookieValuesHash": "19ab197b8b281daccad6c5779391624223a74bf3fe1652c7a43428ba92d5e6a2",
+  "cookies": [
+    {
+      "host": "api.rorasocial.com",
+      "name": "connect.sid",
+      "hash": "3ef2ee137536338c0e1ffb807cd2afdebc32345fc5c003e51c554ab931f46249"
+    },
+    {
+      "host": "api.rorasocial.com",
+      "name": "rora_push_install",
+      "hash": "bdfa9d6f9e5400b8ead618befddcf0ac3a38a39d805ce520d31796c462b77676"
+    }
+  ],
+  "cookieStoreHash": "c759b48a4ed7e17587e8e1daba0d6427e6b957fff43f81240d768ed19e28cdb4"
+}

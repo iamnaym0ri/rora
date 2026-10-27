@@ -1,0 +1,1042 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T10:20:41.323Z",
+  "ok": true,
+  "pid": "26872",
+  "value": {
+    "root": "main-shell-stage section-verses",
+    "route": "/main/verses",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Joined",
+        "role": null,
+        "width": 88.64444732666016,
+        "height": 34,
+        "top": 108.71111297607422,
+        "bottom": 142.71111297607422,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Library",
+        "role": null,
+        "width": 88.64444732666016,
+        "height": 34,
+        "top": 108.71111297607422,
+        "bottom": 142.71111297607422,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Owned",
+        "role": null,
+        "width": 88.64444732666016,
+        "height": 34,
+        "top": 108.71111297607422,
+        "bottom": 142.71111297607422,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create",
+        "role": null,
+        "width": 88.64444732666016,
+        "height": 34,
+        "top": 108.71111297607422,
+        "bottom": 142.71111297607422,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open details for Daylight Edition",
+        "role": null,
+        "width": 352.6222229003906,
+        "height": 202,
+        "top": 170.13333129882812,
+        "bottom": 372.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 176.13333129882812,
+        "bottom": 220.13333129882812,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 385.1333312988281,
+        "bottom": 419.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 382.1333312988281,
+        "bottom": 422.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 382.1333312988281,
+        "bottom": 422.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 382.1333312988281,
+        "bottom": 422.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open details for Daylight Rooms",
+        "role": null,
+        "width": 352.6222229003906,
+        "height": 202,
+        "top": 445.5555725097656,
+        "bottom": 647.5555725097656,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 451.5555725097656,
+        "bottom": 495.5555725097656,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 660.5555419921875,
+        "bottom": 694.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 657.5555419921875,
+        "bottom": 697.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 657.5555419921875,
+        "bottom": 697.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 657.5555419921875,
+        "bottom": 697.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open details for Kiln Assembly",
+        "role": null,
+        "width": 352.6222229003906,
+        "height": 202,
+        "top": 720.977783203125,
+        "bottom": 922.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 726.977783203125,
+        "bottom": 770.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 935.977783203125,
+        "bottom": 969.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 932.977783203125,
+        "bottom": 972.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 932.977783203125,
+        "bottom": 972.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 932.977783203125,
+        "bottom": 972.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open details for Kiln Assembly Rail",
+        "role": null,
+        "width": 352.6222229003906,
+        "height": 202,
+        "top": 996.4000244140625,
+        "bottom": 1198.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 1002.4000244140625,
+        "bottom": 1046.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 1211.4000244140625,
+        "bottom": 1245.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1208.4000244140625,
+        "bottom": 1248.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1208.4000244140625,
+        "bottom": 1248.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1208.4000244140625,
+        "bottom": 1248.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open details for White Cube cabinet V2",
+        "role": null,
+        "width": 352.6222229003906,
+        "height": 202,
+        "top": 1271.822265625,
+        "bottom": 1473.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 1277.822265625,
+        "bottom": 1321.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 1486.822265625,
+        "bottom": 1520.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1483.822265625,
+        "bottom": 1523.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1483.822265625,
+        "bottom": 1523.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1483.822265625,
+        "bottom": 1523.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open details for White Cube homeRail V2",
+        "role": null,
+        "width": 352.6222229003906,
+        "height": 202,
+        "top": 1547.2445068359375,
+        "bottom": 1749.2445068359375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 1553.2445068359375,
+        "bottom": 1597.2445068359375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 1762.2445068359375,
+        "bottom": 1796.2445068359375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1759.2445068359375,
+        "bottom": 1799.2445068359375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1759.2445068359375,
+        "bottom": 1799.2445068359375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1759.2445068359375,
+        "bottom": 1799.2445068359375,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "BUTTON",
+        "label": "Joined",
+        "role": null,
+        "width": 88.64444732666016,
+        "height": 34,
+        "top": 108.71111297607422,
+        "bottom": 142.71111297607422,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Library",
+        "role": null,
+        "width": 88.64444732666016,
+        "height": 34,
+        "top": 108.71111297607422,
+        "bottom": 142.71111297607422,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Owned",
+        "role": null,
+        "width": 88.64444732666016,
+        "height": 34,
+        "top": 108.71111297607422,
+        "bottom": 142.71111297607422,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create",
+        "role": null,
+        "width": 88.64444732666016,
+        "height": 34,
+        "top": 108.71111297607422,
+        "bottom": 142.71111297607422,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 385.1333312988281,
+        "bottom": 419.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 382.1333312988281,
+        "bottom": 422.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 382.1333312988281,
+        "bottom": 422.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 382.1333312988281,
+        "bottom": 422.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 660.5555419921875,
+        "bottom": 694.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 657.5555419921875,
+        "bottom": 697.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 657.5555419921875,
+        "bottom": 697.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 657.5555419921875,
+        "bottom": 697.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 935.977783203125,
+        "bottom": 969.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 932.977783203125,
+        "bottom": 972.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 932.977783203125,
+        "bottom": 972.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 932.977783203125,
+        "bottom": 972.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 1211.4000244140625,
+        "bottom": 1245.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1208.4000244140625,
+        "bottom": 1248.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1208.4000244140625,
+        "bottom": 1248.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1208.4000244140625,
+        "bottom": 1248.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 1486.822265625,
+        "bottom": 1520.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1483.822265625,
+        "bottom": 1523.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1483.822265625,
+        "bottom": 1523.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1483.822265625,
+        "bottom": 1523.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 1762.2445068359375,
+        "bottom": 1796.2445068359375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1759.2445068359375,
+        "bottom": 1799.2445068359375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1759.2445068359375,
+        "bottom": 1799.2445068359375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1759.2445068359375,
+        "bottom": 1799.2445068359375,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Joined",
+        "role": null,
+        "width": 88.64444732666016,
+        "height": 34,
+        "top": 108.71111297607422,
+        "bottom": 142.71111297607422,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Library",
+        "role": null,
+        "width": 88.64444732666016,
+        "height": 34,
+        "top": 108.71111297607422,
+        "bottom": 142.71111297607422,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Owned",
+        "role": null,
+        "width": 88.64444732666016,
+        "height": 34,
+        "top": 108.71111297607422,
+        "bottom": 142.71111297607422,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Create",
+        "role": null,
+        "width": 88.64444732666016,
+        "height": 34,
+        "top": 108.71111297607422,
+        "bottom": 142.71111297607422,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 176.13333129882812,
+        "bottom": 220.13333129882812,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 385.1333312988281,
+        "bottom": 419.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 382.1333312988281,
+        "bottom": 422.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 382.1333312988281,
+        "bottom": 422.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 382.1333312988281,
+        "bottom": 422.1333312988281,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 451.5555725097656,
+        "bottom": 495.5555725097656,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 660.5555419921875,
+        "bottom": 694.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 657.5555419921875,
+        "bottom": 697.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 657.5555419921875,
+        "bottom": 697.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 657.5555419921875,
+        "bottom": 697.5555419921875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 726.977783203125,
+        "bottom": 770.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 935.977783203125,
+        "bottom": 969.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 932.977783203125,
+        "bottom": 972.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 932.977783203125,
+        "bottom": 972.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 932.977783203125,
+        "bottom": 972.977783203125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 1002.4000244140625,
+        "bottom": 1046.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 1211.4000244140625,
+        "bottom": 1245.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1208.4000244140625,
+        "bottom": 1248.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1208.4000244140625,
+        "bottom": 1248.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1208.4000244140625,
+        "bottom": 1248.4000244140625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 1277.822265625,
+        "bottom": 1321.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 1486.822265625,
+        "bottom": 1520.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1483.822265625,
+        "bottom": 1523.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1483.822265625,
+        "bottom": 1523.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1483.822265625,
+        "bottom": 1523.822265625,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Favourite verse",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 1553.2445068359375,
+        "bottom": 1597.2445068359375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Enter",
+        "role": null,
+        "width": 104,
+        "height": 34,
+        "top": 1762.2445068359375,
+        "bottom": 1796.2445068359375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Like Verse, – likes",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1759.2445068359375,
+        "bottom": 1799.2445068359375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "– comments, open Verse comments",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1759.2445068359375,
+        "bottom": 1799.2445068359375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Share Verse, – shares",
+        "role": null,
+        "width": 35.14444351196289,
+        "height": 40,
+        "top": 1759.2445068359375,
+        "bottom": 1799.2445068359375,
+        "disabled": false
+      }
+    ]
+  }
+}

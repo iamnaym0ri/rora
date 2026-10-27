@@ -11,19 +11,25 @@
     padding-top: var(--verse-safe-top, env(safe-area-inset-top, 0px));
     padding-bottom: var(--rd-phone-bottom);
   }
+  /* Stage 2 (owner, 23 Oct): no Back in the Verse header; Exit Verse in the
+   * Command Panel is the only way out. Title leads at the start edge. */
   :is(.rd-ink, .rd-reader-phone) .rd-chrome {
-    display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px;
-    align-items: center; gap: 4px; padding: 4px 12px 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center; gap: 8px; padding: 6px 12px 6px 20px;
     flex: none; background: var(--rdz-mast-bg, var(--rd-bg));
   }
-  :is(.rd-ink, .rd-reader-phone) .rd-chrome > .nm { grid-column: 2; grid-row: 1; width: 100%; text-align: center; margin: 0; font-family: var(--rora-font-display, var(--rd-italic)); white-space: normal; overflow-wrap: anywhere; }
-  .rd-phone-exit, .rd-phone-menu {
-    min-width: 44px; min-height: 44px; display: grid; place-items: center;
-    padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--rd-tx);
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome > .nm { grid-column: 1; grid-row: 1; width: 100%; text-align: start; margin: 0; font-family: var(--rora-font-display, var(--rd-italic)); white-space: normal; overflow-wrap: anywhere; }
+  /* Every Verse header names its Verse at 28px (owner, 25 Oct). */
+  .rd.rd-reader-phone .rd-chrome > .nm { font-size: 28px; line-height: 1.2; }
+  .rd.rd-ink .rd-chrome > .nm { font-size: 28px; line-height: 1.2; }
+  /* The Command Panel button: the same centred 44px circle in every Verse. */
+  .rd-phone-menu {
+    box-sizing: border-box; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+    display: grid; place-items: center; padding: 0;
+    border: 1px solid var(--rd-line-s); border-radius: 50%; background: var(--rd-panel); color: var(--rd-tx);
+    grid-column: 2; grid-row: 1;
   }
-  .rd-phone-exit { grid-column: 1; grid-row: 1; }
-  .rd-phone-menu { grid-column: 3; grid-row: 1; }
-  :is(.rd-ink, .rd-reader-phone) .rd-chrome .rd-nav { grid-row: 2; grid-column: 1 / -1; width: 100%; max-width: none; overflow-x: auto; padding: 4px 0; gap: 2px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome .rd-nav { grid-row: 2; grid-column: 1 / -1; width: calc(100% + 8px); margin-inline-start: -8px; max-width: none; overflow-x: auto; padding: 4px 0; gap: 2px; }
   :is(.rd-ink, .rd-reader-phone) .rd-chrome .rd-nav button { min-height: 44px; flex: 1 0 auto; padding-inline: 10px; }
   .rd.rd-ink .rd-chrome .rd-mast-acts { display: none; }
   .verse-surface:has(.rd-ink) > .rora-cmd-launcher { display: none; }
@@ -37,7 +43,6 @@
   .rd-ink .rd-block { margin-bottom: 28px; }
   .rd-ink .rd-sec.major h2 { font-size: 24px; }
   .rd-ink .rd-feat-heading { margin-bottom: 12px; }
-  .rd-ink .rd-feat-heading .mk { display: none; }
   .rd-ink .rd-feat { grid-template-columns: 1fr; gap: 12px; }
   .rd-ink .rd-featc { min-height: 0; padding: 18px; }
   .rd-ink .rd-featc .star { display: none; }
@@ -198,4 +203,263 @@
   :is(.rd-ink, .rd-reader-phone) .rd-reading-options button { display: inline-flex; align-items: center; justify-content: center; padding: 10px; }
   :is(.rd-ink, .rd-reader-phone) .rora-native-compose > button { width: 44px; padding: 10px; }
   .rd-command-page .v-command-panel-index-exit { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-shrink: 0; text-align: left; color: var(--rd-tx); }
+}
+
+/* Stage 2 (owner, 23 Oct): a work on a phone, in every Reader layout. */
+@media (max-width: 599.98px) {
+  /* The Verse header while a work is open: Back, the Verse title, the
+   * Ink/Paper switch and the Command Panel button, one height across. */
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back) {
+    grid-template-columns: 36px minmax(0, 1fr) auto 44px; column-gap: 6px; padding-inline-start: 6px;
+  }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back) > .nm { grid-column: 2; }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back) > .rd-phone-paper { grid-column: 3; grid-row: 1; }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back) > .rd-phone-menu { grid-column: 4; }
+  /* The sections keep their place under a header that now starts at Back. */
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back) .rd-nav { width: calc(100% - 6px); margin-inline-start: 6px; }
+  .rd-phone-back {
+    /* Keep the 36px track and glyph position; extend only the touch target. */
+    grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin-inline: -4px;
+    padding: 0; border: 0; background: transparent; color: var(--rd-tx); cursor: pointer;
+  }
+  .rd-seg.rd-phone-paper { box-sizing: border-box; height: 44px; padding: 3px; align-items: stretch; border-color: var(--rd-line-s); }
+  .rd .rd-seg.rd-phone-paper button { min-height: 0; height: 100%; padding-inline: 11px; font-size: 13px; }
+
+  /* The work's own row: the title, Discuss, Save and Share beside it, and
+   * Focus set apart at the far end. */
+  :is(.rd-ink, .rd-reader-phone) .rd-rv-titlerow { display: flex; align-items: center; gap: 8px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading] .rd-rv-titlerow > h1 { flex: 0 1 auto; margin: 0; min-width: 0; overflow-wrap: break-word; }
+  .rd-rv-actions { display: flex; flex: none; gap: 6px; margin-inline-end: 6px; }
+  .rd-rv-titlerow > [data-role="reader-focus-toggle"] { flex: none; margin-inline-start: auto; }
+  /* 36px circles (owner, 23 Oct) that still take a 44px tap. */
+  .rd-rv-circle {
+    position: relative; box-sizing: border-box; display: grid; place-items: center; width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0;
+    border: 1px solid var(--rd-line-s); border-radius: 50%; background: var(--rd-panel); color: var(--rd-tx); cursor: pointer;
+  }
+  .rd-rv-circle::before { content: ""; position: absolute; inset: -4px; }
+  .rd-rv-circle:disabled { opacity: .55; }
+  .rd-rv-circle[data-role="reader-focus-toggle"].on { background: var(--rd-tx); border-color: var(--rd-tx); color: var(--rd-bg); }
+  /* Focus reading: Back, the work's title centred, Focus at the end. */
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-titlerow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-titlerow > [data-role="reader-focus-toggle"] { justify-self: end; }
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-rv-titlerow > h1 { margin: 0; text-align: center; }
+  .rd-rv-plainback { display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--rd-tx); cursor: pointer; }
+
+  /* Reading Room: the desk leads the room, its title centred. */
+  .rd-reader-phone .rd-room-desk { border-top: 0; padding-top: 0; }
+  .rd-reader-phone .rd-room-desk > h2 { text-align: center; }
+
+  /* The work's discussion board: Main's discussion sheet (the same
+   * MobileBottomSheet, handle, half and full heights, composer along its
+   * foot), painted with this Verse's discussion colours. */
+  :is(.rd-ink, .rd-reader-phone) .main-mobile-sheet-layer {
+    position: fixed; inset: 0; z-index: 300; display: flex; align-items: flex-end; justify-content: center;
+    height: 100%; min-height: 100dvh; overflow: hidden; overscroll-behavior: none;
+  }
+  :is(.rd-ink, .rd-reader-phone) .main-mobile-sheet-layer > .main-mobile-scrim {
+    position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0;
+    background: rgba(0, 0, 0, .6); animation: rd-sheet-scrim .32s ease;
+  }
+  :is(.rd-ink, .rd-reader-phone) .main-mobile-sheet-layer.is-closing > .main-mobile-scrim { opacity: 0; animation: none; transition: opacity .18s ease; }
+  :is(.rd-ink, .rd-reader-phone) .main-mobile-sheet-viewport {
+    position: fixed; inset: 0 0 auto; box-sizing: border-box; display: flex; align-items: flex-end; pointer-events: none;
+    height: var(--sheet-layout-height, 100svh); padding-top: max(8px, var(--verse-safe-top, env(safe-area-inset-top, 0px)));
+  }
+  :is(.rd-ink, .rd-reader-phone) .main-mobile-sheet.rd-discussion-sheet {
+    --rd-sheet-bg: var(--rdz-discussion-bg, var(--rd-panel));
+    pointer-events: auto; position: relative; z-index: 1; box-sizing: border-box;
+    display: flex; flex-direction: column; width: 100%; height: var(--sheet-half-height, 50%); max-height: 100%; margin: 0;
+    padding: 0 16px max(8px, var(--verse-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    border: 1px solid var(--rdz-discussion-line, var(--rd-line-s)); border-bottom: 0; border-radius: 22px 22px 0 0;
+    background: var(--rd-sheet-bg); color: var(--rdz-discussion-ink, var(--rd-tx));
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, .45); overflow: hidden;
+    transition: transform .26s cubic-bezier(.32, .72, 0, 1);
+    animation: rd-sheet-rise .32s cubic-bezier(.32, .72, 0, 1);
+  }
+  :is(.rd-ink, .rd-reader-phone) .main-mobile-sheet.rd-discussion-sheet.is-expanded { height: var(--sheet-full-height, 100%); }
+  :is(.rd-ink, .rd-reader-phone) .main-mobile-sheet.rd-discussion-sheet.is-closing { animation: none; }
+  :is(.rd-ink, .rd-reader-phone) .main-mobile-sheet.rd-discussion-sheet.is-keyboard-anchored {
+    height: var(--anchored-sheet-height); min-height: var(--anchored-sheet-height); max-height: var(--anchored-sheet-height); animation: none; transform: none;
+  }
+  .rd-discussion-sheet .main-mobile-sheet-handle {
+    align-self: center; display: grid; place-items: center; flex: none; width: 104px; height: 28px; padding: 0;
+    border: 0; background: transparent; touch-action: none; cursor: grab;
+  }
+  .rd-discussion-sheet .main-mobile-sheet-handle > span { display: block; width: 42px; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--rd-tx) 32%, transparent); }
+  .rd-discussion-sheet .main-mobile-sheet-header {
+    flex: none; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 0 2px 8px;
+  }
+  .rd-discussion-sheet .main-mobile-sheet-header h2 { margin: 0; font: 600 16px/1.3 var(--rd-ui); color: var(--rdz-discussion-ink, var(--rd-tx)); overflow-wrap: anywhere; }
+  .rd-discussion-sheet-verse { font-family: var(--rora-font-display, var(--rd-italic)); font-size: 18px; }
+  .rd-discussion-sheet-suffix { color: var(--rdz-discussion-dim, var(--rd-dim)); font-weight: 500; }
+  .rd-discussion-sheet .main-mobile-sheet-header .main-mobile-icon-btn {
+    display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-width: 44px; padding: 0;
+    border: 0; border-radius: 50%; background: transparent; color: var(--rdz-discussion-dim, var(--rd-dim));
+  }
+  .rd-discussion-sheet .main-mobile-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 0 12px; }
+  .rd-discussion-sheet .main-mobile-sheet-footer { flex: none; padding-top: 8px; background: var(--rd-sheet-bg); }
+  /* An empty discussion's words sit in the middle of the sheet (owner, 25 Oct). */
+  .rd-discussion-sheet .main-mobile-sheet-body { display: flex; flex-direction: column; }
+  .rd-discussion-sheet .main-mobile-sheet-body > section:not(:has(.rd-thread)) {
+    flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  }
+  .rd-discussion-sheet .main-mobile-sheet-body > section:not(:has(.rd-thread)) > p { margin: 0; color: var(--rdz-discussion-dim, var(--rd-dim)); }
+  :is(.rd-ink, .rd-reader-phone) .rd-discussion-sheet .rora-native-compose { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 0; }
+  :is(.rd-ink, .rd-reader-phone) .rd-discussion-sheet .rora-native-compose > :not(textarea, button[type="submit"]) { flex-basis: 100%; }
+  :is(.rd-ink, .rd-reader-phone) .rd-discussion-sheet .rora-native-compose textarea {
+    flex: 1 1 0; min-width: 0; height: 44px; min-height: 44px; max-height: 96px; field-sizing: content; resize: none; box-sizing: border-box; margin: 0;
+    padding: 11px 14px; border: 1px solid var(--rd-line-s); border-radius: 22px; background: var(--rd-bg); color: var(--rd-tx); font: 15px/1.4 var(--rd-ui);
+  }
+  :is(.rd-ink, .rd-reader-phone) .rd-discussion-sheet .rora-native-compose > button[type="submit"] {
+    flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%;
+  }
+  @keyframes rd-sheet-rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes rd-sheet-scrim { from { opacity: 0; } to { opacity: 1; } }
+}
+@media (max-width: 599.98px) and (prefers-reduced-motion: reduce) {
+  :is(.rd-ink, .rd-reader-phone) .main-mobile-sheet.rd-discussion-sheet,
+  :is(.rd-ink, .rd-reader-phone) .main-mobile-sheet-layer > .main-mobile-scrim { animation: none; }
+}
+
+/* Stage 2 (owner, 23 Oct): the phone Command Panel in every Verse, and the
+ * Ink Archive's own notes. */
+@media (max-width: 599.98px) {
+  /* "Command Panel" in the panel's own title type, centred. Its >_ button
+   * stands where the Verse header's does, lit while the panel is open, and is
+   * the only way in or out; a page inside the panel adds a bare < at the
+   * start. */
+  .rd-command-page .v-command-panel-head {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px;
+    box-sizing: border-box; min-height: 56px; padding: 6px 12px;
+  }
+  .rd-command-page .v-command-panel-head > .rd-command-name {
+    grid-column: 2; grid-row: 1; text-align: center; color: var(--rd-tx);
+    font: 600 21px/1.2 "Space Grotesk", "Inter", system-ui, sans-serif; letter-spacing: -.01em;
+  }
+  .rd-command-page .v-command-panel-head > .rd-command-back {
+    grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 0; background: transparent; color: var(--rd-tx); cursor: pointer;
+  }
+  .rd-command-page .v-command-panel-head > .rd-command-toggle {
+    grid-column: 3; grid-row: 1; box-sizing: border-box; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--rd-tx); border-radius: 50%; background: var(--rd-tx); color: var(--rd-bg); cursor: pointer;
+  }
+  .rd-command-page .v-command-panel-head > .v-command-panel-search { grid-column: 1 / -1; grid-row: 2; }
+  /* Exit Verse leaves the Verse: a danger border says so. */
+  .rd-command-page .v-command-panel-section-btn.v-command-panel-index-exit { border: 1px solid color-mix(in srgb, var(--rora-danger, #d14b4b) 42%, transparent); }
+
+  /* Focus: the page-turn chevrons sit in the middle of their buttons. */
+  :is(.rd-ink, .rd-reader-phone) .rd-readerview[data-phone-reading].focus .rd-page-turner button {
+    justify-content: center; width: 44px; min-width: 44px; padding: 0; gap: 0;
+  }
+
+  /* Ink Archive: the curator's notes fill the room beside the archive's
+   * title, subtitle and curator, as tall as they are, with a clean gap. */
+  .rd-ink .rd-mast:has(> .rd-note-square) { display: grid; grid-template-columns: minmax(0, max-content) minmax(112px, 1fr); column-gap: 20px; align-content: start; }
+  .rd-ink .rd-mast:has(> .rd-note-square) > :not(.rd-note-square) { grid-column: 1; justify-self: start; }
+  .rd-ink .rd-mast > .rd-note-square { grid-column: 2; grid-row: 1 / span 3; justify-self: stretch; width: 100%; }
+  .rd-note-square {
+    box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; align-self: stretch; gap: 6px;
+    min-width: 0; min-height: 112px; margin: 0; padding: 10px 12px; overflow: hidden;
+    border: 1px solid var(--rd-line-s); border-radius: 12px; background: var(--rd-panel); color: var(--rd-tx);
+    text-align: center; font: inherit;
+  }
+  /* Its title heads the box; only the note is centred in the room below. */
+  .rd-note-square-label {
+    display: flex; align-items: center; gap: 5px; padding-bottom: 7px; border-bottom: 1px solid var(--rd-line);
+    color: var(--rd-brass); font: 600 10px/1 var(--rd-mono); letter-spacing: .12em; text-transform: uppercase;
+  }
+  .rd-note-square > p {
+    margin: auto 0; color: var(--rd-tx); font: 13px/1.4 var(--rd-serif);
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  }
+  .rd-note-square.is-empty { gap: 8px; }
+  .rd-note-square.is-empty > p { color: var(--rd-dim); font: 12px/1.35 var(--rd-ui); -webkit-line-clamp: 3; }
+
+  /* Featured carries its yellow star. */
+  .rd-ink .rd-feat-heading .mk { display: inline-grid; place-items: center; order: 1; color: #f5c542; }
+  .rd-ink .rd-feat-heading .mk svg { width: 20px; height: 20px; }
+  .rd-ink .rd-feat-heading h2 { gap: 10px; }
+}
+
+/* Stage 2 (owner, 23 Oct): Broadsheet's edition, the work's owner options,
+ * and the Command Panel's search field. */
+@media (max-width: 599.98px) {
+  /* Section tabs read centred in their pills. */
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome .rd-nav button { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+
+  /* The edition's lead opens its work from anywhere on it. */
+  .rd-reader-phone .rd-edition-lead { position: relative; }
+  .rd-reader-phone .rd-edition-open {
+    display: inline; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
+  }
+  .rd-reader-phone .rd-edition-open::after { content: ""; position: absolute; inset: 0; }
+
+  /* Catalogue and "Also in this edition" share one larger title size; the
+   * catalogue's filter sits beside its title and opens the phone's picker. */
+  .rd-reader-phone :is(.rd-edition-also, .rd-edition-catalogue) h2 { font-size: 30px; line-height: 1.2; margin: 0; }
+  .rd-reader-phone .rd-edition-also > h2 { text-align: center; margin-bottom: 8px; }
+  .rd-catalogue-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .rd-catalogue-filter {
+    position: relative; display: inline-flex; align-items: center; gap: 8px; flex: none; box-sizing: border-box; height: 40px; padding: 0 16px;
+    border: 1px solid var(--rd-line-s); border-radius: 999px; background: var(--rd-panel); color: var(--rd-tx); font: 500 14px/1 var(--rd-ui);
+  }
+  .rd-catalogue-filter > select {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; font-size: 16px; cursor: pointer;
+  }
+  .rd-catalogue-filter:focus-within { border-color: var(--rd-tx); }
+
+  /* The work's owner options: a button the Command Panel button's height,
+   * between the Ink/Paper switch and it; each option its own named row. */
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back):has(> .rd-phone-options) { grid-template-columns: 36px minmax(0, 1fr) auto 44px 44px; }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back):has(> .rd-phone-options) > .rd-phone-options { grid-column: 4; grid-row: 1; }
+  :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-back):has(> .rd-phone-options) > .rd-phone-menu { grid-column: 5; }
+  .rd-phone-options {
+    box-sizing: border-box; display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
+    border: 1px solid var(--rd-line-s); border-radius: 50%; background: transparent; color: var(--rd-tx); cursor: pointer;
+  }
+  .rd-work-options { display: grid; gap: 8px; }
+  .rd-work-option {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; box-sizing: border-box; padding: 12px 16px;
+    border: 1px solid var(--rd-line-s); border-radius: 12px; background: var(--rd-panel); color: var(--rd-tx);
+    font: 500 16px/1.3 var(--rd-ui); text-align: start; cursor: pointer;
+  }
+  .rd-work-option:disabled { opacity: .55; }
+  .rd-work-option.danger { color: color-mix(in srgb, var(--rd-tx) 70%, var(--rora-danger, #d14b4b)); border-color: color-mix(in srgb, var(--rora-danger, #d14b4b) 42%, transparent); }
+
+  /* The Command Panel's search: the whole field takes a thin light border
+   * while it is in use, not the text box inside it. */
+  .rd-command-page .v-command-panel-search:focus-within { border-color: var(--rd-tx); background: transparent; }
+  .rd-command-page .v-command-panel-search .v-command-panel-input:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
+}
+
+/* The platform already marks larger text. Give a work's title its own row
+ * then, leaving the accepted default-size header exactly where it was. */
+@media (max-width: 599.98px) {
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper) {
+    grid-template-columns: 36px minmax(0, 1fr) 44px;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper):has(> .rd-phone-options) {
+    grid-template-columns: 36px minmax(0, 1fr) 44px 44px;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper) > .nm {
+    grid-column: 1 / -1; grid-row: 2; box-sizing: border-box;
+    padding-inline-start: 14px; overflow-wrap: break-word;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome > .rd-phone-paper {
+    grid-column: 2; grid-row: 1; justify-self: start; height: auto; min-height: 44px;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome > .rd-phone-paper button {
+    height: auto; min-height: 36px;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper) > .rd-phone-options {
+    grid-column: 3; grid-row: 1;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper) > .rd-phone-menu {
+    grid-column: -2 / -1; grid-row: 1;
+  }
+  html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper) > .rd-nav {
+    grid-row: 3;
+  }
 }

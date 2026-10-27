@@ -1,0 +1,107 @@
+{
+  "kind": "source inventory; gaps remain open",
+  "base": "cc688ebc8c7c3e79c0fe5a8be4549bce8afda64f",
+  "serverSource": "55927c6af32018e247810784ec0489f082b8b906",
+  "records": [
+    {
+      "recipe": "reader",
+      "variant": "research_archive",
+      "valid": true,
+      "moderation": true,
+      "communication": false,
+      "declaredGovernance": [
+        "reader:report-archive"
+      ],
+      "commands": [
+        {
+          "id": "reader:report-archive",
+          "intent": "OPEN_REPORT_TARGET_SHEET",
+          "payload": {
+            "target_type": "verse",
+            "contextLabel": "this archive"
+          },
+          "requiredCapability": null
+        }
+      ],
+      "gaps": [
+        "No staff Reports task command",
+        "No create-invite command/declaration",
+        "No invite-list command/declaration"
+      ]
+    },
+    {
+      "recipe": "channel_hub",
+      "variant": "public_community",
+      "valid": true,
+      "moderation": true,
+      "communication": true,
+      "declaredGovernance": [
+        "comms:invite",
+        "access:invite-links",
+        "moderation:report-channel",
+        "moderation:report-verse"
+      ],
+      "commands": [
+        {
+          "id": "comms:invite",
+          "intent": "OPEN_COMMAND_PANEL",
+          "payload": {
+            "initialSection": "members",
+            "focusCommandId": "comms:invite"
+          },
+          "requiredCapability": "verse.access.manage"
+        },
+        {
+          "id": "comms:invite-people",
+          "intent": "SHARE_VERSE_INVITE",
+          "payload": {},
+          "requiredCapability": "verse.access.manage"
+        },
+        {
+          "id": "access:invite-links",
+          "intent": "OPEN_COMMAND_PANEL",
+          "payload": {
+            "initialSection": "members",
+            "focusCommandId": "access:invite-links"
+          },
+          "requiredCapability": "verse.access.manage"
+        },
+        {
+          "id": "moderation:report-verse",
+          "intent": "OPEN_REPORT_TARGET_SHEET",
+          "payload": {
+            "target_type": "verse",
+            "contextLabel": "this verse"
+          },
+          "requiredCapability": null
+        },
+        {
+          "id": "moderation:queue",
+          "intent": "OPEN_COMMAND_PANEL",
+          "payload": {
+            "initialSection": "moderation",
+            "moderationPage": "reports"
+          },
+          "requiredCapability": "verse.moderation.review"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "recipe": "showcase_wall",
+      "variant": "artist_portfolio",
+      "valid": true,
+      "moderation": false,
+      "communication": false,
+      "declaredGovernance": [],
+      "commands": [],
+      "gaps": [
+        "No staff Reports task command",
+        "No create-invite command/declaration",
+        "No invite-list command/declaration",
+        "Moderation disabled in compiler declaration",
+        "No member Report entry"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:15:27.311Z",
+  "ok": true,
+  "pid": "19989",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/foundry-switchboard/messages",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Approve request 799",
+        "role": null,
+        "width": 101.91667175292969,
+        "height": 44,
+        "top": 814.9500122070312,
+        "bottom": 858.9500122070312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Deny request 799",
+        "role": null,
+        "width": 96.47222137451172,
+        "height": 44,
+        "top": 814.9500122070312,
+        "bottom": 858.9500122070312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "ROpen moderation queue0modLive queue: review, resolve, dismiss, escalate.",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 71.22222137451172,
+        "top": 1026.3111572265625,
+        "bottom": 1097.5333786010742,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReview restricted channelsownerChannels whose reading or posting is limited to owners or moderators.",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 88.02222442626953,
+        "top": 1105.5333251953125,
+        "bottom": 1193.555549621582,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this channel",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 1201.5555419921875,
+        "bottom": 1250.9777641296387,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "RReport this verse",
+        "role": "command-panel-item",
+        "width": 348,
+        "height": 49.42222213745117,
+        "top": 1258.977783203125,
+        "bottom": 1308.4000053405762,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Approve request 799",
+        "role": null,
+        "width": 101.91667175292969,
+        "height": 44,
+        "top": 814.9500122070312,
+        "bottom": 858.9500122070312,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Deny request 799",
+        "role": null,
+        "width": 96.47222137451172,
+        "height": 44,
+        "top": 814.9500122070312,
+        "bottom": 858.9500122070312,
+        "disabled": false
+      }
+    ]
+  }
+}

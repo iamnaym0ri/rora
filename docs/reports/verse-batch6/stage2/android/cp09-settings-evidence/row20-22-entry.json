@@ -1,0 +1,15 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:12:10.949Z",
+  "ok": true,
+  "pid": "19989",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_0_\" tabindex=\"-1\">Settings</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nSettings\nAccess controls\nCreate invite link\nCreate a link to share with someone you want to invite.\nActive invite links\nSee every invite link this Verse has created, when it expires, and revoke any of them.",
+    "requests": [],
+    "overflow": false
+  }
+}

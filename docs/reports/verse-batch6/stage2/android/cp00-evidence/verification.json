@@ -1,0 +1,34 @@
+{
+  "baseline": "28178d0ad6d9c6d3d4bc1fa037dd62d1b5c34359",
+  "productBaseline": "23ca4254f504e6fa1710f6b4f2307656195811f4",
+  "sourceEqualityToLastProduct": {
+    "rora-frontend/src": true,
+    "rora-frontend/android": true,
+    "shared/legal/release.json": true
+  },
+  "sharedClientTree": "c44635123a56cf5c59729234e508e27a90c11e6f",
+  "androidTree": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+  "registerCount": 150,
+  "referencedCanonicalCount": 150,
+  "unknownIds": [],
+  "unmappedIds": [],
+  "pageFamilyRows": 34,
+  "tierRows": 136,
+  "productChangedThisTurn": false,
+  "prototypeImplemented": false,
+  "pairedPhysicalEvidence": false,
+  "ownerAcceptanceThisTurn": false,
+  "build": {
+    "exitCode": 0,
+    "profile": "release",
+    "gradleVariant": "assembleDebug",
+    "operationsContractChecks": 18,
+    "freezeChecks": 9603,
+    "bundleGuardTextAssets": 67,
+    "bundleGuardForbiddenFindings": 0,
+    "seconds": 201,
+    "installed": false,
+    "operationsIsolationFilesClean": 17
+  },
+  "apkCertificateSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
+}

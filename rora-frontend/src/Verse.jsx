@@ -11,7 +11,7 @@ import useDismissLayer from "./platform/useDismissLayer.js";
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 //      docs/self-verse-rebuild/phase-10/PHASE_10B_CLAUDE_REPAIR_PLAN.md
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readLayoutViewport, toLayoutLength } from "./displayScale/displayScale.js";
 import blockPayload from "./blocks/blockPayload.js";
 import BlockShell from "./blocks/blockShell.jsx";
@@ -454,9 +454,29 @@ export default function Verse({ payload }) {
   const readerDesign = overlay?.type === 'actionSheet' && !commandPage
     && (channelPhone || showcasePhone || (inkPhone && overlay?.props?.sheet === 'designCustomize'));
   const readerOverlay = commandPage || readerStudio || readerDesign;
+  const studioCloseRef = useRef(null);
+  const studioOriginRef = useRef(null);
+  const previousOverlayRef = useRef(null);
+  // Capture the mounted panel's task before its cleanup clears the Back ref.
+  if (overlay?.type === 'designStudioRuntime' && previousOverlayRef.current !== 'designStudioRuntime') {
+    studioOriginRef.current = commandBackRef.current?.returnPayload || null;
+  }
+  previousOverlayRef.current = overlay?.type;
+  const closeStudio = useCallback(() => {
+    const origin = studioOriginRef.current;
+    studioOriginRef.current = null;
+    emitIntent(origin
+      ? { type: 'OPEN_COMMAND_PANEL', from: 'DesignStudioReturn', payload: origin }
+      : { type: 'CLOSE_OVERLAY', from: 'DesignStudioReturn' });
+  }, [emitIntent]);
   const dismissOverlay = () => {
-    if (commandPage && commandBackRef.current) commandBackRef.current();
-    else emitIntent({ type: 'CLOSE_OVERLAY', from: 'VerseLayerBack' });
+    if (overlay?.type === 'designStudioRuntime') {
+      if (studioCloseRef.current) studioCloseRef.current();
+      else closeStudio();
+    } else if (commandPage && commandBackRef.current) {
+      // The phone Command Panel's index is left only by its own button.
+      if (!commandBackRef.current.atIndex) commandBackRef.current();
+    } else emitIntent({ type: 'CLOSE_OVERLAY', from: 'VerseLayerBack' });
   };
   const dismissOverlayRef = useRef(dismissOverlay);
   dismissOverlayRef.current = dismissOverlay;
@@ -538,7 +558,8 @@ export default function Verse({ payload }) {
   // A hardware back press closes the open overlay (Command Panel, Design
   // Studio, an action sheet) through the same intent Escape and the backdrop
   // use, before the router is asked to leave the Verse.
-  useDismissLayer(Boolean(overlay?.type), () => dismissOverlayRef.current());
+  useDismissLayer(Boolean(overlay?.type), () => dismissOverlayRef.current(),
+    () => commandPage && commandBackRef.current?.atIndex === true);
 
   let OverlayNode = null;
 
@@ -581,6 +602,8 @@ export default function Verse({ payload }) {
       const overlayBlockProps = overlay.type === "designStudioRuntime"
         ? {
           ...props,
+          closeRequestRef: studioCloseRef,
+          onClose: closeStudio,
           ...(readerStudio ? { verseName: rawPayload?.verse?.name || manifest?.identity?.name || payload.name || features.find(feature => feature.type === "readerArchive")?.props?.ui?.title || (showcasePhone ? "Showcase" : "Reader") } : {}),
           verseId: resolveDesignStudioRuntimeVerseId({
             currentVerseId: canonicalVerseId,

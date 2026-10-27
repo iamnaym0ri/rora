@@ -1,0 +1,39 @@
+{
+  "contract": "C6-S2-GOV-ROLES",
+  "case": "A save from a stale read (another device added a role): nothing written; re-read and re-apply.",
+  "resultState": "stale",
+  "status": 409,
+  "body": {
+    "error": "Roles changed since you opened them. Review the current roles, then save again.",
+    "code": "REVISION_CONFLICT",
+    "reason": "roles_changed",
+    "roles": [
+      {
+        "id": "helper",
+        "label": "Helper",
+        "capabilities": [
+          "verse.members.moderate",
+          "verse.members.view",
+          "verse.moderation.review"
+        ]
+      },
+      {
+        "id": "curator",
+        "label": "Curator",
+        "capabilities": [
+          "verse.resources.manage",
+          "verse.resources.view"
+        ]
+      },
+      {
+        "id": "greeter",
+        "label": "Greeter",
+        "capabilities": [
+          "verse.members.view"
+        ]
+      }
+    ],
+    "rolesRevision": "3d95e9961008261f",
+    "traceId": "<trace id>"
+  }
+}

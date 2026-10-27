@@ -1,0 +1,371 @@
+{
+  "contract": "C6-S2-CP04-DECL",
+  "case": "Command Panel capabilities of a Reader and a Showcase Verse: `existing` = stored before the CP-04 declarations (compiled by server 55927c6a); `new` = compiled now (new Verses, and existing ones after their next compile or the owner's refresh). Real compiler; subset of manifest.runtime.commandPanel.capabilities.",
+  "recipes": {
+    "reader": {
+      "existing": {
+        "moderation": true,
+        "communication": false,
+        "sections": [
+          {
+            "key": "overview",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "insights",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "logs",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "resources",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "recipe",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "analytics",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "support",
+            "status": "not_applicable",
+            "supply": "commands"
+          },
+          {
+            "key": "members",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "moderation",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "design",
+            "status": "available",
+            "supply": "commands"
+          },
+          {
+            "key": "setup",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "diagnostics",
+            "status": "available",
+            "supply": "embedded"
+          }
+        ],
+        "operationalControls": [
+          {
+            "key": "publishing",
+            "section": "recipe",
+            "commandIds": [
+              "reader:new-work"
+            ]
+          },
+          {
+            "key": "identity",
+            "section": "recipe",
+            "commandIds": [
+              "reader:edit-profile",
+              "reader:edit-curator"
+            ]
+          },
+          {
+            "key": "reporting",
+            "section": "moderation",
+            "commandIds": [
+              "reader:report-archive"
+            ]
+          }
+        ],
+        "optionSources": []
+      },
+      "new": {
+        "moderation": true,
+        "communication": false,
+        "sections": [
+          {
+            "key": "overview",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "insights",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "logs",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "resources",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "recipe",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "analytics",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "support",
+            "status": "not_applicable",
+            "supply": "commands"
+          },
+          {
+            "key": "members",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "moderation",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "design",
+            "status": "available",
+            "supply": "commands"
+          },
+          {
+            "key": "setup",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "diagnostics",
+            "status": "available",
+            "supply": "embedded"
+          }
+        ],
+        "operationalControls": [
+          {
+            "key": "publishing",
+            "section": "recipe",
+            "commandIds": [
+              "reader:new-work"
+            ]
+          },
+          {
+            "key": "identity",
+            "section": "recipe",
+            "commandIds": [
+              "reader:edit-profile",
+              "reader:edit-curator"
+            ]
+          },
+          {
+            "key": "access",
+            "section": "members",
+            "commandIds": [
+              "comms:invite",
+              "access:invite-links"
+            ]
+          },
+          {
+            "key": "reporting",
+            "section": "moderation",
+            "commandIds": [
+              "reader:report-archive"
+            ]
+          }
+        ],
+        "optionSources": [
+          "invite-links"
+        ]
+      }
+    },
+    "showcase_wall": {
+      "existing": {
+        "moderation": false,
+        "communication": false,
+        "sections": [
+          {
+            "key": "overview",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "insights",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "logs",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "resources",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "recipe",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "analytics",
+            "status": "not_applicable",
+            "supply": "embedded"
+          },
+          {
+            "key": "support",
+            "status": "not_applicable",
+            "supply": "commands"
+          },
+          {
+            "key": "members",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "moderation",
+            "status": "not_applicable",
+            "supply": "commands"
+          },
+          {
+            "key": "design",
+            "status": "available",
+            "supply": "commands"
+          },
+          {
+            "key": "setup",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "diagnostics",
+            "status": "available",
+            "supply": "embedded"
+          }
+        ],
+        "operationalControls": [
+          {
+            "key": "publishing",
+            "section": "recipe",
+            "commandIds": [
+              "showcase:new-work"
+            ]
+          }
+        ],
+        "optionSources": []
+      },
+      "new": {
+        "moderation": true,
+        "communication": false,
+        "sections": [
+          {
+            "key": "overview",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "insights",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "logs",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "resources",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "recipe",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "analytics",
+            "status": "not_applicable",
+            "supply": "embedded"
+          },
+          {
+            "key": "support",
+            "status": "not_applicable",
+            "supply": "commands"
+          },
+          {
+            "key": "members",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "moderation",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "design",
+            "status": "available",
+            "supply": "commands"
+          },
+          {
+            "key": "setup",
+            "status": "available",
+            "supply": "embedded"
+          },
+          {
+            "key": "diagnostics",
+            "status": "available",
+            "supply": "embedded"
+          }
+        ],
+        "operationalControls": [
+          {
+            "key": "publishing",
+            "section": "recipe",
+            "commandIds": [
+              "showcase:new-work"
+            ]
+          },
+          {
+            "key": "access",
+            "section": "members",
+            "commandIds": [
+              "comms:invite",
+              "access:invite-links"
+            ]
+          },
+          {
+            "key": "reporting",
+            "section": "moderation",
+            "commandIds": [
+              "showcase:report-wall"
+            ]
+          }
+        ],
+        "optionSources": [
+          "invite-links"
+        ]
+      }
+    }
+  }
+}

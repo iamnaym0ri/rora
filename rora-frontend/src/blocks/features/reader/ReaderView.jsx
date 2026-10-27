@@ -18,18 +18,18 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft, Send as Share2, BookOpen, ExternalLink, FileText, Link2, File, Image as ImageIcon,
+  Send as Share2, BookOpen, ExternalLink, FileText, Link2, File, Image as ImageIcon,
   Newspaper, Quote, Lock, Users,
   PenLine, Archive, RotateCcw, Loader2, Bookmark, ChevronLeft, ChevronRight,
-  MessageCircle, Trash2, User, MoreHorizontal, Star, X, Flag,
+  MessageCircle, Trash2, User, X, Flag,
 } from "lucide-react";
 import { formatWorkDate, readingMinutes } from "./readerWork.js";
 import { readerPresenceCopy } from "./readerRuntimeModel.js";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import ProtectedAvatar from "../../../components/media/ProtectedAvatar.jsx";
 import NativeWorkDiscussion from "../../../components/discussion/NativeWorkDiscussion.jsx";
+import { EditedMark } from "../../../components/discussion/CommentTime.jsx";
 import useDismissLayer from "../../../platform/useDismissLayer.js";
-import ReaderDialog from "./ReaderDialog.jsx";
 
 const TYPE_ICON = {
   pdf: FileText,
@@ -92,9 +92,10 @@ export function ReaderDiscussionEntry({ entry, reply = false, onOpenProfile, onR
           </button>
         ) : <span>{entry.author?.displayName || "Former member"}</span>}
         </span>
-        <span>{timestamp ?? formatWorkDate(entry.createdAt)}{editedSuffix === undefined && entry.editedAt ? " · edited" : ""}</span>
+        <span>{timestamp ?? formatWorkDate(entry.createdAt)}</span>
       </header>
-      <p>{entry.text}{editedSuffix}</p>
+      {/* "edited" follows the text itself, small and grey (owner, 23 Oct). */}
+      <p>{entry.text}{editedSuffix === undefined ? <EditedMark edited={entry.editedAt} /> : editedSuffix}</p>
       <div className="rd-comment-actions">
         {!editing && !reply && onReply ? <button type="button" className="rd-alink" aria-label="Reply" onClick={() => onReply(entry)}><MessageCircle size={iconButtons ? 16 : 12} aria-hidden="true" />{!iconButtons && " Reply"}</button> : null}
         {!entry.canManage && !entry.pending && onReport ? <button type="button" className="rd-alink" aria-label="Report" onClick={() => onReport(entry)}>{iconButtons ? <Flag size={16} aria-hidden="true" /> : "Report"}</button> : null}
@@ -130,6 +131,7 @@ export default function ReaderView({
   discussion,
   backLabel = "Back to archive",
   phoneReading = false,
+  verseTitle = "",
 }) {
   const bodyParas = useMemo(() => {
     const raw = String(work?.body || "").trim();
@@ -139,7 +141,7 @@ export default function ReaderView({
   const [pageIndex, setPageIndex] = useState(0);
   const [pageCount, setPageCount] = useState(1);
   const [focusMode, setFocusMode] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [discussionOpen, setDiscussionOpen] = useState(false);
   const paged = !phoneReading || focusMode;
   const readingAnchor = useRef(null);
   const articleRef = useRef(null);
@@ -147,6 +149,7 @@ export default function ReaderView({
   const bodyRef = useRef(null);
   const focusCloseRef = useRef(null);
   const focusTriggerRef = useRef(null);
+  const discussTriggerRef = useRef(null);
   const changeFocus = useCallback((next) => {
     if (phoneReading) {
       const body = bodyRef.current;
@@ -170,7 +173,7 @@ export default function ReaderView({
   const pageCountRef = useRef(1);
   useEffect(() => { pageRef.current = pageIndex; }, [pageIndex]);
   useEffect(() => { pageCountRef.current = pageCount; }, [pageCount]);
-  useEffect(() => { setPageIndex(0); setFocusMode(false); }, [work?.id]);
+  useEffect(() => { setPageIndex(0); setFocusMode(false); setDiscussionOpen(false); }, [work?.id]);
 
   const reducedMotion = () =>
     Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
@@ -437,6 +440,47 @@ export default function ReaderView({
   const filePublishedWork = bodyParas.length === 0 && attached.some((resource) =>
     ["pdf", "file", "image"].includes(resourceType(resource)));
   const presenceCopy = readerPresenceCopy(work.presence);
+  const canDiscuss = Boolean(work.discussionEnabled && !work.archivedAt && discussion);
+  const canSave = Boolean(onToggleSave && !work.archivedAt);
+
+  const focusToggle = (
+    <button ref={focusCloseRef} type="button" className={`rd-rv-circle${focusMode ? " on" : ""}`}
+      aria-label={focusMode ? "Close focus" : "Focus"} data-role="reader-focus-toggle" aria-pressed={focusMode} onClick={(event) => {
+        if (!focusMode) focusTriggerRef.current = event.currentTarget;
+        changeFocus(!focusMode);
+      }}>
+      <BookOpen size={16} aria-hidden="true" />
+    </button>
+  );
+  // Stage 2 (owner, 23 Oct): on a phone the work's controls share the title's
+  // row, all the same circle: Discuss, Save and Share right after the title,
+  // Focus set apart at the far end. The owner's work options sit in the Verse
+  // header (ReaderPhoneChrome.jsx). In Focus
+  // the row is the reading toolbar: Back, the title centred, Focus at the end.
+  // Back from the work and the Ink/Paper switch live in the Verse header
+  // (ReaderPhoneChrome.jsx).
+  const phoneTitleRow = (
+    <div className="rd-rv-titlerow" data-focus={focusMode ? "true" : undefined}>
+      {focusMode && (
+        <button type="button" className="rd-rv-plainback" data-role="reader-back" aria-label="Back" onClick={() => changeFocus(false)}>
+          <ChevronLeft size={26} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
+      <h1>{work.title}</h1>
+      {!focusMode && (
+        <div className="rd-rv-actions" role="group" aria-label="Work actions">
+          {canDiscuss && <button ref={discussTriggerRef} type="button" className="rd-rv-circle" aria-label="Open discussion"
+            aria-haspopup="dialog" onClick={() => setDiscussionOpen(true)}><MessageCircle size={16} aria-hidden="true" /></button>}
+          {canSave && <button type="button" className={`rd-rv-circle${work.saved ? " on" : ""}`} aria-label={work.saved ? "Remove from Saved" : "Save work"}
+            aria-pressed={Boolean(work.saved)} aria-busy={savePending || undefined} disabled={savePending} onClick={() => onToggleSave(work)}>
+            {savePending ? <Loader2 className="rd-skel-spin" size={16} aria-hidden="true" /> : <Bookmark size={16} fill={work.saved ? "currentColor" : "none"} aria-hidden="true" />}
+          </button>}
+          {onShare && <button type="button" className="rd-rv-circle" aria-label="Share work" onClick={() => onShare(work)}><Share2 size={16} aria-hidden="true" /></button>}
+        </div>
+      )}
+      {focusToggle}
+    </div>
+  );
 
   return (
     <article ref={articleRef} className={`rd-readerview${paperMode ? " paper" : ""}${focusMode ? " focus" : ""}`}
@@ -453,9 +497,9 @@ export default function ReaderView({
         {/* In Focus this bar becomes the layer's own safe top toolbar (sticky,
             inside the focus inset) so the exit control is reachable at every
             scroll depth rather than only at the top of the reading surface. */}
-        <div className="rd-rv-bar" data-role="reader-view-bar">
+        {!phoneReading && <div className="rd-rv-bar" data-role="reader-view-bar">
           <button type="button" className="rd-rv-back" data-role="reader-back" aria-label={phoneReading ? "Back" : undefined} onClick={() => focusMode ? changeFocus(false) : onBack?.()}>
-            <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" /> {!phoneReading && backLabel}
+            <ChevronLeft size={15} strokeWidth={1.8} aria-hidden="true" /> {!phoneReading && backLabel}
           </button>
           <span className="sp" />
           {work.archivedAt ? <span className="rd-vis private rd-rv-archived">
@@ -489,13 +533,6 @@ export default function ReaderView({
               <Share2 size={14} strokeWidth={1.8} aria-hidden="true" /> Share
             </button>
           ) : null}
-          {phoneReading && !focusMode && work.discussionEnabled && !work.archivedAt && discussion && <button type="button" className="rd-ghostbtn" aria-label="Discuss" onClick={() => {
-            const target = discussionRef.current;
-            const scroller = articleRef.current?.closest('.rd-scroll');
-            if (target && scroller) scroller.scrollTop += target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 16;
-            target?.focus({ preventScroll: true });
-          }}><MessageCircle size={18} aria-hidden="true" /></button>}
-          {phoneReading && !focusMode && <button type="button" className="rd-ghostbtn" aria-label="More" onClick={() => setMoreOpen(true)}><MoreHorizontal size={20} aria-hidden="true" /></button>}
           {!phoneReading && onEdit && !work.archivedAt ? (
             <button type="button" className="rd-ghostbtn" onClick={() => onEdit(work)} disabled={mutationPending}>
               <PenLine size={14} strokeWidth={1.8} aria-hidden="true" /> Edit
@@ -520,11 +557,11 @@ export default function ReaderView({
               <Trash2 size={14} strokeWidth={1.8} aria-hidden="true" /> Delete
             </button>
           ) : null}
-        </div>
+        </div>}
 
         <header className="rd-rv-head">
           {work.topic ? <div className="topic">{work.topic}</div> : null}
-          <h1>{work.title}</h1>
+          {phoneReading ? phoneTitleRow : <h1>{work.title}</h1>}
           {/* The byline rule: the work's own standfirst on the left, who and
               when on the right, sharing ONE ruled row. They were two stacked
               bands, which spent a whole row of the surface on a single line of
@@ -564,6 +601,7 @@ export default function ReaderView({
               {published ? <span>{published}</span> : null}
               <span>{mins} min read</span>
               <VisibilityTag visibility={work.visibility} />
+              {phoneReading && work.archivedAt ? <span className="rd-vis private"><Archive size={12} strokeWidth={1.8} aria-hidden="true" /> Archived</span> : null}
               {presenceCopy ? (
                 <span className="rd-presence">
                   <Users size={13} aria-hidden="true" /> {presenceCopy}
@@ -617,26 +655,20 @@ export default function ReaderView({
         </div>
       ) : null}
 
-      {work.discussionEnabled && !work.archivedAt && discussion ? (
-        <div ref={discussionRef} tabIndex={-1} className="rd-discussion-destination"><NativeWorkDiscussion iconButtons={phoneReading} coordinate={discussion} renderComment={(entry, props) => (
-          <ReaderDiscussionEntry iconButtons={phoneReading} entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} />
+      {canDiscuss && !phoneReading ? (
+        <div ref={discussionRef} tabIndex={-1} className="rd-discussion-destination"><NativeWorkDiscussion coordinate={discussion} renderComment={(entry, props) => (
+          <ReaderDiscussionEntry entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} />
         )} /></div>
       ) : null}
-      {moreOpen && <ReaderDialog title="Reading options" onClose={() => setMoreOpen(false)}>
-        {onTogglePaper && <div className="rd-seg" role="group" aria-label="Reading mode">
-          <button type="button" aria-pressed={!paperMode} onClick={() => onTogglePaper(false)}>Ink</button>
-          <button type="button" aria-pressed={paperMode} onClick={() => onTogglePaper(true)}>Paper</button>
-        </div>}
-        <div className="rd-reading-options">
-          {onToggleSave && !work.archivedAt && <button type="button" className="rd-btn" aria-label={work.saved ? "Remove from Saved" : "Save work"} aria-pressed={work.saved} aria-busy={savePending || undefined} disabled={savePending} onClick={() => onToggleSave(work)}>{savePending ? <Loader2 className="rd-skel-spin" size={20} aria-hidden="true" /> : <Bookmark size={20} fill={work.saved ? "currentColor" : "none"} aria-hidden="true" />}</button>}
-          {onShare && <button type="button" className="rd-btn" aria-label="Share work" onClick={() => { setMoreOpen(false); onShare(work); }}><Share2 size={20} aria-hidden="true" /></button>}
-          {onEdit && !work.archivedAt && <button className="rd-btn" type="button" aria-label="Edit work" onClick={() => { setMoreOpen(false); onEdit(work); }}><PenLine size={20} aria-hidden="true" /></button>}
-          {onFeature && !work.archivedAt && <button className="rd-btn" type="button" aria-label={work.featured ? "Unfeature work" : "Feature work"} aria-pressed={work.featured} disabled={mutationPending} onClick={() => { setMoreOpen(false); onFeature(work); }}><Star size={20} fill={work.featured ? "currentColor" : "none"} aria-hidden="true" /></button>}
-          {onArchive && !work.archivedAt && <button className="rd-btn" type="button" aria-label="Archive work" disabled={mutationPending} onClick={() => { setMoreOpen(false); onArchive(work); }}><Archive size={20} aria-hidden="true" /></button>}
-          {onRestore && work.archivedAt && <button className="rd-btn" type="button" aria-label="Restore work" disabled={mutationPending} onClick={() => { setMoreOpen(false); onRestore(work); }}><RotateCcw size={20} aria-hidden="true" /></button>}
-          {onDelete && <button className="rd-btn danger" type="button" aria-label="Delete work" disabled={mutationPending} onClick={() => { setMoreOpen(false); onDelete(work); }}><Trash2 size={20} aria-hidden="true" /></button>}
-        </div>
-      </ReaderDialog>}
+      {/* Stage 2 (owner, 23 Oct): on a phone the discussion board is Main's
+          half-height discussion sheet, which pulls up to full height, painted
+          with this Verse's colours. It stays mounted with the work, so its
+          entries are already there when it opens. */}
+      {canDiscuss && phoneReading ? <NativeWorkDiscussion iconButtons coordinate={discussion}
+        sheet={{ open: discussionOpen, onClose: () => setDiscussionOpen(false), returnFocus: () => discussTriggerRef.current, verseTitle }}
+        renderComment={(entry, props) => (
+          <ReaderDiscussionEntry iconButtons entry={entry} reply={Boolean(entry.parentId)} onOpenProfile={onOpenProfile} {...props} />
+        )} /> : null}
     </article>
   );
 }

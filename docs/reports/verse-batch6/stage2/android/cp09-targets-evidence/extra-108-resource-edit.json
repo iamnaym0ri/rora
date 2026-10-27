@@ -1,0 +1,161 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:05:46.750Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "route": "/verse/reading-room-0",
+    "active": "<h2 id=\"_r_17_\" tabindex=\"-1\">Edit resource</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nResources\nEdit resource\nSource Link\n\nLink · Public\n\nTitle\nDescription\nVisibility\nOwner only\nMembers\nPublic\nDaylight Rooms\n\nREADING ROOM\n\nLetters from the coast\n\nA quiet archive of essays, papers and the sources behind them.\n\nOn the desk\nESSAYS\n·\nJUN 20, 2026\n·\nFEATURED\nThe shape of a quiet morning\n\nA short abstract introducing “The shape of a quiet morning”.\n\nE. Marchetti\n·\n5 min\n·\n 2\nRooms\nAll works\n02\nSaved\n03\nReferences\n04\nCurator\nTopics\nPapers\n0 works\nSources\n0 works\nNotes\n0 works\nLiterature\n0 works\nReports\n0 works\nEssays\n18 works",
+    "requests": [
+      {
+        "path": "/rora/main/me",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/legal/consent-status",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/settings",
+        "method": "get"
+      },
+      {
+        "path": "/verses/resolve/reading-room-0",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/recipeState",
+        "method": "get"
+      },
+      {
+        "path": "/verses/enter/990884",
+        "method": "post",
+        "body": {
+          "verseName": "reading-room-0"
+        }
+      },
+      {
+        "path": "/verses/990884/reader/runtime",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "active",
+          "limit": 24
+        }
+      },
+      {
+        "path": "/verses/990884/resources",
+        "method": "get",
+        "params": {
+          "limit": 24,
+          "scope_type": "verse"
+        }
+      },
+      {
+        "path": "/verses/settings",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 990884
+        }
+      },
+      {
+        "path": "/verses/990884/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "archived",
+          "limit": 24
+        }
+      },
+      {
+        "path": "/rora/main/me",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "path": "/rora/main/verses/990884/engagement-settings",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/members",
+        "method": "get",
+        "params": {
+          "include_historical": "true"
+        }
+      },
+      {
+        "path": "/verses/990884/roles",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/roles",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "active",
+          "limit": 48
+        }
+      },
+      {
+        "path": "/verses/990884/members",
+        "method": "get",
+        "params": {
+          "include_historical": "true"
+        }
+      },
+      {
+        "path": "/verses/990884/roles",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/audit/events",
+        "method": "get",
+        "params": {
+          "subaccount_id": 9703,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/990884/resources",
+        "method": "get",
+        "params": {
+          "status": "active",
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/990884/resources/res-link",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/resources/res-link/links",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "active",
+          "limit": 48
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

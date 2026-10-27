@@ -1,0 +1,6 @@
+
+C:\rw\main-b4\rora-frontend\src\designStudio\DesignStudioOverlay.jsx
+  628:6  warning  React Hook useEffect has a missing dependency: 'rootRef'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+✖ 1 problem (0 errors, 1 warning)
+

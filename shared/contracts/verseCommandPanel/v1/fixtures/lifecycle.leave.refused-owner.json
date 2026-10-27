@@ -1,0 +1,11 @@
+{
+  "contract": "C6-S2-LIFE",
+  "route": "POST /rora/main/verses/leave",
+  "case": "The owner can't leave their own Verse; nothing written.",
+  "resultState": "refused_permission",
+  "status": 403,
+  "body": {
+    "message": "Verse owners cannot leave their own verse.",
+    "code": "VERSE_OWNER_CANNOT_LEAVE"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:50:40.629Z",
+  "ok": true,
+  "pid": "19146",
+  "value": {
+    "root": "cp-prototype",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Report status",
+        "role": null,
+        "width": 114.5777816772461,
+        "height": 44,
+        "top": 248.02223205566406,
+        "bottom": 292.02223205566406,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Price listOtheropen",
+        "role": null,
+        "width": 344,
+        "height": 105.21111297607422,
+        "top": 334.73333740234375,
+        "bottom": 439.94445037841797,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Another LayOtheropen",
+        "role": null,
+        "width": 344,
+        "height": 105.21111297607422,
+        "top": 439.9444580078125,
+        "bottom": 545.1555709838867,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "generalOtheropen",
+        "role": null,
+        "width": 344,
+        "height": 105.21111297607422,
+        "top": 545.1555786132812,
+        "bottom": 650.3666915893555,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Night MarketOtheropen",
+        "role": null,
+        "width": 344,
+        "height": 105.21111297607422,
+        "top": 650.36669921875,
+        "bottom": 755.5778121948242,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Content awaiting reviewSpamopen",
+        "role": null,
+        "width": 344,
+        "height": 105.21111297607422,
+        "top": 755.5778198242188,
+        "bottom": 860.788932800293,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Buy followers now xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…Spamopen",
+        "role": null,
+        "width": 344,
+        "height": 201.21112060546875,
+        "top": 860.7888793945312,
+        "bottom": 1062,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Member personaHarassmentopen",
+        "role": null,
+        "width": 344,
+        "height": 104.5,
+        "top": 1062,
+        "bottom": 1166.5,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Report status",
+        "role": null,
+        "width": 114.5777816772461,
+        "height": 44,
+        "top": 248.02223205566406,
+        "bottom": 292.02223205566406,
+        "disabled": false
+      }
+    ]
+  }
+}

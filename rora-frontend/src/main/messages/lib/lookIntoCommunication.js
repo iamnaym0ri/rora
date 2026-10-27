@@ -1,6 +1,6 @@
 import { normalizeAttachmentRows } from "./messageNormalize.js";
 import { downloadGifAsFile } from "./gifProviderClient.js";
-import { createHubSendAction } from "../../../blocks/features/channel-hub/contracts/sendRetryContract.js";
+import { HUB_MAX_ATTACHMENTS, createHubSendAction } from "../../../blocks/features/channel-hub/contracts/sendRetryContract.js";
 import { createReliableSendTransport } from "../../../blocks/features/channel-hub/runtime/send/reliableSendTransport.js";
 
 export const LOOK_INTO_MEDIUM = Object.freeze({
@@ -168,11 +168,13 @@ export async function sendNativeLookIntoReply(client, target, {
     // Channel Hub itself so both surfaces read and write one canonical record.
     const transport = createReliableSendTransport({ client });
     const actionKey = nativeActionKey();
-    const draft = Array.isArray(files) ? files.find((item) => item?.file) || null : null;
-    const attachmentFile = draft?.file || (gif ? await downloadGifAsFile(gif) : null);
-    let attachment = null;
+    // Up to the channel's limit (one until the server takes five), each in
+    // its own stage slot under this one send identity, in the order picked.
+    const drafts = Array.isArray(files) ? files.filter((item) => item?.file).slice(0, HUB_MAX_ATTACHMENTS) : [];
+    const attachmentFiles = drafts.length ? drafts.map((item) => item.file) : gif ? [await downloadGifAsFile(gif)] : [];
+    const attachments = [];
 
-    if (attachmentFile) {
+    for (const [ordinal, attachmentFile] of attachmentFiles.entries()) {
       const staged = await transport.stageAttachment({
         actionKey,
         target: {
@@ -180,19 +182,19 @@ export async function sendNativeLookIntoReply(client, target, {
           roomId: Number(target.roomId),
           channelId: Number(target.channelId),
         },
-        ordinal: 0,
+        ordinal,
         file: attachmentFile,
       }, {
         onProgress: (progress) => {
           if (typeof onUploadProgress !== "function" || !Number.isFinite(progress)) return;
-          onUploadProgress({ loaded: Math.round(progress * 100), total: 100 });
+          onUploadProgress({ loaded: Math.round(((ordinal + progress) / attachmentFiles.length) * 100), total: 100 });
         },
       });
-      attachment = {
+      attachments.push({
         clientAttachmentId: staged.stageId,
         name: staged.attachment.name,
         mediaType: staged.attachment.mimeType,
-      };
+      });
     }
 
     const action = createHubSendAction({
@@ -202,7 +204,7 @@ export async function sendNativeLookIntoReply(client, target, {
       channelId: Number(target.channelId),
       body: String(text || "").trim(),
       replyToMessageId: nativeReplyId(reply?.messageId),
-      attachments: attachment ? [attachment] : [],
+      attachments,
     });
     return transport.send(action);
   }

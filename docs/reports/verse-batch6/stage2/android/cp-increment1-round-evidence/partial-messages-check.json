@@ -1,0 +1,18 @@
+{
+  "proof": "C/source",
+  "status": "pass",
+  "checked": [
+    {
+      "file": "rora-frontend/src\\verseNav.jsx",
+      "count": 1
+    },
+    {
+      "file": "rora-frontend/src\\commands\\commandOutcome.js",
+      "count": 1
+    },
+    {
+      "file": "rora-frontend/src\\blocks\\features\\commandPanelControlSurface.jsx",
+      "count": 1
+    }
+  ]
+}

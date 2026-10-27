@@ -222,7 +222,20 @@
       "component": "AccessRequestsSheet",
       "source": "blocks/features/actionSheetBlock.jsx",
       "http": {
-        "direct": [],
+        "direct": [
+          {
+            "method": "DELETE",
+            "url": "/verses/:x/channels/:x/grants/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/:x/grants/:x"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/accessRequests/:x"
+          }
+        ],
         "viaClient": [],
         "viaImportedHelper": []
       },
@@ -235,7 +248,7 @@
         "toastSuccess": false,
         "toastError": false,
         "inlineError": false,
-        "busyState": false
+        "busyState": true
       }
     },
     "pinnedPanel": {
@@ -304,20 +317,102 @@
       "http": {
         "direct": [
           {
+            "method": "DELETE",
+            "url": "/verses/:x/channels/:x/grants/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/rora/main/verses/:x/engagement-settings"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/:x/analytics"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/:x/grants/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/channels/restricted"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/design/visuals"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/invites"
+          },
+          {
             "method": "GET",
             "url": "/verses/:x/members"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/moderation/reports"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/moderation/reports/:x"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/rooms"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/archived"
+          },
+          {
+            "method": "PATCH",
+            "url": "/rora/main/verses/:x/engagement-settings"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/accessRequests/:x"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/design/visuals/position"
+          },
+          {
+            "method": "PATCH",
+            "url": "/verses/:x/moderation/reports/:x"
+          },
+          {
+            "method": "POST",
+            "url": "/rora/main/verses/leave"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/archive"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/design/visuals"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/operational-telemetry/command-results"
+          },
+          {
+            "method": "POST",
+            "url": "/verses/:x/restore"
           }
         ],
         "viaClient": [],
         "viaImportedHelper": [
+          "accepted",
+          "adaptGovernanceControls",
           "authorizeRequiredRole",
           "can",
           "cancelled",
           "captureCommandTrigger",
           "clearCommandTrigger",
           "completeTerminalResult",
-          "completed",
           "confirmDestructive",
+          "declaresReports",
           "emitCommandResultTelemetry",
           "emitResultSignal",
           "failed",
@@ -328,9 +423,12 @@
           "getVerseCommands",
           "groupCommands",
           "handlerFor",
+          "informationSections",
+          "intentOutcome",
           "isCommandPanelEnabled",
           "isPanelExecutable",
           "isRegisteredIntent",
+          "isSilentCommandOutcome",
           "mintCorrelationId",
           "normalizeCommandResult",
           "readAttachmentScopes",
@@ -351,6 +449,7 @@
           "shouldKeepCommandPanelOpen",
           "terminalCompletionText",
           "terminalSuggestions",
+          "unavailable",
           "useCallback",
           "useEffect",
           "useMemo",
@@ -369,7 +468,7 @@
       "outcome": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       }
     },
@@ -440,8 +539,10 @@
         ],
         "viaClient": [],
         "viaImportedHelper": [
+          "attentionItems",
+          "can",
           "metricGridStyle",
-          "useMemo",
+          "quickCreateCommands",
           "useOperationalTelemetry",
           "useVerse"
         ]
@@ -492,25 +593,28 @@
         "viaClient": [],
         "viaImportedHelper": [
           "can",
-          "confirmDestructive",
+          "commandOutcome",
+          "confirmRora",
+          "memberActions",
+          "memberLinks",
+          "memberRefusal",
+          "readMemberHistoryPage",
           "resolveVerseActor",
-          "useCallback",
+          "useCommandOperation",
+          "useCommandPageBack",
+          "useCommandRead",
+          "useDurableDraft",
           "useEffect",
-          "useMemo",
           "useRef",
           "useState",
           "useVerse"
         ]
       },
       "confirmation": {
-        "mechanism": "confirmDestructive",
+        "mechanism": "reviewStep",
         "actions": [
-          "MEMBER_BAN",
-          "MEMBER_KICK",
-          "MEMBER_MUTE",
-          "MEMBER_SET_ROLE",
-          "MEMBER_UNBAN",
-          "ROLE_DELETE"
+          "setConfirm",
+          "setRemoving"
         ],
         "prompts": []
       },
@@ -543,14 +647,22 @@
         "viaImportedHelper": [
           "buildResourceReportPayload",
           "can",
+          "commandOutcome",
           "confirmDestructive",
           "fileStorageNotice",
+          "notifyResourceChanged",
           "placementLabel",
+          "recoverResourceAddition",
           "resolveAttachmentScopeTargets",
           "resolveVerseActor",
           "resourceAccessMode",
+          "resourceChangeMatches",
           "resourceErrorInfo",
+          "resourceRemovalMessage",
           "useCallback",
+          "useCommandOperation",
+          "useCommandPageBack",
+          "useDurableDraft",
           "useEffect",
           "useMemo",
           "useRef",
@@ -570,7 +682,7 @@
       "outcome": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
+        "inlineError": true,
         "busyState": true
       }
     },
@@ -587,6 +699,8 @@
         ],
         "viaClient": [],
         "viaImportedHelper": [
+          "can",
+          "declaredMetricBreakdowns",
           "metricGridStyle",
           "useMemo",
           "useOperationalTelemetry",
@@ -619,8 +733,10 @@
         ],
         "viaClient": [],
         "viaImportedHelper": [
-          "useCallback",
-          "useEffect",
+          "auditDisplay",
+          "can",
+          "useCommandPageBack",
+          "useCommandRead",
           "useState",
           "useVerse"
         ]
@@ -633,8 +749,8 @@
       "outcome": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
-        "busyState": true
+        "inlineError": true,
+        "busyState": false
       }
     },
     "recipe": {
@@ -642,10 +758,21 @@
       "component": "CommandPanelRecipeControlsSection",
       "source": "blocks/features/commandPanelOperationalSections.jsx",
       "http": {
-        "direct": [],
+        "direct": [
+          {
+            "method": "GET",
+            "url": "/verses/:x/invites"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/:x/rooms"
+          }
+        ],
         "viaClient": [],
         "viaImportedHelper": [
-          "useMemo"
+          "createControlRecovery",
+          "useMemo",
+          "useVerse"
         ]
       },
       "confirmation": {
@@ -759,14 +886,15 @@
         "viaClient": [],
         "viaImportedHelper": [
           "cancelled",
-          "completed",
+          "commandOutcome",
           "confirmDestructive",
-          "failed",
+          "intentOutcome",
           "partiallyApplied",
           "readDeclaredPath",
           "readSurfaceSourceKeys",
           "unavailable",
           "useCallback",
+          "useCommandOperation",
           "useEffect",
           "useMemo",
           "useRef",
@@ -812,8 +940,8 @@
       "outcome": {
         "toastSuccess": false,
         "toastError": false,
-        "inlineError": false,
-        "busyState": false
+        "inlineError": true,
+        "busyState": true
       }
     }
   }

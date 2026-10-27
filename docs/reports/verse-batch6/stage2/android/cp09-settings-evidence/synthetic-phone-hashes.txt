@@ -1,0 +1,3 @@
+ed9e77dcfeb3a3b94c284d5be5240449601e2c33d6e6299df6195383e67c3a5f  /sdcard/Download/rora-cp09-synthetic.png
+ee70f129ebcad6094fc89b550b5ae39aee2f7fd9c555fbcad83929e5ba8ef89d  /sdcard/Download/rora-cp09-synthetic.pdf
+429c46d5eb4d2b97c74f8a9a0b13d70b9b0127fd62a3fa4abf8cd14192957c73  /sdcard/Download/rora-cp09-synthetic.txt

@@ -1,0 +1,82 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T08:09:39.627Z",
+  "ok": true,
+  "pid": "16261",
+  "value": {
+    "root": "v-command-panel-confirm",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": "command-panel-confirm-cancel",
+        "width": 324,
+        "height": 26.5,
+        "top": 466.20001220703125,
+        "bottom": 492.70001220703125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Confirm",
+        "role": "command-panel-confirm-accept",
+        "width": 324,
+        "height": 26.5,
+        "top": 431.70001220703125,
+        "bottom": 458.20001220703125,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": "command-panel-confirm-cancel",
+        "width": 324,
+        "height": 26.5,
+        "top": 466.20001220703125,
+        "bottom": 492.70001220703125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Confirm",
+        "role": "command-panel-confirm-accept",
+        "width": 324,
+        "height": 26.5,
+        "top": 431.70001220703125,
+        "bottom": 458.20001220703125,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": "command-panel-confirm-cancel",
+        "width": 324,
+        "height": 26.5,
+        "top": 466.20001220703125,
+        "bottom": 492.70001220703125,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Confirm",
+        "role": "command-panel-confirm-accept",
+        "width": 324,
+        "height": 26.5,
+        "top": 431.70001220703125,
+        "bottom": 458.20001220703125,
+        "disabled": false
+      }
+    ]
+  }
+}

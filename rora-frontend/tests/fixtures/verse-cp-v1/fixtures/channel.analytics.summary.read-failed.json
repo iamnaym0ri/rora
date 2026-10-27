@@ -1,0 +1,35 @@
+{
+  "contract": "C6-S2-CHA",
+  "case": "The same read while the message store fails: each metric says so; nothing is a zero.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "summary": {
+      "available": true,
+      "window": "7d",
+      "window_start": "2026-10-18T12:00:00.000Z",
+      "channel_id": 31,
+      "metrics": {
+        "messages": {
+          "available": false,
+          "value": 0,
+          "state": "unavailable",
+          "reason": "read_failed"
+        },
+        "active_senders": {
+          "available": false,
+          "value": 0,
+          "state": "unavailable",
+          "reason": "read_failed"
+        },
+        "pins": {
+          "available": false,
+          "value": 0,
+          "state": "unavailable",
+          "reason": "read_failed"
+        }
+      }
+    },
+    "traceId": "<trace id>"
+  }
+}

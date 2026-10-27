@@ -1,0 +1,804 @@
+{
+  "results": [
+    {
+      "name": "admission-failed-first",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nThe file is stored and held, but its check has not started. Check its status, then retry the same upload.\n\nCHECK SAVED RESOURCE\nUpload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTitle\nType\nFile\nImage\nPDF\nFile\nDescription\nVisibility\nOwner only\nMembers\nPublic\nAttach to Verse library\nUpload resource",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "file",
+              "title": "Stored moodboard",
+              "visibility": "members",
+              "description": "",
+              "scope_type": "verse",
+              "file": {
+                "name": "mood.png"
+              }
+            },
+            "operationId": "cdaa9fb8-5e43-4fd1-99f0-9418b2b9a695"
+          }
+        ],
+        "operations": [
+          {
+            "key": "command:verse:71:resources",
+            "at": 1793050670062,
+            "value": {
+              "operationId": "cdaa9fb8-5e43-4fd1-99f0-9418b2b9a695",
+              "phase": "submitting",
+              "action": "create",
+              "resourceId": null,
+              "body": {
+                "title": "Stored moodboard",
+                "description": "",
+                "visibility": "members",
+                "scope_type": "verse",
+                "resource_type": "file"
+              },
+              "keyed": true
+            }
+          }
+        ],
+        "overflow": false
+      }
+    },
+    {
+      "name": "admission-failed-read",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nThe file is stored and held. Its check has not started. Retry the same upload to start the check.\n\nCHECK SAVED RESOURCERETRY SAME ADDITION\nUpload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTitle\nType\nFile\nImage\nPDF\nFile\nDescription\nVisibility\nOwner only\nMembers\nPublic\nAttach to Verse library\nUpload resource",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "file",
+              "title": "Stored moodboard",
+              "visibility": "members",
+              "description": "",
+              "scope_type": "verse",
+              "file": {
+                "name": "mood.png"
+              }
+            },
+            "operationId": "cdaa9fb8-5e43-4fd1-99f0-9418b2b9a695"
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/cdaa9fb8-5e43-4fd1-99f0-9418b2b9a695",
+            "body": {}
+          }
+        ],
+        "operations": [
+          {
+            "key": "command:verse:71:resources",
+            "at": 1793050670062,
+            "value": {
+              "operationId": "cdaa9fb8-5e43-4fd1-99f0-9418b2b9a695",
+              "phase": "submitting",
+              "action": "create",
+              "resourceId": null,
+              "body": {
+                "title": "Stored moodboard",
+                "description": "",
+                "visibility": "members",
+                "scope_type": "verse",
+                "resource_type": "file"
+              },
+              "keyed": true
+            }
+          }
+        ],
+        "overflow": false
+      }
+    },
+    {
+      "name": "admission-failed-retry",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nResources\n\nShared links, notes and files. Choose an item to open or manage it.\n\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nUploaded. Being checked before others can see it.\nLink\nText\nFile\nImport starter pack\nYour uploads\n\nThese uploads are yours. Others can’t see them yet.\n\nMoodboard\nCheck status unavailable\nMoodboard\nmood.png\nImage\nMembers\npending\nprivate file\nField guide 1\nA useful reference for this community.\nText note\nMembers\nField guide 2\nA useful reference for this community.\nText note\nMembers\nField guide 3\nA useful reference for this community.\nText note\nMembers\nField guide 5\nA useful reference for this community.\nText note\nMembers\nField guide 6\nA useful reference for this community.\nText note\nMembers\nField guide 7\nA useful reference for this community.\nText note\nMembers\nField guide 8\nA useful reference for this community.\nText note\nMembers\nField guide 9\nA useful reference for this community.\nText note\nMembers\nField guide 10\nA useful reference for this community.\nText note\nMembers\nField guide 11\nA useful reference for this community.\nText note\nMembers\nField guide 12\nA useful reference for this community.\nText note\nMembers\nField guide 13\nA useful reference for this community.\nText note\nMembers\nField guide 14\nA useful reference for this community.\nText note\nMembers\nField guide 15\nA useful reference for this community.\nText note\nMembers\nField guide 16\nA useful reference for this community.\nText note\nMembers\nField guide 17\nA useful reference for this community.\nText note\nMembers\nField guide 18\nA useful reference for this community.\nText note\nMembers\nField guide 19\nA useful reference for this community.\nText note\nMembers\nField guide 20\nA useful reference for this community.\nText note\nMembers\nField guide 21\nA useful reference for this community.\nText note\nMembers\nField guide 22\nA useful reference for this community.\nText note\nMembers\nField guide 23\nA useful reference for this community.\nText note\nMembers\nField guide 24\nA useful reference for this community.\nText note\nMembers\nField guide 25\nA useful reference for this community.\nText note\nMembers\nField guide 26\nA useful reference for this community.\nText note\nMembers\nField guide 27\nA useful reference for this community.\nText note\nMembers\nField guide 28\nA useful reference for this community.\nText note\nMembers\nField guide 29\nA useful reference for this community.\nText note\nMembers\nField guide 30\nA useful reference for this community.\nText note\nMembers\nField guide 31\nA useful reference for this community.\nText note\nMembers\nField guide 32\nA useful reference for this community.\nText note\nMembers\nField guide 33\nA useful reference for this community.\nText note\nMembers\nField guide 34\nA useful reference for this community.\nText note\nMembers\nField guide 35\nA useful reference for this community.\nText note\nMembers\nField guide 36\nA useful reference for this community.\nText note\nMembers\nField guide 37\nA useful reference for this community.\nText note\nMembers\nField guide 38\nA useful reference for this community.\nText note\nMembers\nField guide 39\nA useful reference for this community.\nText note\nMembers\nField guide 40\nA useful reference for this community.\nText note\nMembers\nField guide 41\nA useful reference for this community.\nText note\nMembers\nField guide 42\nA useful reference for this community.\nText note\nMembers\nField guide 43\nA useful reference for this community.\nText note\nMembers\nField guide 44\nA useful reference for this community.\nText note\nMembers\nField guide 45\nA useful reference for this community.\nText note\nMembers\nField guide 46\nA useful reference for this community.\nText note\nMembers\nField guide 47\nA useful reference for this community.\nText note\nMembers\nField guide 48\nA useful reference for this community.\nText note\nMembers\nField guide 49\nA useful reference for this community.\nText note\nMembers\nField guide 50\nA useful reference for this community.\nText note\nMembers\nLoad more",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "file",
+              "title": "Stored moodboard",
+              "visibility": "members",
+              "description": "",
+              "scope_type": "verse",
+              "file": {
+                "name": "mood.png"
+              }
+            },
+            "operationId": "cdaa9fb8-5e43-4fd1-99f0-9418b2b9a695"
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/cdaa9fb8-5e43-4fd1-99f0-9418b2b9a695",
+            "body": {}
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/cdaa9fb8-5e43-4fd1-99f0-9418b2b9a695",
+            "body": {}
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "file",
+              "title": "Stored moodboard",
+              "visibility": "members",
+              "description": "",
+              "scope_type": "verse",
+              "file": {
+                "name": "mood.png"
+              }
+            },
+            "operationId": "cdaa9fb8-5e43-4fd1-99f0-9418b2b9a695"
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          }
+        ],
+        "operations": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "admission-state-first",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nThe file is stored and held. We couldn’t confirm its check. Check its status again before retrying.\n\nCHECK SAVED RESOURCE\nUpload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTitle\nType\nFile\nImage\nPDF\nFile\nDescription\nVisibility\nOwner only\nMembers\nPublic\nAttach to Verse library\nUpload resource",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "file",
+              "title": "Stored moodboard",
+              "visibility": "members",
+              "description": "",
+              "scope_type": "verse",
+              "file": {
+                "name": "mood.png"
+              }
+            },
+            "operationId": "ec691ea7-46b6-4089-9614-9598a23ca5d5"
+          }
+        ],
+        "operations": [
+          {
+            "key": "command:verse:71:resources",
+            "at": 1793050671944,
+            "value": {
+              "operationId": "ec691ea7-46b6-4089-9614-9598a23ca5d5",
+              "phase": "submitting",
+              "action": "create",
+              "resourceId": null,
+              "body": {
+                "title": "Stored moodboard",
+                "description": "",
+                "visibility": "members",
+                "scope_type": "verse",
+                "resource_type": "file"
+              },
+              "keyed": true
+            }
+          }
+        ],
+        "overflow": false
+      }
+    },
+    {
+      "name": "admission-state-read",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nThe file is stored and held. Its check has not started. Retry the same upload to start the check.\n\nCHECK SAVED RESOURCERETRY SAME ADDITION\nUpload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTitle\nType\nFile\nImage\nPDF\nFile\nDescription\nVisibility\nOwner only\nMembers\nPublic\nAttach to Verse library\nUpload resource",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "file",
+              "title": "Stored moodboard",
+              "visibility": "members",
+              "description": "",
+              "scope_type": "verse",
+              "file": {
+                "name": "mood.png"
+              }
+            },
+            "operationId": "ec691ea7-46b6-4089-9614-9598a23ca5d5"
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/ec691ea7-46b6-4089-9614-9598a23ca5d5",
+            "body": {}
+          }
+        ],
+        "operations": [
+          {
+            "key": "command:verse:71:resources",
+            "at": 1793050671944,
+            "value": {
+              "operationId": "ec691ea7-46b6-4089-9614-9598a23ca5d5",
+              "phase": "submitting",
+              "action": "create",
+              "resourceId": null,
+              "body": {
+                "title": "Stored moodboard",
+                "description": "",
+                "visibility": "members",
+                "scope_type": "verse",
+                "resource_type": "file"
+              },
+              "keyed": true
+            }
+          }
+        ],
+        "overflow": false
+      }
+    },
+    {
+      "name": "admission-state-retry",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nResources\n\nShared links, notes and files. Choose an item to open or manage it.\n\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nUploaded. Being checked before others can see it.\nLink\nText\nFile\nImport starter pack\nYour uploads\n\nThese uploads are yours. Others can’t see them yet.\n\nMoodboard\nCheck status unavailable\nMoodboard\nmood.png\nImage\nMembers\npending\nprivate file\nField guide 1\nA useful reference for this community.\nText note\nMembers\nField guide 2\nA useful reference for this community.\nText note\nMembers\nField guide 3\nA useful reference for this community.\nText note\nMembers\nField guide 5\nA useful reference for this community.\nText note\nMembers\nField guide 6\nA useful reference for this community.\nText note\nMembers\nField guide 7\nA useful reference for this community.\nText note\nMembers\nField guide 8\nA useful reference for this community.\nText note\nMembers\nField guide 9\nA useful reference for this community.\nText note\nMembers\nField guide 10\nA useful reference for this community.\nText note\nMembers\nField guide 11\nA useful reference for this community.\nText note\nMembers\nField guide 12\nA useful reference for this community.\nText note\nMembers\nField guide 13\nA useful reference for this community.\nText note\nMembers\nField guide 14\nA useful reference for this community.\nText note\nMembers\nField guide 15\nA useful reference for this community.\nText note\nMembers\nField guide 16\nA useful reference for this community.\nText note\nMembers\nField guide 17\nA useful reference for this community.\nText note\nMembers\nField guide 18\nA useful reference for this community.\nText note\nMembers\nField guide 19\nA useful reference for this community.\nText note\nMembers\nField guide 20\nA useful reference for this community.\nText note\nMembers\nField guide 21\nA useful reference for this community.\nText note\nMembers\nField guide 22\nA useful reference for this community.\nText note\nMembers\nField guide 23\nA useful reference for this community.\nText note\nMembers\nField guide 24\nA useful reference for this community.\nText note\nMembers\nField guide 25\nA useful reference for this community.\nText note\nMembers\nField guide 26\nA useful reference for this community.\nText note\nMembers\nField guide 27\nA useful reference for this community.\nText note\nMembers\nField guide 28\nA useful reference for this community.\nText note\nMembers\nField guide 29\nA useful reference for this community.\nText note\nMembers\nField guide 30\nA useful reference for this community.\nText note\nMembers\nField guide 31\nA useful reference for this community.\nText note\nMembers\nField guide 32\nA useful reference for this community.\nText note\nMembers\nField guide 33\nA useful reference for this community.\nText note\nMembers\nField guide 34\nA useful reference for this community.\nText note\nMembers\nField guide 35\nA useful reference for this community.\nText note\nMembers\nField guide 36\nA useful reference for this community.\nText note\nMembers\nField guide 37\nA useful reference for this community.\nText note\nMembers\nField guide 38\nA useful reference for this community.\nText note\nMembers\nField guide 39\nA useful reference for this community.\nText note\nMembers\nField guide 40\nA useful reference for this community.\nText note\nMembers\nField guide 41\nA useful reference for this community.\nText note\nMembers\nField guide 42\nA useful reference for this community.\nText note\nMembers\nField guide 43\nA useful reference for this community.\nText note\nMembers\nField guide 44\nA useful reference for this community.\nText note\nMembers\nField guide 45\nA useful reference for this community.\nText note\nMembers\nField guide 46\nA useful reference for this community.\nText note\nMembers\nField guide 47\nA useful reference for this community.\nText note\nMembers\nField guide 48\nA useful reference for this community.\nText note\nMembers\nField guide 49\nA useful reference for this community.\nText note\nMembers\nField guide 50\nA useful reference for this community.\nText note\nMembers\nLoad more",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "file",
+              "title": "Stored moodboard",
+              "visibility": "members",
+              "description": "",
+              "scope_type": "verse",
+              "file": {
+                "name": "mood.png"
+              }
+            },
+            "operationId": "ec691ea7-46b6-4089-9614-9598a23ca5d5"
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/ec691ea7-46b6-4089-9614-9598a23ca5d5",
+            "body": {}
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/ec691ea7-46b6-4089-9614-9598a23ca5d5",
+            "body": {}
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "file",
+              "title": "Stored moodboard",
+              "visibility": "members",
+              "description": "",
+              "scope_type": "verse",
+              "file": {
+                "name": "mood.png"
+              }
+            },
+            "operationId": "ec691ea7-46b6-4089-9614-9598a23ca5d5"
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          }
+        ],
+        "operations": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "admission-retry-failed-first",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nThe file is stored and held, but its check has not started. Check its status, then retry the same upload.\n\nCHECK SAVED RESOURCE\nUpload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTitle\nType\nFile\nImage\nPDF\nFile\nDescription\nVisibility\nOwner only\nMembers\nPublic\nAttach to Verse library\nUpload resource",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "file",
+              "title": "Stored moodboard",
+              "visibility": "members",
+              "description": "",
+              "scope_type": "verse",
+              "file": {
+                "name": "mood.png"
+              }
+            },
+            "operationId": "9d8a04e9-a1e4-4171-8e79-28a161cba23e"
+          }
+        ],
+        "operations": [
+          {
+            "key": "command:verse:71:resources",
+            "at": 1793050673311,
+            "value": {
+              "operationId": "9d8a04e9-a1e4-4171-8e79-28a161cba23e",
+              "phase": "submitting",
+              "action": "create",
+              "resourceId": null,
+              "body": {
+                "title": "Stored moodboard",
+                "description": "",
+                "visibility": "members",
+                "scope_type": "verse",
+                "resource_type": "file"
+              },
+              "keyed": true
+            }
+          }
+        ],
+        "overflow": false
+      }
+    },
+    {
+      "name": "admission-retry-failed-read",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nThe file is stored and held. Its check has not started. Retry the same upload to start the check.\n\nCHECK SAVED RESOURCERETRY SAME ADDITION\nUpload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTitle\nType\nFile\nImage\nPDF\nFile\nDescription\nVisibility\nOwner only\nMembers\nPublic\nAttach to Verse library\nUpload resource",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "file",
+              "title": "Stored moodboard",
+              "visibility": "members",
+              "description": "",
+              "scope_type": "verse",
+              "file": {
+                "name": "mood.png"
+              }
+            },
+            "operationId": "9d8a04e9-a1e4-4171-8e79-28a161cba23e"
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/9d8a04e9-a1e4-4171-8e79-28a161cba23e",
+            "body": {}
+          }
+        ],
+        "operations": [
+          {
+            "key": "command:verse:71:resources",
+            "at": 1793050673311,
+            "value": {
+              "operationId": "9d8a04e9-a1e4-4171-8e79-28a161cba23e",
+              "phase": "submitting",
+              "action": "create",
+              "resourceId": null,
+              "body": {
+                "title": "Stored moodboard",
+                "description": "",
+                "visibility": "members",
+                "scope_type": "verse",
+                "resource_type": "file"
+              },
+              "keyed": true
+            }
+          }
+        ],
+        "overflow": false
+      }
+    },
+    {
+      "name": "admission-retry-failed-retry",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nThe file is stored and held, but its check has not started. Check its status, then retry the same upload.\n\nCHECK SAVED RESOURCE\nUpload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links — no permanent public URL is exposed.\nTitle\nType\nFile\nImage\nPDF\nFile\nDescription\nVisibility\nOwner only\nMembers\nPublic\nAttach to Verse library\nUpload resource",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "file",
+              "title": "Stored moodboard",
+              "visibility": "members",
+              "description": "",
+              "scope_type": "verse",
+              "file": {
+                "name": "mood.png"
+              }
+            },
+            "operationId": "9d8a04e9-a1e4-4171-8e79-28a161cba23e"
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/9d8a04e9-a1e4-4171-8e79-28a161cba23e",
+            "body": {}
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/9d8a04e9-a1e4-4171-8e79-28a161cba23e",
+            "body": {}
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "file",
+              "title": "Stored moodboard",
+              "visibility": "members",
+              "description": "",
+              "scope_type": "verse",
+              "file": {
+                "name": "mood.png"
+              }
+            },
+            "operationId": "9d8a04e9-a1e4-4171-8e79-28a161cba23e"
+          }
+        ],
+        "operations": [
+          {
+            "key": "command:verse:71:resources",
+            "at": 1793050673311,
+            "value": {
+              "operationId": "9d8a04e9-a1e4-4171-8e79-28a161cba23e",
+              "phase": "submitting",
+              "action": "create",
+              "resourceId": null,
+              "body": {
+                "title": "Stored moodboard",
+                "description": "",
+                "visibility": "members",
+                "scope_type": "verse",
+                "resource_type": "file"
+              },
+              "keyed": true
+            }
+          }
+        ],
+        "overflow": false
+      }
+    },
+    {
+      "name": "partial-read",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nResource\n\nSaved in the library. Placement not attached.\n\nThis resource couldn’t be loaded. Return to the library to try again.",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "text",
+              "title": "Retained note",
+              "visibility": "members",
+              "description": "Keep this text.",
+              "metadata": {
+                "body": "Keep this text."
+              },
+              "scope_type": "verse"
+            },
+            "operationId": "a2406631-4dec-4edd-931f-1bae509ca8f2"
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/a2406631-4dec-4edd-931f-1bae509ca8f2",
+            "body": {}
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/00000000-0000-4000-8000-000000000001",
+            "body": {}
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/00000000-0000-4000-8000-000000000001/links",
+            "body": {}
+          }
+        ],
+        "operations": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "placement-unknown",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nResource\n\nSaved in the library. We couldn’t confirm the placement.\n\nThis resource couldn’t be loaded. Return to the library to try again.",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "text",
+              "title": "Retained note",
+              "visibility": "members",
+              "description": "Keep this text.",
+              "metadata": {
+                "body": "Keep this text."
+              },
+              "scope_type": "verse"
+            },
+            "operationId": "e19cdcb7-35eb-4462-87fd-ef1068803c7e"
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/e19cdcb7-35eb-4462-87fd-ef1068803c7e",
+            "body": {}
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/00000000-0000-4000-8000-000000000001",
+            "body": {}
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/00000000-0000-4000-8000-000000000001/links",
+            "body": {}
+          }
+        ],
+        "operations": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "refused-read",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nCONTINUE SAVED RESOURCE DRAFT\nResources\n\nShared links, notes and files. Choose an item to open or manage it.\n\nAll types\nLink\nText note\nFile\nImage\nPDF\nAll visibility\nOwner only\nMembers\nPublic\nActive\nArchived\nYour access has changed. We couldn’t confirm the addition. Your text is kept as a draft; nothing was resent.\nLink\nText\nFile\nImport starter pack\nRetained note\nKeep this text.\nText note\nMembers\nField guide 1\nA useful reference for this community.\nText note\nMembers\nField guide 2\nA useful reference for this community.\nText note\nMembers\nField guide 3\nA useful reference for this community.\nText note\nMembers\nField guide 5\nA useful reference for this community.\nText note\nMembers\nField guide 6\nA useful reference for this community.\nText note\nMembers\nField guide 7\nA useful reference for this community.\nText note\nMembers\nField guide 8\nA useful reference for this community.\nText note\nMembers\nField guide 9\nA useful reference for this community.\nText note\nMembers\nField guide 10\nA useful reference for this community.\nText note\nMembers\nField guide 11\nA useful reference for this community.\nText note\nMembers\nField guide 12\nA useful reference for this community.\nText note\nMembers\nField guide 13\nA useful reference for this community.\nText note\nMembers\nField guide 14\nA useful reference for this community.\nText note\nMembers\nField guide 15\nA useful reference for this community.\nText note\nMembers\nField guide 16\nA useful reference for this community.\nText note\nMembers\nField guide 17\nA useful reference for this community.\nText note\nMembers\nField guide 18\nA useful reference for this community.\nText note\nMembers\nField guide 19\nA useful reference for this community.\nText note\nMembers\nField guide 20\nA useful reference for this community.\nText note\nMembers\nField guide 21\nA useful reference for this community.\nText note\nMembers\nField guide 22\nA useful reference for this community.\nText note\nMembers\nField guide 23\nA useful reference for this community.\nText note\nMembers\nField guide 24\nA useful reference for this community.\nText note\nMembers\nField guide 25\nA useful reference for this community.\nText note\nMembers\nField guide 26\nA useful reference for this community.\nText note\nMembers\nField guide 27\nA useful reference for this community.\nText note\nMembers\nField guide 28\nA useful reference for this community.\nText note\nMembers\nField guide 29\nA useful reference for this community.\nText note\nMembers\nField guide 30\nA useful reference for this community.\nText note\nMembers\nField guide 31\nA useful reference for this community.\nText note\nMembers\nField guide 32\nA useful reference for this community.\nText note\nMembers\nField guide 33\nA useful reference for this community.\nText note\nMembers\nField guide 34\nA useful reference for this community.\nText note\nMembers\nField guide 35\nA useful reference for this community.\nText note\nMembers\nField guide 36\nA useful reference for this community.\nText note\nMembers\nField guide 37\nA useful reference for this community.\nText note\nMembers\nField guide 38\nA useful reference for this community.\nText note\nMembers\nField guide 39\nA useful reference for this community.\nText note\nMembers\nField guide 40\nA useful reference for this community.\nText note\nMembers\nField guide 41\nA useful reference for this community.\nText note\nMembers\nField guide 42\nA useful reference for this community.\nText note\nMembers\nField guide 43\nA useful reference for this community.\nText note\nMembers\nField guide 44\nA useful reference for this community.\nText note\nMembers\nField guide 45\nA useful reference for this community.\nText note\nMembers\nField guide 46\nA useful reference for this community.\nText note\nMembers\nField guide 47\nA useful reference for this community.\nText note\nMembers\nField guide 48\nA useful reference for this community.\nText note\nMembers\nField guide 49\nA useful reference for this community.\nText note\nMembers\nField guide 50\nA useful reference for this community.\nText note\nMembers\nLoad more",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "text",
+              "title": "Retained note",
+              "visibility": "members",
+              "description": "Keep this text.",
+              "metadata": {
+                "body": "Keep this text."
+              },
+              "scope_type": "verse"
+            },
+            "operationId": "4b4efd2b-7d49-4322-86c4-f70f59ff8c31"
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/4b4efd2b-7d49-4322-86c4-f70f59ff8c31",
+            "body": {}
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          }
+        ],
+        "operations": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "refused-draft-reopened",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAdd text note\nTitle\nBody\nVisibility\nOwner only\nMembers\nPublic\nAttach to Verse library\nCreate resource",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          }
+        ],
+        "operations": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "missing-access",
+      "proof": {
+        "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nWe couldn’t confirm the addition with your current access. Nothing was resent.\n\nCHECK SAVED RESOURCE\nAdd text note\nTitle\nBody\nVisibility\nOwner only\nMembers\nPublic\nAttach to Verse library\nCreate resource",
+        "requests": [
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          },
+          {
+            "method": "post",
+            "url": "/verses/71/resources",
+            "body": {
+              "resource_type": "text",
+              "title": "Retained note",
+              "visibility": "members",
+              "description": "Keep this text.",
+              "metadata": {
+                "body": "Keep this text."
+              },
+              "scope_type": "verse"
+            },
+            "operationId": "94a1b6bc-70d2-4531-9487-e23351df2350"
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources/operations/94a1b6bc-70d2-4531-9487-e23351df2350",
+            "body": {}
+          },
+          {
+            "method": "get",
+            "url": "/verses/71/resources",
+            "body": {},
+            "params": {
+              "status": "active",
+              "limit": 50
+            }
+          }
+        ],
+        "operations": [
+          {
+            "key": "command:verse:71:resources",
+            "at": 1793050679677,
+            "value": {
+              "operationId": "94a1b6bc-70d2-4531-9487-e23351df2350",
+              "phase": "submitting",
+              "action": "create",
+              "resourceId": null,
+              "body": {
+                "title": "Retained note",
+                "description": "Keep this text.",
+                "visibility": "members",
+                "scope_type": "verse",
+                "resource_type": "text",
+                "url": "",
+                "body": "Keep this text."
+              },
+              "keyed": true
+            }
+          }
+        ],
+        "overflow": false
+      }
+    }
+  ],
+  "errors": []
+}

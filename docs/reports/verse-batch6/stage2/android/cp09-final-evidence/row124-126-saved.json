@@ -1,0 +1,3766 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:46:40.880Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "route": "/verse/foundry-switchboard/messages",
+    "active": "<button type=\"button\" aria-busy=\"false\">Try again</button>",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nCreate channel\nROOM\nChoose a room\nrevisedWelcome\nCommunity\nMedia\nSynthetic private room\nIn room: revisedWelcome\nNAME\nSLUG\nTOPIC\nKIND\nTEXT\nWHO CAN POST\nMEMBERS\nWHO CAN READ\nMEMBERS\nPOSTING MODE\nFREE\nCreate channel\nSaved.\nKiln Assembly\nChannels\nPeople\nMaterial\nReferences\nOpen conversation\n\nA place for thoughtful conversation.\n\nLE\nLena\nOct 21 · 01:41 UTC\nObservation 101. A conversation leaves room for each idea and every voice.\nObservation 102. A conversation leaves room for each idea and every voice.\nObservation 103. A conversation leaves room for each idea and every voice.\nObservation 104. A conversation leaves room for each idea and every voice.\nObservation 105. A conversation leaves room for each idea and every voice.\nObservation 106. A conversation leaves room for each idea and every voice.\nObservation 107. A conversation leaves room for each idea and every voice.\nObservation 108. A conversation leaves room for each idea and every voice.\nObservation 109. A conversation leaves room for each idea and every voice.\nObservation 110. A conversation leaves room for each idea and every voice.\nObservation 111. A conversation leaves room for each idea and every voice.\nObservation 112. A conversation leaves room for each idea and every voice.\nObservation 113. A conversation leaves room for each idea and every voice.\nObservation 114. A conversation leaves room for each idea and every voice.\nObservation 115. A conversation leaves room for each idea and every voice.\nObservation 116. A conversation leaves room for each idea and every voice.\nObservation 117. A conversation leaves room for each idea and every voice.\nObservation 118. A conversation leaves room for each idea and every voice.\nObservation 119. A conversation leaves room for each idea and every voice.\nObservation 120. A conversation leaves room for each idea and every voice.\nObservation 121. A conversation leaves room for each idea and every voice.\nObservation 122. A conversation leaves room for each idea and every voice.\nObservation 123. A conversation leaves room for each idea and every voice.\nObservation 124. A conversation leaves room for each idea and every voice.\nObservation 125. A conversation leaves room for each idea and every voice.\nObservation 126. A conversation leaves room for each idea and every voice.\nObservation 127. A conversation leaves room for each idea and every voice.\nObservation 128. A conversation leaves room for each idea and every voice.\nObservation 129. A conversation leaves room for each idea and every voice.\nObservation 130. A conversation leaves room for each idea and every voice.\nObservation 131. A conversation leaves room for each idea and every voice.\nObservation 132. A conversation leaves room for each idea and every voice.\nObservation 133. A conversation leaves room for each idea and every voice.\nObservation 134. A conversation leaves room for each idea and every voice.\nObservation 135. A conversation leaves room for each idea and every voice.\nObservation 136. A conversation leaves room for each idea and every voice.\nObservation 137. A conversation leaves room for each idea and every voice.\nObservation 138. A conversation leaves room for each idea and every voice.\nObservation 139. A conversation leaves room for each idea and every voice.\nObservation 140. A conversation leaves room for each idea and every voice.\nObservation 141. A conversation leaves room for each idea and every voice.\nObservation 142. A conversation leaves room for each idea and every voice.\nObservation 143. A conversation leaves room for each idea and every voice.\nObservation 144. A conversation leaves room for each idea and every voice.\nObservation 145. A conversation leaves room for each idea and every voice.\nObservation 146. A conversation leaves room for each idea and every voice.\nFC\nFixture Curator\nOct 21 · 02:27 UTC\nObservation 147. A conversation leaves room for each idea and every voice.\nLE\nLena\nOct 21 · 02:28 UTC\nMedia study: authorized\nMedia study: denied\nImage preview unavailable\nMedia study: withheld",
+    "requests": [
+      {
+        "path": "/rora/main/me",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/legal/consent-status",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/settings",
+        "method": "get"
+      },
+      {
+        "path": "/verses/resolve/foundry-switchboard",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9623/recipeState",
+        "method": "get"
+      },
+      {
+        "path": "/verses/enter/9623",
+        "method": "post",
+        "body": {
+          "verseName": "foundry-switchboard"
+        }
+      },
+      {
+        "path": "/verses/settings",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623
+        }
+      },
+      {
+        "path": "/rora/main/me",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9623/channel-hub/wall-summary",
+        "method": "get",
+        "params": {
+          "limit": 30
+        }
+      },
+      {
+        "path": "/verses/9623/channels/2000/read",
+        "method": "post",
+        "body": {
+          "last_read_at": "2026-10-27T09:41:28.146Z"
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/presence/heartbeat",
+        "method": "post",
+        "body": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000
+        }
+      },
+      {
+        "path": "/verses/9623/channel-hub/messages/11111111-1111-4111-8111-000000000148/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000001/access",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9623/channel-hub/messages/11111111-1111-4111-8111-000000000149/attachments/bbbbbbbb-bbbb-4bbb-8bbb-000000000002/access",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9623/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        },
+        "response": {
+          "telemetry": {
+            "available": true,
+            "scope": "analytics",
+            "window": "7d",
+            "historyStartsAt": "2026-10-26T12:00:00.000Z",
+            "retention": {
+              "eventsDays": 90,
+              "hourlyDays": 400,
+              "dailyDays": 1095,
+              "slicedDays": 400
+            },
+            "dimensions": [
+              {
+                "key": "channel",
+                "label": "Channel",
+                "appliesTo": [
+                  "entity.messages.count",
+                  "health.message-writes",
+                  "platform.access_requests.pending",
+                  "platform.access_requests.total",
+                  "platform.pins.total"
+                ],
+                "values": {}
+              }
+            ],
+            "rows": [
+              {
+                "metricKey": "activity.requests",
+                "label": "Recorded activity",
+                "family": "activity",
+                "kind": "counter",
+                "bucket": {
+                  "kind": "hour",
+                  "start": "2026-10-26T12:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "events": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "unique_actors": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "succeeded": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "failed": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "degraded": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "unavailable": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "last_successful_at": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  },
+                  "last_failure_at": {
+                    "state": "unavailable",
+                    "reason": "not_computed"
+                  }
+                },
+                "sampleCount": {
+                  "state": "unavailable",
+                  "reason": "not_computed"
+                },
+                "firstEventAt": null,
+                "lastEventAt": null,
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2027-11-30T12:00:00.000Z"
+              },
+              {
+                "metricKey": "entity.channels.count",
+                "label": "Channels",
+                "family": "entity",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "entity.channels.count",
+                "label": "Channels",
+                "family": "entity",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "entity.messages.count",
+                "label": "Messages",
+                "family": "entity",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "channel",
+                  "key": "none"
+                },
+                "sliced": true,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 3
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "entity.messages.count",
+                "label": "Messages",
+                "family": "entity",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 3
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "entity.messages.count",
+                "label": "Messages",
+                "family": "entity",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "channel",
+                  "key": "none"
+                },
+                "sliced": true,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 3
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2027-11-30T00:00:00.000Z"
+              },
+              {
+                "metricKey": "entity.messages.count",
+                "label": "Messages",
+                "family": "entity",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 3
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "entity.rooms.count",
+                "label": "Rooms",
+                "family": "entity",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "entity.rooms.count",
+                "label": "Rooms",
+                "family": "entity",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "moderation.reports.actionable",
+                "label": "Reports needing you",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "moderation.reports.actionable",
+                "label": "Reports needing you",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "moderation.reports.escalated",
+                "label": "Reports passed up",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "moderation.reports.escalated",
+                "label": "Reports passed up",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "moderation.reports.open",
+                "label": "Reports waiting",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "moderation.reports.open",
+                "label": "Reports waiting",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "moderation.reports.resolved",
+                "label": "Reports dealt with",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "moderation.reports.resolved",
+                "label": "Reports dealt with",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "moderation.reports.reviewing",
+                "label": "Reports being looked at",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "moderation.reports.reviewing",
+                "label": "Reports being looked at",
+                "family": "moderation",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.access_requests.pending",
+                "label": "Channel requests waiting",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "channel",
+                  "key": "12"
+                },
+                "sliced": true,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.access_requests.pending",
+                "label": "Channel requests waiting",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.access_requests.pending",
+                "label": "Channel requests waiting",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "channel",
+                  "key": "12"
+                },
+                "sliced": true,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2027-11-30T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.access_requests.pending",
+                "label": "Channel requests waiting",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.access_requests.total",
+                "label": "Requests to join a channel",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "channel",
+                  "key": "12"
+                },
+                "sliced": true,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 2
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.access_requests.total",
+                "label": "Requests to join a channel",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 2
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.access_requests.total",
+                "label": "Requests to join a channel",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "channel",
+                  "key": "12"
+                },
+                "sliced": true,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 2
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2027-11-30T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.access_requests.total",
+                "label": "Requests to join a channel",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 2
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.activity.last_at",
+                "label": "Last time something happened",
+                "family": "platform",
+                "kind": "timestamp",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1793005200000
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.activity.last_at",
+                "label": "Last time something happened",
+                "family": "platform",
+                "kind": "timestamp",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1793005200000
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.members.active",
+                "label": "People here",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 3
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.members.active",
+                "label": "People here",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 3
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.pins.total",
+                "label": "Pinned items",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "channel",
+                  "key": "11"
+                },
+                "sliced": true,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.pins.total",
+                "label": "Pinned items",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.pins.total",
+                "label": "Pinned items",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "channel",
+                  "key": "11"
+                },
+                "sliced": true,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2027-11-30T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.pins.total",
+                "label": "Pinned items",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.posts.likes",
+                "label": "Likes on posts",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.posts.likes",
+                "label": "Likes on posts",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.posts.total",
+                "label": "Posts",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.posts.total",
+                "label": "Posts",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 0
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              },
+              {
+                "metricKey": "platform.rooms.active",
+                "label": "Rooms open",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "current",
+                  "start": "1970-01-01T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": null
+              },
+              {
+                "metricKey": "platform.rooms.active",
+                "label": "Rooms open",
+                "family": "platform",
+                "kind": "gauge",
+                "bucket": {
+                  "kind": "day",
+                  "start": "2026-10-26T00:00:00.000Z"
+                },
+                "coordinate": {
+                  "kind": "verse",
+                  "key": "all"
+                },
+                "sliced": false,
+                "values": {
+                  "value": {
+                    "state": "ok",
+                    "value": 1
+                  }
+                },
+                "sampleCount": {
+                  "state": "ok",
+                  "value": 1
+                },
+                "firstEventAt": "2026-10-26T12:00:00.000Z",
+                "lastEventAt": "2026-10-26T12:00:00.000Z",
+                "recomputedAt": "2026-10-26T12:00:00.000Z",
+                "retainUntil": "2029-10-25T00:00:00.000Z"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "path": "/rora/main/verses/9623/engagement-settings",
+        "method": "get",
+        "response": {
+          "commentsMembersOnly": false
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/channel-hub/wall-summary",
+        "method": "get",
+        "params": {
+          "limit": 30
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/presence/heartbeat",
+        "method": "post",
+        "body": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/channel-hub/wall-summary",
+        "method": "get",
+        "params": {
+          "limit": 30
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/presence/heartbeat",
+        "method": "post",
+        "body": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/rooms/1000",
+        "method": "patch",
+        "body": {
+          "name": "revisedWelcome",
+          "topic": "Synthetic topicLand here first."
+        },
+        "response": {
+          "room": {
+            "id": 1000,
+            "name": "revisedWelcome",
+            "topic": "Synthetic topicLand here first.",
+            "is_private": false,
+            "status": "active",
+            "glyph": "W",
+            "accent": "#7c5cff",
+            "channels": [
+              {
+                "id": 2000,
+                "room_id": 1000,
+                "slug": "start-here",
+                "name": "start-here",
+                "kind": "text",
+                "topic": "Get oriented.",
+                "write_policy": "owner",
+                "read_policy": "members",
+                "posting_mode": "announcements",
+                "sort_index": 0,
+                "status": "active"
+              },
+              {
+                "id": 2001,
+                "room_id": 1000,
+                "slug": "announcements",
+                "name": "announcements",
+                "kind": "announcements",
+                "topic": "Owner posts only.",
+                "write_policy": "owner",
+                "read_policy": "members",
+                "posting_mode": "announcements",
+                "sort_index": 1,
+                "status": "active"
+              },
+              {
+                "id": 2002,
+                "room_id": 1000,
+                "slug": "rules",
+                "name": "rules",
+                "kind": "rules",
+                "topic": "Read before posting.",
+                "write_policy": "owner",
+                "read_policy": "members",
+                "posting_mode": "announcements",
+                "sort_index": 2,
+                "status": "active"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "path": "/verses/9623/recipeState",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9623/rooms",
+        "method": "get",
+        "response": {
+          "rooms": [
+            {
+              "id": 1000,
+              "name": "revisedWelcome",
+              "topic": "Synthetic topicLand here first.",
+              "is_private": false,
+              "status": "active",
+              "glyph": "W",
+              "accent": "#7c5cff",
+              "channels": [
+                {
+                  "id": 2000,
+                  "room_id": 1000,
+                  "slug": "start-here",
+                  "name": "start-here",
+                  "kind": "text",
+                  "topic": "Get oriented.",
+                  "write_policy": "owner",
+                  "read_policy": "members",
+                  "posting_mode": "announcements",
+                  "sort_index": 0,
+                  "status": "active"
+                },
+                {
+                  "id": 2001,
+                  "room_id": 1000,
+                  "slug": "announcements",
+                  "name": "announcements",
+                  "kind": "announcements",
+                  "topic": "Owner posts only.",
+                  "write_policy": "owner",
+                  "read_policy": "members",
+                  "posting_mode": "announcements",
+                  "sort_index": 1,
+                  "status": "active"
+                },
+                {
+                  "id": 2002,
+                  "room_id": 1000,
+                  "slug": "rules",
+                  "name": "rules",
+                  "kind": "rules",
+                  "topic": "Read before posting.",
+                  "write_policy": "owner",
+                  "read_policy": "members",
+                  "posting_mode": "announcements",
+                  "sort_index": 2,
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "id": 1001,
+              "name": "Community",
+              "topic": "Daily community life.",
+              "is_private": false,
+              "status": "active",
+              "glyph": "C",
+              "accent": "#3aa9ff",
+              "channels": [
+                {
+                  "id": 2010,
+                  "room_id": 1001,
+                  "slug": "general",
+                  "name": "general",
+                  "kind": "text",
+                  "topic": "Open chat.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 0,
+                  "status": "active"
+                },
+                {
+                  "id": 2011,
+                  "room_id": 1001,
+                  "slug": "introductions",
+                  "name": "introductions",
+                  "kind": "text",
+                  "topic": "Say hi.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 1,
+                  "status": "active"
+                },
+                {
+                  "id": 2012,
+                  "room_id": 1001,
+                  "slug": "questions",
+                  "name": "questions",
+                  "kind": "text",
+                  "topic": "Ask anything.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 2,
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "id": 1002,
+              "name": "Media",
+              "topic": "Drops, art, links.",
+              "is_private": false,
+              "status": "active",
+              "glyph": "D",
+              "accent": "#ff6b9a",
+              "channels": [
+                {
+                  "id": 2020,
+                  "room_id": 1002,
+                  "slug": "drops",
+                  "name": "drops",
+                  "kind": "media",
+                  "topic": "Share things.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 0,
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "path": "/verses/settings",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/channel-hub/wall-summary",
+        "method": "get",
+        "params": {
+          "limit": 30
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/presence/heartbeat",
+        "method": "post",
+        "body": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/channel-hub/wall-summary",
+        "method": "get",
+        "params": {
+          "limit": 30
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/presence/heartbeat",
+        "method": "post",
+        "body": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/channel-hub/wall-summary",
+        "method": "get",
+        "params": {
+          "limit": 30
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/presence/heartbeat",
+        "method": "post",
+        "body": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/channel-hub/wall-summary",
+        "method": "get",
+        "params": {
+          "limit": 30
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/presence/heartbeat",
+        "method": "post",
+        "body": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/channels/2000",
+        "method": "patch",
+        "body": {
+          "name": "start-here revised",
+          "topic": "Get oriented. Synthetic topic",
+          "write_policy": "mod",
+          "read_policy": "owner",
+          "posting_mode": "free"
+        },
+        "response": {
+          "channel": {
+            "id": 2000,
+            "room_id": 1000,
+            "slug": "start-here",
+            "name": "start-here revised",
+            "kind": "text",
+            "topic": "Get oriented. Synthetic topic",
+            "write_policy": "mod",
+            "read_policy": "owner",
+            "posting_mode": "free",
+            "sort_index": 0,
+            "status": "active"
+          }
+        }
+      },
+      {
+        "path": "/verses/9623/recipeState",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9623/rooms",
+        "method": "get",
+        "response": {
+          "rooms": [
+            {
+              "id": 1000,
+              "name": "revisedWelcome",
+              "topic": "Synthetic topicLand here first.",
+              "is_private": false,
+              "status": "active",
+              "glyph": "W",
+              "accent": "#7c5cff",
+              "channels": [
+                {
+                  "id": 2000,
+                  "room_id": 1000,
+                  "slug": "start-here",
+                  "name": "start-here revised",
+                  "kind": "text",
+                  "topic": "Get oriented. Synthetic topic",
+                  "write_policy": "mod",
+                  "read_policy": "owner",
+                  "posting_mode": "free",
+                  "sort_index": 0,
+                  "status": "active"
+                },
+                {
+                  "id": 2001,
+                  "room_id": 1000,
+                  "slug": "announcements",
+                  "name": "announcements",
+                  "kind": "announcements",
+                  "topic": "Owner posts only.",
+                  "write_policy": "owner",
+                  "read_policy": "members",
+                  "posting_mode": "announcements",
+                  "sort_index": 1,
+                  "status": "active"
+                },
+                {
+                  "id": 2002,
+                  "room_id": 1000,
+                  "slug": "rules",
+                  "name": "rules",
+                  "kind": "rules",
+                  "topic": "Read before posting.",
+                  "write_policy": "owner",
+                  "read_policy": "members",
+                  "posting_mode": "announcements",
+                  "sort_index": 2,
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "id": 1001,
+              "name": "Community",
+              "topic": "Daily community life.",
+              "is_private": false,
+              "status": "active",
+              "glyph": "C",
+              "accent": "#3aa9ff",
+              "channels": [
+                {
+                  "id": 2010,
+                  "room_id": 1001,
+                  "slug": "general",
+                  "name": "general",
+                  "kind": "text",
+                  "topic": "Open chat.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 0,
+                  "status": "active"
+                },
+                {
+                  "id": 2011,
+                  "room_id": 1001,
+                  "slug": "introductions",
+                  "name": "introductions",
+                  "kind": "text",
+                  "topic": "Say hi.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 1,
+                  "status": "active"
+                },
+                {
+                  "id": 2012,
+                  "room_id": 1001,
+                  "slug": "questions",
+                  "name": "questions",
+                  "kind": "text",
+                  "topic": "Ask anything.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 2,
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "id": 1002,
+              "name": "Media",
+              "topic": "Drops, art, links.",
+              "is_private": false,
+              "status": "active",
+              "glyph": "D",
+              "accent": "#ff6b9a",
+              "channels": [
+                {
+                  "id": 2020,
+                  "room_id": 1002,
+                  "slug": "drops",
+                  "name": "drops",
+                  "kind": "media",
+                  "topic": "Share things.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 0,
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "path": "/verses/settings",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/channel-hub/wall-summary",
+        "method": "get",
+        "params": {
+          "limit": 30
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/presence/heartbeat",
+        "method": "post",
+        "body": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/channel-hub/wall-summary",
+        "method": "get",
+        "params": {
+          "limit": 30
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/presence/heartbeat",
+        "method": "post",
+        "body": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000
+        }
+      },
+      {
+        "path": "/verses/9623/rooms",
+        "method": "post",
+        "body": {
+          "name": "Synthetic private room",
+          "topic": "Private fixture discussion",
+          "is_private": true
+        },
+        "response": {
+          "room": {
+            "id": 9992,
+            "channels": [],
+            "name": "Synthetic private room",
+            "topic": "Private fixture discussion",
+            "is_private": true
+          }
+        }
+      },
+      {
+        "path": "/verses/9623/recipeState",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9623/rooms",
+        "method": "get",
+        "response": {
+          "rooms": [
+            {
+              "id": 1000,
+              "name": "revisedWelcome",
+              "topic": "Synthetic topicLand here first.",
+              "is_private": false,
+              "status": "active",
+              "glyph": "W",
+              "accent": "#7c5cff",
+              "channels": [
+                {
+                  "id": 2000,
+                  "room_id": 1000,
+                  "slug": "start-here",
+                  "name": "start-here revised",
+                  "kind": "text",
+                  "topic": "Get oriented. Synthetic topic",
+                  "write_policy": "mod",
+                  "read_policy": "owner",
+                  "posting_mode": "free",
+                  "sort_index": 0,
+                  "status": "active"
+                },
+                {
+                  "id": 2001,
+                  "room_id": 1000,
+                  "slug": "announcements",
+                  "name": "announcements",
+                  "kind": "announcements",
+                  "topic": "Owner posts only.",
+                  "write_policy": "owner",
+                  "read_policy": "members",
+                  "posting_mode": "announcements",
+                  "sort_index": 1,
+                  "status": "active"
+                },
+                {
+                  "id": 2002,
+                  "room_id": 1000,
+                  "slug": "rules",
+                  "name": "rules",
+                  "kind": "rules",
+                  "topic": "Read before posting.",
+                  "write_policy": "owner",
+                  "read_policy": "members",
+                  "posting_mode": "announcements",
+                  "sort_index": 2,
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "id": 1001,
+              "name": "Community",
+              "topic": "Daily community life.",
+              "is_private": false,
+              "status": "active",
+              "glyph": "C",
+              "accent": "#3aa9ff",
+              "channels": [
+                {
+                  "id": 2010,
+                  "room_id": 1001,
+                  "slug": "general",
+                  "name": "general",
+                  "kind": "text",
+                  "topic": "Open chat.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 0,
+                  "status": "active"
+                },
+                {
+                  "id": 2011,
+                  "room_id": 1001,
+                  "slug": "introductions",
+                  "name": "introductions",
+                  "kind": "text",
+                  "topic": "Say hi.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 1,
+                  "status": "active"
+                },
+                {
+                  "id": 2012,
+                  "room_id": 1001,
+                  "slug": "questions",
+                  "name": "questions",
+                  "kind": "text",
+                  "topic": "Ask anything.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 2,
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "id": 1002,
+              "name": "Media",
+              "topic": "Drops, art, links.",
+              "is_private": false,
+              "status": "active",
+              "glyph": "D",
+              "accent": "#ff6b9a",
+              "channels": [
+                {
+                  "id": 2020,
+                  "room_id": 1002,
+                  "slug": "drops",
+                  "name": "drops",
+                  "kind": "media",
+                  "topic": "Share things.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 0,
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "id": 9992,
+              "channels": [],
+              "name": "Synthetic private room",
+              "topic": "Private fixture discussion",
+              "is_private": true
+            }
+          ]
+        }
+      },
+      {
+        "path": "/verses/settings",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/channel-hub/wall-summary",
+        "method": "get",
+        "params": {
+          "limit": 30
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/presence/heartbeat",
+        "method": "post",
+        "body": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/channel-hub/wall-summary",
+        "method": "get",
+        "params": {
+          "limit": 30
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/presence/heartbeat",
+        "method": "post",
+        "body": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/9623/rooms/1000/channels",
+        "method": "post",
+        "body": {
+          "slug": "synthetic-channelsynthetic-channel",
+          "name": "Synthetic channel",
+          "kind": "media",
+          "topic": "Synthetic channel description",
+          "write_policy": "members",
+          "read_policy": "members",
+          "posting_mode": "free"
+        },
+        "response": {
+          "channel": {
+            "id": 9991,
+            "room_id": 1000,
+            "slug": "synthetic-channelsynthetic-channel",
+            "name": "Synthetic channel",
+            "kind": "media",
+            "topic": "Synthetic channel description",
+            "write_policy": "members",
+            "read_policy": "members",
+            "posting_mode": "free"
+          }
+        }
+      },
+      {
+        "path": "/verses/9623/recipeState",
+        "method": "get"
+      },
+      {
+        "path": "/verses/9623/rooms",
+        "method": "get",
+        "response": {
+          "rooms": [
+            {
+              "id": 1000,
+              "name": "revisedWelcome",
+              "topic": "Synthetic topicLand here first.",
+              "is_private": false,
+              "status": "active",
+              "glyph": "W",
+              "accent": "#7c5cff",
+              "channels": [
+                {
+                  "id": 2000,
+                  "room_id": 1000,
+                  "slug": "start-here",
+                  "name": "start-here revised",
+                  "kind": "text",
+                  "topic": "Get oriented. Synthetic topic",
+                  "write_policy": "mod",
+                  "read_policy": "owner",
+                  "posting_mode": "free",
+                  "sort_index": 0,
+                  "status": "active"
+                },
+                {
+                  "id": 2001,
+                  "room_id": 1000,
+                  "slug": "announcements",
+                  "name": "announcements",
+                  "kind": "announcements",
+                  "topic": "Owner posts only.",
+                  "write_policy": "owner",
+                  "read_policy": "members",
+                  "posting_mode": "announcements",
+                  "sort_index": 1,
+                  "status": "active"
+                },
+                {
+                  "id": 2002,
+                  "room_id": 1000,
+                  "slug": "rules",
+                  "name": "rules",
+                  "kind": "rules",
+                  "topic": "Read before posting.",
+                  "write_policy": "owner",
+                  "read_policy": "members",
+                  "posting_mode": "announcements",
+                  "sort_index": 2,
+                  "status": "active"
+                },
+                {
+                  "id": 9991,
+                  "room_id": 1000,
+                  "slug": "synthetic-channelsynthetic-channel",
+                  "name": "Synthetic channel",
+                  "kind": "media",
+                  "topic": "Synthetic channel description",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free"
+                }
+              ]
+            },
+            {
+              "id": 1001,
+              "name": "Community",
+              "topic": "Daily community life.",
+              "is_private": false,
+              "status": "active",
+              "glyph": "C",
+              "accent": "#3aa9ff",
+              "channels": [
+                {
+                  "id": 2010,
+                  "room_id": 1001,
+                  "slug": "general",
+                  "name": "general",
+                  "kind": "text",
+                  "topic": "Open chat.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 0,
+                  "status": "active"
+                },
+                {
+                  "id": 2011,
+                  "room_id": 1001,
+                  "slug": "introductions",
+                  "name": "introductions",
+                  "kind": "text",
+                  "topic": "Say hi.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 1,
+                  "status": "active"
+                },
+                {
+                  "id": 2012,
+                  "room_id": 1001,
+                  "slug": "questions",
+                  "name": "questions",
+                  "kind": "text",
+                  "topic": "Ask anything.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 2,
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "id": 1002,
+              "name": "Media",
+              "topic": "Drops, art, links.",
+              "is_private": false,
+              "status": "active",
+              "glyph": "D",
+              "accent": "#ff6b9a",
+              "channels": [
+                {
+                  "id": 2020,
+                  "room_id": 1002,
+                  "slug": "drops",
+                  "name": "drops",
+                  "kind": "media",
+                  "topic": "Share things.",
+                  "write_policy": "members",
+                  "read_policy": "members",
+                  "posting_mode": "free",
+                  "sort_index": 0,
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "id": 9992,
+              "channels": [],
+              "name": "Synthetic private room",
+              "topic": "Private fixture discussion",
+              "is_private": true
+            }
+          ]
+        }
+      },
+      {
+        "path": "/verses/9623/setupTasks/create-first-channel/done",
+        "method": "post",
+        "body": {}
+      },
+      {
+        "path": "/verses/settings",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623
+        }
+      },
+      {
+        "path": "/verses/chat/messages",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 9623,
+          "channelKey": "Welcome",
+          "room_id": 1000,
+          "channel_id": 2000,
+          "limit": 50
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

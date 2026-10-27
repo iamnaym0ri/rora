@@ -22,6 +22,10 @@ import {
   PencilLine, Plus, Send as Share2, Star, User, X,
 } from "lucide-react";
 import ShowcaseDialog from "../presentation/ShowcaseDialog.jsx";
+import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
+import { MobileBottomSheet } from "../../../../main/mobile/MobileOverlayPrimitives.jsx";
+import { artistAvatarSrc } from "../showcaseImage.js";
+import { ShowcaseReelSteps } from "../presentation/ShowcaseReel.jsx";
 import {
   showcaseAbsence,
   showcaseAspectRatio,
@@ -447,6 +451,7 @@ function PromenadeWall({ model, stacked }) {
 
 /* ── the Works room: the same panels given the whole room ──────────────────── */
 function PromenadeWorks({ model }) {
+  const trackRef = useRef(null);
   const inRoom = model.section === "series" && model.seriesKey !== "all";
   const works = model.sortedWorks;
   const absence = showcaseAbsence(model);
@@ -461,8 +466,9 @@ function PromenadeWorks({ model }) {
       <div className="sp-roomhead">
         <div className="sp-roomhd">
           <div className="tx">
+            {/* A phone's All rooms sits in the Verse header (ShowcasePhoneFrame.jsx). */}
             {inRoom
-              ? <button type="button" className="sw-alink" onClick={() => model.selectSeries(null)}><Layers size={11} /> All rooms</button>
+              ? model.phone ? null : <button type="button" className="sw-alink" onClick={() => model.selectSeries(null)}><Layers size={11} /> All rooms</button>
               : <div className="sp-kicker">Works</div>}
             <h1 data-showcase-destination-heading tabIndex={-1} className={inRoom ? "sp-room-title" : "sp-works-title"}>
               {inRoom ? (model.activeSeriesFacet?.series || model.seriesLabel || "Ungrouped works") : `${model.worksOwnerLabel}Works`}
@@ -481,8 +487,10 @@ function PromenadeWorks({ model }) {
               onClick={() => model.openCompose(null, '[data-focus-key="new-work"]')}><Plus size={14} /> New work</button>
           ) : null}
         </div>
-        {!inRoom ? <FacetChips model={model} /> : null}
-        <ActiveFacet model={model} />
+        {/* On a phone Works is every work, one by one, and an opened series is
+            its own room: neither carries a series filter (owner, 25 Oct). */}
+        {!inRoom && !model.phone ? <FacetChips model={model} /> : null}
+        {model.phone ? null : <ActiveFacet model={model} />}
       </div>
       {absence === "loading" ? <div className="sp-pad"><div className="sw-state">Hanging works…</div></div>
         : absence !== "present" ? (
@@ -493,7 +501,8 @@ function PromenadeWorks({ model }) {
           </div>
         ) : (
           <>
-            <div className="sp-bigtrack" tabIndex={0} role="group" aria-label="Works promenade">
+            <div className={model.phone ? "sw-reel-frame sp-reel-frame" : "sp-reel-frame"}>
+            <div ref={trackRef} className="sp-bigtrack" tabIndex={0} role="group" aria-label="Works promenade">
               {works.map((work) => (
                 <button key={work.id} type="button" className="sp-big" data-work-id={work.id}
                   style={{ "--sp-ar": showcaseAspectRatio(work) }} onClick={() => model.openWork(work)}>
@@ -505,14 +514,17 @@ function PromenadeWorks({ model }) {
                         ? <span className="sw-chip">{work.visibility === "private" ? "Private" : "Members"}</span> : null}
                     </span>
                     <span className="t">{work.title}</span>
+                    {/* A separator only ever follows something on the line. */}
                     <span className="plaqline">
                       {mediumYearLine(work)}
-                      {work.series ? <><span className="sep" /><span className="series">{work.series}</span></> : null}
-                      {work.viewCount > 0 ? <><span className="sep" /><span className="views"><Eye size={11} />{work.viewCount}</span></> : null}
+                      {work.series ? <>{mediumYearLine(work) ? <span className="sep" /> : null}<span className="series">{work.series}</span></> : null}
+                      {work.viewCount > 0 ? <>{mediumYearLine(work) || work.series ? <span className="sep" /> : null}<span className="views"><Eye size={11} />{work.viewCount}</span></> : null}
                     </span>
                   </span>
                 </button>
               ))}
+            </div>
+            <ShowcaseReelSteps reelRef={trackRef} enabled={model.phone} anchor=".sw-alt-art" />
             </div>
             <div className="sp-rail" aria-hidden="true" />
             <div className="sp-position">
@@ -527,6 +539,7 @@ function PromenadeWorks({ model }) {
 
 /* ── Series rooms: doorways you walk into, never entities ──────────────────── */
 function PromenadeSeries({ model }) {
+  const doorsRef = useRef(null);
   return (
     <div className="sp-room-canvas" data-showcase-scroll-owner>
       <div className="sp-pad">
@@ -540,10 +553,11 @@ function PromenadeSeries({ model }) {
             </p>
           </div>
           <span className="sp-sp" />
-          <button type="button" className="sw-btn sm" onClick={() => model.goSection("works")}>Walk every work</button>
+          {model.phone ? null : <button type="button" className="sw-btn sm" onClick={() => model.goSection("works")}>Walk every work</button>}
         </header>
         {model.seriesFacets.length ? (
-          <div className="sp-doorways">
+          <div className={model.phone ? "sw-reel-frame sp-reel-frame" : "sp-reel-frame"}>
+          <div ref={doorsRef} className="sp-doorways">
             {model.seriesFacets.map((facet) => {
               const lead = worksInSeries(model, facet.seriesKey)[0] || null;
               return (
@@ -559,6 +573,8 @@ function PromenadeSeries({ model }) {
               );
             })}
           </div>
+          <ShowcaseReelSteps reelRef={doorsRef} enabled={model.phone} itemLabel="room" anchor=".portal" />
+          </div>
         ) : (
           <div className="sp-emptyroom">
             <ShowcaseEmptyBoard className="sp-eb wide" state={model.draftPreview ? "preview" : "empty"} headingLevel={2} {...seriesEmptyCopy(model)} />
@@ -572,6 +588,7 @@ function PromenadeSeries({ model }) {
 
 export default function ShowcasePromenadeRoot({ model }) {
   const [roomsOpen, setRoomsOpen] = useState(false);
+  const [sectionsExpanded, setSectionsExpanded] = useState(false);
   const roomsTriggerRef = useRef(null);
   const restoreRoomsFocusRef = useRef(true);
   const { stacked, phone } = useShowcaseBands();
@@ -582,6 +599,7 @@ export default function ShowcasePromenadeRoot({ model }) {
   const openRooms = (event) => {
     roomsTriggerRef.current = event.currentTarget;
     restoreRoomsFocusRef.current = true;
+    setSectionsExpanded(false);
     setRoomsOpen(true);
   };
   const leaveSheet = (run) => {
@@ -617,11 +635,18 @@ export default function ShowcasePromenadeRoot({ model }) {
     if (model.section === "about") {
       return <div className="sp-room-canvas" data-showcase-scroll-owner><div className="sp-pad"><ShowcaseAboutDestination model={model} /></div></div>;
     }
-    return model.phone ? <div className="sp-room-canvas" data-showcase-scroll-owner><ShowcasePhoneHome model={model} layout="promenade" /></div>
+    return model.phone ? <div className="sp-room-canvas" data-showcase-scroll-owner><ShowcasePhoneHome model={model} layout="promenade" empty={
+      <ShowcaseEmptyBoard className="sp-eb" state={showcaseAbsence(model)} headingLevel={2}
+        {...wallEmptyCopy(model, showcaseAbsence(model), () => model.selectSeries(null))} />} /></div>
       : <PromenadeWall model={model} stacked={stacked} />;
   }
 
   const nowShowing = model.activeWork?.title || model.featured?.title || roomTitle(model);
+  // The phone's island names the section on screen, with its own icon.
+  const current = nav.find(({ key }) => key === model.section) || nav[0];
+  const CurrentIcon = current?.Icon || DoorOpen;
+  const avatar = artistAvatarSrc(model.artist);
+  const artistName = String(model.artist?.displayName || "").trim();
 
   return (
     <div className="sp-root" data-showcase-layout-root="promenade" data-stacked={stacked ? "true" : undefined} data-phone={phone ? "true" : undefined}>
@@ -656,19 +681,57 @@ export default function ShowcasePromenadeRoot({ model }) {
       <main className="sp-main">{canvas()}</main>
 
       {/* phone: ONE labelled summoner plus the now-showing caption */}
+      {/* phone: the section island. The whole island opens the sections. */}
       {phone ? (
         <nav className="sp-phone-bar" aria-label="Showcase navigation">
-          <button type="button" className="sp-phone-rooms" aria-label="Rooms" aria-expanded={roomsOpen} onClick={openRooms}>
-            <DoorOpen size={model.phone ? 20 : 17} aria-hidden="true" />{model.phone ? null : "Rooms"}
+          <button type="button" className="sp-phone-island" aria-label={`Sections, now showing ${current?.label || roomTitle(model)}`}
+            aria-haspopup="dialog" aria-expanded={roomsOpen} onClick={openRooms}>
+            <span className="ic"><CurrentIcon size={20} aria-hidden="true" /></span>
+            <span className="sp-now">
+              <span className="l">Now showing</span>
+              <span className="t">{current?.label || nowShowing}</span>
+            </span>
           </button>
-          <span className="sp-now">
-            <span className="l">Now showing</span>
-            <span className="t">{nowShowing}</span>
-          </span>
         </nav>
       ) : null}
 
-      {roomsOpen ? (
+      {/* phone: the sections in Rora's own bottom sheet, as the discussion is:
+          the handle lifts it, a swipe down closes it (owner, 25 Oct). */}
+      {phone ? (
+        <MobileBottomSheet handleLabel="sections" open={roomsOpen} onClose={() => setRoomsOpen(false)}
+          returnFocus={() => (restoreRoomsFocusRef.current ? roomsTriggerRef.current : false)}
+          title={<><span className="rd-discussion-sheet-verse">{model.verseName}</span> <span className="rd-discussion-sheet-suffix">sections</span></>}
+          labelledBy="sp-sections-title" expandable expanded={sectionsExpanded} onExpandedChange={setSectionsExpanded}
+          resizeWithHandle containViewport className="sw-disc-sheet sp-sections-sheet"
+          footer={<div className="sp-sheet-tools">
+            <button type="button" className="sw-btn sm sp-sheet-artist" onClick={() => leaveSheet(() => model.goSection("about"))}>
+              <span className="av" aria-hidden="true">{avatar ? <ProtectedImage src={avatar} alt="" /> : (artistName.charAt(0).toUpperCase() || <User size={15} />)}</span> Artist
+            </button>
+            {model.canShare ? (
+              <button type="button" className="sw-btn sm" onClick={() => leaveSheet(() => void model.shareWall())}>
+                <Share2 size={15} /> Share wall
+              </button>
+            ) : null}
+            {model.canPublish ? (
+              <button type="button" className="sw-btn primary sm" onClick={() => leaveSheet(() => model.openCompose(null))}>
+                <Plus size={15} /> New work
+              </button>
+            ) : null}
+          </div>}>
+          <nav className="sp-room-nav" aria-label="Exhibition sections">
+            {nav.map(({ key, label, Icon, preview }) => (
+              <button key={key} type="button" data-nav-key={key}
+                aria-current={model.section === key && !model.workId ? "page" : undefined}
+                onClick={() => leaveSheet(() => model.goSection(key))}>
+                <span className="ic"><Icon size={19} /></span>
+                <span className="tx"><strong>{label}</strong>{preview ? <small>{preview}</small> : null}</span>
+              </button>
+            ))}
+          </nav>
+        </MobileBottomSheet>
+      ) : null}
+
+      {!phone && roomsOpen ? (
         <ShowcaseDialog title="Rooms" sheet onClose={() => setRoomsOpen(false)} returnFocus={roomsTriggerRef.current}
           restoreFocusRef={restoreRoomsFocusRef} className="sp-rooms-sheet">
           <div className="sp-sheet-body">

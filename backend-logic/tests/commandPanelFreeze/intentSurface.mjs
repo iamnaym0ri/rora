@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { posixRelative } from "./paths.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(HERE, "../../..");
@@ -307,20 +308,26 @@ export function extractEmittedIntents() {
     // literal `intent: "OPEN_SOMETHING"` in a block comment, and counting that
     // as an emitted intent would report a handler gap that does not exist.
     const text = stripComments(readFileSync(file, "utf8"));
-    const rel = file.slice(resolve(REPO_ROOT).length + 1);
-    // `emitIntent({ type: "X"` and `intent: "X"` on a command row.
-    for (const m of text.matchAll(/emitIntent\(\s*\{\s*type:\s*"([A-Z0-9_]+)"/g)) {
-      if (!emitted.has(m[1])) emitted.set(m[1], new Set());
-      emitted.get(m[1]).add(rel);
-    }
-    for (const m of text.matchAll(/\bintent:\s*"([A-Z0-9_]+)"/g)) {
-      if (!emitted.has(m[1])) emitted.set(m[1], new Set());
-      emitted.get(m[1]).add(rel);
+    // A "/"-path on every platform (CP03-FREEZE-WIN-01): `emittedFrom` is frozen.
+    const rel = posixRelative(REPO_ROOT, file);
+    for (const intent of emittedIntentsIn(text)) {
+      if (!emitted.has(intent)) emitted.set(intent, new Set());
+      emitted.get(intent).add(rel);
     }
   }
   return Array.from(emitted.entries())
     .map(([intent, files]) => ({ intent, emittedFrom: Array.from(files).sort() }))
     .sort((a, b) => a.intent.localeCompare(b.intent));
+}
+
+// `emitIntent({ type: "X"` and `intent: "X"` on a command row. CP03-FREEZE-04:
+// also `emitIntent?.({ type: 'X'` — an optional call or single quotes is the same
+// emission, and missing it reported REFRESH_VERSE_MEMBERS as no longer emitted.
+export function emittedIntentsIn(text) {
+  const out = [];
+  for (const m of text.matchAll(/emitIntent\s*(?:\?\.)?\(\s*\{\s*type:\s*["']([A-Z0-9_]+)["']/g)) out.push(m[1]);
+  for (const m of text.matchAll(/\bintent:\s*["']([A-Z0-9_]+)["']/g)) out.push(m[1]);
+  return out;
 }
 
 // ── Composition ─────────────────────────────────────────────────────────────

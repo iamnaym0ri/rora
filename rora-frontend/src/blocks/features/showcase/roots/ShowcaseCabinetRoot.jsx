@@ -18,6 +18,7 @@ import {
   Link2, Lock, PencilLine, Plus, Send as Share2, Users, X,
 } from "lucide-react";
 import ShowcaseDialog from "../presentation/ShowcaseDialog.jsx";
+import useShowcaseSectionSwipe from "../useShowcaseSectionSwipe.js";
 import {
   showcaseAbsence,
   showcaseAspectRatio,
@@ -540,7 +541,9 @@ function CabinetSeries({ model }) {
                   <span className="nm">{facet.series}</span>
                   <span className="sub">
                     {facet.count} work{facet.count === 1 ? "" : "s"}
-                    {span ? ` · ${span}` : ""} · {mediums || "medium unrecorded"}
+                    {/* Dates and mediums come from the loaded works; a group whose
+                        works are filtered out of view keeps just its count. */}
+                    {span ? ` · ${span}` : ""}{works.length ? ` · ${mediums || "medium unrecorded"}` : ""}
                   </span>
                 </span>
                 <span className="sc-thumbs">
@@ -573,6 +576,11 @@ export default function ShowcaseCabinetRoot({ model }) {
   const nav = showcaseDestinations(model);
   const artistName = model.artist?.displayName || "";
   const firstRun = phase === "destination" && model.section === "wall" && showcaseAbsence(model) === "empty";
+  // A phone moves between the strip's sections with a sideways swipe too.
+  const canvasRef = useRef(null);
+  useShowcaseSectionSwipe(canvasRef, {
+    enabled: model.phone && phase === "destination", keys: nav.map(({ key }) => key), current: model.section, go: model.goSection,
+  });
 
   const openIndex = (event) => {
     indexTriggerRef.current = event.currentTarget;
@@ -601,6 +609,14 @@ export default function ShowcaseCabinetRoot({ model }) {
         </div>
       );
     }
+    // On a phone an opened series is its own page: its works, under its name
+    // (owner, 25 Oct). Back returns to the series groups.
+    if (model.section === "series" && model.phone && model.seriesKey !== "all") {
+      const count = model.activeSeriesFacet?.count;
+      return <CabinetCatalogue model={model} stacked={stacked} phone={phone} short={short} includeLead={false}
+        heading={model.activeSeriesFacet?.series || model.seriesLabel || "Series"}
+        blurb={count ? `${count} work${count === 1 ? "" : "s"} in this series.` : "Every work in this series."} />;
+    }
     if (model.section === "series") return <CabinetSeries model={model} />;
     // The masthead already owns the page's h1, so these destinations get the
     // Cabinet's own h2 front matter instead of nesting a second h1.
@@ -621,7 +637,9 @@ export default function ShowcaseCabinetRoot({ model }) {
       );
     }
     if (model.section === "about") return <div className="sc-pad"><ShowcaseAboutDestination model={model} headingLevel={2} /></div>;
-    return model.phone && model.section === "wall" ? <ShowcasePhoneHome model={model} layout="cabinet" /> : (
+    return model.phone && model.section === "wall" ? <ShowcasePhoneHome model={model} layout="cabinet" empty={
+      <ShowcaseEmptyBoard className="sc-eb" state={showcaseAbsence(model)} headingLevel={2}
+        {...catalogueEmptyCopy(model, showcaseAbsence(model), () => model.selectSeries(null))} />} /> : (
       <CabinetCatalogue
         model={model}
         stacked={stacked}
@@ -692,14 +710,17 @@ export default function ShowcaseCabinetRoot({ model }) {
           </button>
         ))}
         <span className="sc-sp" />
-        {stacked ? (
+        {/* Not on a phone (owner, 24 Oct): the strip there is its sections
+            alone, and a series still opens from Series. */}
+        {stacked && !model.phone ? (
           <button ref={indexTriggerRef} type="button" className="sw-ghostbtn sc-indexbtn"
             aria-label="Index and filters" aria-expanded={indexOpen} onClick={openIndex}><Filter size={model.phone ? 20 : 14} aria-hidden="true" />{model.phone ? null : "Index & filters"}</button>
         ) : null}
       </nav>
 
       {/* the active facet stays visible outside the sheet at compact widths */}
-      {stacked && model.seriesKey !== "all" ? (
+      {/* A phone's opened series is headed by its own name instead. */}
+      {stacked && model.seriesKey !== "all" && !(model.phone && model.section === "series" && !model.workId) ? (
         <div className="sc-filterbar" data-role="active-facet">
           <span className="sw-lbl">Filtered</span>
           <button type="button" className="sw-set on" onClick={() => model.selectSeries(null)}>
@@ -710,7 +731,7 @@ export default function ShowcaseCabinetRoot({ model }) {
 
       <div className="sc-body">
         {!stacked ? <aside className="sc-index" aria-label="Catalogue index"><CabinetIndex model={model} /></aside> : null}
-        <main className="sc-canvas" data-showcase-scroll-owner>{canvasBody()}</main>
+        <main ref={canvasRef} className="sc-canvas" data-showcase-scroll-owner>{canvasBody()}</main>
       </div>
 
       {indexOpen ? (

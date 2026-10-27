@@ -222,7 +222,7 @@
   outline: 2px solid var(--rd-focus);
   outline-offset: 2px;
   /* The ring must survive a repainted bed and a low-contrast neighbour. */
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rd-focus) 26%, transparent);
+  box-shadow: none;
 }
 /* Beds that clip: pull the ring inside so it can never be cut off. */
 .rd :where(.rd-stats, .rd-note, .rd-topics, .rd-nav) :where(a, button, input, textarea, select, [tabindex]):focus-visible {
@@ -1068,7 +1068,7 @@
 .rd-cfield .cl { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--rd-dim); margin-bottom: 8px; }
 .rd-cfield .cl .opt { font-family: var(--rd-mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--rd-faint); }
 .rd-cinput { width: 100%; background: var(--rd-elev); border: 1px solid var(--rd-line); border-radius: 11px; color: var(--rd-tx); font-family: var(--rd-ui); font-size: 15px; padding: 13px 15px; outline: none; transition: .14s; }
-.rd-cinput:focus { border-color: var(--rd-brass); box-shadow: 0 0 0 3px var(--rd-brass-soft); }
+.rd-cinput:focus { box-shadow: none; }
 .rd-cinput.title { font-family: var(--rd-italic); font-style: italic; font-weight: 600; font-size: 26px; }
 .rd-cinput.abstract { font-family: var(--rd-serif); font-size: 15px; min-height: 64px; resize: vertical; line-height: 1.5; }
 .rd-cinput.body { font-family: var(--rd-serif); font-size: 16px; min-height: 160px; resize: vertical; line-height: 1.6; }
@@ -1089,7 +1089,7 @@
 }
 .rd-workfile:has(input:focus-visible) .rd-workfile-pick {
   border-color: var(--rd-focus); outline: 2px solid var(--rd-focus); outline-offset: 2px;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rd-focus) 26%, transparent);
+  box-shadow: none;
 }
 .rd-workfile-pick > svg { flex: none; color: var(--rd-brass); }
 .rd-workfile-pick .info { flex: 1 1 auto; min-width: 0; }
@@ -1500,6 +1500,7 @@
 .rd-threads { display: grid; gap: 16px; }
 .rd-thread { border-top: 1px solid var(--rdz-discussion-line, var(--rd-line)); padding-top: 16px; }
 .rd-thread header, .rd-reply header { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--rdz-discussion-dim, var(--rd-faint)); }
+:is(.rd-thread, .rd-reply) .rora-comment-edited { color: var(--rdz-discussion-dim, var(--rd-faint)); }
 .rd-comment-author { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .rd-comment-avatar { display: inline-grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: var(--rd-line); }
 .rd-comment-avatar img { width: 100%; height: 100%; object-fit: cover; }

@@ -1,0 +1,7 @@
+reader-100-background captured
+reader-100-search-image captured
+reader-100-create-link captured
+reader-100-create-text captured
+reader-100-create-file captured
+reader-100-packs captured
+reader-100-archive-confirm captured

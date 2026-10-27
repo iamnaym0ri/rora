@@ -1,0 +1,217 @@
+{
+  "task": "android-incorporate-server",
+  "execution": "android-mvohs54v-a1ibp",
+  "verifiedAt": "2026-10-26T00:10:06.540Z",
+  "source": "ce9961cdcfc1e4e55339491ed49ff795db66fdcc",
+  "clientBase": "86a9781b093edfebb9a758d49e1b199518bbae94",
+  "inputMessage": "#806 / 8e6d8f6f-e1b2-4529-b2a0-fe3912ae7fb9",
+  "method": "git show exact fetched commit bytes; SHA256; JSON parse; git diff clientBase scoped product trees",
+  "inputs": [
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/cp-r2-turn6.md",
+      "expected": "cc40d412c70f753850f27de8d877f66c2e1d93a0106015720b4a215e66235cc1",
+      "actual": "cc40d412c70f753850f27de8d877f66c2e1d93a0106015720b4a215e66235cc1",
+      "bytes": 8944,
+      "match": true
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/release-proposal-stage2.md",
+      "expected": "c18ad670006bc4f4492da1ea1b2c0ace2d81a63261bd16cdf00421378ec5bbe3",
+      "actual": "c18ad670006bc4f4492da1ea1b2c0ace2d81a63261bd16cdf00421378ec5bbe3",
+      "bytes": 8209,
+      "match": true
+    },
+    {
+      "path": "docs/reports/verse-batch6/contracts.md",
+      "expected": "2f627cfe1c20d69e12cd9a9f44597cb6b6ae0fc14d482611e52828b9cccf8f3b",
+      "actual": "2f627cfe1c20d69e12cd9a9f44597cb6b6ae0fc14d482611e52828b9cccf8f3b",
+      "bytes": 153755,
+      "match": true
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/server/migrations-stage2.md",
+      "expected": "e30a750343fdc635f5d6b661281815e3b4a5d3d0c7db1095a800f34538cda136",
+      "actual": "e30a750343fdc635f5d6b661281815e3b4a5d3d0c7db1095a800f34538cda136",
+      "bytes": 8318,
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/B6S2_2026-10-26_account_purge_verse_member_records.sql",
+      "expected": "e2fd9245064ce7e200031b2dfcefd51608fdfc60674b52542ca8f717608ddd9d",
+      "actual": "e2fd9245064ce7e200031b2dfcefd51608fdfc60674b52542ca8f717608ddd9d",
+      "bytes": 4488,
+      "match": true
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/s2-del-account-purge-pgproof.txt",
+      "expected": "0e5034779a8c4b67c174053f804b9d04e252b5acd6ef7de511b57812ce800c25",
+      "actual": "0e5034779a8c4b67c174053f804b9d04e252b5acd6ef7de511b57812ce800c25",
+      "bytes": 1717,
+      "match": true
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/s2-cp09-panel-writes-pgproof.txt",
+      "expected": "54dc129744e8f381700be63691febd436aeb4f9d3135c8305ba60b53824c75b2",
+      "actual": "54dc129744e8f381700be63691febd436aeb4f9d3135c8305ba60b53824c75b2",
+      "bytes": 5940,
+      "match": true
+    },
+    {
+      "path": "docs/reports/verse-batch6/stage2/evidence/s2-r2-turn6-tests.txt",
+      "expected": "f0c09da6069e7a749e97bd125a63045a995ba0d2682883b6f66088bdeaa404e0",
+      "actual": "f0c09da6069e7a749e97bd125a63045a995ba0d2682883b6f66088bdeaa404e0",
+      "bytes": 2578,
+      "match": true
+    },
+    {
+      "path": "docs/batch6/agent-context/server.md",
+      "expected": "f7232d83626a56fb25542bb9b078e7bc6c6360d4f3a72e4d561e27c646c99c20",
+      "actual": "f7232d83626a56fb25542bb9b078e7bc6c6360d4f3a72e4d561e27c646c99c20",
+      "bytes": 11601,
+      "match": true
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/members.list.operator.json",
+      "sha256": "93748a701cd20fefc6ad80316de34e351903501fe01704884bfa86fbee3ca4c1",
+      "contract": "C6-S2-GOV-RESTRICTION",
+      "case": "The roster as the owner: `custom_role` and a running timeout (`restriction`); never the notes.",
+      "status": 200,
+      "resultState": "confirmed",
+      "evidence": "C: exact published fixture inspection only; handlers not executed here"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/members.mute.confirmed.json",
+      "sha256": "709f8641ccca5132e1abe31041b9034560ce2daa7e6f5a079d1e7662a751fde7",
+      "contract": "C6-S2-GOV-RANK",
+      "case": "A moderator times out a member for 10 minutes.",
+      "status": 200,
+      "resultState": "confirmed",
+      "evidence": "C: exact published fixture inspection only; handlers not executed here"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/members.refused.rank.json",
+      "sha256": "10ec593f99ae79c9233c7da17f17c9aeca51fc058b5fa5fb29645e2750abc17e",
+      "contract": "C6-S2-GOV-RANK",
+      "case": "A moderator tries to time out another moderator (O7).",
+      "status": 403,
+      "resultState": "refused_permission",
+      "evidence": "C: exact published fixture inspection only; handlers not executed here"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/members.refused.not-active.json",
+      "sha256": "e66a30ba6f8d08f912d77dec403085cd1d627173433dc995543f32bed4cd21fd",
+      "contract": "C6-S2-GOV-RANK",
+      "case": "A moderator tries to kick a member who already left.",
+      "status": 400,
+      "resultState": "refused_invalid",
+      "evidence": "C: exact published fixture inspection only; handlers not executed here"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/members.refused.unknown-role.json",
+      "sha256": "c470b3d657bff7c68689cacdd169a9ef847cf1cf70539d79c6b8f3ef08300bcd",
+      "contract": "C6-S2-GOV-ASSIGN",
+      "case": "A role id this Verse doesn't define.",
+      "status": 400,
+      "resultState": "refused_invalid",
+      "evidence": "C: exact published fixture inspection only; handlers not executed here"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/members.set-role.custom.json",
+      "sha256": "c4d4baf26c6ca1990a58ce168ea6e5087e27e81a9f415da7e64b0815df3299fd",
+      "contract": "C6-S2-GOV-ASSIGN",
+      "case": "The owner gives a member the custom role `helper`.",
+      "status": 200,
+      "resultState": "confirmed",
+      "evidence": "C: exact published fixture inspection only; handlers not executed here"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/roles.refused.in-use.json",
+      "sha256": "b5ded304c98db9daea298863fb044df0de11f49890c5d21411dc8b5a4c19902f",
+      "contract": "C6-S2-GOV-ROLES",
+      "case": "Removing a held role without confirming it.",
+      "status": 409,
+      "resultState": "refused_invalid",
+      "evidence": "C: exact published fixture inspection only; handlers not executed here"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/roles.removed.confirmed.json",
+      "sha256": "e84317e2790c40f7182db01a23c9f8c3ab00164dcc50fbf34c5e9aa68281c8f8",
+      "contract": "C6-S2-GOV-ROLES",
+      "case": "Removing it with `removeRoleIds`: the holder stays as a member.",
+      "status": 200,
+      "resultState": "confirmed",
+      "evidence": "C: exact published fixture inspection only; handlers not executed here"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/reports.list.owner.json",
+      "sha256": "d9e16cddbc9598dc5e0561bf2f3b193642fc692419f1f3ac9e1ba6d6e9019489",
+      "contract": "C6-S2-GOV-REPORTS",
+      "case": "The owner's queue, each row with its `target_summary`; the reporter is never named.",
+      "status": 200,
+      "resultState": "confirmed",
+      "evidence": "C: exact published fixture inspection only; handlers not executed here"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/resources.list.pending-unavailable.json",
+      "sha256": "30f3e154a7c18219d479df8a3ad738ade9aead1f6055d2472b097415c15cfac0",
+      "contract": "C6-S2-RES-PENDING",
+      "case": "The shelf loads; the uploader's own held uploads couldn't be read: unavailable, never an empty list.",
+      "status": 200,
+      "resultState": "partial",
+      "evidence": "C: exact published fixture inspection only; handlers not executed here"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/health.summary.outage.json",
+      "sha256": "d860d9531d283f43cf096f7fa8e4e23c0d1fa84bc4444dbac2622b96cce5a3b0",
+      "contract": "C6-S2-HEALTH",
+      "case": "Real reader + builder: the last check-in was 25 h ago, so the 24-hour window is empty; monitoring is stale with that time, the verdict unknown.",
+      "status": 200,
+      "resultState": "confirmed",
+      "evidence": "C: exact published fixture inspection only; handlers not executed here"
+    },
+    {
+      "path": "shared/contracts/verseCommandPanel/v1/fixtures/showcase.work-image.held-author.json",
+      "sha256": "0708c41c09b96297f82a21b72c6ea072a43881dbcdb11d1d5e78456113fdc1cb",
+      "contract": "C6-S2-WORK-HELD",
+      "case": "The author's own work: its image waits for a person's review.",
+      "status": 200,
+      "resultState": "pending_review",
+      "evidence": "C: exact published fixture inspection only; handlers not executed here"
+    }
+  ],
+  "unchanged": [
+    {
+      "path": "rora-frontend/src",
+      "baseTree": "818b49939e9965880e81ec75101fb6d221bbc89c",
+      "workingTreeDiff": "empty"
+    },
+    {
+      "path": "rora-frontend/android",
+      "baseTree": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "workingTreeDiff": "empty"
+    },
+    {
+      "path": "rora-frontend/ios",
+      "baseTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "workingTreeDiff": "empty"
+    },
+    {
+      "path": "backend-logic",
+      "baseTree": "0078060d6e9d9c2e7702bfad66586ba0228c7228",
+      "workingTreeDiff": "empty"
+    },
+    {
+      "path": "shared",
+      "baseTree": "e8be3dfb8ed2fea1fd8777563d1636d520441ccd",
+      "workingTreeDiff": "empty"
+    }
+  ],
+  "limits": [
+    "No production or database access",
+    "No build, install, device operation or executable product test",
+    "Source fixtures are not deployed contracts",
+    "No review/installed/owner-accepted advancement"
+  ]
+}

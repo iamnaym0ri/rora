@@ -1,0 +1,62 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T03:53:14.556Z",
+  "ok": true,
+  "pid": "14833",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_2_\" tabindex=\"-1\">Resource</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nResource\nField guide 1\n\nText note · Members\n\nA useful reference for this community.\nStatus\nactive\nModeration\nclean\nCreated\nOct 25, 2026\nUpdated\nOct 25, 2026\nWhere it’s used\nThis isn’t placed anywhere in the Verse yet.\nAttach to shared shelf\nArchive\nRemove from library\nArchive hides this resource and keeps its file for Restore. Remove from library deletes the stored file and its placements and cannot be undone.",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/resources",
+        "body": {},
+        "params": {
+          "status": "active",
+          "limit": 50
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/resources",
+        "body": {},
+        "params": {
+          "status": "active",
+          "limit": 50
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/resources",
+        "body": {},
+        "params": {
+          "status": "active",
+          "limit": 50
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/resources",
+        "body": {},
+        "params": {
+          "status": "active",
+          "limit": 50
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/resources/1",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/resources/1/links",
+        "body": {}
+      }
+    ],
+    "overflow": false
+  }
+}

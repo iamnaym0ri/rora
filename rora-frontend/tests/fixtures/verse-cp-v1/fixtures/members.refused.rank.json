@@ -1,0 +1,11 @@
+{
+  "contract": "C6-S2-GOV-RANK",
+  "case": "A moderator tries to time out another moderator (O7).",
+  "resultState": "refused_permission",
+  "status": 403,
+  "body": {
+    "error": "Moderators can't act on other moderators. Ask the owner.",
+    "reason": "rank_peer_or_higher",
+    "traceId": "<trace id>"
+  }
+}

@@ -1,0 +1,2 @@
+import {step,button,cap,back,tap,text} from './flow.mjs';
+step('goto','Reader Reading Room');step('aria','Open Verse menu');tap('document.querySelector(".v-command-panel input")');step('text','publish');back();step('command','reader:new-work');cap('row111-fixed-entry');back();cap('row111-fixed-clean-back');step('command','reader:new-work');text('document.querySelector("input[id$=title]")','Synthetic retained draft');back();back();cap('row111-fixed-guard');button('Keep draft');cap('row111-fixed-kept');back();button('Discard draft');cap('row111-fixed-discard-back');

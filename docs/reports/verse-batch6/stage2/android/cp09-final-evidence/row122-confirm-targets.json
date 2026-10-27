@@ -1,0 +1,61 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:47:55.407Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "root": "v-command-panel-confirm",
+    "route": "/verse/71",
+    "outer": 40.17777633666992,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": "command-panel-confirm-cancel",
+        "width": 322.5777893066406,
+        "height": 44,
+        "top": 460.4222412109375,
+        "bottom": 504.4222412109375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Yes, do it",
+        "role": "command-panel-confirm-accept",
+        "width": 322.5777893066406,
+        "height": 44,
+        "top": 408.4222412109375,
+        "bottom": 452.4222412109375,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Cancel",
+        "role": "command-panel-confirm-cancel",
+        "width": 322.5777893066406,
+        "height": 44,
+        "top": 460.4222412109375,
+        "bottom": 504.4222412109375,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Yes, do it",
+        "role": "command-panel-confirm-accept",
+        "width": 322.5777893066406,
+        "height": 44,
+        "top": 408.4222412109375,
+        "bottom": 452.4222412109375,
+        "disabled": false
+      }
+    ]
+  }
+}

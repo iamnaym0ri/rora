@@ -1,0 +1,238 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:10:54.931Z",
+  "ok": true,
+  "pid": "10218",
+  "value": {
+    "route": "/verse/reading-room-0",
+    "active": "<body style=\"overflow: hidden; touch-action: none;\">\n    <div id=\"root\"><div><div class=\"rora-verse-runtime is-phone\" data-verse-phone=\"true\" data-recipe-compatibility=\"supported\" style=\"--mobile-keyboard-inset: 0px; --mobile-visible-top: 0px; --mobile-visible-height: 832px;\"><div data-field-reveal=\"contained\" class=\"v-overlay-root variant-modal rd rd-command-page\" data-phase=\"open\" role=\"region\" ",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nAbout\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nD\nDaylight Rooms\nReader\n\nA quiet archive of essays, papers and the sources behind them.\n\nACCESS\nPublic\nPEOPLE\n4\nYour Verse profile\n\nThe identity attached to your membership in this space.\n\nE. Marchetti\n@visual_user\nMEMBERSHIP\nActive\nROLE\nOwner\nPROFILE\nThis Verse only\nYour access\n\nWhat your current Verse role allows you to do.\n\nOwner\n20 permissions available\nSee the member roster\nRead Verse resources\nPost in Verse chat\nReport content\nManage invites and access requests\nRead Verse analytics\nPublish and edit Verse works\nChange the Verse's design\nRead audit history and diagnostics\nChange a member's role\nBan and unban members\nMute, unmute and remove members\nResolve moderation reports\nRead the moderation queue\nConfigure recipe controls\nCreate, edit and remove Verse resources\nCreate and edit rooms and channels\nAttach and detach services\nSee attached services\nChange Verse settings and configuration\nDaylight Rooms\n\nREADING ROOM\n\nLetters from the coast\n\nA quiet archive of essays, papers and the sources behind them.\n\nOn the desk\nESSAYS\n·\nJUN 20, 2026\n·\nFEATURED\nThe shape of a quiet morning\n\nA short abstract introducing “The shape of a quiet morning”.\n\nE. Marchetti\n·\n5 min\n·\n 2\nRooms\nAll works\n02\nSaved\n03\nReferences\n04\nCurator\nTopics\nPapers\n0 works\nSources\n0 works\nNotes\n0 works\nLiterature\n0 works\nReports\n0 works\nEssays\n18 works",
+    "requests": [
+      {
+        "path": "/rora/main/me",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/legal/consent-status",
+        "method": "get"
+      },
+      {
+        "path": "/rora/main/settings",
+        "method": "get"
+      },
+      {
+        "path": "/verses/resolve/reading-room-0",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/recipeState",
+        "method": "get"
+      },
+      {
+        "path": "/verses/enter/990884",
+        "method": "post",
+        "body": {
+          "verseName": "reading-room-0"
+        }
+      },
+      {
+        "path": "/rora/main/me",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/reader/runtime",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "active",
+          "limit": 24
+        }
+      },
+      {
+        "path": "/verses/990884/resources",
+        "method": "get",
+        "params": {
+          "limit": 24,
+          "scope_type": "verse"
+        }
+      },
+      {
+        "path": "/verses/settings",
+        "method": "get",
+        "params": {
+          "verseType": "self_verse",
+          "verseId": 990884
+        }
+      },
+      {
+        "path": "/verses/990884/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "archived",
+          "limit": 24
+        }
+      },
+      {
+        "path": "/verses/990884/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "path": "/rora/main/verses/990884/engagement-settings",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/resources",
+        "method": "get",
+        "params": {
+          "status": "active",
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/990884/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "active",
+          "limit": 48
+        }
+      },
+      {
+        "path": "/verses/990884/resources/res-link",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/resources/res-link/links",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "active",
+          "limit": 48
+        }
+      },
+      {
+        "path": "/verses/990884/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "active",
+          "limit": 48
+        }
+      },
+      {
+        "path": "/verses/990884/resources/res-link",
+        "method": "patch",
+        "body": {
+          "title": "Source Link CP09 raised",
+          "description": "A public source link.",
+          "visibility": "public"
+        }
+      },
+      {
+        "path": "/verses/990884/resources",
+        "method": "get",
+        "params": {
+          "status": "active",
+          "limit": 50
+        }
+      },
+      {
+        "path": "/verses/990884/resources",
+        "method": "get",
+        "params": {
+          "limit": 24,
+          "scope_type": "verse"
+        }
+      },
+      {
+        "path": "/verses/990884/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "active",
+          "limit": 48
+        }
+      },
+      {
+        "path": "/verses/990884/resources/res-link",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/resources/res-link/links",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "active",
+          "limit": 48
+        }
+      },
+      {
+        "path": "/verses/990884/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "path": "/rora/main/verses/990884/engagement-settings",
+        "method": "get"
+      },
+      {
+        "path": "/verses/990884/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "path": "/verses/990884/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "diagnostics",
+          "window": "24h"
+        }
+      },
+      {
+        "path": "/verses/990884/admin/audit",
+        "method": "get",
+        "params": {
+          "limit": 100
+        }
+      },
+      {
+        "path": "/verses/990884/reader/works",
+        "method": "get",
+        "params": {
+          "lifecycle": "active",
+          "limit": 48
+        }
+      },
+      {
+        "path": "/verses/990884/members",
+        "method": "get",
+        "params": {
+          "include_historical": "true"
+        }
+      },
+      {
+        "path": "/verses/990884/roles",
+        "method": "get"
+      }
+    ],
+    "overflow": false
+  }
+}

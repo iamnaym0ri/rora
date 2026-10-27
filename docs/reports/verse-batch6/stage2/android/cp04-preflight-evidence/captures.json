@@ -1,0 +1,60 @@
+{
+  "scope": "isolated Chromium, not physical evidence",
+  "captures": [
+    {
+      "file": "hub-empty.png",
+      "sha256": "db3b698dc1b47395a20576af3dc535bfccfbd7dada453b69bc739e72a623bd63",
+      "bytes": 25939
+    },
+    {
+      "file": "hub-grantsCapped.png",
+      "sha256": "1c4d98cee874871e91a74daec6004e6270bbf29249b074630c320459e89f63a6",
+      "bytes": 30557
+    },
+    {
+      "file": "hub-grantsUnavailable.png",
+      "sha256": "6645d25e4fbf9cf3f7a24d080d139cfd30fa39d34db4b68ec5e0d069da28f7ea",
+      "bytes": 29004
+    },
+    {
+      "file": "hub-large200-leave-sheet.png",
+      "sha256": "fc50ba8a965e808a33c8063e95c91a71803d136dbbad8d76c99f07701a73b373",
+      "bytes": 47983
+    },
+    {
+      "file": "hub-normal-leave-sheet.png",
+      "sha256": "d1e4706599a2b2f6668666789ca413f37b4615bec0ffc38abc94e7c0e75c81ea",
+      "bytes": 33315
+    },
+    {
+      "file": "reader-large200-leave-sheet.png",
+      "sha256": "9f1e8fcf48d50bfedcdaf7f45610412d3d726d19ce1a1be8aac905bab24b1185",
+      "bytes": 50543
+    },
+    {
+      "file": "reader-normal-leave-sheet.png",
+      "sha256": "8f7f46f372ff3f10df56dbe7576b54292ae498124f76bf791b6fc1340b0056d7",
+      "bytes": 33793
+    },
+    {
+      "file": "reader-owner-conflict.png",
+      "sha256": "4fd78da5f29fa00997b8a419b25becef7ea6011d7c7d497e70c1560393ec3ba8",
+      "bytes": 25736
+    },
+    {
+      "file": "showcase-health-sep.png",
+      "sha256": "2feb224c759e9a6cce8c5c194b37856665be74b2342c0adc684edf33fdf40f43",
+      "bytes": 27248
+    },
+    {
+      "file": "showcase-large200-leave-sheet.png",
+      "sha256": "39cb5fb0f239544f632364f40a7c78eb8a7ef5ba6d2d7cb84d877e0d61726b8c",
+      "bytes": 50325
+    },
+    {
+      "file": "showcase-normal-leave-sheet.png",
+      "sha256": "b7bcdd1e9ff1a8e6f89d87a5a5c65a11178d2bb4235dbc3fd5b4fb04fe3377cb",
+      "bytes": 33533
+    }
+  ]
+}

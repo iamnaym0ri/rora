@@ -1,0 +1,3 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/commands/commandOutcome.js src/commands/commandTerminalResult.jsx src/commands/commandResultReporter.jsx src/commands/pages/CommandTaskPage.jsx src/blocks/features/commandPanelBlock.jsx src/blocks/features/commandPanelControlSurface.jsx src/blocks/features/commandPanelOperationalSections.jsx src/blocks/features/commandPanelResourcesSection.jsx src/blocks/features/commandPanelDiagnostics.jsx src/commands/pages/ChannelActivityPage.jsx src/main/mobile/MobileOverlayPrimitives.jsx src/blocks/features/showcase/roots/ShowcasePromenadeRoot.jsx
+EXIT_CODE=0

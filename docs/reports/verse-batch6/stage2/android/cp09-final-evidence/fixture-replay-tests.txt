@@ -1,0 +1,18 @@
+✔ history cursor has three distinct stored rows and a truthful end (26.2805ms)
+✔ report pagination retains the previous page and status filters (1.6452ms)
+✔ member mutation cannot rewrite the earlier response evidence (2.2171ms)
+✔ role write readback contains stable ID and selected permission (2.6847ms)
+✔ resource filters/page two are independent response snapshots (4.3641ms)
+✔ lost delete/restore remains fresh-readable without a resend (5.452ms)
+✔ pack preview count, both import modes, shelf reads and deduplication agree (5.1353ms)
+✔ detaching an add-on removes its binding from the fresh attached list (3.6816ms)
+✔ synthetic uploads preserve requested type, filename, title and admission on fresh read (8.9742ms)
+✔ held admission replay preserves the stored file and projects the queued state on fresh list (6.8587ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 225.8221

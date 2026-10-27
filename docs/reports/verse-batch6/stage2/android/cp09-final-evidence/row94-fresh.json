@@ -1,0 +1,36 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:37:37.971Z",
+  "ok": true,
+  "pid": "11509",
+  "value": {
+    "route": "/verse/71",
+    "active": "<button type=\"button\" class=\"cp-task-icon\" aria-label=\"Refresh overview\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-rotate-ccw\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path><",
+    "vh": 832,
+    "outer": 0,
+    "text": "Command Panel\nOverview\nOverview\n\nYour Verse at a glance.\n\nNeeds your attention\nReports needing you\n1\nSetup steps left\n3\nIn this Verse\n2\nTOPICS\n2\nWORKS\n1\nREPORTS NEEDING YOU\nOct 22, 2026, 4:00 AM\nLAST TIME SOMETHING HAPPENED\n3\nPEOPLE HERE\nCreate\nPublish a new work\nOpen the work composer to publish an essay, paper, note, or archive record.\nManage\nResources\nContent and identity\nMembers\nAbout\nComments on Main\n\nApplies to comments on this Verse’s posts in Rora Main. Reader and Showcase discussions keep their own access rules.\n\nRequire Verse membership",
+    "requests": [
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      },
+      {
+        "url": "/rora/main/verses/71/engagement-settings",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/operational-telemetry",
+        "method": "get",
+        "params": {
+          "scope": "analytics",
+          "window": "7d"
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

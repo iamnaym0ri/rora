@@ -1,0 +1,73 @@
+VERSE-B6S2 revision 2, server turn 19 (26 Oct 2026, task server-contract-request, execution server-mvphsrad-myww5; android #875 CP04-DECL-01, client be8ec9bf)
+Branch server/verse-b6-s2. Commits: c51ab57f (declarations), fbc0ea70 (tests), then docs. No production access.
+
+== 1. Declarations contract: node tests/verseB6S2Cp04Declarations.contract.mjs
+PASS D1 reader: valid before and after
+PASS D1 showcase_wall: valid before and after
+PASS D1 channel_hub: valid before and after
+PASS D2 Reader: the invite mint and ledger in Members (existing endpoints, its own option source, no setup step)
+PASS D2 Reader: communication, rooms, channels and chat stay off; its report control is unchanged
+PASS D3 Showcase: moderation false -> true; the moderation section becomes available
+PASS D3 Showcase: the same invite group in Members
+PASS D3 Showcase: the member report entry showcase:report-wall on the shared intake (POST /verses/:id/moderation/reports, target_type from the command payload)
+PASS D3 Showcase: communication, rooms, channels and chat stay off
+PASS D4 Channel Hub is byte-identical before and after
+PASS D5 reader: the stored recipe hash is unchanged (no drift)
+PASS D5 showcase_wall: the stored recipe hash is unchanged (no drift)
+PASS D5 channel_hub: the stored recipe hash is unchanged (no drift)
+PASS P1 new Verses carry the declarations at creation (the compile above)
+PASS P2 reader: an existing Verse's difference lies only in /manifest/runtime/commandPanel / /manifest/recipe/firstRunTasks (35 paths); the refresh patch is valid and equals the fresh compile
+PASS P2 showcase_wall: an existing Verse's difference lies only in /manifest/runtime/commandPanel / /manifest/recipe/firstRunTasks (8 paths); the refresh patch is valid and equals the fresh compile
+PASS F1 the fixture cp04.manifest-capabilities.json matches the real compiler
+CP-04 declarations contract: 17 passed, 0 failed
+
+== 2. Prepared CP-07 patch (rebuilt): node tests/verseB6S2DeclarationDeltaCheck.mjs
+PASS showcase_wall: the patched payload is valid
+PASS channel_hub: the patched payload is valid
+PASS reader: the patched payload is valid
+PASS Showcase gains the O13 controls (wall identity; works, series and featured; materials), before the CP-04 access and report groups  [[["publishing",["showcase:new-work"]],["wall-identity",["showcase:edit-statement","showcase:share-wall"]],["works",["showcase:open-works","showcase:open-sets"]],["materials",["showcase:open-materials","showcase:add-material"]],["access",["comms:invite","access:invite-links"]],["reporting",["showcase:report-wall"]]]]
+PASS Showcase moderation is already true in the source (applied with CP-04, S2-17); the patch leaves it
+PASS Channel Hub: autoFocus declarations removed (LG-C-recipe-05)  [2 -> 0]
+PASS Reader is unchanged
+PASS showcase_wall: the stored recipe hash is unchanged (no drift)
+PASS channel_hub: the stored recipe hash is unchanged (no drift)
+PASS reader: the stored recipe hash is unchanged (no drift)
+PASS the delta is not applied to the source (prepared only)
+
+== 3. Combined tree: client be8ec9bf + this backend (git archive + rsync)
+commandPanelOperationsIsolation: 17 files clean
+Command Panel freeze (Phase 0a): 9603/9603 (unchanged by the declarations; no freeze entry requested or applied)
+commandPanelOperationsContract: refuses until the client supplies the declared commands (expected):
+AssertionError [ERR_ASSERTION]: reader: Operational control "access" references missing command "comms:invite".; Operational control "access" references missing command "access:invite-links".; Operational control "access" declares a surface for missing command "comms:invite".; Operational control "a
+scratch-only supply probe (the real validateCommandPanelSupply, not committed):
+reader: declared moderation=true controls=["publishing","identity","access","reporting"]
+  today (client be8ec9bf): valid=false; DECLARED_CONTROL_UNSUPPLIED:comms:invite, DECLARED_CONTROL_UNSUPPLIED:access:invite-links, DECLARED_SURFACE_UNSUPPLIED:comms:invite, DECLARED_SURFACE_UNSUPPLIED:access:invite-links
+  with exactly comms:invite, access:invite-links supplied: valid=true; 
+  without comms:invite: valid=false
+  without access:invite-links: valid=false
+showcase_wall: declared moderation=true controls=["publishing","access","reporting"]
+  today (client be8ec9bf): valid=false; DECLARED_CONTROL_UNSUPPLIED:comms:invite, DECLARED_CONTROL_UNSUPPLIED:access:invite-links, DECLARED_CONTROL_UNSUPPLIED:showcase:report-wall, DECLARED_SURFACE_UNSUPPLIED:comms:invite, DECLARED_SURFACE_UNSUPPLIED:access:invite-links, DECLARED_SURFACE_UNSUPPLIED:showcase:report-wall
+  with exactly comms:invite, access:invite-links, showcase:report-wall supplied: valid=true; 
+  without comms:invite: valid=false
+  without access:invite-links: valid=false
+  without showcase:report-wall: valid=false
+
+== 4. Compiled-payload difference, 55927c6a catalog -> this catalog (before/after compile)
+showcase_wall: 5 changed paths, all under /manifest/runtime/commandPanel/capabilities (moderation, operationalControls 1->3, optionSources 0->1, sections[moderation] status/supply)
+reader: 2 changed paths (operationalControls 3->4, optionSources 0->1)
+channel_hub: 0 changed paths; recipe hash unchanged for all three
+
+== 5. vitest verseB6S2Governance: 120/120 (+2: Reader and Showcase manifests, real invite/report/queue handlers)
+== 6. channelHubSetupChecklist.contract 17/17; verseAuthorityMatrix 6/6; verseAuthorityParity 7/7 (61440 paired assertions)
+
+== 7. Whole backend vitest (placeholder env, --reporter=json)
+tests 2764/2770 failedTests 6
+FAILED tests/essentialScheduler.test.mjs :: durable leases, scheduled ticks, failure retry and restart operate with legal activation f
+FAILED tests/privacyResponse.test.mjs :: refuses a shared directory, symlink and excessive retention
+FAILED tests/privilegeStress.test.mjs :: privileged route stress harness step-up fallback pressure records success and failure run 
+FAILED tests/privilegeStress.test.mjs :: privileged route stress harness targeted session revocation pressure invalidates only sele
+FAILED tests/runtimeControlsRealtime.test.mjs :: runtime admin controls apply from database on the next operation account bans are enforced
+FAILED tests/runtimeControlsRealtime.test.mjs :: runtime admin controls apply from database on the next operation account suspensions are e
+(the same 6 inherited failures; +2 tests are the new governance cases)
+
+== 8. Legal: diversityCatalog.cjs and the changed tests are not in sourceBindings; no binding changed; activationAllowed=false

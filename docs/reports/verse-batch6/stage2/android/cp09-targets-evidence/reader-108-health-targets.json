@@ -1,0 +1,141 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:01:11.153Z",
+  "ok": true,
+  "pid": "26256",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
+        "role": "diagnostics-window",
+        "width": 215.7777862548828,
+        "height": 44,
+        "top": 321.1444396972656,
+        "bottom": 365.1444396972656,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh readings",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 375.1444396972656,
+        "bottom": 419.1444396972656,
+        "disabled": false
+      },
+      {
+        "tag": "SUMMARY",
+        "label": "Technical details",
+        "role": null,
+        "width": 348,
+        "height": 46.68333435058594,
+        "top": 682,
+        "bottom": 728.6833343505859,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 44,
+        "top": 95,
+        "bottom": 139,
+        "disabled": false
+      },
+      {
+        "tag": "SELECT",
+        "label": "Last 24 hoursLast 7 daysLast 30 daysRetained history",
+        "role": "diagnostics-window",
+        "width": 215.7777862548828,
+        "height": 44,
+        "top": 321.1444396972656,
+        "bottom": 365.1444396972656,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh readings",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 375.1444396972656,
+        "bottom": 419.1444396972656,
+        "disabled": false
+      },
+      {
+        "tag": "SUMMARY",
+        "label": "Technical details",
+        "role": null,
+        "width": 348,
+        "height": 46.68333435058594,
+        "top": 682,
+        "bottom": 728.6833343505859,
+        "disabled": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+✖ real surface recovery settles legacy submitting row and uses scoped success copy (153.2792ms)
+✖ real surface legacy unsupported row has an explicit unconfirmed exit, never a false success (75.5962ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 618.3087
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseCommandPanel.recovery.test.mjs:90:1
+✖ real surface recovery settles legacy submitting row and uses scoped success copy (153.2792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'The submitted change is confirmed.'
+  - 'Saved. Reading can now manage shared resources.'
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.recovery.test.mjs:103:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'The submitted change is confirmed.',
+    expected: 'Saved. Reading can now manage shared resources.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseCommandPanel.recovery.test.mjs:106:1
+✖ real surface legacy unsupported row has an explicit unconfirmed exit, never a false success (75.5962ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   body: {
+  +     name: 'Keep draft'
+  +   },
+  +   fields: {
+  +     name: 'Keep draft'
+  +   },
+  +   method: 'post',
+  +   operationId: 'same-operation',
+  +   phase: 'submitting',
+  +   previousValues: {},
+  +   url: '/verses/71/unknown'
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.recovery.test.mjs:116:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { operationId: 'same-operation', phase: 'submitting', url: '/verses/71/unknown', method: 'post', body: { name: 'Keep draft' }, fields: { name: 'Keep draft' }, previousValues: {} },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

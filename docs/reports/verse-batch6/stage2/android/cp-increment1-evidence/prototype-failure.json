@@ -1,0 +1,43 @@
+{
+  "error": "locator.selectOption: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Who can see this', { exact: true })\u001b[22m\n",
+  "errors": [],
+  "requests": [],
+  "metrics": [
+    {
+      "name": "reader-overview",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-role-saved",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-report-resolved",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "BODY",
+      "horizontal": 0
+    },
+    {
+      "name": "reader-resources-held",
+      "width": 384,
+      "scrollWidth": 384,
+      "bodyWidth": 384,
+      "bodyScrollWidth": 384,
+      "focused": "H2",
+      "horizontal": 0
+    }
+  ]
+}

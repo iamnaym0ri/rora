@@ -1,0 +1,15 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T09:48:19.602Z",
+  "ok": true,
+  "pid": "16308",
+  "value": {
+    "route": "/verse/71",
+    "active": "<button type=\"button\" class=\"v-command-panel-confirm-accept\" data-role=\"command-panel-confirm-accept\">Yes, do it</button>",
+    "vh": 832,
+    "outer": 40.17777633666992,
+    "text": "Command Panel\nContent and identity\nDanger zone\nArchive this Verse or restore an archived Verse you own.\nEdit channel\nCHANNEL TO EDIT\nChoose a channel\nReading room / general\nEditing #general\nCHANNEL NAME\nTOPIC\nWHO CAN POST\nMEMBERS\nWHO CAN READ\nMEMBERS\nPOSTING MODE\nFREE\nArchive channel\nSave\nArchive this channel?\n\nIt disappears for everyone. Messages are kept, but there is no restore control in the panel.\n\nCancel\nYes, do it",
+    "requests": [],
+    "overflow": false
+  }
+}

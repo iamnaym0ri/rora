@@ -4,6 +4,7 @@ import axios from '../../axios.jsx';
 import { useVerse } from '../../verseContext.js';
 import { confirmRora, failRora } from '../../platform/confirmRora.js';
 import { resolveChannelAccess, withdrawChannelAccess } from './channelAccessOperations.js';
+import { readGrantWithdrawal } from '../governanceContract.js';
 import useCommandRead from './useCommandRead.js';
 import useCommandOperation from './useCommandOperation.js';
 import { useCommandDecision } from './commandPageGuard.js';
@@ -20,8 +21,12 @@ export default function ChannelAccessPage({ ctx }) {
   const operation = useCommandOperation(`verse:${ctx.verseId}:access`);
   const access = useCommandRead(`verse:${ctx.verseId}:access`, async ({ signal }) => {
     const next = await refreshRecipeState({ quiet: true, propagateError: true, signal });
-    if (!Array.isArray(next?.access_requests) || !Array.isArray(next?.channel_grants)) throw new Error('unavailable');
-    return next;
+    if (!Array.isArray(next?.access_requests)
+      || (next?.channel_grants_available !== false && !Array.isArray(next?.channel_grants))) throw new Error('unavailable');
+    const pending = operation.current();
+    const recovery = pending?.kind === 'withdraw'
+      ? await readGrantWithdrawal(axios, { verseId: ctx.verseId, channelId: pending.channelId, userId: pending.userId, actor: { role: 'owner' }, signal }) : null;
+    return { ...next, recovery, recoveredOperation: pending };
   }, ctx.isOwner, busy);
   useCommandDecision(Boolean(confirm), () => { if (!busy) setConfirm(null); });
   useEffect(() => { confirmRef.current?.focus(); }, [confirm]);
@@ -30,21 +35,31 @@ export default function ChannelAccessPage({ ctx }) {
     const pending = operation.current();
     if (!pending || !access.data || busy) return;
     const requests = access.data.access_requests;
-    const grants = access.data.channel_grants;
+    if (access.state !== 'ready' || JSON.stringify(access.data.recoveredOperation) !== JSON.stringify(pending)) return;
     const request = requests.find(row => String(row.id) === String(pending.requestId));
-    const confirmed = pending.kind === 'withdraw'
-      ? !grants.some(row => String(row.channelId) === String(pending.channelId) && String(row.userId) === String(pending.userId))
-      : request?.status === pending.status && (pending.status !== 'approved' || grants.some(row => String(row.accessRequestId) === String(pending.requestId)));
-    if (confirmed) void operation.settle().then(ok => { if (ok && operation.live()) setNotice('The current access state is confirmed.'); });
+    const recovery = access.data.recovery;
+    if (pending.kind === 'withdraw' && (!recovery || recovery.state === 'unknown')) {
+      setNotice('Access couldn’t be confirmed. Check its status again.'); return;
+    }
+    const message = pending.kind === 'withdraw'
+      ? recovery.state === 'revoked' ? 'Channel access is withdrawn.'
+        : recovery.state === 'active' ? 'Channel access is still active. Withdrawal is not confirmed.'
+          : recovery.state === 'denied' ? 'You no longer have permission to check access. Withdrawal is not confirmed.'
+            : 'No grant exists for this person. Withdrawal is not confirmed.'
+      : request?.status === pending.status ? `The request is now ${request.status}.`
+        : request ? `The request is still ${request.status || 'pending'}. Review it before another decision.`
+          : 'This request is not in the current list. Its outcome is unconfirmed; check the member’s access before another decision.';
+    void operation.settle(pending.operationId).then(ok => { if (ok && operation.live()) setNotice(message); });
   // Each successful read reconciles only the persisted resource, never replays a write.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [access.data, access.state, busy]);
   if (!ctx.isOwner) return null;
   const channelName = id => verseRooms?.flatMap(room => room.channels || []).find(ch => Number(ch.id) === Number(id))?.name || 'Channel';
   const requests = access.data?.access_requests || [];
-  const grants = access.data?.channel_grants || [];
+  const grantsUnavailable = access.data?.channel_grants_available === false;
+  const grants = grantsUnavailable ? [] : (access.data?.channel_grants || []);
   const run = async (kind, item) => {
-    if (flight.current || operation.current() || access.state !== 'ready') return;
+    if (flight.current || operation.current() || access.state !== 'ready' || (kind === 'withdraw' && grantsUnavailable)) return;
     flight.current = true; setBusy(true);
     const metadata = kind === 'withdraw' ? { kind, channelId: item.channelId, userId: item.userId }
       : { kind: 'request', requestId: item.id, status: kind };
@@ -78,15 +93,18 @@ export default function ChannelAccessPage({ ctx }) {
         <h4>{channelName(item.channel_id)}</h4><p className="ch-task-member">{memberName(item)}</p>
         {item.note && <p>{item.note}</p>}<p>{item.status || 'pending'}</p>
         {(item.status || 'pending') === 'pending' && <div className="ch-task-actions">
-          <button type="button" aria-label={`Approve request ${item.id}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'approved', item })}><Check size={20} /></button>
-          <button type="button" aria-label={`Deny request ${item.id}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'denied', item })}><X size={20} /></button>
+          <button type="button" aria-label={`Approve request ${item.id}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'approved', item })}><Check size={20} aria-hidden="true" /> Approve</button>
+          <button type="button" aria-label={`Deny request ${item.id}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'denied', item })}><X size={20} aria-hidden="true" /> Decline</button>
         </div>}
       </article>)}
       <h3>Who has access</h3>
-      {!grants.length && <p>No individual channel grants.</p>}
+      {grantsUnavailable ? <div role="status"><p>Channel access couldn’t be loaded. Current access is unknown.</p>
+        <button type="button" disabled={busy || access.reading} onClick={access.load}>Try loading access again</button></div>
+        : !grants.length && <p>{access.data.channel_grants_complete === false ? 'No grants in this part of the list.' : 'No individual channel grants.'}</p>}
+      {!grantsUnavailable && access.data.channel_grants_complete === false && <p>Showing the most recent grants. Older grants may not appear here.</p>}
       {grants.map(item => <article key={item.id}>
         <h4>{channelName(item.channelId)}</h4><p className="ch-task-member">{memberName(item)}</p>
-        <button type="button" aria-label={`Withdraw channel access for ${memberName(item)}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'withdraw', item })}><UserMinus size={20} /></button>
+        <button type="button" aria-label={`Withdraw channel access for ${memberName(item)}`} disabled={busy || Boolean(operation.pending) || access.state !== 'ready'} onClick={() => setConfirm({ kind: 'withdraw', item })}><UserMinus size={20} aria-hidden="true" /> Withdraw access</button>
       </article>)}
       </>}
     </div>

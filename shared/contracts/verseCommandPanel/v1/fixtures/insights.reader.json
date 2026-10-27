@@ -1,0 +1,951 @@
+{
+  "contract": "C6-S2-INSIGHTS",
+  "case": "Insights for a Reader Verse: GET /verses/:id/operational-telemetry?scope=analytics&window=7d → telemetry (real metric sources and serializer). Render ok rows; hide not_applicable.",
+  "resultState": "confirmed",
+  "status": 200,
+  "body": {
+    "telemetry": {
+      "available": true,
+      "scope": "analytics",
+      "window": "7d",
+      "historyStartsAt": "2026-10-26T12:00:00.000Z",
+      "retention": {
+        "eventsDays": 90,
+        "hourlyDays": 400,
+        "dailyDays": 1095,
+        "slicedDays": 400
+      },
+      "dimensions": [],
+      "rows": [
+        {
+          "metricKey": "activity.requests",
+          "label": "Recorded activity",
+          "family": "activity",
+          "kind": "counter",
+          "bucket": {
+            "kind": "hour",
+            "start": "2026-10-26T12:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "events": {
+              "state": "unavailable",
+              "reason": "not_computed"
+            },
+            "unique_actors": {
+              "state": "unavailable",
+              "reason": "not_computed"
+            },
+            "succeeded": {
+              "state": "unavailable",
+              "reason": "not_computed"
+            },
+            "failed": {
+              "state": "unavailable",
+              "reason": "not_computed"
+            },
+            "degraded": {
+              "state": "unavailable",
+              "reason": "not_computed"
+            },
+            "unavailable": {
+              "state": "unavailable",
+              "reason": "not_computed"
+            },
+            "last_successful_at": {
+              "state": "unavailable",
+              "reason": "not_computed"
+            },
+            "last_failure_at": {
+              "state": "unavailable",
+              "reason": "not_computed"
+            }
+          },
+          "sampleCount": {
+            "state": "unavailable",
+            "reason": "not_computed"
+          },
+          "firstEventAt": null,
+          "lastEventAt": null,
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2027-11-30T12:00:00.000Z"
+        },
+        {
+          "metricKey": "entity.topics.count",
+          "label": "Topics",
+          "family": "entity",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 2
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "entity.topics.count",
+          "label": "Topics",
+          "family": "entity",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 2
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "entity.works.count",
+          "label": "Works",
+          "family": "entity",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 2
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "entity.works.count",
+          "label": "Works",
+          "family": "entity",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 2
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "moderation.reports.actionable",
+          "label": "Reports needing you",
+          "family": "moderation",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 1
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "moderation.reports.actionable",
+          "label": "Reports needing you",
+          "family": "moderation",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 1
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "moderation.reports.escalated",
+          "label": "Reports passed up",
+          "family": "moderation",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 0
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "moderation.reports.escalated",
+          "label": "Reports passed up",
+          "family": "moderation",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 0
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "moderation.reports.open",
+          "label": "Reports waiting",
+          "family": "moderation",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 1
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "moderation.reports.open",
+          "label": "Reports waiting",
+          "family": "moderation",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 1
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "moderation.reports.resolved",
+          "label": "Reports dealt with",
+          "family": "moderation",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 0
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "moderation.reports.resolved",
+          "label": "Reports dealt with",
+          "family": "moderation",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 0
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "moderation.reports.reviewing",
+          "label": "Reports being looked at",
+          "family": "moderation",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 0
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "moderation.reports.reviewing",
+          "label": "Reports being looked at",
+          "family": "moderation",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 0
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "platform.access_requests.pending",
+          "label": "Channel requests waiting",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "not_applicable",
+              "reason": "recipe_declares_no_such_entity"
+            }
+          },
+          "sampleCount": {
+            "state": "not_applicable",
+            "reason": "recipe_declares_no_such_entity"
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "platform.access_requests.pending",
+          "label": "Channel requests waiting",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "not_applicable",
+              "reason": "recipe_declares_no_such_entity"
+            }
+          },
+          "sampleCount": {
+            "state": "not_applicable",
+            "reason": "recipe_declares_no_such_entity"
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "platform.access_requests.total",
+          "label": "Requests to join a channel",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "not_applicable",
+              "reason": "recipe_declares_no_such_entity"
+            }
+          },
+          "sampleCount": {
+            "state": "not_applicable",
+            "reason": "recipe_declares_no_such_entity"
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "platform.access_requests.total",
+          "label": "Requests to join a channel",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "not_applicable",
+              "reason": "recipe_declares_no_such_entity"
+            }
+          },
+          "sampleCount": {
+            "state": "not_applicable",
+            "reason": "recipe_declares_no_such_entity"
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "platform.activity.last_at",
+          "label": "Last time something happened",
+          "family": "platform",
+          "kind": "timestamp",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 1792659600000
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "platform.activity.last_at",
+          "label": "Last time something happened",
+          "family": "platform",
+          "kind": "timestamp",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 1792659600000
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "platform.members.active",
+          "label": "People here",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 3
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "platform.members.active",
+          "label": "People here",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 3
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "platform.pins.total",
+          "label": "Pinned items",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "not_applicable",
+              "reason": "recipe_declares_no_such_entity"
+            }
+          },
+          "sampleCount": {
+            "state": "not_applicable",
+            "reason": "recipe_declares_no_such_entity"
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "platform.pins.total",
+          "label": "Pinned items",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "not_applicable",
+              "reason": "recipe_declares_no_such_entity"
+            }
+          },
+          "sampleCount": {
+            "state": "not_applicable",
+            "reason": "recipe_declares_no_such_entity"
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "platform.posts.likes",
+          "label": "Likes on works",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 4
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "platform.posts.likes",
+          "label": "Likes on works",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "ok",
+              "value": 4
+            }
+          },
+          "sampleCount": {
+            "state": "ok",
+            "value": 1
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "platform.posts.total",
+          "label": "Posts",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "not_applicable",
+              "reason": "recipe_declares_no_such_entity"
+            }
+          },
+          "sampleCount": {
+            "state": "not_applicable",
+            "reason": "recipe_declares_no_such_entity"
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "platform.posts.total",
+          "label": "Posts",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "not_applicable",
+              "reason": "recipe_declares_no_such_entity"
+            }
+          },
+          "sampleCount": {
+            "state": "not_applicable",
+            "reason": "recipe_declares_no_such_entity"
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        },
+        {
+          "metricKey": "platform.rooms.active",
+          "label": "Rooms open",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "current",
+            "start": "1970-01-01T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "not_applicable",
+              "reason": "recipe_declares_no_such_entity"
+            }
+          },
+          "sampleCount": {
+            "state": "not_applicable",
+            "reason": "recipe_declares_no_such_entity"
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": null
+        },
+        {
+          "metricKey": "platform.rooms.active",
+          "label": "Rooms open",
+          "family": "platform",
+          "kind": "gauge",
+          "bucket": {
+            "kind": "day",
+            "start": "2026-10-26T00:00:00.000Z"
+          },
+          "coordinate": {
+            "kind": "verse",
+            "key": "all"
+          },
+          "sliced": false,
+          "values": {
+            "value": {
+              "state": "not_applicable",
+              "reason": "recipe_declares_no_such_entity"
+            }
+          },
+          "sampleCount": {
+            "state": "not_applicable",
+            "reason": "recipe_declares_no_such_entity"
+          },
+          "firstEventAt": "2026-10-26T12:00:00.000Z",
+          "lastEventAt": "2026-10-26T12:00:00.000Z",
+          "recomputedAt": "2026-10-26T12:00:00.000Z",
+          "retainUntil": "2029-10-25T00:00:00.000Z"
+        }
+      ]
+    },
+    "traceId": "<trace id>"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:12:09.892Z",
+  "ok": true,
+  "pid": "10218",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_0_\" tabindex=\"-1\">Member persona</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nMember persona\n\nMember\n\nTimeout\nRemove member\nBan\nChange role\nOwner only\nAdd private note\nMember history\nReport member",
+    "requests": [
+      {
+        "url": "/verses/71/members",
+        "method": "get",
+        "params": {
+          "include_historical": "true"
+        }
+      },
+      {
+        "url": "/verses/71/roles",
+        "method": "get"
+      }
+    ],
+    "overflow": false
+  }
+}

@@ -1,0 +1,19 @@
+VERSE-B6S2 r2 server turn 34 (27 Oct 2026), exec server-mvpzqj12-72758: test record (CP-09 assembly; no product change)
+
+== readerWorkMutationPgProof (embedded Postgres, LD_LIBRARY_PATH=/tmp/b6-pglib)
+  ✓ migration applies and re-applies idempotently
+  ✓ only service_role has execute privilege
+  ✓ feature changes one semantic coordinate and preserves every sibling
+  ✓ same idempotency key replays without a second update or audit
+  ✓ same key with a changed payload is rejected
+  ✓ stale mutation is rejected without mutation or audit
+  ✓ member, moderator, foreign owner, and inactive actor cannot publish
+  ✓ cross-Verse id, missing id, and wrong recipe fail without existence detail
+  ✓ edit preserves media/tags/root and unknown Reader siblings
+  ✓ archive is soft, clears feature, and restore revalidates Resources
+  ✓ concurrent mutations have one winner and one stale result
+  ✓ audit failure rolls the work mutation back
+  ✓ exact work lookup uses the existing primary-key index
+Reader work mutation PostgreSQL proof — 13/13 passed
+
+== Table generation: 142 rows (CP-04 40, CP-05 53, CP-06/07 49) from ios c8c12f9e and android c5ba947e; FT 66/31/45, UP 78/39/25, DB 19/58/65

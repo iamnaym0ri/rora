@@ -1,0 +1,7 @@
+### Error
+Error: locator.waitFor: Error: strict mode violation: getByText('Resource saved.', { exact: true }) resolved to 2 elements:
+    1) <p role="status">Resource saved.</p> aka getByRole('status')
+    2) <span>Resource saved.</span> aka locator('span').filter({ hasText: 'Resource saved.' })
+
+Call log:
+[2m  - waiting for getByText('Resource saved.', { exact: true }) to be visible[22m

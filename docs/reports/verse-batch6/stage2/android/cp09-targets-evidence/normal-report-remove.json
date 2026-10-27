@@ -1,0 +1,48 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:51:18.008Z",
+  "ok": true,
+  "pid": "19146",
+  "value": {
+    "route": "/verse/71",
+    "active": "<div tabindex=\"-1\" class=\"ch-task-confirm\" role=\"group\" aria-label=\"Report decision\"><p>Remove this resource from view? This also resolves an open report.</p><label>Optional note<textarea aria-label=\"Report decision note\" maxlength=\"2000\"></textarea></label><button type=\"button\">Confirm content change</button><button type=\"button\" aria-label=\"Cancel report decision\"><svg xmlns=\"http://www.w3.org/2",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nReport details\nPrice list\n\nReason: Other\n\nReported by a member · open\n\nReview report\nResolve report\nDismiss report\nEscalate report\nRemove resource\nRestore resource\n\nRemove this resource from view? This also resolves an open report.\n\nOptional note\nConfirm content change",
+    "requests": [
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports/7",
+        "method": "get"
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports/7",
+        "method": "get"
+      }
+    ],
+    "overflow": false
+  }
+}

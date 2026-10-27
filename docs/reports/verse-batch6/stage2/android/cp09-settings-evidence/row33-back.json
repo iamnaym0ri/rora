@@ -1,0 +1,1112 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:52:35.731Z",
+  "ok": true,
+  "pid": "3064",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_0_\" tabindex=\"-1\">Reports</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nReports\nReports\nRestricted channels\nStatus\nopen\nreviewing\nescalated\nresolved\ndismissed\nAll\nPrice list\nOther\ndismissed",
+    "requests": [
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        },
+        "response": {
+          "available": true,
+          "reports": [
+            {
+              "id": 7,
+              "verse_id": 71,
+              "target_type": "resource",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "00000000-0000-4000-8000-000000000001",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T16:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "resource_snapshot": {
+                "title": "Price list",
+                "resourceType": "pdf"
+              },
+              "target_summary": {
+                "kind": "resource",
+                "title": "Price list"
+              }
+            },
+            {
+              "id": 6,
+              "verse_id": 71,
+              "target_type": "verse",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T15:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "verse",
+                "name": "Another Lay"
+              }
+            },
+            {
+              "id": 5,
+              "verse_id": 71,
+              "target_type": "channel",
+              "channel_id": 31,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T14:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "channel",
+                "name": "general"
+              }
+            },
+            {
+              "id": 4,
+              "verse_id": 71,
+              "target_type": "post",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "601",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T13:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "post",
+                "title": "Night Market",
+                "excerpt": null
+              }
+            },
+            {
+              "id": 3,
+              "verse_id": 71,
+              "target_type": "message",
+              "channel_id": 31,
+              "room_id": null,
+              "message_id": "502",
+              "reported_user_id": null,
+              "reason": "spam",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T12:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "message",
+                "excerpt": null,
+                "held": true,
+                "author": "Member persona",
+                "channel": "general"
+              }
+            },
+            {
+              "id": 2,
+              "verse_id": 71,
+              "target_type": "message",
+              "channel_id": 31,
+              "room_id": null,
+              "message_id": "501",
+              "reported_user_id": null,
+              "reason": "spam",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T11:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "message",
+                "excerpt": "Buy followers now xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+                "held": false,
+                "author": "Curator persona",
+                "channel": "general"
+              }
+            },
+            {
+              "id": 1,
+              "verse_id": 71,
+              "target_type": "user",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": 9,
+              "reason": "harassment",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T10:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "member",
+                "displayName": "Member persona",
+                "subaccountId": 9703
+              }
+            }
+          ],
+          "nextCursor": null
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        },
+        "response": {
+          "available": true,
+          "reports": [
+            {
+              "id": 7,
+              "verse_id": 71,
+              "target_type": "resource",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "00000000-0000-4000-8000-000000000001",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T16:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "resource_snapshot": {
+                "title": "Price list",
+                "resourceType": "pdf"
+              },
+              "target_summary": {
+                "kind": "resource",
+                "title": "Price list"
+              }
+            },
+            {
+              "id": 6,
+              "verse_id": 71,
+              "target_type": "verse",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T15:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "verse",
+                "name": "Another Lay"
+              }
+            },
+            {
+              "id": 5,
+              "verse_id": 71,
+              "target_type": "channel",
+              "channel_id": 31,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T14:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "channel",
+                "name": "general"
+              }
+            },
+            {
+              "id": 4,
+              "verse_id": 71,
+              "target_type": "post",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "601",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T13:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "post",
+                "title": "Night Market",
+                "excerpt": null
+              }
+            },
+            {
+              "id": 3,
+              "verse_id": 71,
+              "target_type": "message",
+              "channel_id": 31,
+              "room_id": null,
+              "message_id": "502",
+              "reported_user_id": null,
+              "reason": "spam",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T12:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "message",
+                "excerpt": null,
+                "held": true,
+                "author": "Member persona",
+                "channel": "general"
+              }
+            },
+            {
+              "id": 2,
+              "verse_id": 71,
+              "target_type": "message",
+              "channel_id": 31,
+              "room_id": null,
+              "message_id": "501",
+              "reported_user_id": null,
+              "reason": "spam",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T11:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "message",
+                "excerpt": "Buy followers now xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+                "held": false,
+                "author": "Curator persona",
+                "channel": "general"
+              }
+            },
+            {
+              "id": 1,
+              "verse_id": 71,
+              "target_type": "user",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": 9,
+              "reason": "harassment",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T10:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "member",
+                "displayName": "Member persona",
+                "subaccountId": 9703
+              }
+            }
+          ],
+          "nextCursor": null
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports/7",
+        "method": "get",
+        "response": {
+          "available": true,
+          "report": {
+            "id": 7,
+            "verse_id": 71,
+            "target_type": "resource",
+            "channel_id": null,
+            "room_id": null,
+            "message_id": "00000000-0000-4000-8000-000000000001",
+            "reported_user_id": null,
+            "reason": "other",
+            "details": null,
+            "status": "open",
+            "severity": null,
+            "created_at": "2026-10-24T16:00:00Z",
+            "updated_at": null,
+            "resolved_at": null,
+            "resolved_by": null,
+            "resolution_note": null,
+            "reporter": {
+              "kind": "member",
+              "isYou": false
+            },
+            "resource_snapshot": {
+              "title": "Price list",
+              "resourceType": "pdf"
+            },
+            "target_summary": {
+              "kind": "resource",
+              "title": "Price list"
+            }
+          }
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports/7",
+        "method": "patch",
+        "body": {
+          "status": "dismissed"
+        },
+        "response": {
+          "report": {
+            "id": 7,
+            "verse_id": 71,
+            "target_type": "resource",
+            "channel_id": null,
+            "room_id": null,
+            "message_id": "00000000-0000-4000-8000-000000000001",
+            "reported_user_id": null,
+            "reason": "other",
+            "details": null,
+            "status": "dismissed",
+            "severity": null,
+            "created_at": "2026-10-24T16:00:00Z",
+            "updated_at": null,
+            "resolved_at": null,
+            "resolved_by": 999071,
+            "resolution_note": null,
+            "reporter": {
+              "kind": "member",
+              "isYou": false
+            },
+            "resource_snapshot": {
+              "title": "Price list",
+              "resourceType": "pdf"
+            },
+            "target_summary": null
+          },
+          "resourceModeration": null
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        },
+        "response": {
+          "available": true,
+          "reports": [
+            {
+              "id": 6,
+              "verse_id": 71,
+              "target_type": "verse",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T15:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "verse",
+                "name": "Another Lay"
+              }
+            },
+            {
+              "id": 5,
+              "verse_id": 71,
+              "target_type": "channel",
+              "channel_id": 31,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T14:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "channel",
+                "name": "general"
+              }
+            },
+            {
+              "id": 4,
+              "verse_id": 71,
+              "target_type": "post",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "601",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T13:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "post",
+                "title": "Night Market",
+                "excerpt": null
+              }
+            },
+            {
+              "id": 3,
+              "verse_id": 71,
+              "target_type": "message",
+              "channel_id": 31,
+              "room_id": null,
+              "message_id": "502",
+              "reported_user_id": null,
+              "reason": "spam",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T12:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "message",
+                "excerpt": null,
+                "held": true,
+                "author": "Member persona",
+                "channel": "general"
+              }
+            },
+            {
+              "id": 2,
+              "verse_id": 71,
+              "target_type": "message",
+              "channel_id": 31,
+              "room_id": null,
+              "message_id": "501",
+              "reported_user_id": null,
+              "reason": "spam",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T11:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "message",
+                "excerpt": "Buy followers now xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+                "held": false,
+                "author": "Curator persona",
+                "channel": "general"
+              }
+            },
+            {
+              "id": 1,
+              "verse_id": 71,
+              "target_type": "user",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": 9,
+              "reason": "harassment",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T10:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "member",
+                "displayName": "Member persona",
+                "subaccountId": 9703
+              }
+            }
+          ],
+          "nextCursor": null
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports/7",
+        "method": "get",
+        "response": {
+          "available": true,
+          "report": {
+            "id": 7,
+            "verse_id": 71,
+            "target_type": "resource",
+            "channel_id": null,
+            "room_id": null,
+            "message_id": "00000000-0000-4000-8000-000000000001",
+            "reported_user_id": null,
+            "reason": "other",
+            "details": null,
+            "status": "dismissed",
+            "severity": null,
+            "created_at": "2026-10-24T16:00:00Z",
+            "updated_at": null,
+            "resolved_at": null,
+            "resolved_by": 999071,
+            "resolution_note": null,
+            "reporter": {
+              "kind": "member",
+              "isYou": false
+            },
+            "resource_snapshot": {
+              "title": "Price list",
+              "resourceType": "pdf"
+            },
+            "target_summary": {
+              "kind": "resource",
+              "title": "Price list"
+            }
+          }
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "open",
+          "limit": 25
+        },
+        "response": {
+          "available": true,
+          "reports": [
+            {
+              "id": 6,
+              "verse_id": 71,
+              "target_type": "verse",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T15:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "verse",
+                "name": "Another Lay"
+              }
+            },
+            {
+              "id": 5,
+              "verse_id": 71,
+              "target_type": "channel",
+              "channel_id": 31,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T14:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "channel",
+                "name": "general"
+              }
+            },
+            {
+              "id": 4,
+              "verse_id": 71,
+              "target_type": "post",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "601",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T13:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "post",
+                "title": "Night Market",
+                "excerpt": null
+              }
+            },
+            {
+              "id": 3,
+              "verse_id": 71,
+              "target_type": "message",
+              "channel_id": 31,
+              "room_id": null,
+              "message_id": "502",
+              "reported_user_id": null,
+              "reason": "spam",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T12:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "message",
+                "excerpt": null,
+                "held": true,
+                "author": "Member persona",
+                "channel": "general"
+              }
+            },
+            {
+              "id": 2,
+              "verse_id": 71,
+              "target_type": "message",
+              "channel_id": 31,
+              "room_id": null,
+              "message_id": "501",
+              "reported_user_id": null,
+              "reason": "spam",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T11:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "message",
+                "excerpt": "Buy followers now xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+                "held": false,
+                "author": "Curator persona",
+                "channel": "general"
+              }
+            },
+            {
+              "id": 1,
+              "verse_id": 71,
+              "target_type": "user",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": null,
+              "reported_user_id": 9,
+              "reason": "harassment",
+              "details": null,
+              "status": "open",
+              "severity": null,
+              "created_at": "2026-10-24T10:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": null,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "target_summary": {
+                "kind": "member",
+                "displayName": "Member persona",
+                "subaccountId": 9703
+              }
+            }
+          ],
+          "nextCursor": null
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "dismissed",
+          "limit": 25
+        },
+        "response": {
+          "available": true,
+          "reports": [
+            {
+              "id": 7,
+              "verse_id": 71,
+              "target_type": "resource",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "00000000-0000-4000-8000-000000000001",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "dismissed",
+              "severity": null,
+              "created_at": "2026-10-24T16:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": 999071,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "resource_snapshot": {
+                "title": "Price list",
+                "resourceType": "pdf"
+              },
+              "target_summary": {
+                "kind": "resource",
+                "title": "Price list"
+              }
+            }
+          ],
+          "nextCursor": null
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "dismissed",
+          "limit": 25
+        },
+        "response": {
+          "available": true,
+          "reports": [
+            {
+              "id": 7,
+              "verse_id": 71,
+              "target_type": "resource",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "00000000-0000-4000-8000-000000000001",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "dismissed",
+              "severity": null,
+              "created_at": "2026-10-24T16:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": 999071,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "resource_snapshot": {
+                "title": "Price list",
+                "resourceType": "pdf"
+              },
+              "target_summary": {
+                "kind": "resource",
+                "title": "Price list"
+              }
+            }
+          ],
+          "nextCursor": null
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports/7",
+        "method": "get",
+        "response": {
+          "available": true,
+          "report": {
+            "id": 7,
+            "verse_id": 71,
+            "target_type": "resource",
+            "channel_id": null,
+            "room_id": null,
+            "message_id": "00000000-0000-4000-8000-000000000001",
+            "reported_user_id": null,
+            "reason": "other",
+            "details": null,
+            "status": "dismissed",
+            "severity": null,
+            "created_at": "2026-10-24T16:00:00Z",
+            "updated_at": null,
+            "resolved_at": null,
+            "resolved_by": 999071,
+            "resolution_note": null,
+            "reporter": {
+              "kind": "member",
+              "isYou": false
+            },
+            "resource_snapshot": {
+              "title": "Price list",
+              "resourceType": "pdf"
+            },
+            "target_summary": {
+              "kind": "resource",
+              "title": "Price list"
+            }
+          }
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "dismissed",
+          "limit": 25
+        },
+        "response": {
+          "available": true,
+          "reports": [
+            {
+              "id": 7,
+              "verse_id": 71,
+              "target_type": "resource",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "00000000-0000-4000-8000-000000000001",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "dismissed",
+              "severity": null,
+              "created_at": "2026-10-24T16:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": 999071,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "resource_snapshot": {
+                "title": "Price list",
+                "resourceType": "pdf"
+              },
+              "target_summary": {
+                "kind": "resource",
+                "title": "Price list"
+              }
+            }
+          ],
+          "nextCursor": null
+        }
+      },
+      {
+        "url": "/verses/71/moderation/reports",
+        "method": "get",
+        "params": {
+          "status": "dismissed",
+          "limit": 25
+        },
+        "response": {
+          "available": true,
+          "reports": [
+            {
+              "id": 7,
+              "verse_id": 71,
+              "target_type": "resource",
+              "channel_id": null,
+              "room_id": null,
+              "message_id": "00000000-0000-4000-8000-000000000001",
+              "reported_user_id": null,
+              "reason": "other",
+              "details": null,
+              "status": "dismissed",
+              "severity": null,
+              "created_at": "2026-10-24T16:00:00Z",
+              "updated_at": null,
+              "resolved_at": null,
+              "resolved_by": 999071,
+              "resolution_note": null,
+              "reporter": {
+                "kind": "member",
+                "isYou": false
+              },
+              "resource_snapshot": {
+                "title": "Price list",
+                "resourceType": "pdf"
+              },
+              "target_summary": {
+                "kind": "resource",
+                "title": "Price list"
+              }
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    ],
+    "overflow": false
+  }
+}

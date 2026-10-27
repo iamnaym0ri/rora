@@ -1,0 +1,10 @@
+{
+  "contract": "C6-S2-GOV-INVITES",
+  "case": "A member without `verse.access.manage`.",
+  "resultState": "refused_permission",
+  "status": 403,
+  "body": {
+    "error": "You do not have permission to manage invites for this verse",
+    "traceId": "<trace id>"
+  }
+}

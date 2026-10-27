@@ -1,0 +1,29 @@
+html, body, #root { margin: 0; height: 100%; }
+body { background: #e4e0d8; font-family: system-ui, sans-serif; }
+.cp-review-controls { position: relative; z-index: 2; max-width: 520px; margin: auto; color: #202020; background: #f0f0f0; font-size: 14px; }
+.cp-review-controls summary { padding: 12px 20px; min-height: 20px; cursor: pointer; }
+.cp-review-controls label { display: inline-grid; gap: 4px; padding: 8px; }
+.cp-review-controls select { min-height: 44px; font: inherit; }
+.cp-review-controls p { padding: 12px; }
+.cp-prototype { --cmd-bg: #f5f0e6; --cmd-panel: #fcf8f0; --cmd-line: #c9bdab; --cmd-body-color: #302b24; --cmd-meta-color: #655947; --cmd-font-body: system-ui; --cmd-font-title: Georgia; height: calc(100dvh - 44px); max-width: 520px; margin: auto; color: var(--cmd-body-color); background: var(--cmd-bg); display: flex; flex-direction: column; }
+.cp-prototype[data-recipe=hub] { --cmd-bg: #172937; --cmd-panel: #203646; --cmd-line: #466171; --cmd-body-color: #f0f5f4; --cmd-meta-color: #bacbd4; --cmd-font-title: system-ui; }
+.cp-prototype[data-recipe=showcase] { --cmd-bg: #eeeae4; --cmd-panel: #f8f5f0; --cmd-line: #c5bbb0; --cmd-body-color: #302e2a; --cmd-meta-color: #60594f; --cmd-font-title: Georgia; }
+.cp-prototype-shell { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--cmd-line); text-align: center; }
+.cp-prototype-shell button, .cp-prototype-command { height: 44px; width: 44px; border: 1px solid var(--cmd-line); border-radius: 50%; background: var(--cmd-panel); color: inherit; display: grid; place-items: center; }
+.cp-prototype-command { box-shadow: 0 0 12px color-mix(in srgb,var(--cmd-body-color) 15%,transparent); }
+.cp-prototype .cp-prototype-body { display: block; overflow: auto; padding: 24px 20px 40px; flex: 1; min-height: 0; }
+.cp-prototype-verse { font-size: .875em; margin: 0 0 12px; color: var(--cmd-meta-color); }
+.cp-prototype .cp-task-page { --cp-body: 1em; --cp-title: 1.375em; --cp-detail: .9375em; }
+.cp-prototype .cp-task-page h2 { font-weight: 600; }
+.cp-prototype .v-command-panel-insights-subhead { margin-block: 16px; }
+.cp-prototype .v-command-panel-control-surface label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.cp-person { display: flex; align-items: center; gap: 12px; }
+.cp-review-controls { padding-top: env(safe-area-inset-top, 0px); }
+.cp-prototype { height: calc(var(--mobile-visible-height, 100dvh) - 44px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+.cp-default-avatar { display: block; width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: #000; }
+
+/* The keyboard already replaces the bottom system area: do not subtract it twice. */
+.cp-prototype[data-keyboard=true] { height: calc(var(--mobile-visible-height, 100dvh) - 44px - env(safe-area-inset-top, 0px)); }
+.cp-prototype-body { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+.cp-prototype[data-keyboard=true] .cp-prototype-body { padding-bottom: 24px; }
+.cp-prototype .cp-task-page :is(input,textarea):focus-visible { box-shadow: none; border-color: transparent; }

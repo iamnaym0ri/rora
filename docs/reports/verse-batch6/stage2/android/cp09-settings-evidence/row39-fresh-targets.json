@@ -1,0 +1,101 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T07:55:08.788Z",
+  "ok": true,
+  "pid": "3064",
+  "value": {
+    "root": "cp-prototype",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 161.42222595214844,
+        "bottom": 205.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove resource",
+        "role": null,
+        "width": 145.00555419921875,
+        "height": 45.42222213745117,
+        "top": 379.98333740234375,
+        "bottom": 425.4055595397949,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Restore resource",
+        "role": null,
+        "width": 142.0500030517578,
+        "height": 45.42222213745117,
+        "top": 379.98333740234375,
+        "bottom": 425.4055595397949,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 161.42222595214844,
+        "bottom": 205.42222595214844,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Remove resource",
+        "role": null,
+        "width": 145.00555419921875,
+        "height": 45.42222213745117,
+        "top": 379.98333740234375,
+        "bottom": 425.4055595397949,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Restore resource",
+        "role": null,
+        "width": 142.0500030517578,
+        "height": 45.42222213745117,
+        "top": 379.98333740234375,
+        "bottom": 425.4055595397949,
+        "disabled": false
+      }
+    ]
+  }
+}

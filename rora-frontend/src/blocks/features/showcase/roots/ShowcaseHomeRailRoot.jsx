@@ -1,4 +1,5 @@
 import ShowcasePhoneHome from "../presentation/ShowcasePhoneHome.jsx";
+import ShowcaseReel from "../presentation/ShowcaseReel.jsx";
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 import { useMemo } from "react";
 import { Layers, LayoutGrid, Plus, Send as Share2, Star } from "lucide-react";
@@ -24,20 +25,19 @@ function reelOrder(list) {
   return [[rows[0], rows[2], rows[1], rows[3]].filter(Boolean), rows.slice(4)].flat();
 }
 
+// A phone shows one slide at a time, in the wall's own order.
 function WorksReel({ model, works }) {
+  const single = model.phone || works.length <= 2;
   return (
-    <div className="sw-reel" data-role="works-reel" tabIndex={0} role="group"
-      data-rows={works.length <= 2 ? "1" : "2"} aria-label="Works, scroll sideways for more">
-      <div className="track">
-        {reelOrder(works).map((work, index) => <ShowcaseWorkPlate
-          key={work.id}
-          work={work}
-          showVisibility={model.isOwnerView}
-          onOpen={model.openWork}
-          eager={index < 4}
-        />)}
-      </div>
-    </div>
+    <ShowcaseReel phone={model.phone} role="works-reel" rows={single ? "1" : "2"} label="Works, scroll sideways for more">
+      {(single ? works : reelOrder(works)).map((work, index) => <ShowcaseWorkPlate
+        key={work.id}
+        work={work}
+        showVisibility={model.isOwnerView}
+        onOpen={model.openWork}
+        eager={index < 4}
+      />)}
+    </ShowcaseReel>
   );
 }
 
@@ -61,25 +61,23 @@ function SeriesShelf({ model }) {
   </div>;
   return <div className="sw-block" data-role="series-shelf">
     <div className="sw-sec collection tight"><h2 className="sw-collh">Series</h2></div>
-    <div className="sw-reel series" data-role="series-reel" tabIndex={0} role="group"
-      data-rows={model.seriesFacets.length <= 2 ? "1" : "2"} aria-label="Series, scroll sideways for more">
-      <div className="track">
-        {reelOrder(model.seriesFacets).map((facet) => {
-          const lead = (seriesCovers.get(facet.seriesKey) || [])[0];
-          const leadSrc = lead ? workImageSrc(lead.image) : "";
-          return <button key={facet.seriesKey} type="button" className="sw-playlist"
-            data-series-key={facet.seriesKey} onClick={() => model.openSeries(facet)}>
-            <span className="stack"><span className="sheet s2" aria-hidden="true" /><span className="sheet s1" aria-hidden="true" />
-              <span className="sheet lead">
-                {leadSrc ? <ProtectedImage src={leadSrc} alt="" loading="lazy" /> : <span className="ph" aria-hidden="true"><Layers size={22} /></span>}
-                <span className="count"><Layers size={13} aria-hidden="true" />{facet.count}</span>
-              </span>
+    <ShowcaseReel phone={model.phone} className="sw-reel series" role="series-reel" itemLabel="series"
+      rows={model.phone || model.seriesFacets.length <= 2 ? "1" : "2"} label="Series, scroll sideways for more">
+      {(model.phone ? model.seriesFacets : reelOrder(model.seriesFacets)).map((facet) => {
+        const lead = (seriesCovers.get(facet.seriesKey) || [])[0];
+        const leadSrc = lead ? workImageSrc(lead.image) : "";
+        return <button key={facet.seriesKey} type="button" className="sw-playlist"
+          data-series-key={facet.seriesKey} onClick={() => model.openSeries(facet)}>
+          <span className="stack"><span className="sheet s2" aria-hidden="true" /><span className="sheet s1" aria-hidden="true" />
+            <span className="sheet lead">
+              {leadSrc ? <ProtectedImage src={leadSrc} alt="" loading="lazy" /> : <span className="ph" aria-hidden="true"><Layers size={22} /></span>}
+              <span className="count"><Layers size={13} aria-hidden="true" />{facet.count}</span>
             </span>
-            <span className="tx"><span className="nm">{facet.series}</span><span className="ct">{facet.count} work{facet.count === 1 ? "" : "s"}</span></span>
-          </button>;
-        })}
-      </div>
-    </div>
+          </span>
+          <span className="tx"><span className="nm">{facet.series}</span><span className="ct">{facet.count} work{facet.count === 1 ? "" : "s"}</span></span>
+        </button>;
+      })}
+    </ShowcaseReel>
   </div>;
 }
 
@@ -173,7 +171,8 @@ function Works({ model }) {
     <header className="sw-mast"><div className="lbl"><LayoutGrid size={11} /> Works</div>
       <h1 className="sw-works-title sw-works-destination-title" data-showcase-destination-heading tabIndex={-1}>{model.worksOwnerLabel}Works</h1>
       <p className="stmt">Every framed work on this wall.</p></header>
-    <SeriesStrip model={model} />
+    {/* A phone's Works is every work; a series is opened from Series. */}
+    {model.phone ? null : <SeriesStrip model={model} />}
     <div className="sw-block">{model.loading ? <div className="sw-state">Loading works…</div>
       : model.sortedWorks.length ? <WorksReel model={model} works={model.sortedWorks} />
         : <ShowcaseCollectionEmpty model={model} icon={LayoutGrid}
@@ -214,12 +213,24 @@ function Series({ model }) {
   </>;
 }
 
+// On a phone a page that leads with a reel holds still: the reel takes the
+// height its heading leaves, and only the reel moves (owner, 25 Oct).
+function ReelPage({ model, children }) {
+  return model.phone ? <div className="sw-reelpage">{children}</div> : children;
+}
+
 function Destination({ model }) {
-  if (model.section === "works") return <Works model={model} />;
-  if (model.section === "series") return <Series model={model} />;
+  if (model.section === "works") return <ReelPage model={model}><Works model={model} /></ReelPage>;
+  if (model.section === "series") return <ReelPage model={model}><Series model={model} /></ReelPage>;
   if (model.section === "materials") return <ShowcaseMaterialsDestination model={model} />;
   if (model.section === "about") return <ShowcaseAboutDestination model={model} />;
-  return model.phone ? <ShowcasePhoneHome model={model} layout="home-rail" /> : <Wall model={model} />;
+  return model.phone ? <ShowcasePhoneHome model={model} layout="home-rail" empty={<ShowcaseCollectionEmpty model={model}
+    icon={model.seriesKey !== "all" ? Layers : LayoutGrid}
+    title={model.seriesKey !== "all" ? "No works in this series" : Number(model.stats.works) > 0 ? "No works available" : "No works on view yet"}
+    body={model.seriesKey !== "all" ? "Choose another series to explore the collection."
+      : Number(model.stats.works) > 0 ? "There are no works available to view here."
+        : model.canPublish ? "Hang your first piece and it will lead this wall." : "The artist’s works will appear here."}
+    action="New work" />} /> : <Wall model={model} />;
 }
 
 export default function ShowcaseHomeRailRoot({ model }) {

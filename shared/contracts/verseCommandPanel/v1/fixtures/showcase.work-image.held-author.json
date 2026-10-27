@@ -1,0 +1,22 @@
+{
+  "contract": "C6-S2-WORK-HELD",
+  "case": "The author's own work: its image waits for a person's review.",
+  "resultState": "pending_review",
+  "status": 200,
+  "body": {
+    "image": {
+      "kind": "unavailable",
+      "reason": "media_held",
+      "_moderation": {
+        "admission": {
+          "state": "awaiting_review",
+          "since": "2026-10-24T18:01:50.000Z",
+          "reasonCode": "adult_policy_violation"
+        },
+        "review": {
+          "stage": "human"
+        }
+      }
+    }
+  }
+}

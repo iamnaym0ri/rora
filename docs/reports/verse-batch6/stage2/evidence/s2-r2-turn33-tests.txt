@@ -1,0 +1,65 @@
+VERSE-B6S2 r2 server turn 33 (27 Oct 2026), exec server-mvpz56yn-8pi8v: test record
+CP03-FREEZE-07 reconciliation against android c5ba947e (product 7817cd69); CP09-SRV-GAPS-01 on postgres:17. Product code unchanged since 10b811da. No production access.
+
+== 1. Combined tree (git archive c5ba947e + this branch's backend-logic and shared)
+-- before (as android reported):
+Command Panel freeze (Phase 0a) — 9453/9526 passed
+-- after the canonical setup context only:
+Command Panel freeze (Phase 0a) — 9748/9813 passed
+-- after the traced values:
+Command Panel operations isolation — 17 files clean; Command Panel operations contract — 18/18 checks passed; Command Panel freeze (Phase 0a) — 9813/9813 passed
+Execution 150/150; Phase 4 18/18; Phase 6 39/39; Phase 8 408/408; Interpretation 36/36; freeze scanner 24/24; authority parity 7/7
+
+== 2. Setup summary contract (client provider x server serializer)
+PASS  N1 4 of Reader's 6 declared steps recorded: the owner sees "Continue setup (2 remaining)", badge 2, opening Setup  [{"declared":6,"summary":{"total":6,"done":4,"remaining":2},"label":"Continue s
+PASS  N2 an old API (setup_tasks completions only, no setup_summary): no command and no invented number
+PASS  N3 every reading unknown (remaining 0, unknown 2): no command, no Overview item  [{"remaining":0,"unknown":2}]
+PASS  N4 a malformed summary (string count, negative count, no steps): no command
+PASS  N5 every step done (remaining 0): no command
+PASS  N6 a non-owner as the server answers it (setup_summary: null): no command
+PASS  N7 a moderator handed an owner's summary anyway: no command (owner only)
+PASS  N8 Overview "Setup steps left": the canonical owner sees 2; a role-only owner (ownership unknown) and a moderator see none  [{"count":2,"roleOnlyOwnerCanonical":false}]
+Setup summary contract (client provider × server serializer): 8/8 passed
+-- negative control on the pre-increment client 755fc050:
+FAIL  N1 4 of Reader's 6 declared steps recorded: the owner sees "Continue setup (2 remaining)", badge 2, opening Setup  [{"declared":6,"sum
+FAIL  N2 an old API (setup_tasks completions only, no setup_summary): no command and no invented number
+FAIL  N8 Overview "Setup steps left": the canonical owner sees 2; a role-only owner (ownership unknown) and a moderator see none  [{"roleOnl
+Setup summary contract (client provider × server serializer): 5/8 passed
+
+== 3. verseB6S2CommandPanelWritesPgProof (postgres:17)
+PASS G1 roster: the owner's read lists the active members and not the departed one; with include_historical the owner also sees the departed member
+PASS G1 a member asking for history gets the active list only (history is the owner's); a non-member and a departed member are refused with no list; no read writes
+PASS G2 member context: the owner and a moderator see the running timeout (restriction.mutedUntil); a member's read carries no restriction at all; no read carries the owner-only notes
+PASS G3 the role list's gate is verse.members.view: the owner and a member read it (the enter payload already carries governance roles); a non-member is refused with no roles
+PASS G4 refusals write nothing: a moderator assigning (403 owner_only), a malformed id and a missing targetRole (400 from the HTTP schema), an undefined role (400 unknown_role)
+PASS G4 the owner assigns the custom role: 200; the membership reads back role member with metadata.custom_role curator (who and when kept); the roster shows it
+PASS G4 the same assignment again: 400 role_unchanged, no write
+PASS G4 a built-in grade: the owner makes them a moderator; the role column reads mod and the custom role is cleared
+PASS G5 the queue's target summary: the moderator's read carries the report with its reason, details and a target summary, and no reporter id
+PASS G6 mark reviewing: 200; the row reads back reviewing, not resolved (no resolved_at/by); one status_changed action by the moderator
+PASS G7 escalate: the moderator escalates (200); the row reads back escalated; an escalated action row by the moderator
+PASS G7 only the owner resolves an escalated report: the moderator's resolve is 403 with no write; the row reads back escalated
+PASS G7 the owner resolves it: 200; resolved by the owner with the note; three action rows (reviewing, escalated, resolved)
+PASS G8 restricted channels: the owner's read lists exactly the active channels whose read or write policy is not the members baseline (an archived restricted one is not listed)
+PASS G8 a moderator is refused (403) with no channel list
+Command Panel writes PostgreSQL proof: 98 passed, 0 failed
+-- negative control (scratch: includeRestriction=true; escalation gate removed):
+FAIL G2 member context: the owner and a moderator see the running timeout (restriction.mutedUntil); a member's read carries no restriction a
+FAIL G7 only the owner resolves an escalated report: the moderator's resolve is 403 with no write; the row reads back escalated
+FAIL G7 the owner resolves it: 200; resolved by the owner with the note; three action rows (reviewing, escalated, resolved)
+Command Panel writes PostgreSQL proof: 95 passed, 3 failed
+
+== 4. verseB6S2ResourceIntegrityPgProof (postgres:17)
+PASS  G10 the uploader's own held uploads, each with its admission state: P12's re-queued check is queued, the never-recorded one not_queued; pendingMineState ok  [[{"id":"6d6e","admission":{"state":"
+PASS  G10 nobody else receives them: the moderator (a resource manager) and a member get an empty pendingMine, and the held rows are in neither list  [{"mod":[],"member":[]}]
+PASS  G12 refused byte reads issue no URL: a member asking for an owner-only file and for someone's held upload (404 RESOURCE_NOT_FOUND), a non-member for a members file (refused)  [{"ownerOnly":"RESO
+PASS  G12 a viewer's private file is an API content URL (authority re-checked when fetched), never the storage key; the owner reads the owner-only file; no read writes anything  [{"url":"https://api.r
+PASS  G16 an action alone on a decided report: the resource reads back removed; the report row is the same version (xmin), status and note unchanged; no history row  [{"before":{"x":"769","status":"re
+PASS  G16 restore alone: the resource reads back clean; the report is still untouched
+VERSE-B6S2 CP-03 resource integrity pgproof: 80/80 passed
+-- negative control (scratch: pendingMine uploader filter removed; byte-gate view check removed):
+FAIL  G10 nobody else receives them: the moderator (a resource manager) and a member get an empty pendingMine, and the held rows are in neit
+FAIL  G12 refused byte reads issue no URL: a member asking for an owner-only file and for someone's held upload (404 RESOURCE_NOT_FOUND), a 
+VERSE-B6S2 CP-03 resource integrity pgproof: 78/80 passed
+
+== 5. Carried by source equality (product code unchanged since 10b811da): backend vitest 2925/2931 (6 inherited), focused 186/186, item-14 9/9, legal 4 inherited, activationAllowed=false

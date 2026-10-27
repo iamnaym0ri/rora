@@ -1,0 +1,69 @@
+{
+  "contract": "C6-S2-RS",
+  "case": "An image stored and being checked automatically.",
+  "resultState": "pending_review",
+  "status": 200,
+  "body": {
+    "ok": true,
+    "resource": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "verseId": 61,
+      "recipeInstanceId": null,
+      "resourceType": "image",
+      "title": "Moodboard",
+      "description": null,
+      "url": null,
+      "visibility": "members",
+      "status": "active",
+      "moderationStatus": "pending",
+      "metadata": {
+        "mediaAdmission": {
+          "state": "pending",
+          "since": "2026-10-25T12:00:00.000Z"
+        }
+      },
+      "createdByUserId": 7,
+      "createdBySubaccountId": 9701,
+      "createdAt": "2026-10-25T12:00:00.000Z",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "archivedAt": null,
+      "deletedAt": null,
+      "managedBy": null,
+      "storage": {
+        "bucket": null,
+        "objectKey": null,
+        "publicUrl": null,
+        "accessMode": "private",
+        "isPrivate": true,
+        "mimeType": "image/png",
+        "sizeBytes": 66,
+        "originalFilename": "mood.png",
+        "publicSafe": false
+      },
+      "effectiveVisibility": "members",
+      "viewerCanManage": true
+    },
+    "pending": true,
+    "_moderation": {
+      "admission": {
+        "state": "checking",
+        "since": "2026-10-25T12:00:00.000Z"
+      },
+      "review": {
+        "stage": "automated"
+      }
+    },
+    "permissions": {
+      "canManage": true
+    },
+    "links": [],
+    "changedScopes": [],
+    "outcome": {
+      "state": "completed",
+      "applied": [
+        "resource_created"
+      ],
+      "notApplied": []
+    }
+  }
+}

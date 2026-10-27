@@ -6,7 +6,15 @@ export function sanitizeLogText(value) {
  return String(value).slice(0,4000)
   .replace(/(?:https?|wss?):\/\/[^\s<>"']+/gi,'[url omitted]')
   .replace(/\b(?:Bearer|Basic)\s+[^\s,;]+/gi,'[credential omitted]')
-  .replace(/\b(?:connect[._-]?sid|session[._-]?id|oauth[._-]?(?:state|code)|access[._-]?token|refresh[._-]?token|authorization|cookie|password|client[._-]?secret|state|code)\s*[=:]\s*["']?[^\s,;"']+/gi,'[credential omitted]');
+  .replace(/\b(?:connect[._-]?sid|session[._-]?id|oauth[._-]?(?:state|code)|access[._-]?token|refresh[._-]?token|authorization|cookie|password|client[._-]?secret|state|code)\s*[=:]\s*["']?[^\s,;"']+/gi,'[credential omitted]')
+  // VERSE-B6S2 (SR-CE9-01): a relative path can carry a credential. Path
+  // segments that ARE credentials (invite tokens, draft previews, delivery
+  // tickets) go, and so does any long opaque segment (32+ base64url characters)
+  // that isn't a UUID. Route templates (":token") and invite ids stay.
+  .replace(/(\/(?:join|draft-preview|delivery-status)\/)(?!:)[^\s/?#"'<>]+/gi,'$1[credential omitted]')
+  .replace(/(\/invites\/)(?!id\/|:)[^\s/?#"'<>]+/gi,'$1[credential omitted]')
+  .replace(/(\/)([A-Za-z0-9_-]{32,})(?=[/?#\s"']|$)/g,(match,slash,segment)=>(
+   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment)?match:`${slash}[credential omitted]`));
 }
 export function serializeRequest(req={}) {
  const route=typeof req.route?.path==='string'?req.route.path:typeof req.route==='string'?req.route:undefined;

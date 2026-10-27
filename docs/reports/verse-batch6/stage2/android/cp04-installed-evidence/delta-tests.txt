@@ -1,0 +1,38 @@
+✔ reader/owner: exact manifest AND capability for invite/report (6.2508ms)
+✔ reader/mod: exact manifest AND capability for invite/report (1.9035ms)
+✔ reader/member: exact manifest AND capability for invite/report (1.4938ms)
+✔ reader/visitor: exact manifest AND capability for invite/report (1.0812ms)
+✔ showcase_wall/owner: exact manifest AND capability for invite/report (1.6062ms)
+✔ showcase_wall/mod: exact manifest AND capability for invite/report (0.9484ms)
+✔ showcase_wall/member: exact manifest AND capability for invite/report (1.6006ms)
+✔ showcase_wall/visitor: exact manifest AND capability for invite/report (0.7528ms)
+✔ staff queue uses section declaration, old Showcase stays absent (0.1831ms)
+✔ O9 exact existing access destination replaces dismiss-only surface and false notification copy (2.1876ms)
+✔ rank refuses {"id":9,"status":"active","role":"mod"} (0.7926ms)
+✔ rank refuses {"id":9,"status":"active","role":"member","custom_role":"helper"} (0.1212ms)
+✔ rank refuses {"id":9,"status":"active","role":"owner"} (0.0554ms)
+✔ rank refuses {"id":30,"status":"active","role":"member"} (0.0463ms)
+✔ owner can assign custom roles; moderator cannot ban or assign (0.2331ms)
+✔ timeout projection and historical status choose real actions (0.1267ms)
+✔ role wire strips holder metadata but preserves immutable identity and hidden grants (0.2595ms)
+✔ resource action after another person decided: status first, no resend until explicit retry (2.1435ms)
+✔ every server role rejection has readable copy without exposing the reason code (1.5615ms)
+✔ real validator errors preserve every actionable reason (0.5548ms)
+✔ over-limit from the real validator explains how to proceed (0.3595ms)
+✔ ordinary-save conflict names server roles, including a role missing from the stale draft (0.1892ms)
+✔ unknown reason remains a safe refusal; unrelated errors use the command boundary (0.1496ms)
+✔ role start binds a durable draft to the read revision (65.9679ms)
+✔ role save sends the opened revision and fresh-reads confirmed response (38.2411ms)
+✔ role removal sends the opened revision and fresh-reads confirmed response (13.1756ms)
+✔ 409 fixture reloads, keeps draft and concurrent role; only explicit second save retries (27.453ms)
+✔ failed conflict reload keeps draft and prevents another write (24.2473ms)
+✔ missing or malformed read revision never sends or journals an unguarded save (44.4961ms)
+✔ invalid revision server response is a failed save, never a validation instruction or raw code (6.5336ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 573.609

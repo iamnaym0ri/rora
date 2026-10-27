@@ -1,0 +1,86 @@
+{
+  "results": [
+    {
+      "name": "reader-save-200-final",
+      "box": {
+        "x": 20,
+        "y": 624.375,
+        "width": 173.9375,
+        "height": 70
+      },
+      "overflow": false,
+      "requests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        }
+      ]
+    },
+    {
+      "name": "channel_hub-save-200-final",
+      "box": {
+        "x": 20,
+        "y": 624.1875,
+        "width": 173.9375,
+        "height": 70
+      },
+      "overflow": false,
+      "requests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        }
+      ]
+    },
+    {
+      "name": "showcase_wall-save-200-final",
+      "box": {
+        "x": 20,
+        "y": 624.375,
+        "width": 173.9375,
+        "height": 70
+      },
+      "overflow": false,
+      "requests": [
+        {
+          "url": "/verses/71/members",
+          "method": "get",
+          "params": {
+            "include_historical": "true"
+          }
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        },
+        {
+          "url": "/verses/71/roles",
+          "method": "get"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,7 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/blocks/features/commandPanelMembersSection.jsx src/blocks/features/commandPanelBlock.jsx src/commands/pages/CommandRolesPage.jsx src/commands/pages/ModerationReportsPage.jsx src/commands/pages/ChannelAccessPage.jsx src/commands/pages/commandPageGuard.js src/commands/pages/CommandTaskPage.jsx src/commands/providers/readerCommands.js src/commands/providers/showcaseCommands.js src/commands/providers/channelHubCommands.js src/commands/providers/inviteCommands.js src/commands/memberGovernance.js src/commands/governanceDeclaration.js src/commands/commandNormalize.js src/commands/commandRegistry.js src/commands/controlRecovery.js tests/fixtures/verse-cp04-family.jsx
+
+C:\rw\main-b4\rora-frontend\tests\fixtures\verse-cp04-family.jsx
+  65:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+✖ 1 problem (0 errors, 1 warning)

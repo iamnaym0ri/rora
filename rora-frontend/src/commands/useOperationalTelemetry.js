@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { readOperationalTelemetry } from "./operationalTelemetry.js";
 
@@ -13,8 +13,13 @@ const INITIAL_STATE = Object.freeze({
 // server's per-value three-state envelopes untouched.
 export function useOperationalTelemetry({ transport, verseId, scope = "analytics", window = "7d", enabled = true }) {
   const [state, setState] = useState(INITIAL_STATE);
+  const request = useRef(0);
+  const scopeKey = `${verseId}:${scope}:${window}:${enabled}`;
+  const currentScope = useRef(scopeKey); currentScope.current = scopeKey;
 
   const reload = useCallback(async () => {
+    const generation = ++request.current;
+    const live = () => generation === request.current && scopeKey === currentScope.current;
     if (!enabled) {
       setState({ status: "idle", telemetry: null, error: null });
       return null;
@@ -22,19 +27,23 @@ export function useOperationalTelemetry({ transport, verseId, scope = "analytics
     if (!verseId) {
       setState({
         status: "error",
+        scopeKey,
         telemetry: null,
         error: { reason: "read_failed", message: "No Verse is available in this context." },
       });
       return null;
     }
-    setState((current) => ({ ...current, status: "loading", error: null }));
+    setState((current) => ({ ...current, status: "loading", error: null, scopeKey }));
     try {
       const telemetry = await readOperationalTelemetry({ transport, verseId, scope, window });
-      setState({ status: "ready", telemetry, error: null });
+      if (!live()) return null;
+      setState({ status: "ready", telemetry, error: null, scopeKey });
       return telemetry;
     } catch (error) {
+      if (!live()) return null;
       setState({
         status: "error",
+        scopeKey,
         telemetry: null,
         error: {
           reason: error?.reason || "read_failed",
@@ -44,11 +53,13 @@ export function useOperationalTelemetry({ transport, verseId, scope = "analytics
       });
       return null;
     }
-  }, [transport, verseId, scope, window, enabled]);
+  }, [transport, verseId, scope, window, enabled, scopeKey]);
 
   useEffect(() => {
     void reload();
+    const counter = request;
+    return () => { counter.current++; };
   }, [reload]);
 
-  return { ...state, reload };
+  return { ...(enabled && (!state.scopeKey || state.scopeKey === scopeKey) ? state : { status: enabled ? "loading" : "idle", telemetry: null, error: null }), reload };
 }
