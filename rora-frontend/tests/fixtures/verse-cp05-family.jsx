@@ -47,9 +47,9 @@ axios.defaults.adapter = async config => {
   const raw = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
   const body = raw instanceof FormData ? Object.fromEntries([...raw.entries()].map(([key,value]) => [key,value instanceof File ? { name: value.name } : value])) : raw || {};
   const operationId = config.headers?.get?.('Idempotency-Key');
-  proof.requests.push({ method, url, body, params: config.params, operationId });
+  const request={ method, url, body, params: config.params, operationId };proof.requests.push(request);
   const lost = () => { lostOnce = true; throw new Error('Synthetic lost reply'); };
-  const ok = (body, status = 200) => ({ data: structuredClone(body), status, config });
+  const ok = (body, status = 200) => { request.response=structuredClone(body);return { data: structuredClone(body), status, config }; };
   const fail = (status, body) => { throw Object.assign(new Error('Synthetic refusal'), { response: { status, data: body } }); };
   const reply = name => { const value = wire(name); if(value.status >= 400) fail(value.status, value.body); return ok(value.body, value.status); };
   if (!url.startsWith('/verses/') && url !== '/rora/main/verses/leave') throw new Error('Nonfixture route refused');
@@ -184,6 +184,7 @@ function Fixture() {
 void recoveryReady.then(() => { nativeSessionBoundary.reset(account, { reason: 'session_start' });
 if (q.get('reset') === '1') recoveryStore.clearAccount(account);
 if (variant === 'stored-no-file') { recoveryStore.put(account, 'command:verse:71:resources', {operationId:'fixture-stored',phase:'uncertain',action:'create',keyed:true,body:{resource_type:'image',title:'Saved fixture upload',description:'Keep my draft',visibility:'members'},resourceId:String(operationResults.get('fixture-stored').id)}, 'action'); }
+if (variant === 'old-unkeyed') { recoveryStore.put(account, 'command:verse:71:resources', {operationId:'fixture-old',phase:'uncertain',action:'create',keyed:false,body:{resource_type:'image',title:'Old fixture upload',description:'Retain this text',visibility:'members'}}, 'action'); }
 if (!location.pathname.startsWith('/verse/')) history.replaceState(history.state, '', `/verse/71${location.search}`);
 createRoot(document.getElementById('root')).render(<BrowserRouter><Fixture /></BrowserRouter>);
 });

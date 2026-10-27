@@ -30,22 +30,23 @@ import './verse-cp02-prototype.css';
 const q=new URLSearchParams(location.search), recipe=q.get('recipe')||'reader',tier=q.get('tier')||'owner',variant=q.get('variant')||'normal',account=999071;
 const data={members:structuredClone(people.body.members),roles:[...roleProjection.body.roles,{id:'helper',label:'Helper',capabilities:['verse.members.view','verse.members.moderate'],holderCount:1}],reports:structuredClone(reportProjection.body.reports),events:[],invites:structuredClone(invites.body.invites)};
 data.rolesRevision='1111111111111111';
+if(variant==='history-pages')data.events=Array.from({length:3},(_,i)=>({id:100+i,created_at:'2026-10-25T12:00:00Z',metadata:{note:`Recorded fixture note ${i+1}`,target_subaccount_id:data.members[2].subaccount_id}}));
 if(variant==='long')data.members[2].display_name='Alexandria Montgomery-Winterbourne · community editor and archivist';
 if(variant==='empty'){data.members=[];data.reports=[];data.roles=[];data.invites=[];}
 if(variant==='dense')data.members=Array.from({length:60},(_,i)=>({...data.members[i%6],id:i+100,subaccount_id:i+500,display_name:'Member '+i}));
 const proof=window.__CP04_FIXTURE__={data,requests:[],operations:()=>recoveryStore.entries(account,'command:')};
 axios.defaults.adapter=async config=>{
  const body=typeof config.data==='string'?JSON.parse(config.data):config.data,url=config.url,method=config.method;
- proof.requests.push({url,method,body,params:config.params});
- const ok=data=>({status:200,data,config}),fail=(status,data)=>{throw Object.assign(new Error('Synthetic refusal'),{response:{status,data}});};
+ const request={url,method,body,params:config.params};proof.requests.push(request);
+ const ok=data=>{request.response=structuredClone(data);return {status:200,data:structuredClone(data),config};},fail=(status,data)=>{request.refusal={status,data};throw Object.assign(new Error('Synthetic refusal'),{response:{status,data}});};
  if(!url.startsWith('/verses/71/'))throw new Error('Blocked nonfixture route');
  if(variant==='denied')fail(403,{reason:'not_authorized'});
  if(variant==='unavailable')fail(503,{code:'NOT_AVAILABLE',available:false});
  if(method==='get'){
   if(url.endsWith('/members'))return ok({members:data.members,owner_user_id:7});
   if(url.endsWith('/roles'))return ok({...roleProjection.body,roles:data.roles,rolesRevision:data.rolesRevision,grantableCapabilities:roleProjection.body.grantableCapabilities.map(c=>({...c,recipeApplicable:c.key==='verse.chat.write'?recipe==='channel_hub':c.recipeApplicable}))});
-  if(url.endsWith('/audit/events'))return ok({available:true,events:data.events.filter(e=>e.metadata.target_subaccount_id===Number(config.params.subaccount_id)),complete:true,nextCursor:null,filter:{subaccountId:Number(config.params.subaccount_id)}});
-  if(url.endsWith('/moderation/reports'))return ok({available:true,reports:data.reports.filter(r=>!config.params.status||r.status===config.params.status),nextCursor:null});
+  if(url.endsWith('/audit/events')){const rows=data.events.filter(e=>e.metadata.target_subaccount_id===Number(config.params.subaccount_id)),start=Number(config.params.cursor)||0,limit=variant==='history-pages'?2:50;return ok({available:true,events:rows.slice(start,start+limit),complete:start+limit>=rows.length,nextCursor:start+limit<rows.length?String(start+limit):null,filter:{subaccountId:Number(config.params.subaccount_id)}});}
+  if(url.endsWith('/moderation/reports')){const rows=data.reports.filter(r=>!config.params.status||r.status===config.params.status),start=Number(config.params.cursor)||0,limit=variant==='report-pages'?1:50;return ok({available:true,reports:rows.slice(start,start+limit),nextCursor:start+limit<rows.length?String(start+limit):null});}
   if(/\/moderation\/reports\/\d+$/.test(url))return ok({available:true,report:data.reports.find(r=>String(r.id)===url.split('/').at(-1))});
   if(url.endsWith('/invites'))return ok({invites:data.invites});
  }
