@@ -419,7 +419,15 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     setComposer({ mode: 'statement' });
     resetScroll();
   }, [canEditWallIdentity, setComposer, resetScroll]);
-  const onStatementSaved = useCallback(() => {
+  const onStatementSaved = useCallback((tagline) => {
+    // The keyed PATCH confirmed this exact raw value. Keep it separate from
+    // runtime.identity.statement, which may contain the description fallback.
+    // Updating the existing Verse projection also survives a host remount;
+    // durable unsaved editor drafts still take precedence when reopened.
+    verse.applyVerseUpdate?.({ builder_config: {
+      ...(verse.rawPayload?.verse?.builder_config ?? verse.rawPayload?.builder_config ?? {}),
+      tagline,
+    } });
     setComposer(null);
     void refresh();
     void verse.refreshRecipeState?.({ quiet: true });

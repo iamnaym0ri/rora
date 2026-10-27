@@ -31,6 +31,7 @@ const links = {
   'Images network':'family=cp05&page=appearance&variant=image-network','Images unknown':'family=cp05&page=appearance&variant=image-unknown',
   'Images awaiting review':'family=cp05&page=appearance&variant=image-awaiting-review','Images empty':'family=cp05&page=appearance&variant=image-empty',
   'Resource packs':'family=cp05',
+  'Candidate resources':'family=cp05&scale=130',
   'Sweep history':'family=cp04&variant=history-pages',
   'Sweep reports older':'family=cp04&page=reports&variant=report-pages&recipe=channel_hub',
   'Sweep unknown member':'family=cp04&variant=unknown',

@@ -214,6 +214,7 @@ export default function CommandPanelResourcesSection({
   const origin = useRef(null);
   const pageRef = useRef(null);
   const listScroll = useRef(0);
+  const detailReturn = useRef(null);
   const [formError, setFormError] = useState("");
   const [operationNotice, setOperationNotice] = useState(null);
   const recoveryNotice = useRef(null);
@@ -416,6 +417,7 @@ export default function CommandPanelResourcesSection({
   const dirty = mode ? !!(form.title || form.url || form.body || form.description || form.file)
     : editOpen && selected ? editForm.title !== (selected.title || "") || editForm.description !== (selected.description || "") || editForm.visibility !== selected.visibility : false;
   const closePage = () => {
+    const returnTarget = editOpen ? detailReturn.current : { element: origin.current, scrollTop: listScroll.current };
     setFormError("");
     setOperationNotice(null);
     if (editOpen) { setEditOpen(false); setEditForm({ title: selected?.title || "", description: selected?.description || "", visibility: selected?.visibility || "members" }); }
@@ -424,9 +426,9 @@ export default function CommandPanelResourcesSection({
       if (onExit) { onExit(); return; }
     }
     requestAnimationFrame(() => {
-      origin.current?.focus?.({ preventScroll: true });
+      returnTarget?.element?.focus?.({ preventScroll: true });
       const scroll = pageRef.current?.closest('.v-command-panel-body');
-      if (scroll) scroll.scrollTop = listScroll.current;
+      if (scroll) scroll.scrollTop = returnTarget?.scrollTop || 0;
     });
   };
   const back = () => { if (!busy) { if (dirty) setLeave(true); else closePage(); } };
@@ -434,6 +436,12 @@ export default function CommandPanelResourcesSection({
   const rememberOrigin = () => {
     origin.current = document.activeElement;
     listScroll.current = pageRef.current?.closest('.v-command-panel-body')?.scrollTop || 0;
+  };
+  const openEdit = () => {
+    const scroll = pageRef.current?.closest('.v-command-panel-body');
+    detailReturn.current = { element: document.activeElement, scrollTop: scroll?.scrollTop || 0 };
+    setEditOpen(true);
+    requestAnimationFrame(() => { if (scroll) scroll.scrollTop = 0; });
   };
   const write = async (action, body, send) => {
     if (!await operation.begin({ action, resourceId: selectedId, body, ...(action === 'create' ? { keyed: true } : {}) })) throw new Error('A change is already pending. Check its status first.');
@@ -1035,7 +1043,7 @@ export default function CommandPanelResourcesSection({
                 {scope.label}
               </button>
             ))}
-            <button type="button" className="v-command-panel-resource-btn" onClick={() => { rememberOrigin(); setEditOpen(true); }} disabled={busy || !!operation.pending} data-role="resource-edit-open" aria-label="Edit resource">
+            <button type="button" className="v-command-panel-resource-btn" onClick={openEdit} disabled={busy || !!operation.pending} data-role="resource-edit-open" aria-label="Edit resource">
               <Pencil size={18} aria-hidden="true" />
             </button>
             {selected.status === "archived" && <button type="button" className="v-command-panel-resource-btn" onClick={onRestore} disabled={busy || !!operation.pending} data-role="resource-restore"><RotateCcw size={18} aria-hidden="true" /> Restore</button>}

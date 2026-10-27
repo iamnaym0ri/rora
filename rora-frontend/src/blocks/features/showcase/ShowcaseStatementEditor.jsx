@@ -39,7 +39,7 @@ export default function ShowcaseStatementEditor({ verseId, initialValue, actions
       if (!mounted.current) return;
       recovery.discard();
       confirmRora('Statement saved');
-      onSaved?.();
+      onSaved?.(request.builder_config.tagline);
     } catch (error) {
       if (!live()) return;
       if (showcaseDefiniteFailure(error)) setSaved(old => ({ ...old, attempt: null }));

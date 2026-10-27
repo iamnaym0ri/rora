@@ -165,7 +165,7 @@ function MemberIdentity({ actor, userSubAccount }) {
   );
 }
 
-function MemberCapabilities({ actor }) {
+function MemberCapabilities({ actor, recipeKey }) {
   const preferredOrder = [
     VERSE_CAPABILITY.MEMBERS_VIEW,
     VERSE_CAPABILITY.RESOURCES_VIEW,
@@ -193,7 +193,9 @@ function MemberCapabilities({ actor }) {
           {capabilities.map((key) => (
             <li key={key}>
               <BadgeCheck size={16} strokeWidth={1.8} aria-hidden="true" />
-              <span>{CAPABILITY_DESCRIPTORS[key]?.label || "Additional Verse permission"}</span>
+              <span>{recipeKey === 'reader' && key === VERSE_CAPABILITY.CHAT_WRITE
+                ? 'Comment on Reader works'
+                : CAPABILITY_DESCRIPTORS[key]?.label || "Additional Verse permission"}</span>
             </li>
           ))}
         </ul>
@@ -351,7 +353,7 @@ export function CommandPanelAboutSection({ actor }) {
   const facts = verseFacts({ verseName, rawPayload, verseManifest, ownerUserId, memberCount });
   return <div className="v-command-panel-audience" data-role="command-panel-about">
     <VerseIdentity facts={facts} />
-    {actor?.isInsider && <><MemberIdentity actor={actor} userSubAccount={userSubAccount} /><MemberCapabilities actor={actor} /></>}
+    {actor?.isInsider && <><MemberIdentity actor={actor} userSubAccount={userSubAccount} /><MemberCapabilities actor={actor} recipeKey={verseManifest?.recipe?.key} /></>}
     {!actor?.isInsider && <p className="cp-task-description">You’re visiting. Only public information is shown here.</p>}
   </div>;
 }
