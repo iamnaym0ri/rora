@@ -1,0 +1,192 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T05:10:15.940Z",
+  "ok": true,
+  "pid": "10218",
+  "value": {
+    "root": "v-command-panel v-command-panel--admin",
+    "route": "/verse/reading-room-0",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "36px",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 42.57777786254883,
+        "top": 94.71111297607422,
+        "bottom": 137.28889083862305,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Reports needing you1",
+        "role": null,
+        "width": 348,
+        "height": 83.54444885253906,
+        "top": 328.90557861328125,
+        "bottom": 412.4500274658203,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Setup steps left3",
+        "role": null,
+        "width": 348,
+        "height": 82.83333587646484,
+        "top": 412.45001220703125,
+        "bottom": 495.2833480834961,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh overview",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 577.0277709960938,
+        "bottom": 621.0277709960938,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Publish a new workOpen the work composer to publish an essay, paper, note, or archive record.",
+        "role": null,
+        "width": 348,
+        "height": 105.51667022705078,
+        "top": 962.227783203125,
+        "bottom": 1067.7444534301758,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Resources",
+        "role": null,
+        "width": 348,
+        "height": 64,
+        "top": 1123.844482421875,
+        "bottom": 1187.844482421875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Content and identity",
+        "role": null,
+        "width": 348,
+        "height": 64,
+        "top": 1187.844482421875,
+        "bottom": 1251.844482421875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Members",
+        "role": null,
+        "width": 348,
+        "height": 64,
+        "top": 1251.844482421875,
+        "bottom": 1315.844482421875,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "About",
+        "role": null,
+        "width": 348,
+        "height": 64,
+        "top": 1315.844482421875,
+        "bottom": 1379.844482421875,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "checkbox",
+        "role": null,
+        "width": 348,
+        "height": 53.255558013916016,
+        "top": 1537.6944580078125,
+        "bottom": 1590.9500160217285,
+        "disabled": false
+      }
+    ],
+    "below44": [
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 42.57777786254883,
+        "top": 94.71111297607422,
+        "bottom": 137.28889083862305,
+        "disabled": false
+      }
+    ],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Close Command Panel",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 42,
+        "bottom": 86,
+        "disabled": false
+      },
+      {
+        "tag": "INPUT",
+        "label": "text",
+        "role": "command-panel-input",
+        "width": 311.5777893066406,
+        "height": 42.57777786254883,
+        "top": 94.71111297607422,
+        "bottom": 137.28889083862305,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Refresh overview",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 577.0277709960938,
+        "bottom": 621.0277709960938,
+        "disabled": false
+      }
+    ]
+  }
+}
