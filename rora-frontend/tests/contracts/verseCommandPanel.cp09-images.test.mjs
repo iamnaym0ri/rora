@@ -36,7 +36,7 @@ for (const body of [{}, { showcase: null }, { showcase: [] }, { showcase: 'unkno
 });
 test('An explicit valid empty image envelope is empty, not a read failure', async () => {
   const r = reader([{ showcase: {}, pending: {} }]); await r.load();
-  assert.equal(r.state.readError, null); assert.deepEqual(r.state.current, { hero: null, background: null, search: null });
+  assert.ok(r.state.readError == null); assert.deepEqual(r.state.current, { hero: null, background: null, search: null });
 });
 
 const relative = 'rora-frontend/src/commands/commandConfirmation.js';

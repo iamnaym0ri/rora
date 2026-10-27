@@ -1,0 +1,12 @@
+checking-index captured
+checking-editor captured
+checking-back captured
+review-index captured
+review-editor captured
+review-back captured
+refused-index captured
+refused-editor captured
+refused-back captured
+empty-index captured
+empty-editor captured
+{"group":"states","captures":11,"passed":true}

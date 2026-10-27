@@ -1,0 +1,21 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:57:16.575Z",
+  "ok": true,
+  "pid": "20350",
+  "value": {
+    "route": "/verse/71",
+    "active": "<h2 id=\"_r_1_\" tabindex=\"-1\">Verse search image</h2>",
+    "vh": 832,
+    "outer": 0,
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nVerse search image\n\nThis replacement was not approved. The current image stays. Choose another image to try again.\n\nReplace image\nApply replacement\nPreview\nDrag the image or use the position controls, then save.\nFixture community\nVerse search preview\nNavbar + Verse Library\nFixture community",
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ],
+    "overflow": false
+  }
+}

@@ -1,0 +1,236 @@
+[
+  {
+    "name": "checking-index",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nSet\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nChecking image…\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nSet\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nChecking image…\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "checking-editor",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nVerse search image\n\nThis replacement is being checked. The current image stays until it is approved. Come back to check its status.\n\nReplace image\nApply replacement\nPreview\nDrag the image or use the position controls, then save.\nFixture community\nVerse search preview\nNavbar + Verse Library\nFixture community",
+    "slots": [],
+    "editor": true,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "checking-back",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nSet\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nChecking image…\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nSet\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nChecking image…\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "review-index",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nWaiting for review\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nWaiting for review\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "review-editor",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nHero image\n\nThis replacement is awaiting review. The current image stays until it is approved. Come back to check its status.\n\nReplace image\nSave position\nImage position\nHorizontal (50%)\nVertical (50%)\nPreview\nDrag the image or use the position controls, then save.\nFixture community\nDrag to position\nVerse search preview\nNavbar + Verse Library\nFixture community",
+    "slots": [],
+    "editor": true,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "review-back",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nWaiting for review\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nWaiting for review\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "refused-index",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nSet\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nNot approved\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nSet\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nNot approved\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "refused-editor",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nVerse search image\n\nThis replacement was not approved. The current image stays. Choose another image to try again.\n\nReplace image\nApply replacement\nPreview\nDrag the image or use the position controls, then save.\nFixture community\nVerse search preview\nNavbar + Verse Library\nFixture community",
+    "slots": [],
+    "editor": true,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "refused-back",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nSet\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nNot approved\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nSet\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nNot approved\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "empty-index",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nNot set\nThe primary image people see when this Verse opens.\nBackground image\nNot set\nThe atmospheric image behind the Verse surface.\nVerse search image\nNot set\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nNot set\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nNot set\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nNot set\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "empty-editor",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nHero image\nChoose image\nAdd image\nPreview\nDrag the image or use the position controls, then save.\nHERO IMAGE\nFixture community\nVerse search preview\nNavbar + Verse Library\nSEARCH IMAGE OR GIF\nFixture community",
+    "slots": [],
+    "editor": true,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  }
+]

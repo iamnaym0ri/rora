@@ -1,0 +1,71 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-27T06:55:16.538Z",
+  "ok": true,
+  "pid": "20350",
+  "value": {
+    "root": "cp-prototype rora-verse-runtime",
+    "route": "/verse/71",
+    "outer": 0,
+    "width": 384,
+    "height": 832,
+    "visualHeight": 832,
+    "safeTop": "",
+    "keyboard": "0px",
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Hero imageSetThe primary image people see when this Verse opens.",
+        "role": null,
+        "width": 324,
+        "height": 127.71111297607422,
+        "top": 269.73333740234375,
+        "bottom": 397.44445037841797,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Background imageSetThe atmospheric image behind the Verse surface.",
+        "role": null,
+        "width": 324,
+        "height": 127.71111297607422,
+        "top": 397.4444580078125,
+        "bottom": 525.1555709838867,
+        "disabled": false
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Verse search imageSetThe image or GIF shown in navbar and Verse Library search results.",
+        "role": null,
+        "width": 324,
+        "height": 127,
+        "top": 525.1555786132812,
+        "bottom": 652.1555786132812,
+        "disabled": false
+      }
+    ],
+    "below44": [],
+    "below48": [
+      {
+        "tag": "BUTTON",
+        "label": "Back",
+        "role": null,
+        "width": 44,
+        "height": 44,
+        "top": 52,
+        "bottom": 96,
+        "disabled": false
+      }
+    ]
+  }
+}

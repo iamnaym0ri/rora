@@ -1,0 +1,585 @@
+[
+  {
+    "name": "503-unavailable",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nCurrent Verse images could not be loaded. Retry before making a change.\nRetry\nVerse images\nHero image\nUnavailable\nThe primary image people see when this Verse opens.\nBackground image\nUnavailable\nThe atmospheric image behind the Verse surface.\nVerse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+    "error": "Current Verse images could not be loaded. Retry before making a change.\nRetry",
+    "slots": [
+      {
+        "text": "Hero image\nUnavailable\nThe primary image people see when this Verse opens.",
+        "disabled": true
+      },
+      {
+        "text": "Background image\nUnavailable\nThe atmospheric image behind the Verse surface.",
+        "disabled": true
+      },
+      {
+        "text": "Verse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": true
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "503-editor-held",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nCurrent Verse images could not be loaded. Retry before making a change.\nRetry\nVerse images\nHero image\nUnavailable\nThe primary image people see when this Verse opens.\nBackground image\nUnavailable\nThe atmospheric image behind the Verse surface.\nVerse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+    "error": "Current Verse images could not be loaded. Retry before making a change.\nRetry",
+    "slots": [
+      {
+        "text": "Hero image\nUnavailable\nThe primary image people see when this Verse opens.",
+        "disabled": true
+      },
+      {
+        "text": "Background image\nUnavailable\nThe atmospheric image behind the Verse surface.",
+        "disabled": true
+      },
+      {
+        "text": "Verse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": true
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "503-retry-1",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nCurrent Verse images could not be loaded. Retry before making a change.\nRetry\nVerse images\nHero image\nUnavailable\nThe primary image people see when this Verse opens.\nBackground image\nUnavailable\nThe atmospheric image behind the Verse surface.\nVerse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+    "error": "Current Verse images could not be loaded. Retry before making a change.\nRetry",
+    "slots": [
+      {
+        "text": "Hero image\nUnavailable\nThe primary image people see when this Verse opens.",
+        "disabled": true
+      },
+      {
+        "text": "Background image\nUnavailable\nThe atmospheric image behind the Verse surface.",
+        "disabled": true
+      },
+      {
+        "text": "Verse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": true
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "503-retry-2",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nSet\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nSet\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "503-editor-ready",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nHero image\nReplace image\nSave position\nImage position\nHorizontal (50%)\nVertical (50%)\nPreview\nDrag the image or use the position controls, then save.\nFixture community\nDrag to position\nVerse search preview\nNavbar + Verse Library\nFixture community",
+    "slots": [],
+    "editor": true,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "503-back",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nSet\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nSet\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "404-unavailable",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nCurrent Verse images could not be loaded. They may be unavailable or you may no longer have access. Retry to check again.\nRetry\nVerse images\nHero image\nUnavailable\nThe primary image people see when this Verse opens.\nBackground image\nUnavailable\nThe atmospheric image behind the Verse surface.\nVerse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+    "error": "Current Verse images could not be loaded. They may be unavailable or you may no longer have access. Retry to check again.\nRetry",
+    "slots": [
+      {
+        "text": "Hero image\nUnavailable\nThe primary image people see when this Verse opens.",
+        "disabled": true
+      },
+      {
+        "text": "Background image\nUnavailable\nThe atmospheric image behind the Verse surface.",
+        "disabled": true
+      },
+      {
+        "text": "Verse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": true
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "404-editor-held",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nCurrent Verse images could not be loaded. They may be unavailable or you may no longer have access. Retry to check again.\nRetry\nVerse images\nHero image\nUnavailable\nThe primary image people see when this Verse opens.\nBackground image\nUnavailable\nThe atmospheric image behind the Verse surface.\nVerse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+    "error": "Current Verse images could not be loaded. They may be unavailable or you may no longer have access. Retry to check again.\nRetry",
+    "slots": [
+      {
+        "text": "Hero image\nUnavailable\nThe primary image people see when this Verse opens.",
+        "disabled": true
+      },
+      {
+        "text": "Background image\nUnavailable\nThe atmospheric image behind the Verse surface.",
+        "disabled": true
+      },
+      {
+        "text": "Verse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": true
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "404-retry-1",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nSet\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nSet\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "404-editor-ready",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nHero image\nReplace image\nSave position\nImage position\nHorizontal (50%)\nVertical (50%)\nPreview\nDrag the image or use the position controls, then save.\nFixture community\nDrag to position\nVerse search preview\nNavbar + Verse Library\nFixture community",
+    "slots": [],
+    "editor": true,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "404-back",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nSet\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nSet\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "network-unavailable",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nCurrent Verse images could not be loaded. Retry before making a change.\nRetry\nVerse images\nHero image\nUnavailable\nThe primary image people see when this Verse opens.\nBackground image\nUnavailable\nThe atmospheric image behind the Verse surface.\nVerse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+    "error": "Current Verse images could not be loaded. Retry before making a change.\nRetry",
+    "slots": [
+      {
+        "text": "Hero image\nUnavailable\nThe primary image people see when this Verse opens.",
+        "disabled": true
+      },
+      {
+        "text": "Background image\nUnavailable\nThe atmospheric image behind the Verse surface.",
+        "disabled": true
+      },
+      {
+        "text": "Verse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": true
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "network-editor-held",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nCurrent Verse images could not be loaded. Retry before making a change.\nRetry\nVerse images\nHero image\nUnavailable\nThe primary image people see when this Verse opens.\nBackground image\nUnavailable\nThe atmospheric image behind the Verse surface.\nVerse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+    "error": "Current Verse images could not be loaded. Retry before making a change.\nRetry",
+    "slots": [
+      {
+        "text": "Hero image\nUnavailable\nThe primary image people see when this Verse opens.",
+        "disabled": true
+      },
+      {
+        "text": "Background image\nUnavailable\nThe atmospheric image behind the Verse surface.",
+        "disabled": true
+      },
+      {
+        "text": "Verse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": true
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "network-retry-1",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nSet\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nSet\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "network-editor-ready",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nHero image\nReplace image\nSave position\nImage position\nHorizontal (50%)\nVertical (50%)\nPreview\nDrag the image or use the position controls, then save.\nFixture community\nDrag to position\nVerse search preview\nNavbar + Verse Library\nFixture community",
+    "slots": [],
+    "editor": true,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "network-back",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nSet\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nSet\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "unknown-unavailable",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nCurrent Verse images could not be loaded. Retry before making a change.\nRetry\nVerse images\nHero image\nUnavailable\nThe primary image people see when this Verse opens.\nBackground image\nUnavailable\nThe atmospheric image behind the Verse surface.\nVerse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+    "error": "Current Verse images could not be loaded. Retry before making a change.\nRetry",
+    "slots": [
+      {
+        "text": "Hero image\nUnavailable\nThe primary image people see when this Verse opens.",
+        "disabled": true
+      },
+      {
+        "text": "Background image\nUnavailable\nThe atmospheric image behind the Verse surface.",
+        "disabled": true
+      },
+      {
+        "text": "Verse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": true
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "unknown-editor-held",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nCurrent Verse images could not be loaded. Retry before making a change.\nRetry\nVerse images\nHero image\nUnavailable\nThe primary image people see when this Verse opens.\nBackground image\nUnavailable\nThe atmospheric image behind the Verse surface.\nVerse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+    "error": "Current Verse images could not be loaded. Retry before making a change.\nRetry",
+    "slots": [
+      {
+        "text": "Hero image\nUnavailable\nThe primary image people see when this Verse opens.",
+        "disabled": true
+      },
+      {
+        "text": "Background image\nUnavailable\nThe atmospheric image behind the Verse surface.",
+        "disabled": true
+      },
+      {
+        "text": "Verse search image\nUnavailable\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": true
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "unknown-retry-1",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nSet\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nSet\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "unknown-editor-ready",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nHero image\nReplace image\nSave position\nImage position\nHorizontal (50%)\nVertical (50%)\nPreview\nDrag the image or use the position controls, then save.\nFixture community\nDrag to position\nVerse search preview\nNavbar + Verse Library\nFixture community",
+    "slots": [],
+    "editor": true,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  },
+  {
+    "name": "unknown-back",
+    "text": "‹\nCommand Panel\n>_\n\nFixture community\n\nAppearance\nVerse images\nHero image\nSet\nThe primary image people see when this Verse opens.\nBackground image\nSet\nThe atmospheric image behind the Verse surface.\nVerse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+    "slots": [
+      {
+        "text": "Hero image\nSet\nThe primary image people see when this Verse opens.",
+        "disabled": false
+      },
+      {
+        "text": "Background image\nSet\nThe atmospheric image behind the Verse surface.",
+        "disabled": false
+      },
+      {
+        "text": "Verse search image\nSet\nThe image or GIF shown in navbar and Verse Library search results.",
+        "disabled": false
+      }
+    ],
+    "editor": false,
+    "requests": [
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      },
+      {
+        "method": "get",
+        "url": "/verses/71/design/visuals",
+        "body": {}
+      }
+    ]
+  }
+]
