@@ -43,6 +43,10 @@ axios.defaults.adapter=async c=>{
   proof.requests.push({path:p,method,body,params:c.params});
   const ok=data=>({status:200,data:structuredClone(data),headers:{},config:c});
   const fail=(status,data)=>{throw Object.assign(new Error('Synthetic refusal'),{response:{status,data},config:c});};
+  if(p==='/verses/discover'){
+    const verses=data.variants.filter(v=>v.fixtureLeft).map(v=>({verse_id:v.id,slug:v.slug,name:v.name,display_name:v.name,recipe_key:v.recipe,is_predefined:false,catalog_section:'public',library_section:'public',join_mode:'public',library_shelves:['public'],visibility:'public'}));
+    return ok({catalogVersion:1,verses,offset:Number(c.params?.offset||0),total:verses.length,nextOffset:null,libraryShelves:[{key:'public',title:'Public Verses'}]});
+  }
   if(/\/rora\/main\/verses\/(hub|joined|joined-list)$/.test(p)){
     const result=await prior(c),left=data.variants.filter(v=>v.fixtureLeft);
     const listed=item=>!left.some(v=>[item.verseId,item.verse_id,item.id].map(String).includes(String(v.id)));
@@ -50,10 +54,13 @@ axios.defaults.adapter=async c=>{
     result.data.directory=[...(result.data.directory||[]),...left.map(v=>({verseId:v.id,verse_id:v.id,slug:v.slug,verseType:v.slug,verseKey:v.slug,name:v.name,title:v.name,isMember:false,isOwner:false,visibility:'public',privacy:'public',canJoin:true,recipe_key:v.recipe}))];
     return result;
   }
-  const v=data.variants.find(v=>p.startsWith(`/verses/${v.id}/`)||p===`/verses/enter/${v.id}`||p===`/verses/enter/${v.slug}`||p.startsWith(`/rora/main/verses/${v.id}/`)||(['/rora/main/verses/leave','/rora/main/verses/join'].includes(p)&&[v.slug,String(v.id)].includes(String(body?.verseType||body?.verseId))));
+  const v=data.variants.find(v=>p.startsWith(`/verses/${v.id}/`)||p===`/verses/preview/${v.slug}`||p===`/verses/enter/${v.id}`||p===`/verses/enter/${v.slug}`||p.startsWith(`/rora/main/verses/${v.id}/`)||(['/rora/main/verses/leave','/rora/main/verses/join'].includes(p)&&[v.slug,String(v.id)].includes(String(body?.verseType||body?.verseId))));
   if(!v)return prior(c);
   const base=`/verses/${v.id}`,runtime=v.responses[base+(v.showcase?'/showcase/runtime':'/reader/runtime')]?.data.runtime;
-  if(p.includes('/verses/enter/')&&(v.fixtureLeft||((tier==='visitor'||tier==='revoked')&&!v.fixtureRejoined)))fail(403,{code:'MEMBERSHIP_REQUIRED',message:'Join this Verse to enter.'});
+  if(p===`/verses/preview/${v.slug}`)return ok({access:'catalog',verse:{verse_id:v.id,slug:v.slug,name:v.name,recipe_key:v.recipe,visibility:'public',is_predefined:false,status:'active'},viewer:{authenticated:true,isMember:!v.fixtureLeft,joinState:v.fixtureLeft?'joinable':'member',cta:v.fixtureLeft?'join':'enter'},showcase:{description:'An isolated public gallery.',stats:[]},product:{defaultSurface:'feed',recipeKey:v.recipe}});
+  if(p===`/rora/main/verses/${v.id}/join-request`)return ok({joinState:v.fixtureLeft?'joinable':'member',request:null,inDevelopment:false,firstGeneration:false});
+  if(p.includes('/verses/enter/')&&v.fixtureLeft&&method==='post'){v.fixtureLeft=false;v.fixtureRejoined=true;}
+  if(p.includes('/verses/enter/')&&(tier==='visitor'||tier==='revoked')&&!v.fixtureRejoined)fail(403,{code:'MEMBERSHIP_REQUIRED',message:'Join this Verse to enter.'});
   if(p==='/rora/main/verses/leave'){
     v.fixtureLeft=true;v.fixturePersona=structuredClone(v.responses['/verses/enter/'+v.slug].data.subAcc);
     const deactivatedAt=new Date().toISOString(),canRejoinBefore=new Date(Date.now()+30*86400000).toISOString();

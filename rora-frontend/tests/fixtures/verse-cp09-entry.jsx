@@ -20,7 +20,7 @@ const links = {
   'Overview':'family=cp0607&page=overview','Insights':'family=cp0607&page=insights','Health':'family=cp0607&page=diagnostics','Activity':'family=cp0607&page=logs','Setup':'family=cp0607&page=setup','About member':'family=cp0607&page=about&tier=member',
   'Access unavailable':'family=cp04&page=access&recipe=channel_hub', 'Comments uncertain':'family=cp0607&variant=not-applied&recipe=channel_hub',
   'Resource admission':'family=cp05&variant=admission-states', 'Report conflict':'family=cp04&page=reports&variant=unknown&recipe=reader',
-  'Reader member':'verse=reading-room-0&tier=member', 'Showcase member':'verse=gallery-homerail-whitecube-owner-v2&tier=member',
+  'Reader member':'verse=reading-room-0&tier=member', 'Hub member':'verse=foundry-switchboard&tier=member', 'Showcase member':'verse=gallery-homerail-whitecube-owner-v2&tier=member',
   'Reader Ink':'verse=reading-room-0&layout=reader.layout.ink_archive.v1',
   'Hub Map':'verse=foundry-switchboard&layout=channel_hub.layout.community_map.v1',
   'Showcase Promenade':'verse=gallery-homerail-whitecube-owner-v2&layout=showcase.layout.promenade.v1',
