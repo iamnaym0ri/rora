@@ -18,7 +18,7 @@ for(const v of data.variants){
   // The inherited layout fixture omitted this canonical identity field.
   entry.subAcc.user_id=1001;
   if(tier!=='owner'){
-    entry.verse.owner_user_id=1002;entry.subAcc.membership=tier==='visitor'?null:{role:customRoles.some(r=>r.id===tier)?tier:tier==='mod'?'mod':'member',status:tier==='revoked'?'left':'active'};
+    entry.verse.owner_user_id=1002;entry.subAcc.membership=tier==='visitor'?null:{role:tier==='mod'?'mod':'member',status:tier==='revoked'?'left':'active',metadata:customRoles.some(r=>r.id===tier)?{custom_role:tier}:{}};
     entry.verse.governance={roles:customRoles};
     const runtime=v.responses[`/verses/${v.id}/${v.showcase?'showcase':'reader'}/runtime`]?.data.runtime;
     if(runtime){runtime.viewer.role=tier==='mod'?'mod':'member';for(const key of Object.keys(runtime.capabilities||{}))if(/Manage|Publish|Moderate|Curat|Edit/.test(key))runtime.capabilities[key]=false;}
@@ -56,7 +56,8 @@ axios.defaults.adapter=async c=>{
   if(p.includes('/verses/enter/')&&(v.fixtureLeft||((tier==='visitor'||tier==='revoked')&&!v.fixtureRejoined)))fail(403,{code:'MEMBERSHIP_REQUIRED',message:'Join this Verse to enter.'});
   if(p==='/rora/main/verses/leave'){
     v.fixtureLeft=true;v.fixturePersona=structuredClone(v.responses['/verses/enter/'+v.slug].data.subAcc);
-    return ok({...wire('lifecycle.leave.confirmed'),verseId:v.id,verseType:v.slug});
+    const deactivatedAt=new Date().toISOString(),canRejoinBefore=new Date(Date.now()+30*86400000).toISOString();
+    return ok({...wire('lifecycle.leave.confirmed'),verseId:v.id,verseType:v.slug,deactivatedAt,canRejoinBefore,purgeAfter:canRejoinBefore});
   }
   if(p==='/rora/main/verses/join'){
     v.fixtureLeft=false;v.fixtureRejoined=true;
