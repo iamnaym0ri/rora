@@ -4,17 +4,11 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **WORKTREE IS NOW ON `server/verse-b6-s2-r` (R2).** Stage 2 work branch `server/verse-b6-s2` stays at `5f452a8b`. Continue release work on R2, as Stage 1 did on `server/verse-b6-r`.
-- **Last turn:** t43 `server-assemble` (27 Oct): **R2 assembled** from R `9a2ca7cc`: client `c0d3fcfe` (#1006/#1010, contains server `5f938b1e`), iOS `95ae9d77` (#1001/#1000); merge head `81e8ec3b`. Trees equal inputs; legal 349, 4 inherited; build 9813/9813; vitest 2924/2931 (6 inherited + SR-TEST-WALLCOUNT-01). `combined-source` published with the release proposal (`stage2/release-proposal-stage2.md` §11–§14).
-- **Next:**
-  1. The owner's grant runs in a direct session (#1–#5, E1, deploy, item 14), then Backend live.
-  2. `server-verify-deploy`: read-only, by the §7 checks; `/health` `deployedSha` = R2.
-  3. Both phones install; then STANDBY, with no batch-verified (#135).
-- **Open:**
-  - SR-TEST-WALLCOUNT-01: a P3 test pin at `verseB6CommandPanelOps.test.mjs:199` (≥7 → 6, since `add-material` left WALL in `de849ad1`); fix it on the server branch later.
-  - SR-ADMINCONFIG-FROZEN-ECHO-01 (P3, deferred).
-  - The 18 P½ rows are UNVERIFIED.
-  **Blockers:** none.
+- **Worktree on `server/verse-b6-s2-r`** (R2 `f02d252d`; owner receipt `359d85bd`; my t44 docs after it). `server/verse-b6-s2` stays at `5f452a8b`.
+- **Last turn:** t44 `server-verify-deploy`: **deploy-verified for R2** (`b2e87990`, `/health` = R2, migrations #1–#5 receipted, item 14 44/44, E1 done, E2 clear in logs). Report `stage2/server/deploy-verified-stage2.md`.
+  - Named notes: the `b4642c05` window; `service_role` DELETE on the moderation history (SR-MODHIST-GRANT-01, owner); purges held at the copy-review gate (SR-PURGE-COPYREVIEW-01; `account_deletion` reads failed after each gated run); drift transient (2nd tick clean).
+- **Next:** both phones install R2 in place → install receipts → `server-verify` = the outcome report WITHOUT batch-verified (STANDBY #135).
+- **Open:** SR-TEST-WALLCOUNT-01 (P3 test pin), SR-ADMINCONFIG-FROZEN-ECHO-01 (P3), the 18 P½ rows UNVERIFIED. **Blockers:** none.
 
 ## 2. READ FIRST
 
@@ -55,7 +49,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Membership metadata** (custom_role, owner notes): read only with `includeMetadata`; never serialize.
 - **Route-level pg proofs:** `tests/verseB6S2CommandPanelWritesPgProof.mjs` points `shared/db.js` `supabase.from`/`rpc` at `pgRestSubset` and calls each route's last handler (`router.stack` → `route.stack.at(-1).handle`) with a fixed `req.user`. `pgRestSubset` now does `not.in`, JSON-path `not.is.null`, `range`, many-to-one embeds via the FK, and PostgREST rpc shapes (jsonb args as JSON). Main's card loader (`or()` seat filters) is outside it.
 - **Never run** `verseInviteLinks.pgproof.mjs` / `verseInviteRoleAuthority.pgproof.mjs` (LIVE DB).
-- **Report decisions (t15):** `patchReport` → `decide_verse_moderation_report_v1` (migration #4). In-memory doubles need `tests/helpers/reportDecisionRpc.mjs`; PG proofs load #4. `verse_moderation_actions` is append-only for service_role.
+- **Report decisions (t15):** `patchReport` → `decide_verse_moderation_report_v1` (migration #4). In-memory doubles need `tests/helpers/reportDecisionRpc.mjs`; PG proofs load #4. Production `service_role` HAS DELETE/TRUNCATE on `verse_moderation_actions`/`reports` (pre-existing; SR-MODHIST-GRANT-01): never assume append-only.
 - **Admission chain:** `channelHubMultiAttachmentPgProof.mjs` `fnOf()`. O16 method: `stage2/evidence/o16/ro-client.mjs`. **Upload → live:** `verseB6S2DesignVisualUploadPgProof.mjs` (storage double, worker, real drainer). Config images are stored canonical: every read must project.
 - **Account purge:** every new FK to `rora` needs an `accountDeletion.js` entry (proof `verseB6S2AccountPurgePgProof`).
 - **Round-contract reviews:** the client-only delta, durable client state (`useCommandOperation` rows have no TTL), fixture bytes, android's captures. Desk-check client code by running its pure modules (`resourceRecovery.js`, `commandOutcome.js`) against my fixtures (`evidence/s2-r2-turn28-probe.mjs`).
@@ -72,13 +66,13 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Legal bindings hash LF bytes** (`git show <c>:<path> | sha256sum`); a CRLF working copy gives a false pass (t35).
 - **The logger's privacy serializer drops `err.message`** (frames only): a CLI must print its own reason (`RefreshAbort`).
 - **Assembly (t43):** android's proof tables were add/add with the iMac copies; resolve by rows (`/tmp/b6-cmp/rowcmp.py` idea): keep the candidate's cells and add any iMac column. Run the WHOLE vitest on the combined tree; tests reading client files may only fail there.
+- **Deploy verify (t44):** `railway logs <deploymentId> -p 694d97d3-76cc-4fac-a1e0-1c376221b722 -s 6c69ae7e-7a42-40a1-9cf7-45936d7e298c -e 85b92c97-449a-42ec-9919-0be2d81e43b8 -d -n 3000` (whole life); lines are `[INFO] msg key=…`. Purges stop at `copy_review_required` (`account_copy_reviews`, operator) BEFORE the manifest guard. Anonymous GET of a new route: 401 = routed, 404 = absent.
 - **Lessons:** verify premises in source; base comparison for every claim; after a catalog change, run every count-pinning contract.
 
 ## 4. TURN LOG
 
 - 10-20 to 10-22 Stage 1: batch-verified for R `9a2ca7cc`.
 - 10-22 to 10-26 r2 t1–t31: facts, CP-03, contracts, CP-04/05/06 server halves, migrations #2/#4/#5, PW/RI proofs, sources to `511c70a0`, round-contracts to `755fc050`.
-- 10-27 r2 t32–t38: runbook, item 14 D, source `2a31e55e`, CP-09 table, round-contracts `ac94b2eb`/`02a61e7b`, final source `7c4e6cc4`.
-- 10-27 r2 t39–t41: server-complete; iMac #977 alias fix (`625ad32b`); re-declared on `5f938b1e`.
-- 10-27 r2 t42: ios-review pass `95ae9d77`; STATEMENT-01 server reading (P1 proposed).
+- 10-27 r2 t32–t42: runbook, item 14 D, CP-09 table, round-contracts, final source `5f938b1e` + server-complete, ios-review `95ae9d77`.
 - 10-27 r2 t43: R2 assembled on `server/verse-b6-s2-r`; combined-source + release proposal; SR-TEST-WALLCOUNT-01.
+- 10-27 r2 t44: deploy-verified R2 (`b2e87990`); release notes; copy-review gate found.

@@ -1,0 +1,126 @@
+VERSE-B6S2 r2 turn 44, server-verify-deploy (exec server-mvr1pg7g-mdjw3), 2026-10-27. READ-ONLY: HTTP /health, anonymous GET probes, Railway CLI deployment list and deployment logs (no variables, no project token, no .env, no SQL).
+R2 = f02d252d59dccdc2b92b4cc285495b340b8ee91f; owner receipt docs commit 359d85bd (release-application-stage2.md)
+
+== 1. /health at 18:57:13Z
+status ok deployedSha f02d252d59dccdc2b92b4cc285495b340b8ee91f checks {'supabase': 'healthy', 'sessionStore': 'healthy', 'redis': 'healthy'}
+  poller                               ok      runs 37/37 lastStarted 2026-10-27T18:57:12.041Z
+  essential.legal_expired_records      ok      runs 9/9 lastStarted 2026-10-27T18:55:42.014Z
+  essential.signup_eligibility         ok      runs 9/9 lastStarted 2026-10-27T18:55:42.169Z
+  essential.reviewed_admin_records     ok      runs 9/9 lastStarted 2026-10-27T18:55:42.255Z
+  essential.closed_rights_records      ok      runs 9/9 lastStarted 2026-10-27T18:55:42.350Z
+  essential.audience_snapshots         ok      runs 9/9 lastStarted 2026-10-27T18:55:42.439Z
+  essential.safety_media_holds         ok      runs 9/9 lastStarted 2026-10-27T18:55:42.533Z
+  essential.account_deletion           ok      runs 8/9 lastStarted 2026-10-27T18:55:42.616Z
+  essential.blocked_calls              ok      runs 9/9 lastStarted 2026-10-27T18:55:42.778Z
+  essential.learning_cleanup           ok      runs 9/9 lastStarted 2026-10-27T18:55:42.860Z
+  essential.action_receipts            ok      runs 9/9 lastStarted 2026-10-27T18:55:42.955Z
+  essential.push_retention             ok      runs 9/9 lastStarted 2026-10-27T18:55:43.062Z
+  essential.moderation_media           ok      runs 9/9 lastStarted 2026-10-27T18:55:43.206Z
+  drift                                failed  runs 0/1 lastStarted 2026-10-27T18:53:42.014Z
+
+== 2. Railway deployments (API service, CLI read-only)
+  b2e87990 SUCCESS 2026-10-27T18:34:07.819Z f02d252d59dc deploy
+  cf09d379 REMOVED 2026-10-27T18:29:07.982Z 9a2ca7cc1890 deploy
+  663f546c REMOVED 2026-10-27T18:19:11.744Z b4642c052118 deploy
+  5a09f517 REMOVED 2026-10-22T17:06:11.780Z 9a2ca7cc1890 deploy
+  9df352ba REMOVED 2026-10-20T13:55:25.366Z 1805fe285885 deploy
+
+== 3. Deployment logs (CLI read-only, whole life of each deployment at read time)
+-- r2-deploy.log: 432 lines, 2026-10-27T18:38:42.116562908Z .. 2026-10-27T18:57:43.466481378Z
+   Platform heartbeat armed         1
+   Platform probe armed             1
+   writers are DISABLED             0
+   earliest-tick read failed        0
+   latest-observation read failed   0
+   drift scan tick failed           1
+   copy_review_required             1
+   Account purge per-table report   0
+   HALTED                           0
+-- cf09.log: 171 lines, 2026-10-27T18:32:20.162051514Z .. 2026-10-27T18:38:50.296975607Z
+   Platform heartbeat armed         1
+   Platform probe armed             1
+   writers are DISABLED             0
+   earliest-tick read failed        0
+   latest-observation read failed   0
+   drift scan tick failed           0
+   copy_review_required             1
+   Account purge per-table report   0
+   HALTED                           0
+-- 663f.log: 279 lines, 2026-10-27T18:20:30.527749411Z .. 2026-10-27T18:32:22.723530517Z
+   Platform heartbeat armed         1
+   Platform probe armed             1
+   writers are DISABLED             0
+   earliest-tick read failed        0
+   latest-observation read failed   0
+   drift scan tick failed           0
+   copy_review_required             0
+   Account purge per-table report   0
+   HALTED                           0
+
+-- R2 drift failure line:
+2026-10-27T18:53:42.637966649Z [INFO] Variant Layer drift scan tick failed (will retry next interval) time="2026-10-27T18:53:42.215Z" service="rora-backend" context="vl.drift" err={"type":"Error","frames":[]}
+-- R2 account deletion: every completed sweep summary
+      1 time="2026-10-27T18:39:42.621Z" summary={"due":2,"purged":0,"inspected":0,"skipped":2,"failed":0}
+      1 time="2026-10-27T18:41:42.619Z" summary={"due":2,"purged":0,"inspected":0,"skipped":2,"failed":0}
+      1 time="2026-10-27T18:45:42.710Z" summary={"due":2,"purged":0,"inspected":0,"skipped":2,"failed":0}
+      1 time="2026-10-27T18:47:42.601Z" summary={"due":2,"purged":0,"inspected":0,"skipped":2,"failed":0}
+      1 time="2026-10-27T18:49:42.672Z" summary={"due":2,"purged":0,"inspected":0,"skipped":2,"failed":0}
+      1 time="2026-10-27T18:51:42.636Z" summary={"due":2,"purged":0,"inspected":0,"skipped":2,"failed":0}
+      1 time="2026-10-27T18:53:42.856Z" summary={"due":2,"purged":0,"inspected":0,"skipped":2,"failed":0}
+      1 time="2026-10-27T18:55:42.752Z" summary={"due":2,"purged":0,"inspected":0,"skipped":2,"failed":0}
+      1 time="2026-10-27T18:57:42.616Z" summary={"due":2,"purged":0,"inspected":0,"skipped":2,"failed":0}
+-- R2 18:43Z purge attempt:
+2026-10-27T18:43:42.965275990Z [INFO] Cleanup incomplete; content remains hidden and the claim will retry time="2026-10-27T18:43:42.961Z" service="rora-backend" err={"type":"Error","code":"copy_review_required","frames":["at runCleanupPrerequisites (accountCleanupService.js:36:25)"]} requestId=3 con
+2026-10-27T18:43:43.787631122Z [INFO] Essential maintenance needs retry; inspect essential_worker_state and cleanup steps time="2026-10-27T18:43:43.035Z" service="rora-backend" worker="essential.account_deletion"
+-- R (cf09d379) purge attempt:
+2026-10-27T18:36:20.556951113Z [INFO] Cleanup incomplete; content remains hidden and the claim will retry time="2026-10-27T18:36:18.609Z" service="rora-backend" err={"type":"Error","code":"copy_review_required","frames":["at runCleanupPrerequisites (accountCleanupService.js:36:25)"]} requestId=4 con
+
+== 4. The b4642c05 window (663f546c, 18:19:11Z-18:32:23Z), what the log shows
+requests: {'GET 200': 62, 'GET 404': 32, 'OPTIONS 204': 15, 'POST 200': 24} (the request line carries no route)
+  Essential maintenance completed: 72
+  observer sweep completed: 3
+  Interpretation pass completed: 2
+  Age derivative recheck completed: 1
+  Platform heartbeat armed: 1
+  Platform probe armed: 1
+   Interpretation pass completed time="2026-10-27T18:22:25.929Z" verseId=215 status="nothing_unusual" statements=0 historyDays=64 computedThrough="2026-10-25T00:00:00.000Z"
+   Interpretation pass completed time="2026-10-27T18:22:26.469Z" verseId=303 status="statements" statements=2 historyDays=37 computedThrough="2026-10-25T00:00:00.000Z"
+   Age derivative recheck completed time="2026-10-27T18:30:25.234Z" checked=3 changed=0 minorToAdult=0 raced=0 failed=0 partition=5 context="ageDerivativeRecheck"
+
+== 5. Anonymous GET probes (no token; auth refuses before any handler)
+  GET /verses/1/resources/operations/00000000-0000-4000-8000-000000000000 -> 401
+  GET /verses/1/resources/no-such-segment/x/y -> 404
+  (the R2-only route C6-S2-RES-OPS answers 401 from requireAuth; an unrouted path answers Express 404)
+
+== 6. Re-check at 2026-10-27T19:09:31Z (drift's second tick; E2 at T+30)
+/health: status ok deployedSha f02d252d59dccdc2b92b4cc285495b340b8ee91f
+  poller                               ok      runs 61/61 lastStarted 2026-10-27T19:09:12.050Z lastSucceeded 2026-10-27T19:09:12.196Z
+  essential.legal_expired_records      ok      runs 15/15 lastStarted 2026-10-27T19:07:42.030Z lastSucceeded 2026-10-27T19:07:42.158Z
+  essential.signup_eligibility         ok      runs 15/15 lastStarted 2026-10-27T19:07:42.196Z lastSucceeded 2026-10-27T19:07:42.258Z
+  essential.reviewed_admin_records     ok      runs 15/15 lastStarted 2026-10-27T19:07:42.298Z lastSucceeded 2026-10-27T19:07:42.358Z
+  essential.closed_rights_records      ok      runs 15/15 lastStarted 2026-10-27T19:07:42.390Z lastSucceeded 2026-10-27T19:07:42.480Z
+  essential.audience_snapshots         ok      runs 15/15 lastStarted 2026-10-27T19:07:42.525Z lastSucceeded 2026-10-27T19:07:42.581Z
+  essential.safety_media_holds         ok      runs 15/15 lastStarted 2026-10-27T19:07:42.623Z lastSucceeded 2026-10-27T19:07:42.694Z
+  essential.account_deletion           failed  runs 13/15 lastStarted 2026-10-27T19:07:42.725Z lastSucceeded 2026-10-27T19:05:43.030Z
+  essential.blocked_calls              ok      runs 15/15 lastStarted 2026-10-27T19:07:42.975Z lastSucceeded 2026-10-27T19:07:43.040Z
+  essential.learning_cleanup           ok      runs 15/15 lastStarted 2026-10-27T19:07:43.067Z lastSucceeded 2026-10-27T19:07:43.128Z
+  essential.action_receipts            ok      runs 15/15 lastStarted 2026-10-27T19:07:43.152Z lastSucceeded 2026-10-27T19:07:43.241Z
+  essential.push_retention             ok      runs 15/15 lastStarted 2026-10-27T19:07:43.270Z lastSucceeded 2026-10-27T19:07:43.348Z
+  essential.moderation_media           ok      runs 15/15 lastStarted 2026-10-27T19:07:43.378Z lastSucceeded 2026-10-27T19:07:43.441Z
+  drift                                ok      runs 1/2 lastStarted 2026-10-27T19:08:42.014Z lastSucceeded 2026-10-27T19:08:46.292Z
+R2 log, whole life to 2026-10-27T19:09:27.524636698Z: 657 lines
+   earliest-tick read failed        0
+   latest-observation read failed   0
+   writers are DISABLED             0
+   Platform heartbeat armed         1
+   drift scan tick failed           1
+   drift scan clean                 1
+   drift scan RAISED                0
+   copy_review_required             2
+   Account purge per-table report   0
+   HALTED                           0
+2026-10-27T18:43:42.965275990Z [INFO] Cleanup incomplete; content remains hidden and the claim will retry time="2026-10-27T18:43:42.961Z" err={"type":"Error","code":"copy_review_required","frames":["at runCleanupPrerequisites (accountCleanupService.js:36:25)"]} requestId=3 context="purgeAccount"
+2026-10-27T18:53:42.637966649Z [INFO] Variant Layer drift scan tick failed (will retry next interval) time="2026-10-27T18:53:42.215Z" context="vl.drift" err={"type":"Error","frames":[]}
+2026-10-27T19:07:43.490949388Z [INFO] Cleanup incomplete; content remains hidden and the claim will retry time="2026-10-27T19:07:42.886Z" err={"type":"Error","code":"copy_review_required","frames":["at runCleanupPrerequisites (accountCleanupService.js:36:25)"]} requestId=4 context="purgeAccount"
+2026-10-27T19:08:46.561235249Z [INFO] Variant Layer drift scan clean time="2026-10-27T19:08:46.292Z" context="vl.drift" scanned=69 ok=69 classified={"ok":69,"no_baseline":0,"translator_version_mismatch":0,"raw_legacy_changed":0} deploymentVersion="f02d252d59dc"
+Reading: drift's second tick is clean (69/69, no alert); the first failure was transient. account_deletion reads 'failed' because its latest run (19:07:42Z, request 4, whose R-held lease expired) stopped at the pre-existing copy-review gate; both failed R2 runs are that gate (18:43 request 3, 19:07 request 4).
