@@ -107,6 +107,11 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - The CP-06/07 desk check gives one P2 for android (CP07-COMMENTS-STUCK-01) and P3s.
   - Publishes turn 32's work.
   - Report `stage2/server/cp-r2-turn33.md`; evidence `stage2/evidence/s2-r2-turn33-tests.txt`.
+- **Revision 2, turn 34** (2026-10-27, server-progress): **CP-09 assembled.**
+  - `stage2/server/cp09-proof-table.md`: 142 settings (CP-04/05 with the iOS column, CP-06/07), each link coded S/F/I/D/P.
+  - The three gates: functional truth 66 met, usable presentation 78 met, device behaviour 19 on both phones. Each missing row shows where it closes (CP-06/07 phone passes, CP-09 phone turns, server G21–G23, deferred, release).
+  - Usability tasks per recipe and the text-scale checks.
+  - Report `stage2/server/cp-r2-turn34.md`.
 - **Next:**
   1. Android's one CP-06/07 client-round, then its round-contract.
   2. The iMac's cumulative review at the final server-source.
