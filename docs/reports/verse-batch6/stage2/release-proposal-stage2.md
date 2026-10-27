@@ -1,10 +1,17 @@
-# VERSE-B6S2 Stage 2 release proposal: READY TO RUN (bound to R2 at `server-assemble`)
+# VERSE-B6S2 Stage 2 release proposal: BOUND TO R2 (`combined-source`, turn 43, 27 Oct 2026)
 
-**Status: ready to run under the owner's grant; not yet a `combined-source`** (turn 32, 26 Oct; brought to the exact commits in turns 36–38, 27 Oct: **the final server-source is the turn-40 correction, product code `625ad32b`** (the iMac's #977 alias-boundary fix on top of turn 38's `7fee5a87`), after the server round-contract on android's `02a61e7b` passed (#969). After this, the server changes only for a review finding (the iMac's final server review, the ios-review) or one freeze delta from android's candidate). Every step, check, rollback and stop condition is written out (§5–§10). At `server-assemble` it is bound to the exact combined R2:
-- R `9a2ca7cc`;
-- plus the reviewed client candidate, this backend (`server/verse-b6-s2`) and the reviewed iOS source.
+**Status: assembled and ready to run under the owner's written grant. Nothing is deployed or applied.** The migrations, E1, the API deploy and item 14 run only in the owner's direct session under that grant (#134; owner item 18: the grant is given in advance). No agent applies SQL, deploys or changes an environment variable through the relay.
 
-Every hash below is re-read then. Nothing here has been applied, and nothing will be through the relay: the migrations, E1 and the deploy run in the owner's direct session under the owner's written grant (#134; the coordinator's note cites owner item 18 for "ready to run under the grant").
+**The exact source:** `server/verse-b6-s2-r` = R2. The commit is the head of that branch named in the `combined-source` handoff: the turn-43 docs commit on top of merge head `81e8ec3b107e630630a79bca9396bfb703047513`. That docs commit adds only `docs/`.
+
+| Input | Commit | Relay evidence |
+|---|---|---|
+| Base: R (live, installed) | `9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc` | Stage 1 batch-verified; `/health` `deployedSha` = R today (§12) |
+| Reviewed client candidate | `c0d3fcfe87218dab71cf06289ac8adc9772bcf5c` (product `e4666d7c`) | android #1006; iMac client-review **pass** #1010 |
+| Server-source, declared complete | `5f938b1e404fe4aa74aef1602b747cb0bb70eb19` (code `625ad32b`) | server-complete #982; iMac server-review **pass** #983. An ancestor of the candidate: merged with it |
+| iOS source, declared complete | `95ae9d7773d0976f60ff0b2d3794b7c57fe8d3be` (native `3c19c167` = R) | ios-complete #1001; server ios-review **pass** #1000 |
+
+The later branch commits (iOS `cda00e14`/`408f830f`, server `bc19b725`/`3f01cede`/`5f452a8b`) are docs only. They are not merged as inputs; R2's docs commit carries the server's own context, index and ios-review report. Every hash below was re-read at R2 (§12).
 
 ## 0. Owner release decisions (#134, 26 Oct 2026)
 
@@ -23,7 +30,7 @@ The owner's words: "for 1, implement the fix ... at release, implement the chang
 
 | Area | Change since R `9a2ca7cc` | Redeploy? |
 |---|---|---|
-| **API** (`backend-logic/**`, `shared/**`) | yes: Stage 2 server sources (`server/verse-b6-s2`; at code commit `625ad32b` (turn 40), 49 backend source files, 55 test files and 103 `shared/` files differ from R; the five migration files hash as in §2 (re-verified in turn 36, unchanged since)) | **Railway API redeploy** |
+| **API** (`backend-logic/**`, `shared/**`) | **yes, the bytes differ from R `9a2ca7cc`:** R2's `backend-logic` tree `71a52870` (R: `0078060d`) is the server-complete source's. 49 backend source files, 55 test files and 103 `shared/` files differ from R; the five migrations hash as in §2 (re-read at R2). `rora-admin-portal`, `infra`, `scripts` and `supabase` equal R | **Railway API redeploy** |
 | **Database** | **five** migrations (§2), all written and proven on disposable Postgres, **none applied** | applied in the owner's direct session |
 | **Environment** | one operator step (E1, §3) | the operator's |
 | **Website** | none planned. A Vercel deploy only if the owner wants the web client in this release | owner's choice |
@@ -31,7 +38,7 @@ The owner's words: "for 1, implement the fix ... at release, implement the chang
 
 ## 2. Migrations (in this order)
 
-| # | File | sha256 (at this draft) | What | Sensitivity | Proof |
+| # | File (`backend-logic/scripts/sql/`) | sha256 (re-read at R2) | What | Sensitivity | Proof |
 |---|---|---|---|---|---|
 | 1 | `B6S2_2026-10-26_channel_hub_multi_attachment.sql` | `4c0c76cf5704bd20f598ea499d49d3e58fd6294773fc636bcb55f974a12fa777` | W-2: up to five attachments per Channel Hub message (C6-S2-W2) | widens two CHECKs on existing tables (DROP CONSTRAINT + ADD; no data dropped or rewritten); patches two SECURITY DEFINER functions by exact token; adds a nullable column + NULL-safe CHECK + pure helper; adds one function. Pre-approved | disposable PG 47/47, incl. the real admission/supersession/release chain |
 | 2 | `B6S2_2026-10-26_verse_custom_role_identity.sql` | `f0b74f2b882cdaa1be906809c990f0021630a457d856c9d1b9dc53f2d3c82fc1` | Role removal and holder clears in one transaction; the assignment RPC refuses an undefined role (RL001); **an optional compare-and-set on the role list (`p_expected_roles`, SR-ROLES-CAS-01, amended 26 Oct before any application)** | **auth semantics: owner-decided (#134 D1): apply.** Token-patches `mutate_self_verse_membership_v1`; one new SECURITY DEFINER function, `service_role` only. No backfill. Drops only this file's own draft 4-argument overload if a draft was applied (never in production) | disposable PG 22/22; route level R1–R8 |
@@ -158,13 +165,23 @@ Each Stage 2 API change was checked against a client built at **R `9a2ca7cc`**.
 
 **Conclusion:**
 - No dependent control is enabled by this release except through its migration, and every migration precedes the API.
-- W-2's five images stay off until #1's live receipt and a client built after it.
+- W-2's five images stay off until #1's live receipt and a client built after it. **Checked at R2:** `channelHubAttachmentRelease.js` has `maxFiles: 1, receipt: null`, so the R2 phone build sends at most one attachment.
+
+### 5b. The R2 client against the R API (if the API is rolled back after the installs)
+
+Phones install only after deploy-verified, so they normally meet the R2 API. After an API rollback to the P0 target, though, an R2 phone talks to an R-era API. The R2 client then:
+- **Setup:** no `setup_summary` → no "Continue setup" command and no invented number (contract N2, 8/8 at R2). Setup falls back to "The setup total is not available yet."
+- **Your uploads:** no `admission` field → the label comes from `_moderation`, else "Check status unavailable", never "Not accepted" (S2-26 edge cases, turn 34).
+- **Showcase statement:** reads `verse.manifest.builderSurface.tagline`, which R's compiler already emits. The STATEMENT-01 fix holds on R too.
+- **Writes that need a migration or a new route** (multi-attachment, role removal, report decisions, keyed uploads): R's own behaviour, which R already serves to its own client. The R2 client reads typed refusals as "not saved", and 5xx or uncertain answers as "can't confirm", with no blind resend (C6-S2-RS).
+
+**Not separately exercised:** a whole-panel run of the R2 client against an R API. A rollback is the owner's decision; if one is needed, the phone smoke list (§8) is repeated on it.
 
 ## 6. Runbook (at release, in the owner's direct session; stop at any failed check)
 
 1. **P0, read-only:** `/health` `deployedSha` (expect R `9a2ca7cc`); the Railway deployment list; the rollback target. Today that is `9df352ba`, behind `5a09f517`; re-read it here. **Never `446995f5`, `79b56524` or `4d2327da`.**
-2. **Bind:** confirm R2 = the reviewed combined commit. Its `backend-logic` tree equals the server-complete source, and the five migration files hash to §2.
-   - **Legal bindings (both branches change `shared/legal/release.json`):** R2 carries every binding by path. That means android's `rora-frontend/src/verseNav.jsx` → `9e10b7e9…`, plus the server's `backend-logic/verseArch/verseService.js` → `20955d70…` and `verseModel.js` → `40ef8252…` (and every earlier Stage 2 re-bind). Then `node scripts/checkLegalRelease.mjs` on an LF checkout must show only the 4 inherited issues, with `activationAllowed=false`.
+2. **Bind:** confirm R2 = the `combined-source` commit (`git rev-parse origin/server/verse-b6-s2-r`). Its `backend-logic` tree is `71a52870` (the server-complete source's), and the five migration files hash to §2.
+   - **Legal bindings:** R2 carries every binding by path: android's `rora-frontend/src/verseNav.jsx` → `6b64024e…` (the candidate's), and the server's `backend-logic/verseArch/verseService.js` → `20955d70…` and `verseModel.js` → `40ef8252…` (and every earlier Stage 2 re-bind). 349 bindings match the committed LF blobs. `node scripts/checkLegalRelease.mjs` on an LF checkout shows only the 4 inherited issues, with `activationAllowed=false` (checked at R2, §12).
 3. **Owner's written grant** (#134 D1–D3) for the migrations in steps 4–8 and for item 14 in step 10. E1 (step 9) and the deploy (step 10) stay the operator's own actions.
 4. **#1:** pre-check (drift-guard tokens), apply, then the owner-run checks (§2) and a receipt beside the ledger.
 5. **#2:** the same.
@@ -212,8 +229,8 @@ After each in-place install, with the account preserved and **no save, send, inv
 5. Resources lists items, and the owner's own uploads section shows a state.
 6. Members, Roles and Reports load for the owner.
 7. On Hub, Content and identity opens **without** the keyboard.
-8. On Showcase, the panel shows "Wall identity" and "Works, series and featured" (after item 14).
-9. Setup shows a true remaining count (after android's increment 4).
+8. On Showcase, the panel shows "Wall identity" and "Works, series and featured" (after item 14). The statement editor opens **showing the current statement** (CP09-IOS-STATEMENT-01), and Save stays disabled until it is edited. Close it without saving.
+9. Setup (owner) shows a true remaining count, or no count when the server has none.
 10. Exit Verse is last and works.
 
 A failing smoke item becomes a `release-findings` entry for its owner. It is not fixed on the real account.
@@ -234,12 +251,86 @@ After deploy-verified and both install receipts:
 
 Acceptance (B6-2.14) is the owner's alone.
 
-## 11. Still to settle before `server-assemble`
+## 11. Assembly (turn 43): how R2 was built
 
-- **Inputs:**
-  - the reviewed client candidate: after round `02a61e7b` (server round-contract pass #969; LEGAL-EOL, CURATOR-01, HUB-SCROLL-01 and TABLE-01 fixed), carrying the client-only P2s CP09-SETUP-BACK-01 and CP09-A16-REPORT-SAFEAREA-01, plus one freeze delta only if a fix moves a frozen body;
-  - the iOS source and `ios-complete`;
-  - my final server-source (turn 40; code `625ad32b`) and `server-complete` on it (statement: `stage2/server/server-complete-statement.md`);
-  - the iMac's one cumulative server review, covering S2-25 to S2-28 (#943).
-- **Decided:** ~~Owner decisions~~ **made (#134, §0).** The CP-04 and CP-07 declarations are applied in the source (S2-17, S2-25).
-- **Re-read at P0:** the rollback target; the live function bodies for the drift guards (#2, #3, #4).
+1. `server/verse-b6-s2-r` was created from R `9a2ca7cc`.
+2. `1abc57af` (`--no-ff`) merges the reviewed client candidate `c0d3fcfe`. It already contains the server-source `5f938b1e`, so a separate server merge would be empty.
+3. `81e8ec3b` (`--no-ff`) merges the iOS source `95ae9d77`, which changes only docs against R. Three add/add conflicts, all in android's proof tables, were resolved without dropping either side:
+   - **cp05 and cp0607:** the candidate's version, which already holds every iOS-column cell of the iOS copy (53/53 and 74/74 rows checked);
+   - **cp04:** the candidate's 40 rows and 11 columns, unchanged, plus the iMac's "iOS independent review" column (40/40 rows matched by setting), its column note and its iOS limits paragraph.
+
+   `index.md` merged automatically, with both sections kept.
+4. The turn-43 docs commit adds:
+   - this proposal;
+   - the evidence log;
+   - the server's index section, context file and `ios-review-95ae9d77.md`.
+
+No product file was edited.
+
+## 12. Assembly checks at R2 (`stage2/evidence/s2-r2-turn43-assembly.txt`)
+
+| Check | Result |
+|---|---|
+| **Trees** | `backend-logic` `71a52870` = the server-source's and the candidate's. `shared` `b3dabd61`, `shared/contracts` `03da7ca8` and `rora-frontend` `44784093` (`src` `48b4a8a6`) = the candidate's. `rora-frontend/ios` `3c19c167` and `android` `406850ec` = the candidate's, the iOS source's and R's. Admin portal, infra, scripts and supabase = R. **0 non-docs paths differ from the candidate**; every iOS docs path equals the iOS source except the four above |
+| **Migrations** | the ten files hash exactly as in §2 |
+| **Legal** | 349 bindings = the committed LF blobs (0 mismatches); verseNav `6b64024e`, verseService `20955d70`, verseModel `40ef8252`; `checkLegalRelease`: the 4 inherited issues (`release_prerequisites_unresolved`, `terms_selection_mismatch`, `privacy_selection_mismatch`, `release_evidence_incomplete`); `activationAllowed=false`; `legalArtifactGuard` 2/2 |
+| **Client build check** (`check_go client-build-check`: go; nothing committed) | prebuild: isolation 17 files clean, operations **18/18**, **freeze 9813/9813**; Vite built; private-data-plane bundle assertion passed (69 assets, 0 forbidden) |
+| **Backend vitest** (placeholder env) | **2924/2931.** The 6 inherited failures (essentialScheduler, privacyResponse, privilegeStress ×2, runtimeControlsRealtime ×2), plus **1 new against my turn-40 run: SR-TEST-WALLCOUNT-01** (below). No other change |
+| **Source contracts on R2** | Execution 150/150, Phase 4 18/18, Phase 6 39/39, authority parity 7/7, authority contract 51/51, Phase 8 408/408, Interpretation 36/36, setup summary 8/8; Resources 129/131 (inherited) |
+| **Production, read-only** | `/health`: `status ok`, `deployedSha` `9a2ca7cc…` (R). Nothing applied, deployed or changed; no database read |
+
+**SR-TEST-WALLCOUNT-01 (P3, server, test only; proposed deferred-with-disposition). Not a pass:**
+- **What fails:** `backend-logic/tests/verseB6CommandPanelOps.test.mjs:199` pins at least 7 `WALL(…)` actions in the client's Showcase provider. R2 has 6.
+- **Why:** `add-material` left the wall set in android's CP-05 round `de849ad1` (LG-S-res-12). It now opens the panel's Resources create flow (`OPEN_COMMAND_PANEL`, `resourceAction: "create"`).
+- **The invariant still holds:** each of the 6 remaining actions has its host case at R2.
+- **Why it surfaced only now:** it fails on every combined tree since `de849ad1`; my earlier whole-suite runs used R's client.
+- **Fix:** the count pin, on the server branch, in the next server work. It changes no runtime byte and is not a release blocker.
+
+## 13. Dispositions carried into the release (coordinator, turn 43)
+
+| ID | Severity, owner | Disposition |
+|---|---|---|
+| CP09-IOS-SEARCH-FOCUS-01 | P2, android (client) | Next presentation work. A cleared search remounts Overview, which takes focus from the field. The code is unchanged since `ce76bc7f` |
+| CP09-IOS-LIGHT-ACTION-01 | P2, android (client) | Next presentation work. The statement Save glyph is dark on White Cube's dark button (`verse-showcase.css:913`). It is an existing light-preset polarity gap |
+| SR-ADMINCONFIG-FROZEN-ECHO-01 | P3, server | Deferred-with-disposition. The `PATCH /admin/config` response echoes the frozen `builder_config` on canonical Verses. The client reads `compiled_payload.manifest.builderSurface` or a fresh entry (reviewed in #1010). Changing the echo would be a contract change after server-complete |
+| SR-TEST-WALLCOUNT-01 | P3, server (test) | §12 |
+| The server-complete statement §2 | various | G11, G13–G22, SR-ORPHAN-VIS-01, CP06-INFO-LEGACY-01 and CP06-ATTN-REVIEWONLY-01 stay deferred-with-disposition, unchanged |
+
+**UNVERIFIED for the owner: the 18 P½ rows** of android's 142-row table. Each keeps its exact reason in `stage2/android/client-candidate-proof.md`; none is promoted:
+- 8 role revision (concurrent second-device save);
+- 39 check/retry of the same report decision (second device; needs #4);
+- 46 open link (external browser return);
+- 47 open stored file (private viewer);
+- 54 managed images (owning-feature replacement end to end);
+- 67 Design Studio (full legacy/V1/V2 apply/reset);
+- 68 legacy customize/reset;
+- 81 old unkeyed pending addition;
+- 85 lost Leave;
+- 98 Quick create;
+- 103 Channel activity;
+- 110 your Verse profile/access;
+- 111 Reader publish (successful publication);
+- 115 curator name/bio/image (image approval);
+- 133 Showcase new work;
+- 135 Showcase work title/statement/details per field;
+- 139 Showcase share wall;
+- 140 Showcase report/moderation (cross-tier journey).
+
+Also unverified (iMac #1010):
+- every field, layout and tier permutation;
+- auditory VoiceOver;
+- uncoached usability.
+
+**Re-read at P0:** the rollback target; the live function bodies for the drift guards (#2, #3, #4).
+
+## 14. Register states proposed (canonical IDs)
+
+| ID | Proposed |
+|---|---|
+| B6-2.13, CP-10 | R2 assembled and checked; the release waits for the owner's grant (dependency-live comes after the receipts) |
+| CP09-IOS-STATEMENT-01 | source-fixed → **reviewed** (#1010; installed-fixture on the iPhone, row 134); dependency-live/installed after the release installs |
+| CP09-ABOUT-ACCESS-LABEL-01 | **reviewed** (#1010) |
+| CP09-IOS-SEARCH-FOCUS-01, CP09-IOS-LIGHT-ACTION-01 | **reported (P2)**, placed in android's next presentation work |
+| SR-ADMINCONFIG-FROZEN-ECHO-01, SR-TEST-WALLCOUNT-01 | **deferred-with-disposition (P3)** |
+| SR-CHANNEL-KIND-01 | **reviewed** (#983); dependency-live after the API deploy |
+| Owner acceptance B6-2.14 | the owner's alone; not claimed |

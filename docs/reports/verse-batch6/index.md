@@ -196,11 +196,24 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - PW 109/109; the published code gives 106/109.
   - S2-29; legal re-bound.
   - Report `stage2/server/cp-r2-turn40.md`.
+- **Revision 2, turn 42** (2026-10-27): **ios-review pass on the final ios-source `95ae9d77`.**
+  - The native tree `3c19c167` equals the client.
+  - Attributions are correct.
+  - The 7-day draft TTL is unchanged since R.
+  - CP09-IOS-STATEMENT-01 server reading: no read lag. The real entry has no `verse.builder_config`, so the editor opens blank and Save clears the statement (P1 proposed, android; fix sources named).
+  - Report `stage2/server/ios-review-95ae9d77.md`.
+- **Revision 2, turn 43** (2026-10-27, `server-assemble`): **R2 ASSEMBLED** on `server/verse-b6-s2-r` (from R `9a2ca7cc`).
+  - Inputs: client `c0d3fcfe` (#1006, review #1010), containing the server-source `5f938b1e` (#982/#983); iOS `95ae9d77` (#1001/#1000). Merge head `81e8ec3b`.
+  - Every tree equals its reviewed input. 349 legal bindings match; checkLegalRelease shows the 4 inherited issues; `activationAllowed=false`.
+  - Build check: freeze 9813/9813, Vite.
+  - Vitest 2924/2931: 6 inherited failures plus SR-TEST-WALLCOUNT-01 (P3, an obsolete test pin, not a pass).
+  - Release proposal bound to R2: `stage2/release-proposal-stage2.md`. Evidence: `stage2/evidence/s2-r2-turn43-assembly.txt`.
+  - Nothing deployed or applied.
 - **Next:**
-  1. Android's client-candidate.
-  2. The final server-source (SR-CHANNEL-KIND-01), then server-complete.
-  3. The iMac's cumulative review.
-  4. Assembly.
+  1. The owner's grant in a direct server session (migrations #1–#5, E1, the API deploy, item 14), then Backend live.
+  2. `server-verify-deploy` (read-only).
+  3. Both phones' in-place installs.
+  4. STANDBY: no batch-verified (#135).
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).

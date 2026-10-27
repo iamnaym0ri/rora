@@ -4,17 +4,21 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 
 ## 1. RESUME HERE (rewritten every turn)
 
-- **Last turn:** t40 `server-address-review` (27 Oct, iMac #977): **the final server-source corrected**, code `625ad32b`. SR-CHANNEL-KIND-01 alias boundary fixed with one resolver per field; PW 109/109 (published code 106/109). Report `stage2/server/cp-r2-turn40.md`.
+- **WORKTREE IS NOW ON `server/verse-b6-s2-r` (R2).** Stage 2 work branch `server/verse-b6-s2` stays at `5f452a8b`. Continue release work on R2, as Stage 1 did on `server/verse-b6-r`.
+- **Last turn:** t43 `server-assemble` (27 Oct): **R2 assembled** from R `9a2ca7cc`: client `c0d3fcfe` (#1006/#1010, contains server `5f938b1e`), iOS `95ae9d77` (#1001/#1000); merge head `81e8ec3b`. Trees equal inputs; legal 349, 4 inherited; build 9813/9813; vitest 2924/2931 (6 inherited + SR-TEST-WALLCOUNT-01). `combined-source` published with the release proposal (`stage2/release-proposal-stage2.md` §11–§14).
 - **Next:**
-  1. the iMac re-reviews only this delta;
-  2. then re-declare `server-complete` on this source;
-  3. ios-review; a freeze delta only if android's candidate moves a frozen body;
-  4. `server-assemble`, carrying both legal bindings by path: android verseNav `9e10b7e9`; mine verseService `20955d70`, verseModel `40ef8252`.
-- **Open:** android P2s CP09-SETUP-BACK-01, CP09-A16-REPORT-SAFEAREA-01; deferred items (statement §2). **Blockers:** none.
+  1. The owner's grant runs in a direct session (#1–#5, E1, deploy, item 14), then Backend live.
+  2. `server-verify-deploy`: read-only, by the §7 checks; `/health` `deployedSha` = R2.
+  3. Both phones install; then STANDBY, with no batch-verified (#135).
+- **Open:**
+  - SR-TEST-WALLCOUNT-01: a P3 test pin at `verseB6CommandPanelOps.test.mjs:199` (≥7 → 6, since `add-material` left WALL in `de849ad1`); fix it on the server branch later.
+  - SR-ADMINCONFIG-FROZEN-ECHO-01 (P3, deferred).
+  - The 18 P½ rows are UNVERIFIED.
+  **Blockers:** none.
 
 ## 2. READ FIRST
 
-1. `docs/reports/verse-batch6/stage2/server/`: `cp-r2-turn40.md`, `cp-r2-turn38.md`, `round-contract-02a61e7b.md`, `server-complete-statement.md`, `cp-r2-turn36.md`, `round-contract-cp0607-ac94b2eb.md`, `cp09-proof-table.md`, `cp-r2-turn34.md`, `cp-r2-turn33.md`, `cp-r2-turn32.md`, `cp09-population-inventory.md`, `round-contract-cp05-755fc050.md`, `cp-r2-turn30.md`, `cp-r2-turn29.md`, `cp0607-contract-map.md`, `cp-r2-turn28.md`, `cp-r2-turn27.md`, `cp-r2-turn26.md`, `cp05-contract-map.md`, `cp-r2-turn25.md`, `round-contract-cp04-3c2f9194.md` (t24), `cp-r2-turn23` … `-turn1` (newest first; t1: CP-03 guard, live reads §6), the round-contracts `s2-16-cc688ebc` (t18), `inc1s2-33f64105` (t16), `inc1-4c74528c` (t9), `cp09-write-proof-inventory.md`, `stage2/release-proposal-stage2.md` (runbook, t32), `cp-live-facts.md` (O16), `migrations-stage2.md`.
+1. `docs/reports/verse-batch6/stage2/`: `release-proposal-stage2.md` (R2-bound runbook), `evidence/s2-r2-turn43-assembly.txt`; `server/`: `ios-review-95ae9d77.md`, `cp-r2-turn40.md` … `cp-r2-turn1.md` (newest first), `server-complete-statement.md`, round-contracts, `cp09-proof-table.md`, `cp09-population-inventory.md`, `cp-live-facts.md` (O16), `migrations-stage2.md`.
 2. `docs/reports/verse-batch6/stage2/server/cp-facts-code.md`: the S-item answers.
 3. `docs/reports/verse-batch6/contracts.md`: section C6-S2 (bundle v1, GOV-* incl. INVITES/HISTORY, ACT, RES-*, W2) and the revision log (S2-29).
 4. The canonical register: `docs/reports/verse-batch6/stage2/command-panel-register.md` on `origin/android/verse-b6-s2` (`28178d0a` at intake). The logic investigation is `command-panel-investigation-logic.md` there (§2.3 the five mechanisms, §5 S-items, §6.2 O-decisions, §7 W-items).
@@ -51,7 +55,7 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **Membership metadata** (custom_role, owner notes): read only with `includeMetadata`; never serialize.
 - **Route-level pg proofs:** `tests/verseB6S2CommandPanelWritesPgProof.mjs` points `shared/db.js` `supabase.from`/`rpc` at `pgRestSubset` and calls each route's last handler (`router.stack` → `route.stack.at(-1).handle`) with a fixed `req.user`. `pgRestSubset` now does `not.in`, JSON-path `not.is.null`, `range`, many-to-one embeds via the FK, and PostgREST rpc shapes (jsonb args as JSON). Main's card loader (`or()` seat filters) is outside it.
 - **Never run** `verseInviteLinks.pgproof.mjs` / `verseInviteRoleAuthority.pgproof.mjs` (LIVE DB).
-- **Report decisions (t15):** `patchReport` → `decide_verse_moderation_report_v1` (migration #4). In-memory doubles need `tests/helpers/reportDecisionRpc.mjs` (`withReportDecisionRpc(db)`, or `reportDecisionHandler` in memoryTables `rpc`); PG proofs must load #4. `verse_moderation_actions` is append-only for service_role (2026-07-18 closure): never plan a delete there. Pause a write inside a transaction with a test trigger + advisory lock, poll `pg_stat_activity` wait events.
+- **Report decisions (t15):** `patchReport` → `decide_verse_moderation_report_v1` (migration #4). In-memory doubles need `tests/helpers/reportDecisionRpc.mjs`; PG proofs load #4. `verse_moderation_actions` is append-only for service_role.
 - **Admission chain:** `channelHubMultiAttachmentPgProof.mjs` `fnOf()`. O16 method: `stage2/evidence/o16/ro-client.mjs`. **Upload → live:** `verseB6S2DesignVisualUploadPgProof.mjs` (storage double, worker, real drainer). Config images are stored canonical: every read must project.
 - **Account purge:** every new FK to `rora` needs an `accountDeletion.js` entry (proof `verseB6S2AccountPurgePgProof`).
 - **Round-contract reviews:** the client-only delta, durable client state (`useCommandOperation` rows have no TTL), fixture bytes, android's captures. Desk-check client code by running its pure modules (`resourceRecovery.js`, `commandOutcome.js`) against my fixtures (`evidence/s2-r2-turn28-probe.mjs`).
@@ -60,18 +64,21 @@ Machine rora-Server (Ubuntu WSL2). Worktree `/home/iamnaym0ri/projects/rora-main
 - **`pgRestSubset`:** upsert needs `onConflict`; arrays into json columns go as JSON. Check a proof has no DATABASE_URL/dotenv before running it.
 - **Fixtures from pg proofs:** capture handler answers, scrub times/uuids/trace ids/media references, compare on every run (LF, UF); run twice to prove stability.
 - **Evidence files are append-only logs** (`s2-cp09-panel-writes-pgproof.txt` etc.): append a dated run block, never overwrite.
-- **Recovery (C6-S2-RES-OPS):** a replay or read describes the whole command; current authority is checked at read time; held bytes are re-checked from storage (`readResourceObject`), never from the resend. C6-S2-RS reads 410 as uncertain, so a definite refusal is 409. The verifier env in tests is `RORA_VERIFIER_KEY_ACTIVE=<kid>` with `RORA_VERIFIER_KEY_<KID>`=base64(32 bytes). Since `6beda348`, the client's axios adds `Idempotency-Key` to every FormData request (`client-…` without randomUUID), so a new keyed route must ignore non-UUID keys, and the migration must precede the API.
+- **Recovery (C6-S2-RES-OPS):** a replay or read describes the whole command; authority re-checked at read time; held bytes re-checked from storage. C6-S2-RS reads 410 as uncertain, so a definite refusal is 409. The client's axios keys every FormData request (`client-…`), so keyed routes ignore non-UUID keys and the migration precedes the API.
 - **Catalog change:** sweep every node contract that reads the catalog vs the base (`evidence/s2-r2-turn29-tests.txt` §5); a first-failure stop can hide a count pin (Phase 4).
 - **Item 14 proof:** `verseB6S2Item14RefreshPgProof.mjs` runs the real script as a child (`DATABASE_URL` = embedded PG `?sslmode=disable`, `DOTENV_CONFIG_PATH=/nonexistent`). R's projection comes from `git archive 9a2ca7cc backend-logic/package.json backend-logic/verseArch`. Compare jsonb with `semanticDiffPaths` (key order). Stored drift is carried, not caught; the stamp check is the live abort.
 - **Freeze vs a client that reads `setup_summary`:** the generator context must mirror the server's wire (`setupState()` in `contexts.mjs`, owner only). `pgRestSubset` has no `or()` (search and keyset paging): paging proofs need a harness extension first.
+- **Canonical Verses:** the owner surface is `compiled_payload.manifest.builderSurface`; `verses.builder_config` is frozen, and entry `verse` has no `builder_config` (t42).
 - **Legal bindings hash LF bytes** (`git show <c>:<path> | sha256sum`); a CRLF working copy gives a false pass (t35).
 - **The logger's privacy serializer drops `err.message`** (frames only): a CLI must print its own reason (`RefreshAbort`).
+- **Assembly (t43):** android's proof tables were add/add with the iMac copies; resolve by rows (`/tmp/b6-cmp/rowcmp.py` idea): keep the candidate's cells and add any iMac column. Run the WHOLE vitest on the combined tree; tests reading client files may only fail there.
 - **Lessons:** verify premises in source; base comparison for every claim; after a catalog change, run every count-pinning contract.
 
 ## 4. TURN LOG
 
-- 10-20 to 10-22 Stage 1 (VERSE-B6): sets 1–21, assembly, deploy verification, final report; batch-verified for R `9a2ca7cc`.
-- 10-22 to 10-26 r2 t1–t31: facts, CP-03 guard, contract bundle, CP-04/05/06 server halves, migrations #2/#4/#5, PW and RI proofs, sources `e0854ff5`, `ca65adb0`, `511c70a0`, round-contracts through `755fc050`.
-- 10-27 r2 t32–t35: runbook, item-14 D; source `2a31e55e`; CP-09 table; round-contract `ac94b2eb` pass (LEGAL-EOL P2); G23 D.
-- 10-27 r2 t36–t38: final source prepared, round-contract `02a61e7b` pass, then THE FINAL server-source (code `7fee5a87`).
-- 10-27 r2 t39–t40: server-complete on `7c4e6cc4`; iMac #977 alias P2, final source corrected (`625ad32b`).
+- 10-20 to 10-22 Stage 1: batch-verified for R `9a2ca7cc`.
+- 10-22 to 10-26 r2 t1–t31: facts, CP-03, contracts, CP-04/05/06 server halves, migrations #2/#4/#5, PW/RI proofs, sources to `511c70a0`, round-contracts to `755fc050`.
+- 10-27 r2 t32–t38: runbook, item 14 D, source `2a31e55e`, CP-09 table, round-contracts `ac94b2eb`/`02a61e7b`, final source `7c4e6cc4`.
+- 10-27 r2 t39–t41: server-complete; iMac #977 alias fix (`625ad32b`); re-declared on `5f938b1e`.
+- 10-27 r2 t42: ios-review pass `95ae9d77`; STATEMENT-01 server reading (P1 proposed).
+- 10-27 r2 t43: R2 assembled on `server/verse-b6-s2-r`; combined-source + release proposal; SR-TEST-WALLCOUNT-01.

@@ -1,0 +1,88 @@
+VERSE-B6S2 r2 turn 43, server-assemble (exec server-mvqzkwl5-ys2ic), 2026-10-27
+Branch server/verse-b6-s2-r from R 9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc
+Merges: 1abc57af (client candidate c0d3fcfe87218dab71cf06289ac8adc9772bcf5c, contains server-source 5f938b1e404fe4aa74aef1602b747cb0bb70eb19), 81e8ec3b (ios-source 95ae9d7773d0976f60ff0b2d3794b7c57fe8d3be)
+R2 merge head 81e8ec3b107e630630a79bca9396bfb703047513 (the docs commit above it adds only docs/)
+
+== 1. Trees (R2 merge head vs inputs)
+backend-logic          R2=71a52870 C=71a52870 S=71a52870 I=0078060d R=0078060d
+shared                 R2=b3dabd61 C=b3dabd61 S=f4aed06c I=8c620c04 R=8c620c04
+shared/contracts       R2=03da7ca8 C=03da7ca8 S=03da7ca8 I=- R=-
+shared/legal           R2=d3696131 C=d3696131 S=c87fd576 I=3a4733a7 R=3a4733a7
+rora-frontend          R2=44784093 C=44784093 S=c2025627 I=c2025627 R=c2025627
+rora-frontend/src      R2=48b4a8a6 C=48b4a8a6 S=cff5e2ae I=cff5e2ae R=cff5e2ae
+rora-frontend/ios      R2=3c19c167 C=3c19c167 S=3c19c167 I=3c19c167 R=3c19c167
+rora-frontend/android  R2=406850ec C=406850ec S=406850ec I=406850ec R=406850ec
+rora-admin-portal      R2=32ac791c C=32ac791c S=32ac791c I=32ac791c R=32ac791c
+infra                  R2=05c948f4 C=05c948f4 S=05c948f4 I=05c948f4 R=05c948f4
+scripts                R2=a71ff3ab C=a71ff3ab S=a71ff3ab I=a71ff3ab R=a71ff3ab
+supabase               R2=6b9d0fe6 C=6b9d0fe6 S=6b9d0fe6 I=6b9d0fe6 R=6b9d0fe6
+non-docs paths differing from the candidate: 0
+non-docs paths differing from the server-source: client only (257 rora-frontend, 1 other = shared/legal/release.json verseNav re-bind)
+iOS-side docs paths not byte-equal to the ios-source: docs/reports/verse-batch6/index.md docs/reports/verse-batch6/stage2/android/cp04-setting-proof-table.md docs/reports/verse-batch6/stage2/android/cp05-setting-proof-table.md docs/reports/verse-batch6/stage2/android/cp0607-setting-proof-table.md 
+  (index.md: auto-merged, both sections kept; cp05/cp0607: candidate version, holds every iOS cell 53/53, 74/74; cp04: union, 40/40 rows + iMac column)
+backend-logic vs R: 49 non-test, 55 test; shared vs R: 103
+
+== 2. Migrations at R2 (sha256 of the committed blobs)
+043f8a55b0f43985ff0f311e3fd556c4d79bb067fc18facbb4e9c9e05da9324d  backend-logic/scripts/sql/B6S2_2026-10-26_account_purge_verse_member_records.rollback.sql
+e2fd9245064ce7e200031b2dfcefd51608fdfc60674b52542ca8f717608ddd9d  backend-logic/scripts/sql/B6S2_2026-10-26_account_purge_verse_member_records.sql
+69d4f820e05aa205aa63bb53df70d4d32078bb2372de7fc9dc594b328db3ca6e  backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.rollback.sql
+4c0c76cf5704bd20f598ea499d49d3e58fd6294773fc636bcb55f974a12fa777  backend-logic/scripts/sql/B6S2_2026-10-26_channel_hub_multi_attachment.sql
+4ab007f467d1038e073728a0b9ad24c8cc5624d30b96b7ac9e4617bae6b566bd  backend-logic/scripts/sql/B6S2_2026-10-26_moderation_report_decision.rollback.sql
+feaa1fa994f119a6e8d9a94e3a9152941741d222b49d74b3fef5deaec4208991  backend-logic/scripts/sql/B6S2_2026-10-26_moderation_report_decision.sql
+efa74cbafbca9c59178f544b5923bc28ae16a98eba00bc31fa63a0c399df0306  backend-logic/scripts/sql/B6S2_2026-10-26_verse_custom_role_identity.rollback.sql
+f0b74f2b882cdaa1be906809c990f0021630a457d856c9d1b9dc53f2d3c82fc1  backend-logic/scripts/sql/B6S2_2026-10-26_verse_custom_role_identity.sql
+ae7d54364fd288d7643fd936c3871ed12072d0aca682b78501d91181e5414e78  backend-logic/scripts/sql/B6S2_2026-10-26_verse_resource_operation_identity.rollback.sql
+7d5509f1cf731b889699e2fc8c42dcff963252581b44cce904e9074ea9b40aff  backend-logic/scripts/sql/B6S2_2026-10-26_verse_resource_operation_identity.sql
+
+== 3. Legal
+release.json: 349 bindings, 0 mismatches against the committed LF blobs; activationAllowed=false
+verseNav.jsx 6b64024e (client), verseService.js 20955d70, verseModel.js 40ef8252 (server); eol i/lf w/lf
+node scripts/checkLegalRelease.mjs (exit 1, inherited):
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+
+== 4. Client build check (check_go client-build-check: go) — rora-frontend npm run build; nothing committed
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+✓ built in 13.26s
+Private-data-plane bundle assertion passed: 69 text assets, 8367891 bytes, 0 forbidden findings.
+exit 0
+
+== 5. Backend vitest (placeholder env SUPABASE_URL=http://127.0.0.1:9)
+turn 40 (server branch, R client): 2925 / 2931 failed files 58
+R2: 2924 / 2931 failed files 59
+failed tests at R2:
+   tests/essentialScheduler.test.mjs :: durable leases, scheduled ticks, failure retry and restart operate with legal activation false
+   tests/privacyResponse.test.mjs :: refuses a shared directory, symlink and excessive retention
+   tests/privilegeStress.test.mjs :: privileged route stress harness step-up fallback pressure records success and failure run lifecycles
+   tests/privilegeStress.test.mjs :: privileged route stress harness targeted session revocation pressure invalidates only selected sessions
+   tests/runtimeControlsRealtime.test.mjs :: runtime admin controls apply from database on the next operation account bans are enforced on the next authenticated platform request
+   tests/runtimeControlsRealtime.test.mjs :: runtime admin controls apply from database on the next operation account suspensions are enforced on the next authenticated platform request
+   tests/verseB6CommandPanelOps.test.mjs :: M1: every row in the C6-CMD maps reaches a handler every Showcase panel action has a case in the wall host
+new vs turn 40: ['tests/verseB6CommandPanelOps.test.mjs :: M1: every row in the C6-CMD maps reaches a handler every Showcase panel action has a case in the wall host']
+gone vs turn 40: []
+Classification of the new one (SR-TEST-WALLCOUNT-01, P3, obsolete assertion, NOT a pass):
+  tests/verseB6CommandPanelOps.test.mjs:199 pins >=7 WALL(...) actions in the client's showcaseCommands.js.
+  R: WALL("new-work" WALL("edit-statement" WALL("open-works" WALL("open-sets" WALL("open-materials" WALL("add-material" WALL("share-wall" 
+  R2: WALL("new-work" WALL("edit-statement" WALL("open-works" WALL("open-sets" WALL("open-materials" WALL("share-wall" 
+  add-material left the wall set in android de849ad1 (CP-05, LG-S-res-12): it now opens the panel's Resources create flow (OPEN_COMMAND_PANEL, resourceAction create).
+  The test's invariant (each WALL action has a host case) holds for all 6 at R2: new-work ok; edit-statement ok; open-works ok; open-sets ok; open-materials ok; share-wall ok; 
+  Fails on every combined tree since de849ad1; my earlier whole-suite runs used R's client. Fix = the pin, on the server branch, later (test-only, no runtime byte).
+
+== 6. Source contracts reading client files (R2 tree)
+[exit 0] tests/commandPanelExecution.contract.mjs :: Command Panel execution contract (Phase 0) — 150/150 passed
+[exit 0] tests/commandPanelPhase4.contract.mjs :: Command Panel Phase 4 contract — 18/18 checks passed
+[exit 0] tests/commandPanelPhase6.contract.mjs :: Command Panel Phase 6 contract — 39/39 passed
+[exit 0] tests/verseAuthorityParity.mjs :: Verse authority client/server parity — 7/7 checks, 61440 paired assertions over 1280 actors
+[exit 0] tests/verseAuthorityContract.mjs :: Verse authority contract (Phase 1) — 51/51 passed
+[exit 0] tests/commandPanelPhase8.contract.mjs :: Command Panel Phase 8 contract — 408/408 passed
+[exit 0] tests/interpretationLayerContract.mjs :: Interpretation layer (Phase 5d) — 36/36 passed
+[exit 0] tests/commandPanelSetupSummary.contract.mjs :: Setup summary contract (client provider × server serializer): 8/8 passed
+[exit 1] tests/verseResourcesContract.mjs :: Verse Resources R1 core-backend contract — 129/131 passed
+[node --test] tests/legalArtifactGuard.test.mjs :: # pass 2 # fail 0 
+Resources 129/131 is the inherited baseline (brief §4).
+
+== 7. Production, read-only
+GET https://api.rorasocial.com/health -> status ok deployedSha 9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc
+W-2 dependent control at R2: rora-frontend/src/main/messages/lib/channelHubAttachmentRelease.js maxFiles: maxFiles: 1
+Nothing applied, deployed or changed in production. No database read.
