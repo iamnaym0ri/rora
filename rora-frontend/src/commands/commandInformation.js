@@ -11,6 +11,12 @@ export function currentMetricRows(telemetry) {
   return (Array.isArray(telemetry?.rows) ? telemetry.rows : []).filter(row => row.bucket?.kind === 'current' && !row.sliced);
 }
 
+// Use the declared operation, keeping the panel independent of recipe IDs.
+export function quickCreateCommands(commands = []) {
+  return commands.filter(row => row.enabled && (row.payload?.action === 'new-work'
+    || ['OPEN_CHATROOM_CREATE_SHEET', 'OPEN_CHANNEL_CREATE_SHEET'].includes(row.intent)));
+}
+
 export function attentionItems({ telemetry, actor, recipeState, sections = [] }) {
   const rows = currentMetricRows(telemetry);
   const items = [];

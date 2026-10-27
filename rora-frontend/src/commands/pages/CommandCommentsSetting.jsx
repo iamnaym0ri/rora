@@ -25,6 +25,8 @@ export default function CommandCommentsSetting() {
     if (!operation.live()) return;
     if (pending && latest?.commentsMembersOnly === pending.body.commentsMembersOnly) {
       await operation.settle();
+      refreshVerseEngagement(verseId);
+      window.dispatchEvent(new CustomEvent('rora:verse-settings-updated', { detail: verseId }));
       setNotice('Confirmed from the current setting.');
     } else if (pending) setNotice('The update cannot be confirmed. It has not been sent again.');
   };

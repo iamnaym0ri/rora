@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sourceFunction, stateStore, operationHarness } from './cpSourceHarness.mjs';
-import { setupSummary, currentMetricRows, attentionItems, informationSections, verseDescription, auditDisplay } from '../../src/commands/commandInformation.js';
+import { setupSummary, currentMetricRows, attentionItems, informationSections, verseDescription, auditDisplay, quickCreateCommands } from '../../src/commands/commandInformation.js';
 import { resolveVerseActor, VERSE_CAPABILITY } from '../../src/commands/verseAuthority.js';
 import { getVerseCommands } from '../../src/commands/commandRegistry.js';
 import { buildCommands as runtimeCommands } from '../../src/commands/providers/runtimeCommands.js';
@@ -59,6 +59,10 @@ for (const recipe of Object.keys(payloads)) {
     const rows = getVerseCommands({ manifest, viewerUserId: 30, ownerUserId: 30, verseId: 71, membership: { role: 'owner', status: 'active' }, recipeState: { setup_summary: summary } });
     assert.equal(rows.find(row => row.id === 'verse:info').payload.initialSection, 'about');
     assert.ok(rows.find(row => row.id === 'runtime:setup-progress'));
+    const quick = quickCreateCommands(rows);
+    assert.deepEqual(quick.map(row => row.id), rows.filter(row => row.enabled && ['reader:new-work', 'showcase:new-work', 'owner:create-room', 'owner:create-channel'].includes(row.id)).map(row => row.id));
+    assert.ok(quick.length > 0);
+    assert.equal(quickCreateCommands(quick.map(row => ({ ...row, enabled: false }))).length, 0);
   });
 }
 test('Verse info opens About in the current panel', () => { const command = globalCommands()[0]; assert.equal(command.intent, 'OPEN_COMMAND_PANEL'); assert.deepEqual(command.payload, { initialSection: 'about' }); });
@@ -95,4 +99,20 @@ for (const failure of [null, 403, 503]) test(`Main comment adapter ${failure || 
   assert.equal(Boolean(op.current()), failure === 503);
   if (failure === 403) assert.match(store.state.notice, /not changed/);
   if (!failure) { assert.ok(calls.includes('read')); assert.ok(calls.includes('invalidate')); }
+});
+
+for (const confirmed of [true, false]) test(`Main comment recovery ${confirmed ? 'confirmed' : 'unknown'} refreshes dependents only after confirmation, without resend`, async () => {
+  const op = operationHarness(), calls = [], store = stateStore();
+  await op.begin({ body: { commentsMembersOnly: true } });
+  const check = sourceFunction('commands/pages/CommandCommentsSetting.jsx', 'check', {
+    operation: op, verseId: 71,
+    read: { load: async () => { calls.push('GET'); return confirmed ? { commentsMembersOnly: true } : null; } },
+    refreshVerseEngagement: id => calls.push(['invalidate', id]),
+    window: { dispatchEvent: event => calls.push(event.type) },
+    CustomEvent: class { constructor(type) { this.type = type; } }, setNotice: store.set('notice'),
+  });
+  await check();
+  assert.deepEqual(calls, confirmed ? ['GET', ['invalidate', 71], 'rora:verse-settings-updated'] : ['GET']);
+  assert.equal(Boolean(op.current()), !confirmed);
+  assert.match(store.state.notice, confirmed ? /Confirmed/ : /cannot be confirmed/);
 });

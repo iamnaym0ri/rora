@@ -20,7 +20,7 @@ import {
 import CommandPanelWindowPicker from "./commandPanelWindowPicker.jsx";
 
 import { can, VERSE_CAPABILITY } from '../../commands/verseAuthority.js';
-import { attentionItems, auditDisplay } from '../../commands/commandInformation.js';
+import { attentionItems, auditDisplay, quickCreateCommands } from '../../commands/commandInformation.js';
 import useCommandRead from '../../commands/pages/useCommandRead.js';
 import { useCommandPageBack } from '../../commands/pages/commandPageGuard.js';
 import { CommandTaskPage, CommandTaskGroup, CommandTaskRow, CommandTaskState } from '../../commands/pages/CommandTaskPage.jsx';
@@ -116,7 +116,7 @@ export default function CommandPanelOverviewSection({ commands = [], onRunComman
   const telemetryState = useOperationalTelemetry({ transport: axios, verseId, scope: 'analytics', window: '7d', enabled: allowed });
   const attention = attentionItems({ telemetry: allowed && telemetryState.status === 'ready' ? telemetryState.telemetry : null, actor, recipeState, sections });
   const rows = renderableMetricRows(currentRows(telemetryState.telemetry).filter(row => row.family === 'entity' || OVERVIEW_PLATFORM_KEYS.includes(row.metricKey)));
-  const quick = commands.filter(row => row.enabled && ['reader:new-work', 'showcase:new-work', 'owner:create-room', 'owner:create-channel'].includes(row.id));
+  const quick = quickCreateCommands(commands);
   return <CommandTaskPage title="Overview" description="Your Verse at a glance.">
     {attention.length > 0 && <CommandTaskGroup title="Needs your attention">{attention.map(item => <CommandTaskRow key={item.key} label={item.label} value={item.count} onOpen={() => onNavigate?.(item.payload)} />)}</CommandTaskGroup>}
     {allowed && <section className="v-command-panel-metric-family">
