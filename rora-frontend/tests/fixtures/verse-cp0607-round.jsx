@@ -1,7 +1,7 @@
 // Isolated proof entry; never imported by the product entry.
 import '../../src/mobile/mobileExperience.css';
 const launcherStyle = document.createElement('style');
-launcherStyle.textContent = '.cp-review-controls{position:fixed!important;bottom:0;left:0;right:0;z-index:2147483000;max-height:55vh;overflow:auto;padding:0!important;background:#fff;color:#111}.cp-review-controls summary{min-height:44px;padding:12px}.cp-review-controls a{color:#134e8a}';
+launcherStyle.textContent = '.cp-review-controls{position:fixed!important;bottom:40px;left:0;right:0;z-index:2147483000;max-height:55vh;overflow:auto;padding:0!important;background:#fff;color:#111}.cp-review-controls summary{min-height:44px;padding:12px}.cp-review-controls a{color:#134e8a}';
 document.head.appendChild(launcherStyle);
 if (new URLSearchParams(location.search).get('family') === 'cp05') void import('./verse-cp05-family.jsx');
 else void import('./verse-cp0607-family.jsx');
