@@ -9,7 +9,7 @@ import {AuthContext} from '../../src/authContext.js';
 import {VerseContext} from '../../src/verseContext.js';
 import {nativeSessionBoundary} from '../../src/platform/sessionBoundary.js';
 import {recoveryReady,recoveryStore} from '../../src/platform/browserRecovery.js';
-import {CommandPageGuard} from '../../src/commands/pages/commandPageGuard.js';
+import {CommandPageGuard,useCommandPageBack} from '../../src/commands/pages/commandPageGuard.js';
 import {resolveVerseActor} from '../../src/commands/verseAuthority.js';
 import {getVerseCommands} from '../../src/commands/commandRegistry.js';
 import {adaptGovernanceControls} from '../../src/commands/governanceDeclaration.js';
@@ -84,6 +84,7 @@ axios.defaults.adapter=async config=>{
 };
 function Fixture(){
  const [page,setPage]=useState(q.get('page')||'members'),[focus,setFocus]=useState(null),guard=useRef(null);
+ useCommandPageBack(page==='invites'&&Boolean(focus),()=>setFocus(null));
  const viewport=useRef(null),{keyboardOpen}=useKeyboardInset({targetRef:viewport});
  useVerseFieldReveal(viewport,true);
  const swipePage=useCallback(()=>nativeBackGoesBack()?viewport.current:null,[]);
