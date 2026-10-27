@@ -5,7 +5,7 @@ import compiled from './verse-cp0607-payloads.json';
 const q=new URLSearchParams(location.search), variant=q.get('variant'), tier=q.get('tier')||'owner', prior=axios.defaults.adapter;
 const files=import.meta.glob('../../../shared/contracts/verseCommandPanel/v1/fixtures/*.json',{eager:true,import:'default'});
 const wire=name=>structuredClone(Object.entries(files).find(([p])=>p.endsWith('/'+name+'.json'))[1].body);
-const proof=window.__CP09_FULL__={requests:[],data};
+const proof=window.__CP09_FULL__={requests:[],data,tier};
 const customRoles=[
   {id:'no_analytics',label:'Community helper',capabilities:['verse.members.view']},
   {id:'resource_manager',label:'Librarian',capabilities:['verse.resources.view','verse.resources.manage']},
@@ -36,12 +36,17 @@ for(const v of data.variants){
   v.fixtureMembers=wire('members.list.operator').members;
   v.fixtureRoles=[...wire('roles.removed.confirmed').roles,{id:'helper',label:'Helper',capabilities:['verse.members.view','verse.members.moderate'],holderCount:1}];
   v.fixtureReports=wire('reports.list.owner').reports;
+  if(v.channelHub&&variant==='journey-proof'){
+    const channel=v.responses[`/verses/${v.id}/rooms`].data.rooms[0].channels[0];
+    v.fixtureAccess=[{...wire('access.request.created').request,id:799,verse_id:v.id,channel_id:channel.id,member:{subaccountId:9703,displayName:'Lamplighter'}}];
+    v.fixtureGrants=[];
+  }
   v.fixtureLinks=Object.fromEntries((v.responses[`/verses/${v.id}/resources`]?.data.resources||[]).map(r=>[r.id,[{id:'seed-'+r.id,scopeType:'verse',scopeId:null}]]));
 }
 axios.defaults.adapter=async c=>{
   const p=new URL(c.url,location.href).pathname, method=(c.method||'get').toLowerCase(), body=typeof c.data==='string'?JSON.parse(c.data):c.data;
-  proof.requests.push({path:p,method,body,params:c.params});
-  const ok=data=>({status:200,data:structuredClone(data),headers:{},config:c});
+  const request={path:p,method,body,params:c.params};proof.requests.push(request);
+  const ok=data=>{request.response=structuredClone(data);return {status:200,data:structuredClone(data),headers:{},config:c};};
   const fail=(status,data)=>{throw Object.assign(new Error('Synthetic refusal'),{response:{status,data},config:c});};
   if(p==='/verses/discover'){
     const verses=data.variants.filter(v=>v.fixtureLeft).map(v=>({verse_id:v.id,slug:v.slug,name:v.name,display_name:v.name,recipe_key:v.recipe,is_predefined:false,catalog_section:'public',library_section:'public',join_mode:'public',library_shelves:['public'],visibility:'public'}));
@@ -114,8 +119,19 @@ axios.defaults.adapter=async c=>{
     }
     if(method==='patch'&&v.showcase){Object.assign(work.showcase,body.changes.showcase);work.visibility=body.changes.visibility;work.updatedAt=new Date().toISOString();return ok({ok:true,work});}
   }
-  if(works&&p===workBase+'/works'&&method==='get')return ok({...v.responses[p].data,works:c.params?.series?works.filter(w=>w.showcase?.series===c.params.series):works});
-  if(p.endsWith('/operational-telemetry')){const telemetry=wire('insights.'+(v.channelHub?'channel-hub':v.showcase?'showcase':'reader')).telemetry;if(c.params?.scope==='diagnostics')telemetry.health={version:1,current:[],history:[],summary:wire('health.summary.stale').summary};return ok({telemetry});}
+  if(works&&p===workBase+'/works'&&method==='get'){
+    const rows=works.filter(w=>(!c.params?.series||w.showcase?.series===c.params.series)&&(!c.params?.featured||w[v.showcase?'showcase':'reader']?.featured));
+    return ok({...v.responses[p].data,works:rows});
+  }
+  if(p.endsWith('/operational-telemetry')){
+    const telemetry=wire('insights.'+(v.channelHub?'channel-hub':v.showcase?'showcase':'reader')).telemetry;
+    if(v.fixtureAccess){
+      const metricKey='platform.access_requests.pending';
+      telemetry.rows=telemetry.rows.filter(row=>!(row.metricKey===metricKey&&row.bucket?.kind==='current'&&!row.sliced));
+      telemetry.rows.push({metricKey,label:'Channel requests waiting',bucket:{kind:'current'},sliced:false,values:{value:{state:'ok',value:v.fixtureAccess.filter(r=>r.status==='pending').length}}});
+    }
+    if(c.params?.scope==='diagnostics')telemetry.health={version:1,current:[],history:[],summary:wire('health.summary.stale').summary};return ok({telemetry});
+  }
   if(p.endsWith('/admin/audit'))return ok({audit:{available:true,entries:[{id:1,summary:'Updated the Verse description',activity:{kind:'authored',actor:{kind:'person',userId:1001},target:{type:'verse',id:v.id},at:'2026-10-26T12:00:00Z'}},{id:2,summary:'Recipe configuration checked',activity:{kind:'system',actor:{kind:'system'},at:'2026-10-26T12:00:00Z'}}]}});
   if(p.endsWith('/engagement-settings')){if(method==='patch')v.comments=body.commentsMembersOnly;return ok({commentsMembersOnly:!!v.comments});}
   if(p.endsWith('/admin/config')&&method==='patch'){
@@ -138,6 +154,38 @@ axios.defaults.adapter=async c=>{
   }
   if(v.channelHub){
     const rooms=v.responses[base+'/rooms'].data.rooms;
+    if(p===base+'/channels/restricted'&&method==='get'){
+      if(tier!=='owner')fail(403,{reason:'not_authorized'});
+      return ok({available:true,channels:rooms.flatMap(r=>r.channels).filter(ch=>ch.read_policy!=='members'||ch.write_policy!=='members')});
+    }
+    if(v.fixtureAccess){
+      if(p===base+'/recipeState'&&method==='get'){
+        const state=structuredClone(v.responses[p].data),out=state.recipe_state||state;
+        out.access_requests=tier==='owner'?v.fixtureAccess:[];
+        if(tier==='owner')Object.assign(out,{channel_grants_available:true,channel_grants_complete:true,channel_grants:v.fixtureGrants.filter(g=>g.status==='active').map(({status,...g})=>g)});
+        return ok(state);
+      }
+      const accessMatch=p.match(/\/accessRequests\/(\d+)$/),grantMatch=p.match(/\/channels\/(\d+)\/grants\/(\d+)$/);
+      if(accessMatch&&method==='patch'){
+        if(tier!=='owner')fail(403,{code:'ACCESS_OWNER_REQUIRED'});
+        const item=v.fixtureAccess.find(r=>String(r.id)===accessMatch[1]);
+        if(!item||item.status!=='pending')fail(409,{code:'ACCESS_REQUEST_UNAVAILABLE'});
+        if(!['approved','denied'].includes(body.status))fail(400,{code:'INVALID_STATUS'});
+        item.status=body.status;
+        const grant=body.status==='approved'?{...wire('access.approve.confirmed').grant,channelId:item.channel_id,userId:item.user_id,accessRequestId:item.id,member:item.member}:null;
+        if(grant)v.fixtureGrants.push(grant);
+        return ok({request:item,grant});
+      }
+      if(grantMatch){
+        if(tier!=='owner')fail(403,{code:'ACCESS_OWNER_REQUIRED'});
+        const grant=v.fixtureGrants.find(g=>String(g.channelId)===grantMatch[1]&&String(g.userId)===grantMatch[2]);
+        if(method==='get')return ok({state:grant?.status||'none',grant});
+        if(method==='delete'){
+          if(!grant||grant.status!=='active')fail(404,{code:'CHANNEL_GRANT_NOT_FOUND'});
+          grant.status='revoked';return ok({revoked:true,grant});
+        }
+      }
+    }
     const channel=p.match(/\/channels\/(\d+)$/),room=p.match(/\/rooms\/(\d+)$/);
     if(p===base+'/rooms'&&method==='get')return ok({rooms});
     if((channel||room)&&method==='patch'){const item=channel?rooms.flatMap(r=>r.channels).find(x=>String(x.id)===channel[1]):rooms.find(r=>String(r.id)===room[1]);if(!item)fail(404,{});Object.assign(item,body);return ok({[channel?'channel':'room']:item});}
@@ -149,10 +197,25 @@ axios.defaults.adapter=async c=>{
     if(method==='post'&&p===base+'/rooms'){const item={id:9992,channels:[],...body};rooms.push(item);return ok({room:item});}
   }
   if(p.endsWith('/moderation/reports')){
-    if(method==='get')return ok({available:true,reports:v.fixtureReports||[],nextCursor:null});
+    if(method==='get'){
+      if(!['owner','mod','partial_moderation'].includes(tier))fail(403,{reason:'not_authorized'});
+      return ok({available:true,reports:(v.fixtureReports||[]).filter(r=>!c.params?.status||r.status===c.params.status),nextCursor:null});
+    }
     if(method==='post'){const report={id:900001,status:'open',...body};(v.fixtureReports??=[]).push(report);return ok({available:true,report});}
   }
   const reportMatch=p.match(/\/moderation\/reports\/(\d+)$/);
-  if(reportMatch){const report=v.fixtureReports.find(r=>String(r.id)===reportMatch[1]);if(!report)fail(404,{code:'NOT_FOUND'});return ok({available:true,report});}
+  if(reportMatch){
+    if(!['owner','mod','partial_moderation'].includes(tier))fail(403,{reason:'not_authorized'});
+    const report=v.fixtureReports.find(r=>String(r.id)===reportMatch[1]);if(!report)fail(404,{code:'NOT_FOUND'});
+    if(method==='patch'){
+      if(!['owner','mod'].includes(tier))fail(403,{code:'MODERATION_RESOLVE_REQUIRED'});
+      if(body.resolution_action)fail(400,{code:'FIXTURE_ACTION_UNSUPPORTED'});
+      if(['resolved','dismissed'].includes(report.status))fail(409,{code:'REPORT_ALREADY_DECIDED',report});
+      if(!['reviewing','resolved','dismissed','escalated'].includes(body.status))fail(400,{code:'INVALID_STATUS'});
+      Object.assign(report,{status:body.status,resolution_note:body.resolution_note||null,resolved_by:1001,resolved_at:new Date().toISOString()});
+      return ok({available:true,report:{...report,target_summary:null},resourceModeration:null});
+    }
+    return ok({available:true,report});
+  }
   return prior(c);
 };
