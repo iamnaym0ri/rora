@@ -139,3 +139,17 @@ The iMac checked `d93fdbea` (`ux-d93fdbea-review.md` on `ios/verse-b6-s2` @ `eea
   - the box is 44×44;
   - ±21.5px hits on all four sides;
   - a physical tap at +21.5px opens Filter resources with no keyboard.
+
+## iPhone port, third pass (#1038)
+
+The iMac checked `76f18436` (`ux-76f18436-review.md` on `ios/verse-b6-s2` @ `8a8fd6ee`):
+- **Unchanged:** the 44×44 button is in place, and the left, top and bottom edges pass.
+- **Still failing:** the exact right edge (+21.5pt, 0.5pt inside the button), twice. The search field took focus.
+
+**Cause and fix.** The filter button sat inside the `<label>` that wraps the search input. Past the button's right edge there is only the label's own edge, and iOS gave the tap to the label, whose activation focuses the input. On the left, the input itself lies past the button and the button wins, which fits this reading.
+
+The search row is now a `<div>`. The input keeps its `aria-label`.
+
+A16 `s2-ux2q` (sha256 `f36ef351…`), preservation exact:
+- a physical tap at the right edge (+21.5px) opens Filter resources, with no keyboard;
+- a tap in the middle of the field focuses search, as before.

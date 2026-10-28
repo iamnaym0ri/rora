@@ -1136,7 +1136,10 @@ export default function CommandPanelResourcesSection({
           </button>
         </div> : null}>
       <div className="v-command-panel-resources-toolbar">
-        <label className="v-command-panel-resource-search">
+        {/* A div, not a label: iOS handed a tap at the filter button's right edge to
+            the label, which focused the search field (iMac, 28 Oct: FILTER-01). The
+            input carries its own name. */}
+        <div className="v-command-panel-resource-search">
           <Search size={15} strokeWidth={2} aria-hidden="true" />
           <input
             ref={searchRef}
@@ -1153,7 +1156,7 @@ export default function CommandPanelResourcesSection({
             data-active={filtersActive ? "true" : undefined} data-role="resource-filter-open" onClick={() => setFiltersOpen(true)}>
             <Funnel size={17} strokeWidth={2} aria-hidden="true" />
           </button>
-        </label>
+        </div>
       </div>
       <span className="cp-choice">
         <MobileBottomSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} returnFocus={() => filterButtonRef.current}
