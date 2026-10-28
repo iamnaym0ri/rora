@@ -2,7 +2,21 @@ import multer from "multer";
 import { randomUUID } from "node:crypto";
 import { SURFACE_MIME, surfaceAllows } from "../shared/mediaClasses.js";
 
+// CHILD-SAFETY-L1: the request facts a known-content match must preserve
+// (brief §4.2: address, user agent, time). They ride on the parsed file to the
+// admission stage, which seals them into the evidence envelope on a match and
+// otherwise discards them; nothing stores or logs them here.
+export function attachUploadContext(req, file) {
+  if (!file || file.roraUploadContext) return;
+  file.roraUploadContext = Object.freeze({
+    ip: typeof req?.ip === "string" ? req.ip.slice(0, 64) : null,
+    userAgent: String(req?.get?.("user-agent") || "").slice(0, 400) || null,
+    receivedAt: new Date().toISOString(),
+  });
+}
+
 function recordUploadAttempt(req, file) {
+  attachUploadContext(req, file);
   const supplied = String(req.get?.("Idempotency-Key") || "");
   req.roraUploadAttempt ||= /^[a-zA-Z0-9_-]{8,128}$/.test(supplied) ? supplied : randomUUID();
   req.roraUploadOrdinal = (req.roraUploadOrdinal || 0) + 1;

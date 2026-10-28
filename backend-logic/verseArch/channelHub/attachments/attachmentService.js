@@ -1,5 +1,6 @@
 import { RecipeCompatibilityError } from "../../shared/recipeCompatibilityGate.js";
 import {prepareMessageAttachmentBytes} from '../../../shared/uploadBytes.js';
+import { admitKnownContent } from '../../../mediaArch/knownContent/admissionStage.js';
 import crypto from "node:crypto";
 import {
   ChannelHubChatAuthorityError,
@@ -132,6 +133,20 @@ export function createChannelHubAttachmentService({
       }
 
       try { await prepareMessageAttachmentBytes(file,{surface:'channelHub'}); inspected=inspectAttachmentBytes({buffer:file.buffer,claimedMimeType:file.mimetype,displayName:file.originalname}); } catch(error) { throw new ChannelHubAttachmentError(error.code||"INVALID_ATTACHMENT",error.status||400,error.message); }
+      // CHILD-SAFETY-L1 (pipeline L1 / D2-L5): known-content check on the
+      // prepared bytes before any stage row or private-bucket object exists.
+      // A match answers like any byte refusal; a hold is the retryable 503.
+      try {
+        await admitKnownContent({
+          bytes: file.buffer, mime: inspected.mimeType, mediaClass: inspected.mediaClass, uploaderUserId: Number(actorId),
+          context: { folder: `verse/${verseId}/channel-hub`, originalName: file.originalname || null, uploadContext: file.roraUploadContext || null },
+        });
+      } catch (error) {
+        if (error?.knownContent === "blocked") {
+          throw new AttachmentInspectionError("CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH", "Attachment content does not match its declared type");
+        }
+        throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_TEMPORARY_FAILURE", 503, "Attachment service temporarily unavailable", { retryable: true });
+      }
       const stageId = crypto.randomUUID();
       const objectKey = `channel-hub/stages/${stageId}/${crypto.randomBytes(16).toString("hex")}`;
       let stage;

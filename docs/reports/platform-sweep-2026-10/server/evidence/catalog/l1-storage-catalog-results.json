@@ -1,0 +1,114 @@
+{
+  "startedAt": "2026-10-28T23:04:04.344Z",
+  "readOnly": "on",
+  "result": {
+    "bucketCols": {
+      "label": "storage.buckets columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id"
+        },
+        {
+          "column_name": "name"
+        },
+        {
+          "column_name": "owner"
+        },
+        {
+          "column_name": "created_at"
+        },
+        {
+          "column_name": "updated_at"
+        },
+        {
+          "column_name": "public"
+        },
+        {
+          "column_name": "avif_autodetection"
+        },
+        {
+          "column_name": "file_size_limit"
+        },
+        {
+          "column_name": "allowed_mime_types"
+        },
+        {
+          "column_name": "owner_id"
+        },
+        {
+          "column_name": "type"
+        },
+        {
+          "column_name": "versioning_status"
+        }
+      ],
+      "rowCount": 12
+    },
+    "buckets": {
+      "label": "buckets",
+      "ok": true,
+      "rows": [
+        {
+          "id": "channel-hub-attachments",
+          "public": false,
+          "file_size_limit": "52428800",
+          "mime_types": 0
+        },
+        {
+          "id": "rora-media",
+          "public": false,
+          "file_size_limit": "52428800",
+          "mime_types": 4
+        },
+        {
+          "id": "rora-resource-private",
+          "public": false,
+          "file_size_limit": "15728640",
+          "mime_types": 0
+        }
+      ],
+      "rowCount": 3
+    },
+    "objectCounts": {
+      "label": "object counts",
+      "ok": true,
+      "rows": [
+        {
+          "bucket_id": "channel-hub-attachments",
+          "objects": "10"
+        },
+        {
+          "bucket_id": "rora-media",
+          "objects": "493"
+        },
+        {
+          "bucket_id": "rora-resource-private",
+          "objects": "8"
+        }
+      ],
+      "rowCount": 3
+    },
+    "storagePolicies": {
+      "label": "storage.objects policies",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "guardFns": {
+      "label": "account cleanup functions",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "record_account_copy_review_v1",
+          "args": "p_task uuid, p_actor uuid, p_request_id bigint, p_decision jsonb"
+        },
+        {
+          "proname": "revoke_user_sessions",
+          "args": "p_user_id integer"
+        }
+      ],
+      "rowCount": 2
+    }
+  }
+}

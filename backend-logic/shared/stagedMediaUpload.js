@@ -5,6 +5,7 @@ import path from 'node:path';
 import { supabaseAdmin } from './supabaseAdmin.js';
 import { admissionClassFor, extensionForMime, mediaEntry, normalizeMime } from './mediaClasses.js';
 import { mediaError, storageDiagnostics, storageRefusal, typedUploadRefusal } from './mediaErrors.js';
+import { admitKnownContent } from '../mediaArch/knownContent/admissionStage.js';
 
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 // PostgREST builders are thenables without `.catch`; a thrown transport error
@@ -60,6 +61,15 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
   const mime = normalizeMime(file.mimetype);
   const digest = sha256(file.buffer);
   const mediaClass = admissionClassFor({ mime, buffer: file.buffer });
+  // CHILD-SAFETY-L1 (pipeline L1 / D2-L5): the known-content check runs on the
+  // prepared bytes before the bucket is touched or a stage is reserved, so a
+  // matched or unscanned image never reaches storage, the nudity worker, a
+  // thumbnail, the gateway or a cache. It throws the generic refusal or the
+  // hold (typed); only cleared bytes continue.
+  await admitKnownContent({
+    bytes: file.buffer, mime, mediaClass, uploaderUserId: Number(ownerId),
+    context: { folder, intent: typeof intendedUse === 'string' ? intendedUse : null, originalName: file.originalname || null, uploadContext: file.roraUploadContext || null },
+  });
   // Only server callers supply this optional immutable descriptor. Keep the
   // retry key independent of it so changed metadata conflicts with the first
   // reservation instead of allocating a second object under the same slot.

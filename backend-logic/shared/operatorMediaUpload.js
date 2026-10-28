@@ -6,9 +6,18 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { roraApiUrl } from '../mediaArch/mediaReference.js';
 import { supabaseAdmin } from './supabaseAdmin.js';
+import { admitKnownContent } from '../mediaArch/knownContent/admissionStage.js';
+import { admissionClassFor, normalizeMime } from './mediaClasses.js';
 
 export async function uploadOperatorMedia({ file, bucket, folder, ownerId = null }, client = supabaseAdmin) {
   await prepareUploadBytes(file);
+  // CHILD-SAFETY-L1: operator imports pass the same known-content check as
+  // member uploads, before the bucket is touched.
+  const mime = normalizeMime(file.mimetype);
+  await admitKnownContent({
+    bytes: file.buffer, mime, mediaClass: admissionClassFor({ mime, buffer: file.buffer }), uploaderUserId: ownerId,
+    context: { folder, surface: 'operator_import', originalName: file.originalname || null },
+  });
   const { data: origin, error: originError } = await client.storage.getBucket(bucket);
   if (originError || origin?.public !== false) throw Object.assign(new Error('Private media origin is required'), { code: 'media_origin_not_private' });
   const mediaId = crypto.randomUUID();

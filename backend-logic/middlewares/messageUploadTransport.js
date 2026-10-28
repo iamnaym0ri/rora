@@ -1,6 +1,6 @@
 import { Transform } from 'node:stream';
 import multer from 'multer';
-import { uploadChat, uploadReliableAttachment, CHAT_ATTACHMENT_LIMITS, mapUploadError } from './multer.js';
+import { uploadChat, uploadReliableAttachment, CHAT_ATTACHMENT_LIMITS, mapUploadError, attachUploadContext } from './multer.js';
 import { MESSAGE_ATTACHMENT_MAX_BYTES } from '../shared/uploadByteLimits.js';
 import { surfaceAllows } from '../shared/mediaClasses.js';
 
@@ -170,7 +170,7 @@ export function createMessageUploadTransport({ maxActiveRequests = 2, requestTim
       const parser = multer({
         storage: multer.memoryStorage(),
         limits: { fileSize: MESSAGE_ATTACHMENT_MAX_BYTES, files: 1, fields: 5, parts: 7, fieldNestingDepth: 0 },
-        fileFilter: (_req, file, callback) => callback(surfaceAllows(surface, file.mimetype) ? null : Object.assign(new Error('Unsupported attachment type.'), { code: 'unsupported_media_type' }), true),
+        fileFilter: (req, file, callback) => { attachUploadContext(req, file); callback(surfaceAllows(surface, file.mimetype) ? null : Object.assign(new Error('Unsupported attachment type.'), { code: 'unsupported_media_type' }), true); },
       }).single('attachment');
       return wrap(parser, MESSAGE_ATTACHMENT_MAX_BYTES + MESSAGE_MULTIPART_ALLOWANCE_BYTES);
     },
