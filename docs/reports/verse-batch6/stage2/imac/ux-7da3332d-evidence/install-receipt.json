@@ -1,0 +1,85 @@
+{
+  "source": "7da3332d39e904e9d88e579901241e1e1a670a0f",
+  "at": "2026-10-28T08:47:31.293780+00:00",
+  "ordinary": true,
+  "installed": true,
+  "configuration": "Debug, existing development signing; ordinary release-channel profile",
+  "appId": "com.rorasocial.app",
+  "version": "1.0.0",
+  "build": "1",
+  "zipSha256": "3fec15f19dc924bbbcc0a89b25960cc5d28f8f9ae6527776272b323eab8d6a47",
+  "zipBytes": 9822525,
+  "executableSha256": "a9e7faa61a6e1d847b8ba50693cdfded465b3b68d5930251458ef2182297d6de",
+  "appManifestSha256": "980b8c8594e7ce20c4fdfe50770b90400d9264c0e4626d00aab72b1108614d31",
+  "assetsCount": 152,
+  "assetsEqualPriorCandidate_notExpected": false,
+  "fixtureMarkers": [],
+  "serverConfig": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "cleartext": false
+  },
+  "nativeWebViewHost": "app.rorasocial.com",
+  "siteOrigin": "https://rorasocial.com",
+  "apiOrigin": "https://api.rorasocial.com",
+  "activationAllowed": false,
+  "generatedStatus": " M rora-frontend/ios/App/CapApp-SPM/Package.swift\n",
+  "appPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-7da3332d-artifacts/ordinary.app",
+  "zipPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-7da3332d-artifacts/ordinary.zip",
+  "installation": {
+    "bundleID": "com.rorasocial.app",
+    "databaseSequenceNumber": 5340,
+    "databaseUUID": "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+    "installationURL": "file:///private/var/containers/Bundle/Application/7834D753-99B8-4FBD-B4B4-3299EA91A65C/ordinary.app/",
+    "launchServicesIdentifier": "unknown",
+    "options": {}
+  },
+  "before": "2026-10-28T08:44:42.511Z",
+  "after": "2026-10-28T08:52:24.018Z",
+  "account": 28,
+  "counts": {
+    "drafts": 0,
+    "actions": 3,
+    "mutations": 0
+  },
+  "journalHash": "2d1bd4a73f3e24b840f18dd4a73b6adcc507e5f94bfca283e086c244b20541f8",
+  "allRowsDurablePushUnchanged": true,
+  "independentStorageProof": [
+    "storage-before-build.json",
+    "storage-final.json"
+  ],
+  "installedAssets": {
+    "expected": 152,
+    "matched": 152,
+    "evidence": "ordinary-installed-assets.json"
+  },
+  "verdict": "changes-required: FILTER-01 right+21.5pt still focuses Search twice; observed touch394.5/button to click395/input; other three edges and mid-field focus pass",
+  "final": {
+    "path": "/main/feed",
+    "focus": "BODY",
+    "dialogs": 0,
+    "keyboard": 0,
+    "osTextSizeChanged": false,
+    "wda": {
+      "ok": false,
+      "wda": null,
+      "forwards": {
+        "8100": null,
+        "9100": null
+      },
+      "runner_pid": null
+    },
+    "lock": {
+      "ok": true,
+      "holder": null
+    }
+  },
+  "sourceIdentity": "source-identity.json",
+  "report": "../ux-7da3332d-review.md",
+  "buildGate": "ios-build go=true",
+  "installGate": "ios-install go=true",
+  "builds": 1,
+  "installs": 1,
+  "api": "R2a 87ede232 per supplied pin; no production change"
+}

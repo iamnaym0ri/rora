@@ -121,6 +121,8 @@ Order of operations:
 
 ## iMac
 
+- **28 Oct FILTER-01 markup successor 7da3332d: installed; residual P2 reproduced with event evidence.** Right+21.5 fails twice despite DIV; native pointer/touch394.5 targets button, mouse/click395 targets input at the button boundary. Other three edges and mid-field focus/dismiss pass. ZIP3fec15f1,152assets/account28/3failed exact; Feed/WDA off/lock null. [Review](stage2/imac/ux-7da3332d-review.md), [receipt](stage2/imac/ux-7da3332d-evidence/install-receipt.json), [native events](stage2/imac/ux-7da3332d-evidence/right-native-events.json).
+
 - **28 Oct FILTER-01 successor 76f18436: installed; residual P2 reproduced.** Actual button44×44 and unchanged30pt circle; native right+21.5 fails twice (Search/keyboard), other three edges open Filters. No filter changes; lit state unavailable. Ordinary ZIP8d08e6e9,152assets, account28/3failed/durable/push exact; Feed/WDA off/lock null. Carry all #1024/#1035 passes. [Review](stage2/imac/ux-76f18436-review.md), [receipt](stage2/imac/ux-76f18436-evidence/install-receipt.json).
 
 - **28Oct UX successor d93fdbea: installed; one residual P2 FILTER-01.** OrdinaryZIP1afbd2ea/native3c19 unchanged/152assets/account28/3failed/durable/push exact; Feed/WDAoff/locknull. Filter44CSS and±21pt four edges pass, right+21.5 native stillSearch twice. Sheet long/flick Back and nested isolation pass; Members scroll0 and Setup204restored; RoraVisibilityunchanged. Other#1024rowscarry. [Review](stage2/imac/ux-d93fdbea-review.md), [receipt](stage2/imac/ux-d93fdbea-evidence/install-receipt.json).
