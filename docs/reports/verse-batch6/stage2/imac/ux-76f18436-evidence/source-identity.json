@@ -1,0 +1,38 @@
+{
+  "source": "76f18436df3feab9fb179ba09204030574534024",
+  "base": "d93fdbeac51881d472f40163ef78a14793559ae5",
+  "imac": "eeaf4baf713b174f1ed86465a7b2cae7633cb15c",
+  "paths": {
+    "rora-frontend/src": {
+      "source": "512dc5a6a75c982ea96011e0b29b63c8a806f11f",
+      "base": "d9f0662046e93b7179c5353d327fb9e60349b995",
+      "imac": "cff5e2ae128a0dcec3bb1538960071d335292a50"
+    },
+    "rora-frontend/ios": {
+      "source": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "base": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "imac": "3c19c1672ae73f92c270ef583e5d9100c39490c8"
+    },
+    "rora-frontend/src/main": {
+      "source": "f9904a6aafc6f5f3f1b004412d82d73ee6c70d34",
+      "base": "f9904a6aafc6f5f3f1b004412d82d73ee6c70d34",
+      "imac": "3cb4798b1feedd70f621f5c5dce0c65e96f1b4d9"
+    },
+    "backend-logic": {
+      "source": "71a528701efb1c96c8c55d4724a71739c4d76aeb",
+      "base": "71a528701efb1c96c8c55d4724a71739c4d76aeb",
+      "imac": "0078060d6e9d9c2e7702bfad66586ba0228c7228"
+    },
+    "shared": {
+      "source": "b3dabd6177d29a3a7d3754dbabb3b77f226f9108",
+      "base": "b3dabd6177d29a3a7d3754dbabb3b77f226f9108",
+      "imac": "8c620c0495ded3aa02d45b3fbb3a695c77b8fcef"
+    }
+  },
+  "delta": "docs/reports/verse-batch6/stage2/android/cp-ux-round2-evidence/filter-44-button.png\ndocs/reports/verse-batch6/stage2/android/cp-ux-round2.md\nrora-frontend/src/commands/pages/commandResources.css",
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  }
+}

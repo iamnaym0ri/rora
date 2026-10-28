@@ -121,6 +121,8 @@ Order of operations:
 
 ## iMac
 
+- **28 Oct FILTER-01 successor 76f18436: installed; residual P2 reproduced.** Actual button44×44 and unchanged30pt circle; native right+21.5 fails twice (Search/keyboard), other three edges open Filters. No filter changes; lit state unavailable. Ordinary ZIP8d08e6e9,152assets, account28/3failed/durable/push exact; Feed/WDA off/lock null. Carry all #1024/#1035 passes. [Review](stage2/imac/ux-76f18436-review.md), [receipt](stage2/imac/ux-76f18436-evidence/install-receipt.json).
+
 - **28Oct UX successor d93fdbea: installed; one residual P2 FILTER-01.** OrdinaryZIP1afbd2ea/native3c19 unchanged/152assets/account28/3failed/durable/push exact; Feed/WDAoff/locknull. Filter44CSS and±21pt four edges pass, right+21.5 native stillSearch twice. Sheet long/flick Back and nested isolation pass; Members scroll0 and Setup204restored; RoraVisibilityunchanged. Other#1024rowscarry. [Review](stage2/imac/ux-d93fdbea-review.md), [receipt](stage2/imac/ux-d93fdbea-evidence/install-receipt.json).
 
 - **28Oct UX rounds1+2 f9f3b6e0: installed; scoped CHANGES REQUIRED.** OrdinaryZIPffcf0c47, native3c19unchanged,152/152assets, account28/3failed/journal/durable/push exact; finalFeed/WDAoff/locknull. All23delta rows reviewed through existing ownerReader/Showcase and memberHub. Shared P2: filter42pt vs44target; full-screen reportedgeBack blocked. Scroll-entry observation deferred for coordinator placement; usable nativeVisibilitypicker carried. Pictures load includingbothShowcaseAPIimages. No native/product/Main edit, newwriteproof orowneracceptance. [Review](stage2/imac/ux-f9f3b6e0-review.md), [receipt](stage2/imac/ux-f9f3b6e0-evidence/install-receipt.json).

@@ -1,0 +1,21 @@
+{
+  "preservationAttempt1": {
+    "result": "guard refused foreground com.apple.springboard",
+    "cause": "transient notification banner over Feed",
+    "inputSent": false,
+    "resolution": "fresh read after banner cleared passed"
+  },
+  "sourceIdentityAttempt1": {
+    "result": "KeyError deploymentEnabled",
+    "cause": "guard key is git.deploymentEnabled",
+    "resolution": "corrected reader; all three false"
+  },
+  "wda": "first start succeeded; no prompt",
+  "carriedKitVerification": "123/123 matching pinned manifest, prior receipt; text only, no hooks",
+  "filterFirstAssertion": {
+    "result": "failed: expanded=false keyboard=388 focus=INPUT",
+    "classification": "product reproduction, NOT harness failure",
+    "preserved": "filter-first-assertion.py; first row of filter-edges.json",
+    "continuation": "status read and native Done; remaining four requested edge trials, fresh targets every time"
+  }
+}
