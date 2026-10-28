@@ -172,3 +172,26 @@ A16 `s2-ux2r` (sha256 `46caa42f…`), preservation exact:
 - physical taps at +21.5 and +22.5px open Filter resources, with no keyboard.
 
 Freeze 9813/9813.
+
+## Port result: REVIEW PASS (#1044)
+
+The iMac passed `ccee4b3f` on the iPhone 11 (`ux-ccee4b3f-review.md` on `ios/verse-b6-s2` @ `1023f9a1`):
+- **Build:** ZIP `527312c1…`, installed in place, with account 28, its journal and every preserved row exact.
+- **FILTER-01:** a native tap at right +21.5pt opens Filter resources twice, with no keyboard, and the other three edges pass. Trusted events show the rounded click at x395 now targets the button. The circle's pixels match the previous build.
+- **Every earlier pass carries:** all 23 round rows (#1024), sheet edge Back and its isolation, Members starting at the top, the Setup return, and the Rora Visibility picker.
+- **Limits that stay open:**
+  - no write proofs were added;
+  - the lit filter state and populated resource rows are checked in source only, because the test data was empty;
+  - the 18 earlier partial rows stay partial.
+
+**State:** Command Panel UX rounds 1 and 2 are on both phones. Android runs `s2-ux2r` and the iPhone runs ZIP `527312c1`, both from `ccee4b3f`. All relay roles are on standby (directive #158).
+
+| Fix after acceptance | Commit |
+|---|---|
+| Member picture retry | `c7ad8ee7` |
+| Filter target, sheet edge Back, page scroll reset, Rora pickers | `d93fdbea` |
+| Filter button is the 44px target itself | `76f18436` |
+| Search row is a div | `7da3332d` |
+| 46px filter button flush with the field | `ccee4b3f` |
+
+**Server:** R2a `87ede232`, member pictures through the Media Gateway.
