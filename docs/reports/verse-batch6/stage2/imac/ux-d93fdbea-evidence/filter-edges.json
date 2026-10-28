@@ -1,0 +1,82 @@
+[
+  {
+    "side": "left",
+    "before": {
+      "x": 351.5,
+      "y": 373.1875,
+      "box": {
+        "x": 358,
+        "y": 358.1875,
+        "width": 30,
+        "height": 30,
+        "top": 358.1875,
+        "right": 388,
+        "bottom": 388.1875,
+        "left": 358
+      },
+      "pseudo": {
+        "w": "44px",
+        "h": "44px",
+        "inset": "-8px"
+      },
+      "hit": true,
+      "expanded": "false",
+      "outer": 0,
+      "keyboard": 0
+    },
+    "native": {
+      "ok": true,
+      "tap": [
+        351.5,
+        373.1875
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    },
+    "after": {
+      "expanded": "true",
+      "picker": false,
+      "keyboard": 0,
+      "outer": 0
+    }
+  },
+  {
+    "side": "right",
+    "before": {
+      "x": 394.5,
+      "y": 373.1875,
+      "box": {
+        "x": 358,
+        "y": 358.1875,
+        "width": 30,
+        "height": 30,
+        "top": 358.1875,
+        "right": 388,
+        "bottom": 388.1875,
+        "left": 358
+      },
+      "pseudo": {
+        "w": "44px",
+        "h": "44px",
+        "inset": "-8px"
+      },
+      "hit": true,
+      "expanded": "false",
+      "outer": 0,
+      "keyboard": 0
+    },
+    "native": {
+      "ok": true,
+      "tap": [
+        394.5,
+        373.1875
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    },
+    "after": {
+      "expanded": "false",
+      "picker": false,
+      "keyboard": 388,
+      "outer": 0
+    }
+  }
+]

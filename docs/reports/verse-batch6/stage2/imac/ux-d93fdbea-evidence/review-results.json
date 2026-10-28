@@ -1,0 +1,18 @@
+{
+  "scope": "four rows only",
+  "checks": {
+    "fourWholePointEdges": true,
+    "fractionalBoundaryFailureRetained": true,
+    "longEdgeBack": true,
+    "nestedInert": true,
+    "shortSettles": true,
+    "quickFlickBack": true,
+    "membersTop": true,
+    "setupOriginRestored": true,
+    "visibilityUnchanged": true
+  },
+  "verdict": "changes-required",
+  "residual": "FILTER-01 physical right edge +21.5pt",
+  "privateCaptures": 116,
+  "visibilityBeforeAfter": "Members \u2192 picker Close \u2192 Members (button label/text; no selection/save)"
+}

@@ -1,0 +1,60 @@
+{
+  "at": "2026-10-28T08:08:17.618Z",
+  "path": "/verse/anotherr-r/feed",
+  "outer": 0,
+  "keyboard": 0,
+  "offset": 0,
+  "scale": 1,
+  "headings": [
+    {
+      "text": "Anotherr R Setup",
+      "rect": {
+        "x": 18,
+        "y": -19.296875,
+        "width": 322,
+        "height": 28.59375,
+        "top": -19.296875,
+        "right": 340,
+        "bottom": 9.296875,
+        "left": 18
+      }
+    }
+  ],
+  "scrolls": [
+    {
+      "class": "v-command-panel-body",
+      "top": 0,
+      "height": 703,
+      "scrollHeight": 703,
+      "rect": {
+        "x": 0,
+        "y": 159,
+        "width": 414,
+        "height": 703,
+        "top": 159,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      }
+    },
+    {
+      "class": "v-command-panel-content",
+      "top": 204,
+      "height": 703,
+      "scrollHeight": 907,
+      "rect": {
+        "x": 0,
+        "y": 159,
+        "width": 414,
+        "height": 703,
+        "top": 159,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      }
+    }
+  ],
+  "reportOpen": false,
+  "choiceLayers": [],
+  "focus": "H2"
+}
