@@ -1,0 +1,37 @@
+{
+  "method": "P2 native gestures with I state inspection",
+  "results": [
+    {
+      "capture": "member-report-channel",
+      "path": "/verse/paper-two-g6tmc/messages?room=98&channel=139",
+      "outer": 0,
+      "keyboard": 0,
+      "reportStillOpen": true,
+      "settingsRestored": false
+    },
+    {
+      "capture": "member-report-edge-return",
+      "path": "/verse/paper-two-g6tmc/messages?room=98&channel=139",
+      "outer": 0,
+      "keyboard": 0,
+      "reportStillOpen": true,
+      "settingsRestored": false
+    },
+    {
+      "capture": "member-report-edge-second",
+      "path": "/verse/paper-two-g6tmc/messages?room=98&channel=139",
+      "outer": 0,
+      "keyboard": 0,
+      "reportStillOpen": true,
+      "settingsRestored": false
+    },
+    {
+      "capture": "member-report-cancel",
+      "path": "/verse/paper-two-g6tmc/messages?room=98&channel=139",
+      "outer": 0,
+      "keyboard": 0,
+      "reportStillOpen": false,
+      "settingsRestored": true
+    }
+  ]
+}

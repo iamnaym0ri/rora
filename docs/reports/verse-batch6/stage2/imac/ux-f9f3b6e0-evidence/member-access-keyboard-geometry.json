@@ -1,0 +1,141 @@
+{
+  "method": "I: Web Inspector geometry, paired with native capture",
+  "path": "/verse/paper-two-g6tmc/messages",
+  "outer": 0,
+  "viewport": {
+    "h": 896,
+    "vv": 508,
+    "scale": 1,
+    "offset": 0
+  },
+  "safe": {
+    "top": "48px",
+    "bottom": "34px"
+  },
+  "focus": "TEXTAREA",
+  "visible": [
+    {
+      "tag": "DIV",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "width": 414,
+        "height": 460,
+        "top": 48,
+        "right": 414,
+        "bottom": 508,
+        "left": 0
+      },
+      "font": "16px",
+      "overflow": "hidden",
+      "scrollTop": 0,
+      "clientHeight": 460,
+      "scrollHeight": 460
+    },
+    {
+      "tag": "DIV",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "width": 414,
+        "height": 57,
+        "top": 48,
+        "right": 414,
+        "bottom": 105,
+        "left": 0
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 56,
+      "scrollHeight": 56
+    },
+    {
+      "tag": "BUTTON",
+      "role": "sheet-close",
+      "label": "Back to Command Panel",
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      },
+      "font": "22.4px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 42,
+      "scrollHeight": 42
+    },
+    {
+      "tag": "DIV",
+      "role": "request-access-sheet",
+      "label": null,
+      "rect": {
+        "x": 0,
+        "y": 105,
+        "width": 414,
+        "height": 403,
+        "top": 105,
+        "right": 414,
+        "bottom": 508,
+        "left": 0
+      },
+      "font": "16px",
+      "overflow": "auto",
+      "scrollTop": 0,
+      "clientHeight": 403,
+      "scrollHeight": 438
+    },
+    {
+      "tag": "TEXTAREA",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 319,
+        "width": 378,
+        "height": 120,
+        "top": 319,
+        "right": 396,
+        "bottom": 439,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "auto",
+      "scrollTop": 0,
+      "clientHeight": 118,
+      "scrollHeight": 118
+    },
+    {
+      "tag": "DIV",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 457,
+        "width": 378,
+        "height": 52,
+        "top": 457,
+        "right": 396,
+        "bottom": 509,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 52,
+      "scrollHeight": 52
+    }
+  ],
+  "filter": null,
+  "avatars": [],
+  "horizontalOverflow": false
+}

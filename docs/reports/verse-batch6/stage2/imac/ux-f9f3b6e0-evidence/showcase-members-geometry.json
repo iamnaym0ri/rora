@@ -1,0 +1,214 @@
+{
+  "method": "I: Web Inspector geometry, paired with native capture",
+  "path": "/verse/anshow/feed",
+  "outer": 0,
+  "viewport": {
+    "h": 896,
+    "vv": 896,
+    "scale": 1,
+    "offset": 0
+  },
+  "safe": {
+    "top": "48px",
+    "bottom": "34px"
+  },
+  "focus": "H2",
+  "visible": [
+    {
+      "tag": "DIV",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "width": 414,
+        "height": 814,
+        "top": 48,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      },
+      "font": "16px",
+      "overflow": "hidden",
+      "scrollTop": 0,
+      "clientHeight": 814,
+      "scrollHeight": 814
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Back to Command Panel",
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 44,
+      "scrollHeight": 44
+    },
+    {
+      "tag": "DIV",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 64,
+        "y": 64.59375,
+        "width": 286,
+        "height": 22.796875,
+        "top": 64.59375,
+        "right": 350,
+        "bottom": 87.390625,
+        "left": 64
+      },
+      "font": "19px",
+      "overflow": "hidden",
+      "scrollTop": 0,
+      "clientHeight": 23,
+      "scrollHeight": 24
+    },
+    {
+      "tag": "INPUT",
+      "role": "command-panel-input",
+      "label": null,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 44,
+        "top": 107,
+        "right": 391,
+        "bottom": 151,
+        "left": 50
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 44,
+      "scrollHeight": 44
+    },
+    {
+      "tag": "HEADER",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 177,
+        "width": 378,
+        "height": 44,
+        "top": 177,
+        "right": 396,
+        "bottom": 221,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 44,
+      "scrollHeight": 44
+    },
+    {
+      "tag": "INPUT",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 271,
+        "width": 378,
+        "height": 46,
+        "top": 271,
+        "right": 396,
+        "bottom": 317,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 44,
+      "scrollHeight": 44
+    },
+    {
+      "tag": "DIV",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 372,
+        "width": 378,
+        "height": 161,
+        "top": 372,
+        "right": 396,
+        "bottom": 533,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 159,
+      "scrollHeight": 159
+    },
+    {
+      "tag": "HEADER",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 693.4375,
+        "width": 378,
+        "height": 28.59375,
+        "top": 693.4375,
+        "right": 396,
+        "bottom": 722.03125,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 29,
+      "scrollHeight": 29
+    }
+  ],
+  "filter": null,
+  "avatars": [
+    {
+      "complete": true,
+      "naturalWidth": 736,
+      "fallback": false,
+      "host": "api.rorasocial.com",
+      "rect": {
+        "x": 22,
+        "y": 388.5,
+        "width": 48,
+        "height": 48,
+        "top": 388.5,
+        "right": 70,
+        "bottom": 436.5,
+        "left": 22
+      }
+    },
+    {
+      "complete": true,
+      "naturalWidth": 514,
+      "fallback": false,
+      "host": "api.rorasocial.com",
+      "rect": {
+        "x": 22,
+        "y": 468.5,
+        "width": 48,
+        "height": 48,
+        "top": 468.5,
+        "right": 70,
+        "bottom": 516.5,
+        "left": 22
+      }
+    }
+  ],
+  "horizontalOverflow": false
+}

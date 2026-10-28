@@ -1,0 +1,34 @@
+{
+  "method": "P2 native WDA tap; I hit-test/geometry",
+  "before": {
+    "x": 394.5,
+    "y": 373.1875,
+    "target": "resource-search-input",
+    "filter": false,
+    "rect": {
+      "x": 358,
+      "y": 358.1875,
+      "width": 30,
+      "height": 30,
+      "top": 358.1875,
+      "right": 388,
+      "bottom": 388.1875,
+      "left": 358
+    },
+    "origin": "capacitor://app.rorasocial.com"
+  },
+  "native": {
+    "ok": true,
+    "tap": [
+      394.5,
+      373.1875
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  },
+  "after": {
+    "focus": "resource-search-input",
+    "filterExpanded": "false",
+    "keyboard": 388,
+    "outer": 0
+  }
+}
