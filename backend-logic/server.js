@@ -49,7 +49,7 @@ import { startPlatformProbe } from "./verseArch/platformProbe/platformProbeRunne
 // for /health. Aggregate-safe (counts/timestamps only; no ids/secrets/config).
 import { getPublicWorkerHealth } from "./verseArch/configCore/workerObservability.js";
 import { getDeployedVersion } from "./shared/deploymentVersion.js";
-import { getKnownContentHealth } from "./mediaArch/knownContent/admissionStage.js";
+import { getKnownContentHealth, knownContentHeartbeatSummary } from "./mediaArch/knownContent/admissionStage.js";
 import { mapUploadError } from "./middlewares/multer.js";
 import { getRateLimitHealth } from "./shared/rateLimit.js";
 import observerRouter from "./observerArch/observerRouter.js";
@@ -922,7 +922,9 @@ httpServer = app.listen(PORT, "0.0.0.0", () => {
       "Platform heartbeat and probe writers are DISABLED by DISABLE_PLATFORM_TELEMETRY_WRITERS=1");
   } else {
   try {
-    startPlatformHeartbeat();
+    // CHILD-SAFETY-L1: each tick carries the known-content check's public-safe
+    // summary (readiness, success rate, p95, holds; never a match count).
+    startPlatformHeartbeat({ components: () => ({ knownContent: knownContentHeartbeatSummary() }) });
   } catch (err) {
     logger.warn({ err: String(err && err.message), context: "platform.heartbeat" }, "Platform heartbeat failed to start (non-fatal)");
   }

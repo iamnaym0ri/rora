@@ -8,6 +8,7 @@
 export const CHILD_SAFETY_RESTRICTED_CODES = Object.freeze(new Set([
   "csam",
   "csam_match",
+  "child_safety_match",
   "csam_uncertain",
   "csam_suspected_derived",
   "child_safety_review_priority",
@@ -25,6 +26,7 @@ export const SYSTEM_REASON_LABELS = Object.freeze({
   external_media_unverified: "Outside media link — unverified",
   child_safety_review_priority: "Child-safety priority (restricted)",
   csam_match: "Specialist known-material match (restricted)",
+  child_safety_match: "Known-content match at upload (restricted)",
   csam_uncertain: "Child-safety uncertain (restricted)",
   csam_suspected_derived: LEGACY_DERIVED_LABEL,
   csam: "Child-safety report (restricted)",

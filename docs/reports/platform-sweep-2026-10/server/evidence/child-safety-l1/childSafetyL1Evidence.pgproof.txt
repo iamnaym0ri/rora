@@ -1,4 +1,4 @@
-[16:22:44.349] INFO: Supabase client initialized
+[16:54:07.188] INFO: Supabase client initialized
     service: "rora-backend"
     keyType: "service_role"
     host: "127.0.0.1:9"
@@ -11,6 +11,7 @@ PASS the sealed evidence opens only with the owner's private key and holds the e
 PASS the owner alert carries IDs only: no image, no link, no account id, no address
 PASS record is idempotent on the evidence id (a retried call writes nothing new)
 PASS an existing timed suspension with a restricted code is merged and made indefinite (it can no longer lapse on its own)
+PASS existing content is quarantined: the live ban layer reads the match suspension as a ban in force (content and media hidden), and a prior timed suspension no longer lapses
 PASS one transaction: a refused record leaves nothing behind (no case, no suspension, no event)
 PASS a vendor TEST classification is blocked and recorded, never suspends, never preserves bytes, never opens a case
 PASS the single byte-removal gate refuses to remove the sealed evidence object
@@ -19,6 +20,7 @@ PASS evidence survives the account's deletion: no foreign key to rora (the purge
 PASS export: root with a live session gets the envelope (ciphertext only) and the access is logged; admin and a dead session are refused
 PASS migration 02 guard refuses (changing nothing) while an API-executable invoker function mutates history
 PASS migration 02: history is append-only for anon, authenticated and service_role; INSERT and SELECT unchanged; definer paths still work
+PASS migration 03: the heartbeat gains a nullable object-only components column, idempotently; a tick without it still writes
 PASS rollbacks: 01 refuses while evidence exists (legal hold is never dropped); 02 restores the 28 Oct grants exactly
 PASS 01 rollback on an empty store removes it cleanly, and 01 re-applies
-childSafetyL1Evidence.pgproof: 18 checks passed
+childSafetyL1Evidence.pgproof: 20 checks passed

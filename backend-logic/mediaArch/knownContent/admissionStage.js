@@ -174,6 +174,24 @@ export function admitKnownContent(args) {
   return stage().admit(args);
 }
 
+/** The compact summary each platform heartbeat tick carries (public-safe). */
+export function knownContentHeartbeatSummary() {
+  try {
+    const snap = stage().healthSnapshot();
+    return {
+      state: snap.state,
+      ...(snap.reason ? { reason: snap.reason } : {}),
+      enabledMatchers: snap.configuration?.enabledMatchers ?? null,
+      scans: snap.window?.scans ?? 0,
+      successRate: snap.window?.successRate ?? null,
+      p95Ms: snap.window?.p95Ms ?? null,
+      holds: snap.holds || {},
+    };
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
 /** The /health block (public-safe; see health.js). */
 export function getKnownContentHealth() {
   try {

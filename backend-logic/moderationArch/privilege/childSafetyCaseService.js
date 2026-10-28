@@ -41,8 +41,28 @@ const CASE_COLUMNS = [
   "opened_at", "opened_by", "assigned_to", "assessment_ref",
   "external_report_status", "external_report_reference", "external_reported_at",
   "acknowledgment_reference", "acknowledged_at",
-  "resolution", "resolved_at", "updated_at",
+  "resolution", "resolved_at", "updated_at", "origin",
 ].join(", ");
+
+/**
+ * CHILD-SAFETY-L1: the case clock. A case is `reportPending` while it awaits an
+ * external report that has not been recorded (state awaiting_external_report,
+ * external_report_status not_reported): the state a known-content match opens.
+ * The portal shows its age from `reportPendingSince`. A blocked upload has no
+ * content subject at all (`upload_admission`, subject id = evidence id), and no
+ * API path can read its evidence, so `subjectKind` tells the panel to render
+ * nothing but metadata.
+ */
+export function withCaseClock(row) {
+  if (!row) return row;
+  const reportPending = row.state === "awaiting_external_report" && row.external_report_status === "not_reported";
+  return {
+    ...row,
+    reportPending,
+    reportPendingSince: reportPending ? row.opened_at : null,
+    subjectKind: row.subject_type === "upload_admission" ? "blocked_upload" : "content",
+  };
+}
 
 export const CASE_STATES = Object.freeze([
   "open", "assessing", "awaiting_external_report", "resolved", "closed_no_escalation",
@@ -73,15 +93,21 @@ function translate(error, fallback = "child_safety_operation_failed") {
 }
 
 export async function listCases({ state = null, externalReportStatus = null, assignedTo = null,
-  limit = 50, offset = 0 } = {}) {
+  reportPending = false, limit = 50, offset = 0 } = {}) {
   let query = supabase
     .from("child_safety_cases")
-    .select(CASE_COLUMNS, { count: "exact" })
+    .select(CASE_COLUMNS, { count: "exact" });
+  if (reportPending) {
+    // The report-pending queue: oldest first, because age is what matters.
+    query = query.eq("state", "awaiting_external_report").eq("external_report_status", "not_reported")
+      .order("opened_at", { ascending: true });
+  } else {
     // Open work first, then most recently touched. An operator opening this
     // screen is looking for what still needs doing.
-    .order("resolved_at", { ascending: true, nullsFirst: true })
-    .order("updated_at", { ascending: false })
-    .range(offset, offset + limit - 1);
+    query = query.order("resolved_at", { ascending: true, nullsFirst: true })
+      .order("updated_at", { ascending: false });
+  }
+  query = query.range(offset, offset + limit - 1);
 
   if (state) query = query.eq("state", state);
   if (externalReportStatus) query = query.eq("external_report_status", externalReportStatus);
@@ -89,7 +115,7 @@ export async function listCases({ state = null, externalReportStatus = null, ass
 
   const { data, error, count } = await query;
   if (error) throw translate(error, "child_safety_list_failed");
-  return { cases: data || [], total: count ?? (data || []).length };
+  return { cases: (data || []).map(withCaseClock), total: count ?? (data || []).length };
 }
 
 export async function getCase(caseReference) {
@@ -106,7 +132,7 @@ export async function getCase(caseReference) {
     .select("bucket, object_key, reported_at, expires_at, review_at")
     .eq("case_reference", caseReference);
 
-  return { ...data, evidenceHolds: holds || [] };
+  return { ...withCaseClock(data), evidenceHolds: holds || [] };
 }
 
 export async function openCase({ actorId, subjectType, subjectId, assessmentRef }) {

@@ -27,6 +27,14 @@ const m02 = read("../scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history
 const m02Rollback = read("../scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history_append_only.rollback.sql");
 const b5 = read("../scripts/sql/MAIN_B5_2026-10-18_child_safety_preservation.sql");
 const liveGate = read("./fixtures/mainBatch5LiveMediaRemovalGate.sql");
+// The live ban layer (account_is_banned_v1, account_content_hidden_v1), verbatim
+// from the migration that created it: what hides a banned account's existing
+// content and media (the readers call account_content_hidden_v1; live 28 Oct:
+// evidence/catalog/l1-quarantine-live-results.json).
+const banLayer = read("../scripts/sql/TRACK_B_2026-10-03_ban_hides_content.sql");
+const banPredicates = banLayer.slice(banLayer.indexOf("CREATE OR REPLACE FUNCTION public.account_is_banned_v1"),
+  banLayer.indexOf("-- 3. The content readers"));
+const m03 = read("../scripts/sql/PLATFORM_SWEEP_2026-10-28_03_heartbeat_components.sql");
 // The live operator-session check, taken verbatim from the migration that created it.
 const ms13 = read("../scripts/sql/MEDIA_SAFETY_2026-10-06_13_child_safety.sql");
 const operatorSession = ms13.slice(ms13.indexOf("CREATE OR REPLACE FUNCTION public.child_safety_operator_session_v1"), ms13.indexOf("END $$;", ms13.indexOf("child_safety_operator_session_v1(p_actor uuid")) + "END $$;".length);
@@ -115,6 +123,13 @@ try {
   await db.query(liveGate);
   await db.query(b5);
   await db.query(operatorSession);
+  await db.query(`CREATE TABLE account_erasure_ledger(user_id bigint);
+    CREATE FUNCTION account_is_hidden(p_user_id bigint) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
+      SELECT EXISTS(SELECT 1 FROM account_deletion_requests WHERE cleanup_user_id=p_user_id AND status IN ('pending','purging'))
+          OR EXISTS(SELECT 1 FROM account_erasure_ledger WHERE user_id=p_user_id) $$;`);
+  await db.query(banPredicates);
+  await db.query(`CREATE TABLE platform_heartbeats(tick_at timestamptz NOT NULL, writer_id text NOT NULL, observed_at timestamptz NOT NULL DEFAULT now(),
+    cadence_seconds integer NOT NULL, release_id text, retain_until timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (tick_at, writer_id));`);
   await db.query(`INSERT INTO privileged_accounts VALUES ('${ROOT}','active','root'), ('${ADMIN}','active','admin');
     INSERT INTO privileged_sessions VALUES ('${SESSION}', '${ROOT}', NULL, now() + interval '1 hour');
     INSERT INTO rora VALUES (70, 'fixture_uploader', 'Fixture', 'u@example.invalid', 'secret-hash', 'enc:fixture', true, 'email', now() - interval '9 days', now(), '2000-01-01', 'adult', false),
@@ -199,7 +214,7 @@ try {
     const pm = await one(`SELECT * FROM child_safety_preserved_media WHERE case_reference=$1`, [first.caseReference]);
     assert.equal(pm.bucket, EVIDENCE_BUCKET); assert.equal(pm.object_key, e.evidence_object_key);
     const s = await one(`SELECT * FROM moderation_subject_state WHERE subject_type='user_profile' AND subject_id='70'`);
-    assert.equal(s.visibility_state, "removed"); assert.equal(s.decision_state, "actioned"); assert.deepEqual(s.reason_codes, ["child_safety_match"]);
+    assert.equal(s.visibility_state, "removed"); assert.equal(s.decision_state, "actioned"); assert.deepEqual(s.reason_codes, ["csam_match", "child_safety_match"]);
     assert.equal(s.metadata.ban_type, "suspension"); assert.equal(s.metadata.suspended_until, undefined); assert.equal(s.metadata.case_reference, first.caseReference);
     const ev = (await db.query(`SELECT subject_type, event_type, actor_type FROM moderation_events ORDER BY subject_type`)).rows;
     assert.deepEqual(ev, [{ subject_type: "upload_admission", event_type: "auto_removed", actor_type: "system" }, { subject_type: "user_profile", event_type: "account_restricted", actor_type: "system" }]);
@@ -238,8 +253,17 @@ try {
     const r = await handle({ bytes, mime: "image/png", mediaClass: "image", uploaderUserId: 72, matches: [shieldMatch], context: { folder: "shell/posts/72" } });
     assert.equal(r.steps.recorded, true);
     const s = await one(`SELECT reason_codes, metadata FROM moderation_subject_state WHERE subject_type='user_profile' AND subject_id='72'`);
-    assert.deepEqual([...s.reason_codes].sort(), ["child_safety_match", "csam"]);
+    assert.deepEqual([...s.reason_codes].sort(), ["child_safety_match", "csam", "csam_match"]);
     assert.equal(s.metadata.suspended_until, undefined); assert.equal(s.metadata.suspension_kind, "child_safety_match");
+  });
+
+  await check("existing content is quarantined: the live ban layer reads the match suspension as a ban in force (content and media hidden), and a prior timed suspension no longer lapses", async () => {
+    const hidden = async (u) => (await one(`SELECT account_content_hidden_v1($1) h`, [u])).h;
+    assert.equal(await hidden(70), true, "the uploader's existing posts, comments, messages, profile and media are hidden");
+    assert.equal(await hidden(71), false, "an account with no match is untouched");
+    assert.equal(await hidden(72), true, "the merged suspension has no end, so it stays in force");
+    const restricted = (await one(`SELECT reason_codes->>0 first FROM moderation_subject_state WHERE subject_type='user_profile' AND subject_id='70'`)).first;
+    assert.equal(restricted, "csam_match", "the existing restricted specialist code comes first for every database and worker list");
   });
 
   await check("one transaction: a refused record leaves nothing behind (no case, no suspension, no event)", async () => {
@@ -326,6 +350,15 @@ try {
     assert.equal((await one(`SELECT actor_user_id FROM verse_moderation_actions WHERE report_id=1`)).actor_user_id, null);
     const r = await handle({ bytes, mime: "image/png", mediaClass: "image", uploaderUserId: 71, matches: [shieldMatch], context: { folder: "shell/posts/71" } });
     assert.equal(r.steps.recorded, true, "the match record still writes history after 02");
+  });
+
+  await check("migration 03: the heartbeat gains a nullable object-only components column, idempotently; a tick without it still writes", async () => {
+    await db.query(m03); await db.query(m03);
+    await db.query(`INSERT INTO platform_heartbeats(tick_at, writer_id, cadence_seconds, retain_until) VALUES ('2026-10-28T00:00:00Z','api:one',300,'2026-11-28T00:00:00Z')`);
+    await db.query(`INSERT INTO platform_heartbeats(tick_at, writer_id, cadence_seconds, retain_until, components) VALUES ('2026-10-28T00:05:00Z','api:one',300,'2026-11-28T00:00:00Z','{"knownContent":{"state":"ready","successRate":1}}')`);
+    assert.equal((await refusal(db.query(`INSERT INTO platform_heartbeats(tick_at, writer_id, cadence_seconds, retain_until, components) VALUES ('2026-10-28T00:10:00Z','api:one',300,'2026-11-28T00:00:00Z','[1]')`)))?.code, "23514");
+    const col = await one(`SELECT is_nullable, data_type FROM information_schema.columns WHERE table_name='platform_heartbeats' AND column_name='components'`);
+    assert.deepEqual(col, { is_nullable: "YES", data_type: "jsonb" });
   });
 
   await check("rollbacks: 01 refuses while evidence exists (legal hold is never dropped); 02 restores the 28 Oct grants exactly", async () => {

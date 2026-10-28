@@ -1,10 +1,10 @@
-# CHILD-SAFETY-L1: known-content matching in media admission (server, chunk 1)
+# CHILD-SAFETY-L1: known-content matching in media admission (server, chunks 1 and 2)
 
 PLATFORM-SWEEP, batch brief Part 3. Naming: **pipeline-L1 / D2-L5** (hash matching) plus the reporting half of **D2-L4**. The nudity check (**pipeline-L2 / D2-L1**, Vision SafeSearch) is a separate, later stage and is not changed here.
 
 - Branch `server/platform-sweep`, base `76f721a63c5261de555501afd6469f12a494b2bb` (live `/health` `deployedSha` at turn start, 28 Oct 22:54Z).
-- Status: **implemented on source, proven on mocks and a disposable Postgres. Not reviewed, not released, not live.** Nothing in production changed: no deploy, no migration applied, no environment change.
-- Pinboard: PS-U.01, PS-U.02 and PS-U.03 are `in_progress`. The open parts are listed in §9.
+- Status: **implemented on source and complete for review, proven on mocks and a disposable Postgres. Not reviewed, not released, not live.** Nothing in production changed: no deploy, no migration applied, no environment change.
+- Pinboard: PS-U.01, PS-U.02 and PS-U.03 → `implemented`. The chunk 2 additions are §11. What is left is §9.
 
 ## 1. Entry-point inventory (also D2 and GAP 7)
 
@@ -116,10 +116,12 @@ Failures never unblock: a failed step is logged with IDs only and named in the a
 
 | # | File | sha256 | Sensitivity |
 |---|---|---|---|
-| 01 | `backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql` | `b50f066979d2cf7ee4b6d1697c8b6914965e7a837150b24dcc702004839d3f73` | **Sensitive:** legal hold, deletion semantics, child-safety records, a CHECK widening on `child_safety_cases`, a new private bucket. No row rewritten, no existing grant or RLS changed |
+| 01 | `backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql` | `94ca0897a86888f6866e3af6e7a9d8deb44f35da6f7632249fe5a81e759f375c` (chunk 2: suspension reason codes `csam_match`, `child_safety_match`) | **Sensitive:** legal hold, deletion semantics, child-safety records, a CHECK widening on `child_safety_cases`, a new private bucket. No row rewritten, no existing grant or RLS changed |
 | 01 rollback | `…01_known_content_evidence.rollback.sql` | `c810abf19ddc643a27c55951912c686d52a1d9b96fabb38970a80503b8ac35ae` | Data-preserving: **refuses while any evidence or access-log row exists**; keeps the bucket |
 | 02 | `…02_moderation_history_append_only.sql` | `36b0915f72d299a38b88cbcc751359469cd4029d8a40ded481fa85b4487d54fa` | **Sensitive:** grants on existing audit tables (SR-MODHIST-GRANT-01). Revokes UPDATE/DELETE/TRUNCATE on `moderation_events`, `privilege_audit_log` and `verse_moderation_actions` from anon, authenticated and service_role. INSERT and SELECT unchanged |
 | 02 rollback | `…02_moderation_history_append_only.rollback.sql` | `f09b51c58ff61524979b942b46a945e3a14f688a012c8e5ef6685cabab2171bb` | Grants only; restores the 28 Oct ACLs exactly |
+| 03 | `…03_heartbeat_components.sql` | `50d0863b55907880080d04973083fed55e78e28e756f8f5af26b50a8c5b23a58` | Low: one nullable `components` jsonb column (object-only CHECK) on `platform_heartbeats`; catalog-only change, no backfill |
+| 03 rollback | `…03_heartbeat_components.rollback.sql` | `15c474224d15be71732cd87fe64493333cad44cce68ef4aeb108d4da0ee66aa7` | Data-preserving: keeps the column (the old code ignores it); dropping it is a separate destructive decision |
 
 **Prerequisite reads, done read-only on 28 Oct** (`evidence/catalog/*.mjs` and `*-results.json`; every query is recorded in those scripts; names and counts only):
 - `child_safety_cases` columns and constraints as the migration expects; 2 existing cases (count only);
@@ -128,7 +130,7 @@ Failures never unblock: a failed step is logged with IDs only and named in the a
 - storage holds 3 private buckets with 511 objects in total (the backfill scope);
 - **02's guard is empty on live.** The only SECURITY INVOKER function that mutates history is `purge_user_mod_records`: no API role can execute it, it has been revoked since 7 Sep, and current code doesn't call it. Every other mutator is SECURITY DEFINER, owned by postgres.
 
-**Proof on a disposable Postgres:** `tests/childSafetyL1Evidence.pgproof.mjs`, **18/18** (`evidence/child-safety-l1/childSafetyL1Evidence.pgproof.txt`). It runs on the docker `postgres:17` beside the live byte-removal gate fixture, MAIN-B5 D6 and the live operator-session function. It drives the **real** match handler as `service_role` through `pgRestSubset`; that is not PostgREST, but it issues the same RPC shape. It proves:
+**Proof on a disposable Postgres:** `tests/childSafetyL1Evidence.pgproof.mjs`, **20/20** (18 in chunk 1, plus the existing-content quarantine and migration 03) (`evidence/child-safety-l1/childSafetyL1Evidence.pgproof.txt`). It runs on the docker `postgres:17` beside the live byte-removal gate fixture, MAIN-B5 D6 and the live operator-session function. It drives the **real** match handler as `service_role` through `pgRestSubset`; that is not PostgREST, but it issues the same RPC shape. It proves:
 - idempotent apply;
 - restricted tables and function grants;
 - the one-transaction record and its atomicity;
@@ -151,9 +153,11 @@ Failures never unblock: a failed step is logged with IDs only and named in the a
 |---|---|---|
 | `tests/childSafetyL1Stage.test.mjs` (vitest): contract, PhotoDNA slot, Shield request shape, every classification, fail-closed retry/timeout/429/4xx/5xx/network/malformed, readiness holds, outcomes, scope, leak-free answers, before-storage order, health, `/health` wiring, entry-point inventory and seam use, credentials | **15/15** | `evidence/child-safety-l1/childSafetyL1-vitest.txt` |
 | `tests/childSafetyL1LegalHoldGate.test.mjs` | **3/3** | same file |
-| `tests/childSafetyL1Evidence.pgproof.mjs` | **18/18** | `childSafetyL1Evidence.pgproof.txt` |
+| `tests/childSafetyL1Chunk2.test.mjs` (vitest): case clock and queue order, the route filter, portal clock helpers and screen wiring, the restricted code and its portal mirror, the lift guard, heartbeat components and the schema-tolerant model | **11/11** | `childSafetyL1-chunk2-vitest.txt` |
+| `tests/childSafetyL1Evidence.pgproof.mjs` | **20/20** | `childSafetyL1Evidence.pgproof.txt` |
 | 33 upload-touching suites, base vs branch | 7 changed outcome (the stage failing closed, as designed); after an explicit test-only pass-through, all pass. Inherited failures are equal on both sides | `upload-suites-base-vs-branch.txt`, `upload-suites-after-passthrough.txt` |
-| Whole backend vitest, base `76f721a6` vs branch | base 2861/2868, branch 2943/2950; **the same 7 inherited failing tests, none new** | `whole-suite-comparison.json` |
+| Whole backend vitest, base `76f721a6` vs branch | base 2861/2868. Chunk 1: 2943/2950; chunk 2: **2954/2961**. **The same 7 inherited failing tests, none new** | `whole-suite-comparison.json` |
+| 11 plain-node contracts touching the heartbeat, reason codes, the portal and uploads (Command Panel phases 4 and 7, health probes and extension, control plane core, mature rules, child-safety audit coverage, privilege contract, Channel Hub lifecycle, operator and staged uploads) | all pass, at `490ff2e1` and now | `chunk2-contracts.txt` |
 | Credential grep: fixture password and Basic string over every test log and evidence file | **no match** | this section |
 
 The images are generated 8×8 solid-colour PNGs. Every Shield answer is a mocked HTTP response shaped from the OpenAPI schema. No request left the machine, and no illegal or simulated imagery was searched for, downloaded or generated.
@@ -180,7 +184,7 @@ The server's direct session checks the names exist, never their values. Nobody p
 **C. Order.**
 1. Variables, and the DNS TXT step.
 2. Read-only P0: re-read live `/health` `deployedSha` and the rollback deployment id.
-3. Apply 01, then 02, in the owner-granted direct session.
+3. Apply 01, then 02, then 03, in the owner-granted direct session.
 4. Catalog verification:
    - the tables, RLS and zero grants;
    - the function ACLs;
@@ -196,10 +200,13 @@ The server's direct session checks the names exist, never their values. Nobody p
    - after the first upload, `knownContent.state = "ready"`.
 7. A benign generated-image upload on both phones (`android-release`, `ios-release`).
 
-01 must precede the API, because the cleanup gate fails closed (`legal_hold_unverified`) without `account_child_safety_hold_v1`. 02 is independent.
+01 must precede the API, because the cleanup gate fails closed (`legal_hold_unverified`) without `account_child_safety_hold_v1`. 02 is independent. 03 may come before or after: the heartbeat model writes the tick without `components` when the column is missing.
+
+**Assembly step (not a production step):** rebuild `backend-logic/priv-portal-dist` from `rora-admin-portal` (`vite build`, under `check_go` at `server-assemble`). The Safety screen's report-pending clock and blocked-upload view (§11.2) are in portal source only. `server-fix-continue` may not build, and the committed dist is still the `76f721a6` build.
 
 **D. Rollback.**
 - **API:** the then-current Railway target, re-read at P0 (the deployment of `76f721a6` today; never `79b56524` or `4d2327da`). The old code ignores the new objects.
+- **03:** its rollback keeps the column (no action).
 - **02:** its rollback (grants only).
 - **01:** its rollback refuses while any evidence exists. That is deliberate: evidence under a legal hold is not dropped by a rollback.
 
@@ -210,17 +217,74 @@ The server's direct session checks the names exist, never their values. Nobody p
 - **On an alert.** Don't download, open or forward the material. File the CyberTipline report (the ESP account once registered; the public form until then) from the case metadata: case reference, upload time, provider classification and hashes, account snapshot. The exact IP and user agent come from the **facts-only** opener, `openEvidenceFacts` in `mediaArch/knownContent/evidenceSeal.js`, which decrypts the facts with the private key and never the image. Then record the NCMEC report ID on the case (`record_child_safety_report_v1`, root or admin), which moves it to `reported`.
 - **On a lawful preservation request.** In the owner's direct session, `SELECT * FROM export_known_content_evidence_v1(<evidence>, <root account>, <live session>, '<purpose>')`. It is logged in `child_safety_evidence_access_log` and returns the envelope and object location. The sealed object is opened offline with `openEvidence` only for that purpose.
 
-## 9. Open, and next chunk (blocks server-source for L1)
+## 9. Open after chunk 2
 
-1. **Existing media quarantine** (brief §4.4, second half). The suspension removes the profile and signs the account out, but the uploader's *existing* posts and media stay visible until a person acts. That needs a read-path hook (the account-level `child_safety_match` hold read by `readFilter`). Finding PS-SAFE-API-004.
-2. **Portal case timer** (brief §4.6). Show `report_pending` cases from `upload_admission` with an age timer in the admin portal (the portal is server territory; a build needs `check_go`). PS-SAFE-ADMIN-006.
-3. **Heartbeat.** `/health` and the owner email exist; adding Shield to the platform heartbeat rows is still to do.
-4. **§8 drafts.** Privacy policy, Data safety and App Privacy text: images, including DM images, checked by Project Arachnid (and later PhotoDNA); nudity scanned by Google Cloud Vision; matches reported to NCMEC. The text goes to D8.
-5. **Client copy (android finding, not a commit).** If the owner wants "This upload couldn't be posted" instead of the shared byte-refusal copy, it is a shared-client change. Leak-free either way.
-6. **Look Into remote imports** carry no request facts into the seal (no multipart file). The coarse address is null there. P3.
+None of these blocks review.
+
+1. **Release and phone proof** (PS-U.04): after the iMac review and under the owner's grant, with the §7 prerequisites set first. The owner has the DNS TXT step, the offline evidence key pair and the variable names (coordinator, 28 Oct).
+2. **Backfill** (PS-U.05): a separate owner grant after L1 is verified live.
+3. **Client copy (android finding, not a commit; PS-SAFE-WEB-028, P3).** If the owner wants "This upload couldn't be posted" instead of the shared byte-refusal copy, it is a shared-client change. Leak-free either way.
+4. **Look Into remote imports** carry no request facts into the seal (no multipart file). The coarse address is null there (PS-SAFE-API-029, P3).
+5. **Shield account rate limits:** UNKNOWN, owner supplies (PS-SAFE-INFRA-007).
+6. **Disclosure drafts:** `child-safety-l1-disclosures.md` goes to D8. It is not published until L1 is live.
 
 ## 10. What not to redo
 
 - The Shield facts (§3) are read from the pinned sources, and the spec copy is in evidence.
 - The live catalog reads for 01 and 02 are done and recorded.
 - The entry-point inventory is in test 14; rerun it, don't re-derive it.
+
+## 11. Chunk 2 (coordinator note: items 1 to 4)
+
+### 11.1 Existing-media quarantine (brief §4.4; PS-SAFE-API-005 → fixed-unverified)
+
+The quarantine reuses the **live** ban layer (`TRACK_B_2026-10-03_ban_hides_content.sql`); it adds no new read hook. Read-only on 28 Oct: `account_is_banned_v1` and `account_content_hidden_v1` exist, and the readers call the latter (`evidence/catalog/l1-quarantine-live-results.json`):
+- `lifecycle_hidden_existing_subjects`: 9 call sites;
+- `media_account_unavailable_v1`;
+- `media_verse_is_available_v1`.
+
+`account_is_banned_v1` treats a `removed` user_profile as a ban in force unless it is a suspension whose `suspended_until` has passed. The L1 suspension writes `removed`, `ban_type: suspension` and **no** `suspended_until`, and removes an existing one. So from the moment of the match:
+- the uploader's existing posts, comments, Main and Verse messages, Verse chat, profile, personas and resources drop out of every reader that filters through `lifecycle_hidden_subjects`;
+- the byte authority refuses the uploader's media;
+- the uploader's own Verse becomes unavailable.
+
+This holds "pending review" because lifting is a lowering decision on a restricted code (§11.4). Proof: pgproof check "existing content is quarantined", with the live predicates loaded verbatim.
+
+### 11.2 Portal report-pending clock (brief §4.6; PS-SAFE-ADMIN-006 → fixed-unverified, dist rebuild at assembly)
+
+**API** (`childSafetyCaseService.js`, `privilegeRouter.js`):
+- Every case carries `origin`, `reportPending` (awaiting an external report not yet recorded), `reportPendingSince` and `subjectKind` (`blocked_upload` for `upload_admission`).
+- `GET /safety/cases?reportPending=true` lists the pending queue oldest first.
+- The evidence table is still unreadable to the API, so a case view can only ever hold metadata.
+
+**Portal** (`rora-admin-portal/src/lib/caseClock.js`, `src/screens/SafetyScreen.jsx`, `src/index.css`):
+- a ticking "Report pending · 3h 12m" clock on the row and the detail, which turns to attention after a day;
+- a "Report pending only (oldest first)" filter;
+- the blocked-upload subject label, and a detail note that nothing is shown for these cases at any tier, so the operator reports from metadata and records the NCMEC ID with the existing action.
+
+The committed `priv-portal-dist` must be rebuilt at assembly (`check_go` denied `admin-portal-build` in this task).
+
+### 11.3 Shield in the platform heartbeat (brief §5)
+
+- `platformHeartbeatWriter.js` takes a `components` provider. `server.js` passes `{ knownContent: knownContentHeartbeatSummary() }`: state, enabled matchers, scans, success rate, p95, holds. There is never a match count.
+- A provider that throws adds nothing and the tick still writes.
+- Migration 03 adds the nullable `components` column.
+- If the column is missing, the model retries the tick without it, so the heartbeat can never gap over this change.
+- The sustained-failure owner email (`health.js`) is unchanged.
+
+### 11.4 The restricted code (brief §4.4: reason `child_safety_match`)
+
+**The suspension's codes are `["csam_match", "child_safety_match"]`.** `csam_match` is the existing specialist-match code and comes first, so every existing database, worker and portal list already treats the account as restricted. `child_safety_match`:
+- is added to `SYSTEM_REASON_CODES` and `CHILD_SAFETY_RESTRICTED_CODES`, so the owner never sees it;
+- is added to the guard's not-human-applicable set, so a person can't attach it;
+- is mirrored in the portal's restricted set, with a parity test.
+
+**Lifting:** `lift_ban` on this account is a lowering decision on a restricted code, so only a safety operator (admin) can do it, with the required audit (test).
+
+**The Python worker's restricted mirror is deliberately unchanged.** `child_safety_match` exists only on account-level suspensions beside `csam_match`, which the worker set already holds, so L1 needs no worker redeploy.
+
+### 11.5 Disclosure drafts (brief §8)
+
+`child-safety-l1-disclosures.md` holds the privacy-policy section, the Play Data safety mapping and the Apple App Privacy rows. Each claim cites the code it rests on.
+- Owner facts: Arachnid's retention terms, the Vision per-surface list (D8).
+- Not to be published before L1 is live.

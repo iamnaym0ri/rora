@@ -4,6 +4,7 @@ import PageHeading from "../components/PageHeading.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
 import { LEGACY_DERIVED_LABEL, isLegacyDerivedCase } from "../lib/mediaSafety.js";
+import { caseAge, caseSubjectLabel, isReportPending } from "../lib/caseClock.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 /**
@@ -35,6 +36,18 @@ const EXTERNAL_LABEL = {
   acknowledged: "Acknowledged",
 };
 
+// CHILD-SAFETY-L1: how long a case has waited for its external report.
+function PendingClock({ row, now }) {
+  if (!isReportPending(row)) return null;
+  const age = caseAge(row.reportPendingSince || row.opened_at, now);
+  if (!age) return null;
+  return (
+    <div className={`cs-clock${age.attention ? " cs-clock-attention" : ""}`} data-report-pending="true">
+      Report pending · {age.label}
+    </div>
+  );
+}
+
 function Axis({ kind, value }) {
   const label = (kind === "state" ? STATE_LABEL : EXTERNAL_LABEL)[value] || value;
   return <span className={`cs-axis cs-axis-${kind} cs-${value}`}>{label}</span>;
@@ -47,6 +60,8 @@ export default function SafetyScreen() {
   const [stateFilter, setStateFilter] = useState("");
   const [externalFilter, setExternalFilter] = useState("");
   const [openOnly, setOpenOnly] = useState(true);
+  const [pendingOnly, setPendingOnly] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -69,8 +84,9 @@ export default function SafetyScreen() {
     try {
       const payload = await api.get("/safety/cases", {
         query: {
-          state: stateFilter || undefined,
-          externalReportStatus: externalFilter || undefined,
+          state: pendingOnly ? undefined : (stateFilter || undefined),
+          externalReportStatus: pendingOnly ? undefined : (externalFilter || undefined),
+          reportPending: pendingOnly ? "true" : undefined,
           limit: page.limit,
           offset: page.offset,
         },
@@ -86,7 +102,13 @@ export default function SafetyScreen() {
   }
 
   useEffect(() => { loadCases(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ },
-    [stateFilter, externalFilter, openOnly, page.offset, page.limit]);
+    [stateFilter, externalFilter, openOnly, pendingOnly, page.offset, page.limit]);
+
+  // The report-pending clocks tick without reloading the list.
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     api.get("/safety/operators").then((p) => setOperators(p.operators || [])).catch(() => {});
@@ -122,7 +144,8 @@ export default function SafetyScreen() {
   const summary = useMemo(() => {
     const open = cases.filter((c) => !c.resolved_at).length;
     const awaiting = cases.filter((c) => c.external_report_status === "not_reported" && !c.resolved_at).length;
-    return { open, awaiting };
+    const pending = cases.filter((c) => isReportPending(c)).length;
+    return { open, awaiting, pending };
   }, [cases]);
 
   return (
@@ -163,7 +186,12 @@ export default function SafetyScreen() {
           <input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} />
           Unresolved only
         </label>
-        <span className="filter-summary">{summary.open} unresolved · {summary.awaiting} with no referral recorded</span>
+        <label className="checkbox">
+          <input type="checkbox" checked={pendingOnly}
+            onChange={(e) => { setPendingOnly(e.target.checked); setPage((p) => ({ ...p, offset: 0 })); }} />
+          Report pending only (oldest first)
+        </label>
+        <span className="filter-summary">{summary.open} unresolved · {summary.awaiting} with no referral recorded · {summary.pending} report pending</span>
       </div>
 
       {error && <p className="error">{error}</p>}
@@ -183,10 +211,10 @@ export default function SafetyScreen() {
               <tr key={row.case_reference}>
                 <td className="mono">{row.case_reference}</td>
                 <td>
-                  {row.subject_type}:{row.subject_id}
+                  {caseSubjectLabel(row)}
                   {isLegacyDerivedCase(row) ? <div className="muted" data-legacy-derived="true">{LEGACY_DERIVED_LABEL}</div> : null}
                 </td>
-                <td><Axis kind="state" value={row.state} /></td>
+                <td><Axis kind="state" value={row.state} /><PendingClock row={row} now={now} /></td>
                 <td><Axis kind="external" value={row.external_report_status} /></td>
                 <td>{operators.find((o) => o.id === row.assigned_to)?.username || "—"}</td>
                 <td>{formatDateTime(row.opened_at)}</td>
@@ -206,8 +234,18 @@ export default function SafetyScreen() {
           </header>
 
           <dl className="detail-grid">
-            <dt>Subject</dt><dd>{selected.subject_type}:{selected.subject_id}</dd>
-            <dt>State</dt><dd><Axis kind="state" value={selected.state} /></dd>
+            <dt>Subject</dt><dd>{caseSubjectLabel(selected)}</dd>
+            {selected.subjectKind === "blocked_upload" ? (
+              <>
+                <dt>Material</dt>
+                <dd data-blocked-upload="true">
+                  Nothing is shown for this case, at any tier. The upload was refused before storage; its bytes are
+                  sealed to the owner&apos;s offline key and are not readable through the portal or the API. Report from
+                  the case metadata, then record the NCMEC report ID here.
+                </dd>
+              </>
+            ) : null}
+            <dt>State</dt><dd><Axis kind="state" value={selected.state} /><PendingClock row={selected} now={now} /></dd>
             <dt>External report</dt><dd><Axis kind="external" value={selected.external_report_status} /></dd>
             <dt>Assessment reference</dt><dd className="mono">{selected.assessment_ref || "—"}</dd>
             {isLegacyDerivedCase(selected) ? (

@@ -1635,8 +1635,9 @@ router.get("/safety/cases", async (req, res) => {
     const state = parseEnum(req.query.state, childSafety.CASE_STATES);
     const externalReportStatus = parseEnum(req.query.externalReportStatus, childSafety.EXTERNAL_REPORT_STATES);
     const { limit, offset } = parsePage(req.query);
+    const reportPending = req.query.reportPending === "true";
     const listing = await childSafety.listCases({
-      state, externalReportStatus,
+      state, externalReportStatus, reportPending,
       assignedTo: req.query.assignedToMe === "true" ? req.privilegedActor.id : null,
       limit, offset,
     });
@@ -1645,7 +1646,7 @@ router.get("/safety/cases", async (req, res) => {
       count: listing.cases.length,
       page: describePage({ items: listing.cases, total: listing.total, limit, offset }),
       facets: { states: childSafety.CASE_STATES, externalReportStates: childSafety.EXTERNAL_REPORT_STATES },
-      appliedFilters: { state, externalReportStatus },
+      appliedFilters: { state, externalReportStatus, reportPending },
     });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });

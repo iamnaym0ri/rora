@@ -9,7 +9,8 @@
     "evidence": [
       "shared/stagedMediaUpload.js stageUpload @ 76f721a6: prepare → reserve → upload, no known-content check",
       "fix: mediaArch/knownContent/* and the wiring in shared/stagedMediaUpload.js:69, shared/operatorMediaUpload.js:17, verseArch/channelHub/attachments/attachmentService.js:140 @ server/platform-sweep",
-      "tests/childSafetyL1Stage.test.mjs 15/15 (mocks); tests/childSafetyL1Evidence.pgproof.mjs 18/18 (disposable Postgres)"
+      "tests/childSafetyL1Stage.test.mjs 15/15 (mocks); tests/childSafetyL1Evidence.pgproof.mjs 18/18 (disposable Postgres)",
+      "chunk 2: existing-media quarantine, portal clock, heartbeat components (migration 03), restricted code child_safety_match; pgproof 20/20, vitest 29/29, whole suite 2954/2961 with the 7 inherited failures only"
     ],
     "proof": "source + fixture + disposable-DB (not live)",
     "status": "fixed-unverified",
@@ -78,12 +79,14 @@
     "criterion": "CHILD-SAFETY-L1 brief §4.4; 18 USC 2258A",
     "severity": "P1",
     "evidence": [
-      "moderationArch/moderation/readFilter.js reads per-subject state only; no account-level child-safety hold read (server/platform-sweep chunk 1)"
+      "moderationArch/moderation/readFilter.js reads per-subject state only; no account-level child-safety hold read (server/platform-sweep chunk 1)",
+      "chunk 2: the L1 suspension (removed, no suspended_until, codes csam_match + child_safety_match) is a ban in force for the LIVE ban layer: account_content_hidden_v1 is called by lifecycle_hidden_existing_subjects (9), media_account_unavailable_v1, media_verse_is_available_v1 (evidence/catalog/l1-quarantine-live-results.json)",
+      "tests/childSafetyL1Evidence.pgproof.mjs check 'existing content is quarantined' (live predicates loaded verbatim); lift is restricted to a safety operator (tests/childSafetyL1Chunk2.test.mjs)"
     ],
-    "proof": "source",
-    "status": "open",
+    "proof": "live catalog (read-only) + disposable-DB",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Next L1 chunk: an account-level hold read by the read filter for every surface the uploader authored",
+    "proposed_fix": "Done on the branch by reusing the live ban layer; ships with the L1 release",
     "owner_decision_needed": false
   },
   {
@@ -94,12 +97,14 @@
     "criterion": "CHILD-SAFETY-L1 brief §4.6; 18 USC 2258A",
     "severity": "P1",
     "evidence": [
-      "record_known_content_match_v1 opens upload_admission cases (child-safety-l1.md §4); rora-admin-portal has no timer for them"
+      "record_known_content_match_v1 opens upload_admission cases (child-safety-l1.md §4); rora-admin-portal has no timer for them",
+      "chunk 2: childSafetyCaseService.withCaseClock (reportPending, reportPendingSince, subjectKind) and GET /safety/cases?reportPending=true (oldest first)",
+      "rora-admin-portal/src/lib/caseClock.js, src/screens/SafetyScreen.jsx (ticking clock, queue filter, blocked-upload view with no media); tests/childSafetyL1Chunk2.test.mjs"
     ],
-    "proof": "source",
-    "status": "open",
+    "proof": "source + fixture",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Next L1 chunk: portal case list for upload_admission cases with opened_at age, the record-report action, no media rendered",
+    "proposed_fix": "Rebuild backend-logic/priv-portal-dist at assembly (check_go denied the build in server-fix-continue); ships with the L1 release",
     "owner_decision_needed": false
   },
   {
@@ -477,6 +482,38 @@
     "status": "open",
     "supersedes": [],
     "proposed_fix": "Pin with hashes (pip-compile); run pip-audit in CI",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SAFE-WEB-028",
+    "workstream": "D",
+    "surface": "web",
+    "title": "Optional client copy: a known-content refusal shows the shared byte-refusal copy, not the brief's 'This upload couldn't be posted' (leak-free either way)",
+    "criterion": "CHILD-SAFETY-L1 brief §7",
+    "severity": "P3",
+    "evidence": [
+      "mediaArch/knownContent/admissionStage.js knownContentBlocked() = invalid_media_bytes, the same answer as any byte refusal (server/platform-sweep)"
+    ],
+    "proof": "source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Android (single writer of the shared client), only if the owner wants the brief's copy; the server answer stays generic so no layer is named",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-SAFE-API-029",
+    "workstream": "D",
+    "surface": "api",
+    "title": "Look Into remote imports (picked GIF/media URLs) reach the known-content check without request facts, so a match's sealed facts carry no address or user agent",
+    "criterion": "CHILD-SAFETY-L1 brief §4.2",
+    "severity": "P3",
+    "evidence": [
+      "roraArch/services/lookIntoService.js:1140 (fetched file, no multipart parser, no roraUploadContext)"
+    ],
+    "proof": "source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Pass the request facts from the Look Into route into the import (Phase 3, small)",
     "owner_decision_needed": false
   }
 ]

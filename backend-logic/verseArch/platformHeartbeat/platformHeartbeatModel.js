@@ -27,6 +27,11 @@ export const HEARTBEAT_TABLE = "platform_heartbeats";
  */
 export const MAX_COVERAGE_ROWS = 50_000;
 
+function componentsColumnMissing(error) {
+  const text = `${error?.code || ""} ${error?.message || ""}`;
+  return /PGRST204|42703/.test(text) && /components/.test(text);
+}
+
 export function createPlatformHeartbeatModel({ db = supabase, logger = defaultLogger } = {}) {
   /**
    * Record one tick.
@@ -39,9 +44,19 @@ export function createPlatformHeartbeatModel({ db = supabase, logger = defaultLo
    */
   async function recordTick(row) {
     if (!row) return { ok: false, code: "HEARTBEAT_ROW_INVALID" };
-    const { error } = await db
+    let { error } = await db
       .from(HEARTBEAT_TABLE)
       .upsert(row, { onConflict: "tick_at,writer_id", ignoreDuplicates: true });
+    // CHILD-SAFETY-L1: a schema without the `components` column (migration 03
+    // not applied, or rolled back) still gets its tick: the summary is dropped,
+    // never the evidence of liveness.
+    if (error && row.components !== undefined && componentsColumnMissing(error)) {
+      const { components: _dropped, ...bare } = row;
+      ({ error } = await db
+        .from(HEARTBEAT_TABLE)
+        .upsert(bare, { onConflict: "tick_at,writer_id", ignoreDuplicates: true }));
+      if (!error) logger.warn({ context: "platformHeartbeat.components" }, "Heartbeat components column unavailable; tick written without it");
+    }
     if (error) {
       logger.error({ err: error, tickAt: row.tick_at, writerId: row.writer_id }, "Platform heartbeat write failed");
       return { ok: false, code: "HEARTBEAT_WRITE_FAILED", reason: error.message };

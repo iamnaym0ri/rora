@@ -36,9 +36,19 @@
 --      export (RLS on, nothing granted; only the export function inserts).
 --   3. record_known_content_match_v1(evidence_id, uploader, match, evidence):
 --      ONE transaction: case (unless the vendor TEST class), evidence row,
---      preserved-object row, suspension (reason child_safety_match; an existing
---      suspended_until is removed so it never lapses on its own), and the
---      moderation_events rows. Idempotent on evidence_id. service_role EXECUTE.
+--      preserved-object row, suspension, and the moderation_events rows.
+--      Idempotent on evidence_id. service_role EXECUTE.
+--      The suspension is a removed user_profile state with reason codes
+--      csam_match (the existing restricted specialist-match code, first, so
+--      every database and worker list treats it as restricted) and
+--      child_safety_match (the brief's name, restricted in contracts.js), and
+--      no suspended_until (an existing one is removed), so it never lapses on
+--      its own. The live ban layer (TRACK_B_2026-10-03_ban_hides_content.sql,
+--      account_is_banned_v1 / account_content_hidden_v1) then hides the
+--      account's EXISTING posts, comments, messages, profile, personas and
+--      resources, and the byte authority refuses its media, pending review.
+--      Lifting it is a lowering decision on a restricted code: only a safety
+--      operator (moderationDecisionGuard.assertMayDecideSubject).
 --   4. account_child_safety_hold_v1(user) -> the latest preserve_until in force,
 --      or NULL: the account-cleanup prerequisite refuses a purge while a hold
 --      is in force (accountCleanupService.runCleanupPrerequisites).
@@ -210,27 +220,27 @@ BEGIN
   IF NOT v_test AND p_uploader IS NOT NULL THEN
     INSERT INTO public.moderation_subject_state AS s (subject_type, subject_id, origin_architecture, owner_user_id,
         visibility_state, decision_state, reason_codes, metadata, updated_at)
-    VALUES ('user_profile', p_uploader::text, 'main', p_uploader, 'removed', 'actioned', '["child_safety_match"]'::jsonb,
+    VALUES ('user_profile', p_uploader::text, 'main', p_uploader, 'removed', 'actioned', '["csam_match","child_safety_match"]'::jsonb,
         jsonb_build_object('ban_type', 'suspension', 'suspension_kind', 'child_safety_match', 'case_reference', v_case, 'suspended_at', v_now),
         v_now)
     ON CONFLICT (subject_type, subject_id) DO UPDATE SET
       visibility_state = 'removed',
       decision_state = 'actioned',
       reason_codes = (SELECT coalesce(jsonb_agg(DISTINCT c), '[]'::jsonb) FROM jsonb_array_elements_text(
-          (CASE WHEN jsonb_typeof(s.reason_codes) = 'array' THEN s.reason_codes ELSE '[]'::jsonb END) || '["child_safety_match"]'::jsonb) AS c),
+          (CASE WHEN jsonb_typeof(s.reason_codes) = 'array' THEN s.reason_codes ELSE '[]'::jsonb END) || '["csam_match","child_safety_match"]'::jsonb) AS c),
       metadata = (coalesce(s.metadata, '{}'::jsonb) - 'suspended_until')
                  || jsonb_build_object('ban_type', 'suspension', 'suspension_kind', 'child_safety_match', 'case_reference', v_case, 'suspended_at', v_now),
       updated_at = v_now;
 
     INSERT INTO public.moderation_events (subject_type, subject_id, event_type, actor_type, actor_id, new_state, reason_codes)
     VALUES ('user_profile', p_uploader::text, 'account_restricted', 'system', 'known_content_admission',
-            jsonb_build_object('visibility', 'removed', 'decision', 'actioned', 'case_reference', v_case), '["child_safety_match"]'::jsonb);
+            jsonb_build_object('visibility', 'removed', 'decision', 'actioned', 'case_reference', v_case), '["csam_match","child_safety_match"]'::jsonb);
   END IF;
 
   INSERT INTO public.moderation_events (subject_type, subject_id, event_type, actor_type, actor_id, new_state, reason_codes)
   VALUES ('upload_admission', p_evidence_id::text, 'auto_removed', 'system', 'known_content_admission',
           jsonb_build_object('case_reference', v_case, 'vendor_test', v_test, 'provider', v_provider, 'bytes_preserved', v_preserved),
-          CASE WHEN v_test THEN '[]'::jsonb ELSE '["child_safety_match"]'::jsonb END);
+          CASE WHEN v_test THEN '[]'::jsonb ELSE '["csam_match","child_safety_match"]'::jsonb END);
 
   RETURN QUERY SELECT v_case, v_until, (NOT v_test AND p_uploader IS NOT NULL);
 END $function$;

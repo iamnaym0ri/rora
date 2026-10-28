@@ -1,0 +1,11 @@
+at490ff2e1=0 now=0 tests/commandPanelPhase7.contract.mjs
+at490ff2e1=0 now=0 tests/healthExtension.contract.mjs
+at490ff2e1=0 now=0 tests/healthProbes.contract.mjs
+at490ff2e1=0 now=0 tests/controlPlaneCore.contract.mjs
+at490ff2e1=0 now=0 tests/commandPanelPhase4.contract.mjs
+at490ff2e1=0 now=0 tests/modMediaSafetyMatureRules.contract.mjs
+at490ff2e1=0 now=0 tests/childSafetyAuditCoverage.contract.mjs
+at490ff2e1=0 now=0 tests/privilegeContract.mjs
+at490ff2e1=0 now=0 tests/channelHubPrivateAttachmentLifecycle.contract.mjs
+at490ff2e1=0 now=0 tests/operatorMediaUpload.test.mjs
+at490ff2e1=0 now=0 tests/stagedMediaUpload.test.mjs

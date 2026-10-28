@@ -55,8 +55,13 @@ export function createPlatformHeartbeatWriter({
     return timer;
   },
   clearRepeating = (timer) => clearInterval(timer),
+  // CHILD-SAFETY-L1: optional public-safe component summaries carried on each
+  // tick (today: the known-content check). A provider that throws or returns a
+  // non-object adds nothing; it can never cost the tick.
+  components = null,
 } = {}) {
   let repeating = null;
+  let componentsProvider = typeof components === "function" ? components : null;
   let ticking = false;
   let lastResult = null;
 
@@ -76,6 +81,12 @@ export function createPlatformHeartbeatWriter({
       if (!row) {
         lastResult = { ok: false, code: "HEARTBEAT_ROW_INVALID" };
         return lastResult;
+      }
+      if (componentsProvider) {
+        try {
+          const summary = componentsProvider();
+          if (summary && typeof summary === "object" && !Array.isArray(summary)) row.components = summary;
+        } catch { /* a component summary never costs the tick */ }
       }
       lastResult = await model.recordTick(row);
       return lastResult;
@@ -111,6 +122,7 @@ export function createPlatformHeartbeatWriter({
     start,
     stop,
     tickOnce,
+    setComponents: (fn) => { componentsProvider = typeof fn === "function" ? fn : null; },
     isArmed: () => repeating != null,
     identity: () => ({ writerId, releaseId, cadenceSeconds, retentionDays }),
     lastResult: () => lastResult,
@@ -120,6 +132,7 @@ export function createPlatformHeartbeatWriter({
 export const platformHeartbeatWriter = createPlatformHeartbeatWriter();
 
 /** The boot entry point. The caller wraps it so a writer failure can never affect request serving. */
-export function startPlatformHeartbeat() {
+export function startPlatformHeartbeat({ components = null } = {}) {
+  if (components) platformHeartbeatWriter.setComponents(components);
   return platformHeartbeatWriter.start();
 }

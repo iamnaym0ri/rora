@@ -5,21 +5,21 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 1, with CHILD-SAFETY-L1 (owner-marked urgent) running alongside it.
-- **Current task:** `server-start` (#1047 `brief`): Phase 1 audit, chunk 1 done (D1 traced; D2 assessed except L6; catalog, secrets, CORS, dependencies, sessions, Node). Report: `report.md`.
+- **Current task:** `server-fix-continue` (CHILD-SAFETY-L1 chunk 2): done and published as **`server-source`** for the iMac's first review of the whole L1 diff (base `76f721a6` → this commit). Phase 1 audit chunk 1 is also done (`report.md`).
 - **Last handoffs:**
-  - #1058 `server-work` (CHILD-SAFETY-L1 chunk 1, `5eb1d6a3`);
-  - this turn's `server-audit` (exec `server-mvspon3k-b1xm2`), source = the commit that adds this revision of the file.
+  - #1058 `server-work` (L1 chunk 1, `5eb1d6a3`);
+  - #1064 `server-audit` (Phase 1 chunk 1, `490ff2e1`);
+  - this turn's `server-source` (exec `server-mvsquvg6-mn631`), source = the commit that adds this revision of the file.
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
 - **Branch:** `server/platform-sweep`, from `76f721a6`, which is live `/health` `deployedSha` (28 Oct 22:54Z) and the coordinator's named base. The worktree's previous branch `server/verse-b6-s2-r` is untouched.
 - **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`, and the agent had the key at turn start. The Vercel deploy guard is in place (`git.deploymentEnabled: false` in all three `vercel.json`).
 
 ## 2. Next step
 
-1. **Finish CHILD-SAFETY-L1, then publish `server-source` for the iMac review:**
-   - quarantine the suspended uploader's existing media, through an account-level hold read in `readFilter` (PS-SAFE-API-005);
-   - add the portal list of `upload_admission` cases with an age timer and the record-report action, with no media rendered (PS-SAFE-ADMIN-006; `rora-admin-portal`; `check_go` before any build);
-   - add Shield to the platform heartbeat;
-   - draft the §8 privacy, Data safety and App Privacy text.
+1. **CHILD-SAFETY-L1:** wait for the iMac `server-review` of the L1 server-source.
+   - On `changes-required`: fix only those findings and publish a new server-source.
+   - On pass: `server-continue-after-source`. L1 is the server's complete L1 backend; Phase 1 audit work continues.
+   - Assembly must rebuild `priv-portal-dist` (`check_go` at `server-assemble`) and apply migrations 01, 02 and 03 under the owner's grant (`child-safety-l1.md` §7).
 2. **Phase 1 audit, next chunk** (`report.md` §5):
    - L6 URLs and D3 store signals;
    - the ASVS walk: OAuth state, IDOR, rate limits, A07 logs, logger drop;
@@ -38,8 +38,8 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-SAFE-API-002 (Vision enqueue fail-open) | open, owner triage |
 | PS-SEC-DB-003 (history mutable; supersedes SR-MODHIST-GRANT-01) | fixed-unverified by migration 02 |
 | PS-SEC-DB-004 (anon/authenticated DML on moderation tables) | open |
-| PS-SAFE-API-005 (existing media quarantine) | open, next chunk |
-| PS-SAFE-ADMIN-006 (portal timer) | open, next chunk |
+| PS-SAFE-API-005 (existing media quarantine) | fixed-unverified (live ban layer + pgproof) |
+| PS-SAFE-ADMIN-006 (portal timer) | fixed-unverified (dist rebuild at assembly) |
 | PS-SAFE-INFRA-007 (Shield limits, test input) | UNKNOWN, owner supplies |
 | PS-DEL-API-008 (deletion stalls; supersedes SR-PURGE-COPYREVIEW-01) | **P0**, owner action |
 | PS-DEL-API-009 (`/health` account_deletion flapping) | P3 |
@@ -57,8 +57,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-SEC-DEP-025 (backend advisories) | P1 |
 | PS-SEC-DEP-026 (portal react-router) | P2 |
 | PS-SEC-DEP-027 (embed-worker unpinned) | P2 |
+| PS-SAFE-WEB-028 (android copy option) | P3, owner decision |
+| PS-SAFE-API-029 (Look Into imports without request facts) | P3 |
 
-- **Pinboard:** PS-U.01, PS-U.02, PS-U.03, PS-1.01, PS-1.02 and PS-1.03 are `in_progress`.
+- **Pinboard:** PS-U.01, PS-U.02 and PS-U.03 are `implemented`. PS-1.01, PS-1.02 and PS-1.03 are `in_progress`.
 - **Owner prerequisites for the L1 release** (`child-safety-l1.md` §7): the Shield variables, the evidence public key, the alert email, and DNS TXT for `rorasocial.com` (plus `api.rorasocial.com` if the portal asks).
 
 ## 4. Phone and preservation state
@@ -75,4 +77,8 @@ The server role touches no phone. There are no social actions (`social-ledger.md
   - Base tree: `git archive` into `/tmp/ps-base`.
   - Runner: `/tmp/ps-run/run.sh`.
 - **Upload-touching tests** that exercise other behaviour need the explicit pass-through (`__passThroughKnownContentStageForTests`): 8 files carry it.
-- **Running the proofs:** `node tests/childSafetyL1Evidence.pgproof.mjs` (docker `postgres:17`) and `npx vitest run tests/childSafetyL1*.test.mjs` with `SUPABASE_URL=http://127.0.0.1:9`.
+- **L1 chunk 2 facts:**
+  - The quarantine reuses the live ban layer; `account_content_hidden_v1` drives 3 readers (`evidence/catalog/l1-quarantine-live-results.json`).
+  - The portal build is denied in `server-fix-continue`.
+  - The Python worker's restricted set is deliberately unchanged (`child-safety-l1.md` §11.4).
+- **Running the proofs:** `node tests/childSafetyL1Evidence.pgproof.mjs` (docker `postgres:17`) (20 checks) and `npx vitest run tests/childSafetyL1*.test.mjs` (29 tests) with `SUPABASE_URL=http://127.0.0.1:9`.
