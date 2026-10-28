@@ -112,3 +112,20 @@ The owner asked why pictures were missing in People in older Verses (Another Lay
   - the 17 retired Pinterest defaults now draw Rora's default;
   - People in anShow and Another Lay show both members' pictures.
 - **Client fix in this round.** `MemberAvatar` remembered a failed picture for as long as the row was mounted, so a refreshed roster with a working URL still drew the default. The failure is now tied to that picture's URL. Built as `s2-ux2l` (sha256 `3b4e7313…`), installed in place with account 30, 4 drafts and journal `54b653cb…` preserved. Freeze 9813/9813, lint clean.
+
+## iPhone port, first pass (#1024): fixes
+
+The iMac installed `f9f3b6e0` on the iPhone and reported changes-required (`docs/reports/verse-batch6/stage2/imac/ux-f9f3b6e0-review.md` on `ios/verse-b6-s2` @ `5071453b`).
+
+| iMac finding | Status | Change |
+|---|---|---|
+| CP-UX-IOS-FILTER-01: the filter's target was 42pt, not 44 | Fixed | The `::after` inset counts from inside the 1px border: `-8px`, not `-7px` (`commandResources.css`). A16: a tap 21px from the centre hits on all four sides, 23px misses. |
+| CP-UX-IOS-SHEET-BACK-02: edge Back ignored on a full-screen panel sheet | Fixed in source, iPhone check pending | Main's swipe Back stays off under every modal, by design. `Verse.jsx` now listens for a left-edge swipe on a full-screen panel sheet only, using the shared `trackSidewaysSwipe`. The sheet follows the finger, and a long or quick swipe runs the same dismiss as Android Back and Cancel. It does nothing while a layer sits above the sheet, such as a nested picker. `main/mobile/swipeGestures.js` is unchanged. Android has its system Back, so the iPhone is where this is proven. |
+| CP-UX-IOS-SCROLL-03: Members heading hidden after Insights → index → Members | Fixed | Reproduced on the A16. On phone pages the scroller is `.v-command-panel-content`, and nothing reset it between pages. Every page change now starts at the top. The Setup return goes back to its saved place, which it now reads from the element that actually scrolls (it read 0 before). A16: `scrollTop 0`, "BroadR Members" visible. |
+| Add link Visibility native select (carried) | Fixed | Resources' three native selects (upload Type, Visibility when adding, Visibility when editing) are now the Rora picker (`CommandChoice`), styled like the fields beside them. Picker rows are full width everywhere (`commandChoice.css`). A16: opened and closed, value unchanged. |
+
+A16 build `s2-ux2o` (sha256 `e7beb86f…`), installed in place with account 30, 4 drafts and journal `54b653cb…` preserved. Checks:
+- freeze 9813/9813, without regeneration;
+- execution contract 150/150;
+- operations isolation: 17 files clean;
+- lint clean.

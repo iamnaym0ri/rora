@@ -25,6 +25,7 @@ import {
 import { useVerse } from "../../verseContext.js";
 import { VERSE_CAPABILITY, can, resolveVerseActor } from "../../commands/verseAuthority.js";
 import CommandPanelResourcePacksPanel from "./commandPanelResourcePacksPanel.jsx";
+import CommandChoice from "../../commands/pages/CommandChoice.jsx";
 import verseResourcesClient, {
   PUBLIC_FILE_WARNING,
   PRIVATE_FILE_NOTE,
@@ -64,6 +65,9 @@ const VISIBILITY_LABELS = Object.freeze({
   members: "Members",
   public: "Public",
 });
+// Rora pickers, not the system one (owner rule; iMac, 28 Oct).
+const VISIBILITY_OPTIONS = RESOURCE_VISIBILITIES.map((value) => ({ value, label: VISIBILITY_LABELS[value] }));
+const UPLOAD_TYPE_OPTIONS = [{ value: "file", label: "File" }, { value: "image", label: "Image" }, { value: "pdf", label: "PDF" }];
 
 // PHASE 1 — the SECOND copy of the over-granting nine-role list lived here and
 // is named in no grounding document. It seeded the optimistic pre-fetch state,
@@ -796,19 +800,17 @@ export default function CommandPanelResourcesSection({
         )}
         {isUpload && (
           <>
-            <label className="v-command-panel-resource-field">
+            <div className="v-command-panel-resource-field">
               <span>Type</span>
-              <select
+              <CommandChoice
+                label="Type"
                 value={form.resourceType}
-                onChange={(e) => setFormField("resourceType", e.target.value)}
+                options={UPLOAD_TYPE_OPTIONS}
+                onChange={(value) => setFormField("resourceType", value)}
                 disabled={busy || !!operation.pending}
                 data-role="resource-upload-type"
-              >
-                <option value="file">File</option>
-                <option value="image">Image</option>
-                <option value="pdf">PDF</option>
-              </select>
-            </label>
+              />
+            </div>
             <label className="v-command-panel-resource-field">
               <span>File</span>
               <NativeFileInput
@@ -843,19 +845,17 @@ export default function CommandPanelResourcesSection({
           </label>
         )}
         <div className="v-command-panel-resource-form-grid">
-          <label className="v-command-panel-resource-field">
+          <div className="v-command-panel-resource-field">
             <span>Visibility</span>
-            <select
+            <CommandChoice
+              label="Visibility"
               value={form.visibility}
-              onChange={(e) => setFormField("visibility", e.target.value)}
+              options={VISIBILITY_OPTIONS}
+              onChange={(value) => setFormField("visibility", value)}
               disabled={busy || !!operation.pending}
               data-role="resource-visibility-input"
-            >
-              {RESOURCE_VISIBILITIES.map((value) => (
-                <option key={value} value={value}>{VISIBILITY_LABELS[value]}</option>
-              ))}
-            </select>
-          </label>
+            />
+          </div>
           <label className="v-command-panel-resource-check">
             <input
               type="checkbox"
@@ -945,14 +945,11 @@ export default function CommandPanelResourcesSection({
               <span>Description</span>
               <textarea value={editForm.description} onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))} rows={4} disabled={busy || !!operation.pending} />
             </label>
-            <label className="v-command-panel-resource-field">
+            <div className="v-command-panel-resource-field">
               <span>Visibility</span>
-              <select value={editForm.visibility} onChange={(e) => setEditForm((prev) => ({ ...prev, visibility: e.target.value }))} disabled={busy || !!operation.pending}>
-                {RESOURCE_VISIBILITIES.map((value) => (
-                  <option key={value} value={value}>{VISIBILITY_LABELS[value]}</option>
-                ))}
-              </select>
-            </label>
+              <CommandChoice label="Visibility" value={editForm.visibility} options={VISIBILITY_OPTIONS}
+                onChange={(value) => setEditForm((prev) => ({ ...prev, visibility: value }))} disabled={busy || !!operation.pending} />
+            </div>
             {formError && !operation.pending && <div className="v-command-panel-resource-error">{formError}</div>}
             <div className="v-command-panel-resource-actions">
               <button type="button" className="v-command-panel-resource-btn" onClick={back} disabled={busy || !!operation.pending} aria-label="Cancel editing"><X size={18} aria-hidden="true" /></button>

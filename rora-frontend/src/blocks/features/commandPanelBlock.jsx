@@ -129,6 +129,8 @@ import {
 } from "./commandPanelAudienceSections.jsx";
 import "../../verse.css";
 
+// What scrolls a page: the content on a phone page, the body elsewhere.
+const PANEL_SCROLLERS = '.v-command-panel-content, .v-command-panel-body';
 // The Verse's own name for a phone page subtitle ("caser Overview").
 const phoneVerseTitle = (rawPayload, verseName) => [rawPayload?.verse?.name, rawPayload?.name, verseName]
   .find((value) => typeof value === "string" && value.trim())?.trim() || "This Verse";
@@ -599,10 +601,12 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const close = useCallback(() => {
     guardPage(() => emitIntent({ type: 'CLOSE_OVERLAY', from: 'CommandPanelBlock' }));
   }, [emitIntent, guardPage]);
+  const pendingScroll = useRef(null);
   const returnToSetup = useCallback(() => {
     const origin = setupOrigin.current;
     if (!origin) return;
     setupOrigin.current = null;
+    pendingScroll.current = origin.scrollTop;
     operationView.current++;
     setTerminalResult(null);
     setActiveSection('setup');
@@ -610,8 +614,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     setPhoneSection(true);
     setQuery('');
     requestAnimationFrame(() => {
-      const scroll = panelRef.current?.querySelector('.v-command-panel-body');
-      if (scroll) scroll.scrollTop = origin.scrollTop;
+      for (const scroll of panelRef.current?.querySelectorAll(PANEL_SCROLLERS) || []) scroll.scrollTop = origin.scrollTop;
       const row = Array.from(panelRef.current?.querySelectorAll('[data-setup-key]') || [])
         .find(element => element.getAttribute('data-setup-key') === origin.key);
       row?.focus({ preventScroll: true });
@@ -653,6 +656,14 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     commandBackRef.current = back;
     return () => { commandBackRef.current = null; };
   }, [phonePage, commandBackRef, goBack, phoneSection, activeSection, query]);
+  // A new page starts at its top. The body scroller is shared, so a long page's
+  // scroll carried into the next one and hid its heading (iMac, 28 Oct:
+  // SCROLL-03). Returning to Setup goes back to where it was instead.
+  useEffect(() => {
+    if (!phonePage) return;
+    for (const scroll of panelRef.current?.querySelectorAll(PANEL_SCROLLERS) || []) scroll.scrollTop = pendingScroll.current ?? 0;
+    pendingScroll.current = null;
+  }, [phonePage, phoneSection, effectiveActiveSection, activeSectionPayload]);
 
   const exitVerse = useCallback(() => {
     guardPage(() => emitIntent({
@@ -674,7 +685,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       setupOrigin.current = {
         payload: activeSectionPayload,
         key: document.activeElement?.closest('[data-setup-key]')?.getAttribute('data-setup-key'),
-        scrollTop: panelRef.current?.querySelector('.v-command-panel-body')?.scrollTop || 0,
+        scrollTop: Math.max(0, ...[...panelRef.current?.querySelectorAll(PANEL_SCROLLERS) || []].map((scroll) => scroll.scrollTop)),
       };
     } else if (resolveInitialSection(next) !== effectiveActiveSection) setupOrigin.current = null;
     if (phonePage && phoneSection && effectiveActiveSection !== 'setup' && resolveInitialSection(next) !== effectiveActiveSection) {

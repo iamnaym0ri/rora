@@ -89,7 +89,15 @@
 /* Round 2 (owner, 28 Oct). */
 /* A smaller filter circle with air inside the field. */
 .v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn { right: 8px; width: 30px; height: 30px; }
-.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn::after { inset: -7px; }
+/* A Rora picker in a resource form looks like the fields beside it, and the
+ * field's small-caps label style stays on its label (iMac, 28 Oct). */
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-field .cp-choice-trigger {
+  min-height: 44px; padding: 0 12px; border: 1px solid var(--cmd-line); border-radius: 10px;
+  background: var(--cmd-panel); color: var(--cmd-body-color); font: inherit;
+}
+.v-command-panel-resources .v-command-panel-resource-field .cp-choice span { font: inherit; letter-spacing: normal; text-transform: none; color: inherit; }
+/* The target is 44px: the inset counts from inside the 1px border (iMac, 28 Oct: FILTER-01). */
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn::after { inset: -8px; }
 .v-command-panel-resources .cp-task-page .v-command-panel-resource-search input { padding-right: 48px; }
 /* The phone page's 44px floor for every control (an :is() worth 0,5,1) would
  * swell the circle back to the field's height; its ::after keeps the 44px target. */

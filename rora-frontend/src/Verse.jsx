@@ -30,6 +30,8 @@ import {
   resolveDesignStudioRuntimeVerseId,
 } from "./main/utils/channelHubDesignAuthority.js";
 import useBodyScrollLock from "./main/mobile/useBodyScrollLock.js";
+import { clearTranslate, settleTranslate, startsOnSideways, trackSidewaysSwipe } from "./main/mobile/swipeGestures.js";
+import { isNativeTrial } from "./platform/native.js";
 import useMobileViewport from "./main/mobile/useMobileViewport.js";
 import { readerPresentationStyle } from "./blocks/features/reader/readerPresentationTokens.js";
 import { showcaseCommandStyle } from "./blocks/features/showcase/presentation/showcaseCommandStyle.js";
@@ -63,6 +65,16 @@ const SWITCHBOARD_NEUTRAL_SURFACES = Object.freeze({
   "--rora-bg-elevated": "#181819",
   "--sbw-runtime-bg": "#0c0c0d",
 });
+
+// A panel sheet's edge swipe starts as close to the edge as Main's swipe Back.
+const SHEET_BACK_EDGE_PX = 32;
+// Main's open-overlay selector (main/mobile/swipeGestures.js), less the sheet
+// itself and the layers holding it: what remains sits above the sheet.
+const OPEN_LAYER = '[aria-modal="true"], .main-mobile-sheet-layer, .main-mobile-drawer-layer, .rora-device-overlay';
+function layerAbove(root) {
+  return [...document.querySelectorAll(OPEN_LAYER)]
+    .some((node) => node !== root && !node.contains(root) && node.getClientRects().length > 0);
+}
 
 const OVERLAY_FOCUSABLE_SELECTOR = [
   "a[href]",
@@ -511,6 +523,36 @@ export default function Verse({ payload }) {
     : "";
 
   useBodyScrollLock(overlayIsModal);
+
+  // An iPhone has no Back button. A full-screen sheet a panel page opened goes
+  // back on a swipe from the left edge, as Android Back and its Cancel do (iMac,
+  // 28 Oct: SHEET-BACK-02). Main's swipe Back stays off under every modal; this
+  // one listens on the sheet only, and not while a layer sits above it (a nested
+  // picker keeps its own gestures).
+  useEffect(() => {
+    const root = overlayRootRef.current, panel = overlayPanelRef.current;
+    if (!panelSheet || !root || !panel) return undefined;
+    let leaned = false;
+    return trackSidewaysSwipe(root, {
+      canStart: (target, touch) => touch.clientX <= SHEET_BACK_EDGE_PX && (isNativeTrial() || touch.clientX >= 24)
+        && !layerAbove(root) && !startsOnSideways(target, root),
+      onDrag: (dx) => {
+        leaned = true;
+        panel.style.transition = 'none';
+        panel.style.translate = `${Math.max(0, dx)}px 0`;
+      },
+      onRelease: (dx, speed) => {
+        const back = dx > Math.min(120, panel.clientWidth * 0.3) || (dx > 40 && speed > 0.5);
+        if (!leaned) return;
+        leaned = false;
+        if (!back) { settleTranslate(panel, 0, () => clearTranslate(panel)); return; }
+        settleTranslate(panel, panel.clientWidth, () => {
+          dismissOverlayRef.current();
+          requestAnimationFrame(() => clearTranslate(panel));
+        });
+      },
+    });
+  }, [panelSheet, overlayIdentity]);
 
   useEffect(() => {
     if (!overlayIdentity || typeof document === "undefined") return undefined;
