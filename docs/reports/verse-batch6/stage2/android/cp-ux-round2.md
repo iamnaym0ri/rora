@@ -101,3 +101,14 @@ New:
 - `rora-frontend/src/commands/pages/useVerseLeave.js`
 
 No Main file, legal-bound file (`verseNav.jsx`), backend file, migration, environment variable or deploy was touched.
+
+## Follow-up, 28 Oct: member pictures
+
+The owner asked why pictures were missing in People in older Verses (Another Lay and others).
+
+- **Cause and fix: server.** The members roster sent stored direct Storage URLs that no longer load. The fix is R2a `87ede232`, deployed by the server session. Report: `docs/reports/verse-batch6/stage2/server/roster-pictures-fix.md` on `server/verse-b6-s2-pfp`.
+- **After the deploy, on the A16:**
+  - all 22 previously broken pictures in 11 Verses load, out of 18 Verses checked;
+  - the 17 retired Pinterest defaults now draw Rora's default;
+  - People in anShow and Another Lay show both members' pictures.
+- **Client fix in this round.** `MemberAvatar` remembered a failed picture for as long as the row was mounted, so a refreshed roster with a working URL still drew the default. The failure is now tied to that picture's URL. Built as `s2-ux2l` (sha256 `3b4e7313…`), installed in place with account 30, 4 drafts and journal `54b653cb…` preserved. Freeze 9813/9813, lint clean.

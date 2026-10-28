@@ -19,13 +19,15 @@ import { DEFAULT_PFP_URL, normalizeAvatarSource } from '../../main/utils/profile
 
 const nameOf = member => member?.display_name || member?.username || 'Member';
 
-// A picture that fails to load (a stale storage path) falls back to the
-// default avatar instead of a broken-image glyph.
+// A picture that fails to load falls back to the default avatar instead of a
+// broken-image glyph. The failure belongs to that picture: a refreshed roster
+// with a new picture tries again.
 function MemberAvatar({ member, size, ownPicture = null }) {
-  const [failed, setFailed] = useState(false);
-  const src = failed ? DEFAULT_PFP_URL : normalizeAvatarSource(ownPicture || member?.avatar_url);
+  const wanted = normalizeAvatarSource(ownPicture || member?.avatar_url);
+  const [failedSrc, setFailedSrc] = useState(null);
+  const src = failedSrc === wanted ? DEFAULT_PFP_URL : wanted;
   return <img className="cp-member-avatar" src={src} width={size} height={size} alt="" aria-hidden="true"
-    onError={failed ? undefined : () => setFailed(true)} />;
+    onError={src === DEFAULT_PFP_URL ? undefined : () => setFailedSrc(wanted)} />;
 }
 const dateOf = value => value && Number.isFinite(new Date(value).getTime()) ? new Date(value).toLocaleString() : 'Date unavailable';
 const blank = { action: '', note: '', durationMinutes: 60, targetRole: 'member' };
