@@ -215,9 +215,12 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - E1 done; E2 clear in the logs.
   - Named notes: the `b4642c05` window; SR-MODHIST-GRANT-01 (owner); SR-PURGE-COPYREVIEW-01 (purges held at the copy-review gate, operator); the drift tick.
   - Report `stage2/server/deploy-verified-stage2.md`; evidence `stage2/evidence/s2-r2-turn44-deploy-verify.txt`.
-- **Next:**
-  1. Both phones' in-place installs of R2 and their receipts.
-  2. The server's outcome report, WITHOUT batch-verified: STANDBY (#135).
+- **Revision 2, turn 45** (2026-10-28, `server-verify`): **the Stage 2 outcome report, on STANDBY** (`stage2/final-report-stage2.md`).
+  - Both install receipts bind to R2 (A16 #1019 account 30; iPhone #1021 account 28; artifact hashes and trees re-read; preservation exact).
+  - `batch-verified` is withheld (#135), and no `release-findings`: no confirmed R2 product defect. READ-FAIL-01 is located outside the server (triage `stage2/server/triage-hub211-r2.md`); HEALTH-STATE-01 is the expected state.
+  - Live now: R2a `87ede232` (backend-only, owner grant, receipt on `server/verse-b6-s2-pfp`). The phones run the post-R2 UX client (#1022/#1024).
+  - Evidence: `stage2/evidence/s2-r2-turn45-verify.txt`.
+- **Next:** standby. The owner's B6-2.14 decision; a combined release of R2a plus the UX client if the coordinator places one.
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).

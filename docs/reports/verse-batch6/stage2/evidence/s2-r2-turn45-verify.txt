@@ -1,0 +1,64 @@
+### VERSE-B6S2 r2 turn 45, server-verify (exec server-mvr42xm4-rp6ad), read-only. Run at 2026-10-28T07:42:44Z
+
+## 1. /health (token-free HTTP)
+{
+ "status": "ok",
+ "deployedSha": "87ede2323246258f94a8b6c5f22a38c820ee956f",
+ "checks": {
+  "supabase": "healthy",
+  "sessionStore": "healthy",
+  "redis": "healthy"
+ },
+ "workers": {
+  "poller": "ok",
+  "essential.legal_expired_records": "ok",
+  "essential.signup_eligibility": "ok",
+  "essential.reviewed_admin_records": "ok",
+  "essential.closed_rights_records": "ok",
+  "essential.audience_snapshots": "ok",
+  "essential.safety_media_holds": "ok",
+  "essential.account_deletion": "ok",
+  "essential.blocked_calls": "ok",
+  "essential.learning_cleanup": "ok",
+  "essential.action_receipts": "ok",
+  "essential.push_retention": "ok",
+  "essential.moderation_media": "ok",
+  "drift": "ok"
+ }
+}
+
+## 2. Railway deployment list (read-only CLI, ids explicit; no variables)
+c4ee5334-20d9-4b64-872c-07b17f99f1ee SUCCESS 2026-10-28T06:40:37.789Z 87ede2323246258f94a8b6c5f22a38c820ee956f
+b2e87990-1ce2-4f57-a73d-a9583957df8c REMOVED 2026-10-27T18:34:07.819Z f02d252d59dccdc2b92b4cc285495b340b8ee91f
+cf09d379-cf7e-4e15-a4a7-f0613b5e84dc REMOVED 2026-10-27T18:29:07.982Z 9a2ca7cc1890aaa3a961c2932b2cdf8efa1375bc
+663f546c-67d8-455a-bb4f-ae8adbbc9257 REMOVED 2026-10-27T18:19:11.744Z b4642c052118e47f296f9373b494e0deb673d1ae
+
+## 3. Install-receipt artifacts: sha256 of the blob at the cited commit
+5a7e2c87 2e784cc0fc6d4671e163ad2a3979b911c494020da57126952df7e5ea92f909dc docs/reports/verse-batch6/stage2/android/release-r2-installed.md
+5a7e2c87 5b55c4781c1fc86c05a2229d7f856c47f4016d7ef153ea24d8a7bab370fd92d2 docs/reports/verse-batch6/stage2/android/release-r2-evidence/android-install-receipt.json
+5a7e2c87 6b89c2129421c140961dce67193acabc01f494390fb631c82ab17e085f3ded0b docs/batch6/agent-context/android.md
+9ab69758 fb620fb63eeb43ffd7c8bade2276a1d4568a8e11871171bc511ca3bcc203417b docs/reports/verse-batch6/stage2/imac/release-f02d252d-installed.md
+9ab69758 55e0b56ccc485a004ab0391f6234ce0f72b8e88e11ade31602aa27e77d2d895e docs/reports/verse-batch6/stage2/imac/release-f02d252d-evidence/retry-install-receipt.json
+9ab69758 c63a5d40e7d19ff1045ccef614f1cd541f39dca75dbf49474c19ebff6105fca7 docs/batch6/agent-context/imac.md
+
+## 4. Trees (R2 vs the reviewed inputs and the receipts)
+R2 rora-frontend      447840934228d160e0418928097ea390f44c2406  candidate c0d3fcfe 447840934228d160e0418928097ea390f44c2406
+R2 rora-frontend/src  48b4a8a6c1c7968ad5330f0dadc1f3036f227525  candidate 48b4a8a6c1c7968ad5330f0dadc1f3036f227525
+R2 rora-frontend/ios  3c19c1672ae73f92c270ef583e5d9100c39490c8  ios-source 95ae9d77 3c19c1672ae73f92c270ef583e5d9100c39490c8
+R2 rora-frontend/android 406850ec8e4d3f0f1789c454b279e5499e0f20ea
+R2 backend-logic      71a528701efb1c96c8c55d4724a71739c4d76aeb
+android receipt JSON: source f02d252d59dccdc2b92b4cc285495b340b8ee91f frontendTree 447840934228d160e0418928097ea390f44c2406 nativeTree 406850ec8e4d3f0f1789c454b279e5499e0f20ea apk e15190a594e1db7cc99b8fade4a273b3b4069dde3e01268373f1a55aa0a50825 installed e15190a594e1db7cc99b8fade4a273b3b4069dde3e01268373f1a55aa0a50825 account 30 journalExact True sessionExact True drafts 0 -> 0 actions 0 -> 0 fixtureAbsent True activationAllowed False
+iphone receipt JSON:  source f02d252d59dccdc2b92b4cc285495b340b8ee91f candidate c0d3fcfe87218dab71cf06289ac8adc9772bcf5c zip f2cda97540b4f12f4067926459b62b858d7cb73f304c6fc9b074136b6da1242e installs 1 account 28 counts {'drafts': 0, 'actions': 3, 'mutations': 0} allRowsExact True durableExact True push True assets 152/152 exact, no fixtur batchVerified False ownerAccepted False
+
+## 5. Ancestry and deltas after R2
+R2 f02d252d is an ancestor of the live R2a 87ede232
+$ git diff --name-only f02d252d 87ede232 -- . ':!docs'
+backend-logic/tests/verseMemberRosterMedia.test.mjs
+backend-logic/verseArch/verseModel.js
+shared/legal/release.json
+$ git diff --name-only f02d252d f9f3b6e0 -- . ':!docs' | dirname | uniq -c  (the post-R2 Command Panel UX client round #1022)
+      3 rora-frontend/src
+     10 rora-frontend/src/blocks/features
+     15 rora-frontend/src/commands/pages
+f9f3b6e0 does NOT contain R2a (backend); a later combined release must merge both
+origin/server/verse-b6-s2-r = 46926ccf91acf71c81c435e0d0c370e1aedef56f; origin/server/verse-b6-s2-pfp = 4f523260b3b4201ff68a7241b00025593f866d33
