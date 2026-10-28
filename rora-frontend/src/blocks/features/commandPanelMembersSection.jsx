@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ShieldCheck } from 'lucide-react';
 import axios from '../../axios.jsx';
 import { useVerse } from '../../verseContext.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
@@ -54,7 +55,9 @@ function MemberHistory({ verseId, member, actor }) {
   </>;
 }
 
-export default function CommandPanelMembersSection({ initialMemberId = null, initialMemberQuery = '', onOpenInvite, inviteAvailable = false, reportAvailable = false }) {
+// Invites live in this section's Settings (Create invite link), so the
+// roster no longer repeats them (owner, 28 Oct).
+export default function CommandPanelMembersSection({ initialMemberId = null, initialMemberQuery = '', reportAvailable = false }) {
   const { rawPayload, currentUserRole, userSubAccount, ownerUserId, verseId, verseActor, verseRuntime, emitIntent } = useVerse();
   const viewerId = verseRuntime?.userId ?? userSubAccount?.user_id;
   const actor = verseActor || resolveVerseActor({ viewerUserId: viewerId, ownerUserId, role: currentUserRole,
@@ -155,7 +158,15 @@ export default function CommandPanelMembersSection({ initialMemberId = null, ini
   if (!allowed) return <CommandTaskState state="denied" title="You no longer have access to members." />;
   if (rolesOpen && owner) return <CommandRolesPage verseId={verseId} onBack={() => setRolesOpen(false)} onChanged={refresh} />;
   const openMember = (member, event) => { scroll.current = event.currentTarget.closest('.v-command-panel-body')?.scrollTop || 0; setSelectedId(member.id); setPage('member'); setNotice(''); };
-  const filtered = members.filter(member => `${nameOf(member)} ${member.username || ''} ${roleLabel(member)}`.toLowerCase().includes(query.toLowerCase()));
+  // The owner first, then roles by how much they may do, then members (owner,
+  // 28 Oct). A custom role's weight is its permission count; a moderator's is
+  // what the built-in moderator role can do.
+  const modPower = Object.values(VERSE_CAPABILITY).filter(capability => can(resolveVerseActor({ viewerUserId: -1, ownerUserId, role: 'mod', membership: { status: 'active' } }), capability)).length;
+  const power = member => member.role === 'owner' ? Number.MAX_SAFE_INTEGER
+    : member.custom_role ? (roles.data?.roles.find(role => role.id === member.custom_role)?.capabilities?.length || 1)
+    : member.role === 'mod' ? modPower : 0;
+  const filtered = members.filter(member => `${nameOf(member)} ${member.username || ''} ${roleLabel(member)}`.toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => power(b) - power(a) || nameOf(a).localeCompare(nameOf(b)));
   const memberHeading = selectedId != null && page === 'member' && selected;
   // Your own row shows the picture your Verse profile shows on Overview.
   const ownPicture = userSubAccount?.profiledata?.pfp || userSubAccount?.avatar_url || null;
@@ -171,12 +182,14 @@ export default function CommandPanelMembersSection({ initialMemberId = null, ini
     {roster.state !== 'ready' && <CommandTaskState state={roster.state} title={roster.state === 'loading' ? 'Loading members…' : roster.state === 'denied' ? 'You no longer have access to members.' : 'Members couldn’t be refreshed. Showing the last available list.'} onRetry={refresh} />}
     {selectedId == null ? <>
       <label>Search members<input type="search" value={query} autoComplete="off" onChange={e => setQuery(e.target.value)} placeholder="Name or role…" /></label>
-      <CommandTaskGroup>{owner && <CommandTaskRow label="Roles" description="Choose what each role can do" onOpen={() => setRolesOpen(true)} />}
-        {inviteAvailable && can(actor, VERSE_CAPABILITY.ACCESS_MANAGE) && <CommandTaskRow label="Invite someone" description="Create a link to share" onOpen={onOpenInvite} />}</CommandTaskGroup>
-      <CommandTaskGroup title={`${filtered.length} ${filtered.length === 1 ? 'member' : 'members'}`}>{filtered.map(member => <CommandTaskRow key={member.id} data-member-id={member.id} label={nameOf(member)} value={roleLabel(member)}
+      {/* The list sits under the search and scrolls within itself past five rows. */}
+      <div className="cp-member-list" data-role="member-list" data-scrolls={filtered.length > 5 ? 'true' : undefined}>
+      <CommandTaskGroup quiet title={`${filtered.length} ${filtered.length === 1 ? 'member' : 'members'}`}>{filtered.map(member => <CommandTaskRow key={member.id} data-member-id={member.id} label={nameOf(member)} value={roleLabel(member)}
         leading={<MemberAvatar member={member} size={48} ownPicture={String(member.id) === String(viewerId) ? ownPicture : null} />}
         description={member.status !== 'active' ? member.status : member.restriction?.mutedUntil ? `Timeout until ${dateOf(member.restriction.mutedUntil)}` : undefined} onOpen={event => openMember(member, event)} />)}</CommandTaskGroup>
+      </div>
       {roster.state === 'ready' && !filtered.length && <p>{query ? 'No members match this search.' : 'No members to show.'}</p>}
+      {owner && <CommandTaskGroup title="Roles" icon={ShieldCheck}><CommandTaskRow label="Manage roles" description="Choose what each role can do" onOpen={() => setRolesOpen(true)} /></CommandTaskGroup>}
     </> : !selected ? <CommandTaskState state="unavailable" title="This member is no longer in the available roster." /> : page === 'history' ? <MemberHistory key={selected.subaccount_id} verseId={verseId} member={selected} actor={actor} />
       : page === 'note' && !owner ? <CommandTaskState state="denied" title="Only the owner can read or add owner notes." /> : ['action','note'].includes(page) ? <>
         <p>{nameOf(selected)} · {roleLabel(selected)}</p>

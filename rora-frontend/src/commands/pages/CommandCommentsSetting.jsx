@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MessageSquare } from 'lucide-react';
 import axios from '../../axios.jsx';
 import { useVerse } from '../../verseContext.js';
 import { refreshVerseEngagement } from '../../main/engagement/useVerseEngagement.js';
@@ -58,7 +59,7 @@ export default function CommandCommentsSetting() {
       if ([401, 403, 404].includes(error.response?.status)) read.deny();
     } finally { if (operation.live()) setBusy(false); }
   };
-  return <section className="cp-task-page"><CommandTaskGroup title="Comments on Main">
+  return <section className="cp-task-page"><CommandTaskGroup title="Comments on Main" icon={MessageSquare}>
     <p className="cp-task-description">Applies to comments on this Verse’s posts in Rora Main. Reader and Showcase discussions keep their own access rules.</p>
     {read.state === 'ready' ? <label className="v-command-panel-resource-check"><input type="checkbox" checked={read.data.commentsMembersOnly} disabled={busy || Boolean(operation.pending)} onChange={event => change(event.target.checked)} /><span>Require Verse membership</span></label>
       : <CommandTaskState state={read.state} title={read.state === 'loading' ? 'Loading comment access…' : 'Comment access is unavailable'} onRetry={read.load} />}

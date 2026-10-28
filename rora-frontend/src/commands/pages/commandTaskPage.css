@@ -78,3 +78,27 @@
 /* A confirmation raised inside a Verse page (z 99999) shows above it; Main's
  * own layering is unchanged because this applies only while one is open. */
 body:has(.v-overlay-root) .rora-confirmation-pill { z-index: 100000; }
+
+/* Round 2 (owner, 28 Oct). A page subtitle carries its section's icon after
+ * the Verse's name; a group title can lead with its own icon. */
+.cp-task-heading h2 .cp-task-title-icon { display: inline-block; margin-left: 10px; vertical-align: -2px; color: var(--rd-brass, var(--cmd-meta-color, currentColor)); }
+.cp-task-group h3 { display: flex; align-items: center; gap: 8px; }
+.cp-task-group h3 > svg { flex: none; color: var(--rd-brass, var(--cmd-meta-color, currentColor)); }
+/* Refresh is a circle in the Verse's colours wherever a page has one. */
+.cp-task-page .cp-task-refresh { border: 1px solid var(--cmd-line); border-radius: 50%; background: var(--cmd-panel); color: var(--cmd-body-color); }
+/* Members: five rows, then the list scrolls within itself. */
+.cp-member-list[data-scrolls] .cp-task-rows { max-height: calc(5 * 77px); overflow-y: auto; overscroll-behavior: contain; }
+.cp-task-page .cp-member-list .cp-task-row { min-height: 76px; }
+/* Leaving reads as a consequence, not a button. */
+.cp-task-page .cp-task-row[data-tone=danger] .cp-task-row-label { color: var(--rora-danger, #e5484d); }
+/* A row like the rest, its label in red: not the hub's boxed danger button. */
+.v-command-panel .cp-task-page .cp-task-row[data-tone=danger], .v-command-panel .cp-task-page .cp-task-row[data-tone=danger]:hover:not(:disabled) { border: 0; border-bottom: 1px solid var(--cmd-line, currentColor); background: transparent; color: inherit; }
+/* An empty state in the middle of its page, and the one action it needs. */
+.cp-task-page .cp-empty-state { display: grid; justify-items: center; gap: 8px; padding: 36px 16px 28px; text-align: center; color: var(--cmd-meta-color); }
+.cp-task-page .cp-empty-state > svg { color: var(--rd-brass, var(--cmd-meta-color)); }
+.cp-task-page .cp-empty-state strong { color: var(--cmd-body-color); font: 650 1.125rem/1.3 var(--cmd-font-title, inherit); }
+.cp-task-page .cp-primary-wide { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border-radius: 999px; }
+/* The Danger zone, open as the last block of Content and identity. */
+.cp-danger-zone { margin-top: 36px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--rora-danger, #e5484d) 40%, transparent); }
+.cp-danger-zone .cp-danger-zone-title { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--rora-danger, #e5484d); font: 650 1.125rem/1.3 var(--cmd-font-title, inherit); }
+.cp-danger-zone > p { color: var(--cmd-meta-color); }

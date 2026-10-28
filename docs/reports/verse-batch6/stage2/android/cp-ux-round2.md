@@ -1,0 +1,103 @@
+# Command Panel UX round 2: owner and member views (Android, realtime)
+
+27 Oct 2026, laptop coordinator as the temporary client writer (directive #157).
+Branch `android/verse-b6-s2-ux`, on top of round 1 (`e73137ef`). The branch is local and has not been pushed.
+Final build `s2-ux2k`, sha256 `484a9794d83692c09a51b3efd60b481fa670724b335522f977d18553f2f52aaf`. It was installed in place on the A16 with account 30, 4 drafts and journal `54b653cb…` preserved.
+
+The owner asked for this round in one message (BroadR as the owner example, HANGOUT and caser as member examples). Every item is listed below with its status. The iPhone receives the same change through the relay once the owner accepts the round. That port is described at the end.
+
+## Status by item
+
+`Fixed` means the change was seen on the A16 in build 2k or earlier in the round, and later builds did not touch it. `Implemented, not exercised` means the code is in place but the test Verses had no data to show it.
+
+### Member view and global
+
+| # | Owner ask | Status | What changed |
+|---|---|---|---|
+| 1 | Space after the slash: "Command Panel/ {Section}" | Fixed | Header crumb `Command Panel<span>/ {section}</span>` (`commandPanelBlock.jsx`). |
+| 2 | Member Resources subtitle "Shared Resources Available" | Fixed | Read-only createbar subtitle; "Your Resources" on the mine view. |
+| 3 | Centre the empty state | Fixed | `[data-role=resource-library-empty]` centred in the list area (`commandResources.css`). |
+| 4 | Smaller filter button inside the field, not touching its walls | Fixed | A 30px circle 8px from the edge. A phone rule `.v-command-panel[data-phone-page] :is(button, …, input:not():not():not())` scores 0,5,1 and was forcing 44px. A 0,6,0 override resets min-width/min-height, and the circle's `::after` keeps the 44px touch target. |
+| 5 | ">" on clickable resource rows | Implemented, not exercised | `v-command-panel-resource-row-chevron`. BroadR and HANGOUT have no resources, so no row was on screen. |
+| 6 | Every settings page subtitle carries its section icon | Fixed | `CommandPanelPageContext` carries the section icon; `CommandTaskPage verseScoped` draws it after "{Verse} {page}". |
+| 7 | Report page at Verse quality, "not html like" | Fixed | `ReportTargetSheet`: a one-sentence intro, reason pills in a radiogroup, the panel's own skin (`.rd-command-sheet`), full screen. A Verse report reads "this Verse" (the recipe's label was "this verse"). |
+| 8 | Cancel or × returns to the previous page, not out of the panel | Fixed | `Verse.jsx` remembers the panel page that opened a sheet and reopens it on close. `ActionSheetBlock` resets its close latch when the sheet changes; without that, the second Cancel did nothing. Verified for Cancel, ×, the sheet's Close and native Back, four times in a row. |
+| 9 | Request access needs a channel picker | Fixed | `RequestAccessSheet` uses a Rora picker (`CommandChoice`) over the Verse's channels when there is more than one. |
+| 10 | Member "Report" becomes "Settings"; Report, request access and pinned rules live there | Fixed | New `CommandMemberSettingsPage` with groups Channel access, Pinned, Report and Membership. Request access and Rules and pinned emit their sheet intents directly. Run through the panel's command runner, the pinned command had landed on Overview with its result at the bottom (seen in 2f, fixed in 2g). |
+| 11 | "Leave this Verse" at the bottom of Settings, as data, gone from Overview | Fixed | A plain row with a red label (2k). Removed from the audience Overview. A shared hub rule had boxed every `button[data-tone=danger]`; the row now opts out. The leave logic moved to `useVerseLeave`, unchanged. |
+| 12 | Report a channel gets a channel picker | Fixed | Same picker inside `ReportTargetSheet` for channel reports. |
+
+### Owner view
+
+| # | Owner ask | Status | What changed |
+|---|---|---|---|
+| 13 | Icons on subtitles and on groups | Fixed | Overview: Needs your attention, Create, Manage. Content groups are keyed on the manifest key: publishing (pen), access (key), reporting (flag), identity (ID card), anything else (settings). Also Your rooms, Roles (shield), Verse images and Comments on Main. |
+| 14 | Overview links go back to Overview | Fixed | `sectionOrigin` stack in `commandPanelBlock.jsx`: a section opened from a section page returns to it. |
+| 15 | "In this Verse" and refresh in one row; animated, with a toast | Fixed | `CommandRefreshButton` ("Overview refreshed"). A hub rule stacks this head under 680px; the phone rule now sets `flex-direction: row`. |
+| 16 | Insights: refresh opposite "{Verse} Insights"; space between "History window" and its filter; a narrower filter with an icon in the Verse colours; a larger "Over time" with a down chevron | Fixed | Insights is a `CommandTaskPage` with the refresh action. `CommandPanelWindowPicker` is now a `CommandChoice` pill with a funnel icon. Over time is a full-width summary whose chevron turns when open. |
+| 17 | Charts: bigger numbers taller; "Year: 2026" top right; dates as 10/23; green rise, red fall; value in white plus "+2"/"-4" under each bar | Fixed | One scale across every chart in the section, so a bigger number is taller in any of them. The scale counts only the fields drawn as bars: a timestamp metric and fields no chart shows had made every bar 3% (seen in 2d and 2e, fixed in 2f: 79 at 80%, 4 at 4%). Five points fill the card's width and the rest scroll in whole; a wide delta wraps under its value. |
+| 18 | Resources: one "+ Add" opposite the title with the info button to its right; Add opens a centred overlay (Link, Text, File, Import starter pack); old buttons gone; Back returns to Resources; centred empty state; smaller filter | Fixed | `cp-resource-add-sheet`. Link → Add link → native Back → Resources was checked on the A16. |
+| 19 | Content and identity: Danger zone inline; "Archive identity" title matches the rest | Fixed | `CommandVerseLifecyclePage inline`. The archive row now names the Verse by its display name ("Archive BroadR", not the route name "broadr"). |
+| 20 | Members: rows right below the field; at most 5 rows, then the list scrolls; owner first, then roles by power, everywhere; Roles refined on its own page; no "Invite someone" | Fixed (cap implemented, not exercised) | Sorted by power: owner, then custom roles by capability count, then moderators. The 5-row cap scrolls internally (`cp-member-list[data-scrolls]`), but no test Verse has more than 2 members. Roles is its own titled group leading to its own page, with a centred empty state and a full-width "Create role". The Invite row is removed (Create invite link stays under Access controls). |
+| 21 | Moderation | No change | Owner: "never mind". |
+| 22 | Design: "Choose image" icon and label in one row, rounded; rounded previews | Fixed | Also found and fixed: the design section added a 10px inset, so its content sat 24px further in than every other page. |
+| 23 | Health: refresh opposite the title; picker like Insights; Technical details untouched | Fixed | `CommandTaskPage` "Health" with "Health refreshed". The toast was seen at about 1.06 s after the tap. |
+
+## Checks
+
+- **Freeze gate.** `backend-logic/tests/commandPanelFreeze.contract.mjs` passed 9813/9813 after every edit, with no regeneration. New logic stays outside the frozen destination bodies' imported calls: icons are props, sheet intents go through `useVerse().emitIntent`, and the shared scale is local.
+- **Lint.** No errors on every edited file. Two warnings (`actionSheetBlock.jsx` fast-refresh export, `commandPanelTelemetrySections.jsx` useMemo dependency) also exist at `HEAD`.
+- **Contracts.**
+  - Passed: Verse Resources R4 reporting (29), Channel Resources R3 (15), Resource Packs (31) and the request-access sheet contract (4/4).
+  - **Audit mismatch, pre-existing:** `verseResources.contract.mjs` fails one case, "503 table-absent maps to unavailable state". Commit 67587ac92 changed `resourceErrorInfo`'s copy to "unavailable right now", but the test still looks for "not available". Neither file changed in this round.
+  - **Not run:** `commandPanelPhase4.contract.mjs` imports `shared/db.js`, which needs the backend's Supabase environment. It was not run rather than loading live credentials for a UI round.
+- **A16 pass on 2d–2k** (screens in `cp-ux-round2-evidence/`):
+  - BroadR owner: Overview, Insights and its charts, Activity, Resources and Add, Content and identity, Members and Roles, Design and Hero image, Health.
+  - HANGOUT member: Settings and its three sheets, Resources, People, About, Overview.
+  - Every sheet was opened and closed; nothing was sent, saved, archived or left.
+- **Preservation.** After every install, account 30, 4 drafts and journal `54b653cbd44b` were the same (receipt: `cp-ux-round2-evidence/android-install-receipt.json`).
+
+## Not in the list, noticed on the way (not changed)
+
+- The Add link page's Visibility field is a native `<select>`, so Android shows the system picker. The owner's rule is Rora-styled pickers; it is a one-component change (`CommandChoice`) if wanted.
+- "Verse-specific design tools" on Design keeps its older card style.
+- Long section names wrap the header crumb to two lines ("Command Panel/ Content and identity"). It stays centred.
+- With one shared scale, a chart of small counts (4 topics next to 99 actions) draws short bars. That is what "bigger numbers taller" asked for; the values under the bars still read.
+
+## Server follow-ups (unchanged from round 1, nothing here needs the server)
+
+- The members route returns stale legacy storage paths for some avatars (the client falls back to the default picture).
+- The declared request-access control surface has no channel option source, so the Settings row opens the request sheet with its picker instead.
+
+## Port to the iPhone
+
+The iPhone runs the same React client. The port is these two commits (round 1 `e73137ef` and this round) applied to the iOS branch as they are, built and installed on the iPhone, followed by the same page walk. Points to watch on iOS:
+
+1. Panel sheets now take the panel's own full-screen host: `v-overlay-panel--command-panel` on the overlay panel when a panel page opened the sheet (`Verse.jsx`). Check the top and bottom safe areas on the sheet heads.
+2. The native `<select>` above would show the iOS wheel.
+3. The 0,6,0 filter-button override is phone-page scoped and should apply unchanged.
+
+## Files
+
+Changed:
+
+- `rora-frontend/src/Verse.jsx`: panel-sheet origin, return and host class.
+- `rora-frontend/src/blocks/features/`:
+  - `actionSheetBlock.jsx`, `commandPanelAudienceSections.jsx`, `commandPanelBlock.jsx`
+  - `commandPanelDesignSection.jsx`, `commandPanelInsightsSection.jsx`, `commandPanelMembersSection.jsx`
+  - `commandPanelOperationalSections.jsx`, `commandPanelResourcesSection.jsx`, `commandPanelTelemetrySections.jsx`
+  - `commandPanelWindowPicker.jsx`
+- `rora-frontend/src/commands/pages/`:
+  - `CommandChoice.jsx`, `CommandCommentsSetting.jsx`, `CommandRefreshButton.jsx`
+  - `CommandRolesPage.jsx`, `CommandSetupPage.jsx`, `CommandTaskPage.jsx`
+  - `CommandVerseLifecyclePage.jsx`, `ModerationReportsPage.jsx`
+  - `commandChoice.css`, `commandResources.css`, `commandTaskPage.css`
+- `rora-frontend/src/verse-reader-phone.css`, `rora-frontend/src/verse.css`
+
+New:
+
+- `rora-frontend/src/commands/pages/CommandMemberSettingsPage.jsx`
+- `rora-frontend/src/commands/pages/commandPanelPageContext.js`
+- `rora-frontend/src/commands/pages/useVerseLeave.js`
+
+No Main file, legal-bound file (`verseNav.jsx`), backend file, migration, environment variable or deploy was touched.

@@ -22,7 +22,7 @@ export default function CommandRefreshButton({ label, onRefresh, confirmation })
     running.current = false; setSpinning(false);
     if (ok && confirmation) confirmRora(confirmation);
   };
-  return <button type="button" className="cp-task-icon cp-task-refresh" aria-label={label} aria-busy={spinning || undefined}
+  return <button type="button" className="cp-task-icon cp-task-refresh" aria-label={label}
     data-spinning={spinning ? 'true' : undefined} onClick={run}>
     <RotateCcw size={20} aria-hidden="true" />
   </button>;

@@ -113,7 +113,7 @@
   .rd-command-page > .v-overlay-backdrop { display: none; }
   .rora-verse-runtime.is-phone .v-overlay-root.rd.rd-command-page.variant-modal > .v-overlay-panel.v-overlay-panel--command-panel { width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important; margin: 0 !important; border: 0; border-radius: 0 !important; padding: 0; transform: none !important; opacity: 1 !important; background: var(--rd-bg); box-shadow: none; }
   .rd-command-page .v-sheet { height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: var(--rd-bg); }
-  .rd-command-page .v-command-panel {
+  .rd-command-page .v-command-panel, .rd-command-sheet .v-sheet {
     /* Legacy Command states opt into the Verse scheme here only. Defaults in
      * the shared stylesheet remain unchanged for every other consumer. Status
      * hues are restrained by the Verse foreground; text never relies on a
@@ -362,6 +362,8 @@
     font: 650 1.375rem/1.3 var(--cmd-font-title, var(--rd-ui));
   }
   /* The recipe/platform source letter is a catalogue detail, not a label. */
+  .rd-command-page .v-command-panel-section-headline { gap: 10px; }
+  .rd-command-page .v-command-panel-section-headline .cp-task-title-icon { flex: none; color: var(--rd-brass, var(--cmd-meta-color, currentColor)); }
   .rd-command-page .v-command-panel-item-source { display: none; }
   .rd-command-page .v-command-panel-item-reason { padding-left: 0; }
   /* Exit Verse leaves the Verse: a danger border says so. */
@@ -480,4 +482,75 @@
   html[data-rora-text-scale] :is(.rd-ink, .rd-reader-phone) .rd-chrome:has(> .rd-phone-paper) > .rd-nav {
     grid-row: 3;
   }
+}
+
+/* Command Panel round 2 (owner, 28 Oct), the phone. */
+@media (max-width: 599.98px) {
+  /* Group titles read as titles; a count line stays quiet. */
+  .rd-command-page .cp-task-group h3 { color: var(--cmd-body-color); font: 600 1.0625rem/1.35 var(--cmd-font-title, var(--rd-ui)); margin-bottom: 10px; }
+  .rd-command-page .cp-task-group h3[data-quiet] { color: var(--cmd-meta-color); font: 500 .9375rem/1.4 var(--cmd-font-body, var(--rd-ui)); }
+  /* "In this Verse" and its refresh share one row. */
+  /* The hub sheet stacks this head under 680px; on the phone it stays one row. */
+  .rd-command-page .v-command-panel-insights-head { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; text-align: start; }
+  .rd-command-page .v-command-panel-insights-head h3 { margin: 0; text-align: start; }
+  /* History window: its words, then a narrow picker in the Verse colours. */
+  .rd-command-page .v-command-panel-section-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-block: 8px 20px; }
+  .rd-command-page .v-command-panel-window-select { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
+  .rd-command-page .v-command-panel-window-select > span { color: var(--cmd-meta-color); font: 500 .9375rem/1.4 var(--cmd-font-body, var(--rd-ui)); letter-spacing: 0; text-transform: none; }
+  .rd-command-page .v-command-panel-window-select .cp-choice { flex: none; }
+  .rd-command-page .v-command-panel-window-select .cp-choice-trigger {
+    width: auto; min-height: 44px; gap: 8px; padding: 8px 14px; border: 1px solid var(--cmd-line); border-radius: 999px;
+    background: var(--cmd-panel); color: var(--cmd-body-color); font: 500 .9375rem/1.2 var(--cmd-font-body, var(--rd-ui));
+  }
+  /* Over time: a full-width button with a chevron that turns when open. */
+  .rd-command-page .cp-over-time { margin-top: 24px; }
+  .rd-command-page .cp-over-time > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 14px 18px;
+    border: 1px solid var(--cmd-line); border-radius: 14px; background: var(--cmd-panel); color: var(--cmd-body-color);
+    font: 650 1.125rem/1.3 var(--cmd-font-title, var(--rd-ui)); list-style: none; cursor: pointer;
+  }
+  .rd-command-page .cp-over-time > summary::-webkit-details-marker { display: none; }
+  .rd-command-page .cp-over-time > summary > svg { transition: transform .2s ease; color: var(--rd-brass, var(--cmd-meta-color)); }
+  .rd-command-page .cp-over-time[open] > summary { margin-bottom: 16px; }
+  .rd-command-page .cp-over-time[open] > summary > svg { transform: rotate(180deg); }
+  /* Charts: the year once, top right; month/day under each bar; green for a
+   * rise, red for a fall; the value and its change under the bar. */
+  .rd-command-page .v-command-panel-history-series { border-radius: 14px; padding: 14px; }
+  .rd-command-page .v-command-panel-history-series-head { position: relative; display: grid; gap: 4px; padding-right: 84px; font-size: .9375rem; }
+  .rd-command-page .v-command-panel-history-year { position: absolute; top: 0; right: 0; color: var(--cmd-meta-color); font: 500 .8125rem/1.3 var(--cmd-font-body, var(--rd-ui)); }
+  .rd-command-page .v-command-panel-history-points { gap: 8px; min-height: 150px; }
+  /* Five points fill the chart's width exactly; later ones scroll in whole. */
+  .rd-command-page .v-command-panel-history-point { flex: 1 0 calc((100% - 32px) / 5); min-width: 0; grid-template-rows: minmax(90px, 1fr) auto auto; }
+  .rd-command-page .v-command-panel-history-bar { width: min(26px, 70%); border-radius: 6px 6px 2px 2px; background: color-mix(in srgb, var(--cmd-body-color) 55%, transparent); }
+  .rd-command-page .v-command-panel-history-point[data-trend=up] .v-command-panel-history-bar { background: #2ecc71; }
+  .rd-command-page .v-command-panel-history-point[data-trend=down] .v-command-panel-history-bar { background: #e5484d; }
+  .rd-command-page .v-command-panel-history-point-value { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 4px; color: var(--cmd-body-color); font: 600 .8125rem/1.2 var(--cmd-font-body, var(--rd-ui)); white-space: nowrap; }
+  .rd-command-page .v-command-panel-history-change { font-size: .75rem; font-weight: 600; }
+  .rd-command-page .v-command-panel-history-change[data-trend=up] { color: #2ecc71; }
+  .rd-command-page .v-command-panel-history-change[data-trend=down] { color: #e5484d; }
+  .rd-command-page .v-command-panel-history-point time { max-width: none; overflow: visible; font: 500 .75rem/1.2 var(--cmd-font-body, var(--rd-ui)); color: var(--cmd-meta-color); }
+
+  /* Design lines up with every other page: the body gutter is the only inset. */
+  .rd-command-page .v-command-panel-design { padding-inline: 0; }
+
+  /* A sheet a panel page opened (report, request, pinned) wears the panel. */
+  .rd-command-sheet .v-sheet { background: var(--cmd-bg, var(--rd-bg)); color: var(--cmd-body-color); border: 0; border-radius: 0; font-family: var(--cmd-font-body, var(--rd-ui)); }
+  .rd-command-sheet .v-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 6px 12px 6px 18px; border-bottom: 1px solid var(--cmd-line); background: var(--rdz-mast-bg, var(--cmd-bg, var(--rd-bg))); }
+  .rd-command-sheet .v-sheet-title { color: var(--cmd-body-color); font: 600 21px/1.2 "Space Grotesk", "Inter", system-ui, sans-serif; letter-spacing: -.01em; text-transform: none; }
+  .rd-command-sheet .v-sheet-close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--cmd-line); border-radius: 50%; background: transparent; color: var(--cmd-body-color); }
+  .rd-command-sheet .v-sheet-body { display: grid; align-content: start; gap: 18px; padding: 20px 18px max(24px, env(safe-area-inset-bottom)); background: transparent; }
+  .rd-command-sheet .v-sheet-row { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--cmd-body-color); }
+  .rd-command-sheet :is(.v-sheet-intro, .v-sheet-hint) { display: block; color: var(--cmd-body-color); font: 400 1rem/1.5 var(--cmd-font-body, var(--rd-ui)); }
+  .rd-command-sheet .v-sheet-label { color: var(--cmd-meta-color); font: 500 .9375rem/1.4 var(--cmd-font-body, var(--rd-ui)); letter-spacing: 0; text-transform: none; }
+  .rd-command-sheet .v-sheet-input { width: 100%; min-height: 120px; padding: 12px 14px; border: 1px solid var(--cmd-line); border-radius: 12px; background: var(--cmd-panel); color: var(--cmd-body-color); font: 400 1rem/1.5 var(--cmd-font-body, var(--rd-ui)); resize: none; }
+  .rd-command-sheet .v-sheet-input::placeholder { color: var(--cmd-meta-color); }
+  .rd-command-sheet .v-sheet-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rd-command-sheet .v-sheet-choice { min-height: 44px; padding: 10px 16px; border: 1px solid var(--cmd-line); border-radius: 999px; background: transparent; color: var(--cmd-body-color); font: 500 .9375rem/1.2 var(--cmd-font-body, var(--rd-ui)); }
+  .rd-command-sheet .v-sheet-choice.is-selected { border-color: var(--cmd-body-color); background: var(--cmd-body-color); color: var(--cmd-panel); font-weight: 650; }
+  .rd-command-sheet .v-sheet-foot { display: flex; gap: 12px; padding: 4px 0 0; border: 0; background: transparent; }
+  .rd-command-sheet .v-sheet-btn { flex: 1; min-height: 48px; border-radius: 999px; font: 600 1rem/1.2 var(--cmd-font-body, var(--rd-ui)); text-transform: none; letter-spacing: 0; }
+  .rd-command-sheet .v-sheet-btn.secondary { border: 1px solid var(--cmd-line); background: transparent; color: var(--cmd-body-color); }
+  .rd-command-sheet .v-sheet-btn.primary { border: 1px solid var(--cmd-body-color); background: var(--cmd-body-color); color: var(--cmd-panel); }
+  .rd-command-sheet .v-sheet-btn:disabled { opacity: .55; }
+  .rd-command-sheet .cp-choice-trigger { min-height: 48px; padding: 10px 14px; border: 1px solid var(--cmd-line); border-radius: 12px; background: var(--cmd-panel); color: var(--cmd-body-color); font: inherit; }
 }

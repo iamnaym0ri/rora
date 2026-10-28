@@ -226,3 +226,25 @@ Branch `android/verse-b6-s2-ux` from `5a7e2c87` (the R2 client). The laptop sess
 **Checks.** Freeze 9813/9813 unchanged (no regeneration: the new logic sits outside the frozen destination bodies' imported calls); lint clean. On the A16 (account 30): caser and HANGOUT member panels, every page's header/subtitle/back read back; resource page, member page, filter sheet (choice lit, button lit while a filter is on, cleared), info overlay centred, refresh turn + "Members refreshed" pill captured; headline x = card x (18).
 
 **APK.** `s2-ux1e.apk` sha256 `8ddcf534b1d1be11258189e48d4a7ecc70db463da2707b37df987d4ed4ae4ef8`, in place; account 30, 4 drafts, journal `54b653cb…` exact.
+
+## Command Panel UX round 2: owner and member views (27 Oct 2026, realtime, laptop)
+
+On `android/verse-b6-s2-ux` after round 1 (`e73137ef`). The owner's 23-item list (BroadR owner; HANGOUT and caser member) is done except Moderation (owner: no change). Two items are implemented but not exercised because the test Verses have no data for them: the member list's 5-row cap and the resource row chevron.
+
+**Change.**
+- Member "Report" is now "Settings": Channel access, Pinned, Report, and Leave last as a plain row.
+- Panel sheets (report, request, pinned) wear the panel and fill the screen. Cancel, ×, Close and native Back return to the page that opened them, every time.
+- Channel pickers on request access and channel reports.
+- Owner pages carry section and group icons.
+- Refresh opposite the title on Overview, Insights and Health. The History window uses a filter pill.
+- Charts on one scale over the drawn fields, with green and red bars, deltas, Year metadata and 10/23 dates.
+- Resources "+ Add" overlay.
+- Inline Danger zone ("Archive BroadR").
+- Members by power, with Roles on its own page.
+- Design aligned with the other pages.
+
+**Checks.** Freeze 9813/9813 unchanged; lint shows no errors. Resource, reporting and pack contracts pass. One pre-existing copy mismatch remains in `verseResources.contract.mjs`, from 67587ac92. The A16 walk covered every listed page.
+
+**APK.** `s2-ux2k.apk` sha256 `484a9794d83692c09a51b3efd60b481fa670724b335522f977d18553f2f52aaf`, in place; account 30, 4 drafts, journal `54b653cb…` exact.
+
+Report: android/cp-ux-round2.md; receipt: android/cp-ux-round2-evidence/android-install-receipt.json.

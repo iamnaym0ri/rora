@@ -3,6 +3,7 @@ import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Archive,
+  ChevronRight,
   ExternalLink,
   Funnel,
   FileText,
@@ -15,6 +16,7 @@ import {
   X,
   Info,
   Pencil,
+  Plus,
   Save,
   Search,
   Trash2,
@@ -230,6 +232,8 @@ export default function CommandPanelResourcesSection({
   const [showStorageNote, setShowStorageNote] = useState(initialAction === "storageNote");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filterButtonRef = useRef(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const addButtonRef = useRef(null);
   const infoButtonRef = useRef(null);
   // XR-R1 — official starter pack import surface, opened from the createbar or a
   // command (resourceAction "importPack"). Imported items become normal local
@@ -1125,7 +1129,15 @@ export default function CommandPanelResourcesSection({
         {mode ? renderCreateForm() : detailStatus === 'loading' ? <p role="status">Loading resource…</p> : detailStatus === 'error' ? <p role="alert">This resource couldn’t be loaded. Return to the library to try again.</p> : renderDetail()}
       </CommandTaskPage>}
       <div hidden={!!(mode || selectedId || showPacks)}>
-      <CommandTaskPage verseScoped title="Resources" description="Shared links, notes and files. Choose an item to open or manage it.">
+      <CommandTaskPage verseScoped title="Resources" description="Shared links, notes and files. Choose an item to open or manage it."
+        actions={canCreate ? <div className="v-command-panel-resource-title-actions">
+          <button type="button" ref={addButtonRef} className="v-command-panel-resource-add" onClick={() => setAddOpen(true)}
+            aria-haspopup="dialog" aria-expanded={addOpen} data-role="resource-add-open"><Plus size={18} aria-hidden="true" />Add</button>
+          <button type="button" ref={infoButtonRef} className="v-command-panel-resource-info-btn" onClick={() => setShowStorageNote(true)}
+            data-role="resource-storage-note-toggle" aria-label="About resource storage" aria-haspopup="dialog" aria-expanded={showStorageNote}>
+            <Info size={18} aria-hidden="true" />
+          </button>
+        </div> : null}>
       <div className="v-command-panel-resources-toolbar">
         <label className="v-command-panel-resource-search">
           <Search size={15} strokeWidth={2} aria-hidden="true" />
@@ -1195,24 +1207,34 @@ export default function CommandPanelResourcesSection({
         </div>
       )}
 
-      <div className="v-command-panel-resource-createbar" data-role="resource-createbar">
-        {canCreate ? (
-          <>
-            <button type="button" onClick={() => openCreate("link")} data-role="resource-create-link"><Link2 size={15} strokeWidth={2} aria-hidden="true" /> Link</button>
-            <button type="button" onClick={() => openCreate("text")} data-role="resource-create-text"><FileText size={15} strokeWidth={2} aria-hidden="true" /> Text</button>
-            <button type="button" onClick={() => openCreate("file")} data-role="resource-create-file"><Upload size={15} strokeWidth={2} aria-hidden="true" /> File</button>
-            <button type="button" disabled={!canManage || !!operation.pending} onClick={() => { rememberOrigin(); setShowPacks(true); }} data-role="resource-import-pack"><Package size={15} strokeWidth={2} aria-hidden="true" /> Import starter pack</button>
-          </>
-        ) : (
-          <h3 className="v-command-panel-resource-subtitle" data-role="resource-readonly-banner">
-            {mineOnly ? "Resources added from your account in this Verse" : "Shared resources available in this Verse"}
-          </h3>
-        )}
+      {!canCreate && <div className="v-command-panel-resource-createbar" data-role="resource-createbar">
+        <h3 className="v-command-panel-resource-subtitle" data-role="resource-readonly-banner">
+          {mineOnly ? "Your Resources" : "Shared Resources Available"}
+        </h3>
         <button type="button" ref={infoButtonRef} className="v-command-panel-resource-info-btn" onClick={() => setShowStorageNote(true)}
           data-role="resource-storage-note-toggle" aria-label="About resource storage" aria-haspopup="dialog" aria-expanded={showStorageNote}>
           <Info size={18} aria-hidden="true" />
         </button>
-      </div>
+      </div>}
+
+      {/* Add: the three kinds, then starter packs, in a centred overlay. */}
+      {canCreate && <span className="cp-choice">
+        <MobileBottomSheet open={addOpen} onClose={() => setAddOpen(false)} returnFocus={() => addButtonRef.current}
+          title="Add a resource" labelledBy="cp-resource-add-title" handleLabel="add a resource" placement="center" swipeToClose={false}
+          className="cp-choice-sheet cp-center-sheet cp-resource-add-sheet">
+          <div className="cp-resource-add-options" role="group" aria-label="Add a resource">
+            <button type="button" onClick={() => { setAddOpen(false); openCreate("link"); }} data-role="resource-create-link">
+              <Link2 size={20} aria-hidden="true" /><span><strong>Link</strong><small>A web address to share</small></span><ChevronRight size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => { setAddOpen(false); openCreate("text"); }} data-role="resource-create-text">
+              <FileText size={20} aria-hidden="true" /><span><strong>Text note</strong><small>Guidelines, notes or a welcome</small></span><ChevronRight size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => { setAddOpen(false); openCreate("file"); }} data-role="resource-create-file">
+              <Upload size={20} aria-hidden="true" /><span><strong>File</strong><small>Upload an image, PDF or document</small></span><ChevronRight size={18} aria-hidden="true" /></button>
+          </div>
+          {canManage && <button type="button" className="cp-resource-add-pack" disabled={!!operation.pending}
+            onClick={() => { setAddOpen(false); rememberOrigin(); setShowPacks(true); }} data-role="resource-import-pack">
+            <Package size={18} aria-hidden="true" />Import starter pack</button>}
+        </MobileBottomSheet>
+      </span>}
 
       {/* The storage notes open in the middle of the screen (owner, 27 Oct). */}
       <span className="cp-choice">
@@ -1271,19 +1293,12 @@ export default function CommandPanelResourcesSection({
                 <span>
                   {audienceResources.length === 0
                     ? canCreate
-                      ? "Things you’ve shared in this Verse — links, notes and files."
+                      ? "Links, notes and files you share appear here. Use Add to start."
                       : mineOnly
                         ? "You haven’t added any resources here yet."
                         : "Nothing has been shared here yet."
                     : "Nothing matches what you’re filtering by."}
                 </span>
-                {audienceResources.length === 0 && canCreate && (
-                  <div className="v-command-panel-resource-empty-actions">
-                    <button type="button" onClick={() => openCreate("link")}>Add Link</button>
-                    <button type="button" onClick={() => openCreate("text")}>Add Text</button>
-                    <button type="button" onClick={() => openCreate("file")}>Upload File</button>
-                  </div>
-                )}
               </div>
             )}
             {filtered.map((resource) => {
@@ -1329,6 +1344,7 @@ export default function CommandPanelResourcesSection({
                       </span>
                     )}
                   </span>
+                  <ChevronRight className="v-command-panel-resource-row-chevron" size={20} aria-hidden="true" />
                   <span className="v-command-panel-resource-row-date">
                     {formatDate(resource.updatedAt || resource.updated_at || resource.createdAt || resource.created_at) || ""}
                   </span>

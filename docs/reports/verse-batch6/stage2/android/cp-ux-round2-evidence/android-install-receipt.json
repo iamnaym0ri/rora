@@ -1,0 +1,32 @@
+{
+  "round": "Command Panel UX round 2 (owner and member views), realtime on the A16",
+  "date": "2026-10-27",
+  "device": "Samsung A16, serial R5GL54K932P, CSS width 384",
+  "holder": "laptop coordinator cp-ux",
+  "branch": "android/verse-b6-s2-ux",
+  "base": "e73137ef (round 1)",
+  "profile": "release (build.ps1 in docs/batch6/stage2-android-tools)",
+  "install": "adb install -r in place; no uninstall, no data clearing, no logout",
+  "final": {
+    "tag": "s2-ux2k",
+    "apk": "C:/rw/verse-s2-out/s2-s2-ux2k.apk",
+    "sha256": "484a9794d83692c09a51b3efd60b481fa670724b335522f977d18553f2f52aaf",
+    "bytes": 19799721,
+    "installedSha256": "484a9794d83692c09a51b3efd60b481fa670724b335522f977d18553f2f52aaf"
+  },
+  "builds": [
+    { "tag": "s2-ux2d", "sha256": "901e8bb822a28b4d500da13b59d73c4836c6a1fd3cf11d317cced40be43d818d" },
+    { "tag": "s2-ux2e", "sha256": "5c32ea6c420090b793d7b9df2ae8fa2b6fbaffb0407e58a4645aac6c84201e3a" },
+    { "tag": "s2-ux2f", "sha256": "871834bdf5ad4bea3fc0ca4260248c956411b3f38801923d9084ef27660f86e9" },
+    { "tag": "s2-ux2g", "sha256": "c45eba51b1f2218e8eb2aeff485fe5028a32ebbf858218f10eb1de3000a44a35" },
+    { "tag": "s2-ux2h", "sha256": "65ff454988544c368358617bc9df288f19c64ec59ebb54100e7811d2f4e77764" },
+    { "tag": "s2-ux2i", "sha256": "b1c22f0aa1aaad84fc814b7b4f15aafa3bd8eca1b5dd526b7a51dadc5c7d0042" },
+    { "tag": "s2-ux2j", "sha256": "7762a9453b7ec4fd4dafd54c6d8c8072cbe054838c0f5f26f773fc6d6a9283fb" },
+    { "tag": "s2-ux2k", "sha256": "484a9794d83692c09a51b3efd60b481fa670724b335522f977d18553f2f52aaf" }
+  ],
+  "preservation": {
+    "method": "preserve.mjs before install and again about 8 s after launch (the first post-read runs before the app has loaded and reads an empty account list)",
+    "everyBuild": { "accountIds": ["30"], "drafts": 4, "journalHashPrefix": "54b653cbd44b", "preserved": true }
+  },
+  "socialActions": "none: report and request sheets were opened and cancelled; nothing was sent, saved, archived or left"
+}

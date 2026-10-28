@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { RotateCcw } from "lucide-react";
 
 import axios from "../../axios.jsx";
 import { useOperationalTelemetry } from "../../commands/useOperationalTelemetry.js";
@@ -24,6 +23,8 @@ import { attentionItems, auditDisplay, quickCreateCommands } from '../../command
 import useCommandRead from '../../commands/pages/useCommandRead.js';
 import { useCommandPageBack } from '../../commands/pages/commandPageGuard.js';
 import { CommandTaskPage, CommandTaskGroup, CommandTaskRow, CommandTaskState } from '../../commands/pages/CommandTaskPage.jsx';
+import CommandRefreshButton from '../../commands/pages/CommandRefreshButton.jsx';
+import { ChevronDown, CircleAlert, Plus, SlidersHorizontal } from 'lucide-react';
 import { declaredMetricBreakdowns } from './commandPanelMetricGrid.js';
 
 const OVERVIEW_PLATFORM_KEYS = Object.freeze([
@@ -117,20 +118,22 @@ export default function CommandPanelOverviewSection({ commands = [], onRunComman
   const attention = attentionItems({ telemetry: allowed && telemetryState.status === 'ready' ? telemetryState.telemetry : null, actor, recipeState, sections });
   const rows = renderableMetricRows(currentRows(telemetryState.telemetry).filter(row => row.family === 'entity' || OVERVIEW_PLATFORM_KEYS.includes(row.metricKey)));
   const quick = quickCreateCommands(commands);
-  return <CommandTaskPage title="Overview" description="Your Verse at a glance.">
-    {attention.length > 0 && <CommandTaskGroup title="Needs your attention">{attention.map(item => <CommandTaskRow key={item.key} label={item.label} value={item.count} onOpen={() => onNavigate?.(item.payload)} />)}</CommandTaskGroup>}
+  return <CommandTaskPage verseScoped title="Overview" description="Your Verse at a glance.">
+    {attention.length > 0 && <CommandTaskGroup title="Needs your attention" icon={CircleAlert}>{attention.map(item => <CommandTaskRow key={item.key} label={item.label} value={item.count} onOpen={() => onNavigate?.(item.payload)} />)}</CommandTaskGroup>}
     {allowed && <section className="v-command-panel-metric-family">
-      <div className="v-command-panel-insights-head"><h3>In this Verse</h3><button type="button" className="cp-task-icon" aria-label="Refresh overview" onClick={telemetryState.reload}><RotateCcw size={20} aria-hidden="true" /></button></div>
+      <div className="v-command-panel-insights-head"><h3>In this Verse</h3><CommandRefreshButton label="Refresh overview" onRefresh={telemetryState.reload} confirmation="Overview refreshed" /></div>
       {telemetryState.status !== 'ready' ? <TelemetryReadState status={telemetryState.status} error={telemetryState.error} onRetry={telemetryState.reload} label="this Verse" />
         : telemetryState.telemetry?.available === false ? <TelemetryAvailabilityState telemetry={telemetryState.telemetry} onRetry={telemetryState.reload} label="this Verse" />
         : <div className="v-command-panel-insights-metrics" style={metricGridStyle(rows.length)}>{rows.map(row => <MetricCard key={row.metricKey} row={row} />)}</div>}
     </section>}
-    {quick.length > 0 && <CommandTaskGroup title="Create">{quick.map(row => <CommandTaskRow key={row.id} label={row.label} description={row.description} onOpen={() => onRunCommand?.(row)} />)}</CommandTaskGroup>}
-    <CommandTaskGroup title="Manage">{sections.filter(section => ['recipe', 'resources', 'members', 'about'].includes(section.key) && section.status !== 'unavailable').map(section => <CommandTaskRow key={section.key} label={section.label} onOpen={() => onNavigate?.({ initialSection: section.key })} />)}</CommandTaskGroup>
+    {quick.length > 0 && <CommandTaskGroup title="Create" icon={Plus}>{quick.map(row => <CommandTaskRow key={row.id} label={row.label} description={row.description} onOpen={() => onRunCommand?.(row)} />)}</CommandTaskGroup>}
+    <CommandTaskGroup title="Manage" icon={SlidersHorizontal}>{sections.filter(section => ['recipe', 'resources', 'members', 'about'].includes(section.key) && section.status !== 'unavailable').map(section => <CommandTaskRow key={section.key} label={section.label} onOpen={() => onNavigate?.({ initialSection: section.key })} />)}</CommandTaskGroup>
   </CommandTaskPage>;
 }
 
-function HistorySeries({ row, field, fieldLabel }) {
+const dayLabel = (date) => `${date.getMonth() + 1}/${date.getDate()}`;
+
+function HistorySeries({ row, field, fieldLabel, scaleMax = null }) {
   const points = row.points;
   const densityClass = points.length <= 2 ? "is-summary" : points.length <= 6 ? "is-compact" : "";
   const timestampSeries = points.some((point) => point?.kind === "timestamp");
@@ -173,7 +176,9 @@ function HistorySeries({ row, field, fieldLabel }) {
     .filter((value) => telemetryEnvelopeState(value) === "ok")
     .map((value) => Number(value.value))
     .filter(Number.isFinite);
-  const max = Math.max(1, ...okayValues);
+  const max = Math.max(1, scaleMax || 0, ...okayValues);
+  const years = [...new Set(points.map((point) => new Date(point.bucket.start)).filter((date) => !Number.isNaN(date.getTime())).map((date) => date.getFullYear()))];
+  let previous = null;
   return (
     <div
       className={`v-command-panel-history-series ${densityClass}`.trim()}
@@ -184,6 +189,7 @@ function HistorySeries({ row, field, fieldLabel }) {
       <div className="v-command-panel-history-series-head">
         <strong>{row.label}</strong>
         {fieldLabel && <span>{fieldLabel}</span>}
+        {years.length > 0 && <small className="v-command-panel-history-year">{years.length === 1 ? `Year: ${years[0]}` : `Years: ${years[0]}–${years[years.length - 1]}`}</small>}
       </div>
       <div className="v-command-panel-history-points" role="list">
         {points.map((point) => {
@@ -193,19 +199,24 @@ function HistorySeries({ row, field, fieldLabel }) {
           const height = valueState === "ok" ? Math.max(3, Math.round((numeric / max) * 100)) : 100;
           const bucket = new Date(point.bucket.start);
           const bucketLabel = Number.isNaN(bucket.getTime()) ? point.bucket.start : bucket.toLocaleString();
+          const change = valueState === "ok" && previous != null ? numeric - previous : null;
+          if (valueState === "ok") previous = numeric;
+          const trend = change == null || change === 0 ? "flat" : change > 0 ? "up" : "down";
           return (
             <div
               key={`${point.bucket.kind}:${point.bucket.start}:${field}`}
               className={`v-command-panel-history-point is-${valueState}`}
               data-value-state={valueState}
+              data-trend={valueState === "ok" ? trend : undefined}
               role="listitem"
               title={`${bucketLabel}: ${formatTelemetryValue(envelope, { kind: point.kind })}`}
             >
               <span className="v-command-panel-history-bar" style={{ height: `${height}%` }} aria-hidden="true" />
               <span className="v-command-panel-history-point-value">
                 <TelemetryValue envelope={envelope} kind={point.kind} compact />
+                {change != null && change !== 0 && <span className="v-command-panel-history-change" data-trend={trend}>{change > 0 ? `+${change}` : `${change}`}</span>}
               </span>
-              <time dateTime={point.bucket.start}>{bucketLabel}</time>
+              <time dateTime={point.bucket.start}>{Number.isNaN(bucket.getTime()) ? point.bucket.start : dayLabel(bucket)}</time>
             </div>
           );
         })}
@@ -227,6 +238,12 @@ function HistoricalTelemetry({ telemetry }) {
   }, [telemetry]);
 
   const grouped = useMemo(() => rowsByFamily(series), [series]);
+  // One scale for every bar chart, so a bigger number stands taller in any of
+  // them (owner, 28 Oct). Only the fields drawn as bars count: a timestamp or
+  // a field no chart shows would flatten the rest.
+  const scaleMax = useMemo(() => Math.max(1, ...series.flatMap((row) => row.points.filter((point) => point?.kind !== "timestamp")
+    .flatMap((point) => (row.family === "activity" ? ["events", "unique_actors"] : ["value"]).map((field) => point?.values?.[field])))
+    .filter((value) => telemetryEnvelopeState(value) === "ok").map((value) => Number(value.value)).filter(Number.isFinite)), [series]);
 
   return (
     <HistoryPresence historyStartsAt={telemetry?.historyStartsAt}>
@@ -236,10 +253,10 @@ function HistoricalTelemetry({ telemetry }) {
             <div className="v-command-panel-history-family-title">{FAMILY_LABELS[family] || family}</div>
             <div className="v-command-panel-history-series-grid">
               {familyRows.flatMap((row) => row.family === "activity" ? [
-                <HistorySeries key={`${row.metricKey}:events`} row={row} field="events" fieldLabel="Actions per hour, counted in UTC" />,
-                <HistorySeries key={`${row.metricKey}:unique_actors`} row={row} field="unique_actors" fieldLabel="People active in each UTC hour; hours do not add up" />,
+                <HistorySeries key={`${row.metricKey}:events`} row={row} field="events" fieldLabel="Actions per hour, counted in UTC" scaleMax={scaleMax} />,
+                <HistorySeries key={`${row.metricKey}:unique_actors`} row={row} field="unique_actors" fieldLabel="People active in each UTC hour; hours do not add up" scaleMax={scaleMax} />,
               ] : [
-                <HistorySeries key={`${row.metricKey}:value`} row={row} field="value" fieldLabel="Value recorded at each check" />,
+                <HistorySeries key={`${row.metricKey}:value`} row={row} field="value" fieldLabel="Value recorded at each check" scaleMax={scaleMax} />,
               ])}
             </div>
           </section>
@@ -261,10 +278,10 @@ export function CommandPanelVerseLogsSection() {
   if (!allowed) return <CommandTaskState state="denied" title="Only the owner can read these changes." />;
   const entries = (read.data?.entries || []).map(entry => ({ ...auditDisplay(entry, rawPayload?.verse?.members), id: entry.id }));
   const shown = entries.filter(entry => technical ? !entry.authored : entry.authored);
-  return <CommandTaskPage title={technical ? 'Technical activity' : 'Changes to this Verse'}
+  return <CommandTaskPage verseScoped={!technical} title={technical ? 'Technical activity' : 'Activity'}
     description={technical ? 'Rora’s setup, resource and recipe checks.' : 'Recent recorded changes. Member decisions are in member history and Reports.'}
     onBack={technical ? () => setTechnical(false) : undefined}
-    actions={<button type="button" className="cp-task-icon" aria-label="Refresh activity" onClick={read.load}><RotateCcw size={20} aria-hidden="true" /></button>}>
+    actions={<CommandRefreshButton label="Refresh activity" onRefresh={read.load} confirmation="Activity refreshed" />}>
     {read.state !== 'ready' && <CommandTaskState state={read.state} title={read.state === 'loading' ? 'Loading changes…' : read.state === 'denied' ? 'Access to these changes was removed.' : 'Changes could not be loaded'} onRetry={read.load} />}
     {read.state === 'ready' && <>
       {!shown.length && <CommandTaskState state="empty" title="No recorded changes in this read" />}
@@ -298,11 +315,12 @@ export function CommandPanelInsightsSection() {
   const breakdowns = declaredMetricBreakdowns(telemetryState.telemetry?.dimensions || [], (telemetryState.telemetry?.rows || []).filter(row => row.bucket?.kind === 'current'));
   if (!allowed) return <CommandTaskState state="denied" title="The owner hasn’t given you access to this Verse’s numbers." />;
   return (
+    <CommandTaskPage verseScoped title="Insights" data-role="command-panel-insights-page"
+      actions={<CommandRefreshButton label="Refresh insights" onRefresh={telemetryState.reload} confirmation="Insights refreshed" />}>
     <div className="v-command-panel-insights" data-role="command-panel-insights">
       <CommandPanelWindowPicker
         value={window}
         onChange={setWindow}
-        onReload={telemetryState.reload}
         label="insights"
       />
 
@@ -333,9 +351,10 @@ export function CommandPanelInsightsSection() {
             {!rows.length && <p>No values have been recorded for this breakdown yet.</p>}
             {rows.map(row => <CommandTaskRow key={`${row.metricKey}:${row.coordinate.key}`} label={dimension.values?.[row.coordinate.key] || row.coordinate.key} description={row.label} value={<TelemetryValue envelope={row.values?.value} kind={row.kind} />} />)}
           </details>)}
-          <details className="cp-info-detail"><summary>Over time</summary><HistoricalTelemetry telemetry={telemetryState.telemetry} /></details>
+          <details className="cp-info-detail cp-over-time"><summary><span>Over time</span><ChevronDown size={22} aria-hidden="true" /></summary><HistoricalTelemetry telemetry={telemetryState.telemetry} /></details>
         </>
       )}
     </div>
+    </CommandTaskPage>
   );
 }

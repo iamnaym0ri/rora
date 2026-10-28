@@ -19,6 +19,7 @@ import { useVerse } from "../../verseContext.js";
 import { VERSE_ROLE, resolveVerseActor } from "../../commands/verseAuthority.js";
 import CommandPanelBlock from "./commandPanelBlock.jsx";
 import ChannelAccessPage from "../../commands/pages/ChannelAccessPage.jsx";
+import CommandChoice from "../../commands/pages/CommandChoice.jsx";
 // Channel Hub Profile Overlay V1 — the `channelHubAccount` sheet variant is
 // RETIRED. Channel Hub member profiles now render through the canonical
 // recipe-owned overlay (`channel-hub/profile/`), which owns its own dialog
@@ -824,9 +825,20 @@ function RequestAccessSheet({ payload, ctx, close }) {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const channelId = Number(payload?.channelId || payload?.channel_id || 0) || null;
-  const channelLabel = payload?.channelName || payload?.channelSlug || "this channel";
+  // Owner, 28 Oct: the member chooses which channel the request is for.
+  const channels = (Array.isArray(ctx?.verseRooms) ? ctx.verseRooms : []).flatMap((room) => (Array.isArray(room?.channels) ? room.channels : [])
+    .filter((channel) => Number(channel?.id) > 0)
+    .map((channel) => ({
+      value: Number(channel.id),
+      label: `#${channel.name || channel.slug || channel.id}${room?.name ? ` · ${room.name}` : ""}`,
+      name: channel.name || channel.slug || null,
+    })));
+  const [picked, setPicked] = useState(channelId);
+  const targetId = Number(picked || channelId || 0) || null;
+  const pickedChannel = channels.find((channel) => channel.value === targetId) || null;
+  const channelLabel = pickedChannel?.name ? `#${pickedChannel.name}` : payload?.channelName || payload?.channelSlug || "this channel";
 
-  if (!channelId) {
+  if (!channelId && channels.length === 0) {
     return (
       <div className="v-sheet-body">
         <div className="v-sheet-row">
@@ -841,11 +853,11 @@ function RequestAccessSheet({ payload, ctx, close }) {
   }
 
   const onSubmit = async () => {
-    if (busy) return;
+    if (busy || !targetId) return;
     setBusy(true);
     setError("");
     try {
-      await axios.post(`/verses/${ctx.verseId}/channels/${channelId}/accessRequests`, {
+      await axios.post(`/verses/${ctx.verseId}/channels/${targetId}/accessRequests`, {
         note: note.slice(0, 240),
       });
       setDone(true);
@@ -873,9 +885,17 @@ function RequestAccessSheet({ payload, ctx, close }) {
   }
 
   return (
-    <div className="v-sheet-body">
-      <div className="v-sheet-row">
-        <label className="v-sheet-label">Note for the owner (optional)</label>
+    <div className="v-sheet-body" data-role="request-access-sheet">
+      <p className="v-sheet-row v-sheet-intro">Ask the owner for access to a channel. They can approve or decline it.</p>
+      {channels.length > 1 && (
+        <div className="v-sheet-row">
+          <span className="v-sheet-label">Channel</span>
+          <CommandChoice label="Channel" value={targetId ?? ""} disabled={busy} data-role="request-channel"
+            options={channels.map(({ value, label }) => ({ value, label }))} onChange={(value) => setPicked(Number(value) || null)} />
+        </div>
+      )}
+      <label className="v-sheet-row">
+        <span className="v-sheet-label">Note for the owner (optional)</span>
         <textarea
           className="v-sheet-input"
           maxLength={240}
@@ -885,15 +905,15 @@ function RequestAccessSheet({ payload, ctx, close }) {
           onChange={(e) => setNote(e.target.value)}
           disabled={busy}
         />
-      </div>
-      {error && <div className="v-sheet-row" data-role="sheet-error">{error}</div>}
+      </label>
+      {error && <div className="v-sheet-row" data-role="sheet-error" role="alert">{error}</div>}
       <div className="v-sheet-foot">
         <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>Cancel</button>
         <button
           type="button"
           className="v-sheet-btn primary"
           onClick={onSubmit}
-          disabled={busy}
+          disabled={busy || !targetId}
           data-role="sheet-submit"
         >
           {busy ? "Sending…" : "Send request"}
@@ -1364,6 +1384,17 @@ function ReportTargetSheet({ payload, close, ctx }) {
   const [busy, setBusy]       = useState(false);
   const [error, setError]     = useState("");
   const [submitted, setSubmitted] = useState(false);
+  // Owner, 28 Oct: a channel report names the channel it is about.
+  const channels = targetType !== "channel" ? [] : (Array.isArray(ctx?.verseRooms) ? ctx.verseRooms : []).flatMap((room) => (Array.isArray(room?.channels) ? room.channels : [])
+    .filter((channel) => Number(channel?.id) > 0)
+    .map((channel) => ({
+      value: Number(channel.id),
+      label: `#${channel.name || channel.slug || channel.id}${room?.name ? ` · ${room.name}` : ""}`,
+      name: channel.name || channel.slug || null,
+    })));
+  const [channelPick, setChannelPick] = useState(Number(payload?.channel_id || 0) || null);
+  const pickedChannel = channels.find((channel) => channel.value === channelPick) || null;
+  const subject = targetType === "channel" && pickedChannel?.name ? `channel #${pickedChannel.name}` : targetType === "verse" ? "this Verse" : contextLabel || targetType;
 
   const onSubmit = async () => {
     if (busy || !ctx?.verseId) return;
@@ -1375,7 +1406,7 @@ function ReportTargetSheet({ payload, close, ctx }) {
         reason,
         details: details.trim() || null,
       };
-      if (payload?.channel_id) body.channel_id = payload.channel_id;
+      if (payload?.channel_id || channelPick) body.channel_id = channelPick || payload.channel_id;
       if (payload?.room_id) body.room_id = payload.room_id;
       if (payload?.message_id != null) body.message_id = payload.message_id;
       if (payload?.post_id != null) body.post_id = payload.post_id;
@@ -1412,26 +1443,29 @@ function ReportTargetSheet({ payload, close, ctx }) {
 
   return (
     <div className="v-sheet-body" data-role="report-target-sheet" data-target-type={targetType}>
-      <div className="v-sheet-row v-sheet-hint">
-        Reporting: <strong>{contextLabel || targetType}</strong>. A verse
-        moderator will review this.
-      </div>
+      <p className="v-sheet-row v-sheet-intro">
+        You’re reporting <strong>{subject}</strong>. A moderator of this Verse will review it.
+      </p>
+      {channels.length > 0 && (
+        <div className="v-sheet-row">
+          <span className="v-sheet-label">Channel</span>
+          <CommandChoice label="Channel" value={channelPick ?? ""} disabled={busy} data-role="report-channel"
+            options={channels.map(({ value, label }) => ({ value, label }))} onChange={(value) => setChannelPick(Number(value) || null)} />
+        </div>
+      )}
       <div className="v-sheet-row">
-        <label className="v-sheet-label">Reason</label>
-        <select
-          className="v-sheet-input"
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          disabled={busy}
-          data-role="report-reason"
-        >
+        <span className="v-sheet-label" id="report-reason-label">Reason</span>
+        <div className="v-sheet-choices" role="radiogroup" aria-labelledby="report-reason-label" data-role="report-reason">
           {REPORT_REASONS.map((r) => (
-            <option key={r.value} value={r.value}>{r.label}</option>
+            <button key={r.value} type="button" role="radio" aria-checked={reason === r.value} disabled={busy}
+              className={`v-sheet-choice${reason === r.value ? " is-selected" : ""}`} onClick={() => setReason(r.value)}>
+              {r.label}
+            </button>
           ))}
-        </select>
+        </div>
       </div>
-      <div className="v-sheet-row">
-        <label className="v-sheet-label">Details (optional)</label>
+      <label className="v-sheet-row">
+        <span className="v-sheet-label">Details (optional)</span>
         <textarea
           className="v-sheet-input"
           value={details}
@@ -1439,11 +1473,11 @@ function ReportTargetSheet({ payload, close, ctx }) {
           rows={4}
           disabled={busy}
           data-role="report-details"
-          placeholder="Add context for the moderator (optional)"
+          placeholder="Add context for the moderator"
         />
-      </div>
+      </label>
       {error && (
-        <div className="v-sheet-row v-sheet-hint" data-role="report-error">{error}</div>
+        <div className="v-sheet-row v-sheet-hint" data-role="report-error" role="alert">{error}</div>
       )}
       <div className="v-sheet-foot">
         <button type="button" className="v-sheet-btn secondary" onClick={close} disabled={busy}>
@@ -1453,7 +1487,7 @@ function ReportTargetSheet({ payload, close, ctx }) {
           type="button"
           className="v-sheet-btn primary"
           onClick={onSubmit}
-          disabled={busy}
+          disabled={busy || (targetType === "channel" && channels.length > 0 && !channelPick)}
           data-role="report-submit"
         >
           {busy ? "Sending…" : "Send report"}
@@ -1487,7 +1521,7 @@ export function getActionSheetRegistry() {
   return SHEET_REGISTRY;
 }
 
-export default function ActionSheetBlock({ sheet, payload, title, phonePage = false, commandBackRef }) {
+export default function ActionSheetBlock({ sheet, payload, title, phonePage = false, commandBackRef, onPanelReturn = null }) {
   const {
     emitIntent,
     verseId,
@@ -1504,11 +1538,16 @@ export default function ActionSheetBlock({ sheet, payload, title, phonePage = fa
   } = useVerse();
 
   const closeRef = useRef(false);
+  // The host is reused from sheet to sheet (the panel, then a report it
+  // opened): each sheet gets its own single close.
+  useEffect(() => { closeRef.current = false; }, [sheet, payload]);
   const close = useCallback(() => {
     if (closeRef.current) return;
     closeRef.current = true;
-    emitIntent({ type: "CLOSE_OVERLAY", from: "ActionSheetBlock" });
-  }, [emitIntent]);
+    // Opened from a phone Command Panel page: close back onto that page.
+    if (onPanelReturn) onPanelReturn();
+    else emitIntent({ type: "CLOSE_OVERLAY", from: "ActionSheetBlock" });
+  }, [emitIntent, onPanelReturn]);
 
   const refresh = useCallback(async () => {
     if (typeof refreshVerseRooms === "function") {
@@ -1565,7 +1604,13 @@ export default function ActionSheetBlock({ sheet, payload, title, phonePage = fa
 
   const entry = SHEET_REGISTRY[sheet] || null;
   const Component = entry?.Component || null;
-  const resolvedTitle = title || entry?.title || "Action";
+  // A panel sheet says what it does (owner, 28 Oct).
+  const reportTitles = { verse: "Report this Verse", channel: "Report a channel", user: "Report member", message: "Report message", resource: "Report resource" };
+  const panelTitle = !onPanelReturn ? null
+    : sheet === "reportTarget" ? reportTitles[String(payload?.target_type || "")] || null
+    : sheet === "requestAccess" ? "Request channel access"
+    : sheet === "pinnedPanel" ? "Rules and pinned" : null;
+  const resolvedTitle = panelTitle || title || entry?.title || "Action";
   const componentOwnsChrome = sheet === "commandPanel";
 
   return (
@@ -1577,10 +1622,10 @@ export default function ActionSheetBlock({ sheet, payload, title, phonePage = fa
             type="button"
             className="v-sheet-close"
             onClick={close}
-            aria-label="Close"
+            aria-label={onPanelReturn ? "Back to Command Panel" : "Close"}
             data-role="sheet-close"
           >
-            ×
+            {onPanelReturn ? <X size={20} aria-hidden="true" /> : "×"}
           </button>
         </div>
       )}

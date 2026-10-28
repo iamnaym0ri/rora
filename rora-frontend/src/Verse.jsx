@@ -462,6 +462,25 @@ export default function Verse({ payload }) {
     studioOriginRef.current = commandBackRef.current?.returnPayload || null;
   }
   previousOverlayRef.current = overlay?.type;
+  // Owner, 28 Oct: a sheet a phone Command Panel page opened (a report, a
+  // request, pinned rules) closes back onto that page, never out of the panel.
+  const sheetOriginRef = useRef(null);
+  const previousSheetRef = useRef(null);
+  const currentSheet = overlay?.type === 'actionSheet' ? overlay?.props?.sheet || null : null;
+  if (currentSheet !== previousSheetRef.current) {
+    if (phonePages && currentSheet && currentSheet !== 'commandPanel' && previousSheetRef.current === 'commandPanel') {
+      sheetOriginRef.current = commandBackRef.current?.returnPayload || {};
+    } else if (!currentSheet || currentSheet === 'commandPanel') sheetOriginRef.current = null;
+  }
+  previousSheetRef.current = currentSheet;
+  const panelSheet = phonePages && Boolean(currentSheet) && currentSheet !== 'commandPanel' && sheetOriginRef.current != null;
+  const returnToPanel = useCallback(() => {
+    const origin = sheetOriginRef.current;
+    sheetOriginRef.current = null;
+    emitIntent(origin
+      ? { type: 'OPEN_COMMAND_PANEL', from: 'PanelSheetReturn', payload: origin }
+      : { type: 'CLOSE_OVERLAY', from: 'PanelSheetReturn' });
+  }, [emitIntent]);
   const closeStudio = useCallback(() => {
     const origin = studioOriginRef.current;
     studioOriginRef.current = null;
@@ -476,7 +495,8 @@ export default function Verse({ payload }) {
     } else if (commandPage && commandBackRef.current) {
       // The phone Command Panel's index is left only by its own button.
       if (!commandBackRef.current.atIndex) commandBackRef.current();
-    } else emitIntent({ type: 'CLOSE_OVERLAY', from: 'VerseLayerBack' });
+    } else if (panelSheet) returnToPanel();
+    else emitIntent({ type: 'CLOSE_OVERLAY', from: 'VerseLayerBack' });
   };
   const dismissOverlayRef = useRef(dismissOverlay);
   dismissOverlayRef.current = dismissOverlay;
@@ -610,19 +630,19 @@ export default function Verse({ payload }) {
             launchVerseId: props.canonicalVerseId,
           }),
         }
-        : { verseId: payload.id, ...props, ...(commandPage ? { phonePage: true, commandBackRef } : {}) };
+        : { verseId: payload.id, ...props, ...(commandPage ? { phonePage: true, commandBackRef } : {}), ...(panelSheet ? { onPanelReturn: returnToPanel } : {}) };
 
       OverlayNode = (
         <div
           ref={overlayRootRef}
           data-field-reveal={readerOverlay ? "contained" : undefined}
-          className={`v-overlay-root variant-${variant}${commandPage ? ' rd rd-command-page' : readerStudio ? ' rd rd-studio-page' : readerDesign ? ' rd rd-design-page' : ''}`}
+          className={`v-overlay-root variant-${variant}${commandPage ? ' rd rd-command-page' : readerStudio ? ' rd rd-studio-page' : panelSheet ? ' rd rd-command-page rd-command-sheet' : readerDesign ? ' rd rd-design-page' : ''}`}
           data-phase={overlayPhase}
           data-region-policy={isChannelHubSurface ? "four_region_chat" : undefined}
           role={commandPage ? 'region' : 'dialog'}
           aria-modal={commandPage ? undefined : variant === "modal" ? "true" : "false"}
           aria-label={shell.ariaLabel || undefined}
-          style={readerOverlay ? { ...designStyle, ...(channelPhone ? channelHubCommandStyle(recipeState?.presentation?.surfaces) : showcasePhone ? showcaseCommandStyle(recipeState?.presentation?.surfaces) : readerPresentationStyle(recipeState?.presentation?.surfaces)) } : isChannelHubSurface ? designStyle : undefined}
+          style={(readerOverlay || panelSheet) ? { ...designStyle, ...(channelPhone ? channelHubCommandStyle(recipeState?.presentation?.surfaces) : showcasePhone ? showcaseCommandStyle(recipeState?.presentation?.surfaces) : readerPresentationStyle(recipeState?.presentation?.surfaces)) } : isChannelHubSurface ? designStyle : undefined}
         >
           <div
             className={`v-overlay-backdrop backdrop-${backdrop}`}
@@ -630,7 +650,9 @@ export default function Verse({ payload }) {
           />
           <div
             ref={overlayPanelRef}
-            className={`v-overlay-panel ${shell.className || ""}`.trim()}
+            // A sheet a phone panel page opened takes the panel's own host, the
+            // whole screen, not the intent's bottom sheet.
+            className={`v-overlay-panel ${panelSheet ? "v-overlay-panel--command-panel" : shell.className || ""}`.trim()}
             data-region-policy={isChannelHubSurface ? "four_region_chat" : undefined}
             tabIndex={-1}
             style={{

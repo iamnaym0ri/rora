@@ -1,7 +1,7 @@
-import { RotateCcw } from 'lucide-react';
 import { useVerse } from '../../verseContext.js';
 import { setupSummary } from '../commandInformation.js';
 import { CommandTaskPage, CommandTaskGroup, CommandTaskRow, CommandTaskState } from './CommandTaskPage.jsx';
+import CommandRefreshButton from './CommandRefreshButton.jsx';
 
 export default function CommandSetupPage({ commands = [], onRunCommand }) {
   const { verseActor, recipeState, refreshRecipeState } = useVerse();
@@ -9,10 +9,10 @@ export default function CommandSetupPage({ commands = [], onRunCommand }) {
   const summary = setupSummary(recipeState);
   // A missing additive contract on the old API is not a finished checklist.
   const steps = summary?.steps || (Array.isArray(recipeState?.setup_progress) ? recipeState.setup_progress : []);
-  return <CommandTaskPage title="Setup" description={summary
+  return <CommandTaskPage verseScoped title="Setup" description={summary
     ? `${summary.done} of ${summary.total} complete · ${summary.remaining} remaining${summary.unknown ? ` · ${summary.unknown} not checked` : ''}`
     : 'The setup total is not available yet.'}
-    actions={<button type="button" className="cp-task-icon" aria-label="Refresh setup" onClick={() => refreshRecipeState?.({ quiet: true })}><RotateCcw size={20} aria-hidden="true" /></button>}>
+    actions={<CommandRefreshButton label="Refresh setup" onRefresh={() => refreshRecipeState?.({ quiet: true })} confirmation="Setup refreshed" />}>
     {!steps.length && <CommandTaskState state="unavailable" title="Setup could not be checked" onRetry={() => refreshRecipeState?.({ quiet: true })}>Try again after the Verse has refreshed.</CommandTaskState>}
     <CommandTaskGroup>{steps.map(step => {
       const command = commands.find(row => row.id === step.commandId);
