@@ -129,3 +129,13 @@ A16 build `s2-ux2o` (sha256 `e7beb86f…`), installed in place with account 30, 
 - execution contract 150/150;
 - operations isolation: 17 files clean;
 - lint clean.
+
+## iPhone port, second pass (#1035)
+
+The iMac checked `d93fdbea` (`ux-d93fdbea-review.md` on `ios/verse-b6-s2` @ `eeaf4baf`):
+- **Pass:** SHEET-BACK-02 (a long edge swipe and a fast flick return to Settings, a short one stays, and the swipe does nothing while the picker is open), SCROLL-03 (Members starts at 0; the Setup return comes back to 204 exactly) and the Visibility picker.
+- **Residual: FILTER-01.** A native tap 21.5pt right of centre landed on the filter, but iOS then focused the search field. The enlarged `::after` doesn't count for iOS's tap targeting.
+- **Fix:** the button itself is now 44×44 and transparent, and the 30px circle is drawn by its `::before`, behind the icon, in the same place. A16 `s2-ux2p` (sha256 `678e67ce…`), preservation exact:
+  - the box is 44×44;
+  - ±21.5px hits on all four sides;
+  - a physical tap at +21.5px opens Filter resources with no keyboard.

@@ -87,8 +87,22 @@
 .cp-resource-filters .cp-leave-actions button { width: 100%; }
 
 /* Round 2 (owner, 28 Oct). */
-/* A smaller filter circle with air inside the field. */
-.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn { right: 8px; width: 30px; height: 30px; }
+/* A smaller filter circle with air inside the field: a 30px circle drawn inside
+ * a 44px button. The button itself is the target: iOS gave a tap near the edge
+ * of a larger ::after to the search field (iMac, 28 Oct: FILTER-01). The
+ * button's transform makes it a stacking context, so the circle stays under
+ * the icon. */
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn {
+  right: 1px; width: 44px; height: 44px; border: 0; border-radius: 0; background: transparent;
+}
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn::before {
+  content: ""; position: absolute; inset: 7px; z-index: -1; border: 1px solid var(--cmd-line); border-radius: 50%;
+}
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn::after { content: none; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn[data-active] { background: transparent; color: var(--cmd-panel); }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn[data-active]::before { background: var(--cmd-body-color); border-color: var(--cmd-body-color); }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn:focus-visible { outline: none; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn:focus-visible::before { outline: 2px solid var(--cmd-body-color); outline-offset: 2px; }
 /* A Rora picker in a resource form looks like the fields beside it, and the
  * field's small-caps label style stays on its label (iMac, 28 Oct). */
 .v-command-panel-resources .cp-task-page .v-command-panel-resource-field .cp-choice-trigger {
@@ -96,11 +110,9 @@
   background: var(--cmd-panel); color: var(--cmd-body-color); font: inherit;
 }
 .v-command-panel-resources .v-command-panel-resource-field .cp-choice span { font: inherit; letter-spacing: normal; text-transform: none; color: inherit; }
-/* The target is 44px: the inset counts from inside the 1px border (iMac, 28 Oct: FILTER-01). */
-.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn::after { inset: -8px; }
 .v-command-panel-resources .cp-task-page .v-command-panel-resource-search input { padding-right: 48px; }
 /* The phone page's 44px floor for every control (an :is() worth 0,5,1) would
- * swell the circle back to the field's height; its ::after keeps the 44px target. */
+ * stretch the button with the field; the button is already 44px. */
 .v-command-panel[data-phone-page="true"] .v-command-panel-resources .cp-task-page .v-command-panel-resource-search .v-command-panel-resource-filter-btn { min-width: 0; min-height: 0; }
 /* The empty state stands in the middle of where the list would be. */
 .v-command-panel-resources [data-role=resource-library-empty] {
