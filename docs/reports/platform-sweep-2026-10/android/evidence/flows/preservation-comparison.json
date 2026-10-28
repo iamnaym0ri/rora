@@ -1,0 +1,18 @@
+{
+  "at": "2026-10-28T23:47:58.452Z",
+  "accountIds": [
+    "30"
+  ],
+  "drafts": 4,
+  "actions": 0,
+  "journalAndAllRowsEqual": true,
+  "localStorageEqual": true,
+  "sessionCookieEqual": true,
+  "cookieChanges": [
+    {
+      "host": "api.rorasocial.com",
+      "name": "XSRF-TOKEN"
+    }
+  ],
+  "explanation": "CSRF cookie hash changed across font-scale activity recreation; account/session and draft journal stayed equal. No secret values read into evidence."
+}

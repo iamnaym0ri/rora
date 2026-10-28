@@ -1,4 +1,14 @@
-# PLATFORM-SWEEP Android — Phase 1 checkpoint 1
+# PLATFORM-SWEEP Android — Phase 1 progress report
+
+**Current checkpoint3:** task android-audit-continue / android-mvsr2vjw-h79pl, continuing fetched b6ef9e66f56bad5f187dd1aa1c914194a20024ae (#1062). Eight open findings: **0P0 /4P1 /4P2 /0P3**. New406P1: Reader publication key mismatch observed on A16 and isolated reproduction. New407P2: sampled Android targets below48dp; R-024 remainder preserved. No product fixes. **MAIN UI TOUCHED:none.** Phase1 remains in progress; no final crosscheck requested.
+
+Phone/source/fixture details and exact boundaries: [checkpoint3 observations](evidence/flows/observations.md). Owner explicitly approved deferring TalkBack during this turn; recorded as **deferred, not passed**, and restored off. Largest standard font2.0 sampled on Settings and restored1.0. All four original drafts/zero actions, localStorage and session cookie preserved; only CSRF cookie hash rotated. Own rejected test draft discarded; ledger balance0. Launcher restored, lock released, no forwards.13 new focused checks pass (2 isolated key cases +11 text-scale); prior50 carry. No build/install/deploy or production env change. G7 inputs still absent, AAB/fingerprint UNKNOWN(owner supplies).
+
+CP reconciliation now joins all142 rows (141 exact labels plus documented row134 correction), retaining every historical evidence level and18 partial limits. Row111 now fails publication; row98 depends on it. [Full per-setting carry table](cp-setting-proof-table.md), [legacy-ID reconciliation](legacy-reconcile.md). PS-1.09/1.10 remain in_progress with this evidence; PS-1.11 signing limit refreshed. Other pinboard items unchanged. Whole A16/media/two-party/social flows, other large-text surfaces, authenticated web, emulator coverage, exact old-ID closure and final crosschecks remain open. No “whole-platform pass” claimed.
+
+The earlier checkpoint sections below are retained historical evidence. Current checkpoint3 statements above and later deltas supersede earlier absent-device/count statements.
+
+## Checkpoint1 history
 
 28 October 2026. Task `android-start`, execution `android-mvspojti-y6lmx`; owner input #1047, `40ac54b0-8baa-49e3-b0d2-e08d89b3973b`. **Progress audit, not final findings or a release.** Three findings: P0 **0**, P1 **1**, P2 **2**, P3 **0**. No product fix, deployment, build, install, social action, independent verdict or owner acceptance occurred.
 

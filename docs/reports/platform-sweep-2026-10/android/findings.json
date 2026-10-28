@@ -104,5 +104,42 @@
     "supersedes": [],
     "proposed_fix": "Phase3: coordinate native bridge, shared signup and server contract implementing lower-age rule, minor defaults and revoked consent; add significant-change release handling. Test official/mock inputs. Owner supplies Play access/settings and launch scope. Do not guess unavailable-signal semantics.",
     "owner_decision_needed": true
+  },
+  {
+    "id": "PS-FUNC-ANDROID-406",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Reader publication sends conflicting idempotency keys and is refused",
+    "criterion": "PLATFORM-SWEEP revision 1 (2026-10-28), Part2 B post create/edit/delete and CP row111; preserved reliable-action contract",
+    "severity": "P1",
+    "evidence": [
+      "Installed s2-ux2r APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b; 2026-10-28T23:37:23Z account30 attempted one tagged, private, text-only BroadR work. Inline refusal: That change could not be sent. Try again. evidence/flows/reader-create-refused.png and phone-actions.jsonl",
+      "rora-frontend/src/blocks/features/reader/useReaderRuntime.js:608,626 @ b6ef9e66f56bad5f187dd1aa1c914194a20024ae supplies meta.idempotencyKey but only Content-Type in headers. src/axios.jsx:171 adds a different generated Idempotency-Key for FormData",
+      "backend-logic/verseArch/recipes/readerCreateReplay.js:52 and verseService.js:13874 reject differing header/metadata keys before create. Replay blob bbe9687e329a4a1388da748a8fc59af9bcb41869 equals named live-base76f721a6. readerRuntimeModel.js:33 maps the observed copy to READER_IDEMPOTENCY_KEY_INVALID",
+      "evidence/flows/reader-key-reproduction.json: extracted interceptor/function reproduction rejects mismatched keys before mocked operation boundary; matching-key control accepted (2/2). No network or DB. Real response body not captured; source/fixture attribution is distinguished from native observation",
+      "Own draft cancelled/discarded; four original drafts/zero actions and exact journal hash restored. No post ID received, no resend; no creation/edit/delete success claimed"
+    ],
+    "status": "open",
+    "supersedes": ["LG-R-recipe-01"],
+    "proposed_fix": "After triage, send one durable operation identity in both header and metadata for initial and recovery requests; inspect other keyed multipart callers and test through the actual interceptor. Keep server mismatch rejection. Reprove create/edit/delete and cleanup on both phones. This moves CP row111's publication remainder from unverified to observed failure; it does not invalidate the carried Back-guard proof.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-407",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Sampled Android controls remain below the 48dp touch-target guidance",
+    "criterion": "Material/Android accessibility guidance checked 2026-10-28; PLATFORM-SWEEP r1 Part2 B target48dp; WCAG2.2AA assessed separately",
+    "severity": "P2",
+    "evidence": [
+      "Installed A16, density450 and devicePixelRatio2.8125: Settings Back measured44x44 CSSpx/dp; Log out95.74x32.42 at font1.0 and144.11x42.38 at font2.0. Profile Open menu40x40. No target expansion established. evidence/flows/phone-actions.jsonl",
+      "rora-frontend/src/main/settings/SettingsPage.jsx:863,887 and main/main.css:31979 @ b6ef9e66f56bad5f187dd1aa1c914194a20024ae; screenshots settings-font-maximum.png and settings-font-restored.png",
+      "https://developer.android.com/guide/topics/ui/accessibility/views/apps-views recommends at least48x48dp. This is not by itself a WCAG2.2AA minimum24px failure",
+      "R-024's earlier auth-page sub24px and VerseHub ARIA findings are carried, not reclosed by this sample; legacy-reconcile.md records the remaining exact old-ID closure"
+    ],
+    "status": "open",
+    "supersedes": ["R-024"],
+    "proposed_fix": "After triage, increase effective hit areas on affected phone controls without triggering logout in tests; recheck spacing, accessibility names and both font sizes. Complete R-024 auth/ARIA checks before closing that old ID. Main UI would be touched. TalkBack is separately deferred by the owner's direct instruction this turn.",
+    "owner_decision_needed": false
   }
 ]

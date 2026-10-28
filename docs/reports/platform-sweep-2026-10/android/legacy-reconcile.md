@@ -1,0 +1,52 @@
+# Legacy-ID reconciliation — checkpoint3
+
+Source b6ef9e66f56bad5f187dd1aa1c914194a20024ae; Phase1 progress only. Criterion pins follow findings.json. This table routes old IDs to the responsible audit and preserves their exact closure obligations. It does not close server/iOS IDs or infer current production from September reports. The merged final register must put every remaining old ID into the responsible finding's supersedes field. Android's final reconciliation remains open.
+
+September11 source: docs/reports/mobile-security-recon-2026-09-11/findings.json (36 entries, including6 positives). September12: docs/reports/avoidable-risk-repairs-2026-09-12/report.md and repairs.md. No parking content read. Historical estimates are not carried.
+
+| Old IDs | Responsible surface / current evidence | Proposed reconciliation, not closure |
+|---|---|---|
+| R-001 / A01 | Server preview authorization | Server must bind current policy/actor evidence; Android CP projections do not prove backend privacy |
+| R-002 / A03 | Server blocks across feeds/messages | Server authority matrix plus future30↔28 flow; no action on third-party accounts |
+| R-003 / A02 | Server D1 scheduler/purge | Current deletion entry exists; completion remains server D1. Never infer purge health from a confirmation screen |
+| R-004 / A08 | Server D4 backup/restore | Protected-data reports supersede “no backups” with same-host backup implementation. Different-host restore still needs the server's current proof; preserve closed recovery evidence |
+| R-005 | Android Overview cover CORP | Fresh core-flow/network proof still required; no blind host replacement |
+| R-006 | Server auth enumeration | Current auth response/abuse analysis required; no live enumeration testing |
+| R-007 | Server auth/runtime availability | Current guards/schema evidence, not phone logout/sign-in |
+| R-008 | Server targeted invitation binding | Current recipient/acceptance contracts; no real third-party invitation |
+| R-009 / A10 | Server upload bytes; urgent L1 inventory | Current entry-point inventory and harmless/mocked proof. Android publication failure406 is separate |
+| R-010 | Server limits/pagination | Current inventory and isolated boundary proof |
+| R-011 | Server/owner ingress configuration | Direct-origin/proxy facts UNKNOWN(owner supplies) unless server has allowed passive evidence |
+| R-012 | Server embed-worker endpoints | Current exposure/configuration proof |
+| R-013 / W-6 | Server/coordinator secret handling | Name/history checks only. Rotation/removal owner steps at endPhase4 under addendumA7; never open parking files |
+| R-014 / A05 | Server/coordinator D8 privacy | Android Data safety draft in play-readiness.md; active old legal versions and pending revisions observed. No activation performed |
+| R-015 | Server D2 image/text controls | Urgent Shield work is progress, not deployed. L1/L2/L5 naming kept; no actual illegal/sexual test material |
+| R-016 | iMac Apple4.8 | Peer#1056 carries PS-STORE-IOS-703; progress only, not android crosscheck |
+| R-017 | Joint Play Child Safety | Public /child-safety and in-app feedback entry observed checkpoint2. Console declaration/contact and actual CSAM operations remain UNKNOWN(owner supplies)/serverD2. Not closed |
+| R-018 | Android web deletion + serverD1 | Dedicated /delete-account rendered checkpoint2, improving old missing-path claim. Old closure explicitly requires Console deletion-URL acceptance; UNKNOWN(owner supplies). End-to-end deletion not proven |
+| R-019 / A09 | Owner/server legal intake | DMCA registration, mailbox response and safety operations require current owner/server evidence |
+| R-020 | Android app links/offline; iMac links | Passive assetlinks/AASA and native handling source exist. Old blanket “absent links” is stale; actual device handoff remains open. PWA/new offline feature work is outside this batch; emulator failure behavior remains in scope |
+| R-021 | Android/iMac OAuth | System-browser PKCE and checked return source; checkpoint1 native-boundary tests. Old physical provider completion remains unverified: signed-in phone account preservation forbids logout/switch. No invented pass |
+| R-022 | Android/server client-version contract | axios.jsx:7,18,181 plus main/contracts/installedClient.js implement client header. This disproves the old “no header” statement only; below-minimum update-screen proof and exact closure still needed |
+| R-023 | Android/server monitoring | APK has no exact Crashlytics class. Current telemetry/native crash coverage must reconcile with serverD5; no monitoring service invented |
+| R-024 | Android accessibility | Supersedes in407, still open. Native48dp sample is new; prior auth sub24px/VerseHub ARIA checks still require their exact closure. TalkBack deferred by direct owner approval this turn, not a pass |
+| R-025 / A07 | Server heartbeat/logging | Current live/runtime proof; no session IDs printed by Android |
+| R-026 | Server session caps | Current account/session policy and isolated checks; no owner-session revocation |
+| R-027 | Owner/server copies outside production | Secret-file names/history only, no env values or copied credentials |
+| R-028 | Server private profile authority | Current actor-matrix proof; no third-party private-row inspection |
+| R-029 | Server portal + phones | Current own-content report/appeal/block flow still open; rejected Reader creation provides no report target |
+| R-030 / R-031 / R-032 / R-034 / R-035 | Positive auth/boundary/media/admin/dependency findings | Carry only their stated historical bounds. Current server audit decides relevant deltas; these are not open bugs to manufacture |
+| R-033 | Android browser defenses | Its positive sink statement carries within source scope; its CSP limitation is superseded by open400. Resource scheme gap402 is separate, not a proven XSS exploit |
+| R-036 | Server/operator image-source exceptions | Current exception expiry/source-status review; no opening or altering preserved media |
+| A04 | Server minor defaults + Android/iMac age bridge |405 records absent Play signal integration. L7 adult/minor defaults require separate server finding, not closed by declared birthday UI |
+| A06 | Server/shared client provider import/privacy | September repair trace distinguishes unlink from remote authorization. Current consent/audience and real provider proof remain open; no linked-account mutation on phone |
+| SR-MODHIST-GRANT-01 / SR-PURGE-COPYREVIEW-01 | Server DB/audit/D1 | Preapproved migration work still requires disposable proof and release receipt; no Android migration or production SQL |
+| F-WA7a / F-WA7b | Android/iMac message badge and shared-Verse Back | Two-account flow still open; no existing thread with another member used as a substitute |
+| CP09-IOS-SEARCH-FOCUS-01 / CP09-IOS-LIGHT-ACTION-01 / CP10-IOS-READ-FAIL-01 | iMac physical rechecks | Await exact current iMac evidence; no crosscheck claimed |
+| CP09-ABOUT-ACCESS-LABEL-01 | Android CP row110 | CarriedP3 label/applicability issue, no new proof or fix; final register mapping remains |
+
+Protected-data September13/14 records have named closure areas rather than new R/A IDs: account deletion, messaging-seat reopening, privacyP10/P12, sealed signup, copies outside production and same-host restore. Read REPORT.md/CLOSURE.md/HANDOFF.md as historical receipts, including later rollout notes. Do not replay their rollout instructions, touch closed recovery proof or treat an older “waiting for push” as current. ServerD1/D4/D8 owns current reconciliation.
+
+Command Panel: cp-setting-proof-table.md plus evidence/flows/cp-all-rows.json retain all142 row labels/IDs and the declaration→capability→destination→request→authorization→persistence→fresh-read→receipt→Back chain. All18 partial rows remain qualified in command-panel-reconcile.md. Row111 now has an installed failure406; row98 depends on that actual publisher. Historic124-P headline includes corrected row134; no new live write or completion asserted. Prior23 CP UX passes and later filter-edge correction carry only the scope recorded by cp-ux-round2.md and iMac#1044, not a whole current sweep pass.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legacy-reconcile.md

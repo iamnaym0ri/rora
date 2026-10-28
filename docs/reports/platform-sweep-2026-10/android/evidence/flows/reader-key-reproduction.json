@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-28T23:48:07.731Z",
+  "proof": "isolated source-extracted fixture; not HTTP or DB",
+  "cases": 2,
+  "passed": 2,
+  "currentClient": {
+    "independentHeaderAdded": true,
+    "keysDiffer": true,
+    "rejection": "READER_IDEMPOTENCY_KEY_INVALID",
+    "operationBoundaryCalls": 0
+  },
+  "sameKeyControl": {
+    "accepted": true,
+    "operationBoundaryCalls": 1
+  },
+  "limits": "Real response body was not captured. Installed failure text uniquely maps to this code; source and fixture support attribution. Matching-key control is not a production fix or publication proof."
+}

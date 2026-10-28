@@ -1,4 +1,6 @@
-# Command Panel partial-proof reconciliation — checkpoint 2
+# Command Panel partial-proof reconciliation — checkpoints 2–3
+
+Checkpoint3 delta (source b6ef9e66 before this docs commit): row111 now has an installed Reader publication failure PS-FUNC-ANDROID-406, not merely missing success evidence. Row98's actual Reader publisher depends on it. The rows below preserve checkpoint2 history; this paragraph supersedes their “no new mutation” state for those two rows only. One refused test publication, no post ID; own draft discarded, original journal restored. Complete142-row carry join: [cp-setting-proof-table.md](cp-setting-proof-table.md), with full historical limitations in [cp-all-rows.json](evidence/flows/cp-all-rows.json). Row134's newer label adds CP09-IOS-STATEMENT-01; the join retains both labels instead of silently equating them. All18 partial proofs remain qualified. TalkBack deferred by direct owner approval this turn, not passed. No CP setting changed.
 
 Pinned criterion: PLATFORM-SWEEP r1 Phase1 B; WCAG2.2AA and platform conventions where relevant. Source da50a94c3b94b23503f2e62e11d05d59e0f16748; product ccee4b3f49c8df3767257d44e2a45bd81913d373. Historical table is docs/reports/verse-batch6/stage2/android/cp09-final-a16-table.md; server per-setting chain is ../server/cp09-proof-table.md in that historical folder. These are carried evidence, not fresh live successes.
 
