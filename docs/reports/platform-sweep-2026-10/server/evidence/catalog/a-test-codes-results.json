@@ -1,0 +1,112 @@
+{
+  "csvDataRows": 2,
+  "startedAt": "2026-10-28T23:37:01.788Z",
+  "readOnly": "on",
+  "result": {
+    "cols": {
+      "label": "backer_claim_codes columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id"
+        },
+        {
+          "column_name": "code_hash"
+        },
+        {
+          "column_name": "code_prefix"
+        },
+        {
+          "column_name": "code_last4"
+        },
+        {
+          "column_name": "badge_tier"
+        },
+        {
+          "column_name": "grant_source"
+        },
+        {
+          "column_name": "status"
+        },
+        {
+          "column_name": "claimed_by_user_id"
+        },
+        {
+          "column_name": "claimed_at"
+        },
+        {
+          "column_name": "reserved_for_signup_token"
+        },
+        {
+          "column_name": "reserved_at"
+        },
+        {
+          "column_name": "reservation_expires_at"
+        },
+        {
+          "column_name": "issued_to_email"
+        },
+        {
+          "column_name": "issued_to_kickstarter_backer_id"
+        },
+        {
+          "column_name": "metadata"
+        },
+        {
+          "column_name": "revoked_at"
+        },
+        {
+          "column_name": "revoke_reason"
+        },
+        {
+          "column_name": "created_at"
+        },
+        {
+          "column_name": "updated_at"
+        }
+      ],
+      "rowCount": 19
+    },
+    "total": {
+      "label": "backer_claim_codes rows (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 4
+        }
+      ],
+      "rowCount": 1
+    },
+    "csvMatches": {
+      "label": "csv codes by status / claimed / revoked (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "status": "redeemed",
+          "claimed": true,
+          "revoked": false,
+          "reserved_now": false,
+          "n": 2
+        }
+      ],
+      "rowCount": 1
+    },
+    "allByStatus": {
+      "label": "all backer codes by status (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "status": "active",
+          "claimed": false,
+          "n": 2
+        },
+        {
+          "status": "redeemed",
+          "claimed": true,
+          "n": 2
+        }
+      ],
+      "rowCount": 2
+    }
+  }
+}

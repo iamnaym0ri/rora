@@ -5,8 +5,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 1, with CHILD-SAFETY-L1 (owner-marked urgent) running alongside it.
-- **Current task:** `server-urgent` (#1045 `urgent-fix`): CHILD-SAFETY-L1, chunk 1 done.
-- **Last handoff:** the `server-work` for chunk 1 (exec `server-mvspok7p-k1403`), source = the commit that adds this file on `server/platform-sweep` (work commits `3ca596c2` and `7d763687`).
+- **Current task:** `server-start` (#1047 `brief`): Phase 1 audit, chunk 1 done (D1 traced; D2 assessed except L6; catalog, secrets, CORS, dependencies, sessions, Node). Report: `report.md`.
+- **Last handoffs:**
+  - #1058 `server-work` (CHILD-SAFETY-L1 chunk 1, `5eb1d6a3`);
+  - this turn's `server-audit` (exec `server-mvspon3k-b1xm2`), source = the commit that adds this revision of the file.
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
 - **Branch:** `server/platform-sweep`, from `76f721a6`, which is live `/health` `deployedSha` (28 Oct 22:54Z) and the coordinator's named base. The worktree's previous branch `server/verse-b6-s2-r` is untouched.
 - **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`, and the agent had the key at turn start. The Vercel deploy guard is in place (`git.deploymentEnabled: false` in all three `vercel.json`).
@@ -18,13 +20,15 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - add the portal list of `upload_admission` cases with an age timer and the record-report action, with no media rendered (PS-SAFE-ADMIN-006; `rora-admin-portal`; `check_go` before any build);
    - add Shield to the platform heartbeat;
    - draft the §8 privacy, Data safety and App Privacy text.
-2. **Then the Phase 1 audit,** in order:
-   - D1 purge trace (SR-PURGE-COPYREVIEW-01; the new legal-hold gate sits before the copy review);
-   - D2 L1–L7 inventory (§1 of the L1 report is the entry-point half);
-   - secrets by name and history;
-   - RLS and grants recount (84 anon / 187 PUBLIC baseline);
-   - CORS;
-   - the rest.
+2. **Phase 1 audit, next chunk** (`report.md` §5):
+   - L6 URLs and D3 store signals;
+   - the ASVS walk: OAuth state, IDOR, rate limits, A07 logs, logger drop;
+   - the upload magic-byte table;
+   - portal controls and the portal pass (`portal.env`, TOTP);
+   - D4–D7;
+   - D8 and `release.json`.
+
+   Then `server-findings`, once the ledger is reversed (empty so far).
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -37,8 +41,24 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-SAFE-API-005 (existing media quarantine) | open, next chunk |
 | PS-SAFE-ADMIN-006 (portal timer) | open, next chunk |
 | PS-SAFE-INFRA-007 (Shield limits, test input) | UNKNOWN, owner supplies |
+| PS-DEL-API-008 (deletion stalls; supersedes SR-PURGE-COPYREVIEW-01) | **P0**, owner action |
+| PS-DEL-API-009 (`/health` account_deletion flapping) | P3 |
+| PS-SAFE-API-010 to 014 (D2 L1, L2, L3, L4, L7) | L3 and L4 are **P0** |
+| PS-SEC-API-015 (CORS dev origins, GAP 5) | P2 |
+| PS-SEC-DB-016 (anon membership oracle) | P2, UNKNOWN exposure |
+| PS-SEC-DB-017 (grant recount; closes GAP 4) | P2 |
+| PS-SEC-REPO-018 (browser profile in history) | P1, owner |
+| PS-SEC-REPO-019 (managed DB URL in history) | P2, UNKNOWN |
+| PS-SEC-REPO-020 (parking files; supersedes W-6) | P1, due at seal |
+| PS-SEC-CI-021 (CI scan scope) | P2 |
+| PS-SEC-API-022 (test codes, redeemed) | P3 |
+| PS-SEC-API-023 (GAP 6) | P3 |
+| PS-SEC-INFRA-024 (GAP 10) | P3 |
+| PS-SEC-DEP-025 (backend advisories) | P1 |
+| PS-SEC-DEP-026 (portal react-router) | P2 |
+| PS-SEC-DEP-027 (embed-worker unpinned) | P2 |
 
-- **Pinboard:** PS-U.01, PS-U.02 and PS-U.03 are `in_progress`. Nothing else has moved.
+- **Pinboard:** PS-U.01, PS-U.02, PS-U.03, PS-1.01, PS-1.02 and PS-1.03 are `in_progress`.
 - **Owner prerequisites for the L1 release** (`child-safety-l1.md` §7): the Shield variables, the evidence public key, the alert email, and DNS TXT for `rorasocial.com` (plus `api.rorasocial.com` if the portal asks).
 
 ## 4. Phone and preservation state
@@ -49,6 +69,8 @@ The server role touches no phone. There are no social actions (`social-ledger.md
 
 - **Shield facts:** OpenAPI 1.1.0 (copy in `evidence/child-safety-l1/`) and the SDKs at TS `37c633fb` and Python `3dc3b198`. There is no published rate limit or match test input.
 - **Live catalog reads for migrations 01 and 02:** `evidence/catalog/`. The 02 guard is empty on live; `purge_user_mod_records` is not executable by any API role.
+- **Phase 1 chunk 1 reads:** done (`evidence/catalog/d1-purge.mjs`, `a-*.mjs` with results). The redacting secret scan is done: `evidence/secrets/` (scanner and outputs; parking* excluded by pathspec; 2,431 commits walked).
+- **npm audit:** done (`evidence/npm-audit-*.json`).
 - **Whole-suite base comparison:** done (`whole-suite-comparison.json`; 7 inherited failures at `76f721a6`).
   - Base tree: `git archive` into `/tmp/ps-base`.
   - Runner: `/tmp/ps-run/run.sh`.

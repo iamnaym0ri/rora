@@ -1,0 +1,49 @@
+{
+  "startedAt": "2026-10-28T23:41:46.658Z",
+  "readOnly": "on",
+  "result": {
+    "sessions": {
+      "label": "session rows: sealed vs legacy plain (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "sealed": 7,
+          "legacy_plain": 0,
+          "legacy_plain_live": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "textPolicy": {
+      "label": "active policy text rule counts",
+      "ok": true,
+      "rows": [
+        {
+          "version": "1.1.0",
+          "text_blocklist": 15,
+          "auto_remove": 0,
+          "hold_patterns": null,
+          "config_keys": [
+            "autoFlagThresholds",
+            "autoQuarantineThresholds",
+            "autoRemovePatterns",
+            "classifiers",
+            "rateLimits",
+            "textBlocklist"
+          ]
+        }
+      ],
+      "rowCount": 1
+    },
+    "policyVersions": {
+      "label": "policy versions (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 2
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

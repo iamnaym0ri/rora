@@ -1,0 +1,37 @@
+{
+ "metadata": {
+  "info": 0,
+  "low": 0,
+  "moderate": 0,
+  "high": 2,
+  "critical": 0,
+  "total": 2
+ },
+ "advisories": {
+  "react-router": {
+   "severity": "high",
+   "direct": false,
+   "ghsa": [
+    "GHSA-49rj-9fvp-4h2h",
+    "GHSA-8646-j5j9-6r62",
+    "GHSA-8x6r-g9mw-2r78",
+    "GHSA-rxv8-25v2-qmq8",
+    "GHSA-84g9-w2xq-vcv6",
+    "GHSA-wrjc-x8rr-h8h6",
+    "GHSA-h8fp-f39c-q6mh",
+    "GHSA-337j-9hxr-rhxg",
+    "GHSA-chx6-hx7r-mcp5",
+    "GHSA-2j2x-hqr9-3h42",
+    "GHSA-qwww-vcr4-c8h2",
+    "GHSA-f22v-gfqf-p8f3"
+   ],
+   "fixAvailable": true
+  },
+  "react-router-dom": {
+   "severity": "high",
+   "direct": true,
+   "ghsa": [],
+   "fixAvailable": true
+  }
+ }
+}

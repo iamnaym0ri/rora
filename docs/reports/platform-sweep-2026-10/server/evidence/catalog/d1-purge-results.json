@@ -1,0 +1,608 @@
+{
+  "startedAt": "2026-10-28T23:29:35.837Z",
+  "readOnly": "on",
+  "result": {
+    "requestCols": {
+      "label": "account_deletion_requests columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id"
+        },
+        {
+          "column_name": "user_id"
+        },
+        {
+          "column_name": "status"
+        },
+        {
+          "column_name": "requested_at"
+        },
+        {
+          "column_name": "purge_after"
+        },
+        {
+          "column_name": "cancelled_at"
+        },
+        {
+          "column_name": "purged_at"
+        },
+        {
+          "column_name": "plan_snapshot"
+        },
+        {
+          "column_name": "requested_from"
+        },
+        {
+          "column_name": "reason_code"
+        },
+        {
+          "column_name": "additional_info"
+        },
+        {
+          "column_name": "forced"
+        },
+        {
+          "column_name": "cleanup_user_id"
+        },
+        {
+          "column_name": "claim_token"
+        },
+        {
+          "column_name": "lease_until"
+        },
+        {
+          "column_name": "attempts"
+        },
+        {
+          "column_name": "last_error_code"
+        }
+      ],
+      "rowCount": 17
+    },
+    "byStatus": {
+      "label": "requests by status",
+      "ok": true,
+      "rows": [
+        {
+          "status": "purging",
+          "n": 2
+        }
+      ],
+      "rowCount": 1
+    },
+    "due": {
+      "label": "due requests (id, status, last error code, dates)",
+      "ok": true,
+      "rows": [
+        {
+          "id": "3",
+          "status": "purging",
+          "last_error_code": "copy_review_required",
+          "attempts": 233,
+          "forced": false,
+          "requested_at": "2026-09-23T21:27:56.256Z",
+          "purge_after": "2026-10-23T21:27:56.256Z",
+          "lease_until": "2026-10-28T23:50:05.680Z",
+          "cancelled": false
+        },
+        {
+          "id": "4",
+          "status": "purging",
+          "last_error_code": "copy_review_required",
+          "attempts": 233,
+          "forced": false,
+          "requested_at": "2026-09-23T21:27:57.818Z",
+          "purge_after": "2026-10-23T21:27:57.818Z",
+          "lease_until": "2026-10-28T23:48:05.605Z",
+          "cancelled": false
+        }
+      ],
+      "rowCount": 2
+    },
+    "steps": {
+      "label": "cleanup steps of due requests",
+      "ok": true,
+      "rows": [
+        {
+          "request_id": "3",
+          "step": "database",
+          "status": "pending",
+          "error_code": null,
+          "attempts": 0,
+          "updated_at": "2026-09-23T21:27:56.254Z"
+        },
+        {
+          "request_id": "3",
+          "step": "derived_data",
+          "status": "pending",
+          "error_code": null,
+          "attempts": 0,
+          "updated_at": "2026-09-23T21:27:56.254Z"
+        },
+        {
+          "request_id": "3",
+          "step": "media",
+          "status": "pending",
+          "error_code": null,
+          "attempts": 0,
+          "updated_at": "2026-09-23T21:27:56.254Z"
+        },
+        {
+          "request_id": "3",
+          "step": "retained_copies",
+          "status": "failed",
+          "error_code": "copy_review_required",
+          "attempts": 233,
+          "updated_at": "2026-10-28T23:20:05.679Z"
+        },
+        {
+          "request_id": "3",
+          "step": "sessions",
+          "status": "pending",
+          "error_code": null,
+          "attempts": 0,
+          "updated_at": "2026-09-23T21:27:56.254Z"
+        },
+        {
+          "request_id": "4",
+          "step": "database",
+          "status": "pending",
+          "error_code": null,
+          "attempts": 0,
+          "updated_at": "2026-09-23T21:27:57.816Z"
+        },
+        {
+          "request_id": "4",
+          "step": "derived_data",
+          "status": "pending",
+          "error_code": null,
+          "attempts": 0,
+          "updated_at": "2026-09-23T21:27:57.816Z"
+        },
+        {
+          "request_id": "4",
+          "step": "media",
+          "status": "pending",
+          "error_code": null,
+          "attempts": 0,
+          "updated_at": "2026-09-23T21:27:57.816Z"
+        },
+        {
+          "request_id": "4",
+          "step": "retained_copies",
+          "status": "failed",
+          "error_code": "copy_review_required",
+          "attempts": 233,
+          "updated_at": "2026-10-28T23:18:05.605Z"
+        },
+        {
+          "request_id": "4",
+          "step": "sessions",
+          "status": "pending",
+          "error_code": null,
+          "attempts": 0,
+          "updated_at": "2026-09-23T21:27:57.816Z"
+        }
+      ],
+      "rowCount": 10
+    },
+    "copyReviews": {
+      "label": "copy reviews per due request",
+      "ok": true,
+      "rows": [
+        {
+          "request_id": "3",
+          "reviews": 0
+        },
+        {
+          "request_id": "4",
+          "reviews": 0
+        }
+      ],
+      "rowCount": 2
+    },
+    "copyReviewCols": {
+      "label": "account_copy_reviews columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "request_id"
+        },
+        {
+          "column_name": "inventory_complete"
+        },
+        {
+          "column_name": "copy_actions_complete"
+        },
+        {
+          "column_name": "evidence_reference"
+        },
+        {
+          "column_name": "reviewed_at"
+        },
+        {
+          "column_name": "exceptions"
+        },
+        {
+          "column_name": "next_review_at"
+        },
+        {
+          "column_name": "reviewed_by_account_id"
+        },
+        {
+          "column_name": "review_task_id"
+        },
+        {
+          "column_name": "outcome"
+        },
+        {
+          "column_name": "reason"
+        },
+        {
+          "column_name": "policy_sha256"
+        }
+      ],
+      "rowCount": 12
+    },
+    "legalTasks": {
+      "label": "open privacy_request tasks (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "legalTaskCols": {
+      "label": "legal_admin_tasks columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id"
+        },
+        {
+          "column_name": "case_reference"
+        },
+        {
+          "column_name": "actor_account_id"
+        },
+        {
+          "column_name": "purpose"
+        },
+        {
+          "column_name": "subject_user_id"
+        },
+        {
+          "column_name": "lookup_email_hash"
+        },
+        {
+          "column_name": "identity_review_reference"
+        },
+        {
+          "column_name": "created_at"
+        },
+        {
+          "column_name": "expires_at"
+        },
+        {
+          "column_name": "closed_at"
+        }
+      ],
+      "rowCount": 10
+    },
+    "worker": {
+      "label": "essential worker state",
+      "ok": true,
+      "rows": [
+        {
+          "name": "essential.account_deletion",
+          "token": null,
+          "lease_until": null,
+          "last_started_at": "2026-10-28T23:28:05.458Z",
+          "last_succeeded_at": "2026-10-28T23:28:05.611Z",
+          "next_due_at": "2026-10-28T23:29:05.611Z",
+          "first_failed_at": null,
+          "error_code": null,
+          "runs": "30207",
+          "summary": {
+            "due": 2,
+            "failed": 0,
+            "purged": 0,
+            "skipped": 2,
+            "inspected": 0
+          }
+        }
+      ],
+      "rowCount": 1
+    },
+    "workerCols": {
+      "label": "essential_worker_state columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "name"
+        },
+        {
+          "column_name": "token"
+        },
+        {
+          "column_name": "lease_until"
+        },
+        {
+          "column_name": "last_started_at"
+        },
+        {
+          "column_name": "last_succeeded_at"
+        },
+        {
+          "column_name": "next_due_at"
+        },
+        {
+          "column_name": "first_failed_at"
+        },
+        {
+          "column_name": "error_code"
+        },
+        {
+          "column_name": "runs"
+        },
+        {
+          "column_name": "summary"
+        }
+      ],
+      "rowCount": 10
+    },
+    "roraFks": {
+      "label": "FKs referencing rora",
+      "ok": true,
+      "rows": [
+        {
+          "tbl": "connector_activity",
+          "col": "user_id"
+        },
+        {
+          "tbl": "friend_content_seen",
+          "col": "friend_id"
+        },
+        {
+          "tbl": "friend_content_seen",
+          "col": "user_id"
+        },
+        {
+          "tbl": "friends",
+          "col": "friend_id"
+        },
+        {
+          "tbl": "friends",
+          "col": "user_id"
+        },
+        {
+          "tbl": "intelligence_pricing_revisions",
+          "col": "activated_by_account_id"
+        },
+        {
+          "tbl": "intelligence_routing_revisions",
+          "col": "activated_by_account_id"
+        },
+        {
+          "tbl": "intelligence_routing_revisions",
+          "col": "created_by_account_id"
+        },
+        {
+          "tbl": "intelligence_runs",
+          "col": "user_id"
+        },
+        {
+          "tbl": "learning_cleanup_state",
+          "col": "user_id"
+        },
+        {
+          "tbl": "legal_acceptance_events",
+          "col": "user_id"
+        },
+        {
+          "tbl": "main_message_participants",
+          "col": "user_id"
+        },
+        {
+          "tbl": "main_messages",
+          "col": "sender_id"
+        },
+        {
+          "tbl": "media_upload_stages",
+          "col": "owner_user_id"
+        },
+        {
+          "tbl": "message_unread_signals",
+          "col": "user_id"
+        },
+        {
+          "tbl": "oauth_identities",
+          "col": "user_id"
+        },
+        {
+          "tbl": "privacy_choices",
+          "col": "user_id"
+        },
+        {
+          "tbl": "profile_verse_comments",
+          "col": "user_id"
+        },
+        {
+          "tbl": "profile_verse_likes",
+          "col": "user_id"
+        },
+        {
+          "tbl": "profile_verse_publications",
+          "col": "owner_user_id"
+        },
+        {
+          "tbl": "profile_verse_shares",
+          "col": "recipient_user_id"
+        },
+        {
+          "tbl": "profile_verse_shares",
+          "col": "user_id"
+        },
+        {
+          "tbl": "rora_comments",
+          "col": "user_id"
+        },
+        {
+          "tbl": "rora_main_settings",
+          "col": "user_id"
+        },
+        {
+          "tbl": "rora_post_likes",
+          "col": "user_id"
+        },
+        {
+          "tbl": "rora_post_shares",
+          "col": "user_id"
+        },
+        {
+          "tbl": "rora_post_views",
+          "col": "user_id"
+        },
+        {
+          "tbl": "rora_posts",
+          "col": "user_id"
+        },
+        {
+          "tbl": "saved_content",
+          "col": "user_id"
+        },
+        {
+          "tbl": "user_connectors",
+          "col": "user_id"
+        },
+        {
+          "tbl": "user_presence",
+          "col": "user_id"
+        },
+        {
+          "tbl": "user_profiles",
+          "col": "user_id"
+        },
+        {
+          "tbl": "verse_dm_operation_receipts",
+          "col": "user_id"
+        },
+        {
+          "tbl": "verse_engagement_settings",
+          "col": "updated_by"
+        },
+        {
+          "tbl": "verse_join_requests",
+          "col": "decided_by_user_id"
+        },
+        {
+          "tbl": "verse_join_requests",
+          "col": "requester_user_id"
+        },
+        {
+          "tbl": "verse_likes",
+          "col": "user_id"
+        },
+        {
+          "tbl": "verse_ownership_transfer_requests",
+          "col": "from_owner_user_id"
+        },
+        {
+          "tbl": "verse_ownership_transfer_requests",
+          "col": "recipient_user_id"
+        },
+        {
+          "tbl": "verse_referral_conversions",
+          "col": "joined_user_id"
+        },
+        {
+          "tbl": "verse_referrals",
+          "col": "referrer_user_id"
+        },
+        {
+          "tbl": "verse_support_grants",
+          "col": "granted_by_user_id"
+        },
+        {
+          "tbl": "verse_support_grants",
+          "col": "revoked_by_user_id"
+        },
+        {
+          "tbl": "verse_support_requests",
+          "col": "resolved_by_user_id"
+        },
+        {
+          "tbl": "verse_user_settings",
+          "col": "user_id"
+        },
+        {
+          "tbl": "verse_user_taste_checkpoints",
+          "col": "user_id"
+        },
+        {
+          "tbl": "verse_user_taste_profiles",
+          "col": "user_id"
+        },
+        {
+          "tbl": "verses",
+          "col": "owner_user_id"
+        }
+      ],
+      "rowCount": 48
+    },
+    "adminGateDef": {
+      "label": "assert_admin_erasure_ready_v1 tables referenced",
+      "ok": true,
+      "rows": [
+        {
+          "tbl": "account_deletion_requests"
+        },
+        {
+          "tbl": "account_copy_reviews"
+        },
+        {
+          "tbl": "admin_privacy_candidates_internal_v"
+        },
+        {
+          "tbl": "admin_record_controls"
+        },
+        {
+          "tbl": "candidate"
+        },
+        {
+          "tbl": "jsonb_array_elements"
+        }
+      ],
+      "rowCount": 6
+    },
+    "erasureLedger": {
+      "label": "erasure ledger rows (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "purgedTotal": {
+      "label": "requests ever purged (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    }
+  },
+  "manifestGuard": {
+    "liveFkCount": 48,
+    "manifestEntries": 121,
+    "unclassified": [],
+    "staleManifest": 73
+  }
+}
