@@ -1,0 +1,220 @@
+TAP version 13
+# Subtest: all four content types dispatch cold/warm separately from OAuth and acknowledge exact account/target
+ok 1 - all four content types dispatch cold/warm separately from OAuth and acknowledge exact account/target
+  ---
+  duration_ms: 6.455394
+  type: 'test'
+  ...
+# Subtest: malformed handoffs never enter product routing or OAuth
+ok 2 - malformed handoffs never enter product routing or OAuth
+  ---
+  duration_ms: 0.331691
+  type: 'test'
+  ...
+# Subtest: authenticated destinations use published routes; no signed-out profile mode or guessed Verse slug
+ok 3 - authenticated destinations use published routes; no signed-out profile mode or guessed Verse slug
+  ---
+  duration_ms: 1.236139
+  type: 'test'
+  ...
+# Subtest: DM-bound reads never fall back to a by-ID route when message binding is malformed
+ok 4 - DM-bound reads never fall back to a by-ID route when message binding is malformed
+  ---
+  duration_ms: 1.187301
+  type: 'test'
+  ...
+# Subtest: inner scroll only cancels native movement at an edge, not within its scroll range
+ok 5 - inner scroll only cancels native movement at an edge, not within its scroll range
+  ---
+  duration_ms: 0.194979
+  type: 'test'
+  ...
+# Subtest: iOS X retains prefilled web composer and copies before handoff; completion is not delivery
+ok 6 - iOS X retains prefilled web composer and copies before handoff; completion is not delivery
+  ---
+  duration_ms: 1.445336
+  type: 'test'
+  ...
+# Subtest: OS links allow product destinations, strip credentials and never accept external routes
+ok 7 - OS links allow product destinations, strip credentials and never accept external routes
+  ---
+  duration_ms: 3.440482
+  type: 'test'
+  ...
+# Subtest: the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+ok 8 - the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+  ---
+  duration_ms: 0.937567
+  type: 'test'
+  ...
+# Subtest: OAuth return accepts only the exact callback and unambiguous one-use proof
+ok 9 - OAuth return accepts only the exact callback and unambiguous one-use proof
+  ---
+  duration_ms: 0.695629
+  type: 'test'
+  ...
+# Subtest: account change invalidates delayed work and clears every registered private resource
+ok 10 - account change invalidates delayed work and clears every registered private resource
+  ---
+  duration_ms: 0.320479
+  type: 'test'
+  ...
+# Subtest: leaving an account retires module caches through a fresh trusted document
+ok 11 - leaving an account retires module caches through a fresh trusted document
+  ---
+  duration_ms: 0.186703
+  type: 'test'
+  ...
+# Subtest: Android back dismisses nested surfaces before navigation and unregisters safely
+ok 12 - Android back dismisses nested surfaces before navigation and unregisters safely
+  ---
+  duration_ms: 6.278338
+  type: 'test'
+  ...
+# Subtest: the outreach preview link opens in the app, read-only
+ok 13 - the outreach preview link opens in the app, read-only
+  ---
+  duration_ms: 0.240246
+  type: 'test'
+  ...
+# Subtest: a preview link is rejected unless the token is exactly the agreed shape
+ok 14 - a preview link is rejected unless the token is exactly the agreed shape
+  ---
+  duration_ms: 0.258935
+  type: 'test'
+  ...
+# Subtest: the privilege portal path on the API host is never a deep-link target
+ok 15 - the privilege portal path on the API host is never a deep-link target
+  ---
+  duration_ms: 3.504528
+  type: 'test'
+  ...
+# Subtest: a preview link carries no consequential query state
+ok 16 - a preview link carries no consequential query state
+  ---
+  duration_ms: 10.020433
+  type: 'test'
+  ...
+# Subtest: a mail link goes to the phone; nothing else is widened
+ok 17 - a mail link goes to the phone; nothing else is widened
+  ---
+  duration_ms: 1.290919
+  type: 'test'
+  ...
+# Subtest: the native link handler lets a mail link through before refusing anything else
+ok 18 - the native link handler lets a mail link through before refusing anything else
+  ---
+  duration_ms: 0.851423
+  type: 'test'
+  ...
+# Subtest: LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed
+ok 19 - LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed
+  ---
+  duration_ms: 9.676611
+  type: 'test'
+  ...
+# Subtest: event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount
+ok 20 - event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount
+  ---
+  duration_ms: 7.436516
+  type: 'test'
+  ...
+# Subtest: launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges
+ok 21 - launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges
+  ---
+  duration_ms: 2.64605
+  type: 'test'
+  ...
+# Subtest: profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it
+ok 22 - profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it
+  ---
+  duration_ms: 0.627067
+  type: 'test'
+  ...
+# Subtest: unrestored auth does not consume the read deadline; a settled read times out safely
+ok 23 - unrestored auth does not consume the read deadline; a settled read times out safely
+  ---
+  duration_ms: 52.72149
+  type: 'test'
+  ...
+# Subtest: browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin
+ok 24 - browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin
+  ---
+  duration_ms: 1.440308
+  type: 'test'
+  ...
+# Subtest: only URLs the API serves are gated; the document's own and external ones stay plain
+ok 25 - only URLs the API serves are gated; the document's own and external ones stay plain
+  ---
+  duration_ms: 1.407458
+  type: 'test'
+  ...
+# Subtest: a protected load hands back a revocable object URL and revokes exactly once
+ok 26 - a protected load hands back a revocable object URL and revokes exactly once
+  ---
+  duration_ms: 1.056268
+  type: 'test'
+  ...
+# Subtest: a refused byte route and a mislabelled object both fail closed, holding nothing
+ok 27 - a refused byte route and a mislabelled object both fail closed, holding nothing
+  ---
+  duration_ms: 0.660246
+  type: 'test'
+  ...
+# Subtest: the controller releases what it holds on the next request and on release()
+ok 28 - the controller releases what it holds on the next request and on release()
+  ---
+  duration_ms: 0.446755
+  type: 'test'
+  ...
+# Subtest: an account change revokes every held blob and drops a late response from the old account
+ok 29 - an account change revokes every held blob and drops a late response from the old account
+  ---
+  duration_ms: 0.595898
+  type: 'test'
+  ...
+# Subtest: release() aborts the in-flight fetch
+ok 30 - release() aborts the in-flight fetch
+  ---
+  duration_ms: 6.267019
+  type: 'test'
+  ...
+# Subtest: twenty-five consumers of one URL share one fetch and one object URL
+ok 31 - twenty-five consumers of one URL share one fetch and one object URL
+  ---
+  duration_ms: 46.417617
+  type: 'test'
+  ...
+# Subtest: a remount inside the grace period reuses the bytes; after it, they are fetched again
+ok 32 - a remount inside the grace period reuses the bytes; after it, they are fetched again
+  ---
+  duration_ms: 70.912622
+  type: 'test'
+  ...
+# Subtest: a failure is not cached, so a retry fetches again
+ok 33 - a failure is not cached, so a retry fetches again
+  ---
+  duration_ms: 4.252532
+  type: 'test'
+  ...
+# Subtest: one consumer giving up does not cancel the fetch the others still wait for
+ok 34 - one consumer giving up does not cancel the fetch the others still wait for
+  ---
+  duration_ms: 7.652783
+  type: 'test'
+  ...
+# Subtest: an account change drops every shared object at once
+ok 35 - an account change drops every shared object at once
+  ---
+  duration_ms: 13.69452
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 598.884015

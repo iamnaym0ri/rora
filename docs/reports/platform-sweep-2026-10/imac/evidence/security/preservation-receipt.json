@@ -1,0 +1,23 @@
+{
+  "before": "2026-10-28T23:03:03.545Z",
+  "after": "2026-10-28T23:20:27.608Z",
+  "account": 28,
+  "journalHash": "2d1bd4a73f3e24b840f18dd4a73b6adcc507e5f94bfca283e086c244b20541f8",
+  "counts": {
+    "drafts": 0,
+    "actions": 3,
+    "mutations": 0
+  },
+  "failedActions": 3,
+  "workingAndDurableMatch": true,
+  "allRowsAndPushUnchanged": true,
+  "finalPath": "/main/feed",
+  "finalFocus": "BODY",
+  "finalDialogs": 0,
+  "keyboardOpen": false,
+  "settingsChanged": false,
+  "socialActions": 0,
+  "builds": 1,
+  "installs": 0,
+  "method": "Web Inspector read-only hashes before/after; native navigation in adjacent files"
+}

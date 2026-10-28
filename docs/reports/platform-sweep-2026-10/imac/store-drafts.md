@@ -1,0 +1,90 @@
+# App Store working drafts — not submitted
+
+Pinned to the PLATFORM-SWEEP 28 October 2026 criteria. Owner approval and the
+final release remain outstanding. These notes must be updated from the verified
+final app and server register before submission; they do not claim a ready listing.
+
+## Readiness and carried findings
+
+| Item | Current evidence | State |
+|---|---|---|
+| Apple 1.2 filtering / report / block / contact | In-app Settings → Support and Legal reached on the iPhone with native taps. Support exposes bug/feedback forms; Legal exposes Terms/Privacy links. No form submitted. | Full filter/report/block/contact/reply-time proof pending, including server R-015 assessment. A Support screen alone is not complete 1.2 evidence. |
+| Apple 4.8 login | Installed-app readiness GET returned Google/Discord true, Apple false; source visibility gates agree. | PS-STORE-IOS-703 P0, carries R-016 open. Owner chooses enable Apple or remove third-party login on iOS. |
+| Apple 5.1.1(v) deletion | Real account28 is preserved. | App walk to final confirmation and server end-to-end purge evidence pending. Never submit deletion of 28. |
+| iPhone-only launch | Both target device families and local archive still include iPad. | PS-STORE-IOS-700 P1. Phase 3 change under the addendum. |
+| Privacy manifest | Archive manifests parsed; messages category absent. | PS-PRIV-IOS-701 P1, forms mapping still incomplete. |
+| Toolchain/archive | Xcode 26.3, iOS26.2, successful Release archive, app/extension local validation and signature check. | App Store Connect validation outstanding. Development signing is not final distribution signing. |
+
+The 4.8 finding is based on the absence of a privacy-preserving equivalent
+login option in the evidenced configuration; no documented exception applies
+to this general social app. [Apple login-service requirements](https://developer.apple.com/app-store/review/guidelines/#login-services).
+
+## Export compliance draft for owner confirmation
+
+Current built declaration: `ITSAppUsesNonExemptEncryption=false`. Inspected
+native paths use platform TLS, and the product's call transport uses standard
+WebRTC transport security; no custom encryption framework appears in the native
+package graph. Proposed form answer remains **uses only exempt encryption**,
+subject to the owner's confirmation of the final shipped dependency inventory.
+Do not change export answers merely to bypass a validation question. The final
+archive/export must repeat this inventory; server-side protection is not proof
+of what is linked in the app.
+
+## Age-rating worksheet
+
+| Question family | Draft answer / remaining fact |
+|---|---|
+| User-generated content | Yes: Verse posts, works, comments and profiles. |
+| Messaging/chat | Yes: direct/group messages and the app's communication features. |
+| Minimum age / age assurance | Product minimum 16, self-declared birthday enforced server-side per brief. Do not claim store age signals or parental controls exist before D3 is verified. |
+| Parental controls | Not demonstrated; owner console facts and D3 implementation pending. |
+| In-app unrestricted web access | Source opens external links via platform handling; confirm final embedded-browser behaviour before selecting the questionnaire answer. |
+| Advertising, gambling, contests, purchases | Do not infer from absence of a native SDK. Reconcile full product/monetisation inventory and owner listing facts before answering. |
+| Violence, profanity, sexual material and other content-frequency questions | No-NSFW policy is not a measurement of UGC frequency. Reconcile moderation capabilities and launch content inventory; no illegal/sexual test media. |
+| Resulting age rating | UNKNOWN (owner supplies completed App Store Connect questionnaire result). Apply an allowed override if calculated rating is below the product's minimum age. |
+
+Apple calculates the rating from the questionnaire; a product minimum is not
+itself the resulting store rating. [Age-rating setup](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/)
+and [definitions](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/).
+
+## Reviewer-notes draft and account plan
+
+Rora is a community social app. Verses are built-in content experiences using
+shared app code and server-authorised data. Reviewers should be given a stable,
+owner-created reviewer account with access to representative existing test
+Verses, generated non-person imagery, and readable example conversations that
+belong to owner-controlled accounts. Agents must not create this account.
+
+Populate final notes only after release verification:
+
+- Login method and credentials supplied privately through App Store Connect;
+  no credentials in git or relay messages.
+- Navigation to Reader, Channel Hub and Showcase content; report/block paths
+  and contact page; Settings account deletion entry and expected completion.
+- Any required two-factor/review access arranged by the owner without disabling
+  security on real accounts or granting moderation privileges.
+- Supported iPhone orientation/device scope and privacy-sensitive permission
+  prompts; no assertion of iPad support after the approved removal.
+- Disclose any incomplete launch functionality truthfully. Do not tell reviewers
+  that filtering, purge, Apple login or age signals work until evidence closes
+  the relevant register items.
+
+The next console fact needed is whether the Mac's signing account can access
+an App Store Connect app record for `com.rorasocial.app`, so validation can be
+completed without upload. Account/app-record access: **UNKNOWN (owner supplies)**.
+Agreements, listing state and existing age answers remain unknown, not guessed.
+
+## iPhone screenshot plan
+
+Prepare accurate screenshots from the final reviewed build: Feed/Joined Verse
+entry, Verse Library, Reader, Channel Hub, Showcase, owner-controlled conversation,
+and profile/settings. Use only permitted test content and generated shapes/text;
+no other members' private content or owner notification overlays in store assets.
+The private audit captures are not marketing assets.
+
+Use an accepted large iPhone screenshot size, for example 1320×2868 portrait
+for the 6.9-inch set; Apple's specifications also permit listed alternative sizes.
+The current iPhone11 WDA captures are 828×1792 and are evidence, not ready-made
+store screenshots. Capture an actual correctly sized device/simulator render;
+do not simply stretch those captures. No iPad screenshot set is planned for the
+iPhone-only release. [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/).

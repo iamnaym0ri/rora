@@ -1,0 +1,73 @@
+{
+  "label": "source scan, not runtime behaviour; excludes test files from app scope",
+  "source": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "scopes": {
+    "app": {
+      "fileCount": 12,
+      "matches": {
+        "userDefaults": [],
+        "fileTimestamp": [],
+        "diskSpace": [],
+        "systemBoot": [
+          {
+            "path": "rora-frontend/ios/App/App/SceneDelegate.swift",
+            "lines": [
+              283,
+              291
+            ]
+          }
+        ],
+        "activeKeyboards": [],
+        "trustOverrides": []
+      }
+    },
+    "plugins": {
+      "fileCount": 19,
+      "matches": {
+        "userDefaults": [],
+        "fileTimestamp": [
+          {
+            "path": ".b6-builds/ux-ccee4b3f/rora-frontend/node_modules/@capacitor/filesystem/ios/Sources/FilesystemPlugin/IONFileStructures+Converters.swift",
+            "lines": [
+              45,
+              46
+            ]
+          }
+        ],
+        "diskSpace": [],
+        "systemBoot": [],
+        "activeKeyboards": [],
+        "trustOverrides": []
+      }
+    },
+    "transitive-filesystem": {
+      "fileCount": 7,
+      "matches": {
+        "userDefaults": [],
+        "fileTimestamp": [
+          {
+            "path": ".b6-builds/ux-ccee4b3f/rora-frontend/ios/DerivedData/SourcePackages/checkouts/ion-ios-filesystem/IONFilesystemLib/IONFILEManager.swift",
+            "lines": [
+              165
+            ]
+          },
+          {
+            "path": ".b6-builds/ux-ccee4b3f/rora-frontend/ios/DerivedData/SourcePackages/checkouts/ion-ios-filesystem/IONFilesystemLib/IONFILEItemAttributeModel.swift",
+            "lines": [
+              13,
+              14,
+              21,
+              22,
+              27,
+              28
+            ]
+          }
+        ],
+        "diskSpace": [],
+        "systemBoot": [],
+        "activeKeyboards": [],
+        "trustOverrides": []
+      }
+    }
+  }
+}

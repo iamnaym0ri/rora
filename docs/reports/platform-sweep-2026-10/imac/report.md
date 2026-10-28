@@ -1,118 +1,123 @@
-# PLATFORM-SWEEP — iMac Phase 1 checkpoint
+# PLATFORM-SWEEP — iMac Phase 1 report
 
-28 October 2026. Task `imac-start`, execution `imac-mvspokid-4v8x6`.
-**Incomplete: the iPhone is locked.** This is a source/artifact audit checkpoint,
-not a final findings handoff, a full MASVS pass, or a phone preservation receipt.
+28 October 2026. Current task `imac-owner-input`, execution
+`imac-mvspxl13-jd94a`; owner input #1052. **Progress report, not final findings.**
+No product fixes, installs, uploads, production changes or owner acceptance.
 
-## Scope and source identity
+## Current outcome
 
-Created `ios/platform-sweep` from fetched `origin/ios/verse-b6-s2` at
-`1023f9a1f3dbc62a0d32963a267a15183f731a7f`. The five pre-existing untracked entries
-were preserved: `.b6-builds/`, `device-readiness-20261020.md` under the B5 iOS
-reports, and the three B6 reconnect reports dated 21/22 October. No product
-file changed. MAIN UI TOUCHED: none. No legal binding changed; activation remains
-unauthorized. All three Vercel files retain `git.deploymentEnabled=false`.
+The lock prerequisite in handoff #1051 is resolved by the owner. Fresh iPhone
+preservation and installed web-asset identity were checked. Native security and
+privacy-manifest review now includes the actual Debug app and a newly built
+Release audit archive. Four open findings are recorded: **1 P0, 2 P1, 1 P2**.
 
-The installed-build pin is client `ccee4b3f49c8df3767257d44e2a45bd81913d373`.
-Its iOS native tree equals the sweep base (`3c19c1672ae73f92c270ef583e5d9100c39490c8`).
-The shared-client trees differ. Future archive preparation must reconcile that
-identity explicitly; building the sweep base alone would use older shared code.
-Do not replace android's shared tree on this branch during this audit.
-
-The existing local ordinary Debug artifact was rehashed:
-
-- ZIP: `527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a`.
-- Executable: `a06f76996191df6d3d065f9e4d390f66f3950673257b3655485fc660860b6216`.
-- Bundle `com.rorasocial.app`, version 1.0.0, build 1, iOS 26.2 SDK.
-- These match the prior installation receipt, but are **local artifact and
-  historical receipt evidence**, not a fresh installed-device comparison.
-
-Evidence: `evidence/start/source-and-artifact.json`.
-
-## Findings and verification performed
-
-Register: **0 P0, 1 P1, 0 P2, 0 P3**, interim only.
-
-`PS-STORE-IOS-700` remains **open**: both app and notification-extension targets
-have `TARGETED_DEVICE_FAMILY=1,2` in Debug and Release, and the local built app
-has `UIDeviceFamily=[1,2]`. This conflicts with the owner's iPhone-only launch
-scope; it does not imply Apple prohibits iPad support. Removal is a Phase 3
-fix after the fix plan. No fix or verification claim is made.
-
-PS-1.12, PS-1.13 and PS-1.14 are proposed **in_progress**, with the following
-precise limits:
-
-| Audit slice | Evidence obtained | Limit |
+| Finding | Proposed state | Evidence/result |
 |---|---|---|
-| Toolchain | Xcode 26.3 (17C529); installed iOS SDK 26.2 | No sweep archive built or validated |
-| ATS | Source Info.plist and local built Info.plist have no NSAppTransportSecurity exception | Certificate/transport behaviour not dynamically tested |
-| Notification credential storage | `RoraShared/RoraNotificationStore.swift` uses Security framework SecItem operations and shared keychain group; app/extension entitlements agree in source | Full storage audit, signed entitlement validation, backup and logs remain |
-| WebView | `SceneDelegate.swift` uses the configured RoraWebViewHost, existing Capacitor bridge and B4/B5 outer-scroll hold; `capacitor.config.ts` keeps native cookie/HTTP patching disabled and cleartext false | Native bridge/deep-link boundary review and transitive Capacitor audit unfinished |
-| Dependencies/privacy | SPM root names Capacitor 8.5.2, six Capacitor plugins; resolved pins include ion-ios-filesystem 1.1.4. App, Capacitor and Cordova privacy manifests exist in local app | Actual API use versus aggregated manifests and all transitive packages not yet reconciled; no privacy pass |
-| Device family | Source settings and local artifact both include iPad | PS-STORE-IOS-700 open |
-| Export declaration | Local built Info.plist says ITSAppUsesNonExemptEncryption=false | Owner confirmation and actual linked-code audit still required |
+| PS-STORE-IOS-700, P1 | open, carried | iPad remains in both targets and the audit archive, contrary to iPhone-only scope. Phase 3 fix. |
+| PS-PRIV-IOS-701, P1 | open, new | Direct-message content lacks its specific collected-data category in the built privacy manifests. |
+| PS-SEC-IOS-702, P2 | open, new | Platform TLS trust with no first-party identity pinning; owner triage/acceptance decision, no demonstrated interception. |
+| PS-STORE-IOS-703, P0 | open, new; R-016 remains open | Installed-app provider readiness: Google and Discord available, Apple unavailable. Owner selects compliant 4.8 path. |
 
-No IPA secret scan, new archive, Xcode validation or store upload was performed.
-No full MASVS compliance claim follows from these preliminary source reads.
+PS-1.12, PS-1.13 and PS-1.14 remain **in_progress**. No issue is called fixed,
+independently reviewed, or owner accepted. All older IDs beyond R-016 still need
+final reconciliation; this checkpoint does not silently close them.
 
-## Physical blocker and preservation
+## Source and artifact identity
 
-`check_go(ios-build)` returned go=true before starting the existing WDA runner
-with `xcodebuild test-without-building`. This did not build or install Rora.
-Xcode then reported **“Unlock iPhone to Continue”**, explicitly stating it could
-not launch WebDriverAgentRunner because the device was locked.
-Read-only `devicectl device info lockState` reported `passcodeRequired=true`,
-`unlockedSinceBoot=true`. See `evidence/start/device-blocker.txt`.
+Sweep branch `ios/platform-sweep` began at fetched
+`1023f9a1f3dbc62a0d32963a267a15183f731a7f`. Previous report commit:
+`3c0e5eabbaa477e6ff84cd5ca65241183f37d9c7` (#1051).
+Installed-client pin: `ccee4b3f49c8df3767257d44e2a45bd81913d373`, confirmed on the
+fetched remote android branch ancestry. Its iOS native tree equals the iMac base
+(`3c19c1672ae73f92c270ef583e5d9100c39490c8`); its shared-client tree is newer.
 
-The owned start process was interrupted and `iphone stop` stopped its runner
-and port forwards. Final `iphone status`: no WDA, runner or forwards.
-Final `iphone lock-status`: no holder. No shared daemon was restarted.
+The installed web bundle matched all **152/152 assets** from ordinary ZIP
+`527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a`.
+Native installed identity still relies on the prior install receipt; the local
+artifact's main executable SHA256 is
+`a06f76996191df6d3d065f9e4d390f66f3950673257b3655485fc660860b6216`.
 
-Account 28, session, drafts, failed actions, durable pending work and currently
-installed assets were **not freshly readable**. The historical receipt's counts
-must not be substituted for this missing boundary. No app input was sent, no
-install occurred, and VoiceOver/text size/network/account settings were not
-changed. See `social-ledger.md`: zero actions, zero cleanup obligations.
+A separate audit archive used ccee4b3f's extracted native tree and those exact
+verified web/config resources. Xcode 26.3 / iOS26.2 **Release archive succeeded**;
+local app validation, embedded-extension validation and strict/deep codesign
+verification passed. All 152 web assets are unchanged. Main executable SHA256:
+`4dc547540a7f64609ef3ed9680e7c83a1362148f869084d8ee4dc201dd7561e9`.
+Full archive manifest SHA256:
+`b014e16cb9b03fb2cb0f5ef35c097591ee08e6640bc9ad024782334c6e62b86e`.
 
-Owner action: unlock the iPhone locally, enable UI Automation locally if iOS
-prompts, leave Rora idle at Main Feed, then run:
+This is an **Apple Development-signed audit archive**, not a distribution IPA.
+No debug/preview dylibs are present, but development signing still permits
+debugging. It is not a combined release R and must not be installed or submitted
+as a seal artifact. App Store Connect validation has **not** been performed.
+Local Xcode validation is explicitly separate from that requirement.
 
-```sh
-relay admin request PLATFORM-SWEEP 1 imac-input imac "iPhone unlocked, Rora idle at Main Feed; resume the fresh preservation read and Phase 1 audit."
-```
+## Verification and installed observations
 
-No passcode should be supplied in a message. This owner prerequisite blocks
-phone evidence; it does not establish a product defect or prevent later source
-work. The task requires publishing blocked and stopping when the phone needs
-an unlock.
+- **C/source + local artifacts:** Keychain groups/attributes, ATS, URL schemes,
+  associated domains, OAuth/link guards, WKWebView configuration, SDK graph,
+  privacy manifests, binary selectors/imports and signing reviewed. Detailed
+  outcomes/limits: `security-audit.md`.
+- **Local fixture:** 35/35 native boundary/link/protected-media tests passed.
+  These are not live phone/server behaviour certificates.
+- **Local artifact scan:** seven secret-pattern families; zero matches across
+  186 Debug files and 182 Release files. No matched values printed. This limited
+  scan cannot establish universal absence of secrets.
+- **I/installed iPhone:** authenticated account28; zero drafts, three failed
+  recovery actions, zero mutation rows; working/durable journal agree. Native
+  taps reached Settings, Support and Legal and returned through Back. No form
+  submitted, no field edited, no social/account/settings mutation initiated.
+- Native screenshots `support-native.png` and `legal-native.png` are safe to
+  publish. Other captures/raw UI inventories stay private under `.b6-builds/`.
+  Published Inspector records are sanitised. No P2/both-phone proof is claimed.
 
-## Remaining audit work
+Before WDA startup and before the archive build, `check_go(ios-build)` returned
+true. No install gate was needed because nothing was installed. WDA is stopped
+at turn end; final state/preservation is in `evidence/security/preservation-receipt.json`
+and `device-stop.json`. The phone is returned to Feed before the handoff.
 
-Resume with fresh preservation, installed assets and account 28. Complete
-PS-1.12 (storage, ATS, schemes/links, WKWebView, transitive privacy manifests and
-redacted binary secret scan). Then PS-1.14 (1.2/R-015, 4.8, deletion end to end
-with the server's evidence, archive and validation without upload, export/age
-rating/reviewer/screenshot drafts). Complete PS-1.13 flows, VoiceOver, largest
-standard text, the CP per-setting table and CP09-IOS-SEARCH-FOCUS-01,
-CP09-IOS-LIGHT-ACTION-01, CP10-IOS-READ-FAIL-01. Reconcile historical finding IDs
-before the final findings publication. No older ID is closed by this checkpoint.
+## Scope, ledger and preservation
 
-Console/provider facts remain UNKNOWN (owner supplies) when needed. No owner
-acceptance, independent review, completed phone pass or installed fix is claimed.
-Urgent pipeline-L1 / D2-L5 review awaits a validated server-source.
+MAIN UI TOUCHED: **none**. All committed files are reports/evidence under this
+role's sweep directory. iOS native, shared client, backend and legal bindings
+are unchanged; no binding refresh is needed. `activationAllowed` remains false.
+All three Vercel guards remain false. The five inherited untracked entries are
+preserved; no reset/clean/stash was used. No protected historical content was
+changed, and no credentials/parking file was opened.
 
-## Criteria and skill provenance
+SWEEP-SOCIAL ledger delta: **zero**. No test content was created and there is
+nothing to reverse. Routine app activation/navigation can run its normal
+lifecycle activity; no social action or production database write was initiated
+by the audit. No phone network, accessibility or account setting was changed.
+See `social-ledger.md` and final preservation receipt.
 
-MASVS is pinned to v2.1.0 by the brief; the public [OWASP MASVS index](https://mas.owasp.org/MASVS/)
-was consulted as a reference, not substituted for that pin. Apple review
-criteria are pinned to 28 October 2026. Official [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
-and [required-reason API documentation](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)
-were opened; the latter requires its Markdown/JavaScript view before detailed
-category verification. No policy conclusion was inferred from its empty HTML.
+## Remaining work and next input
 
-Skill used: [rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md), with its
-README read. The later batch SWEEP-SOCIAL authorization overrides the skill's
-older no-social-actions wording, but no such actions occurred. The lock/passcode
-stop is explicit in both the skill and the batch's current phone directive.
+1. Complete the whole iPhone flow pass, VoiceOver and largest standard text
+   (restore settings); CP P-half/per-setting inventory and CP09-IOS-SEARCH-FOCUS-01,
+   CP09-IOS-LIGHT-ACTION-01, CP10-IOS-READ-FAIL-01. Begin each flow/install with
+   a fresh preservation boundary; do not reuse this turn's counts as a future boundary.
+2. Complete security/runtime/backup/log limits and App Privacy collection mapping.
+   The DispatchTime/required-reason question is explicitly unverified, not an
+   invented rejection. See `security-audit.md`.
+3. Complete App Store Connect validation, account deletion/1.2 proofs and the
+   older finding-ID reconcile; use server evidence for purge/filtering authority.
+   `store-drafts.md` contains export, age rating, reviewer-account and screenshot
+   worksheets, with unknown facts left unknown.
+4. Coordinator console fact needed for validation: can the Mac signing account
+   access the App Store Connect record for `com.rorasocial.app`? **UNKNOWN
+   (owner supplies)**. No existing Xcode window/session was changed. Other audit
+   work can proceed; this is not a request to stop the batch.
+5. Urgent pipeline-L1 / D2-L5 review awaits an exact server-source. Peer context
+   did not authorize a review or deployment. Phase 3 fixes await fix-plan.
 
-Fresh-session entry: `context.md` at the report commit.
+## Skill and source references
+
+Skill used: [rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md); its README
+was read in the prior turn. Later SWEEP-SOCIAL authorization takes precedence
+over its older social restriction. No social action was used this turn.
+Official policy references are adjacent to the claims in `security-audit.md`
+and `store-drafts.md`. Pinned criteria are in every finding.
+
+Fresh-session entry: `context.md` at this report commit. Initial lock evidence
+and toolchain/base receipt remain in `evidence/start/`; do not treat that earlier
+blocked checkpoint as the current phone state.
