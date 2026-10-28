@@ -1,0 +1,55 @@
+{
+  "before": {
+    "valueLength": 0,
+    "name": "Search resources",
+    "parent": "DIV",
+    "expanded": "false"
+  },
+  "nativeTarget": {
+    "ok": true,
+    "missing": false,
+    "x": 207,
+    "y": 373.1875,
+    "top": 80,
+    "bottom": 872,
+    "width": 414,
+    "disabled": false,
+    "text": "",
+    "label": "Search resources",
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/verse/anotherr-r/feed",
+    "rect": {
+      "x": 18,
+      "y": 350.1875,
+      "width": 378,
+      "height": 46,
+      "top": 350.1875,
+      "right": 396,
+      "bottom": 396.1875,
+      "left": 18
+    }
+  },
+  "after": {
+    "focused": "resource-search-input",
+    "keyboard": 388,
+    "valueLength": 0,
+    "outer": 0,
+    "expanded": "false"
+  },
+  "nativeDismiss": {
+    "ok": true,
+    "dismissed": true,
+    "control": "keyboard accessory Done",
+    "tap": [
+      369.0,
+      542.0
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  },
+  "final": {
+    "keyboard": 0,
+    "valueLength": 0,
+    "outer": 0,
+    "expanded": "false"
+  }
+}

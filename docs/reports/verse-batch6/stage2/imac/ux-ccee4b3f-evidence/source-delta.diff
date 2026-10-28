@@ -1,0 +1,20 @@
+diff --git a/rora-frontend/src/commands/pages/commandResources.css b/rora-frontend/src/commands/pages/commandResources.css
+index 6996b8b2a..3a42c37f9 100644
+--- a/rora-frontend/src/commands/pages/commandResources.css
++++ b/rora-frontend/src/commands/pages/commandResources.css
+@@ -91,4 +91,5 @@
+- * a 44px button. The button itself is the target: iOS gave a tap near the edge
+- * of a larger ::after to the search field (iMac, 28 Oct: FILTER-01). The
+- * button's transform makes it a stacking context, so the circle stays under
+- * the icon. */
++ * a 46px button flush with the field's edge. The button itself is the target,
++ * and it reaches past 44px: iOS delivers the click for a touch at the target's
++ * right edge at a rounded x, one point past a 44px button, onto the search
++ * field (iMac, 28 Oct: FILTER-01). The button's transform makes it a stacking
++ * context, so the circle stays under the icon. */
+@@ -96 +97 @@
+-  right: 1px; width: 44px; height: 44px; border: 0; border-radius: 0; background: transparent;
++  right: 0; width: 46px; height: 46px; border: 0; border-radius: 0; background: transparent;
+@@ -99 +100 @@
+-  content: ""; position: absolute; inset: 7px; z-index: -1; border: 1px solid var(--cmd-line); border-radius: 50%;
++  content: ""; position: absolute; inset: 8px; z-index: -1; border: 1px solid var(--cmd-line); border-radius: 50%;

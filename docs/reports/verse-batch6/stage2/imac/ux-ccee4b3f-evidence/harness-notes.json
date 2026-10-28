@@ -1,0 +1,5 @@
+{
+  "sourceIdentityReader": "Initial read used deploymentEnabled at root; actual existing schema is git.deploymentEnabled. Reader corrected; all three false. No product change or failed product test.",
+  "foregroundGuard": "One attempted Reader card navigation stopped before native input when a transient notification made activeAppInfo return springboard. Native screenshot retained privately; later fresh Rora foreground check passed. Banner untouched.",
+  "imageAnalysisPython": "System python lacks PIL; same offline comparison ran with the existing iOS-tooling venv. No package install and no image modification. Circle pixel rectangles equal."
+}

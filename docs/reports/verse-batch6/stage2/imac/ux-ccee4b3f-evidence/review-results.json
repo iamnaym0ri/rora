@@ -1,0 +1,75 @@
+{
+  "source": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "verdict": "review-pass",
+  "finding": "CP-UX-IOS-FILTER-01",
+  "registerIds": [
+    "LG-ALL-res-01",
+    "UX-ALL-resources-01"
+  ],
+  "proposedState": "FILTER-01 residual reviewed and installed; do not close broader register rows from this scoped proof",
+  "edgeTrials": [
+    {
+      "side": "right-1",
+      "point": [
+        394.5,
+        373.1875
+      ],
+      "pass": true,
+      "keyboard": 0,
+      "expanded": "true"
+    },
+    {
+      "side": "right-2",
+      "point": [
+        394.5,
+        373.1875
+      ],
+      "pass": true,
+      "keyboard": 0,
+      "expanded": "true"
+    },
+    {
+      "side": "left",
+      "point": [
+        351.5,
+        373.1875
+      ],
+      "pass": true,
+      "keyboard": 0,
+      "expanded": "true"
+    },
+    {
+      "side": "top",
+      "point": [
+        373,
+        351.6875
+      ],
+      "pass": true,
+      "keyboard": 0,
+      "expanded": "true"
+    },
+    {
+      "side": "bottom",
+      "point": [
+        373,
+        394.6875
+      ],
+      "pass": true,
+      "keyboard": 0,
+      "expanded": "true"
+    }
+  ],
+  "midField": "PASS focus > keyboard > native Done > no keyboard, no text entered",
+  "circle": "PASS same30pt visual/position; screenshot circle pixel rectangle equal",
+  "eventSample": "native pointer/touch394.5 and rounded mouse/click395 now target BUTTON/resource-filter-open",
+  "preservation": true,
+  "finalFeed": true,
+  "wdaStopped": true,
+  "noNewOwnerAcceptance": true,
+  "noBatchVerified": true,
+  "limits": [
+    "Default filters unchanged; active/lit-state phone coverage remains source-only.",
+    "Prior 18 partial CP09 rows and W dispositions carry.",
+    "No new resource-write, API or full-recipe proof."
+  ]
+}

@@ -121,6 +121,8 @@ Order of operations:
 
 ## iMac
 
+- **28 Oct FILTER-01 ccee4b3f: REVIEW PASS, installed.** Right+21.5 twice and left/top/bottom pass; native rounded click395 now stays on filterBUTTON. Mid-field focus/dismiss passes without Resource typing; same30ptcircle/nativepixels. ZIP527312c1,152assets/account28/3failedexact; Feed/WDAoff/locknull. All #1024/#1035/#1038/#1041 unchanged passes and limits carry; standby, no batch closure. [Review](stage2/imac/ux-ccee4b3f-review.md), [receipt](stage2/imac/ux-ccee4b3f-evidence/install-receipt.json), [native events](stage2/imac/ux-ccee4b3f-evidence/right-native-events.json).
+
 - **28 Oct FILTER-01 markup successor 7da3332d: installed; residual P2 reproduced with event evidence.** Right+21.5 fails twice despite DIV; native pointer/touch394.5 targets button, mouse/click395 targets input at the button boundary. Other three edges and mid-field focus/dismiss pass. ZIP3fec15f1,152assets/account28/3failed exact; Feed/WDA off/lock null. [Review](stage2/imac/ux-7da3332d-review.md), [receipt](stage2/imac/ux-7da3332d-evidence/install-receipt.json), [native events](stage2/imac/ux-7da3332d-evidence/right-native-events.json).
 
 - **28 Oct FILTER-01 successor 76f18436: installed; residual P2 reproduced.** Actual button44×44 and unchanged30pt circle; native right+21.5 fails twice (Search/keyboard), other three edges open Filters. No filter changes; lit state unavailable. Ordinary ZIP8d08e6e9,152assets, account28/3failed/durable/push exact; Feed/WDA off/lock null. Carry all #1024/#1035 passes. [Review](stage2/imac/ux-76f18436-review.md), [receipt](stage2/imac/ux-76f18436-evidence/install-receipt.json).

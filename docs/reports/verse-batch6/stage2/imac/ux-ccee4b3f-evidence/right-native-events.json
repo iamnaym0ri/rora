@@ -1,0 +1,85 @@
+{
+  "events": [
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "x": 394.5,
+      "y": 373,
+      "targetTag": "BUTTON",
+      "targetRole": "resource-filter-open",
+      "targetClass": "v-command-panel-resource-filter-btn",
+      "defaultPrevented": false
+    },
+    {
+      "type": "touchstart",
+      "trusted": true,
+      "x": 394.5,
+      "y": 373,
+      "targetTag": "BUTTON",
+      "targetRole": "resource-filter-open",
+      "targetClass": "v-command-panel-resource-filter-btn",
+      "defaultPrevented": false
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "x": 394.5,
+      "y": 373,
+      "targetTag": "BUTTON",
+      "targetRole": "resource-filter-open",
+      "targetClass": "v-command-panel-resource-filter-btn",
+      "defaultPrevented": false
+    },
+    {
+      "type": "touchend",
+      "trusted": true,
+      "x": 394.5,
+      "y": 373,
+      "targetTag": "BUTTON",
+      "targetRole": "resource-filter-open",
+      "targetClass": "v-command-panel-resource-filter-btn",
+      "defaultPrevented": false
+    },
+    {
+      "type": "mousedown",
+      "trusted": true,
+      "x": 395,
+      "y": 373,
+      "targetTag": "BUTTON",
+      "targetRole": "resource-filter-open",
+      "targetClass": "v-command-panel-resource-filter-btn",
+      "defaultPrevented": false
+    },
+    {
+      "type": "focusin",
+      "trusted": true,
+      "targetTag": "DIV",
+      "targetRole": "command-panel",
+      "targetClass": "v-command-panel v-command-panel--admin",
+      "defaultPrevented": false
+    },
+    {
+      "type": "mouseup",
+      "trusted": true,
+      "x": 395,
+      "y": 373,
+      "targetTag": "BUTTON",
+      "targetRole": "resource-filter-open",
+      "targetClass": "v-command-panel-resource-filter-btn",
+      "defaultPrevented": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "x": 395,
+      "y": 373,
+      "targetTag": "BUTTON",
+      "targetRole": "resource-filter-open",
+      "targetClass": "v-command-panel-resource-filter-btn",
+      "defaultPrevented": false
+    }
+  ],
+  "wrapper": "DIV",
+  "inputLabels": 0,
+  "buttonLabelAncestor": null
+}
