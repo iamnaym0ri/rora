@@ -153,3 +153,22 @@ The search row is now a `<div>`. The input keeps its `aria-label`.
 A16 `s2-ux2q` (sha256 `f36ef351…`), preservation exact:
 - a physical tap at the right edge (+21.5px) opens Filter resources, with no keyboard;
 - a tap in the middle of the field focuses search, as before.
+
+## iPhone port, fourth pass (#1041)
+
+The iMac checked `7da3332d` (`ux-7da3332d-review.md` on `ios/verse-b6-s2` @ `f4895769`):
+- **Still failing:** the right edge, twice. The left, top and bottom edges pass, and a tap mid-field focuses search.
+- **Mechanism, measured with trusted events:**
+  - pointerdown, touchstart, pointerup and touchend arrive on the filter button at x394.5;
+  - mousedown, focusin, mouseup and click then arrive at x395 (a rounded coordinate) on the search input;
+  - the button's right edge was exactly 395.
+- **Label:** removing it was sound, but it wasn't the cause.
+
+**Fix (the iMac's proposed geometry).** The button is now 46×46, flush with the field's right edge (`right: 0`), and the circle is inset 8px. The centre and the 30px circle don't move, and x395 now falls inside the button.
+
+A16 `s2-ux2r` (sha256 `46caa42f…`), preservation exact:
+- the button spans 320–366 with its centre unchanged at 343;
+- ±22px hits on all four sides;
+- physical taps at +21.5 and +22.5px open Filter resources, with no keyboard.
+
+Freeze 9813/9813.
