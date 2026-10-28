@@ -1,0 +1,124 @@
+{
+  "startedAt": "2026-10-28T23:13:34.018Z",
+  "readOnly": "on",
+  "result": {
+    "mutators": {
+      "label": "functions mutating history",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "apply_admin_record_review_v1",
+          "secdef": true,
+          "owner": "postgres"
+        },
+        {
+          "proname": "prune_reviewed_admin_records_v1",
+          "secdef": true,
+          "owner": "postgres"
+        },
+        {
+          "proname": "purge_user_mod_records",
+          "secdef": false,
+          "owner": "postgres"
+        }
+      ],
+      "rowCount": 3
+    },
+    "invokerMutators": {
+      "label": "invoker mutators (any)",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "purge_user_mod_records",
+          "anon_x": false,
+          "auth_x": false,
+          "service_x": false
+        }
+      ],
+      "rowCount": 1
+    },
+    "guard02": {
+      "label": "02 guard (must be empty)",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "tableOwners": {
+      "label": "table owners",
+      "ok": true,
+      "rows": [
+        {
+          "relname": "child_safety_cases",
+          "owner": "postgres"
+        },
+        {
+          "relname": "child_safety_preserved_media",
+          "owner": "postgres"
+        },
+        {
+          "relname": "moderation_events",
+          "owner": "postgres"
+        },
+        {
+          "relname": "moderation_subject_state",
+          "owner": "postgres"
+        },
+        {
+          "relname": "privilege_audit_log",
+          "owner": "postgres"
+        },
+        {
+          "relname": "verse_moderation_actions",
+          "owner": "postgres"
+        }
+      ],
+      "rowCount": 6
+    },
+    "policies": {
+      "label": "policies",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "roraCols": {
+      "label": "rora snapshot columns present",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "age_band"
+        },
+        {
+          "column_name": "created_at"
+        },
+        {
+          "column_name": "created_via"
+        },
+        {
+          "column_name": "email"
+        },
+        {
+          "column_name": "email_enc"
+        },
+        {
+          "column_name": "email_verified"
+        },
+        {
+          "column_name": "id"
+        },
+        {
+          "column_name": "is_minor"
+        },
+        {
+          "column_name": "last_login_at"
+        },
+        {
+          "column_name": "name"
+        },
+        {
+          "column_name": "username"
+        }
+      ],
+      "rowCount": 11
+    }
+  }
+}

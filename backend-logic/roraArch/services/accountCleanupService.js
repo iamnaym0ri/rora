@@ -18,6 +18,18 @@ export async function openCleanupSubjectAddress(userId, db = supabase) {
 
 export async function runCleanupPrerequisites(claim) {
   const userId = Number(claim.cleanup_user_id);
+  // CHILD-SAFETY-L1 legal hold (18 U.S.C. 2258A(h) as amended by the REPORT
+  // Act: one year). While known-content match evidence about this account is
+  // under hold, the purge does not start: the request stays pending and is
+  // retried after the hold ends. The evidence row has no foreign key to the
+  // account, so it would survive a purge anyway; this keeps the account's own
+  // records too. An unreadable hold is treated as a hold (fail closed).
+  const { data: holdUntil, error: holdError } = await supabase.rpc('account_child_safety_hold_v1', { p_user_id: userId });
+  if (holdError || holdUntil) {
+    const code = holdError ? 'legal_hold_unverified' : 'child_safety_legal_hold';
+    await recordStep(claim.id, claim.claim_token, 'retained_copies', code);
+    throw Object.assign(new Error('Account records are under a legal hold'), { code });
+  }
   // The copy-review gate is UNCHANGED and deliberately so. Track A / A4R owns
   // the supported way to write `account_copy_reviews` — a named reviewer, an
   // authorising task and an explicit outcome — and the 2026-09-06 release plan

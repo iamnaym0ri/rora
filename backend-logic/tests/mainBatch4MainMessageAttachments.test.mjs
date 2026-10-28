@@ -1,3 +1,7 @@
+// CHILD-SAFETY-L1: this file tests other upload behaviour, so the known-content
+// stage clears every upload here (tests/childSafetyL1*.test.mjs prove the stage).
+import { __setKnownContentStageForTests, __passThroughKnownContentStageForTests } from "../mediaArch/knownContent/admissionStage.js";
+__setKnownContentStageForTests(__passThroughKnownContentStageForTests());
 import { beforeEach, afterEach, test, expect, vi } from 'vitest';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';

@@ -1,0 +1,33 @@
+{
+  "base": {
+    "commit": "76f721a63c5261de555501afd6469f12a494b2bb",
+    "files": 639,
+    "tests": 2868,
+    "passed": 2861,
+    "failedTests": [
+      "M1: every row in the C6-CMD maps reaches a handler every Showcase panel action has a case in the wall host",
+      "durable leases, scheduled ticks, failure retry and restart operate with legal activation false",
+      "privileged route stress harness step-up fallback pressure records success and failure run lifecycles",
+      "privileged route stress harness targeted session revocation pressure invalidates only selected sessions",
+      "refuses a shared directory, symlink and excessive retention",
+      "runtime admin controls apply from database on the next operation account bans are enforced on the next authenticated platform request",
+      "runtime admin controls apply from database on the next operation account suspensions are enforced on the next authenticated platform request"
+    ]
+  },
+  "branch": {
+    "files": 643,
+    "tests": 2950,
+    "passed": 2943,
+    "failedTests": [
+      "M1: every row in the C6-CMD maps reaches a handler every Showcase panel action has a case in the wall host",
+      "durable leases, scheduled ticks, failure retry and restart operate with legal activation false",
+      "privileged route stress harness step-up fallback pressure records success and failure run lifecycles",
+      "privileged route stress harness targeted session revocation pressure invalidates only selected sessions",
+      "refuses a shared directory, symlink and excessive retention",
+      "runtime admin controls apply from database on the next operation account bans are enforced on the next authenticated platform request",
+      "runtime admin controls apply from database on the next operation account suspensions are enforced on the next authenticated platform request"
+    ]
+  },
+  "newlyFailingTests": [],
+  "method": "git archive of the base into /tmp, node_modules symlinked, `npx vitest run --reporter=json` on both trees with SUPABASE_URL=http://127.0.0.1:9; failed-file counts include load failures of node:test/plain files that vitest cannot run (inherited)."
+}

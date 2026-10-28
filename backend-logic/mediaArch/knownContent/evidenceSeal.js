@@ -82,23 +82,45 @@ export function sealEvidence({ content, facts, publicKey, keyId }) {
   }
 }
 
+function unwrap(envelope, privateKey) {
+  return crypto.privateDecrypt(
+    { key: privateKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" },
+    Buffer.from(envelope.wrappedKey, "base64"),
+  );
+}
+
+function openPart(dataKey, iv, tag, data) {
+  const decipher = crypto.createDecipheriv("aes-256-gcm", dataKey, Buffer.from(iv, "base64"));
+  decipher.setAuthTag(Buffer.from(tag, "base64"));
+  return Buffer.concat([decipher.update(data), decipher.final()]);
+}
+
 /**
- * The owner's side, for the runbook and the round-trip test only: open an
+ * The owner's side: open ONLY the sealed facts (exact address, user agent,
+ * original name) for a CyberTipline report, without decrypting the image.
+ * The runbook uses this; the material itself stays sealed.
+ */
+export function openEvidenceFacts({ envelope, privateKey }) {
+  const dataKey = unwrap(envelope, privateKey);
+  try {
+    return JSON.parse(openPart(dataKey, envelope.factsIv, envelope.factsTag, Buffer.from(envelope.factsCiphertext, "base64")).toString("utf8"));
+  } finally {
+    dataKey.fill(0);
+  }
+}
+
+/**
+ * The owner's side, for a lawful preservation request and the round-trip test only: open an
  * envelope with the PRIVATE key. The API never holds a private key, so nothing
  * in the request path can call this successfully.
  */
 export function openEvidence({ envelope, contentCiphertext, privateKey }) {
-  const dataKey = crypto.privateDecrypt(
-    { key: privateKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" },
-    Buffer.from(envelope.wrappedKey, "base64"),
-  );
-  const open = (iv, tag, data) => {
-    const decipher = crypto.createDecipheriv("aes-256-gcm", dataKey, Buffer.from(iv, "base64"));
-    decipher.setAuthTag(Buffer.from(tag, "base64"));
-    return Buffer.concat([decipher.update(data), decipher.final()]);
-  };
-  const content = open(envelope.contentIv, envelope.contentTag, contentCiphertext);
-  const facts = JSON.parse(open(envelope.factsIv, envelope.factsTag, Buffer.from(envelope.factsCiphertext, "base64")).toString("utf8"));
-  dataKey.fill(0);
-  return { content, facts };
+  const dataKey = unwrap(envelope, privateKey);
+  try {
+    const content = openPart(dataKey, envelope.contentIv, envelope.contentTag, contentCiphertext);
+    const facts = JSON.parse(openPart(dataKey, envelope.factsIv, envelope.factsTag, Buffer.from(envelope.factsCiphertext, "base64")).toString("utf8"));
+    return { content, facts };
+  } finally {
+    dataKey.fill(0);
+  }
 }

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "PS-SAFE-API-001",
+    "workstream": "D",
+    "surface": "api",
+    "title": "No known-content (CSAM hash) matching at upload admission (pipeline-L1 / D2-L5); built in CHILD-SAFETY-L1 chunk 1, not yet released",
+    "criterion": "18 USC 2258A (as amended by the REPORT Act, 2024); Apple App Review Guidelines 1.2 (28 Oct 2026); Play Child Safety Standards (28 Oct 2026); PLATFORM-SWEEP Part 3 (owner-marked urgent)",
+    "severity": "P1",
+    "evidence": [
+      "shared/stagedMediaUpload.js stageUpload @ 76f721a6: prepare → reserve → upload, no known-content check",
+      "fix: mediaArch/knownContent/* and the wiring in shared/stagedMediaUpload.js:69, shared/operatorMediaUpload.js:17, verseArch/channelHub/attachments/attachmentService.js:140 @ server/platform-sweep",
+      "tests/childSafetyL1Stage.test.mjs 15/15 (mocks); tests/childSafetyL1Evidence.pgproof.mjs 18/18 (disposable Postgres)"
+    ],
+    "proof": "source + fixture + disposable-DB (not live)",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Release CHILD-SAFETY-L1 after the iMac review, with the Shield variables, the evidence key and DNS TXT set first (child-safety-l1.md §7)",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-SAFE-API-002",
+    "workstream": "D",
+    "surface": "api",
+    "title": "Vision SafeSearch (pipeline-L2 / D2-L1) enqueue failure is swallowed: an upload whose job could not be queued goes unscanned (fail-open)",
+    "criterion": "Apple App Review Guidelines 1.2 filter (28 Oct 2026); PLATFORM-SWEEP Part 2 §6 D2-L1",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/moderationArch/moderation/asyncMediaReview.js:31-34 @ 76f721a6 (comment: 'Enqueue failures are swallowed deliberately')",
+      "backend-logic/moderationArch/moderation/asyncMediaReview.js:89-94 @ 76f721a6 (catch logs 'this image goes unscanned')"
+    ],
+    "proof": "source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "On enqueue failure keep the subject under its publication/admission hold and retry through a durable outbox; never publish media whose L2 job does not exist. Owner triage (coordinator note §4).",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-SEC-DB-003",
+    "workstream": "A",
+    "surface": "db",
+    "title": "Moderation history is mutable by the API roles (UPDATE/DELETE/TRUNCATE on moderation_events, privilege_audit_log, verse_moderation_actions)",
+    "criterion": "OWASP ASVS 5.0.0 L2, V16.4 log protection; CHILD-SAFETY-L1 brief §4.7",
+    "severity": "P1",
+    "evidence": [
+      "live catalog read-only 28 Oct: evidence/catalog/l1-catalog-results.json (grants: moderation_events anon/authenticated/service_role full DML+TRUNCATE; privilege_audit_log and verse_moderation_actions service_role full DML+TRUNCATE)",
+      "guard pre-check: evidence/catalog/l1-modhist-guard-results.json (no API-executable invoker function mutates history)",
+      "fix: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history_append_only.sql; proof tests/childSafetyL1Evidence.pgproof.mjs checks 15-17"
+    ],
+    "proof": "live catalog (read-only) + disposable-DB",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "SR-MODHIST-GRANT-01"
+    ],
+    "proposed_fix": "Apply migration 02 with the L1 release (pre-approved, A3)",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-DB-004",
+    "workstream": "A",
+    "surface": "db",
+    "title": "anon and authenticated hold full DML and TRUNCATE on moderation_subject_state, moderation_policy_versions and verse_owner_audit_events (RLS on, no policies; TRUNCATE is not subject to RLS)",
+    "criterion": "OWASP ASVS 5.0.0 L2, V8 authorization (least privilege)",
+    "severity": "P2",
+    "evidence": [
+      "live catalog read-only 28 Oct: evidence/catalog/l1-catalog-results.json grants and policies (pg_policies empty for these tables)"
+    ],
+    "proof": "live catalog (read-only)",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Fold into the anon/authenticated grant recount (PS-1.01, 11 Sep baseline 84/187) and revoke what no client path needs",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-SAFE-API-005",
+    "workstream": "D",
+    "surface": "api",
+    "title": "A known-content match suspends the uploader, but their existing posts and media are not quarantined from view pending review",
+    "criterion": "CHILD-SAFETY-L1 brief §4.4; 18 USC 2258A",
+    "severity": "P1",
+    "evidence": [
+      "moderationArch/moderation/readFilter.js reads per-subject state only; no account-level child-safety hold read (server/platform-sweep chunk 1)"
+    ],
+    "proof": "source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Next L1 chunk: an account-level hold read by the read filter for every surface the uploader authored",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SAFE-ADMIN-006",
+    "workstream": "D",
+    "surface": "admin",
+    "title": "No portal view of report_pending known-content cases with an age timer",
+    "criterion": "CHILD-SAFETY-L1 brief §4.6; 18 USC 2258A",
+    "severity": "P1",
+    "evidence": [
+      "record_known_content_match_v1 opens upload_admission cases (child-safety-l1.md §4); rora-admin-portal has no timer for them"
+    ],
+    "proof": "source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Next L1 chunk: portal case list for upload_admission cases with opened_at age, the record-report action, no media rendered",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SAFE-INFRA-007",
+    "workstream": "D",
+    "surface": "infra",
+    "title": "Arachnid Shield account rate limits and any official match-test input are not published in the SDKs or the OpenAPI document",
+    "criterion": "CHILD-SAFETY-L1 brief §5 (rate limits) and §9 (test inputs)",
+    "severity": "P3",
+    "evidence": [
+      "evidence/child-safety-l1/arachnid-shield-openapi-1.1.0.json (sha256 b1940f89…): no limits, no test media; Classification enum includes 'test'",
+      "arachnid-shield-sdk-ts @ 37c633fb, arachnid-shield-sdk-python @ 3dc3b198"
+    ],
+    "proof": "source (vendor documents)",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "UNKNOWN (owner supplies): the limits on the account from the Arachnid portal; a vendor test input if Arachnid provides one. Until then the match path is proven with mocks only.",
+    "owner_decision_needed": true
+  }
+]
