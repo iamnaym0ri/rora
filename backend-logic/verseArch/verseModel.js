@@ -8,7 +8,9 @@ import { withoutCachedDmReadPositions } from "./contracts/dmThreadCachePrivacy.j
 import {getBlockedUserIds,getBlockedByUserIds,isBlocked} from "../roraArch/models/blockModel.js";
 import { areFriends } from "../roraArch/models/mainContentModel.js";
 import { canViewAtVisibility, getEffectiveProfileVisibilityMany } from "../roraArch/contracts/profileVisibility.js";
-import { resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
+import { DEFAULT_PROFILE_PICTURE_URL, resolveProfilePicture } from "../roraArch/contracts/profileDefaults.js";
+import { projectMediaUrl } from "../mediaArch/mediaProjection.js";
+import { PROFILE_MEDIA_RENDITIONS, projectStoredProfileMediaForCompatibility } from "./channelHub/profile/profileMedia.js";
 import { foundingAtFor } from "./founding/foundingProjection.js";
 import { inviteTokenHash } from "../roraArch/contracts/inviteToken.js";
 import {filterContactContent} from "../roraArch/services/contactBoundary.js";
@@ -5163,6 +5165,21 @@ export function isMissingDatabaseFunction(error) {
   return ["PGRST202", "42883"].includes(String(error?.code || ""));
 }
 
+// A roster picture as the browser value. Resource descriptors become the
+// authenticated rendition gate; a URL goes through the Media Gateway like every
+// other profile picture (`resolveProfilePicture`). A Verse profile saved before
+// Storage went private still holds the direct Storage URL, which no longer
+// loads, and the retired default hotlink becomes the local default. Absent stays
+// null: the client draws the default itself (owner, 28 Oct: pictures missing in
+// the Command Panel's People in older Verses).
+function rosterMediaUrl(stored, { verseId, rendition }) {
+  const value = projectStoredProfileMediaForCompatibility(stored, { verseId, rendition });
+  if (!value) return null;
+  if (rendition !== PROFILE_MEDIA_RENDITIONS.AVATAR) return projectMediaUrl(value) || null;
+  const picture = resolveProfilePicture(value);
+  return picture === DEFAULT_PROFILE_PICTURE_URL ? null : picture;
+}
+
 // PHASE 11UX Phase 3 — Verse membership listing (used by the Member rail
 // to render truthful owner / mod / member groups instead of a static
 // placeholder set). Caller is expected to be a verse member.
@@ -5222,8 +5239,8 @@ export async function listVerseMembershipsForRail({ verseId, includeHistorical =
       joined_at:    r.joined_at || null,
       display_name: pd.displayName || pd.display_name || pd.username || null,
       username:     pd.username || null,
-      avatar_url:   pd.pfp || pd.avatar || pd.avatar_url || null,
-      banner_url:   pd.banner || pd.banner_url || null,
+      avatar_url:   rosterMediaUrl(pd.pfp || pd.avatar || pd.avatar_url, { verseId, rendition: PROFILE_MEDIA_RENDITIONS.AVATAR }),
+      banner_url:   rosterMediaUrl(pd.banner || pd.banner_url, { verseId, rendition: PROFILE_MEDIA_RENDITIONS.BANNER }),
       bio:          pd.bio || "",
       links:        Array.isArray(pd.links) ? pd.links : [],
       metadata: {
