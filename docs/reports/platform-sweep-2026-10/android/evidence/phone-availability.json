@@ -1,0 +1,12 @@
+{
+  "command": "node C:/Users/Joshua/rora-device-tools/android/phone.mjs status",
+  "evidence": "observation",
+  "at": "2026-10-28T22:54:54.092Z",
+  "ok": false,
+  "serial": "R5GL54K932P",
+  "device": null,
+  "devices": [],
+  "accountDraftsPendingAndInstalledBuild": "unverified: no connected device",
+  "phoneActions": 0,
+  "lockAcquired": false
+}

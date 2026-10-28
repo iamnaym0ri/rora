@@ -1,0 +1,115 @@
+# PLATFORM-SWEEP Android — Phase 1 checkpoint 1
+
+28 October 2026. Task `android-start`, execution `android-mvspojti-y6lmx`; owner input #1047, `40ac54b0-8baa-49e3-b0d2-e08d89b3973b`. **Progress audit, not final findings or a release.** Three findings: P0 **0**, P1 **1**, P2 **2**, P3 **0**. No product fix, deployment, build, install, social action, independent verdict or owner acceptance occurred.
+
+Source base: fetched `ca86a9e12a9b201c861f00a720cb6d5dedc5e991`, branch `android/platform-sweep`. Product `ccee4b3f49c8df3767257d44e2a45bd81913d373`; complete frontend tree equals the base: `d41216028d5c9331694ea911e73a62e1c191ccd7`. Publication changes only this report directory. The 12 pre-existing untracked entries remain. Vercel automatic Git deployment remains disabled in frontend, landing and waitlist configs; the new branch was pushed with those guards present. No other checkout was edited. Retained APK input was read from the artifact directory only.
+
+**MAIN UI TOUCHED: none.** Legal bindings and `activationAllowed=false` unchanged. No environment variables changed. No build/install/deploy action was attempted, so no `check_go` side effect was needed.
+
+## Scope and proposed states
+
+| Pinboard | This checkpoint | Remaining |
+|---|---|---|
+| PS-1.07 | **in_progress**: live shell headers, source sink inventory, session/storage/redirect traces, focused local boundary checks | Complete remaining URL consumers, authenticated browser observations and legacy-ID reconciliation; no whole-app ASVS certification |
+| PS-1.08 | **in_progress**: Android source/Capacitor trace, retained APK manifest/config, known-secret patterns, association files | Fresh installed-artifact identity and phone storage/links; final release artifact inspection |
+| PS-1.11 | **in_progress**: retained APK target 36/all-library alignment and signer; signing-input availability | Release AAB + fingerprint, Data safety/SDK mapping, Play UGC/child safety/deletion/IARC/reviewer and console checks |
+| PS-1.09 / PS-1.10 | **open**: no physical flow or CP proof added | A16, TalkBack, largest text, web core flows, emulator resilience/tablet and 18 partial CP rows |
+
+**Implemented:** reports and evidence only. **Independently reviewed:** none this batch. **Installed and observed:** no fresh phone evidence. **Owner accepted:** not claimed. The final Phase 1 register, cleanup and cross-check remain outstanding.
+
+## Confirmed findings
+
+### PS-SEC-WEB-400 — P1, open: live shell lacks CSP and anti-framing headers
+
+Passive unauthenticated GETs at 2026-10-28T22:57Z returned HTTP 200 for `https://app.rorasocial.com/`, `/login`, `/delete-account`, and the canonical web root `https://rorasocial.com/`. All four returned the same shell hash, `fad669dcf31aa3da0003542487878d392f6e3909e8da11f1c691626484630f2b`. No CSP, report-only CSP, X-Frame-Options, nosniff, Referrer-Policy or Permissions-Policy header was present; no CSP meta. Existing HSTS was present. [Selected response metadata](evidence/passive-web.json) excludes cookie values and response bodies.
+
+The repo matches the observation: `rora-frontend/vercel.json:2` sets response headers only on association files; `index.html:3` contains no CSP. This leaves the shell without the intended browser restrictions against script injection and framing. It does **not** demonstrate an XSS exploit or an authenticated clickjacking action. CSP is defense in depth, and `frame-ancestors` is the relevant framing control. [OWASP CSP guidance](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html)
+
+Proposed fix after triage: set a compatible app-shell CSP and supporting headers, test allowed API/media/fonts/OAuth/share behavior locally, then use the owner-controlled web release. Do not relax auth, CSRF or media authority. Earlier **R-033's SPA CSP limitation remains open**, superseded here; its positive source observations are not globally revoked.
+
+### PS-SEC-ANDROID-401 — P2, open: device-transfer exclusions absent
+
+`android/app/src/main/AndroidManifest.xml:14` and the retained APK manifest set `allowBackup=false` but do not declare `dataExtractionRules`. Draft/submission metadata persists in localStorage and IndexedDB (`src/platform/durableRecoveryStorage.js:1`, `recoveryStore.js:1`). Android documents that some manufacturers still allow device-to-device transfer when `allowBackup=false`. Explicit transfer exclusions would make the private-state policy unambiguous. No transfer or data-exposure test was performed. [Android Auto Backup documentation](https://developer.android.com/identity/data/autobackup)
+
+Proposed fix: explicit cloud/transfer exclusions verified on an isolated emulator in the fix phase. Preserve existing private drafts and Keystore protection. This is a hardening gap, not evidence that the A16 leaked data.
+
+### PS-SEC-WEB-402 — P2, open: resource links accept unsafe schemes
+
+`src/api/channelResourceShelf.js:160` returns any nonempty resource URL. `RecipeResourceMaterials.jsx:63` and the shelf component at `channelResourceShelf.jsx:67` pass it to `window.open(..., '_blank', 'noopener,noreferrer')`. The creation schema (`backend-logic/verseArch/resources/verseResourceSchemas.js:54`) is a trimmed string, and the pure type validator (`resourceTypeRegistry.js:145`) checks nonemptiness. Both backend blobs equal the fetched server portal-policy baseline; no backend edits were made.
+
+[Pure helper proof](evidence/resource-url-validation.json): HTTPS and `javascript:`, `data:`, `file:` pass the content validator and client open-target helper. Creation schema validation is **source-only**: importing it locally failed because backend `zod` is absent. A [fully mocked browser/sink fixture](evidence/resource-url-browser-result.md) clicked a harmless JavaScript URL; the synthetic localStorage value stayed unchanged and the new tab was about:blank. **No executable stored-XSS or data-exposure path was demonstrated.** The full app and phone path remain unverified. The native external-link dispatcher also restricts external URLs to HTTPS (`src/platform/urlPolicy.js:75`).
+
+Proposed fix: server and client agree HTTP(S) resource URL semantics; server validates creation/projection, client rejects disallowed schemes before opening. Server remains the writer of its territory. No real resource was created.
+
+## Security evidence and its limits
+
+| Area | Evidence | Conclusion and limit |
+|---|---|---|
+| Raw HTML/code execution | [Source inventory](evidence/source-audit.json): 1,109 tracked production JS/TS files, excluding tests/harnesses; no matches for listed raw HTML/eval/script-insertion/postMessage/service-worker-registration patterns | Scoped source observation only; not whole-program taint analysis. Resource URL gap above is separate |
+| Third-party scripts/source maps | Live shell references one same-origin entry script, hash `c31a84651cb99b96afd3cd12709f3dc4109d4fb62ed941b1c1225115e8f7d3f4`, no sourceMappingURL; index bundles fonts locally. Retained APK contains no `.map` files | Did not enumerate unreferenced deployed map paths, execute the live app, or attest every runtime dependency |
+| Session/CSRF | `src/axios.jsx:28–30,37,187–199`: credentialed requests, XSRF names, memory token cache and mutating-request header. `Auth.jsx` reads server account state | No bearer session token write found in the reviewed storage paths. Live HttpOnly/Secure/SameSite attributes require fresh authenticated read/server evidence; not inferred from old receipts |
+| Signup secrets | `pages/Register.jsx:43`, `RegisterComplete.jsx:19`: volatile form storage; legacy keys removed without migrating values | Source observation, no real signup/login/logout performed |
+| Draft persistence | `recoveryStore.js` scopes rows to account, bounds storage, retains uncertain actions, clears on account boundary; durable adapter acknowledges strict IndexedDB completion | Tests pass; local draft metadata is intentionally stored. No real journal read with the absent phone |
+| Redirects/native OAuth | `main/utils/authNext.js:11`, `safeNavigation.js:35`, `platform/urlPolicy.js`: allowed origins/protocols, duplicate callback-field rejection; `mobileOAuth.js:41–79`: random verifier/state, PKCE challenge, in-memory attempt, system browser and checked redemption | Local tests pass. Historical **R-021** now has implemented source paths; fresh provider round-trip and exact old-ID closure remain to reconcile |
+| Android credential storage | `NotificationCredentialStore.java:40,52,59,99–106`: AES/GCM blob in private preferences; AES-256 key in Android Keystore | Code trace supports encrypted push display credential; runtime storage not inspected |
+| Transport/bridge | Release network config rejects cleartext, trusts system CAs; debug overrides permit user CAs. Capacitor 8.5.2 Bridge.java:587–624 + CapConfig.java:286 bind debugging to app debug state. No app trust-all/SSL-error proceed override found | Retained dev APK is intentionally debuggable. Release runtime and certificate behavior remain unverified; no pinning added or required by this checkpoint |
+| Native platform | Merged manifest: launcher exported; Firebase receiver protected by `com.google.android.c2dm.permission.SEND`; ProfileInstallReceiver by `android.permission.DUMP`; internal services/provider not exported. FileProvider paths limited to `shared/` cache and app-owned Pictures | Manifest inspection, not intent-fuzzing. `RoraDevicePlugin.java:48` checks HTTPS localhost before sensitive plugin operations |
+| App links | [Passive association reads](evidence/asset-links.json) on both web hosts return valid JSON for com.rorasocial.app; include retained dev certificate `2883ac87…` | OS verification state not read. Other listed certificate `4b7cf56f…` is not assumed to be the Play release key; G7 remains UNKNOWN (owner supplies) |
+| Resilience/tamper | Dev APK/debug signer explicitly identified; release Gradle has minify disabled, signing absent unless all supplied inputs exist | Observation only; no resilience certification, root-detection requirement or product change proposed here |
+
+The server owns live API/cookie enforcement and backend security review. This report does not carry forward older server statements as current production fact.
+
+## Retained artifact and Play prerequisites
+
+Read-only artifact: `C:/rw/verse-s2-out/s2-s2-ux2r.apk`, 19,800,029 bytes, SHA256 **`46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b`**. Prior `cp-ux-round2.md:169–187` binds it to `ccee4b3f`; the current frontend tree is equal. The physical phone's current bytes were **not** read.
+
+`aapt2 dump badging`: `com.rorasocial.app`, version 1.0.0 / code 2, minimum API 24, target/compile API 36, debuggable. `apksigner verify --print-certs` succeeds with **Android Debug** certificate SHA256 `2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556`. This is not a Play signing receipt.
+
+[Artifact audit](evidence/apk-audit.json): 1,181 archive entries, 152 packaged web assets; HTTPS localhost, no remote server URL or allowed-navigation expansion, mixed content/cleartext false. 798 text/DEX entries checked for five known credential-pattern families; zero hits, zero forbidden private-data-plane markers. This bounded pattern scan is not proof of absence of every secret.
+
+Every `.so` in this APK is checked:
+
+| Native library | ABI | ELF PT_LOAD minimum | Uncompressed / ZIP offset aligned 16 KB |
+|---|---|---|---|
+| libdatastore_shared_counter.so | arm64-v8a | 0x4000 | yes / yes |
+| libdatastore_shared_counter.so | armeabi-v7a | 0x4000 | yes / yes |
+| libdatastore_shared_counter.so | x86 | 0x4000 | yes / yes |
+| libdatastore_shared_counter.so | x86_64 | 0x4000 | yes / yes |
+
+The final AAB must separately prove bundle alignment config, all libraries, generated APK alignment and runtime behavior on a 16 KB emulator. APK inspection does not replace those checks. [Android 16 KB guidance](https://developer.android.com/guide/practices/page-sizes)
+
+[Signing input presence](evidence/signing-input-presence.json): `RORA_ANDROID_KEYSTORE`, `RORA_ANDROID_KEYSTORE_PASSWORD`, `RORA_ANDROID_KEY_ALIAS`, `RORA_ANDROID_KEY_PASSWORD` are absent at process, user and machine scope. No credential values read or printed. No release AAB attempted; no unsigned/debug-signed substitute. **G7: UNKNOWN (owner supplies)**. Coordinator should obtain the Play App Signing/upload-key state and arrange local signing inputs through the owner's secure provision, never a message or git. This blocks the signed artifact proof, not continued source/store-form auditing. A16 release install remains Phase 4 under the owner's G7 method.
+
+## Verification and audit mismatches
+
+`node --test src/platform/nativeBoundaries.test.mjs src/platform/deviceIntegration.test.mjs src/platform/notificationBinding.test.mjs src/platform/recovery.test.mjs scripts/mobile/config.test.mjs scripts/mobile/releaseProfile.test.mjs`: **50 passed, 0 failed, 0 skipped**, [output](evidence/security-tests.tap). These are isolated JavaScript/config tests, not physical touch or end-to-end server proofs.
+
+`audit-apk.mjs <retained-apk>`: intrinsic artifact checks pass, all four libraries aligned. `resource-url-validation.mjs`: four synthetic helper inputs evaluated as recorded. `source-audit.mjs`: source-tree equality, guard values and bounded pattern inventory recorded. No historical broad suites rerun.
+
+Audit mismatches retained:
+
+- Initial generic artifact CLI implicitly compared the retained APK to this checkout's unrelated existing `dist-mobile`: 61 assets missing and one different. Raw output remains `evidence/apk-artifact.json`. Corrected inspection imports `inspectArtifact(file)` without an unrelated source directory. **No claim of a bad APK or a reproducible fresh build.**
+- Resource creation-schema import failed due to absent backend `zod`; source coverage is explicitly separated from executed helper coverage. No package install or backend runtime credentials used.
+- A local browser result-file redirection used the wrong relative path and failed; the preceding successful fixture observation and its limit are documented. Own browser was closed.
+
+**Fixed:** none; Phase 1. **Partially fixed:** no new implementation. **Deferred:** no new owner decisions. Open findings remain open for triage; audit mismatches are tooling/coverage limits.
+
+## Phone preservation, ledger and continuation
+
+Fresh `phone.mjs status` at 22:54:54Z returned `ok=false`, `device=null`, `devices=[]`: [availability](evidence/phone-availability.json). No lock acquired or gesture attempted; no adb forward, install, storage access, account change or setting change. Account 30, existing drafts/pending work and installed `s2-ux2r` remain **unverified this turn**. The older report's four drafts are historical, not a new preservation result.
+
+Owner action required for physical work: reconnect and USB-authorize the A16, unlock it to a safe stopping point, and leave it available for the managed Android pass. On resumption take the lock under this execution's own holder and read account/drafts/pending/artifact freshly. Do not infer availability from this report.
+
+SWEEP-SOCIAL ledger delta **zero**, reversal balance **zero**; no cleanup owed from this turn. [Ledger](social-ledger.md). No TalkBack/text/network setting changed. No real or simulated sexual/illegal imagery, no reports, calls, messages, shares, uploads or counterparties touched.
+
+Next coherent chunk: Play criteria and field-by-field Data safety/SDK mapping; web deletion/core-flow evidence; reconcile historical IDs and the Command Panel's 18 partial rows using `cp09-final-a16-table.md` and subsequent exact diffs. Phone/TalkBack/text flows wait for connection; emulator-only offline/tablet checks remain pending. Final register must still reconcile R-/SR-/A07/A08/W-6/CP/F-WA items with the responsible roles; this checkpoint closes none by inference.
+
+Skills used: `rora-android-phone` for the availability/preservation boundary; `security-best-practices` with React and JavaScript frontend references for audit structure; `playwright` for an isolated mocked browser fixture. No design-kit decision or product redesign.
+
+Complete restart context: [context.md](context.md), at the same publication commit as this report. Handoff kind: `android-audit`; final `android-findings` is not yet available.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/report.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/findings.json
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/social-ledger.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/

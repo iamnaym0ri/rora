@@ -1,0 +1,85 @@
+{
+  "artifact": "..\\..\\verse-s2-out\\s2-s2-ux2r.apk",
+  "kind": "apk",
+  "bytes": 19800029,
+  "sha256": "46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b",
+  "entries": 1181,
+  "nativeLibraries": [
+    {
+      "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+      "abi": "arm64-v8a",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+      "abi": "armeabi-v7a",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/x86/libdatastore_shared_counter.so",
+      "abi": "x86",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/x86_64/libdatastore_shared_counter.so",
+      "abi": "x86_64",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    }
+  ],
+  "webAssets": {
+    "packaged": 152,
+    "matchedSource": null,
+    "missing": [],
+    "changed": []
+  },
+  "signing": {
+    "v1": false,
+    "v2OrLater": true,
+    "state": "signed"
+  },
+  "forbidden": [],
+  "issues": [],
+  "at": "2026-10-28T22:58:57.596Z",
+  "evidenceKind": "retained development artifact, not freshly read from phone and not a release AAB",
+  "config": {
+    "appId": "com.rorasocial.app",
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "cleartext": false,
+    "serverUrlPresent": false,
+    "allowNavigation": [],
+    "allowMixedContent": false,
+    "debugOverride": null
+  },
+  "secretPatternScan": {
+    "scanned": 798,
+    "hits": [],
+    "limitation": "Known-format and named-literal pattern check only. Zero hits does not establish absence of every possible credential. Values never emitted."
+  },
+  "mapFiles": []
+}

@@ -1,0 +1,47 @@
+{
+  "at": "2026-10-28T23:05:53.795Z",
+  "kind": "pure content-validator and client-helper calls; no database or production write",
+  "schemaLimit": "Creation schema source-traced only. Its local import failed because backend zod is not installed; no dependency installation attempted.",
+  "rows": [
+    {
+      "url": "https://example.test/",
+      "contentValidation": {
+        "ok": true
+      },
+      "clientTarget": {
+        "kind": "url",
+        "url": "https://example.test/"
+      }
+    },
+    {
+      "url": "javascript:void(0)",
+      "contentValidation": {
+        "ok": true
+      },
+      "clientTarget": {
+        "kind": "url",
+        "url": "javascript:void(0)"
+      }
+    },
+    {
+      "url": "data:text/html,synthetic",
+      "contentValidation": {
+        "ok": true
+      },
+      "clientTarget": {
+        "kind": "url",
+        "url": "data:text/html,synthetic"
+      }
+    },
+    {
+      "url": "file:///synthetic",
+      "contentValidation": {
+        "ok": true
+      },
+      "clientTarget": {
+        "kind": "url",
+        "url": "file:///synthetic"
+      }
+    }
+  ]
+}

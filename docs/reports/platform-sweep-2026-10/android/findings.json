@@ -1,0 +1,55 @@
+[
+  {
+    "id": "PS-SEC-WEB-400",
+    "workstream": "A",
+    "surface": "web",
+    "title": "Live app shell lacks CSP and anti-framing response headers",
+    "criterion": "OWASP ASVS 5.0.0 Level 2 (May 2025), browser security/CSP and clickjacking defenses",
+    "severity": "P1",
+    "evidence": [
+      "Live passive GET 2026-10-28: app.rorasocial.com /, /login and /delete-account all HTTP 200, no CSP or CSP report-only, no X-Frame-Options; HTML has no CSP meta. evidence/passive-web.json",
+      "rora-frontend/vercel.json:2 @ ca86a9e12a9b201c861f00a720cb6d5dedc5e991 configures headers only for association files; rora-frontend/index.html:3 has no CSP",
+      "R-033 in docs/reports/mobile-security-recon-2026-09-11/findings.json already recorded the SPA CSP gap as a limitation; this supersedes that limitation only"
+    ],
+    "status": "open",
+    "supersedes": ["R-033"],
+    "proposed_fix": "In a triaged fix round, add app-shell CSP including frame-ancestors and supporting response headers, verifying API/media/fonts/OAuth/share compatibility on an isolated build before the owner deploys. No XSS exploit or authenticated clickjacking action has been demonstrated.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-ANDROID-401",
+    "workstream": "A",
+    "surface": "android",
+    "title": "Android has no explicit device-transfer data-extraction exclusions",
+    "criterion": "OWASP MASVS v2.1.0 MASVS-STORAGE-2; Android API 31+ backup and device-transfer behavior",
+    "severity": "P2",
+    "evidence": [
+      "rora-frontend/android/app/src/main/AndroidManifest.xml:14 @ ca86a9e12a9b201c861f00a720cb6d5dedc5e991 sets allowBackup=false but no dataExtractionRules",
+      "Retained APK SHA256 46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b merged manifest likewise lacks dataExtractionRules; evidence/apk-manifest.txt:59",
+      "rora-frontend/src/platform/durableRecoveryStorage.js:1 and recoveryStore.js:1 persist private draft/submission metadata in the WebView storage sandbox",
+      "Android official Auto Backup documentation states allowBackup=false may not disable device-to-device transfers on some manufacturers; transfer was not performed"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Add explicit cloud-backup/device-transfer exclusions for private app and WebView state in a triaged fix round. Verify on an isolated emulator; preserve owner data. Existing allowBackup=false and Keystore protection remain positive controls.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-WEB-402",
+    "workstream": "A",
+    "surface": "web",
+    "title": "Resource-link validation accepts active and local URL schemes",
+    "criterion": "OWASP ASVS 5.0.0 Level 2 (May 2025), input validation and safe URL handling",
+    "severity": "P2",
+    "evidence": [
+      "rora-frontend/src/api/channelResourceShelf.js:160 @ ca86a9e12a9b201c861f00a720cb6d5dedc5e991 returns link URL without a scheme check; RecipeResourceMaterials.jsx:63 and channelResourceShelf.jsx:67 pass it to window.open",
+      "backend-logic/verseArch/resources/verseResourceSchemas.js:54 and resourceTypeRegistry.js:145 @ ca86a9e12a9b201c861f00a720cb6d5dedc5e991 accept nonempty javascript:, data:, file: values; both blobs equal origin/server/portal-admin-create-policy at this check",
+      "evidence/resource-url-validation.json: pure content-validator/client-target calls accept three unsafe schemes and the HTTPS control; no DB access. Creation schema is source-only; its local import could not run because backend zod is absent",
+      "evidence/resource-url-browser-result.md: local mocked browser window.open with noopener,noreferrer did not execute the harmless javascript payload; exploit and phone behavior remain unproven"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Agree an HTTP(S) resource-link contract with the server, validate at creation/projection, and apply the existing client URL policy before navigation. Treat this as a validation gap, not a proven stored-XSS exploit. Server owns backend changes.",
+    "owner_decision_needed": false
+  }
+]
