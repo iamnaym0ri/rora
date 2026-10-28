@@ -1,0 +1,18 @@
+[
+  {
+    "id": "PS-STORE-IOS-700",
+    "workstream": "C",
+    "surface": "ios",
+    "title": "App and notification extension still target iPad despite the iPhone-only launch scope",
+    "criterion": "PLATFORM-SWEEP revision 1 Part 2 \u00a72 iPhone-only scope; App Store audit pinned 2026-10-28 (scope mismatch, not an Apple ban on iPad)",
+    "severity": "P1",
+    "evidence": [
+      "rora-frontend/ios/App/App.xcodeproj/project.pbxproj:472,495,520,545 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: all four target/configuration settings declare TARGETED_DEVICE_FAMILY=1,2",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/start/source-and-artifact.json: local ordinary.app UIDeviceFamily=[1,2], ZIP sha256 527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a; historical install identity only"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "In the Phase 3 iOS fix track, restrict both targets to iPhone, reconcile iPad-specific declarations, then inspect and validate the resulting App Store archive. No product change in Phase 1.",
+    "owner_decision_needed": false
+  }
+]

@@ -1,0 +1,7 @@
+Evidence: Xcode WDA launch, 2026-10-28T22:55Z.
+2026-10-28 17:55:29.463 xcodebuild[66095:9681623] [MT] Run Destination Preflight: The destination is not ready.
+Error Domain=com.apple.dt.deviceprep Code=-3 "Unlock iPhone to Continue" UserInfo={NSRecoveryAttempter=<_DVTErrorRecoveryHandler: 0x6000006c86a0>, NSLocalizedRecoveryOptions=(
+), NSLocalizedRecoverySuggestion=Xcode cannot launch WebDriverAgentRunner on iPhone because the device is locked., DVTRecoveryBlockKey=<__NSMallocBlock__: 0x6000008c2580>, NSLocalizedDescription=Unlock iPhone to Continue}
+2026-10-28 17:55:29.463 xcodebuild[66095:9681623] [MT] Run Destination Preflight: Waiting for the destination to become ready.
+Read-only devicectl lockState: passcodeRequired=true, unlockedSinceBoot=true.
+Owned iphone start interrupted; iphone stop confirmed runner and both port forwards stopped. No input, screenshot, app launch, install or preservation read succeeded.
