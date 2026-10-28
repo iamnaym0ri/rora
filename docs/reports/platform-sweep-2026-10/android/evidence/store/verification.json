@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-28T23:32:18.2813120Z",
+  "source": "da50a94c3b94b23503f2e62e11d05d59e0f16748",
+  "proof": "documentation/evidence integrity; no new product tests or builds",
+  "findingCount": 6,
+  "uniqueIDs": 6,
+  "cpRows": 142,
+  "cpPartial": 18,
+  "journalEqual": true,
+  "cookieValuesEqual": true,
+  "localStorageEqual": true,
+  "publicRoutesRendered": 7,
+  "phoneLockReleased": true,
+  "forwardsRemoved": true,
+  "mainUIChanged": false,
+  "buildInstallDeployAttempted": false
+}

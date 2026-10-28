@@ -12,7 +12,9 @@
       "R-033 in docs/reports/mobile-security-recon-2026-09-11/findings.json already recorded the SPA CSP gap as a limitation; this supersedes that limitation only"
     ],
     "status": "open",
-    "supersedes": ["R-033"],
+    "supersedes": [
+      "R-033"
+    ],
     "proposed_fix": "In a triaged fix round, add app-shell CSP including frame-ancestors and supporting response headers, verifying API/media/fonts/OAuth/share compatibility on an isolated build before the owner deploys. No XSS exploit or authenticated clickjacking action has been demonstrated.",
     "owner_decision_needed": false
   },
@@ -51,5 +53,56 @@
     "supersedes": [],
     "proposed_fix": "Agree an HTTP(S) resource-link contract with the server, validate at creation/projection, and apply the existing client URL policy before navigation. Treat this as a validation gap, not a proven stored-XSS exploit. Server owns backend changes.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-403",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Settings index swipes are trapped over the rows, hiding Account Lifecycle",
+    "criterion": "Google Play account-deletion usability pinned 2026-10-28; Material Android scrolling conventions; WCAG 2.2 AA operability review",
+    "severity": "P1",
+    "evidence": [
+      "Installed A16 s2-ux2r SHA256 46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b: repeated native swipes over Settings rows leave body.scrollTop=0; Account Lifecycle top906.71 CSS px exceeds viewport832",
+      "2026-10-28T23:19:13Z: native gutter swipe changes scrollTop to315.38 and reveals Account Lifecycle; no JS scrolling. evidence/store/phone-observations.md and settings-list.png",
+      "rora-frontend/src/main/main.css:32014,32018,32115 @ da50a94c3b94b23503f2e62e11d05d59e0f16748: body scrolls; nonshrinking inner wrapper retains overflow:auto and overscroll:contain. Installed wrapper clientHeight=scrollHeight=841; body706/1021"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "After triage, establish one scroll owner for the phone Settings index; prove ordinary row-area swipes reach every entry on both phones. Name Main Settings UI changes in the fix handoff. Gutter workaround is not a pass.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-404",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Account deletion entry overlaps Android navigation area at maximum scroll",
+    "criterion": "Material Android touch target48dp and system inset conventions pinned 2026-10-28; WCAG 2.2 AA operability review",
+    "severity": "P2",
+    "evidence": [
+      "Installed A16 max lifecycle scroll253.51: Delete account top770.40 height30.71 CSS px (86.38 physical px, about30.71dp). Center2210px tap did not open dialog; fresh upper-portion native tap2180px did",
+      "evidence/store/lifecycle-bottom.png shows navigation overlap; deletion-confirmation.png proves dialog reached and cancelled with password empty and Schedule deletion disabled",
+      "rora-frontend/src/main/main.css:32134 and main/settings/components/SettingsDangerZone.jsx:452 @ da50a94c3b94b23503f2e62e11d05d59e0f16748. Exact corrective inset rule remains to diagnose"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "After triage, reserve bottom inset in the actual lifecycle scroller and maintain a48dp effective target. Prove center taps, largest text and Back without submitting deletion. Main UI would be touched.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-STORE-ANDROID-405",
+    "workstream": "C",
+    "surface": "android",
+    "title": "Android has no Play Age Signals integration for the batch D3 launch design",
+    "criterion": "PLATFORM-SWEEP r1 Part2 D3; Play Age Signals official documentation checked 2026-10-28; Google Play policy pin2026-10-28",
+    "severity": "P1",
+    "evidence": [
+      "Tracked Android Java/Kotlin/Gradle and client JS/JSX search for AgeSignals, age-signals, agesignals and declaredAge found no integration; installed APK exact manager class absent in evidence/store/inventory.json",
+      "rora-frontend/src/pages/Register.jsx:157,406,688 and RegisterComplete.jsx:108,149 @ da50a94c3b94b23503f2e62e11d05d59e0f16748 implement declared birthday/server screening without store age-category input",
+      "https://developer.android.com/google/play/age-signals/overview describes signals, significant changes and revoked approvals. Console access and region-specific applicability UNKNOWN (owner supplies); no legal conclusion or runtime test claimed"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Phase3: coordinate native bridge, shared signup and server contract implementing lower-age rule, minor defaults and revoked consent; add significant-change release handling. Test official/mock inputs. Owner supplies Play access/settings and launch scope. Do not guess unavailable-signal semantics.",
+    "owner_decision_needed": true
   }
 ]

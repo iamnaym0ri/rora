@@ -108,8 +108,29 @@ Skills used: `rora-android-phone` for the availability/preservation boundary; `s
 
 Complete restart context: [context.md](context.md), at the same publication commit as this report. Handoff kind: `android-audit`; final `android-findings` is not yet available.
 
+## Checkpoint 2 — Play disclosures and installed store-flow evidence
+
+Continues exact input `da50a94c3b94b23503f2e62e11d05d59e0f16748` / board#1054. Phase1 only. Source product unchanged; prior security/artifact tests carry. Checkpoint1 phone-absent state is superseded by the fresh receipt below.
+
+**New findings:** PS-UX-ANDROID-403 P1 (Settings row-area scroll trap), PS-UX-ANDROID-404 P2 (deletion-entry bottom inset/target), PS-STORE-ANDROID-405 P1 (missing Play Age Signals integration). Proposed **open**, no fixes. Register: **6 open;0 P0 /3 P1 /3 P2 /0 P3**. Server D1/D2 launch blockers remain server findings; this count is not a platform readiness verdict.
+
+- [Play readiness and field-by-field Data safety](play-readiness.md): checklist, SDK inventory, collection/optional/ephemeral/purpose limits, IARC facts and reviewer-account plan. No Console submission. Final processor/retention/sharing reconciliation requires server and owner facts.
+- [A16 receipt](evidence/store/phone-observations.md): account30/current username mr.jj, four drafts/zero actions, installed APK equals retained s2-ux2r. Journal/cookie/localStorage hashes unchanged. Feedback/deletion forms opened/cancelled without submission. Native row swipes fail while gutter swipes reveal lifecycle; deletion button center overlaps navigation, upper-part tap reaches dialog. Screenshots support both findings. Phone returned to launcher; lock released, forwards empty.
+- [Public web reads](evidence/store/public-pages.txt): seven unauthenticated routes HTTP200/rendered, including public deletion email route. Live privacy2026-09-05 and terms2026-03-12 mark September revisions inactive. Anonymous login/signup entry only; authenticated core flows remain pending.
+- [Command Panel reconciliation](command-panel-reconcile.md): all18 partial rows with old IDs and missing proofs.142 total:123 literal P plus row134 corrected-fixture marker explains historical124 headline. No per-setting pass promoted or old ID closed by inference.
+
+Owner/provider facts needed just in time: **G7 signing provision/Play App Signing and safe install method; Play account type/date and closed testing; current app record/Data safety/IARC/Child Safety declarations; Age Signals access; NCMEC ESP/contact; reviewer account; mailbox operation**. UNKNOWN(owner supplies). Coordinator uses owner-input lanes, never requests secrets on board. A16 connection prerequisite resolved by fresh observation; future flow work takes a fresh read.
+
+Docs-only validation: inventory script checks142/18 CP counts and extracts APK SDK metadata/classes; before/after preservation compared equal; seven public pages rendered and own browser closed. Prior50 isolated tests carry. No new broad suite, dependency install, build, signing, migration, deployment or environment change. Initial background IDB read timed out; the later foreground read succeeded. Offscreen tap refusals were no-ops; their own forwards removed. Ledger delta0/balance0.
+
+**MAIN UI TOUCHED: none.** Findings403/404 concern Main Settings and require triaged fixes that name that surface. Skills: rora-android-phone, security-best-practices, playwright. No design skill or product changes.
+
+Pinboard PS-1.09/1.10 → in_progress; PS-1.11 continues in_progress. PS-1.07/1.08 unchanged. Remaining: whole A16/social and cleanup, TalkBack/text, emulator offline/tablet/16KB runtime, authenticated web, full legacy/CP closure, iMac crosscheck and release-signed AAB. Handoff **android-audit**, not android-findings.
+
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/report.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/findings.json
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/social-ledger.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/play-readiness.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/command-panel-reconcile.md

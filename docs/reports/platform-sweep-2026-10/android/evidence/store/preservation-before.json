@@ -1,0 +1,134 @@
+{
+  "at": "2026-10-28T23:15:11.278Z",
+  "route": "/verse/broadr/feed",
+  "accountIds": [
+    "30"
+  ],
+  "focused": "BODY",
+  "viewportScale": 1,
+  "journalHash": "54b653cbd44b6dd02501bcab87e3bacfdf03884a25427e707d0ce42dd22225e3",
+  "rows": [
+    {
+      "account": 30,
+      "key": "draft:hub:1:30:211:62:84",
+      "type": "draft",
+      "valueHash": "7133da437cd6fae7d39d8a5498e127749014b8454b2fb0f90f2f633350d3bb70"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:195:showcase_wall:3484",
+      "type": "draft",
+      "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+    },
+    {
+      "account": 30,
+      "key": "draft:comment:195:showcase_wall:3484:reply",
+      "type": "draft",
+      "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+    },
+    {
+      "account": 30,
+      "key": "draft:hub:1:30:151:30:35",
+      "type": "draft",
+      "valueHash": "9e9a41e857fbdaca58061585645f52b063beb646d04da3a27cd5c0c8a222c6cb"
+    }
+  ],
+  "localStorage": [
+    {
+      "key": "rora.main.recent-searches.v1:30",
+      "hash": "2274f33eebb82942729dea9dc592217847bf642f9fe29f828f7f536c51d407cf"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u30:v216",
+      "hash": "73df4e0871065547194d73d6779d79fd43df4085e8be6dbe4c0575f61db15a31"
+    },
+    {
+      "key": "rora.recovery.v1",
+      "hash": "54b653cbd44b6dd02501bcab87e3bacfdf03884a25427e707d0ce42dd22225e3"
+    },
+    {
+      "key": "rora.firstSteps.button.30",
+      "hash": "68e4d355757408c907964a3ed625382eed597272dd554e69202e322b3b859a85"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u30:v153",
+      "hash": "09c13f3ce4847874b32d3c4219f5e312699640b71cc677440bdce74b115e43cc"
+    },
+    {
+      "key": "rora.main.profile.likes.30",
+      "hash": "8f312c51a913fd31336669794c8ea9133de81abe4044a4d7fbc28635a09b916b"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u28:v211",
+      "hash": "2951cb733cccb017952d661bdb753919886458ef1791265d83136ae0679f2a58"
+    },
+    {
+      "key": "rora.push.installation.v1",
+      "hash": "77f3347e46d4f8a757dd55418b1ec787271c164f34dc926bf7867374b2689f14"
+    },
+    {
+      "key": "aesthetic:tracker-seen:aesthetics:1:12",
+      "hash": "1c2a9c8dade4e5e82de81ca9fcf11f797f567f41bd8a998b419e72d7acc39be2"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u30:v300",
+      "hash": "889bb8f6278ebdfce0adaf7a1070fb45fd44ce55b7bd2659032e9555504ec5a5"
+    },
+    {
+      "key": "rora.push.notificationOwner.v1",
+      "hash": "ef2cf759c25850ef35789498d34ea18d46833984a14e72b9245e75fcc01c7f42"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u30:v302",
+      "hash": "5240f8f522ae6c0f97d181a77acee107bb14e84a049b88c53d0c75cb82762bd2"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u30:v151",
+      "hash": "f7f93cbddcb08357b5279d3231590c84a1e402224b57f73f2d3b1de7e7883398"
+    },
+    {
+      "key": "rora.push.binding.v1",
+      "hash": "08e7da61fe12f38f3cba6ab5fdc655ecd44b4db684619adc28e93bfa821632ab"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u30:v211",
+      "hash": "c6941d7616316b2da7b9bdeec53330b2097e49580e0cdbc1a6179fcb6c0cf304"
+    },
+    {
+      "key": "rora:channel-hub:v1:resume:u30:v301",
+      "hash": "45b3609c45eed0b6e8abdb5fa5a62553aff4e5caae5eca795d1ca3d6393e08f7"
+    },
+    {
+      "key": "rora.push.taps.v1",
+      "hash": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23"
+    }
+  ],
+  "scripts": [
+    "https://localhost/assets/index-C63ccIO0.js"
+  ],
+  "cookieCount": 4,
+  "cookieValuesHash": "df49cad307ff89b755e5cfe2e290453d63975195271b79246da052b1749a86e2",
+  "cookies": [
+    {
+      "host": ".pexels.com",
+      "name": "__cf_bm",
+      "hash": "46c02ed8d00213673b21907491c8fc573695c04b075f0f5e9de977109fb57581"
+    },
+    {
+      "host": "api.rorasocial.com",
+      "name": "XSRF-TOKEN",
+      "hash": "3d5fc6261019b2d9f621d6b84e70881e9653ea3239a2985e124791ddca53e1ba"
+    },
+    {
+      "host": "api.rorasocial.com",
+      "name": "connect.sid",
+      "hash": "3ef2ee137536338c0e1ffb807cd2afdebc32345fc5c003e51c554ab931f46249"
+    },
+    {
+      "host": "api.rorasocial.com",
+      "name": "rora_push_install",
+      "hash": "bdfa9d6f9e5400b8ead618befddcf0ac3a38a39d805ce520d31796c462b77676"
+    }
+  ],
+  "cookieStoreHash": "5745893454393260767c14f1137aacba0555f4b447079c0c8e19caefeddc2449"
+}
