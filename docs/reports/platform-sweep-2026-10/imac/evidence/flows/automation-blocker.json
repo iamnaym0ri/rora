@@ -1,0 +1,62 @@
+{
+  "at": "2026-10-28T23:29:20.771382+00:00",
+  "execution": "imac-mvsqpuu2-uyj39",
+  "base": "1023f9a1f3dbc62a0d32963a267a15183f731a7f",
+  "previousReport": "5c51eb559247547c6df98b14211b9925c562cdde",
+  "checkGo": {
+    "action": "ios-build",
+    "go": true,
+    "purpose": "existing WDA test-without-building; no Rora build/install"
+  },
+  "deviceLockBefore": {
+    "passcodeRequired": false,
+    "unlockedSinceBoot": true
+  },
+  "xcodeFailure": "The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.)",
+  "screenshot": {
+    "method": "native read-only DVT screenshot over temporary userspace tunnel; no input",
+    "path": "ui-automation-prompt.png",
+    "sha256": "1a935a26d5925aa9a9b5574a3f9a5e9e154c52d1515d3cc6b5b80c5ee6152198",
+    "visibleText": [
+      "Enter iPhone Passcode for \u201cXCTest\u201d",
+      "Enable UI Automation"
+    ]
+  },
+  "freshPreservation": "NOT PERFORMED; automation prerequisite blocked before Rora navigation",
+  "phoneInputEvents": 0,
+  "settingsChanges": 0,
+  "socialActions": 0,
+  "installs": 0,
+  "finalDeviceStatus": {
+    "ok": false,
+    "wda": null,
+    "forwards": {
+      "8100": null,
+      "9100": null
+    },
+    "runner_pid": null
+  },
+  "statusExitCode": 1,
+  "finalDeviceLock": {
+    "ok": true,
+    "holder": null
+  },
+  "ownerAction": "Approve Enable UI Automation directly on iPhone; leave Rora idle at Main Feed; send imac-input. Do not send the passcode.",
+  "sourcePreflight": [
+    {
+      "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "blob": "195d33acb52aead7afb91bba06c63774b69d783b",
+      "matchesClient": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "blob": "fcfddeb88902104b14bcb7cfed21ac69909aebd4",
+      "matchesClient": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsSessionSection.jsx",
+      "blob": "f9a76890091e9dec0af876265bfec43e9b43877d",
+      "matchesClient": true
+    }
+  ]
+}

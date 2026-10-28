@@ -2,15 +2,15 @@
 
 ## 1. RESUME HERE
 
-Phase 1 evidence. Current task `imac-owner-input`, execution
-`imac-mvspxl13-jd94a`; owner #1052 (`4d954d1e-bd6e-4a8c-956a-fe44e58a16c7`)
-unlocked the phone and authorized resuming. The lock blocker is resolved.
+Phase 1 evidence. Current task `imac-audit-continue`, execution
+`imac-mvsqpuu2-uyj39`; input ios-audit #1056. **Blocked on the owner's on-device
+UI Automation approval**. Device unlock remains resolved, but this is a separate
+XCTest passcode prompt. No phone input or fresh preservation completed this turn.
 
 Branch `ios/platform-sweep`, base `1023f9a1f3dbc62a0d32963a267a15183f731a7f`.
-Last published handoff: blocked #1051, `3c0e5eabbaa477e6ff84cd5ca65241183f37d9c7`.
-This context update is part of the next **ios-audit** report commit; read its
-handoff for that exact commit/sequence. It is a completed coherent security,
-archive and preservation increment, **not final ios-findings**.
+Last published handoff: ios-audit #1056, `5c51eb559247547c6df98b14211b9925c562cdde`.
+This context update is part of the next **blocked** checkpoint; read its handoff
+for the exact commit/sequence. No source finding advanced; not final ios-findings.
 
 Read `report.md`, `security-audit.md`, `store-drafts.md`, `findings.json` before
 continuing. Phase 1 still forbids product fixes. The current report replaces the
@@ -18,12 +18,23 @@ old locked-device status; initial blocker evidence is retained in evidence/start
 
 ## 2. Next step
 
+Owner: approve the visible “Enter iPhone Passcode for ‘XCTest’ — Enable UI
+Automation” prompt directly on the iPhone, leave Rora idle at Main Feed, and send
+`imac-input`. Never ask for a passcode in chat. Native read-only screenshot and
+Xcode failure are in `evidence/flows/automation-blocker.json` and
+`ui-automation-prompt.png`. WDA/forwards stopped; device lock free. Do not restart
+automation before the owner input. Follow the batch's explicit passcode stop.
+
 Continue PS-1.13 whole-phone flows under SWEEP-SOCIAL, VoiceOver and largest
 standard text (restore), CP P-half/per-setting proof and CP09-IOS-SEARCH-FOCUS-01,
 CP09-IOS-LIGHT-ACTION-01, CP10-IOS-READ-FAIL-01. A **new preservation read** is
 required before flows/install; historical counts are not a future boundary.
 Inspect action handlers before opening screens that might mutate or mark other
 members' content read. Only 28 and 30 are social counterparties.
+Source-only Settings preflight this turn: deletion/password controls open local
+forms, but Logout submits immediately and enabling inactive 2FA immediately sends
+a code. Do not tap those latter controls seeking a later confirmation. The three
+preflight files match ccee4b3f; receipt in evidence/flows.
 
 Finish remaining security/runtime/backup/log and privacy-label collection mapping;
 finish 1.2, deletion, historical IDs and App Store Connect validation. Coordinate
@@ -49,12 +60,19 @@ work can continue. An existing Xcode process/window was not modified.
 
 ## 4. Phone, artifact and preservation state
 
-At end: iPhone on `/main/feed`, focus BODY, no dialog/keyboard. Account28 current
+Current checkpoint: iPhone shows the OS XCTest UI Automation prompt. Zero taps
+or text entered. Fresh account/drafts/pending/assets inspection did not run.
+No install, accessibility setting change, network change or social action. No
+new cleanup owed. A temporary userspace DVT screenshot connection ended; it did
+not change network settings. WDA runner and forwards stopped, lock free.
+
+**Historical #1056 preservation, not a new boundary:** iPhone on `/main/feed`,
+focus BODY, no dialog/keyboard. Account28 current
 session authenticated. **0 drafts, 3 failed recovery actions, 0 mutations**;
 whole journal, every row, durable copy and push hashes unchanged before/after.
 Journal SHA256 `2d1bd4a73f3e24b840f18dd4a73b6adcc507e5f94bfca283e086c244b20541f8`.
 Evidence/security/preservation-receipt.json is the exact receipt.
-WDA, runner and forwards stopped; device lock free. No phone setting, network,
+At #1056 WDA, runner and forwards stopped; device lock free. No phone setting, network,
 account change, install or social action. No cleanup obligations in social-ledger.
 Native taps only: menu → Settings → Support → back → Legal → back → Main/profile
 → Feed. No form was submitted; no input field edited.

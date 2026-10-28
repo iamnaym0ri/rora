@@ -6,8 +6,14 @@ Batch PLATFORM-SWEEP revision 1. Only this role's actions belong here.
 |---|---|---|---|---|
 | 2026-10-28T22:57Z | Expected28; locked | None | None | No action to reverse; first-turn blocker retained in evidence/start |
 | 2026-10-28T23:20Z | Freshly verified28 | None | None | No sweep content or setting to reverse; preservation-receipt.json |
+| 2026-10-28T23:28Z | Not re-read; automation prompt | None | None | Zero native input; evidence/flows/automation-blocker.json; no action to reverse |
 
-Read-only native navigation this turn: foreground Rora after WDA startup; own
+Latest continuation `imac-mvsqpuu2-uyj39`: XCTest requires an on-device passcode
+to enable UI Automation. No Rora flow, fresh preservation read, tap or text input
+occurred. WDA/forwards stopped. Phone remains at the OS prompt; current Feed or
+account state is not claimed. Prior counts below are historical, not refreshed.
+
+Read-only native navigation at #1056: foreground Rora after WDA startup; own
 profile menu → Settings → Support → back → Legal → back → Main/profile → Feed.
 No text entered, form submitted, social control used, or account action started.
 No contact with another member or their content; no report or test content.

@@ -1,8 +1,46 @@
 # PLATFORM-SWEEP — iMac Phase 1 report
 
-28 October 2026. Current task `imac-owner-input`, execution
-`imac-mvspxl13-jd94a`; owner input #1052. **Progress report, not final findings.**
+28 October 2026. Current task `imac-audit-continue`, execution
+`imac-mvsqpuu2-uyj39`; input ios-audit #1056. **Progress report, not final findings.**
 No product fixes, installs, uploads, production changes or owner acceptance.
+
+## Latest continuation: UI Automation prerequisite
+
+Fetched and verified report commit `5c51eb559247547c6df98b14211b9925c562cdde`;
+the five inherited untracked entries remain intact. This continuation stopped
+before fresh preservation or any Rora flow. The device was unlocked according
+to CoreDevice, but Xcode's existing WDA test runner failed with **Timed out while
+enabling automation mode**. A native read-only DVT screenshot confirms the
+visible **Enter iPhone Passcode for “XCTest” — Enable UI Automation** prompt.
+This is a new automation prerequisite, distinct from #1051's device lock.
+
+Owner action: approve that prompt directly on the phone, leave Rora idle at Main
+Feed, and send `imac-input`. No passcode belongs in a message. The batch directive
+explicitly requires this stop. The rora-iphone skill also says: “If the phone is
+locked or shows an OS passcode/trust prompt, stop and request that one owner
+prerequisite.” Skill: `/Users/josh/.codex/skills/rora-iphone/SKILL.md`.
+
+`check_go(ios-build)` permitted the existing WDA test-without-building attempt.
+No Rora build/install occurred. WDA and both forwards were stopped, the local
+device lock is free, and the temporary screenshot connection ended. No native
+tap, text entry, social action, account or accessibility/network setting change
+occurred. **Current account/drafts/failed/pending/build preservation is not
+freshly verified**, and return to Feed is not claimed; prior #1056 evidence
+below remains historical. Evidence: `evidence/flows/automation-blocker.json`
+and `ui-automation-prompt.png` (no secret or entered passcode is visible).
+
+Source-only preflight matched three Settings files to installed client ccee4b3f:
+deletion opens a local confirmation dialog before its POST; changing a password
+opens empty fields before submission. Logout calls logout immediately, and
+enabling inactive 2FA sends a code immediately. On resume do not tap either of
+those latter controls merely to seek another confirmation screen. Source:
+`SettingsDangerZone.jsx:345,452`, `SettingsSessionSection.jsx:82,160,247`,
+`SettingsPage.jsx:613`, all under `rora-frontend/src/main/settings/` (component
+files under `components/`). No product behaviour is certified by this trace.
+
+PS-1.13 remains **in_progress**, awaiting this owner action. PS-1.12/1.14 and all
+four finding states carry unchanged. Ledger delta zero; no cleanup owed. The
+remaining whole-flow, accessibility and CP checks have not run in this turn.
 
 ## Current outcome
 
