@@ -426,6 +426,18 @@ a {
   resize: vertical;
 }
 
+/* A field whose hint must stay out of its accessible name puts the <label>
+   around the caption only; flex keeps that label as tall as the caption. */
+.field > label {
+  display: flex;
+}
+
+.field__hint {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--portal-text-dim);
+}
+
 .field-grid {
   display: grid;
   gap: 1rem;

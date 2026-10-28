@@ -7,6 +7,7 @@ import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
 import { normalizeAccountResetResult, parseDelimitedList, shortId } from "../lib/format.js";
+import { PASSWORD_POLICY_HINT, passwordPolicyErrors } from "../lib/passwordPolicy.js";
 import PortalTime from "../components/PortalTime.jsx";
 import { usePortal } from "../portal/PortalContext.jsx";
 import PageHeading from "../components/PageHeading.jsx";
@@ -111,6 +112,9 @@ export default function AccountsScreen() {
       await loadAccounts();
     } catch (createError) {
       setError(createError?.message || "Unable to create the account.");
+      // Rethrown so the step-up panel shows the refusal beside its own fields
+      // instead of clearing them as if the account had been created.
+      throw createError;
     } finally {
       setCreateBusy(false);
     }
@@ -118,6 +122,8 @@ export default function AccountsScreen() {
 
   function handleCreateSubmit(event) {
     event.preventDefault();
+    setError("");
+    setNotice("");
     const payload = {
       username: createForm.username.trim(),
       password: createForm.password,
@@ -130,6 +136,15 @@ export default function AccountsScreen() {
       return;
     }
 
+    // Checked before the step-up, not after: the server refuses a weak
+    // password only once the operator's password + TOTP have been spent.
+    const policyErrors = passwordPolicyErrors(payload.password);
+    if (policyErrors.length) {
+      setStepUpRequest(null);
+      setError(policyErrors.join("; "));
+      return;
+    }
+
     if (payload.tier === "admin" && account?.tier === "root") {
       setStepUpRequest({
         kind: "create-admin",
@@ -138,7 +153,8 @@ export default function AccountsScreen() {
       return;
     }
 
-    runCreateAccount(payload);
+    // The error is already on screen; nothing else waits on this promise.
+    runCreateAccount(payload).catch(() => {});
   }
 
   async function runSuspend(entry) {
@@ -284,6 +300,15 @@ export default function AccountsScreen() {
     event.preventDefault();
     if (!resetDraft) return;
     if (!resetDraft.newPassword && !resetDraft.resetTotp) return;
+    if (resetDraft.newPassword) {
+      const policyErrors = passwordPolicyErrors(resetDraft.newPassword);
+      if (policyErrors.length) {
+        setNotice("");
+        setError(policyErrors.join("; "));
+        return;
+      }
+    }
+    setError("");
     setResetDraft((current) => current ? { ...current, armed: true } : current);
   }
 
@@ -397,15 +422,19 @@ export default function AccountsScreen() {
               />
             </label>
 
-            <label className="field">
-              <span>Password</span>
+            {/* The hint sits outside the <label> so the field's name stays "Password". */}
+            <div className="field">
+              <label htmlFor="create-account-password"><span>Password</span></label>
               <PasswordInput
+                id="create-account-password"
                 autoComplete="new-password"
                 value={createForm.password}
                 onChange={(event) => setCreateForm((current) => ({ ...current, password: event.target.value }))}
                 required
+                inputProps={{ "aria-describedby": "create-account-password-hint" }}
               />
-            </label>
+              <small id="create-account-password-hint" className="field__hint">{PASSWORD_POLICY_HINT}</small>
+            </div>
 
             <label className="field">
               <span>Tier</span>
@@ -718,16 +747,19 @@ export default function AccountsScreen() {
                           {!resetDraft.armed ? (
                             <form className="form-panel form-panel--compact" onSubmit={handleResetArm}>
                               <div className="field-grid field-grid--two">
-                                <label className="field">
-                                  <span>New password</span>
+                                <div className="field">
+                                  <label htmlFor={`reset-password-${entry.id}`}><span>New password</span></label>
                                   <PasswordInput
+                                    id={`reset-password-${entry.id}`}
                                     autoComplete="new-password"
                                     value={resetDraft.newPassword}
                                     onChange={(event) =>
                                       setResetDraft((current) => ({ ...current, newPassword: event.target.value }))
                                     }
+                                    inputProps={{ "aria-describedby": `reset-password-hint-${entry.id}` }}
                                   />
-                                </label>
+                                  <small id={`reset-password-hint-${entry.id}`} className="field__hint">{PASSWORD_POLICY_HINT}</small>
+                                </div>
 
                                 <label className="checkbox-field checkbox-field--inline">
                                   <input
