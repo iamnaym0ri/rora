@@ -98,7 +98,7 @@
     "evidence": [
       "Tracked Android Java/Kotlin/Gradle and client JS/JSX search for AgeSignals, age-signals, agesignals and declaredAge found no integration; installed APK exact manager class absent in evidence/store/inventory.json",
       "rora-frontend/src/pages/Register.jsx:157,406,688 and RegisterComplete.jsx:108,149 @ da50a94c3b94b23503f2e62e11d05d59e0f16748 implement declared birthday/server screening without store age-category input",
-      "https://developer.android.com/google/play/age-signals/overview describes signals, significant changes and revoked approvals. Console access and region-specific applicability UNKNOWN (owner supplies); no legal conclusion or runtime test claimed"
+      "https://developer.android.com/google/play/age-signals/overview describes signals, significant changes and revoked approvals. Console access: at seal (owner registers); region-specific applicability UNKNOWN (owner supplies); no legal conclusion or runtime test claimed"
     ],
     "status": "open",
     "supersedes": [],
@@ -193,18 +193,18 @@
     "id": "PS-STORE-ANDROID-410",
     "workstream": "C",
     "surface": "store",
-    "title": "New personal Play account requires closed testing before production access",
+    "title": "Seal prerequisite: personal Play account needs closed testing after owner app registration",
     "criterion": "Google Play Developer Program Policies pinned 2026-10-28; personal-account testing requirement, official help 14151465 checked 2026-10-29",
     "severity": "P0",
     "evidence": [
       "Owner standing directive supplied with android-mvstq9f1-unztk: PERSONAL developer account created in 2026. This resolves the earlier account-type/date unknown",
       "https://support.google.com/googleplay/android-developer/answer/14151465?hl=en requires at least12 testers continuously opted in for14 days for applicable new personal accounts, followed by an application for production access",
       "aab-audit.md at 2f3fe89d0e26a60c8152a2a681e9792c111416e6: release-signed audit AAB already available, SHA2568991631048469a905ca4889846cc4721e78d132d61a5e17b4a0022f12a0a767d; no upload or Console acceptance claimed",
-      "Closed-track enrollment, qualifying completion and production-access approval: UNKNOWN (owner supplies). No Console access or action was performed by Android"
+      "Owner directive29October: no Play app exists by choice; app registration and Console-dependent facts are at seal (owner registers). Closed-track enrollment, qualifying completion and production-access approval remain unfulfilled; no Console action performed by Android."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Owner uploads the reviewed signed AAB to a closed-testing track, invites at least12 testers and obtains continuous qualifying participation, then applies for production access and supplies the Console receipt. Confirm artifact/versionCode and Play App Signing enrollment before upload. This gates production distribution, not local audit work; do not install a differently signed build over the A16.",
+    "proposed_fix": "At seal, owner registers the Play app, uploads the reviewed signed AAB to a closed-testing track, invites at least12 testers and obtains continuous qualifying14-day participation, then applies for production access and supplies the receipt. Confirm final artifact/versionCode and Play App Signing enrollment. This is a seal/production-distribution prerequisite, not a product-code defect or direction to create a record now; no differently signed A16 install.",
     "owner_decision_needed": true
   },
   {
@@ -218,7 +218,8 @@
       "Installed s2-ux2r, APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b: account30/thread2 empty composer typed with tagged temporary text, deleted completely and backed out at00:49Z on2026-10-29; envelope remains",
       "evidence/integrity/preservation-empty-cleanup.json and preservation-comparison.json: four original rows unchanged, only draft:message:main:2 refreshed, five drafts/zero actions. Envelope text/reply/files empty, selection0/gifHintfalse",
       "rora-frontend/src/main/messages/MessagesSection.jsx:548,551,3210 @ 2f3fe89d0e26a60c8152a2a681e9792c111416e6 persists cleared fields after send; src/platform/useDurableDraft.js:31 stores even empty values and40 exposes discard, but this composer does not invoke discard for the empty state",
-      "No exposed clear-draft control observed in the composer. No direct storage mutation, account reset or deletion of legitimate drafts attempted"
+      "No exposed clear-draft control observed in the composer. No direct storage mutation, account reset or deletion of legitimate drafts attempted",
+      "Final cleanup evidence/cleanup/preservation-after.json: own336 unsent and absent on reopen; four original row hashes unchanged, only existing empty envelope refreshed. Five drafts/zero actions/mutations, matching journal/mirror.411 remains the explicitly permitted UI cleanup exception, not a fixed issue."
     ],
     "status": "open",
     "supersedes": [],
@@ -364,19 +365,19 @@
     "id": "PS-STORE-STORE-419",
     "workstream": "C",
     "surface": "store",
-    "title": "Dedicated deletion page exists; Play Console deletion-URL acceptance is unknown",
+    "title": "Dedicated deletion page exists; Console URL acceptance is an owner seal prerequisite",
     "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; Google Play policy pin2026-10-28",
     "severity": "P2",
     "evidence": [
       "evidence/store/public-pages.txt: live /delete-account renders a dedicated request path; in-app confirmation was reached/cancelled on A16. The old missing-web-page assertion is obsolete",
-      "R-018 exact closure is Play Console Data safety deletion URL accepted. UNKNOWN (owner supplies); no Console access or submission performed",
+      "R-018 exact closure is Play Console Data safety deletion URL accepted. At seal (owner registers): no app record exists by owner choice. No Console access or submission performed; absence of a record is not a product defect.",
       "Actual purge completion is separate server PS-DEL-API-008 at8a34c002ff2d2b73d9966b2699209c658143569e; reaching either UI does not establish account deletion completion"
     ],
     "status": "open",
     "supersedes": [
       "R-018"
     ],
-    "proposed_fix": "Owner supplies the Console deletion-URL acceptance receipt. Final Data safety form and D1 purge completion must agree; do not submit destructive phone deletion.",
+    "proposed_fix": "At seal (owner registers), owner supplies the Console deletion-URL acceptance receipt. Final Data safety form and D1 purge completion must agree; do not create an app record or submit destructive phone deletion now.",
     "owner_decision_needed": true
   },
   {
@@ -388,7 +389,7 @@
     "severity": "P2",
     "evidence": [
       "AAB bounded SDK scan found FCM/Installations and no exact Crashlytics markers; no Sentry/Crashlytics source integration was identified. This is bounded source/artifact evidence, not absence of all OS crash telemetry",
-      "R-023 requires a crash visible in Play vitals/Organizer plus a versioned JS error intake receipt. Neither was generated on the preserved accounts; Console outcome UNKNOWN (owner supplies)",
+      "R-023 requires a crash visible in Play vitals/Organizer plus a versioned JS error intake receipt. Neither was generated on the preserved accounts; Console outcome: at seal (owner registers)",
       "Server PS-MON-API-034 at8a34c002ff2d2b73d9966b2699209c658143569e owns logger/APM/alert routing; this entry retains the distinct native/client closure evidence instead of declaring that server source sufficient"
     ],
     "status": "open",

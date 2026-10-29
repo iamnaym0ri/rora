@@ -1,5 +1,7 @@
 # Phase 1 audit readiness — checkpoint 8
 
+**Superseded by final-findings.md at checkpoint9:** portal closures consumed, Android336 unsent once and absent after reopen, ledger reversed with411 explicitly retained. Assessment is ready for independent crosscheck. Console facts/testing begin at seal (owner registers); L1/environment/phone verification moves to final combined release. The evidence and limits below carry; pending-cleanup language is historical.
+
 Execution android-mvsvwy9o-0cv9h; continued fetched #1095,77b3c22183a1df42cfa355ecf2a66a5f7cb544f3 on android/platform-sweep. Sweep base ca86a9e12a9b201c861f00a720cb6d5dedc5e991; product ccee4b3f49c8df3767257d44e2a45bd81913d373; frontend tree d41216028d5c9331694ea911e73a62e1c191ccd7 unchanged. MAIN UI TOUCHED: none.
 
 The independent audit work is complete within the owner's narrowed integrity scope and the explicit limits below. **The remaining publication gate is server portal closure followed by Android's unsend/absence proof for336.** This is android-audit, ready for android-findings after that cleanup. Do not run another routine continuation or repeat the completed checks. The owner has not accepted findings or launch risks.

@@ -1,4 +1,14 @@
-# PLATFORM-SWEEP Android — Phase 1 progress report
+# PLATFORM-SWEEP Android — Phase 1 findings report
+
+**Final Phase1 checkpoint9:** android-audit-continue / android-mvswxfep-zgyf1, continued fetched#1105/a22043d57c2c2cc6d3d81ca7487b275f05c7116a. [Final findings and cleanup](final-findings.md) is the current report. Independent assessment and Android ledger cleanup are complete with the explicit411 empty-envelope exception. Ready for server crosscheck; no launch readiness, owner acceptance or Phase1 group completion claimed. MAIN UI TOUCHED:none; product unchanged.
+
+**22 records:16 open/5 fixed-unverified/1 verified; total1P0/5P1/13P2/3P3; open1P0/5P1/9P2/1P3.** Sole Android P0 PS-STORE-ANDROID-410 is the closed-test production-eligibility prerequisite. Owner confirms no Play/ASC app records by choice; registration, Console facts and closed testing are **at seal (owner registers)**, not a code defect or permission to create records now.405/419/420 wording updated accordingly;411 remains open. Other states unchanged.
+
+Portal closure receipt#1107, supporting source7e7875fb41911d2672e94d4f5c3798da394a8861: both reports restored then resolved_no_action, audited. Android native Confirm Unsend336 once02:33:38.539Z; reopened thread2 at02:33:58.420Z shows335/336/338 absent and no own tagged text. Peer337 untouched. Four original row hashes unchanged; only existing empty411 envelope refreshed, five drafts/zero actions/mutations. Session/push/CSRF unchanged; generated file absent; font1.0/accessibilityoff. Final launcher/no keyboard/lock/forwards. Complete balance/provenance in social-ledger.md and evidence/cleanup/.
+
+Previous source/test/runtime boundaries carry: authenticated web skipped per182, TalkBack deferred,414 fresh badge/background delivery unverified,406 posting refused,16KB x86_64 startup only. L1 is assembled but not applied; owner variables and benign phone proof move to final combined release. R-007/R-036 still need server/coordinator mapping. Android next awaits crosscheck-ios on the iMac findings; no repeat audit/phone action requested. All checkpoint text below is historical and superseded where it conflicts.
+
+Final delta validation: cleanup/verify.mjs passes22-record schema/counts, one native unsend/reopen absence, original-four-row preservation, both attributed portal closures, fresh settings/file checks, unchanged product and3 deployment guards/activationAllowed=false.18-file bounded credential-pattern scan0hits; diff checks pass. No unchanged functional suite rerun.
 
 **Current checkpoint8 — ready for findings after portal cleanup.** Continued fetched#1095/77b3c22183a1df42cfa355ecf2a66a5f7cb544f3; execution android-mvsvwy9o-0cv9h. Independent audit work is complete within the owner-directed scope/limits. Register22: **16 open,5 fixed-unverified,1 verified**; total1P0/5P1/13P2/3P3, open subset1P0/5P1/9P2/1P3. New414–421 reconcile legacy IDs and carried implementation/review; they are not eight new regressions. No product fixes. MAIN UI TOUCHED:none.
 

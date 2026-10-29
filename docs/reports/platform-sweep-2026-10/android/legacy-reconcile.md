@@ -1,5 +1,7 @@
 # Legacy-ID reconciliation — checkpoint5
 
+Final checkpoint9: Android findings and ledger are ready for crosscheck; final-findings.md is authoritative. A final read of fetched server51078fa74650f85139d032b0fdadf02d5869d7ad still has no superseding rows for R-007/R-036; retain these for server/coordinator reconciliation. Existing58 mappings and narrow carried states remain unchanged. R-018/419 Console acceptance is now explicitly at seal (owner registers), not an absent app-record defect. No peer finding is closed by Android here.
+
 ## Final Phase1 disposition, checkpoint8
 
 The current machine-readable map is [legacy-map.json](evidence/final-checks/legacy-map.json):58 old IDs, exact source pins and explicit dispositions. [Final audit readiness](final-audit-readiness.md) and findings414–421 supersede older unresolved wording below: F-WA7a→414 fixed-unverified; Reader About label→415 fixed-unverified; R-005 retired fallback→416 fixed-unverified; R-020 native association/packaging→417 fixed-unverified; R-021 native PKCE→418 fixed-unverified; R-018 Console deletion URL→419 open; R-023 native-vitals/JS-intake→420 open; FILTER-01/CP-UX-IOS-FILTER-01→421 verified only within its reviewed geometry scope. F-WA7b→412 open remains reproduced. No product fixes this turn.

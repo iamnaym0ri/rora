@@ -1,5 +1,24 @@
 # Android SWEEP-SOCIAL ledger
 
+## Final balance — checkpoint9
+
+Execution android-mvswxfep-zgyf1. Android content/settings reversals complete; **one disclosed bookkeeping exception remains:411 empty composer envelope**. Reports are closed; their audit/state history is intentionally preserved. Peer337 belongs to the iMac ledger. Historical open/pending statements below are superseded by this balance and final-findings.md.
+
+| Android action | Final state and proof |
+|---|---|
+|Refused Reader create/tagged draft|No published ID; draft discarded, original four rows restored. evidence/flows/preservation-after-draft-cleanup.json and prior source/fixture refusal406 carry|
+|Own335 send/edit|Unsent in checkpoint4; absent on reopen then and again in final thread2 read|
+|Own336 portal report target|After both server closures, one native Confirm Unsend02:33:38.539Z on29October; immediately absent, then native Back/reopen absence02:33:58.420Z. evidence/cleanup/phone-actions.jsonl and336-reopened-absent.png|
+|Own338 benign media|Unsent/reopened absent in checkpoint6; final read confirms absent. Exact generated Download file absent in fresh read-only check|
+|Android report6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 on28/337|Server restored visible/clean then resolved_no_action02:21:40.448Z. Evidence attributed to7e7875fb and#1107; no resubmission|
+|Peer report7b819c68-2ede-4e19-b566-132a852236f9 on30/336|Server restored then resolved_no_action02:21:37.649Z; prerequisite to Android336 reversal, not an Android-authored report|
+|Font/accessibility test|Fresh read confirms font1.0, enabled services null/accessibility_enabled0; prior restoration carries, TalkBack deferred|
+|Empty draft:message:main:2|**411 open exception.** Prior UI type/delete/back did not remove it; final text/reply/files empty, selection0/gifHintfalse. Never mutated storage|
+
+Server receipt provenance:7e7875fb41911d2672e94d4f5c3798da394a8861, evidence/portal/portal-action-pass-output.json and evidence/catalog/portal-pass-postcheck-results.json. Each report has content_soft_hidden/content_restored/report_resolved audit entries, restored visibility/clean decision, and a retained spam reason. No appeal existed or was exercised. Android's evidence/cleanup/portal-closure-receipt.json records exact input SHA256s; Android made no production SQL calls.
+
+Own phone lock02:32:18.822–02:34:03.131Z, account30/s2-ux2r freshly verified. Ledger delta: **one reversal (336), zero new content/reports/relationships/settings**. Four original full-row hashes unchanged from this turn's before read and the earlier same-method social baseline. Only existing empty411 envelope refreshed; five total drafts/zero actions/mutations, matching final journal/mirror f84072107dbc5c69a2e615dbdee2c1b13ad4abac3dcd8a053f0e482a11f5f07d. Session/push/CSRF and push storage unchanged. Whole-batch journal byte equality or four total rows is not claimed. Final launcher/no keyboard/lock/forwards; no A16 install, account or network change. Ordinary visit/read/notification/moderation history remains. No Android-owned cleanup action remains beyond the explicit411 UI exception.
+
 ## Checkpoint8: independent audit finished; portal cleanup gate unchanged
 
 2026-10-29 own primary lock01:52:47–01:54:22Z and cleanup lock01:54:43–01:54:46Z. Account30/thread2 already unread0. Native opening produced the ordinary read POST200 then unread-summary GET200/direct0/lookInto0. No new text/message/reaction/report/block/join/media/setting or relationship mutation. Existing336/337 still present. Background OS notification metadata read only; no new push or peer event manufactured. Ordinary read/activity effects are not erased.
