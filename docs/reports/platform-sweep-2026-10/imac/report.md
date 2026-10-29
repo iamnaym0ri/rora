@@ -1,6 +1,16 @@
 # PLATFORM-SWEEP — iMac report
 
-**Current: narrow correction to server ios-review#1157.**
+**Current: Round 2 server delta review, changes required on bd51af75 (#1189).**
+[server-review-bd51af75.md](server-review-bd51af75.md) accepts the #1168
+corrections and records remaining profile bypasses (011), media authorization
+races and reveal state (010), recovery progress/failure isolation (002), and
+the age-signal revocation correlation contract (031). Candidate focused checks
+179/179 pass; six reviewer fixtures reproduce the new issues. No phone,
+production or product change. Own findings/ledger unchanged. Native source
+6e4f6c57 passed server review#1167; L1 carry is published#1181. Those supersede
+the historical pending-review/duplicate-edge text below.
+
+**Historical native correction to server ios-review#1157.**
 [native-r2-701-correction.md](native-r2-701-correction.md) records the requested
 SearchHistory declaration and ProductInteraction personalization purpose, with
 a rebuilt14-type aggregate. PS-PRIV-IOS-701 stays fixed-unverified pending

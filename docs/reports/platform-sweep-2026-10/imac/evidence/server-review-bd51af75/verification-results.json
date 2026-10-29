@@ -1,0 +1,43 @@
+{
+  "source": "bd51af75259bda440e1f469b8e3637b13f1587bf",
+  "base": "fa6070fd54abb53035a4897f15cab73fd41d68a0",
+  "verdict": "changes-required",
+  "candidate": {
+    "vitest": {
+      "files": 8,
+      "passed": 161
+    },
+    "nodeMedia": {
+      "passed": 18
+    }
+  },
+  "reviewer": {
+    "vitestReproductions": 3,
+    "nodeMediaReproductions": 2,
+    "canonicalChannelProfileReproduction": 1,
+    "ageSchemaProbe": "base accepted; installId rejected"
+  },
+  "acceptedPriorCorrections": [
+    "011-A forward and staged sends",
+    "011-B receipt probes",
+    "011-C opaque term ids",
+    "012-A live portal clock",
+    "011/012 open states",
+    "migration06 sensitivity label"
+  ],
+  "requestedCanonicalStates": {
+    "PS-SAFE-API-011": "open",
+    "PS-SAFE-API-012": "open",
+    "PS-SAFE-API-010": "open",
+    "PS-SAFE-API-002": "open",
+    "PS-AGE-API-031": "open",
+    "PS-AGE-API-903": "open"
+  },
+  "setupCorrections": [
+    "Initial snapshot dependency symlink absent; pointed to existing prior-review dependencies, no install.",
+    "Node reviewer tests registered ahead of async module initialization; moved after setup.",
+    "Recipe compatibility mock missing transitive exports; retain actual exports and replace only the isolated compatibility call."
+  ],
+  "phoneProductionBuildInstall": false,
+  "skillsUsed": []
+}

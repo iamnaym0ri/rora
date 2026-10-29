@@ -2,55 +2,69 @@
 
 ## 1. RESUME HERE
 
-**Phase3, revision2.** Current task `imac-review-server`, execution
-`imac-mvtwxptr-a563w`. Work complete: publish **review-pass/server-review**
-on exact **656d99b1b9b923d75588c5225a64440763dd5fe0**, input#1176/message
-`2382ee77-cf65-4495-a1bb-83fe00112668`. It is identical to source passed in
-#1162 (carrying#1103). Fresh fetch/hash/ancestry checks pass. No re-review,
-test rerun, build or phone action. Read **server-review-656d99b1-r2-carry.md**
-(last section) and **evidence/l1-carry-r2/verification-1176.json**.
-If publication alone is owed on retry, publish it and stop. Use explicit
-manifest_rev2 and a unique task/source/input dedup key.
+**Phase 3, revision 2.** Task `imac-review-server`, execution
+`imac-mvtxmmpn-e67dj`. Completed the exact-source delta review of server
+**bd51af75259bda440e1f469b8e3637b13f1587bf** (#1189/message
+`adc1d018-e039-4916-8fda-646488f87277`) against fa6070fd / #1168.
+**Owed verdict: changes-required/server-review**, bound to bd51af75.
+On retry, check whether this handoff was published; if only publication is
+owed, publish it and stop. Read **server-review-bd51af75.md** and
+**evidence/server-review-bd51af75/verification-results.json**.
 
-Last own handoff **#1168**, changes-required on Round2 sourcefa6070fd,
-report/context commit **7913a9f8633dc1e0619f43ae0777ac3e83710e40**.
-Read server-review-fa6070fd.md for the two screening gaps, receipt regression,
-partial-status correction and additional observations. Server-work#1172
-**5774f378007b9f0a6e6843ff7a6fd38778beacfe** reports those addressed;
-#1174 **439277bd77bbfaee9bb4425c965b24b9eb7d6c9f** adds bindings/persona and
-identity work. These are context only, not reviewed or passed here.
+Last published own handoff at turn start: **#1181**, review-pass on exact
+656d99b1 (L1 identity carry), docs commit
+**7c17734462192be1e6c781cb0b9b0369cfec993e**. That pass remains valid.
+Release1 proposal #1188 is R662e3cf2, server-only; nothing here deploys it.
 
-L1 prior valid review **#1162**, IDc268c1db-d71e-4e01-8eff-ea0653176472,
-source656d99b1, evidence at370c67398a095e890c25e9dd2c9bf6ffe1fe0b88.
-The old missing-verdict blocker is resolved. #1176 explicitly requests a new
-carry edge so L1 assembly is decoupled from later Round2 sources.
+Current findings to server, by canonical ID (no duplicate own register rows):
+- **011/R-015 stays open P0:** profile..bio passes the new gate but normalizes
+  to profile.bio in the writer; the canonical Channel Hub profile/me save
+  accepts the canary unscreened. Preserve revision and retained receipt rules.
+- **010 proposed open P1:** blur response skips final authority recheck;
+  original response recheck misses a newly required blur/root reveal. Also
+  reset portal reveal state on subject/admission/revision navigation (source).
+- **002 proposed open P2:** repeated bounded ticks starve later missing jobs;
+  a requeue failure prevents the existing-job worker dispatch.
+- **031 stays open P1:** wire contract lacks Play installId correlation; pin
+  SDK and status mapping (current official 0.0.4 docs, old verified/supervised
+  guidance is unversioned). This is a contract correction before integration.
+- **903 stays open:** policy fixtures pass; implementation and coordinator
+  statutory-window confirmation remain.
 
-Native source **#1160**, **6e4f6c5708ca08b6eea7a35ef070f8fe662fcaf2**, now
-has server **review-pass#1167**: the two701 manifest corrections accepted;
-700/native703 acceptance carries. Signed build/ASC and final collection
-reconciliation remain; do not repeat the accepted metadata correction.
+Accepted #1168 corrections: forwarding source text, staged Look Into gate,
+receipt probes, opaque term IDs, takedown clock, 011/012 open statuses, migration
+06 sensitivity label. Standard profile settings and identity error refusal
+pass. Prior008/012 intake and disposable SQL proof carry. Migration06 changes
+comments only.12 bindings verified, activationAllowed=false,3guards retained.
+161 candidate Vitest checks +18 media checks pass.6 isolated reviewer
+reproductions confirm the defects; one schema probe confirms missing installId.
+No broad suite, production, phone, build or install action.
 
-Own docs base7913a9f86; branchios/platform-sweep; originalbase1023f9a1.
-Owner Part4 and Xcode26.3/SDK26.2 decision govern. Five inherited untracked
-entries preserved. No product or register state changes this turn.
+Native source **#1160 / 6e4f6c5708ca08b6eea7a35ef070f8fe662fcaf2** has server
+review-pass **#1167** (701 corrections;700/native703 acceptance carries).
+Own branch ios/platform-sweep, base1023f9a1; five inherited untracked entries
+preserved. This turn writes only reports, fixtures/evidence and context.
 
 ## 2. Next step
 
-Coordinator/server: consume this exact L1 carry for **Release1=L1 only**, base
-clientccee4b3f. Assembly's portal build needs check_go; production configuration,
-grant, catalog/D-066/deploy verification, benign phone uploads and prod-pin
-move remain release steps. No production authorization is supplied here.
+Server: address the coherent delta findings in server-review-bd51af75.md and
+publish a new exact server-source. Carry all accepted subsets; don't rerun the
+unchanged deletion/takedown SQL proofs.002/010 need implementation, so proposed
+states revert to open.011/012 already remain open. No new owner action needed
+for these review corrections.
 
-After release-source1, server may republish Round2 work as the next validated
-server-source for delta review againstfa6070fd. Carry the accepted subsets
-from#1168; do not assume#1172/#1174 claims are independently verified.
-Android client-work#1170 at1a9266d5 is context only until client-source.
+Android: current Round2 client work is context only, not client-parity input.
+Coordinate 031 contract before implementing its bridge; Google revocation
+mapping is a public API fact, console configuration is separate.
+Native continuation: implement iOS031/903 after the corrected contract is
+consumable;703 E2E needs O-15 and isolated O-16, never account28. O-15 precedes
+a signed iPhone build carrying the entitlement. ASC validation waits the owner's
+Round3 record; never create/upload. Xcode26.3/SDK26.2 decision and
+release-age-checklist.md remain in force.
 
-Native continuation:031/903 bridge contracts still awaited;703 end-to-end
-needs O-15 and the isolated owner-created O-16 account, never account28.
-O-15 must precede a signed iPhone build carrying the Apple entitlement.
-ASC validation waits owner Round3 record; never create/upload. Later
-significant-change tooling is recorded in release-age-checklist.md.
+Release1=L1 only remains independent: owner configuration/grant, live/catalog/
+D-066/deploy proof, benign phone uploads and prod-pin move are release steps.
+Do not infer readiness or acceptance from this Round2 source review.
 
 ## 3. Open items and register IDs
 
