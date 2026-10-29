@@ -1,0 +1,20 @@
+{
+  "method": "native swipe and exact Remove mr.jj tap; all other recent-search rows retained by hash",
+  "before": {
+    "at": "2026-10-29T02:40:59.714Z",
+    "count": 9,
+    "ownCount": 1,
+    "retainedCount": 8,
+    "retainedHash": "c55f3d42b15f1b08138ac207bc016f104fa66b3dc66720a20e50bdc0f97cc081",
+    "allHash": "aa71c04fbdc84831fd99f0f65ca4f07700b371f4b59f63fd3162693e8280637d"
+  },
+  "after": {
+    "at": "2026-10-29T02:41:05.386Z",
+    "count": 8,
+    "ownCount": 0,
+    "retainedCount": 8,
+    "retainedHash": "c55f3d42b15f1b08138ac207bc016f104fa66b3dc66720a20e50bdc0f97cc081",
+    "allHash": "c55f3d42b15f1b08138ac207bc016f104fa66b3dc66720a20e50bdc0f97cc081"
+  },
+  "finalPath": "/main/feed"
+}

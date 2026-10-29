@@ -302,5 +302,25 @@
     "supersedes": [],
     "proposed_fix": "Owner reconcile existing app record/bundle/team and signed-in Xcode account access; resume Validate App on the existing archive, record result and certificate/profile. Do not create another record or upload to bypass the prompt.",
     "owner_decision_needed": true
+  },
+  {
+    "id": "PS-UX-IOS-716",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Block/Restrict confirmation renders below the iPhone viewport and leaves the profile inert",
+    "criterion": "WCAG 2.2 AA operability and Apple App Review 1.2 in-app blocking, pinned 2026-10-28; PLATFORM-SWEEP r1 Workstream B core report/block flow",
+    "severity": "P1",
+    "evidence": [
+      "I/installed: docs/reports/platform-sweep-2026-10/imac/evidence/journeys-retry/block-walk.json at2026-10-29T02:27:51.476Z; account28 views owner30 on clientccee4b3f / ZIP527312c1. Native More profile actions -> Block opens dialog at y924.09375 on414x896; Cancel at1626.140625; final Block at1578.484375, never submitted.",
+      "C/source: rora-frontend/src/main/moderation/UserModerationProvider.jsx:79, main/mobile/MobileOverlayPrimitives.jsx:17, main/main.css:1529 and main.jsx:83 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: provider renders modal outside phone shell; committed-anchor lookup falls back inline while positioning styles require phone-shell ancestry.",
+      "C/cleanup: evidence/journeys-retry/block-cleanup.json; Inspector-dispatched Escape only closes the transient overlay through the existing handler, not native-dismissal proof. Afterwards native navigation succeeds.",
+      "Peer: Android #1095/77b3c221 reports the same host/sheet defect as PS-UX-ANDROID-413. Independent iPhone reproduction is duplicate evidence for that canonical shared-client finding."
+    ],
+    "status": "duplicate",
+    "supersedes": [
+      "PS-UX-ANDROID-413"
+    ],
+    "proposed_fix": "Android single writer fixes canonical PS-UX-ANDROID-413 after triage: give provider-owned moderation sheets an appropriate phone host/style boundary; preserve focus, inert, cancellation and authorization. Recheck accessible Cancel and final block/restrict controls on both phones without changing existing owner relationships.",
+    "owner_decision_needed": false
   }
 ]

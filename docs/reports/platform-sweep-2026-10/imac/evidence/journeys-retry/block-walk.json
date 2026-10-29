@@ -1,0 +1,126 @@
+{
+  "at": "2026-10-29T02:27:51.476Z",
+  "path": "/profile/mr.jj",
+  "viewport": {
+    "w": 414,
+    "h": 896
+  },
+  "outer": 0,
+  "dialogs": [
+    {
+      "label": null,
+      "rect": {
+        "x": 0,
+        "y": 924.09375,
+        "width": 414,
+        "height": 791.703125,
+        "top": 924.09375,
+        "right": 414,
+        "bottom": 1715.796875,
+        "left": 0
+      },
+      "position": "static",
+      "buttons": [
+        {
+          "label": "Close overlay",
+          "text": "",
+          "rect": {
+            "x": 0,
+            "y": 928,
+            "width": 82.375,
+            "height": 24.1875,
+            "top": 928,
+            "right": 82.375,
+            "bottom": 952.1875,
+            "left": 0
+          }
+        },
+        {
+          "label": "Close",
+          "text": "",
+          "rect": {
+            "x": 0,
+            "y": 1052,
+            "width": 57.375,
+            "height": 43.1875,
+            "top": 1052,
+            "right": 57.375,
+            "bottom": 1095.1875,
+            "left": 0
+          }
+        },
+        {
+          "label": "Close",
+          "text": "",
+          "rect": {
+            "x": 363,
+            "y": 1114.1875,
+            "width": 30,
+            "height": 30,
+            "top": 1114.1875,
+            "right": 393,
+            "bottom": 1144.1875,
+            "left": 363
+          }
+        },
+        {
+          "label": null,
+          "text": "BlockCut them off completely",
+          "rect": {
+            "x": 21,
+            "y": 1194.234375,
+            "width": 372,
+            "height": 69.6875,
+            "top": 1194.234375,
+            "right": 393,
+            "bottom": 1263.921875,
+            "left": 21
+          }
+        },
+        {
+          "label": null,
+          "text": "RestrictQuieter. They never find out",
+          "rect": {
+            "x": 21,
+            "y": 1271.921875,
+            "width": 372,
+            "height": 69.6875,
+            "top": 1271.921875,
+            "right": 393,
+            "bottom": 1341.609375,
+            "left": 21
+          }
+        },
+        {
+          "label": null,
+          "text": "Cancel",
+          "rect": {
+            "x": 21,
+            "y": 1626.140625,
+            "width": 372,
+            "height": 39.65625,
+            "top": 1626.140625,
+            "right": 393,
+            "bottom": 1665.796875,
+            "left": 21
+          }
+        },
+        {
+          "label": null,
+          "text": "Block hack3r",
+          "rect": {
+            "x": 21,
+            "y": 1578.484375,
+            "width": 372,
+            "height": 39.65625,
+            "top": 1578.484375,
+            "right": 393,
+            "bottom": 1618.140625,
+            "left": 21
+          }
+        }
+      ]
+    }
+  ],
+  "visibleErrors": []
+}

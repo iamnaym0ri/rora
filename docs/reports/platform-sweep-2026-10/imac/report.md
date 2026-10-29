@@ -1,6 +1,26 @@
 # PLATFORM-SWEEP — iMac report
 
-Latest checkpoint: **imac-review-server**, execution `imac-mvswiesv-ppomo`.
+Latest audit checkpoint: **imac-audit-continue**, execution
+`imac-mvsvinp9-rbenw.a2`, retry after#1101. The XCTest prerequisite is resolved.
+[Retry journey report](journey-audit.md) records native profile edit/cancel,
+owner search, inaccessible Block/Restrict sheet, owned215 preview/member entry,
+CP composer entry, iOS media menu cancellation and return to Feed.
+**PS-UX-IOS-716 P1/duplicate** supplies iPhone evidence for shared-client
+PS-UX-ANDROID-413: dialog top924.09 on an896-point screen. No block submitted;
+Inspector Escape cleaned the transient overlay, explicitly not native proof.
+No new social action. Own337 and both test reports remain pending portal closure.
+
+Fresh152/152 installed assets matchccee4b3f / ZIP527312c1; account28, all7
+preservation fields exact,3 failed actions/1 empty draft/0 mutations, final
+Feed/BODY/0 dialogs.29 helper-recorded native taps;12 exact source files;
+JSON/AST/hash checks pass. Only own temporary search history entry removed,
+other8 entries preserved. WDA and both owned forwards stopped. No install or
+product change. PS-1.13 remains in_progress; this is **ios-audit**, not final
+findings. Upload/publish/edit/delete, remaining connected flows and simulator
+limits still need disposition; no per-setting CP expansion. Xcode715 unchanged.
+Skills: rora-iphone + README. MAIN UI TOUCHED:none.
+
+Prior review checkpoint: **imac-review-server**, execution `imac-mvswiesv-ppomo`.
 **Review pass** on656d99b1b9b923d75588c5225a64440763dd5fe0, delta from8a34c002.
 PS-SAFE-API-714 is now fixed-unverified: exact SQL suite28/28 on disposable
 PostgreSQL18.4; original counterexample refused with0 rows,39 malformed-envelope
@@ -74,7 +94,7 @@ cancelled (715); the older CLI attempt stopped at option validation. Details in
 
 ## Register / proposed states
 
-**16 findings:10 open (1P0/3P1/6P2),6 fixed-unverified (2P0/4P1).**
+**17 records:10 open (1P0/3P1/6P2),6 fixed-unverified (2P0/4P1),1 duplicate(P1).**
 No production verification or acceptance. Current PS-U.04 and PS-1.14 remain
 in_progress; prior PS-1.12/.13 audit state carries.
 
@@ -89,13 +109,14 @@ in_progress; prior PS-1.12/.13 audit state carries.
 | PS-SAFE-API-709–713 | Independent source/fixture delta passes; fixed-unverified pending release. |
 | PS-SAFE-API-714 | Fixed-unverified P1 at656d99b1: SQL NULL bypass refused by source and independent disposable proof; live release due. |
 | PS-STORE-IOS-715 | Open P1: Xcode proposes app-record creation; cancelled, owner reconciliation needed. |
+| PS-UX-IOS-716 | Duplicate P1: independent iPhone evidence for canonical Android413 Block/Restrict host failure; no fix. |
 
 Server-attributed PS-DEL-API-008P0/SR-PURGE-COPYREVIEW-01 and
 PS-SAFE-API-011P1/R-015 **partial filtering** carry at490ff2e1. These are not
 new iMac database reads or duplicate findings. Prior L1 server043/044 now source-reviewed at8a34c002; proposed fixed-unverified
 by attribution. Legacy non-L1 IDs unchanged; no live closure claimed.
 
-## Evidence and preservation
+## Prior privacy checkpoint evidence and preservation
 
 Sweep base1023f9a1f3dbc62a0d32963a267a15183f731a7f; fetched/validated prior
 ios-audit and start HEAD30b013374c4e6c2f7ca55d0b55d884229525cf58.
@@ -135,7 +156,8 @@ and crosschecks. VoiceOver stays owner-deferred. Ordinary fixes await fix-plan;
 no full Phase1 completion, P2/both-phone proof or owner acceptance is claimed.
 
 MAIN UI TOUCHED:none. Only iMac reports/evidence changed; guards/legal/product
-untouched; five inherited untracked entries preserved. Skills used: none this
-turn (source/plist review, existing fixtures, Xcode CLI). Prior phone work used
+untouched; five inherited untracked entries preserved. Skills: latest retry used
+rora-iphone/README; the earlier privacy checkpoint used source/plist review,
+existing fixtures and Xcode CLI. Prior phone work also used
 [rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md). No subagents. Fresh-session entry:
 [context.md](context.md) at this report commit.

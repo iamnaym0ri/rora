@@ -75,3 +75,31 @@ by this execution. Owner completes the prompt on-device before another flow pass
 Zero phone/social actions. Server#1100 explicitly keeps both test reports for
 the separate portal pass; no closure receipt. Preserve337 and do not repeat
 report336 or send337. Phone automation prerequisite#1101 remains unresolved.
+
+## Retry checkpoint imac-mvsvinp9-rbenw.a2
+
+XCTest prerequisite resolved. Fresh installed account28/clientccee4b3f audit,
+29 helper-recorded native taps. **Zero new social mutations:** no DM/report,
+follow, block/restrict, profile save, post, media upload, edit or delete submit.
+Opening Block on owner30 reproduced the below-screen dialog; no final action.
+Inspector Escape dismissed only that transient overlay. This cleanup is not
+native touch proof. No other account selected and no thread2 entry this attempt.
+
+Normal existing-member Enter215 emitted two app entry POST200s; runtime/works
+reads200. Navigation also emits ordinary presence/subscription activity, so this
+is not a claim of no server writes whatsoever. The media-menu walk selected0
+files and published0 works; its empty editor closed through native Back to CP.
+No CP setting changed. The hub's single read retry is not a recovery mutation.
+
+Local-only cleanup: new owner query mr.jj was removed through native swipe and
+exact Delete; retained8 search entries have identical before/after hash. Existing
+anShow history retained. Search fields closed empty. No journal storage edited.
+Final preservation in evidence/journeys-retry/verification.json: all7 fields
+match,3 failed rows exact,1 existing empty draft,0 mutations; durable hash equals
+352d81597ffac87d1e0e60c0bbe32ab6988aa13f5c620d59c21b3746bad63bd0.
+Feed/BODY/0 dialogs, WDA/forwards stopped. No install or OS/network/account change.
+
+Combined inputs through#1105 contain no closure for either report. Keep337;
+7b819c68-2ede-4e19-b566-132a852236f9 (28 reporting30/336) and
+6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 (30 reporting28/337) still need the server
+portal pass/closure before iMac reverses its own337. Do not re-report/re-send.
