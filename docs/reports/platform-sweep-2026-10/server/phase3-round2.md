@@ -623,3 +623,45 @@ Google Play Age Signals **0.0.4** (`com.google.android.play:age-signals:0.0.4`),
   - **migration 08** (prerequisite read: the function is absent; after: `pg_proc` attributes, EXECUTE grants, and a service_role call);
   - **migration 07's new sha**;
   - the **portal dist** rebuild now also carries the reveal scope.
+
+## 13. §9.3, second part (b): the restricted state binds; Play revocations; android's freeze refresh
+
+Published as **server-work**: server-source `65d3093d` (#1201) is under the iMac's review. This joins the next server-source.
+
+### 13.1 PS-AGE-API-031: a restricted status holds the account
+
+| Part | What |
+|---|---|
+| Migration 09 | `PLATFORM_SWEEP_2026-10-29_09_store_age_hold_reasons.sql` (sha256 `221ee772cc7a913a81f0511687980b7666b066439c889f4d115aa7bba9849264`). **SENSITIVE (listed separately):** it widens the reasons the legal eligibility hold accepts.<br>- `hold_account_eligibility_v1` gains `store_signal_under_16` and `store_consent_revoked`. The five birthday reasons, the sticky `confirmed_*` rule and the grants are unchanged.<br>- Closure still needs an operator's `confirmed_*` finding; lifting is still the operator's review (`review_account_birthday_v1/v2`).<br>- The live definition is patched in place, and the patch refuses unless the exact five-reason list occurs once (drift guard). Re-running it is a no-op. No row is written. |
+| Rollback | `…09_store_age_hold_reasons.rollback.sql` (sha256 `f344992aec791086506801b8f16343357bbc8f04ebd3e62faa9904faa0d93ef7`). It refuses while any account is held for a store reason; otherwise it restores the exact original definition. |
+| Live read | Read-only (`evidence/catalog/r031-hold-reasons.mjs`; names, hashes and counts only):<br>- one definition (`pg_get_functiondef` sha256 `366d273f…`) whose reason list equals the repo's, occurring once;<br>- no CHECK on `rora.eligibility_review_reason`;<br>- readers: `close_confirmed_underage_account_v1` (requires `confirmed_*`) and `review_account_birthday_v1/v2` (clear the hold);<br>- 0 accounts held;<br>- EXECUTE for service_role only. |
+| Binding | `recordAgeSignal`: when the effective status is `restricted`, the account is held through that function. Reasons:<br>- `store_signal_under_16`;<br>- `store_consent_revoked`;<br>- `self_declared_under_16` when the birthday decides.<br>`requireAuth`, the session guard and push eligibility already enforce the hold. A hold that fails answers **503 `age_hold_unavailable`**: the signal is stored, and the app re-sends at launch, so it is never a false success. A later signal never lifts a hold. The sign-up path stores through the same function, so a revoked signal at sign-up holds the new account; a failed store there is logged, and the app re-sends. |
+| Play revocations | `applyPlayRevocations(installIds)`:<br>- correlates through `installAccountsForRevocation`, marks the matched Android signals `consent_status = revoked`, and holds each account `store_consent_revoked`;<br>- returns counts only (`submitted`, `matched`, `held`), never ids;<br>- if any hold fails, the run fails with the counts (idempotent re-run).<br>The operator's CSV import route and portal screen are next; the console access is O-15. |
+
+**Proof:**
+- `node tests/storeAgeHoldReasons.pgproof.mjs` **8/8** on postgres:17, applied to the repo's original function through service_role:
+  - before 09, the store reasons are refused;
+  - after 09, both store reasons hold (flag, reason, reference) and nothing else moves;
+  - the birthday reasons still work, and an unknown reason is refused;
+  - `confirmed_under_16` stays sticky and `confirmed_under_13` overrides;
+  - anon and authenticated are denied; SECURITY DEFINER and `search_path` are unchanged;
+  - a re-run is a no-op, and a drifted definition is refused;
+  - the rollback refuses while a store hold exists, then restores the exact original definition with rows untouched.
+- `vitest`: `ageSignalService` 16/16 (4 new: which reasons hold and which don't, the birthday-decides reason, the hold failure 503, revocations with counts only and a partial failure), `minorSignalsContracts` 22/22, `signupBirthday` 15/15.
+- **Whole suite:** 3120 pass, the same 7 inherited failures. `checkLegalRelease`: the 4 inherited issues only, no backend mismatch. `activationAllowed=false`.
+
+**Release 2 entry for migration 09:**
+- **Before:** re-read the live definition. Its five-reason list must occur exactly once; the migration refuses otherwise.
+- **After:** `pg_get_functiondef` contains the seven-reason list, EXECUTE for service_role only, and `prosecdef` true.
+- **Runtime check:** none on a real account (holding one is a write). The service_role call is proven on the disposable database only.
+
+### 13.2 Android's freeze request (#1199)
+
+The server-owned Command Panel freeze: `embedded.resources.http.viaImportedHelper` gains `externalHttp` and `openResourceUrl`. This is android's PS-SEC-WEB-402 resource-URL guard (`0dd24a76`): links are validated at creation and again at navigation (http/https only, no credentials). It is a client-side check that adds no request.
+- **How:** read from a throwaway regeneration of this backend-logic plus android `51f07743`, and applied structurally. The regeneration otherwise moved only informational line numbers (127 `line`, 207 `verseNavLine`), which were not applied. Logged in `tests/commandPanelFreeze/README.md` ("PLATFORM-SWEEP reconciliation 1").
+- **Combined tree:** freeze **9813/9813**, operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0); scanner contract 24/24.
+- **On the server branch alone:** a client older than `51f07743` fails by exactly this comparison. That is intended.
+
+**Next:**
+- the privileged CSV import route and portal screen for Play revocations (root-only, audited, counts only);
+- then 011 (term lists, hold path), 012 (hash index, alert retry), and the rest of §4/§5 in the KEEP MOVING order.
