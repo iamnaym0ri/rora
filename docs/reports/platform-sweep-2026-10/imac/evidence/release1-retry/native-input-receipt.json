@@ -1,0 +1,76 @@
+{
+  "rawPrivatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/native-events.jsonl",
+  "sha256": "d05e3a335b9c95694337a0dc524487c4192d907646901001da34cc400ab54b8a",
+  "events": {
+    "privateFreshScreen": 12,
+    "sha256": 12,
+    "locate": 12,
+    "target": 12,
+    "nativeActiveAppBeforeInput": 12,
+    "nativeTap": 12,
+    "nativeType": 1,
+    "nativeKeyboardDismiss": 1
+  },
+  "screens": [
+    {
+      "at": "2026-10-29T21:26:42.601267+00:00",
+      "sha256": "623c40ac210ee6387f97f23b9db2f391687ab9247f03253a847bef58b7946f66",
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/pre-tap-1793309202088865000.png"
+    },
+    {
+      "at": "2026-10-29T21:27:19.092223+00:00",
+      "sha256": "639ddcfbefa76ee32b0ab430f8937c9ca48d3baaa30384fd08b75761f9397939",
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/pre-tap-1793309238604215000.png"
+    },
+    {
+      "at": "2026-10-29T21:27:58.955318+00:00",
+      "sha256": "0fe39ae4dbddeceb7852096c131fd12e99a22a681e2da9bf6885e6a1d2330aa3",
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/pre-tap-1793309278412350000.png"
+    },
+    {
+      "at": "2026-10-29T21:28:28.005988+00:00",
+      "sha256": "95713890efadd0a9a9a1d7257f54db9f0ca55e241aaa19ac657163660c447ae7",
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/pre-tap-1793309307553813000.png"
+    },
+    {
+      "at": "2026-10-29T21:28:46.907927+00:00",
+      "sha256": "dea1f3f2af0507f26907bbada5fd76025caf739934fc8517f28b77e5de129f37",
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/pre-tap-1793309326468163000.png"
+    },
+    {
+      "at": "2026-10-29T21:28:52.999322+00:00",
+      "sha256": "3f6a9d957b93f9cc330e94f06f89ff3026480ded2196cef415b32c6a73f2cd3e",
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/pre-tap-1793309332573259000.png"
+    },
+    {
+      "at": "2026-10-29T21:29:22.336125+00:00",
+      "sha256": "8dfa0859c8f23ebe17db13cc0fd0301d33d134605a5f80533ef84763e2417203",
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/pre-tap-1793309361899630000.png"
+    },
+    {
+      "at": "2026-10-29T21:30:18.918189+00:00",
+      "sha256": "c71be9ada25213d03502765e4d715411152976164262e75bc3ec8957d7a484ec",
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/pre-tap-1793309418468521000.png"
+    },
+    {
+      "at": "2026-10-29T21:30:21.075072+00:00",
+      "sha256": "ae11095320e4fcebc7fc7503ebe354d1da52dc863fee1f2928d47fc4bc85a67a",
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/pre-tap-1793309420626986000.png"
+    },
+    {
+      "at": "2026-10-29T21:30:23.683822+00:00",
+      "sha256": "06f99ce6a7de0106cfb70a5f844489652baa1fb395f4ab52a926dd479233a2c3",
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/pre-tap-1793309423159888000.png"
+    },
+    {
+      "at": "2026-10-29T21:30:56.389236+00:00",
+      "sha256": "fd272504d4b890a2b39d7c4e53e24b4eb04845ac26fae7735d91c6f4969e7dd9",
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/pre-tap-1793309455892948000.png"
+    },
+    {
+      "at": "2026-10-29T21:31:04.597788+00:00",
+      "sha256": "f124c01a1d923217e079adea3b0054a3621f59ab7918c607deec3ac4f4d22b67",
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/pre-tap-1793309464118177000.png"
+    }
+  ]
+}

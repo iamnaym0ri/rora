@@ -244,3 +244,24 @@ account/settings change. Retry requires owner present for the on-device prompt.
 
 Report: release1-iphone-checkpoint.md; evidence/release1/blocked-checkpoint.json.
 The planned one benign upload and its reversal remain unperformed.
+
+
+## Release 1 retry — one refused benign upload, local cleanup complete
+
+R662e3cf2, ios-release imac-mvu1jig4-hdels attempt2. Account28; existing joined
+Aesthetic Verse; new draft only; visibility Only me. The owner's SWEEP-SOCIAL
+permission covers this action. No Main post or other-member interaction.
+
+| UTC 29Oct2026 | Action | Result / reversal |
+|---|---|---|
+|21:28:36.007|Typed `[sweep-test] iPhone Release 1 benign upload 20261029`; generated two-colour403-byte PNG placed through ordinary input boundary using Inspector setup|One new Aesthetic draft. Native caption/visibility; file setup is not picker proof.|
+|21:29:23.595|ONE native Post; POST /verses/aesthetic/posts/create|400 at21:29:24.820,ok=false; no uploadId/postId. App generic refusal. No resend.|
+|21:29:40.151|Passive health correlation|scans1,successRate0,matcher_error1,http_401. No success/publication claim.|
+|21:30:22.707|Native Close composer → Discard this exact test draft|New draft absent; prior717 and all original rows preserved. Local discard is not server rollback.|
+|21:30:52.350|Own persona1 posts GET|200,33posts,0matching captions; no matching rendered post. No DELETE needed or sent. Source says matcher errors drop bytes before staging; storage not independently queried.|
+|21:31:06.545 onward|Native return Feed and final preservation|Account28,2drafts/3oldfailed/0mutations; five recovery rows and durable/push hashes exact. WDA/forwards stopped,lockfree.|
+
+Evidence: release1-iphone-auth-failure.md and evidence/release1-retry/verification.json.
+Owner must resolve Shield authentication before one new authorized check.
+No new lasting content/draft residue observed. No change to historical717
+reconciliation or reports. No report,comment,like,follow,DM,call or video action.

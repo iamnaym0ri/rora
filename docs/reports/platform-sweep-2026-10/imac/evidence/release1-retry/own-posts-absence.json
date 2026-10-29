@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-29T21:30:52.350Z",
+  "method": "installed session read-only own Aesthetic profile posts",
+  "status": 200,
+  "keys": [
+    "ok",
+    "posts",
+    "total",
+    "privacy"
+  ],
+  "count": 33,
+  "tagged": [],
+  "renderedTagged": false
+}

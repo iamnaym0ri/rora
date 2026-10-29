@@ -1,0 +1,12 @@
+{
+  "account": 28,
+  "release": "662e3cf2f48468b657189c424bf9c95a12ab5f41",
+  "intent": "ONE native Post, benign two-colour PNG, private Aesthetic Verse post",
+  "before": {
+    "at": "2026-10-29T21:29:21.461Z",
+    "path": "/verse/aesthetics/compose",
+    "caption": "[sweep-test] iPhone Release 1 benign upload 20261029",
+    "visibility": "Only me",
+    "media": 1
+  }
+}

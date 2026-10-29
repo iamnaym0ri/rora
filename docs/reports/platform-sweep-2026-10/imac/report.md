@@ -262,3 +262,16 @@ No Rora build/install; no ios-installed verdict; no social action or residue.
 Owner on-device prerequisite and exact retry command are in
 [release1-iphone-checkpoint.md](release1-iphone-checkpoint.md).
 Skills:rora-iphone/README. MAIN UI TOUCHED:none.
+
+
+## Release 1 iPhone retry (29 Oct, R662e3cf2)
+
+The unchanged ordinary build was verified (152/152 assets,ZIP527312c1), with
+account28 preserved. One native benign Aesthetic private-post upload returned
+400; health recorded Shield http_401,scans1,successRate0,matcher_error1. No
+publication; no ios-installed receipt. New draft discarded natively, own posts
+GET200 showed0matches, original recovery records exact. Returned Feed;
+automation stopped. Owner/provider correction required;709–714 remain
+fixed-unverified and PS-3.11/.12/PS-U.04 in_progress. No product/Main UI change.
+Read release1-iphone-auth-failure.md, evidence/release1-retry/verification.json
+and context.md. The earlier XCTest blocker#1229 is cleared; do not repeat it.

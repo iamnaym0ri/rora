@@ -2,51 +2,56 @@
 
 ## 1. RESUME HERE
 
-**Phase 3, revision2. Task ios-release**, execution `imac-mvu1jig4-hdels`.
-Release1 R **662e3cf2f48468b657189c424bf9c95a12ab5f41** (#1188),
-deploy-verified#1226/message `57a73948-a4c7-4fc3-a131-6d454f452a74`;
-phones-available#1145. **Owed handoff: blocked**, bound toR, for the on-device
-XCTest Enable UI Automation passcode prerequisite. No ios-installed claim.
-On retry check whether this handoff was posted; otherwise publish it and stop.
-Read **release1-iphone-checkpoint.md**, **evidence/release1/blocked-checkpoint.json**.
+**Phase3 revision2, ios-release, imac-mvu1jig4-hdels attempt2.**
+ReleaseR **662e3cf2f48468b657189c424bf9c95a12ab5f41** (#1188),
+deploy-verified#1226/message57a73948-a4c7-4fc3-a131-6d454f452a74;
+phone terms#1145. **Owed handoff: blocked for Shield http_401**, bound toR.
+The previous XCTest blocker#1229 at584d4efb is CLEARED. This attempt is complete;
+on retry check the board for its handoff before doing anything.
+Read **release1-iphone-auth-failure.md**, **evidence/release1-retry/verification.json**.
 
-Last published own handoff at turn start: **#1220**, changes-required on
-7d5d944b3b9b56ff5f13778de2a03ded25214138; docs/context commit
-**b1546f8415d309aa99e6f169024a4e5ebf074da6**. That review is complete; do not repeat.
+ONE benign upload attempted from account28's existing Aesthetic membership,
+private Only me, caption `[sweep-test] iPhone Release 1 benign upload 20261029`.
+Native Post21:29:23.595Z → HTTP40021:29:24.820Z,ok=false,no upload/postID.
+Health before scans0/holds0;after scans1,successRate0,matcher_error1,
+lastErrorReasonhttp_401,ready/evidenceStoreready,lastSuccessAtnull. NOT verified.
+No resend. Test's new draft discarded natively. Own persona1 posts GET200,
+33rows,0matching captions. Source error branch drops bytes before staging;
+iMac did not query production storage. No server deletion was required/sent.
 
-This turn fetched R and verified all3 input hashes. R's full frontend tree
-matches ca86a9e1/ccee4b3f; native matches1023f9a1. Existing local ordinaryZIP
-rehash matches527312c1. No build/install is required. Passive /health200 at
-21:16:10.818Z: deployedShaR,knownContent holding/not_checked,scans0,holds0;
-no scan proof yet. Initial PythonHTTP403; ordinarycurlGET200.
+Fresh preserved account28;all152assets=ccee4b3f;ZIP527312c1 rehashed;
+Rclient/native source exact to installed. No build/install/store action.
+Original5recoveryrows and working/durable/push/entry hashes exact before/after:
+2drafts,3oldfailed,0mutations. Original717 draft retained untouched.
+Returned Feed/BODY/0dialogs;WDA/forwards stopped,lockfree.5inheriteduntracked
+entries preserved. No credentials read or environment/deployment change.
 
-Device connected/unlocked, but prestart WI returned no Rora page. Existing
-WDA test-without-building reached the XCTest passcode prerequisite in native
-DVT capture. No tap/typing/upload. Owned startup terminated; WDA/forwards
-stopped;lockfree. Fresh account28/drafts/failed/pending/asset proof unavailable.
-Social action delta0, no reversal needed. Five inherited untracked entries kept.
+Last own handoff confirmed at start:#1229 blocked for XCTest (now superseded).
+Last separate review:#1220 changes-required7d5d944b;docs b1546f84. Do not repeat.
 
 ## 2. Next step
 
-Owner: have iPhone unlocked on Rora Feed, preserving account28, and be present
-to complete XCTest Enable UI Automation ON DEVICE when the runner starts;
-then `admin retry imac imac-mvu1jig4-hdels`. Never send the passcode in text.
-This release task permits no progress handoff, so blocked is the required type.
-Skill rora-iphone explicitly requires stopping at an OS passcode/trust prompt.
+Owner: verify Arachnid Shield API credentials/account access; correct
+ARACHNID_SHIELD_USERNAME/PASSWORD if necessary through an owner-granted operator
+session. Any reload uses the guarded SHA method and server verification;
+never dashboard Deploy. No secret in chat. After correction, authorize one new
+benign check and `admin retry imac imac-mvu1jig4-hdels`.
+Exact cause of401 beyond authentication failure is UNKNOWN(owner supplies).
+No source edit is authorized here; server investigates code if needed.
 
-Retry: fresh preservation/assets; one benign generated-image upload with
-[sweep-test] caption on an existing test surface; prove publication; read actual
-knownContent before/after; remove test upload and prove reversal; return Feed;
-stop WDA; publish ios-installed bound toR with current unchanged artifact hash.
-No rebuild/install/store action. No old337 retry,717 draft erase/reupload,
-account switch or network change. #1224's ca58256e reconciliation is context only.
+This task only permits installed or blocked. Publish blocked; no ios-installed
+receipt because successful upload,publication,and zero-hold criteria failed.
+After actual new owner input, fresh preservation,read actual health baselines
+and perform only the authorized new attempt. Never blindly rerun publish-once.py;
+its existing marker deliberately refuses repetition. No prior upload ID exists.
+Do not repeat old337cleanup,717reupload or the cleared XCTest prerequisite.
 
 Separate Round2 review#1220:031 A importer revision race,031 C durable protection
 through legal recovery,903 D registration-bound zone validity remain corrections.
 B and prior accepted subsets carry.187candidate+30disposable checks passed;
 5reviewer reproductions proved defects. Server addresses these independently.
-Native continuation still needs corrected031/903;703 E2E needs O-15 and isolated
-O-16, never28. ASC waits owner Round3 record; Xcode26.3/SDK26.2 only.
+Native continuation needs corrected031/903;703 E2E needs O-15 and isolatedO-16,
+never28. ASC waits owner Round3 record;Xcode26.3/SDK26.2 only.
 
 ## 3. Open items and register IDs
 
@@ -75,17 +80,14 @@ cross-check and unrelated source/fixture passes carry.
 
 ## 4. Phone, preservation, build and ledger
 
-**This turn: release1 stopped at XCTest Enable UI Automation.** Prestart
-Web Inspector returned no Rora page, so no fresh account/draft/asset proof.
-Native DVT capture showed the owner passcode prerequisite; no taps/typing.
-Owned startup terminated; WDA/forwards stopped and lockfree. No Rora build,
-install, upload, account/network/settings change or social action.
-Read release1-iphone-checkpoint.md and evidence/release1/blocked-checkpoint.json.
-Last completed preservation receipt remains
-2026-10-29 04:35:59.815Z: account28;152assets=ccee4b3f; ordinary ZIP
+**This turn: release1 upload failed with Shield http_401; cleanup complete.**
+Fresh21:31Z account28,152assets=ccee4b3f,all recovery/push hashes exact.
+New Aesthetic draft discarded; no published post/returnedID, no DELETE or resend.
+Read release1-iphone-auth-failure.md and evidence/release1-retry/verification.json.
+Current ordinary ZIP
 `527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a`.
-Phone left on Feed shell/BODY/0dialogs, captured while loading; WDA/forwards
-stopped and lockfree then. A future flow/install needs its own fresh read.
+Phone returned to Feed/BODY/0dialogs; WDA/forwards stopped and lockfree.
+A future flow/install needs its own fresh read.
 
 337 removed with one final cleared DELETE200 and native Back/reopen GET200;
 no further removal. Both neutral reports remain resolved_no_action/restored:
@@ -124,6 +126,5 @@ requires destination=upload. Owner creates records in Round3; no upload.
 Earlier evidence remains in final-findings.md, social-ledger.md and review
 reports. Prior server findings pass#1138 at240c52d2; old L1 source/disposable
 proofs carry. This turn changes no runtime auth/filter/notification code.
-MAIN UI TOUCHED:none. Skills used:rora-iphone and device README. This turn
-writes release checkpoint/evidence/context and a zero-action ledger note only;
-native files and own register states/counts are unchanged.
+MAIN UI TOUCHED:none. Skills used:rora-iphone and device README. This turn writes release failure report/evidence/context, the one-attempt ledger
+and709–714release-evidence notes;native files and register states/counts unchanged.

@@ -196,7 +196,8 @@
       "backend-logic/shared/stagedMediaUpload.js:57; shared/uploadBytes.js:49; shared/operatorMediaUpload.js:12; verseArch/channelHub/attachments/attachmentService.js:135 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
       "C/source: docs/reports/platform-sweep-2026-10/imac/server-review-9f0b33fa.md",
       "C/local mocked fixture: docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-9f0b33fa/reproduce.mjs and reproductions.txt; no provider, production or phone calls",
-      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately."
+      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately.",
+      "L/P2 release retry R662e3cf2: release1-iphone-auth-failure.md and evidence/release1-retry/verification.json. One benign native upload rejected400; knownContent scans1/successRate0/matcher_error1/http_401. Source pass carries; successful phone publication remains blocked by owner/provider authentication. Local test draft removed; original account28 recovery records exact."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
@@ -214,7 +215,8 @@
       "backend-logic/mediaArch/knownContent/matchHandling.js:96,156,175,193; admissionStage.js:103 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
       "C/source: docs/reports/platform-sweep-2026-10/imac/server-review-9f0b33fa.md",
       "C/local mocked fixture: docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-9f0b33fa/reproduce.mjs and reproductions.txt; no provider, production or phone calls",
-      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately."
+      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately.",
+      "L/P2 release retry R662e3cf2: release1-iphone-auth-failure.md and evidence/release1-retry/verification.json. One benign native upload rejected400; knownContent scans1/successRate0/matcher_error1/http_401. Source pass carries; successful phone publication remains blocked by owner/provider authentication. Local test draft removed; original account28 recovery records exact."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
@@ -232,7 +234,8 @@
       "backend-logic/mediaArch/knownContent/matchHandling.js:110,150; scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql:215 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
       "C/source: docs/reports/platform-sweep-2026-10/imac/server-review-9f0b33fa.md",
       "C/local mocked fixture: docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-9f0b33fa/reproduce.mjs and reproductions.txt; no provider, production or phone calls",
-      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately."
+      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately.",
+      "L/P2 release retry R662e3cf2: release1-iphone-auth-failure.md and evidence/release1-retry/verification.json. One benign native upload rejected400; knownContent scans1/successRate0/matcher_error1/http_401. Source pass carries; successful phone publication remains blocked by owner/provider authentication. Local test draft removed; original account28 recovery records exact."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
@@ -250,7 +253,8 @@
       "backend-logic/mediaArch/knownContent/admissionStage.js:70; matchHandling.js:185; health.js:30,60 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
       "C/source: docs/reports/platform-sweep-2026-10/imac/server-review-9f0b33fa.md",
       "C/local mocked fixture: docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-9f0b33fa/reproduce.mjs and reproductions.txt; no provider, production or phone calls",
-      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately."
+      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately.",
+      "L/P2 release retry R662e3cf2: release1-iphone-auth-failure.md and evidence/release1-retry/verification.json. One benign native upload rejected400; knownContent scans1/successRate0/matcher_error1/http_401. Source pass carries; successful phone publication remains blocked by owner/provider authentication. Local test draft removed; original account28 recovery records exact."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
@@ -267,7 +271,8 @@
     "evidence": [
       "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql:258; moderationArch/privilege/childSafetyCaseService.js:38,120; docs/reports/platform-sweep-2026-10/server/child-safety-l1.md \u00a78 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
       "C/source: docs/reports/platform-sweep-2026-10/imac/server-review-9f0b33fa.md",
-      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately."
+      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately.",
+      "L/P2 release retry R662e3cf2: release1-iphone-auth-failure.md and evidence/release1-retry/verification.json. One benign native upload rejected400; knownContent scans1/successRate0/matcher_error1/http_401. Source pass carries; successful phone publication remains blocked by owner/provider authentication. Local test draft removed; original account28 recovery records exact."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
@@ -290,7 +295,8 @@
       "D/disposable independent: evidence/l1-review-656d99b1/pgproof-local.txt, exact candidate SQL/script with only Docker starter replaced by existing local PostgreSQL18.4 adapter:28/28; rollback refusal, restoration/reapply, runtime-role grants/reads and legal hold pass",
       "D/disposable independent: pgproof-null-regression.txt:39 malformed-envelope shapes refused/valid control accepted; original service_role empty-envelope hold now23514, record evidence_envelope_invalid, NULL mark evidence_digest_invalid;0 rows written; transaction rolled back;28/28 base proof also passes",
       "D/attributed server: PostgreSQL17 docker28/28 and old8a34c002 negative control fails first714 case after21 prior checks; not rerun locally on17",
-      "Independent server-review pass at656d99b1; fixed-unverified pending granted live migration/catalog+D-066 and release verification. Prior709\u2013713/043/044 passes carry."
+      "Independent server-review pass at656d99b1; fixed-unverified pending granted live migration/catalog+D-066 and release verification. Prior709\u2013713/043/044 passes carry.",
+      "L/P2 release retry R662e3cf2: release1-iphone-auth-failure.md and evidence/release1-retry/verification.json. One benign native upload rejected400; knownContent scans1/successRate0/matcher_error1/http_401. Source pass carries; successful phone publication remains blocked by owner/provider authentication. Local test draft removed; original account28 recovery records exact."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
