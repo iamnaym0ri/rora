@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeProviderAvailability, visibleAuthProviders, PROVIDER_ORDER } from "./authProviderVisibility.js";
 
-const DEFAULT_FLAGS = { google: true, discord: true, apple: false };
+const APPLE_OFF = { google: true, discord: true, apple: false };
 const APPLE_ON = { google: true, discord: true, apple: true };
 const resolved = (providers) => ({ resolved: true, providers });
 const unresolved = { resolved: false, providers: null };
@@ -13,17 +13,17 @@ test("the frontend flag permits showing a provider; it never establishes readine
   // Apple flag on, server says ready: Apple leads.
   assert.deepEqual(visibleAuthProviders(resolved({ google: true, discord: true, apple: true }), APPLE_ON), ["apple", "google", "discord"]);
   // Apple flag OFF, server says ready: still no button — the build decides what it shows.
-  assert.deepEqual(visibleAuthProviders(resolved({ google: true, discord: true, apple: true }), DEFAULT_FLAGS), ["google", "discord"]);
+  assert.deepEqual(visibleAuthProviders(resolved({ google: true, discord: true, apple: true }), APPLE_OFF), ["google", "discord"]);
 });
 
 test("an unresolved server answer offers only the providers live by default; Apple waits", () => {
   assert.deepEqual(visibleAuthProviders(unresolved, APPLE_ON), ["google", "discord"]);
   assert.deepEqual(visibleAuthProviders(null, APPLE_ON), ["google", "discord"]);
-  assert.deepEqual(visibleAuthProviders(null, DEFAULT_FLAGS), ["google", "discord"]);
+  assert.deepEqual(visibleAuthProviders(null, APPLE_OFF), ["google", "discord"]);
 });
 
 test("a provider the server reports unavailable is withheld even when live by default", () => {
-  assert.deepEqual(visibleAuthProviders(resolved({ google: false, discord: true, apple: false }), DEFAULT_FLAGS), ["discord"]);
+  assert.deepEqual(visibleAuthProviders(resolved({ google: false, discord: true, apple: false }), APPLE_OFF), ["discord"]);
   assert.deepEqual(visibleAuthProviders(resolved({ google: false, discord: false, apple: false }), APPLE_ON), []);
 });
 

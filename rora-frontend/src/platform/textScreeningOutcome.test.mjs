@@ -32,3 +32,45 @@ test('first screening-unavailable preserves the payload as failed, later refusal
     assert.equal(saved.state, ambiguousFirst ? 'unknown' : 'failed');
   }
 });
+
+// bd51af75's published retries rule: retained receipts precede screening.
+// Do not infer non-delivery from a failed receipt read (also a typed 503).
+test('existing committed receipt wins after restart without sending or re-screening', async () => {
+  const rows = new Map();
+  const store = { get: (a, k) => rows.get(k), put: (a, k, v) => (rows.set(k, v), true), flush: async () => true };
+  const boundary = { capture: () => 1, current: () => true, account: () => 30, onReset: () => {} };
+  const snapshot = { text: '[sweep-test] zqxv-canary-refuse' };
+  let posts = 0, reads = 0;
+  const http = {
+    post: async () => { posts++; throw Error('response lost'); },
+    get: async () => { reads++; return { data: { result: { message: { id: 99, text: snapshot.text } } } }; },
+  };
+  const make = () => createReliableActions({ store, boundary, http, uuid: () => 'fixture-existing-op' });
+  const before = make();
+  await assert.rejects(before.run(30, 'fixture', { snapshot, endpoint: '/rora/main/messages/send', kind: 'main_message', files: [] }));
+  const after = make();
+  const result = await after.run(30, 'fixture');
+  assert.equal(result.reconciled, true);
+  assert.equal(result.data.message.id, 99);
+  assert.equal(after.get(30, 'fixture').state, 'confirmed');
+  assert.deepEqual(after.get(30, 'fixture').snapshot, snapshot);
+  assert.equal(reads, 1);
+  assert.equal(posts, 1);
+});
+
+for (const [status, code] of [[409, 'idempotency_conflict'], [410, 'operation_expired'], [503, 'text_screening_unavailable']]) {
+  test(`receipt ${status}/${code} preserves the uncertain operation and never posts`, async () => {
+    const rows = new Map(); let posts = 0;
+    const store = { get: (a, k) => rows.get(k), put: (a, k, v) => (rows.set(k, v), true), flush: async () => true };
+    const boundary = { capture: () => 1, current: () => true, account: () => 30, onReset: () => {} };
+    const http = { post: async () => { posts++; throw Error('response lost'); }, get: async () => { throw { response: { status, data: { code } } }; } };
+    const actions = createReliableActions({ store, boundary, http, uuid: () => 'fixture-existing-op' });
+    const snapshot = { text: '[sweep-test] zqxv-canary-refuse' };
+    await assert.rejects(actions.run(30, 'fixture', { snapshot, endpoint: '/rora/main/messages/send', kind: 'main_message', files: [] }));
+    await assert.rejects(actions.run(30, 'fixture'));
+    assert.equal(actions.get(30, 'fixture').state, 'unknown');
+    assert.equal(actions.get(30, 'fixture').id, 'fixture-existing-op');
+    assert.deepEqual(actions.get(30, 'fixture').snapshot, snapshot);
+    assert.equal(posts, 1);
+  });
+}

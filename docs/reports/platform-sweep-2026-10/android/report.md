@@ -1,5 +1,9 @@
 # PLATFORM-SWEEP Android — Phase 1 findings report
 
+## Phase 3 revision 2 — server incorporation and Apple client checkpoint
+
+See [round2-server-apple.md](round2-server-apple.md) and [verification](evidence/round2-server-apple/verification.json). Exact server-source #1189 (`bd51af75`) is merged; the six source bindings now pass legal artifact integrity. Apple is eligible by default, while server readiness still gates Login/Register and Settings. 15 focused tests and 26 actual-screen browser checks pass. 011 receipt-before-screening is covered without changing the conservative retry policy. 703 remains open for native/provider/revocation proof; #1194 server changes remain unresolved. Ordinary build stops at the server-owned freeze inventory (9812/9813), requiring the two intentional resource helper additions from prior source `0dd24a76`; no bypass or install. MAIN UI TOUCHED: approved Apple eligibility on existing login, signup/completion and connected-account controls. Ledger unchanged; own finding counts unchanged. Context names the next work and exact baseline request.
+
 ## Phase 3 revision 2 — client security checkpoint
 
 See [round2-security.md](round2-security.md) and [verification](evidence/round2-security/verification.json).401 extraction exclusions and408 dependency updates move fixed-unverified;402 client validation/navigation is implemented but the row staysopen for server056 and combined proof.39unit tests,15isolated Chromium checks, XML parsing and focused ESLint pass; production dependency audit0vulnerabilities. Totals23:9open/12fixed-unverified/1verified/1deferred. Same six legal-binding mismatches, no new mismatch; no build/install/phone or owner-acceptance claim. MAIN UI TOUCHED:none. Ledger unchanged. Next independent work400/717/703; age/state/country/update contracts await validated server-source.
