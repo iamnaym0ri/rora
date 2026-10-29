@@ -367,7 +367,7 @@ Nothing runs on the `server/*`, `android/*` or `ios/*` branches that releases ar
 - the audit (§1–§8);
 - CHILD-SAFETY-L1, which passed the iMac review (#1103 on `656d99b1`). Release 1 is assembled on `server/platform-sweep-r` but is not applied (owner decision, 29 Oct: the variables and the L1 go-live come with the final combined release);
 - the portal pass (§6.3);
-- the cross-check of android (`crosscheck-android-bdf97cd4.md`, #1113).
+- the cross-check of android (`crosscheck-android-bdf97cd4.md`, #1113), then its delta re-check: **review-pass** on `a8356cc8` (`crosscheck-android-a8356cc8.md`). It adds android's PS-UX-ANDROID-422 (P2, a dark DM timestamp at 3.985:1), and no ID is contested.
 
 ### 9.1 The server's SWEEP-SOCIAL ledger: reversed, with proof
 
