@@ -4,8 +4,8 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 
 ## 1. RESUME HERE
 
-- **Phase:** Release 1 (CHILD-SAFETY-L1, server only) assembly, with Phase 1 still open.
-- **Current task:** `server-crosscheck-android` (exec `server-mvsxyf7y-pjflf`) on android findings `bdf97cd4` (#1109). Verdict **changes-required (narrow)**: the contrast spot-check row is missing, and the TalkBack deferral is uncited. All 22 findings are supported (`crosscheck-android-bdf97cd4.md`). The server register gained 056–059. Release 1 stays assembled but NOT applied (owner decision 29 Oct: variables at the end, L1 rides with the final combined release).
+- **Phase:** Phase 1 COMPLETE (server-findings published this turn). Phase 2 is owner triage. Release 1 is assembled on R and parked for the final combined release.
+- **Current task:** `server-audit-continue`, the owner retry of `server-mvssrdcv-tx96v`, per the NEXT SERVER TURN directive. Ledger reversal proven read-only; register integrity fixed (14 criteria pinned; R-033 under 056); `report.md` §9 holds the Phase 1 summary. Published as `server-findings`.
 - **Last handoffs:**
   - #1058 `server-work` (L1 chunk 1, `5eb1d6a3`);
   - #1064 `server-audit` (chunk 1, `490ff2e1`);
@@ -17,7 +17,8 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - #1090 `server-source` (owner decision #1087, migration 04, `8a34c002`);
   - #1100 `server-source` (714 fix, `656d99b1`): iMac review-pass #1103;
   - #1107 `blocked` (portal-dist build gate; R draft `2d8a0aaf`; both closure receipts);
-  - this dispatch: `changes-required` / `crosscheck-android` on `bdf97cd4`.
+  - #1113 `changes-required` / `crosscheck-android` on `bdf97cd4`. The owner's CROSS-CHECKS directive later made TalkBack an owner deferral, so only the contrast item stands;
+  - this dispatch: `server-findings`.
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
 - **Branch:** `server/platform-sweep`, from `76f721a6`, which is live `/health` `deployedSha` (28 Oct 22:54Z) and the coordinator's named base. The worktree's previous branch `server/verse-b6-s2-r` is untouched.
 - **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`, and the agent had the key at turn start. The Vercel deploy guard is in place (`git.deploymentEnabled: false` in all three `vercel.json`).
@@ -40,9 +41,9 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    7. Push, then publish `source-ready`/`release-source` (task `server-assemble`) with the proposal in the body. Draft at about 3,300 characters.
    - If instead the owner or coordinator decide to release WITHOUT the dist rebuild: change only the proposal's status line (the portal L1 views stay at the `76f721a6` build), push, and publish.
 2. **After the release-source:** the owner's grant → `server-verify-deploy`. Then the phones' benign-upload proof → `server-verify`.
-3. **Phase 1, what is left:**
-   - the android re-check (delta only: the contrast row and the TalkBack citation) when android republishes;
-   - then `server-findings`.
+3. **After `server-findings`:**
+   - the iMac cross-checks it;
+   - the android re-check is a delta: **the contrast row only**. The TalkBack citation is withdrawn under the owner's CROSS-CHECKS directive (TalkBack and VoiceOver are deferred by the owner).
 
    The portal action pass is done. The only open report (6 Oct, spam, a non-test profile) is not to be touched (PS-MOD-ADMIN-040).
 

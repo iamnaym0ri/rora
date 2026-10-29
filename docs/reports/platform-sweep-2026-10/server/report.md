@@ -279,8 +279,8 @@ The sources:
 | GAP 4 | RLS on `verse_recipe_instances` | PS-SEC-DB-017 |
 | GAP 5 | CORS dev origins | PS-SEC-API-015 |
 | GAP 6, GAP 10 | session legacy reads; Node versions | PS-SEC-API-023, PS-SEC-INFRA-024 |
-| R-030, R-031, R-032 (positives) | no action; the chunk 1 and 2 evidence agrees (auth, Verse boundary, media gateway) | — |
-| R-033 (positive: no injection sinks, links guarded) | **corrected 29 Oct (android cross-check):** still true for HTML sinks. Its "links are guarded" scope no longer holds for Verse resource links, and its CSP limitation is superseded | PS-SEC-API-056 (server half), android PS-SEC-WEB-402 and PS-SEC-WEB-400 |
+| R-030, R-031, R-032 (positives: auth, Verse boundary, media gateway) | re-confirmed by the chunk 1 and 2 evidence. They were **never open findings**, so nothing is carried and there is no register row; recorded here as closed positives | — (closed positive) |
+| R-033 (positive: no injection sinks, links guarded) | **corrected 29 Oct (android cross-check):** still true for HTML sinks. Its "links are guarded" scope no longer holds for Verse resource links (now under PS-SEC-API-056's `supersedes`), and its CSP limitation is superseded by android | PS-SEC-API-056 (server half), android PS-SEC-WEB-402 and PS-SEC-WEB-400 |
 | R-035 (positive: dependencies, secrets, transport) | **corrected 29 Oct:** its "npm audit backend 0, frontend 0" no longer holds; secrets and transport scopes stand | PS-SEC-DEP-025 (backend), android PS-SEC-WEB-408 (frontend) |
 | R-022 (client-version contract) | the header exists now; there is no minimum-version policy | PS-COMPAT-API-057 (server half), android PS-COMPAT-ANDROID-409 |
 | R-007 (auth read count; catalog mismatch → global 503) | carried (it matters for the seal's legal activation order) | PS-OPS-API-058 |
@@ -297,7 +297,7 @@ The sources:
 - CP09-IOS-SEARCH-FOCUS-01, CP09-IOS-LIGHT-ACTION-01;
 - the post-R2 CP-UX items.
 
-**Backlog (outside the four workstreams; Part 2 §1):**
+**Backlog (outside the four workstreams, so by the brief's exclusion not register findings; Part 2 §1):**
 - SR-ADMINCONFIG-FROZEN-ECHO-01;
 - SR-TEST-WALLCOUNT-01. It is still failing: the "M1 … wall host" test is one of the 7 inherited failures at `76f721a6`.
 - SR-ORPHAN-VIS-01;
@@ -330,9 +330,63 @@ Nothing runs on the `server/*`, `android/*` or `ios/*` branches that releases ar
 - Runtime is unaffected: only the activation, migration and check scripts verify sources.
 - The bindings are refreshed in the next L1 revision, before assembly.
 
-## 9. Next
+## 9. Phase 1 complete: server findings (29 Oct)
 
-1. The portal action pass on SWEEP-SOCIAL test reports, once android or imac file them.
-2. The android cross-check when android publishes its findings.
-3. Then `server-findings`.
-4. **L1:** done in review round 1, which also refreshed the legal bindings (PS-LEGAL-API-044) and renamed the log field (PS-SAFE-API-043). `child-safety-l1.md` §12.
+**The register:** `findings.json`, **59 findings** (IDs 001–059). Every record follows the Part 2 §4 format, pins its criterion version and labels its proof (source, fixture, disposable DB, installed or live).
+
+| Status | P0 | P1 | P2 | P3 | Total |
+|---|---|---|---|---|---|
+| open | 4 | 11 | 23 | 10 | 48 |
+| fixed-unverified | 0 | 4 | 1 | 3 | 8 |
+| verified | 0 | 0 | 0 | 2 | 2 |
+| deferred | 0 | 0 | 0 | 1 | 1 |
+| **all** | **4** | **15** | **24** | **16** | **59** |
+
+30 findings need an owner decision.
+
+**P0 (must be fixed before the seal; risk acceptance is not available):**
+- **PS-DEL-API-008:** account deletion never completes. Requests 3 and 4 are stopped at the copy-review gate, and no account has ever been purged. Owner action per request (§1).
+- **PS-SAFE-API-012:** D2-L3 TAKE IT DOWN notice-and-removal does not exist (no form, no 48-hour clock, no copy removal, no record).
+- **PS-SAFE-API-013:** D2-L4 CSAM handling exists only in part: NCMEC ESP registration is absent. L1's manual reporter covers known-content matches once live.
+- **PS-LEGAL-API-041:** D8: 10 of 14 legal-release requirements are false.
+
+**P1 (15):** 001 (L1 built, fixed-unverified; the release is parked for the final combined release), 002, 003, 005, 006, 010, 011, 014, 018, 020, 025, 031, 036, 037, 042. Details are in the register.
+
+**Added by the android cross-check (29 Oct):**
+- 056 (resource link schemes; the server half of android 402);
+- 057 (minimum client version; supersedes R-022);
+- 058 (supersedes R-007);
+- 059 (supersedes R-036, deferred).
+
+**Carried IDs (§8.1).** Every open old ID sits under a finding's `supersedes`: R-, A-, GAP, W-6 and SR- items. The exceptions:
+- the recon positives R-030 to R-032, which were never open (closed positives);
+- the client and native items, which belong to android's and the iMac's registers;
+- two backlog SR items outside the four workstreams (SR-ADMINCONFIG-FROZEN-ECHO-01, SR-TEST-WALLCOUNT-01).
+
+**What Phase 1 covered:**
+- the audit (§1–§8);
+- CHILD-SAFETY-L1, which passed the iMac review (#1103 on `656d99b1`). Release 1 is assembled on `server/platform-sweep-r` but is not applied (owner decision, 29 Oct: the variables and the L1 go-live come with the final combined release);
+- the portal pass (§6.3);
+- the cross-check of android (`crosscheck-android-bdf97cd4.md`, #1113).
+
+### 9.1 The server's SWEEP-SOCIAL ledger: reversed, with proof
+
+The server performs no phone or account social actions. Its ledger is the portal pass (`social-ledger.md`). Read-only proof, 29 Oct (`evidence/catalog/ledger-reversal-proof.mjs` and its results; BEGIN TRANSACTION READ ONLY; the sweep account is looked up by a parameter and never printed):
+
+| Ledger item | Reversal and proof |
+|---|---|
+| Sweep-agent portal logins (28 Oct read-only pass; 29 Oct action pass) | 2 sessions since 28 Oct, **0 open now**. Audit trail: `login` 2, `logout` 2 |
+| Soft-hide of DMs 336 and 337 | Both restored. State now `visible`/`clean`; audit `content_soft_hidden` 2, `content_restored` 2. **0 subjects** left non-visible by the sweep account |
+| The two test reports `7b819c68…` and `6d6a1ae2…` | Closed `resolved_no_action` (the intended end state); audit `report_resolved` 2 |
+| Other reports | Untouched. The only open report is still the 6 Oct one (count 1) |
+
+**Disclosed residue (not reversible through any product path, and with no visibility effect):**
+- the two state rows keep reason code `spam`;
+- the audit and moderation-event history is append-only by design.
+
+The phones have since unsent the DMs: 336 by android, with the proof in android `final-findings.md`; 337 is the iMac's.
+
+## 10. Next
+
+1. Phase 2: owner triage of the merged register (the coordinator).
+2. Phase 3 fixes join `server/platform-sweep-r`. The release proposal lists every build that `check_go` refuses (the `priv-portal-dist` rebuild with `npm ci`) as an owner-direct-session step.

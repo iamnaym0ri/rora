@@ -21,3 +21,12 @@ The server role performs no phone or account social actions. The portal pass's o
 
   All reads ran in BEGIN TRANSACTION READ ONLY.
 - **The phones may now unsend DMs 336 and 337.**
+
+**Ledger reversal proof (29 Oct, read-only; `evidence/catalog/ledger-reversal-proof.mjs` and its results):**
+- the sweep account opened 2 portal sessions since 28 Oct, and 0 are open now;
+- the audit trail holds `login` 2, `logout` 2, `content_soft_hidden` 2, `content_restored` 2 and `report_resolved` 2, exactly the rows above;
+- DMs 336 and 337 are `visible`/`clean`, and 0 subjects are left non-visible by the sweep account;
+- both test reports are `resolved_no_action`;
+- the only open report is the untouched 6 Oct one.
+
+**Balance: every server action is reversed or at its intended end state.** Residue: reason code `spam` on the two state rows, and append-only audit history.

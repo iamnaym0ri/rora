@@ -115,7 +115,7 @@
     "workstream": "D",
     "surface": "infra",
     "title": "Arachnid Shield account rate limits and any official match-test input are not published in the SDKs or the OpenAPI document",
-    "criterion": "CHILD-SAFETY-L1 brief §5 (rate limits) and §9 (test inputs)",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 3 (CHILD-SAFETY-L1) §5 (rate limits) and §9 (test inputs); Arachnid Shield OpenAPI 1.1.0",
     "severity": "P3",
     "evidence": [
       "evidence/child-safety-l1/arachnid-shield-openapi-1.1.0.json (sha256 b1940f89…): no limits, no test media; Classification enum includes 'test'",
@@ -155,7 +155,7 @@
     "workstream": "D",
     "surface": "api",
     "title": "/health 'essential.account_deletion' flips to failed after every claim that stops at the copy-review gate, and back to ok while the 30-minute leases are held",
-    "criterion": "PLATFORM-SWEEP Part 2 §6 D1, D5",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 2 §6 D1, D5",
     "severity": "P3",
     "evidence": [
       "live /health 28 Oct 23:26Z: essential.account_deletion ok, totalRuns 30, successRuns 26",
@@ -500,7 +500,7 @@
     "workstream": "D",
     "surface": "web",
     "title": "Optional client copy: a known-content refusal shows the shared byte-refusal copy, not the brief's 'This upload couldn't be posted' (leak-free either way)",
-    "criterion": "CHILD-SAFETY-L1 brief §7",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 3 (CHILD-SAFETY-L1) §7",
     "severity": "P3",
     "evidence": [
       "mediaArch/knownContent/admissionStage.js knownContentBlocked() = invalid_media_bytes, the same answer as any byte refusal (server/platform-sweep)"
@@ -516,7 +516,7 @@
     "workstream": "D",
     "surface": "api",
     "title": "Look Into remote imports (picked GIF/media URLs) reach the known-content check without request facts, so a match's sealed facts carry no address or user agent",
-    "criterion": "CHILD-SAFETY-L1 brief §4.2",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 3 (CHILD-SAFETY-L1) §4.2",
     "severity": "P3",
     "evidence": [
       "roraArch/services/lookIntoService.js:1140 (fetched file, no multipart parser, no roraUploadContext)"
@@ -641,7 +641,7 @@
     "workstream": "D",
     "surface": "infra",
     "title": "D4 backups: encrypted daily recovery points exist (CMS AES-256-GCM, 04:15 UTC timer) to an 'approved mounted destination', described as single-host staging; an off-host copy and a restore to another host are unproven",
-    "criterion": "PLATFORM-SWEEP Part 2 §6 D4",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 2 §6 D4",
     "severity": "P1",
     "evidence": [
       "infra/vps/recovery-backup.py, rora-recovery.timer, restore-database.sh -> scripts/restoreQuarantine.mjs @ 76f721a6"
@@ -660,7 +660,7 @@
     "workstream": "D",
     "surface": "infra",
     "title": "D6 deploy and rollback: rel.mjs is not in the repo or on rora-Server; main is 963 (server), 965 (android) and 763 (iOS) commits behind the sweep bases; the Railway source branch is unconfirmed, so the dashboard Deploy can ship stale main",
-    "criterion": "PLATFORM-SWEEP Part 2 §6 D6 and §9.2 (moved to the end of Phase 4 by A7)",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 2 §6 D6 and §9.2 (moved to the end of Phase 4 by A7)",
     "severity": "P1",
     "evidence": [
       "git rev-list --count origin/main..<base>: 963 / 965 / 763 (28 Oct)",
@@ -677,7 +677,7 @@
     "workstream": "D",
     "surface": "infra",
     "title": "D7 runbooks: docs/runbooks/standby/README.md still says managed Supabase is the production authority (the data plane is self-hosted over the tailnet); the child-safety escalation runbook's Play contact entry, reporting channel, response time and backup are open",
-    "criterion": "PLATFORM-SWEEP Part 2 §6 D7",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 2 §6 D7",
     "severity": "P2",
     "evidence": [
       "docs/runbooks/standby/README.md:3 @ 76f721a6",
@@ -734,7 +734,7 @@
     "workstream": "D",
     "surface": "legal",
     "title": "D8: 10 of 14 legal-release requirements are false (contact_and_market_scope, origin_and_cdn, retained_copies, deployed_scheduling, provider_configuration, mailbox_delivery, absence_and_removal, age_and_regions, advance_notice, admin_data_handling); activationAllowed false",
-    "criterion": "PLATFORM-SWEEP Part 2 §1 (sealed) and §6 D8",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 2 §1 (sealed) and §6 D8; shared/legal/release.json requirements at 76f721a6",
     "severity": "P0",
     "evidence": [
       "shared/legal/release.json @ 76f721a6",
@@ -752,7 +752,7 @@
     "workstream": "D",
     "surface": "legal",
     "title": "The live API serves terms 2026-03-12 and privacy 2026-09-05 as current, while the release intends terms 2026-09-08.r5 and privacy 2026-09-09.r6; neither discloses the CHILD-SAFETY-L1 checks yet",
-    "criterion": "PLATFORM-SWEEP Part 2 §3 ('promise only what the code does') and §6 D8; CHILD-SAFETY-L1 brief §8",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 2 §3 ('promise only what the code does') and §6 D8; Part 3 (CHILD-SAFETY-L1) §8",
     "severity": "P1",
     "evidence": [
       "live GET /rora/main/legal/catalog 28 Oct: documents terms 2026-03-12, privacy 2026-09-05 (plus the r5 drafts)",
@@ -773,7 +773,7 @@
     "workstream": "D",
     "surface": "api",
     "title": "CHILD-SAFETY-L1 log nit: matchHandling logs failure codes under the key `code`, which the logger drops for lowercase values",
-    "criterion": "PLATFORM-SWEEP Part 2 §6 D5",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 2 §6 D5",
     "severity": "P3",
     "evidence": [
       "mediaArch/knownContent/matchHandling.js (code: error?.code || error?.name) on server/platform-sweep 9f0b33fa; shared/logPrivacy.js code filter",
@@ -790,7 +790,7 @@
     "workstream": "D",
     "surface": "legal",
     "title": "The CHILD-SAFETY-L1 source changes 8 legally bound files without refreshing their bindings: checkLegalRelease reports 8 source_mismatch beside the 4 inherited issues (runtime unaffected; blocks the assembly check and catalog activation)",
-    "criterion": "Role brief: refresh exactly the bindings of the files you change; PLATFORM-SWEEP Part 2 §1 (legal release)",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) server role brief (refresh exactly the bindings of the files you change) and Part 2 §1 (legal release)",
     "severity": "P2",
     "evidence": [
       "node scripts/checkLegalRelease.mjs on server/platform-sweep (9f0b33fa code): source_mismatch for privilegeRouter.js, accountCleanupService.js, server.js, operatorMediaUpload.js, stagedMediaUpload.js, attachmentService.js, messageUploadTransport.js, contracts.js",
@@ -881,7 +881,7 @@
     "workstream": "D",
     "surface": "legal",
     "title": "DMCA designated-agent registration is still unverified",
-    "criterion": "17 U.S.C. 512(c)(2); recon R-019",
+    "criterion": "17 U.S.C. § 512(c)(2) (DMCA designated agent, as in force on 28 Oct 2026); recon R-019 (11 Sep 2026)",
     "severity": "P2",
     "evidence": [
       "no registration number or renewal date in the repository"
@@ -941,7 +941,7 @@
     "workstream": "D",
     "surface": "infra",
     "title": "The platform heartbeat is live again (recon R-025: stale since the OVH cutover)",
-    "criterion": "PLATFORM-SWEEP Part 2 §6 D5",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 2 §6 D5",
     "severity": "P3",
     "evidence": [
       "evidence/catalog/r025-heartbeat-results.json (read-only 29 Oct 00:16Z): 11 ticks in the last hour, newest 397 s old"
@@ -959,7 +959,7 @@
     "workstream": "D",
     "surface": "api",
     "title": "Essential retention and deletion jobs now run automatically in production (A02: the future-document gate blocked them)",
-    "criterion": "PLATFORM-SWEEP Part 2 §6 D1",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 2 §6 D1",
     "severity": "P3",
     "evidence": [
       "live /health 28 Oct: essential.legal_expired_records, signup_eligibility, reviewed_admin_records, closed_rights_records ok with successful runs; account_deletion runs and stops at the copy-review gate (PS-DEL-API-008)"
@@ -1021,10 +1021,13 @@
       "backend-logic/verseArch/resources/resourceTypeRegistry.js:145-151: validateResourceTypeContent requires only a non-empty url for link resources",
       "backend-logic/verseArch/resources/verseResourceService.js:1446,1459: the url is stored and projected as-is; no scheme check in the service (source search 29 Oct)",
       "existing scheme guards elsewhere (readerRuntimeService.js, discoveryLoopMetadata.js, collectionAtlasMetadata.js reject javascript:) are not applied to resources",
-      "android PS-SEC-WEB-402 @ bdf97cd4: client passes the value to window.open; a mocked browser did not execute the payload. Proof: source (server); no exploit claimed"
+      "android PS-SEC-WEB-402 @ bdf97cd4: client passes the value to window.open; a mocked browser did not execute the payload. Proof: source (server); no exploit claimed",
+      "supersedes R-033's 'links are guarded' positive scope only (Verse resource links); R-033's HTML-sink positive stands. android PS-SEC-WEB-400 supersedes its CSP limitation"
     ],
     "status": "open",
-    "supersedes": [],
+    "supersedes": [
+      "R-033"
+    ],
     "proposed_fix": "Accept only http(s) links (URL-parsed, no credentials) at create and update, and filter legacy rows at projection. Agree the contract with android's client URL policy; no data rewrite without an owner decision.",
     "owner_decision_needed": false
   },
