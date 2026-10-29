@@ -1,5 +1,23 @@
 # Android SWEEP-SOCIAL ledger
 
+## Checkpoint6: report submitted, separate benign media reversed
+
+2026-10-29 00:49Z: account30, existing DM thread2 to28, typed `[sweep-test]x` then deleted all text and backed out, as directed to clear the empty envelope. No Send. Empty envelope remained; evidence/integrity/preservation-empty-cleanup.json. Never edited storage.
+
+00:55–00:56Z: generated a 512px PNG with only a rectangle, circle and `[sweep-test]` text; copied only that file to `/sdcard/Download/sweep-shapes-20261029.png`. Native attachment chooser → Choose files → system Browse → exact generated filename, preview loaded. Intended one tagged media DM to28, followed by persistence observation and unsend. Outcome and cleanup recorded below before handoff. Existing portal target336 is retained separately.
+
+| Time UTC (2026-10-29) | Account | Action | Target / ID | Reversal or remaining obligation |
+|---|---|---|---|---|
+|00:56:43.365Z|30→28|One tagged media Send: `[sweep-test] Android benign shapes media 20261029.`|Thread2/message338, generated shapes PNG only|Server message ID/pendingfalse; visible/full, admissionreleased/automated review metadata observed. Local preview loaded; no cold remote-byte assertion|
+|00:59:37Z|30 reporting28|ONE native Spam report submission|Peer's tagged337, subject main_dm_message, thread2; report6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73|HTTP201/statusopen. **Server portal closure OPEN**. No second tap/replay. Report observer saw2 path events but retained only final POST method; no duplicate-report inference. report-receipt.json|
+|01:01:31.703Z|30|Confirm Unsend for everyone|Own338 only|Absent immediately and after thread reopen01:01:37Z; tagged media caption absent, composer empty/no images. Own336 and peer337 intentionally remain|
+|01:04Z; later read-only check in this turn|device|Remove exact generated Download file|/sdcard/Download/sweep-shapes-20261029.png|Read-only test confirms generated-file-absent. No other file removed|
+|01:05:01–01:05:14Z|30/device|Final foreground preservation; Feed→HOME; release lock|Five drafts, zero actions/mutations|Four original rows unchanged; only existing empty DM envelope refreshed, no added keys. Session/push/CSRF hashes unchanged. Journal/mirror agree. Launcher, no keyboard/lock/forwards|
+
+The required UI empty-envelope removal attempt did not remove it: **PS-UX-ANDROID-411(P3/open)**. Leave the empty envelope as an explicit cleanup exception; never mutate storage. Final cleanup remains open for own336, report closure and this exception. iMac owns peer337's cleanup. No existing profile text/image, relationship, CP setting or account state was changed. Profile editor Cancel and empty search Close are read-only walks; no history cleared. No calls/video/network changes or report reasons other than spam.
+
+evidence/integrity/phone-actions.jsonl, report-receipt.json, preservation-comparison.json and phone-end.json. Primary lock00:48:32–01:04:24Z; final own cleanup lock01:04:42–01:05:12Z. One attempted final preservation was refused due to the helper's leftover forward; final foreground evidence supersedes it. Native tap refusals sent no input; own forwards removed. This ledger is progress, not a reversal-complete Phase1 handoff.
+
 ## Checkpoint5: portal-pass prerequisite retained
 
 **OPEN cleanup obligation:** account30 created message336 in existing direct thread2 to account28. The iMac must report this tagged message once using spam or other; the server then completes/closes its portal test. Android must unsend336 afterwards and prove absence before android-findings. No report has been submitted by Android in this checkpoint: no account28 tagged target was observed. Never substitute an existing untagged message or another member's content.

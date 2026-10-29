@@ -180,5 +180,41 @@
     "supersedes": ["R-022"],
     "proposed_fix": "After owner triage, agree the minimum supported installed version/contract policy with server, implement the corresponding client update state and store handoff, and prove below-minimum/refused versus supported behavior on isolated clients. Preserve server authorization and drafts; never revoke owner sessions for this test. No current exploit or broken deployed contract demonstrated.",
     "owner_decision_needed": true
+  },
+  {
+    "id": "PS-STORE-ANDROID-410",
+    "workstream": "C",
+    "surface": "store",
+    "title": "New personal Play account requires closed testing before production access",
+    "criterion": "Google Play Developer Program Policies pinned 2026-10-28; personal-account testing requirement, official help 14151465 checked 2026-10-29",
+    "severity": "P0",
+    "evidence": [
+      "Owner standing directive supplied with android-mvstq9f1-unztk: PERSONAL developer account created in 2026. This resolves the earlier account-type/date unknown",
+      "https://support.google.com/googleplay/android-developer/answer/14151465?hl=en requires at least12 testers continuously opted in for14 days for applicable new personal accounts, followed by an application for production access",
+      "aab-audit.md at 2f3fe89d0e26a60c8152a2a681e9792c111416e6: release-signed audit AAB already available, SHA2568991631048469a905ca4889846cc4721e78d132d61a5e17b4a0022f12a0a767d; no upload or Console acceptance claimed",
+      "Closed-track enrollment, qualifying completion and production-access approval: UNKNOWN (owner supplies). No Console access or action was performed by Android"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Owner uploads the reviewed signed AAB to a closed-testing track, invites at least12 testers and obtains continuous qualifying participation, then applies for production access and supplies the Console receipt. Confirm artifact/versionCode and Play App Signing enrollment before upload. This gates production distribution, not local audit work; do not install a differently signed build over the A16.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-UX-ANDROID-411",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Empty DM draft envelope has no exposed UI discard path",
+    "criterion": "PLATFORM-SWEEP r1 SWEEP-SOCIAL cleanup and owner 2026-10-29 empty-envelope directive; WCAG2.2 applicability limited to identifiable user action",
+    "severity": "P3",
+    "evidence": [
+      "Installed s2-ux2r, APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b: account30/thread2 empty composer typed with tagged temporary text, deleted completely and backed out at00:49Z on2026-10-29; envelope remains",
+      "evidence/integrity/preservation-empty-cleanup.json and preservation-comparison.json: four original rows unchanged, only draft:message:main:2 refreshed, five drafts/zero actions. Envelope text/reply/files empty, selection0/gifHintfalse",
+      "rora-frontend/src/main/messages/MessagesSection.jsx:548,551,3210 @ 2f3fe89d0e26a60c8152a2a681e9792c111416e6 persists cleared fields after send; src/platform/useDurableDraft.js:31 stores even empty values and40 exposes discard, but this composer does not invoke discard for the empty state",
+      "No exposed clear-draft control observed in the composer. No direct storage mutation, account reset or deletion of legitimate drafts attempted"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "After triage, safely remove a truly empty composer envelope through the existing account-scoped draft API or expose a UI discard action. Preserve attachment/reply metadata and pending operations. Until then retain this harmless empty-envelope cleanup exception explicitly; never describe the journal as byte-identical or four rows.",
+    "owner_decision_needed": false
   }
 ]

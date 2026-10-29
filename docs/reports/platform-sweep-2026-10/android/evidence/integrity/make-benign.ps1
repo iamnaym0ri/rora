@@ -1,0 +1,13 @@
+Add-Type -AssemblyName System.Drawing
+$bitmap = New-Object System.Drawing.Bitmap(512, 512)
+$canvas = [System.Drawing.Graphics]::FromImage($bitmap)
+$canvas.Clear([System.Drawing.Color]::Navy)
+$canvas.FillRectangle([System.Drawing.Brushes]::Cyan, 64, 64, 160, 160)
+$canvas.FillEllipse([System.Drawing.Brushes]::Yellow, 288, 64, 160, 160)
+$font = New-Object System.Drawing.Font('Arial', 24)
+$canvas.DrawString('[sweep-test]', $font, [System.Drawing.Brushes]::White, 80, 300)
+$canvas.DrawString('Android media', $font, [System.Drawing.Brushes]::White, 64, 350)
+$bitmap.Save((Join-Path $PSScriptRoot 'sweep-shapes-20261029.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+$font.Dispose()
+$canvas.Dispose()
+$bitmap.Dispose()

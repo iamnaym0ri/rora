@@ -1,0 +1,16 @@
+{
+  "evidence": "summary of Playwright CLI observations, no credentials or requests submitted",
+  "date": "2026-10-29",
+  "managedBrowsersBefore": 0,
+  "session": "platform-sweep-web",
+  "profile": "C:/rw/main-b4/output/platform-sweep-browser",
+  "loginRendered": true,
+  "protectedNavigation": "https://app.rorasocial.com/main/feed",
+  "settledPathFromSubsequentSnapshot": "/login?session=true&next=%2Fmain%2Ffeed",
+  "message": "Please log in to continue.",
+  "initialNavigationSnapshot": "web-protected-entry.yml is initial state; settled redirect established by subsequent CLI snapshot",
+  "authenticatedCoverage": "unverified; dedicated-profile owner sign-in required",
+  "phoneSessionCopied": false,
+  "otherBrowserSessionsTouched": false,
+  "browserClosed": true
+}

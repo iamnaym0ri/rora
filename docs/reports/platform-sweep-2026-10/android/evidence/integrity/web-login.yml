@@ -1,0 +1,62 @@
+- generic [ref=e4]:
+  - main [ref=e5]:
+    - region "Log in to Rora" [ref=e6]:
+      - generic [ref=e7]:
+        - img "Rora" [ref=e9]
+        - generic [ref=e11]:
+          - generic [ref=e12]:
+            - paragraph [ref=e13]: Rora Main
+            - heading "Log in" [level=1] [ref=e14]
+            - paragraph [ref=e15]: Use your account to continue to Main.
+          - generic [ref=e16]:
+            - generic [ref=e17]:
+              - generic [ref=e18]: Email or Username
+              - textbox "Email or Username" [ref=e19]
+            - generic [ref=e20]:
+              - generic [ref=e21]: Password
+              - generic [ref=e22]:
+                - textbox "Password" [ref=e23]
+                - button "Show password" [ref=e24] [cursor=pointer]
+              - link "Forgot password?" [ref=e29] [cursor=pointer]:
+                - /url: /forgot-password
+            - button "Log in" [disabled] [ref=e30]
+          - separator "Or continue with" [ref=e31]:
+            - generic [ref=e32]: or
+          - generic [ref=e33]:
+            - button "Continue with Google" [ref=e34] [cursor=pointer]
+            - button "Continue with Discord" [ref=e40] [cursor=pointer]
+          - paragraph [ref=e43]:
+            - text: New to Rora?
+            - link "Create an account" [ref=e44] [cursor=pointer]:
+              - /url: /register
+    - region [ref=e46]:
+      - generic [ref=e47]:
+        - heading "Discover or create a Verse for your niche!" [level=2] [ref=e48]: Discover or create a Versefor your niche!
+        - paragraph [ref=e49]: "Rora brings people together in Verses: spaces to share what you love, find your community, and make it your own."
+      - region "Explore Rora Main" [ref=e50]:
+        - generic [ref=e51]:
+          - generic [ref=e52]: 01 / 05
+          - paragraph [ref=e53]:
+            - strong [ref=e54]: Verses
+            - generic [ref=e55]: Find a world that feels like you.
+        - 'group "1 of 5: Verses" [ref=e57]':
+          - img "Rora's desktop Verse Hub with an Aesthetics Verse to explore." [ref=e58]
+        - generic [ref=e59]:
+          - button "Previous preview" [ref=e60] [cursor=pointer]
+          - group "Choose a Rora section" [ref=e63]:
+            - button "Show Verses preview" [pressed] [ref=e64] [cursor=pointer]
+            - button "Show Feed preview" [ref=e66] [cursor=pointer]
+            - button "Show Messages preview" [ref=e68] [cursor=pointer]
+            - button "Show Overview preview" [ref=e70] [cursor=pointer]
+            - button "Show Profile preview" [ref=e72] [cursor=pointer]
+          - button "Next preview" [ref=e74] [cursor=pointer]
+          - button "Pause automatic previews" [ref=e77] [cursor=pointer]
+  - contentinfo [ref=e81]:
+    - navigation "Legal and contact" [ref=e82]:
+      - link "Terms of Service" [ref=e83] [cursor=pointer]:
+        - /url: /terms
+      - link "Privacy Policy" [ref=e84] [cursor=pointer]:
+        - /url: /privacy
+      - link "Contact us" [ref=e85] [cursor=pointer]:
+        - /url: /contact
+      - paragraph [ref=e86]: © 2026 rorasocial

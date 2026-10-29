@@ -1,0 +1,24 @@
+{
+  "at": "2026-10-29T01:29:08.925Z",
+  "proof": "docs/source invariants plus installed preservation and live own-report receipt",
+  "findings": 12,
+  "counts": {
+    "P0": 1,
+    "P1": 4,
+    "P2": 6,
+    "P3": 1
+  },
+  "originalDraftsPreserved": 4,
+  "totalDrafts": 5,
+  "pendingActions": 0,
+  "phoneLockReleased": true,
+  "phoneForwardsEmpty": true,
+  "reportId": "6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73",
+  "reportHttpStatus": 201,
+  "reportObserverPathEvents": 2,
+  "reportPostCount": "not retained; one native submission tap",
+  "productTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+  "guardedSites": 3,
+  "boundedTextFiles": 40,
+  "boundedSecretPatternHits": 0
+}

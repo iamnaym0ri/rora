@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-29T01:27:23.222Z",
+  "serial": "emulator-5560",
+  "tag": "retry",
+  "boot": "1",
+  "screen": "Physical size: 2560x1600",
+  "density": "Physical density: 320",
+  "pageSize": 4096,
+  "wifiSetting": "1",
+  "dataSetting": "1",
+  "pid": "4577"
+}

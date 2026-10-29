@@ -1,0 +1,22 @@
+{
+  "originalRowsPreserved": true,
+  "changedKeys": [
+    "draft:message:main:2"
+  ],
+  "addedKeys": [],
+  "draftsBefore": 5,
+  "draftsAfter": 5,
+  "actionsBefore": 0,
+  "actionsAfter": 0,
+  "accountPreserved": true,
+  "cookiesPreserved": true,
+  "recoveryMirrorMatches": true,
+  "dmEnvelopeEmpty": true,
+  "outstandingTestContent": {
+    "threadId": 2,
+    "messageId": 336,
+    "author": 30,
+    "counterparty": 28,
+    "reason": "Retained for required iMac neutral report and server portal pass; unsend after portal closure before final findings."
+  }
+}

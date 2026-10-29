@@ -1,5 +1,15 @@
 # Command Panel partial-proof reconciliation — checkpoints 2–3
 
+## Checkpoint6: owner scope supersedes the row-by-row task
+
+The owner's29October directive removes the per-setting proof table and18-row recheck from the remaining sweep. Existing142-row/18-partial records below stay as historical evidence with their limits. No additional per-setting exercise is required. The current task is basic CP integrity plus already reported defects.
+
+Fresh installed A16: Owned BroadR313 → preview → Reader feed → CP Resources;46px filter target at right+22.5px opens Filter resources without keyboard; Back closes it, Back to CP works, Exit returns to preview. No setting saved. evidence/integrity/cp-filter-edge.png and phone-actions.jsonl. **CP-UX-IOS-FILTER-01 / FILTER-01: narrow geometry defect reviewed/installed, Android recheck passes.** Fetched iMac1023f9a1f3dbc62a0d32963a267a15183f731a7f report docs/reports/verse-batch6/stage2/imac/ux-ccee4b3f-review.md passes the exact same clientccee4b3f; current commandResources.css diff fromccee4b3f is empty. This closes that defect by old ID within its stated boundary, not broader resource row writes or owner acceptance.
+
+Fetched iMac audit ded0da40522cda2e727c16699b5e4fe142a4b308 routes CP09-IOS-SEARCH-FOCUS-01→705, CP09-IOS-LIGHT-ACTION-01→706, CP10-IOS-READ-FAIL-01→707, CP10-IOS-HEALTH-STATE-01→708, all openP2. Android does not replace these iPhone rechecks with its own CP success. F-WA7a/b stay open: peer337 arrived in an active DM, not an unopened-thread badge/push or shared-Verse Back test. Reader publication406 remains open; no resend.
+
+Proposed PS-1.10 **implemented (assessment/carry-forward)** under the revised scope; no product fix or whole-CP verification. The paragraphs below describing full per-setting work as a remaining requirement are superseded by this owner directive.
+
 Checkpoint5 delta: the required release build reran existing CP operations isolation(17 files), operations contract(18/18) and freeze(9,813/9,813), all passed. This is source-contract evidence only. All18 physical partial rows and the row111 failure/row98 dependency retain their exact limits; no setting was changed and no partial row is upgraded. Signed AAB is an audit artifact, not installed. See aab-audit.md.
 
 Checkpoint3 delta (source b6ef9e66 before this docs commit): row111 now has an installed Reader publication failure PS-FUNC-ANDROID-406, not merely missing success evidence. Row98's actual Reader publisher depends on it. The rows below preserve checkpoint2 history; this paragraph supersedes their “no new mutation” state for those two rows only. One refused test publication, no post ID; own draft discarded, original journal restored. Complete142-row carry join: [cp-setting-proof-table.md](cp-setting-proof-table.md), with full historical limitations in [cp-all-rows.json](evidence/flows/cp-all-rows.json). Row134's newer label adds CP09-IOS-STATEMENT-01; the join retains both labels instead of silently equating them. All18 partial proofs remain qualified. TalkBack deferred by direct owner approval this turn, not passed. No CP setting changed.
