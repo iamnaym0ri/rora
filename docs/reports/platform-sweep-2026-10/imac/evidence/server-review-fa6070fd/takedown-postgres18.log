@@ -1,0 +1,11 @@
+(node:81639) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS the database fixes the clock: due = received + 48h, whatever the caller sent
+PASS identity, payload and clock are immutable; review fields move; closing needs decided_at
+PASS bounds hold for NULL, empty, over-size and wrong JSON types
+PASS one notice per client request id and per reference (unique, 23505)
+PASS D-066 runtime read: the API role reads the table; it cannot DELETE; anon and authenticated have nothing
+PASS rollback refuses while a notice exists
+PASS rollback drops the empty table and its trigger function
+7 passed, 0 failed

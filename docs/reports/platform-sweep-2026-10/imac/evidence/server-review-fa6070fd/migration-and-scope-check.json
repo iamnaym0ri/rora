@@ -1,0 +1,58 @@
+{
+  "source": "fa6070fd54abb53035a4897f15cab73fd41d68a0",
+  "base": "240c52d2cf85d59462956ccfa03bd1d5293dc70a",
+  "migrationFiles": [
+    {
+      "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_05_account_deletion_review.sql",
+      "sha256": "1bb4d4bbf8dc0f0a3f75cd212aae35da179de13503ecaf1e74beb9713bad593f"
+    },
+    {
+      "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_05_account_deletion_review.rollback.sql",
+      "sha256": "eebf436822741082019fc5de6ff0099235a104c65e1f03e2e7f44df7bb3304b1"
+    },
+    {
+      "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql",
+      "sha256": "d7babf811f4c4d648bf5c508b6031570eeac9b7fc43b485837c3fd5b77d2d39f"
+    },
+    {
+      "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql",
+      "sha256": "de4fa0d15dfa9e0a1489174c0fd56e06af695a84dcd11181ce22a6b27eba8b87"
+    }
+  ],
+  "productDeltaPaths": [
+    "backend-logic/middlewares/textScreeningGate.js",
+    "backend-logic/moderationArch/privilege/accountDeletionReviewService.js",
+    "backend-logic/moderationArch/privilege/privPortalRouteAllowlist.js",
+    "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+    "backend-logic/moderationArch/privilege/privilegeRouter.js",
+    "backend-logic/moderationArch/privilege/privilegeSafetyGuard.js",
+    "backend-logic/moderationArch/textSafety/terms/operator.json",
+    "backend-logic/moderationArch/textSafety/textScreening.js",
+    "backend-logic/roraArch/contracts/accountCopyReviewPolicy.v1.json",
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/roraArch/schemas/takedownRequestSchema.js",
+    "backend-logic/roraArch/services/accountCopyInventoryService.js",
+    "backend-logic/roraArch/services/takedownRequestService.js",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_05_account_deletion_review.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_05_account_deletion_review.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql",
+    "backend-logic/tests/accountDeletionReview.pgproof.mjs",
+    "backend-logic/tests/accountDeletionReview.test.mjs",
+    "backend-logic/tests/fixtures/accountDeletionReviewLive-2026-10-29.sql",
+    "backend-logic/tests/mainBatch4MainMessageAttachments.test.mjs",
+    "backend-logic/tests/takedownRequests.pgproof.mjs",
+    "backend-logic/tests/takedownRequests.test.mjs",
+    "backend-logic/tests/textScreeningGate.test.mjs",
+    "backend-logic/verseArch/channelHub/send/reliableSendRoutes.js",
+    "backend-logic/verseArch/recipes/readerRoutes.js",
+    "backend-logic/verseArch/recipes/showcaseRoutes.js",
+    "backend-logic/verseArch/verseController.js",
+    "rora-admin-portal/src/App.jsx",
+    "rora-admin-portal/src/lib/deletionReview.js",
+    "rora-admin-portal/src/portal/destinations.js",
+    "rora-admin-portal/src/screens/DeletionRequestsScreen.jsx",
+    "rora-admin-portal/src/screens/TakedownRequestsScreen.jsx",
+    "shared/legal/release.json"
+  ]
+}

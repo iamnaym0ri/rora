@@ -184,3 +184,14 @@ focused independent fixtures pass, including the identity error residual.
 Ledger/reversal receipt, catalog evidence and product trees are unchanged.
 No phone or production action. Own cleanup remains separate. PS-1.15 stays
 in_progress overall with iMac->server passed. Skills:none. MAIN UI TOUCHED:none.
+
+## Phase 3 Round 2 server review — fa6070fd
+
+Changes required on exact server-source fa6070fd54abb53035a4897f15cab73fd41d68a0,
+delta240c52d2..fa6070fd. The011 forwarding/staged Look Into bypasses and
+pre-receipt refusal regression are independently reproduced. Supplied focused
+fixtures106/106 and disposable PostgreSQL18.4 proofs11/11+7/7 pass; the4
+reviewer checks reproduce defects, not acceptance.011/012 remain open P0s
+with partial implementation.008 source/fixture acceptance carries, and L1
+pass#1162 remains bound to656d99b1. No product, phone, ledger or production
+changes. Full review: server-review-fa6070fd.md; evidence/server-review-fa6070fd/.
