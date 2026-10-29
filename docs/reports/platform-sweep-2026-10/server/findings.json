@@ -451,11 +451,14 @@
     "criterion": "OWASP ASVS 5.0.0 L2 V15.2 (dependencies)",
     "severity": "P1",
     "evidence": [
-      "npm audit --omit=dev, backend-logic, 28 Oct: GHSA-jqcg-44mw-7w3h (proxy-addr, critical; app uses trust proxy = 1 hop, applicability to be confirmed), GHSA-27r3-jxmh-p828, GHSA-3pph-fpjx-jg34, GHSA-q7qp-rjg7-q26m, GHSA-vh66-26gq-q6x8, GHSA-q3jh-wrc6-jgq8, GHSA-wq5f-xc86-pv6w, GHSA-mrhx-c7xc-m3w5"
+      "npm audit --omit=dev, backend-logic, 28 Oct: GHSA-jqcg-44mw-7w3h (proxy-addr, critical; app uses trust proxy = 1 hop, applicability to be confirmed), GHSA-27r3-jxmh-p828, GHSA-3pph-fpjx-jg34, GHSA-q7qp-rjg7-q26m, GHSA-vh66-26gq-q6x8, GHSA-q3jh-wrc6-jgq8, GHSA-wq5f-xc86-pv6w, GHSA-mrhx-c7xc-m3w5",
+      "supersedes R-035's 11 Sep 'npm audit backend 0' positive only (the frontend half is android PS-SEC-WEB-408); R-035's other positive scopes stand"
     ],
     "proof": "source (lockfile audit)",
     "status": "open",
-    "supersedes": [],
+    "supersedes": [
+      "R-035"
+    ],
     "proposed_fix": "Phase 3: update to the fixed versions; rerun the upload and media suites (multer, sharp sit on the upload path)",
     "owner_decision_needed": false
   },
@@ -1004,6 +1007,81 @@
       "GAP 3"
     ],
     "proposed_fix": "Proposal only (Phase 3): run both workflows on every push to server/*, android/*, ios/*; add the whole backend vitest with the inherited-failure allowlist, checkLegalRelease, the L1 and upload suites and a history secret scan; rel.mjs refuses a SHA without a green run; Dependabot for the 4 npm lockfiles and embed-worker pip; CodeQL for JavaScript and Python",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-SEC-API-056",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Verse resource link URLs accept any scheme (javascript:, data:, file:) at create and are projected unchanged: the server half of android PS-SEC-WEB-402",
+    "criterion": "OWASP ASVS 5.0.0 L2 V1.2.2 (only safe URL protocols for dynamically built links) (May 2025)",
+    "severity": "P2",
+    "evidence": [
+      "backend-logic/verseArch/resources/verseResourceSchemas.js:59 @ 656d99b1 (== live 76f721a6): url is any trimmed string up to 2000 characters",
+      "backend-logic/verseArch/resources/resourceTypeRegistry.js:145-151: validateResourceTypeContent requires only a non-empty url for link resources",
+      "backend-logic/verseArch/resources/verseResourceService.js:1446,1459: the url is stored and projected as-is; no scheme check in the service (source search 29 Oct)",
+      "existing scheme guards elsewhere (readerRuntimeService.js, discoveryLoopMetadata.js, collectionAtlasMetadata.js reject javascript:) are not applied to resources",
+      "android PS-SEC-WEB-402 @ bdf97cd4: client passes the value to window.open; a mocked browser did not execute the payload. Proof: source (server); no exploit claimed"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Accept only http(s) links (URL-parsed, no credentials) at create and update, and filter legacy rows at projection. Agree the contract with android's client URL policy; no data rewrite without an owner decision.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-COMPAT-API-057",
+    "workstream": "A",
+    "surface": "api",
+    "title": "No minimum supported installed-client version policy: the server parses appVersion but only gates per recipe capability; the server half of android PS-COMPAT-ANDROID-409 (R-022)",
+    "criterion": "OWASP MASVS v2.1.0 MASVS-CODE-2 (enforce up-to-date app versions); recon R-022 (11 Sep 2026)",
+    "severity": "P2",
+    "evidence": [
+      "backend-logic/roraArch/contracts/installedClient.js:99 @ 656d99b1 (blob ea132ced, == live) parses appVersion; :136,152 UPDATE_REQUIRED is decided by recipe capability only",
+      "source search 29 Oct: no minimum-version configuration or update-required response outside recipe compatibility (roraArch, shared, middlewares)",
+      "android PS-COMPAT-ANDROID-409 @ bdf97cd4 records the client half. Proof: source"
+    ],
+    "status": "open",
+    "supersedes": [
+      "R-022"
+    ],
+    "proposed_fix": "Owner sets a minimum supported version per platform. The server answers a stable update_required contract below it (never revoking sessions); android and iOS show the update state.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-OPS-API-058",
+    "workstream": "D",
+    "surface": "api",
+    "title": "Every authenticated request fans out to several authority reads and fails closed; a legal catalog/database mismatch returns 503 to every signed-in user (carried R-007), which matters for the seal's legal activation order",
+    "criterion": "PLATFORM-SWEEP r1 Part 2 §4 carried ID and §7 seal gate (legal release active, PS-4.02); recon R-007 (11 Sep 2026, design risk Medium)",
+    "severity": "P2",
+    "evidence": [
+      "backend-logic/middlewares/requireAuth.js:66,96,105,114 @ 656d99b1: validateSessionUser, then getAccountLifecycle, then getLegalStatusForUser; any error answers 503 account_status_unavailable",
+      "backend-logic/roraArch/services/legalConsentService.js:87 throws legal_version_stale when the shipped catalog differs from legal_current_documents",
+      "unchanged since the recon (source, 29 Oct); no live probe"
+    ],
+    "status": "open",
+    "supersedes": [
+      "R-007"
+    ],
+    "proposed_fix": "Seal release proposal: apply the legal_current_documents change and the catalog-bearing deploy as one ordered step, with a rehearsal on a disposable database. Reducing the per-request fan-out is a post-launch item.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-MEDIA-API-059",
+    "workstream": "D",
+    "surface": "api",
+    "title": "8 operator-directed media_delivery_reviews exceptions expire on 10 Sep 2027; Verse images flip to private cache policy then unless renewed or replaced (carried R-036)",
+    "criterion": "PLATFORM-SWEEP r1 Part 2 §4 carried ID; recon R-036 (11 Sep 2026, informational)",
+    "severity": "P3",
+    "evidence": [
+      "evidence/catalog/r036-media-reviews.mjs and -results.json (read-only 29 Oct): 8 rows, review_until 2027-09-10T17:11:43Z to 2027-09-10T23:50:40Z",
+      "docs/reports/verse-image-replacements-2026-09-10 operator-exception receipts (recon reference)"
+    ],
+    "status": "deferred",
+    "supersedes": [
+      "R-036"
+    ],
+    "proposed_fix": "Owner calendars the expiry and renews the reviews or replaces the images with rights-cleared assets before 10 Sep 2027.",
     "owner_decision_needed": true
   }
 ]

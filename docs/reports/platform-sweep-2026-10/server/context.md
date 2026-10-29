@@ -5,7 +5,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Release 1 (CHILD-SAFETY-L1, server only) assembly, with Phase 1 still open.
-- **Current task:** `server-assemble` (exec `server-mvswwjpx-kz609`). **BLOCKED** on `check_go admin-portal-build`: it is not an allowed side effect of `server-assemble`, and the coordinator requires the `priv-portal-dist` rebuild. R is a DRAFT at `2d8a0aaf` on `server/platform-sweep-r` (pushed). Every other check passes. The portal action pass is DONE (both test reports closed; `report.md` §6.3, `social-ledger.md`).
+- **Current task:** `server-crosscheck-android` (exec `server-mvsxyf7y-pjflf`) on android findings `bdf97cd4` (#1109). Verdict **changes-required (narrow)**: the contrast spot-check row is missing, and the TalkBack deferral is uncited. All 22 findings are supported (`crosscheck-android-bdf97cd4.md`). The server register gained 056–059. Release 1 stays assembled but NOT applied (owner decision 29 Oct: variables at the end, L1 rides with the final combined release).
 - **Last handoffs:**
   - #1058 `server-work` (L1 chunk 1, `5eb1d6a3`);
   - #1064 `server-audit` (chunk 1, `490ff2e1`);
@@ -16,14 +16,21 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - #1085 `server-source` (L1 review round 1, `01e3457f`);
   - #1090 `server-source` (owner decision #1087, migration 04, `8a34c002`);
   - #1100 `server-source` (714 fix, `656d99b1`): iMac review-pass #1103;
-  - this dispatch: `blocked` (portal-dist build gate), with R draft `2d8a0aaf` and both closure receipts.
+  - #1107 `blocked` (portal-dist build gate; R draft `2d8a0aaf`; both closure receipts);
+  - this dispatch: `changes-required` / `crosscheck-android` on `bdf97cd4`.
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
 - **Branch:** `server/platform-sweep`, from `76f721a6`, which is live `/health` `deployedSha` (28 Oct 22:54Z) and the coordinator's named base. The worktree's previous branch `server/verse-b6-s2-r` is untouched.
 - **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`, and the agent had the key at turn start. The Vercel deploy guard is in place (`git.deploymentEnabled: false` in all three `vercel.json`).
 
 ## 2. Next step
 
-1. **Retry of `server-assemble` (once `admin-portal-build` is allowed):**
+0. **Owner decisions of 29 Oct:**
+   - **No relay task allows `admin-portal-build`.** List the `priv-portal-dist` rebuild (with `npm ci`) as an explicit owner-direct-session step in the release proposal, run from reviewed source before the deploy.
+   - **Release 1 is NOT applied now:** L1 joins the final combined release on `server/platform-sweep-r`, and all variables are set then.
+   - **At the seal:** merge the final android/ios heads into the release commit, tag `archive/<branch>` for every non-ancestor branch, then delete the branches (owner session).
+
+   Update `release-proposal-1.md` (on R) to match at the next assembly turn.
+1. **Retry of `server-assemble` (superseded for Release 1 by the owner decision above; the steps remain the recipe for the final release):**
    1. `git switch server/platform-sweep-r` (fast-forward to `origin`; draft head `2d8a0aaf`).
    2. `check_go admin-portal-build`.
    3. `cd rora-admin-portal && npm ci && npm run build`. **`rora-admin-portal` has NO node_modules on rora-Server**, so `npm ci` from `package-lock.json` is part of this build. If `check_go` names the install separately, ask for it as well. The outDir is `../backend-logic/priv-portal-dist`, and vite empties it first. Keep `git status` clean apart from the dist (`node_modules` is ignored).
@@ -34,7 +41,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - If instead the owner or coordinator decide to release WITHOUT the dist rebuild: change only the proposal's status line (the portal L1 views stay at the `76f721a6` build), push, and publish.
 2. **After the release-source:** the owner's grant → `server-verify-deploy`. Then the phones' benign-upload proof → `server-verify`.
 3. **Phase 1, what is left:**
-   - the android cross-check when its findings arrive;
+   - the android re-check (delta only: the contrast row and the TalkBack citation) when android republishes;
    - then `server-findings`.
 
    The portal action pass is done. The only open report (6 Oct, spam, a non-test profile) is not to be touched (PS-MOD-ADMIN-040).

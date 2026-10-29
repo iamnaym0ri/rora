@@ -279,7 +279,12 @@ The sources:
 | GAP 4 | RLS on `verse_recipe_instances` | PS-SEC-DB-017 |
 | GAP 5 | CORS dev origins | PS-SEC-API-015 |
 | GAP 6, GAP 10 | session legacy reads; Node versions | PS-SEC-API-023, PS-SEC-INFRA-024 |
-| R-030, R-031, R-032, R-033, R-035 (positives) | no action; the chunk 1 and 2 evidence agrees (auth, Verse boundary, media gateway, no injection sinks, transport hygiene) | — |
+| R-030, R-031, R-032 (positives) | no action; the chunk 1 and 2 evidence agrees (auth, Verse boundary, media gateway) | — |
+| R-033 (positive: no injection sinks, links guarded) | **corrected 29 Oct (android cross-check):** still true for HTML sinks. Its "links are guarded" scope no longer holds for Verse resource links, and its CSP limitation is superseded | PS-SEC-API-056 (server half), android PS-SEC-WEB-402 and PS-SEC-WEB-400 |
+| R-035 (positive: dependencies, secrets, transport) | **corrected 29 Oct:** its "npm audit backend 0, frontend 0" no longer holds; secrets and transport scopes stand | PS-SEC-DEP-025 (backend), android PS-SEC-WEB-408 (frontend) |
+| R-022 (client-version contract) | the header exists now; there is no minimum-version policy | PS-COMPAT-API-057 (server half), android PS-COMPAT-ANDROID-409 |
+| R-007 (auth read count; catalog mismatch → global 503) | carried (it matters for the seal's legal activation order) | PS-OPS-API-058 |
+| R-036 (operator image exceptions until 10 Sep 2027) | carried; 8 rows read-only on 29 Oct | PS-MEDIA-API-059 (deferred) |
 
 **Client and native recon items (android/imac territory, for their own registers and the cross-checks):**
 - R-005 (Overview covers blocked by response headers);
@@ -287,15 +292,12 @@ The sources:
 - R-018 (Play deletion web path: `/delete-account` exists);
 - R-020 (installable web layer and links);
 - R-021 (native OAuth with PKCE);
-- R-022 (client-version contract);
 - R-023 (crash reporting);
 - R-024 (accessibility);
 - CP09-IOS-SEARCH-FOCUS-01, CP09-IOS-LIGHT-ACTION-01;
 - the post-R2 CP-UX items.
 
 **Backlog (outside the four workstreams; Part 2 §1):**
-- R-007 (auth read count);
-- R-036 (operator image exceptions until 10 Sep 2027);
 - SR-ADMINCONFIG-FROZEN-ECHO-01;
 - SR-TEST-WALLCOUNT-01. It is still failing: the "M1 … wall host" test is one of the 7 inherited failures at `76f721a6`.
 - SR-ORPHAN-VIS-01;
