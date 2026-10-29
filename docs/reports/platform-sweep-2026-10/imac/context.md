@@ -2,68 +2,71 @@
 
 ## 1. RESUME HERE
 
-**Phase 3, revision 2.** Current task `imac-review-server`, execution
-`imac-mvturzwg-a0cv5`. Publish **review-pass / server-review** bound to exact
-`656d99b1b9b923d75588c5225a64440763dd5fe0`, input#1151/message
-`afbd1ae5-40c7-429f-9408-0dd870bc40c9`. Identity equals prior pass#1103; no
-re-review or tests rerun. Both supplied hashes match; fetched server branches
-contain it; successor240c52d2 has no product delta. Read
-**server-review-656d99b1-r2-carry.md** and **evidence/l1-carry-r2/verification.json**.
-If this verdict was published before retry, do not repeat source work.
+**Phase3, revision2.** Current task `imac-address-ios-review`, execution
+`imac-mvtuzw3r-degbg`. Publish **ios-source** from this commit, addressing
+server#1157 (`f6e8819f-4739-47b3-8e9c-8fb6ec712817`) on native107c8d607.
+Only product change: PrivacyInfo.xcprivacy adds SearchHistory (linked,
+nontracking, functionality+personalization) and ProductInteraction's missing
+personalization purpose/comment. Re-archive succeeds:3manifests/14types,
+exact purposes verified, both device families[1],152web assets unchanged.
+Read **native-r2-701-correction.md**, **evidence/native-r2-701/**.
+Do not repeat edits/build if a retry only owes publication.
 
-Last own handoff **#1150**, ios-source
-`107c8d607b29116493612012081edf01b024c3ce`, is this report turn's base. That
-native metadata source still awaits independent ios-review. Current review
-report commit contains docs only and does not replace the native candidate.
-The current verdict sequence is assigned on publication; its structured source
-is the server commit, and its report/context artifacts use this iMac commit.
+Base `370c67398a095e890c25e9dd2c9bf6ffe1fe0b88` contains the prior L1 carry
+docs. Latest successfully assigned own source handoff is **#1150**,
+`107c8d607b29116493612012081edf01b024c3ce`. Current source sequence is assigned
+on publication. Server review report was fetched at53088ea50099abb030477836b0fad151cf1dc181,
+its supplied hash matches. Server's700/native703/four original701 acceptances
+carry; the re-review is only the two corrections and built aggregate.
 
-Owner fix-plan#1146 and Part4 still govern; Phase1 closed with crosscheck#1142.
-Branch ios/platform-sweep, original sweep base1023f9a1. Five inherited untracked
-entries preserved. Source report and context remain retrievable at this commit.
+**L1 relay publication unresolved:** previous imac-mvturzwg-a0cv5 DID call
+post_message(review-pass/server-review/source656d99b1), but received published
+ID4c2ec47f-3489-47c0-bee1-7e1bfd0daa60 with "already published (same dedup key)".
+Coordinator says no revision2 verdict exists. Do not treat that receipt as
+scheduled acceptance. Identity proof/report at370c67398 is complete; no need
+to fetch/retest again. This task allows one ios-source handoff, not a second
+server-review. Coordinator should redispatch the owed review with explicit
+manifest_rev2 and revision-specific dedup_key. Never end that REVIEW turn
+without a structured verdict. The server-review source stays exact
+656d99b1b9b923d75588c5225a64440763dd5fe0, carrying#1103.
+
+Ownerfix-plan#1146/Part4 govern. Phase1 crosscheck#1142 carries. Branch
+ios/platform-sweep, originalbase1023f9a1.
+Five inherited untracked entries preserved. No other product/contract work.
 
 ## 2. Next step
 
-Server/coordinator: consume this carried server-review for Round1 L1-only
-assembly. Portal build, release grant, live/catalog/runtime verification, benign
-phone uploads and prod-pin move remain. Unpushed Round2 source5b22ec0c is not
-reviewed. No build, SQL, phone or production action occurred this turn.
+Server: re-review this exact new ios-source against107c8d607 for701 only:
+SearchHistory purposes and ProductInteraction personalization/comment, plus
+14-type built aggregate.700/703 accepted native files are byte-identical.
+No new phone evidence or owner acceptance is claimed. Final701 reconciliation
+may add data categories only when country/error-tracker implementation proves
+collection; those were explicitly outside#1157's correction scope.
 
-Server: independent **ios-review** of #1150/exact107c8d607. Four native files:
-iPhone-only App/extension in both configurations, remove iPad orientations,
-four evidenced privacy collection types, app Apple sign-in entitlement/capability.
-No Swift/shared-client/backend/dependency change. SceneDelegate outer-scroll
-hold, signing settings and original entitlements remain intact.
+Coordinator: restore the separate revision2 L1 carry-review edge as above;
+then Round1 L1-only assembly, gated portal build, owner grant/configuration,
+catalog/D-066/deploy verification, benign phone uploads and prod-pin move.
+Server Round2 commits are now pushed but were context-only, not reviewed here.
 
-Continue native 16-1/031 and 903 once server/Android's consumable common age
-signal and device-timezone contracts are supplied. Current SDK supports age
-bounds/provenance/declined and 26.2 eligibility; it lacks newer 26.4 significant
-update methods. Checklist now records the coordinator decision: hostSequoia15.7.9 cannot
-update; stay Xcode26.3/SDK26.2 and implement no26.4 APIs. First store version
-needs no significant-change notice per the directive. Later notices route to
-a newer toolchain, Xcode Cloud or Tahoe Mac; no alternative SDK26.4 work here.
-No age bridge, quiet-hours suppression or significant-update API shipped yet.
-Do not treat declined/unavailable as an adult or client data as attestation.
+Continue16-1/031 and903 in a later native task after consumable common age
+signal/timezone contracts and fixtures arrive. SDK26.2 only: hostSequoia15.7.9
+cannot update. First store version needs no significant-change notice per
+coordinator; later notices route to newer supported toolchain/XcodeCloud/Tahoe
+Mac. release-age-checklist.md already records this; unchanged this turn.
+No26.4 implementation, no age/quiet-hours bridge in this source.
 
-O-15 enables Apple provider/App ID setup; then prove signed profile/capability,
-shared-client visibility and iPhone parity with preserved session. O-16
-deletion/token revocation only on owner-created account in authorized isolated
-browser/emulator signed in by OWNER; never owner phones/accounts28/30.
-Round 3 owner creates ASC record, then Validate App. Never create, accept
-automatic record creation or upload. No provider values requested in messages.
-
-**Part 4 supersedes old timing:** Round 1 releases L1 first, then benign phone
-upload proofs; final Round 3 combines reviewed server/client/native sources.
-Prior review **#1103**, exact `656d99b1`, carries by identity without retesting.
-Revision2 source#1151 is now identity-checked and passed by carry in this
-review task. Verdict applies only to656d99b1, not draftR2d8a0aaf or Round2.
+O-15 provider/AppID setup before signed Apple capability proof, shared-client
+integration and preserved-session iPhone parity. O-16 deletion/token revocation
+only on owner-created isolated account, owner signs in; never28/30 or phones.
+Round3 owner creates ASC record, then Validate App; never create/upload.
+No provider/environment value requested in messages or changed by this task.
 
 ## 3. Open items and register IDs
 
 18 findings: 3P0/8P1/7P2. States: **3open,8fixed-unverified,5deferred,
 1accepted-risk,1duplicate**. 700/701 moved to fixed-unverified using source
-and unsigned archive proof; neither is installed/ASC-validated or independently
-reviewed yet. 703/R-016 remains open P0, native capability only. 704 is open
+and unsigned archive proof.700 is independently source-reviewed in#1157;
+701 correction awaits re-review. Neither is installed/ASC-validated. 703/R-016 remains openP0, native capability accepted in#1157 only. 704 is open
 and authorized for Android's Main round; 717 is open with cleanup residue.
 
 Owner Part4 decisions now recorded: 702 platform trust accepted for launch;
@@ -73,7 +76,8 @@ defect: no ASC record by owner choice. 709–714 remain fixed-unverified for
 live/release proof; original source passes carry. No new finding ID.
 
 PS-3.01/.08/.09 in_progress; native metadata/checklist only. PS-U.04/PS-3.12 remain
-in_progress: source-review satisfied, live/phone checks outstanding. No PS-4 store
+in_progress: prior source pass carries but revision2 publication needs repair;
+live/phone checks remain outstanding. No PS-4 store
 completion inferred from the local unsigned compile. 031/903 native work,
 703 provider/E2E and final forms/signed validation remain outstanding.
 
@@ -106,14 +110,15 @@ recovery values unchanged in prior final receipt; three old failed rows
 only;0text/0files.2drafts/3oldfailedactions/0mutations. Working/durable journal
 hash `a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b`.
 
-Prior native turn #1150's check_go(ios-build) allowed an unsigned **Release archive**,
-Xcode26.3/SDK26.2, exit0. Isolated source snapshot with hash receipt, prior152
-web assets byte-identical, same dependencies. No frontend build/sync. Both built
-families=[1];3privacy manifests/13aggregate categories. App executable
-`46a6ebefc7506416cd5cb6fb3832c8d2da6b8fbdfb1c2a3d5000ef1337286cfa`.
-Archive `.b6-builds/platform-sweep-native-r2/Rora-native-r2.xcarchive`;
-not an installable/release artifact, no signing/provisioning/ASC pass. Source
-has no legal binding intersection; activationAllowed=false;3deploy guards intact.
+This turn's allowed check_go(ios-build) preceded an unsigned Release archive,
+Xcode26.3/SDK26.2, exit0. Source/hash snapshot under
+.b6-builds/platform-sweep-native-r2-701; no frontend build/sync.3manifests,
+14types,exact2purpose corrections,152prior web assets unchanged,families[1].
+App executable83ce33a935d4fcdd3d29b40f1954b1b09f3fd7726052c2178700f0d2230c33e0.
+Archive Rora-native-r2-701.xcarchive is not installable/distribution proof;
+no signing/provisioning/ASC pass. Build source hashes verified after archive.
+No bound native file; activationAllowed=false;3deploy guards unchanged.
+Prior13-type archive/report at107c8d607 is historical and retained.
 
 ## 5. What not to redo
 
@@ -127,5 +132,6 @@ requires destination=upload. Owner creates records in Round3; no upload.
 Earlier evidence remains in final-findings.md, social-ledger.md and review
 reports. Prior server findings pass#1138 at240c52d2; old L1 source/disposable
 proofs carry. This turn changes no runtime auth/filter/notification code.
-MAIN UI TOUCHED:none. Skills used:none. This turn writes only own reports;
-findings and ledger unchanged. Prior native set remains bound to107c8d607.
+MAIN UI TOUCHED:none. Skills used:none. This turn writes one own native
+manifest and reports; register states/counts unchanged,701 evidence corrected
+and700/703 source acceptance attributed. Social ledger bytes unchanged.

@@ -9,7 +9,8 @@
     "evidence": [
       "rora-frontend/ios/App/App.xcodeproj/project.pbxproj:472,495,520,545 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: all four target/configuration settings declare TARGETED_DEVICE_FAMILY=1,2",
       "docs/reports/platform-sweep-2026-10/imac/evidence/start/source-and-artifact.json: local ordinary.app UIDeviceFamily=[1,2], ZIP sha256 527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a; historical install identity only",
-      "C/source + local unsigned Release archive: native-r2-metadata.md and evidence/native-r2/{build-inputs,source-verification,archive-verification}.json in this Phase 3 source. 700: App/extension UIDeviceFamily=[1], all four configurations. 701: four missing categories added; 3 bundled manifests aggregate 13. No install, signed capability or ASC validation claim."
+      "C/source + local unsigned Release archive: native-r2-metadata.md and evidence/native-r2/{build-inputs,source-verification,archive-verification}.json in this Phase 3 source. 700: App/extension UIDeviceFamily=[1], all four configurations. 701: four missing categories added; 3 bundled manifests aggregate 13. No install, signed capability or ASC validation claim.",
+      "Independent source review#1157 at53088ea50 accepts both target families/all4configs and attributed unsigned archive evidence. Unchanged in701 correction; final signed/ASC evidence remains."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
@@ -20,7 +21,7 @@
     "id": "PS-PRIV-IOS-701",
     "workstream": "A",
     "surface": "ios",
-    "title": "Built privacy manifest omits message, social-graph, support and diagnostic categories",
+    "title": "Privacy manifest under-declares user data categories and personalization purposes",
     "criterion": "Apple privacy manifest NSPrivacyCollectedDataType / TN3184 and App Review 5.1.1, pinned 2026-10-28; MASVS-PRIVACY-1 v2.1.0",
     "severity": "P1",
     "evidence": [
@@ -33,11 +34,12 @@
       "C/source: backend-logic/moderationArch/moderationController.js:110 and bugReport/bugReportService.js:73 @ 76f721a63c5261de555501afd6469f12a494b2bb bind account and retain client context; CustomerSupport/OtherDiagnosticData absent",
       "docs/reports/platform-sweep-2026-10/imac/evidence/privacy/archive-privacy.json: unchanged executable, 3 manifests, 9 aggregate collection categories; App Store Connect labels UNKNOWN (owner supplies)",
       "https://developer.apple.com/app-store/app-privacy-details/: social graph, support and diagnostic mapping; optional-support exemption requires all conditions; source mapping in privacy-storage-audit.md",
-      "C/source + local unsigned Release archive: native-r2-metadata.md and evidence/native-r2/{build-inputs,source-verification,archive-verification}.json in this Phase 3 source. 700: App/extension UIDeviceFamily=[1], all four configurations. 701: four missing categories added; 3 bundled manifests aggregate 13. No install, signed capability or ASC validation claim."
+      "C/source + local unsigned Release archive: native-r2-metadata.md and evidence/native-r2/{build-inputs,source-verification,archive-verification}.json in this Phase 3 source. 700: App/extension UIDeviceFamily=[1], all four configurations. 701: four missing categories added; 3 bundled manifests aggregate 13. No install, signed capability or ASC validation claim.",
+      "C/source + peer review#1157 at53088ea50099abb030477836b0fad151cf1dc181: four original additions accepted; server established stored persona-linked search history and recommendation/taste use. native-r2-701-correction.md adds SearchHistory (linked/nontracking, AppFunctionality+ProductPersonalization) and ProductInteraction ProductPersonalization. Exact semantic delta and rebuilt14-type aggregate in evidence/native-r2-701/. Independent re-review/final release remain."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Implemented the four demonstrated privacy category omissions. Independent review and final combined provider/purpose/store-form reconciliation remain; rerun aggregate on final signed archive.",
+    "proposed_fix": "Requested search-history/personalization corrections implemented in the manifest and local archive. Re-review only these two edits/14-type aggregate. Reconcile any final country/error-tracker additions and store-form purposes at final release; no installed or ASC closure claimed.",
     "owner_decision_needed": false
   },
   {
@@ -72,7 +74,8 @@
       "rora-frontend/src/main/utils/authProviders.js:29 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: Apple defaults off",
       "rora-frontend/src/main/contracts/authProviderVisibility.js:20 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: Apple requires availability; Google/Discord live defaults",
       "https://developer.apple.com/app-store/review/guidelines/#login-services",
-      "C/source: Part 4 owner decision enables Apple sign-in. Native app entitlement [Default] and Xcode capability added in native-r2-metadata.md; unsigned archive build passes. Existing ASWebAuthenticationSession Apple path unchanged. O-15 provider setup, signed profile, client visibility, O-16 isolated deletion/revocation and iPhone parity remain unverified; P0 remains open."
+      "C/source: Part 4 owner decision enables Apple sign-in. Native app entitlement [Default] and Xcode capability added in native-r2-metadata.md; unsigned archive build passes. Existing ASWebAuthenticationSession Apple path unchanged. O-15 provider setup, signed profile, client visibility, O-16 isolated deletion/revocation and iPhone parity remain unverified; P0 remains open.",
+      "Independent source review#1157 at53088ea50 passes native capability only; overall703 remains openP0 for O-15/shared client/signing/login/deletion revocation. Entitlements unchanged in701 correction."
     ],
     "status": "open",
     "supersedes": [

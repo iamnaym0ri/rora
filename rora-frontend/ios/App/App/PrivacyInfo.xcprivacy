@@ -212,9 +212,27 @@
 		</dict>
 
 		<!--
-		  Verse impression and interaction events, sent to /rora/main/verses/event
-		  and rolled up nightly for the platform-growth figures. Product
-		  analytics, authenticated, and never advertising.
+		  Persona-linked Verse search history supplies recent searches and
+		  personalizes feed taste profiles, subject to the learning consent gate.
+		-->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeSearchHistory</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeProductPersonalization</string>
+			</array>
+		</dict>
+
+		<!--
+		  Verse impression and interaction events support app functionality and
+		  platform-growth analytics. Interaction data also drives taste profiles
+		  and personalized recommendations; it is never used for advertising.
 		-->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
@@ -227,6 +245,7 @@
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeProductPersonalization</string>
 			</array>
 		</dict>
 

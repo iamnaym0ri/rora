@@ -1,5 +1,18 @@
 # PLATFORM-SWEEP — iMac report
 
+**Current: narrow correction to server ios-review#1157.**
+[native-r2-701-correction.md](native-r2-701-correction.md) records the requested
+SearchHistory declaration and ProductInteraction personalization purpose, with
+a rebuilt14-type aggregate. PS-PRIV-IOS-701 stays fixed-unverified pending
+independent delta review/final release.700 and703 native acceptance from#1157
+carry;703 overall stays openP0. No shared-client/runtime change or phone action.
+The preceding native report's search-retention uncertainty is now resolved by
+the server's pinned source evidence. The separate L1 carry publication returned
+a duplicate receipt; coordinator must restore that revision2 review edge, as
+documented in the correction report. No second handoff is sent by this source task.
+
+## Previous native metadata checkpoint
+
 **Phase 3 revision 2: native metadata fix set ready for independent review.**
 Owner fix-plan #1146 supersedes the earlier audit-only instructions. See
 [native-r2-metadata.md](native-r2-metadata.md) and
