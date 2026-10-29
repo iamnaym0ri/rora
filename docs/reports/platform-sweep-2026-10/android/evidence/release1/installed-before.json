@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-29T21:28:39.275Z",
+  "evidence": "fresh installed APK byte hash + fetched Git tree identity",
+  "release": "662e3cf2f48468b657189c424bf9c95a12ab5f41",
+  "package": "com.rorasocial.app",
+  "artifact": "s2-s2-ux2r.apk",
+  "installedSource": "ccee4b3f",
+  "sha256": "46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b",
+  "frontendTrees": {
+    "662e3cf2f48468b657189c424bf9c95a12ab5f41": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+    "ca86a9e1": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+    "ccee4b3f": "d41216028d5c9331694ea911e73a62e1c191ccd7"
+  },
+  "build": false,
+  "install": false
+}

@@ -1,5 +1,13 @@
 # Android SWEEP-SOCIAL ledger
 
+## Release1 — one benign upload refused, cancellation complete
+
+Execution android-mvu1ji44-5ubvz; R662e3cf2, #1188/#1226/#1145. 29October2026UTC: account30→28, existing DMthread2. ONE native Send21:31:15–16 with `[sweep-test] Android release 1 benign shapes 20261029.` and the generated shapes/text PNG. Operation/upload5d6d1532-5d68-4f86-bc34-35f5664b096d,slot0. No published message ID: six automatic same-operation stage attempts returned503media_upload_transient; statusabsent/action404. No manual Retry/secondSend. Global health0→7scans,0successful,7matcher_error,http_401 (global count is not attributed wholly to Android).
+
+Reversal: native Remove from this phone/Confirm on only this tagged failed row; original operation cancel returned200/cancelled21:34:01.488Z. Restored caption cleared with native Backspace, no storage edits. Back/reopen21:35:19 shows no test text/failed row/attachment; composer empty. Generated Download file removed only after fixture hash match; absence proven. No other content/report/relationship/CP or account change. Server cancellation/audit/activity history remains; backend restricted-storage residue is for server reconciliation, not assumed erased.
+
+Own lock21:28:03.452–21:35:41.659Z. Fresh before/after: account30; exact installed APK46caa42f… unchanged; four original full rows/session+push+CSRF hashes/push storage unchanged; five drafts/zero actions/mutations final. Only existing empty411 envelope refreshed, final journal/mirror2955bba2f7f576c42dd0f2f3d2a875e0e9ae25bcad5d50ec50be08ed81aecc17. Launcher/no keyboard/lock/forwards. No outstanding Android test UI content or action. No install or network/settings change. Upload proof BLOCKED by provider401; no installed pass. Report release1-upload-blocked.md; evidence/release1/verification.json and exact network/native receipts.
+
 ## Final balance — checkpoint9
 
 Execution android-mvswxfep-zgyf1. Android content/settings reversals complete; **one disclosed bookkeeping exception remains:411 empty composer envelope**. Reports are closed; their audit/state history is intentionally preserved. Peer337 belongs to the iMac ledger. Historical open/pending statements below are superseded by this balance and final-findings.md.

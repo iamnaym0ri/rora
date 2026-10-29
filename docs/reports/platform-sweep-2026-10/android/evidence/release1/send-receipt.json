@@ -1,0 +1,199 @@
+{
+  "at": "2026-10-29T21:31:15.271Z",
+  "evidence": "native-js-located + passive network observation",
+  "requests": [
+    {
+      "at": "2026-10-29T21:31:16.385Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/5d6d1532-5d68-4f86-bc34-35f5664b096d/0/status",
+      "httpStatus": 200,
+      "response": {
+        "state": "absent"
+      },
+      "completedAt": "2026-10-29T21:31:17.360Z"
+    },
+    {
+      "at": "2026-10-29T21:31:17.567Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/5d6d1532-5d68-4f86-bc34-35f5664b096d/0",
+      "httpStatus": 503,
+      "response": {
+        "code": "media_upload_transient"
+      },
+      "completedAt": "2026-10-29T21:31:19.050Z"
+    },
+    {
+      "at": "2026-10-29T21:31:22.138Z",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/5d6d1532-5d68-4f86-bc34-35f5664b096d",
+      "httpStatus": 404,
+      "response": {
+        "code": "operation_not_found"
+      },
+      "completedAt": "2026-10-29T21:31:22.906Z"
+    },
+    {
+      "at": "2026-10-29T21:31:22.917Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/5d6d1532-5d68-4f86-bc34-35f5664b096d/0/status",
+      "httpStatus": 200,
+      "response": {
+        "state": "absent"
+      },
+      "completedAt": "2026-10-29T21:31:23.624Z"
+    },
+    {
+      "at": "2026-10-29T21:31:23.616Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/5d6d1532-5d68-4f86-bc34-35f5664b096d/0",
+      "httpStatus": 503,
+      "response": {
+        "code": "media_upload_transient"
+      },
+      "completedAt": "2026-10-29T21:31:24.752Z"
+    },
+    {
+      "at": "2026-10-29T21:31:27.765Z",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/5d6d1532-5d68-4f86-bc34-35f5664b096d",
+      "httpStatus": 404,
+      "response": {
+        "code": "operation_not_found"
+      },
+      "completedAt": "2026-10-29T21:31:28.288Z"
+    },
+    {
+      "at": "2026-10-29T21:31:28.298Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/5d6d1532-5d68-4f86-bc34-35f5664b096d/0/status",
+      "httpStatus": 200,
+      "response": {
+        "state": "absent"
+      },
+      "completedAt": "2026-10-29T21:31:29.452Z"
+    },
+    {
+      "at": "2026-10-29T21:31:29.444Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/5d6d1532-5d68-4f86-bc34-35f5664b096d/0",
+      "httpStatus": 503,
+      "response": {
+        "code": "media_upload_transient"
+      },
+      "completedAt": "2026-10-29T21:31:30.807Z"
+    },
+    {
+      "at": "2026-10-29T21:31:33.836Z",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/5d6d1532-5d68-4f86-bc34-35f5664b096d",
+      "httpStatus": 404,
+      "response": {
+        "code": "operation_not_found"
+      },
+      "completedAt": "2026-10-29T21:31:34.485Z"
+    },
+    {
+      "at": "2026-10-29T21:31:34.495Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/5d6d1532-5d68-4f86-bc34-35f5664b096d/0/status",
+      "httpStatus": 200,
+      "response": {
+        "state": "absent"
+      },
+      "completedAt": "2026-10-29T21:31:35.230Z"
+    },
+    {
+      "at": "2026-10-29T21:31:35.223Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/5d6d1532-5d68-4f86-bc34-35f5664b096d/0",
+      "httpStatus": 503,
+      "response": {
+        "code": "media_upload_transient"
+      },
+      "completedAt": "2026-10-29T21:31:36.523Z"
+    },
+    {
+      "at": "2026-10-29T21:31:39.536Z",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/5d6d1532-5d68-4f86-bc34-35f5664b096d",
+      "httpStatus": 404,
+      "response": {
+        "code": "operation_not_found"
+      },
+      "completedAt": "2026-10-29T21:31:40.123Z"
+    },
+    {
+      "at": "2026-10-29T21:31:40.129Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/5d6d1532-5d68-4f86-bc34-35f5664b096d/0/status",
+      "httpStatus": 200,
+      "response": {
+        "state": "absent"
+      },
+      "completedAt": "2026-10-29T21:31:40.916Z"
+    },
+    {
+      "at": "2026-10-29T21:31:40.909Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/5d6d1532-5d68-4f86-bc34-35f5664b096d/0",
+      "httpStatus": 503,
+      "response": {
+        "code": "media_upload_transient"
+      },
+      "completedAt": "2026-10-29T21:31:42.169Z"
+    },
+    {
+      "at": "2026-10-29T21:31:45.179Z",
+      "method": "GET",
+      "path": "/rora/main/actions/main_message/5d6d1532-5d68-4f86-bc34-35f5664b096d",
+      "httpStatus": 404,
+      "response": {
+        "code": "operation_not_found"
+      },
+      "completedAt": "2026-10-29T21:31:45.868Z"
+    },
+    {
+      "at": "2026-10-29T21:31:45.872Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/5d6d1532-5d68-4f86-bc34-35f5664b096d/0/status",
+      "httpStatus": 200,
+      "response": {
+        "state": "absent"
+      },
+      "completedAt": "2026-10-29T21:31:46.755Z"
+    },
+    {
+      "at": "2026-10-29T21:31:46.746Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/5d6d1532-5d68-4f86-bc34-35f5664b096d/0",
+      "httpStatus": 503,
+      "response": {
+        "code": "media_upload_transient"
+      },
+      "completedAt": "2026-10-29T21:31:48.294Z"
+    }
+  ],
+  "target": {
+    "caption": "[sweep-test] Android release 1 benign shapes 20261029.",
+    "images": [
+      "Preview of sweep-release1-android-20261029.png"
+    ],
+    "disabled": false,
+    "onTop": true,
+    "x": 984,
+    "y": 2130
+  },
+  "tap": {
+    "evidence": "native",
+    "at": [
+      984,
+      2130
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "observationTimeout": true,
+  "finishedAt": "2026-10-29T21:31:56.312Z",
+  "minimisation": "Only the test operation and publish endpoint retained; no headers, secrets, media URLs or unrelated message metadata"
+}

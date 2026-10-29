@@ -245,3 +245,6 @@ C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/play-readiness.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/command-panel-reconcile.md
+# Release1 Android verification checkpoint
+
+29October2026: release1 R662e3cf2 Android benign upload proof **blocked** by live Arachnid http_401. Existing APK unchanged. One native Send, same-operation automatic recovery, no publication. Server200/cancelled reversal and complete original-draft/session preservation proven. See [release1-upload-blocked.md](release1-upload-blocked.md) and [verification](evidence/release1/verification.json). No android-installed, release completion or owner acceptance claim. PS-3.11/PS-3.12/PS-U.04 stay in_progress; original Phase1 findings and independent Round2 client work carry.

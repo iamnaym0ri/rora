@@ -1,0 +1,37 @@
+{
+  "at": "2026-10-29T21:34:00.232Z",
+  "evidence": "native-js-located + passive network observation",
+  "requests": [
+    {
+      "at": "2026-10-29T21:34:01.149Z",
+      "method": "POST",
+      "path": "/rora/main/actions/main_message/5d6d1532-5d68-4f86-bc34-35f5664b096d/cancel",
+      "httpStatus": 200,
+      "response": {
+        "state": "cancelled"
+      },
+      "completedAt": "2026-10-29T21:34:01.488Z"
+    }
+  ],
+  "target": {
+    "caption": "",
+    "images": [],
+    "disabled": false,
+    "onTop": true,
+    "x": 743,
+    "y": 1787
+  },
+  "tap": {
+    "evidence": "native",
+    "at": [
+      743,
+      1787
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "observationTimeout": true,
+  "finishedAt": "2026-10-29T21:34:16.193Z",
+  "minimisation": "Only the test operation and publish endpoint retained; no headers, secrets, media URLs or unrelated message metadata"
+}
