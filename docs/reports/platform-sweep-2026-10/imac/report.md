@@ -1,8 +1,23 @@
 # PLATFORM-SWEEP — iMac report
 
-Latest checkpoint: **imac-audit-continue**, execution `imac-mvssxn36-us1b0`,
+Latest checkpoint: **imac-audit-continue**, execution `imac-mvsurvhg-pmoo3`,
 29 October2026 UTC. Phase1 progress; **not final findings or release verification**.
-Detailed current evidence: [core-flow-audit.md](core-flow-audit.md).
+Detailed current evidence: [privacy-storage-audit.md](privacy-storage-audit.md).
+
+Expanded PS-PRIV-IOS-701 with source-backed Contacts, CustomerSupport and
+OtherDiagnosticData omissions alongside the existing messages category. The
+archive still has nine categories across three manifests. Actual submitted
+App Store Connect labels remain UNKNOWN(owner supplies). Local recovery tests
+pass10/10; 23 source hashes/17 exact snapshot matches recorded. No product fix,
+phone access or social action occurred in this checkpoint.
+
+Xcode's CLI validation method rejected destination=export before packaging
+(exit70; requires upload). Stopped without an upload retry; this is not an
+App Store or signing rejection. Organizer validation is still outstanding.
+The archive executable is unchanged; no distribution certificate/profile was
+selected. Owner step is recorded in the current report and store-drafts.md.
+
+Prior installed evidence below carries from #1086/30b013374; it was not rerun.
 
 Native iPhone DM send337 persisted in thread2 between28/30. One neutral report
 on30's tagged336 was accepted201: `7b819c68-2ede-4e19-b566-132a852236f9`, open.
@@ -14,17 +29,18 @@ recovered; Health still says checking. The old White Cube enabled Save contrast
 case was not established by the current empty/disabled editor sample. Foreground
 DM badge cleared after read and returned for new338; no full F-WA7a or push closure.
 App Store Connect app-record/team facts are supplied. Xcode Validate App remains
-unrun because macOS automation access is unavailable; exact owner step in
-[store-drafts.md](store-drafts.md). No distribution signing or upload attempted.
+incomplete because the GUI automation route is unavailable and the new CLI
+attempt stopped at option validation; exact owner step in
+[store-drafts.md](store-drafts.md). No distribution signing or upload completed.
 
 ## Register / proposed states
 
-**14 open =3P0,5P1,6P2**, unchanged count. No fixed/accepted issue. PS-1.13/.14
-progressed but remain in_progress; PS-1.12 andPS-U.04 carry in_progress.
+**14 open =3P0,5P1,6P2**, unchanged count. No fixed/accepted issue. PS-1.12/.14
+progressed but remain in_progress; PS-1.13 andPS-U.04 carry in_progress.
 
 | IDs | Current disposition |
 |---|---|
-| PS-STORE-IOS-700, PS-PRIV-IOS-701, PS-SEC-IOS-702, PS-STORE-IOS-703 | iPad, message manifest category, platform trust/pinning and Apple4.8 findings carry. |
+| PS-STORE-IOS-700, PS-PRIV-IOS-701, PS-SEC-IOS-702, PS-STORE-IOS-703 | iPad, expanded collection-category mismatch, platform trust/pinning and Apple4.8 remain open. |
 | PS-UX-IOS-704 | Deletion dialog Close SVG width0 carries. |
 | PS-UX-IOS-705 / CP09-IOS-SEARCH-FOCUS-01 | Native restored-query clear → H2 focus reproduced, open. |
 | PS-UX-IOS-706 / CP09-IOS-LIGHT-ACTION-01 | Open; current disabled dark-on-light button does not close historical enabled White Cube case. |
@@ -39,13 +55,14 @@ in that verdict by attribution. No old ID closed this turn.
 
 ## Evidence and preservation
 
-Sweep base1023f9a1f3dbc62a0d32963a267a15183f731a7f; validated prior ios-audit
-ded0da40522cda2e727c16699b5e4fe142a4b308; start HEAD4a569933bdc5d715ea7d8a6a82cf19210e5f41ab.
-I/installed: fresh152/152 web assets equalccee4b3f49c8df3767257d44e2a45bd81913d373 /
+Sweep base1023f9a1f3dbc62a0d32963a267a15183f731a7f; fetched/validated prior
+ios-audit and start HEAD30b013374c4e6c2f7ca55d0b55d884229525cf58.
+Current C/fixture/archive results are in evidence/privacy. No fresh phone read.
+Prior I/installed:152/152 web assets equalccee4b3f49c8df3767257d44e2a45bd81913d373 /
 ZIP527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a.
-29 native taps, fresh screens and live targets; read-only Inspector supplements
+Prior29 native taps, fresh screens and live targets; read-only Inspector supplements
 native input. C/source:12 exact file matches. No product changes or rebuild.
-Verification receipts: `evidence/core/`; no raw owner screenshots published.
+Historical verification receipts: `evidence/core/`; no raw owner screenshots published.
 
 Account28, all3 prior failed rows exact;0 pending mutations. Send created one
 empty draft envelope (0 text/0 files); push/entry hashes exact, durable matches.
@@ -76,7 +93,7 @@ and crosschecks. VoiceOver stays owner-deferred. Ordinary fixes await fix-plan;
 no full Phase1 completion, P2/both-phone proof or owner acceptance is claimed.
 
 MAIN UI TOUCHED:none. Only iMac reports/evidence changed; guards/legal/product
-untouched; five inherited untracked entries preserved. Skill:
-[rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md) and README, with
-batch SWEEP-SOCIAL override. No subagents. Fresh-session entry:
+untouched; five inherited untracked entries preserved. Skills used: none this
+turn (source/plist review, existing fixtures, Xcode CLI). Prior phone work used
+[rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md). No subagents. Fresh-session entry:
 [context.md](context.md) at this report commit.

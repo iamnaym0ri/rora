@@ -19,18 +19,23 @@
     "id": "PS-PRIV-IOS-701",
     "workstream": "A",
     "surface": "ios",
-    "title": "Built privacy manifest omits the dedicated category for direct-message content",
+    "title": "Built privacy manifest omits message, social-graph, support and diagnostic categories",
     "criterion": "Apple privacy manifest NSPrivacyCollectedDataType / TN3184 and App Review 5.1.1, pinned 2026-10-28; MASVS-PRIVACY-1 v2.1.0",
     "severity": "P1",
     "evidence": [
       "rora-frontend/ios/App/App/PrivacyInfo.xcprivacy:119 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: messages grouped under OtherUserContent; EmailsOrTextMessages absent",
       "rora-frontend/src/main/messages/MessagesSection.jsx:555,928 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: main_message send and thread read paths",
       "docs/reports/platform-sweep-2026-10/imac/evidence/security/archive-audit.json: three bundled manifests; aggregate collected types has no NSPrivacyCollectedDataTypeEmailsOrTextMessages",
-      "https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacycollecteddatatypes/nsprivacycollecteddatatype: dedicated messages category includes sender, recipients and contents"
+      "https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacycollecteddatatypes/nsprivacycollecteddatatype: dedicated messages category includes sender, recipients and contents",
+      "C/source: backend-logic/roraArch/models/socialModel.js:74,85,93 @ 76f721a63c5261de555501afd6469f12a494b2bb persists/reads friends graph; Contacts absent from archive aggregate",
+      "C/source: rora-frontend/src/main/settings/components/SettingsSupportSection.jsx:64,89 @ ccee4b3f49c8df3767257d44e2a45bd81913d373 sends support content and client_context; supportConfig.js:340 captures technical context; forms do not show account name",
+      "C/source: backend-logic/moderationArch/moderationController.js:110 and bugReport/bugReportService.js:73 @ 76f721a63c5261de555501afd6469f12a494b2bb bind account and retain client context; CustomerSupport/OtherDiagnosticData absent",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/privacy/archive-privacy.json: unchanged executable, 3 manifests, 9 aggregate collection categories; App Store Connect labels UNKNOWN (owner supplies)",
+      "https://developer.apple.com/app-store/app-privacy-details/: social graph, support and diagnostic mapping; optional-support exemption requires all conditions; source mapping in privacy-storage-audit.md"
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "During Phase 3, map direct-message data to EmailsOrTextMessages, linked to user identity for app functionality; reconcile the complete collection inventory with App Privacy/store forms and legal bindings. Keep OtherUserContent for other content; verify the rebuilt archive aggregate.",
+    "proposed_fix": "In Phase 3, reconcile EmailsOrTextMessages, Contacts, CustomerSupport and OtherDiagnosticData against actual retained data; add linked/app-functionality declarations where demonstrated, verify all purposes and rebuild/archive aggregate. Refresh affected legal bindings and final App Privacy forms. Keep provider/search retention conditional until evidenced; do not infer submitted ASC labels from the bundle.",
     "owner_decision_needed": false
   },
   {

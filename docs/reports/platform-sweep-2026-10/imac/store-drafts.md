@@ -12,7 +12,7 @@ final app and server register before submission; they do not claim a ready listi
 | Apple 4.8 login | Installed-app readiness GET returned Google/Discord true, Apple false; source visibility gates agree. | PS-STORE-IOS-703 P0, carries R-016 open. Owner chooses enable Apple or remove third-party login on iOS. |
 | Apple 5.1.1(v) deletion | Native iPhone walk reached final empty confirmation and cancelled at default/largest standard text; account28 preserved. | End-to-end completion remains P0 PS-DEL-API-008 / SR-PURGE-COPYREVIEW-01, server 490ff2e1. Never submit deletion of28. |
 | iPhone-only launch | Both target device families and local archive still include iPad. | PS-STORE-IOS-700 P1. Phase 3 change under the addendum. |
-| Privacy manifest | Archive manifests parsed; messages category absent. | PS-PRIV-IOS-701 P1, forms mapping still incomplete. |
+| Privacy manifest | Messages, Contacts, CustomerSupport and OtherDiagnosticData absent from the unchanged archive. | PS-PRIV-IOS-701 P1. Draft mapping in privacy-storage-audit.md; actual console labels/provider retention unresolved. |
 | Toolchain/archive | Xcode 26.3, iOS26.2, successful Release archive, app/extension local validation and signature check. | App Store Connect validation outstanding. Development signing is not final distribution signing. |
 
 The 4.8 finding is based on the absence of a privacy-preserving equivalent
@@ -76,14 +76,14 @@ The existing archive has **not** run Validate App: macOS reports
 `AXIsProcessTrusted()=false`; System Events process lookup timed out(-1712).
 Direct Xcode name lookup and toolchain26.3/17C529 succeed. This is an automation
 access prerequisite, not an App Store rejection. No distribution certificate or
-profile was used/selected, no export or upload occurred. Receipt:
+profile was used/selected, no export or upload occurred. Historical GUI receipt:
 `evidence/core/archive-validation-limit.json`.
 
 Owner step: open the existing
 `/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive`
 in Xcode Organizer; choose Validate App, use authorized automatic distribution
 signing if requested, record validation result/certificate/profile, never Upload;
-then `admin retry imac imac-mvssxn36-us1b0`. Agent validation can also resume
+then `admin retry imac imac-mvsurvhg-pmoo3`. Agent validation can also resume
 after macOS Accessibility access is available. No access grant attempted here.
 Agreements, listing state and existing age answers remain UNKNOWN(owner supplies).
 
@@ -115,3 +115,13 @@ Latest Apple1.2 report sample: account28 natively reported30's tagged DM336
 with spam once, accepted201/open, receipt7b819c68-2ede-4e19-b566-132a852236f9.
 This proves submission/receipt only; portal response/action and block coverage
 remain outstanding. See core-flow-audit.md and social-ledger.md.
+
+## Current validation and privacy checkpoint
+
+The subsequent supported CLI method=validation attempt with destination=export
+stopped at option validation (exit70, destination must be upload). No retry with
+upload occurred; no App Store validation result or distribution signing choice
+was produced. See privacy-storage-audit.md and evidence/privacy/validation-attempt.json.
+The remaining step is the Organizer Validate App action above, never Upload.
+The supplied record/team fact is resolved; submitted App Privacy answers remain
+UNKNOWN (owner supplies). New draft mappings do not assert a listing mismatch.

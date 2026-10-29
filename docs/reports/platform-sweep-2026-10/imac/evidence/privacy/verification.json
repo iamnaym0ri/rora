@@ -1,0 +1,31 @@
+{
+  "at": "2026-10-29T01:35:43.870238+00:00",
+  "checks": {
+    "findingRequiredFields": true,
+    "uniqueIds": 14,
+    "severityCounts": {
+      "P0": 3,
+      "P1": 5,
+      "P2": 6
+    },
+    "allStatusesOpen": true,
+    "archiveManifests": 3,
+    "aggregateCollectionCategories": 9,
+    "missingCategories": [
+      "EmailsOrTextMessages",
+      "Contacts",
+      "CustomerSupport",
+      "OtherDiagnosticData"
+    ],
+    "validationStoppedBeforePackaging": true,
+    "fixtureTapShaVerified": true,
+    "vercelDeploymentDisabledGuards": 3,
+    "gitDiffCheck": true
+  },
+  "limitations": [
+    "no new phone preservation/read",
+    "no distribution validation result",
+    "no production database/runtime query",
+    "no WebKit backup/disk protection verification"
+  ]
+}

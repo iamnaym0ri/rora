@@ -3,22 +3,27 @@
 ## 1. RESUME HERE
 
 Phase1 open. Latest completed coherent work: **imac-audit-continue**,
-execution `imac-mvssxn36-us1b0`, from ios-audit #1078
-`ded0da40522cda2e727c16699b5e4fe142a4b308`. Started after the completed L1 review
-at HEAD `4a569933bdc5d715ea7d8a6a82cf19210e5f41ab`. Read
-`core-flow-audit.md`, `social-ledger.md`, `evidence/core/preservation-receipt.json`.
+execution `imac-mvsurvhg-pmoo3`, from ios-audit #1086
+`30b013374c4e6c2f7ca55d0b55d884229525cf58` (also start HEAD, fetched).
+Read `privacy-storage-audit.md`, `social-ledger.md` and evidence/privacy.
+No phone access this turn; core-flow-audit.md and its preservation receipt carry.
 This commit is the docs checkpoint; its ios-audit board seq is assigned after
 push. On retry inspect this execution's existing handoff before repeating work.
-Last published handoff before this checkpoint: **server-review #1080**, message
-`b657afb8-ec4d-4a32-a7e5-7fdc712bcee7`, report commit4a569933, reviewed9f0b33fa.
-Do not redo that review. No final ios-findings yet.
+Last published handoff before this checkpoint: **ios-audit #1086**, message
+`b4a87472-6e70-4d65-853c-a4355befafe2`, report commit30b013374.
+L1 changes-required #1080/report4a569933 reviewed9f0b33fa; do not redo it.
+Server01e3457f is an unreviewed delta for a separate dispatched review. Its
+claimed fixes709–713/043/044 do not close IDs in this audit. No final ios-findings.
 
 Branch `ios/platform-sweep`; sweep base
 `1023f9a1f3dbc62a0d32963a267a15183f731a7f`. Product/legal unchanged.
-Latest audit: native DM send337 persisted; neutral report on336 accepted;
+Latest audit: PS701 expanded with social graph/support/diagnostics; 23 source
+hashes/17 snapshot matches;10/10 recovery fixtures; archive executable unchanged.
+CLI validation exit70 before packaging (export destination rejected); no upload
+retry. Prior installed audit: native DM send337 persisted; neutral report on336 accepted;
 unread0 after read,1 after new338; owner215 preview/runtime/member reads recovered;
 CP search focus defect reproduced; Health still checking. Exact12 source matches,
-152/152 installed assets. No build/install. WDA stopped; phone Feed.
+152/152 installed assets. No new archive/install. Prior WDA stopped; phone Feed.
 
 ## 2. Next step
 
@@ -36,13 +41,18 @@ new issue. Carry old registers without expanding scope.
   actions, profile/discovery/block integration, F-WA7b/FILTER-01 where applicable;
   remaining security/privacy/runtime and simulator resilience evidence; final
   older-ID reconcile/store checklist/cleanup. No new phone network changes.
-- ASC app record/team fact is supplied. Validate App remains **not run**:
+- ASC app record/team fact is supplied. Organizer Validate App remains **not run**:
   macOS automation access returns AXIsProcessTrusted=false; System Events timed
   out(-1712). Existing archive path below. Owner can Validate App in Organizer,
   use authorized automatic distribution signing if required, record certificate,
-  profile and result, never Upload; then `admin retry imac imac-mvssxn36-us1b0`.
+  profile and result, never Upload; then `admin retry imac imac-mvsurvhg-pmoo3`.
   Alternatively resume agent validation after macOS Accessibility access exists.
   No distribution certificate/profile selected yet; no signing/ASC rejection.
+  New CLI attempt method=validation/destination=export exited70 before packaging
+  because Xcode requires upload destination. Stopped; do not retry with upload or
+  repeat unchanged options. Receipt evidence/privacy/validation-attempt.json.
+  Privacy source mapping is now written; server/provider retention and actual
+  console answers remain to reconcile, not a new phone pass prerequisite.
 - VoiceOver explicitly owner-deferred; do not retry. Largest-standard-text
   Settings/lifecycle sample and restoration carry, not whole-app certification.
 
@@ -55,7 +65,7 @@ No deploy/environment/migration authority exercised by this iMac audit.
 14 findings remain open:3P0/5P1/6P2. PS-1.12/.13/.14 andPS-U.04 in_progress;
 Phase1 crosschecks remain separate/open. No fixed/accepted state this turn.
 
--700P1 iPad;701P1 manifest message category;702P2 trust pinning;
+-700P1 iPad;701P1 manifest messages/social graph/support/diagnostics;702P2 trust pinning;
 703P0 Apple login/R-016;704P2 deletion Close SVG width0.
 -705P2/CP09-IOS-SEARCH-FOCUS-01 **reproduced**: statement search/editor/return,
 clear via native9 Backspaces → H2 focus, searchFocused=false. Android owns fix.
@@ -85,6 +95,7 @@ One new empty thread2 draft envelope after send:0 text/0 files. Durable matches
 working hash `352d81597ffac87d1e0e60c0bbe32ab6988aa13f5c620d59c21b3746bad63bd0`.
 Do not claim whole journal unchanged or delete that envelope by storage editing.
 Fresh boundary required before every future flow/install.
+This is the historical #1086 boundary, not a fresh read in the current turn.
 
 **Social cleanup OPEN:** message337 by28 retained for30 report/portal pass;
 report7b819c68… on30's336 status open. All text tagged. No content edited/deleted;
@@ -114,7 +125,14 @@ Local app/extension validation+codesign pass carried; mainSHA256
 Not distribution exported/ASC validated/uploaded/installed/combinedR/seal-ready.
 
 MAIN UI TOUCHED:none. Three Vercel guards retained; five inherited untracked
-entries untouched. Skill:rora-iphone+README; no subagents. No parking contents,
+entries untouched. Prior phone skill:rora-iphone+README; no subagents. No parking contents,
 secrets, preserved recovery replays, legal activation or other-role product edits.
 Future owner step requested_action uses `owner: <step>, then admin retry imac
 <execution-id>`; repeat imac-input does not schedule. check_go before build/install.
+
+Current turn: skills none; no phone/OS setting or social action. One allowed
+check_go ios-build for CLI archive validation; no build/upload/install result.
+Do not rerun passing10/10 recovery fixtures without a relevant delta. Initial
+isolated-snapshot missing-dependency failures were harness setup only; unchanged
+dependencies resolved them. Do not claim fixture success proves WebKit backup
+protection. Source/provenance hashes and three parsed manifests are recorded.

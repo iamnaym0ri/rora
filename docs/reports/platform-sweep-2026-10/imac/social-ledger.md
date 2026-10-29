@@ -46,3 +46,10 @@ No OS/accessibility setting was changed this turn.
 Before ios-findings: obtain report closure/portal evidence; reverse own337 once
 its peer report and portal pass are complete; prove the resulting read state.
 Do not remove other accounts' content or any pre-existing recovery row.
+
+## Checkpoint imac-mvsurvhg-pmoo3
+
+Zero new social actions or phone access in this source/privacy checkpoint. The
+prior physical preservation receipt carries historically, not as a fresh read.
+No closure receipt for report7b819c68… or reciprocal report337 was present in the
+combined inputs. Keep337; no repeat report, send or cleanup before portal closure.

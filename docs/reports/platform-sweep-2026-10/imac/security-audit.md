@@ -84,8 +84,9 @@ specific `NSPrivacyCollectedDataTypeEmailsOrTextMessages` category, absent from
 all three manifests; the root comment currently groups messages with generic
 content. The product sends and reads persistent direct-message content.
 [Apple's collection categories](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacycollecteddatatypes/nsprivacycollecteddatatype)
-define the messages category. Further collection mapping (support, social graph,
-search, provider-side processing) remains for the final forms reconciliation.
+define the messages category. The follow-up in [privacy-storage-audit.md](privacy-storage-audit.md) adds
+Contacts, CustomerSupport and OtherDiagnosticData to this same open finding.
+Search/provider retention and actual console answers still require reconciliation.
 
 Tracking=false is consistent with the inspected native SDK graph; it is not a
 claim that server/provider processing has all been audited. No native SDK graph
@@ -110,11 +111,18 @@ Archive manifest SHA256:
 or codesign checks with Organizer validation. Xcode was already running on the
 host; no existing Xcode window/session was modified. A read-only System Events
 availability query did not return and was terminated; no UI action was sent.
-App Store Connect app-record/account access remains UNKNOWN (owner supplies).
+The owner subsequently confirmed the App Store Connect app record and matching
+Xcode team. The newer validation attempt in privacy-storage-audit.md stopped at
+CLI option validation (exit70: validation method requires destination upload).
+No upload retry occurred. Organizer validation is still outstanding.
 No distribution export, upload or install occurred. iPad is still included
 (PS-STORE-IOS-700); removal is Phase 3, per the overriding addendum.
 
 Before PS-1.12/1.14 closure: finish remaining runtime/local boundary checks,
-privacy-label collection mapping and Xcode distribution validation; carry exact
+remaining provider/console privacy mapping and Xcode distribution validation; carry exact
 unchanged evidence forward. Whole-flow, VoiceOver, largest standard text and CP
 proof remain under PS-1.13. No audit item is marked fixed or owner-accepted here.
+
+Current source/storage follow-up: [privacy-storage-audit.md](privacy-storage-audit.md),
+23 source hashes/17 snapshot matches, 10/10 local recovery fixtures; no new
+phone pass, backup extraction or production reads. PS-1.12 remains in_progress.
