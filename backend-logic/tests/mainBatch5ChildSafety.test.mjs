@@ -139,11 +139,17 @@ describe('C5-6.7 Remove on a CSAM report', () => {
 });
 
 describe('C5-6.7 media and the NCMEC record', () => {
-  test('the media route answers a blurred placeholder without the flag, and refuses a reveal by anyone but root', async () => {
-    const blurred = await request(admin).get(`/priv/reports/${CSAM}/media`);
-    expect(blurred.body).toEqual({ available: false, reason: 'child_safety_blurred', revealTier: 'root', items: [] });
-    const refused = await request(admin).get(`/priv/reports/${CSAM}/media?reveal=child_safety`);
-    expect(refused.status).toBe(403); expect(refused.body.code).toBe('child_safety_reveal_restricted');
+  // PLATFORM-SWEEP owner B1 (29 Oct): child-safety media is never revealed, at
+  // any tier; this replaces the C5-6.7 root reveal.
+  test('the media route withholds child-safety media from every tier, root included, with or without a reveal flag', async () => {
+    for (const tier of ['admin', 'root']) {
+      h.tier = tier;
+      for (const path of [`/priv/reports/${CSAM}/media`, `/priv/reports/${CSAM}/media?reveal=child_safety`]) {
+        const res = await request(admin).get(path);
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual({ available: false, reason: 'child_safety_withheld', items: [] });
+      }
+    }
   });
   test('the NCMEC CyberTipline number and date are audited fail-closed before they are recorded', async () => {
     h.tier = 'root';

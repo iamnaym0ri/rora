@@ -134,7 +134,7 @@ The 4 bound server files this set changes are refreshed too: `privilegePolicyGat
 
 ## 3. PS-SAFE-API-011: text screening before delivery (P0; supersedes R-015)
 
-**State: fixed-unverified (source + fixture) for the refuse tier on every person-to-person surface.** The hold tier and the curated term lists are still to come (§3.4).
+**State: OPEN P0, with an accepted partial implementation** (iMac #1168 register correction). The refuse tier is in place before delivery on every person-to-person write path (source + fixture). The term lists, the hold path and the Verse persona bio are still to implement (§3.4). Review fixes: §5.
 
 ### 3.1 What was built
 
@@ -186,7 +186,7 @@ The 4 bound server files this set changes are refreshed too: `privilegePolicyGat
 
 ## 4. PS-SAFE-API-012: TAKE IT DOWN notices (P0; D2-L3)
 
-**State: fixed-unverified (source + fixture + disposable-DB) for intake, the clock, the alert and the portal record.** Copy removal by media hash is still to come (§4.4).
+**State: OPEN P0, with an accepted partial implementation** (iMac #1168): intake, the database clock, the alert and the portal record (source + fixture + disposable-DB). Copy removal by hash and the alert re-send are still to implement (§4.4).
 
 ### 4.1 What was built
 
@@ -240,9 +240,9 @@ The 4 bound server files this set changes are refreshed too: `privilegePolicyGat
 
 | Item | Value |
 |---|---|
-| File | `PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql`, sha256 `d7babf811f4c4d648bf5c508b6031570eeac9b7fc43b485837c3fd5b77d2d39f` |
+| File | `PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql`, sha256 `f3695e9049d7f181a650222775fb2d7e87224ada9e1f01a728861819c577c93c` (only the header changed from `d7babf81…`: the sensitivity label) |
 | Rollback | `…06_takedown_requests.rollback.sql`, sha256 `de4fa0d15dfa9e0a1489174c0fd56e06af695a84dcd11181ce22a6b27eba8b87`. **It refuses while any notice exists** (keep the records; roll back code only). On an empty table it drops the table and the trigger function. |
-| Sensitivity | A new table holding requester personal data (names, contact, locations). It is not one of the sensitive classes: no existing table, RLS or grant changes. The table is new, so the D-066 runtime read applies. |
+| Sensitivity | **SENSITIVE (legal semantics)**, labelled in the header per the iMac's #1168 observation. It defines how a legal notice is kept (no DELETE grant; notice fields frozen at receipt), and it holds requester personal data. Covered by the owner's A3 approval. No existing table, RLS or grant changes. The table is new, so the D-066 runtime read applies. |
 | Prerequisite reads | Read 29 Oct (`evidence/catalog/d2-takedown-prereq.mjs`): the names are free (table absent, function count 0), `service_role` BYPASSRLS, and the comparable `legal_admin_tasks` has RLS on with 0 policies. Re-check the names at the grant. |
 | Runtime verification | After applying: the catalog has the table, its RLS, its trigger and `service_role` SELECT, INSERT and UPDATE with no DELETE. **D-066:** a read through the backend's runtime identity, i.e. `GET /takedown-requests` in the portal (`service_role`), returns an empty list. No test notice is filed in production; the phone and web proof uses the client form only under the owner's word. |
 | Environment | `RORA_TAKEDOWN_ALERT_EMAIL` (optional). Without it the alert uses `RORA_MEDIA_ALERT_EMAIL`, which release 1 sets. Owner fact: `rora-contact@rorasocial.com`. |
@@ -263,3 +263,165 @@ The 4 bound server files this set changes are refreshed too: `privilegePolicyGat
 **Whole suite after this set:** 3033/3040, the same 7 inherited failures. `mainBatch4MainMessageAttachments.test.mjs` evals the production `send-staged` line, so it now injects the real gate; the inventory preloads its routers outside test timeouts.
 
 **First proof run, a real catch:** RLS with no policy blocks a role without BYPASSRLS. That made me read the live role attributes and mirror them, instead of assuming them.
+
+
+## 5. Review fixes for the iMac's #1168 (changes-required on `fa6070fd`)
+
+Exactly the review's findings; the accepted 008, 012 and 011 subsets carry.
+
+| Finding | Fix | Proof |
+|---|---|---|
+| **011-A (P0): forward.** The gate screened `body`, which the forward schema never accepts, and the service copies `source.body`. | The gate is removed from the forward route. `messagingService.forwardMessage` screens the **source** text with the same verdict (`textVerdict`), right after the source is authorized and **before** the destination is resolved (a DM thread may be created there), any attachment is staged or any row is written. | `tests/textScreeningReplay.test.mjs`, the real forward service: a canary source gets 422 with the contract for both a friend and a group destination, and **nothing** is resolved, created, staged or inserted; an ordinary source passes the screen. |
+| **011-A (P0): staged Look Into.** `POST /messages/look-into/operations/:id/send` had no gate. | Gated on `text`, with the Look Into receipt probe, before `commit_staged_verse_dm_v1`. | Inventory row, plus the replay test below. `mainBatch4StagedLookIntoMessage` (20 tests) runs the real line with the real gate. |
+| **011-B (P1): receipt first.** A retry of a committed operation could get 422 or 503. | `screenTextBeforeWrite(…, { existingOperation })`: on reliable routes the gate first asks whether this operation already has a receipt. If so, the handler answers committed, conflict or expired exactly as before; if not, the text is screened; an unreadable receipt store fails closed (503, nothing written). The probes read **existence only**, each keyed exactly as the handler keys its receipt:<br>- `client_operation_receipts` (user, kind, Idempotency-Key): Main send and send-staged, comment creates and edits, Verse card comments, Reader and Showcase discussion creates;<br>- `verse_dm_operation_receipts` (user, route operation id): staged Look Into;<br>- `channel_hub_send_receipts` (actor, **Verse**, action id): Channel Hub. Bound to the Verse, so an action id reused in another Verse is still screened as a new write.<br>Live read-only check (`evidence/catalog/a011-receipt-grants.mjs`): `service_role` can SELECT all three, and the key columns exist. | `tests/textScreeningReplay.test.mjs` runs **11 reliable routes**, each through its **real registered gate and real probe**:<br>- receipt present: the handler is reached;<br>- no receipt: 422;<br>- unreadable store: 503, also for ordinary text.<br>It also checks the exact receipt keys, that a receipt of another user, kind or Verse is not this operation's, and that a malformed id reads nothing. `mainBatch4MainMessageAttachments` (41) runs the real send-staged line with the real gate and probe. |
+| **011-C (P2): term ids.** A term with no `id` was logged as its text. | A missing id becomes `term:<16 hex of sha256(term)>`. | Fixture: a no-id term gets the opaque id, and the refusal log never contains the term. |
+| **012-A (P2): portal clock.** The clock was a snapshot. | `rora-admin-portal/src/lib/takedownClock.js` computes the remaining time from the fixed `dueAt` and the current time. The screen ticks every 30 s, reloads the list every 60 s, and has a Refresh control with the last-loaded time. | `tests/takedownRequests.test.mjs` (11): the clock advances, turns OVERDUE, and is absent once closed. The screen is parse-checked; the dist is rebuilt at the release. |
+| **Register.** | PS-SAFE-API-011 and 012 are back to **open P0**, with the accepted partial implementation and the remaining implementation listed separately (`findings.json` `phase3`). | — |
+| **Migration 06 sensitivity.** | The header and §4.3 now label it SENSITIVE (legal notice retention). The sha256 is now `f3695e90…`. | `takedownRequests.pgproof.mjs` 7/7 on the relabelled file. |
+
+**Whole suite after these fixes:** 3054/3061, the same 7 inherited failures.
+
+**Bindings:** `mainController.js` and `messagingService.js` are refreshed. The server-file mismatches are 0; the 7 client entries are unchanged (they match android's `5a839678`).
+
+## 6. Round 2, continued: 011 remainder (Verse persona bio, identity hook) and android's binding request
+
+**Server-work** under RELEASE ORDER. It joins the next `server-source` after release 1's release-source.
+
+### 6.1 android's binding request at `1a9266d5` (`round2-safety-forms/binding-request.json`)
+
+The 6 entries are refreshed exactly: `axios.jsx`, `main.jsx`, `pages/Contact.jsx`, `pages/legal/InfoPageFrame.jsx`, `InfoRouteHost.jsx` and `infoNavigation.js`.
+- Before writing, each current entry was checked against android's `previousSha256` and each `requiredSha256` against the blob at `1a9266d5`; all 12 match.
+- `activationAllowed=false`.
+- On a combined tree (this branch plus android's client files at `1a9266d5`), `checkLegalRelease` shows **only the 4 inherited issues**.
+
+### 6.2 The Verse persona bio (`/verses/settings`)
+
+`patchVerseSettings` persists the settings, **profile included**, before it syncs the profile to the persona, so a check inside the sync would come after a write. The gate therefore sits on the three settings write routes, **before** the runtime context and the handler:
+
+| Route | Screened |
+|---|---|
+| `PATCH /verses/settings` | `patch.profile.displayName`, `.bio`, `.links` (labels and URLs) |
+| `PUT /verses/settings` | `settings.profile.displayName`, `.bio`, `.links` |
+| `POST /verses/settings/path` | `profileSettingPathTexts`: the value written under `profile`, `profile.displayName`, `profile.bio` or `profile.links`; any other path is untouched |
+
+These routes have no operation receipts, so screening is immediate. The response is the same 011 contract (`422 content_refused`, surface `verse_profile`).
+
+### 6.3 The Verse identity hook fails closed
+
+`moderateVerseIdentityField` returned `blocked:false` when its engine threw (fail open). It now returns `blocked:true, unavailable:true`. Its callers already refuse before saving:
+- Reader notes and setup-generated names now answer **503 `text_screening_unavailable`** ("try again") on `unavailable`;
+- the Verse config path (`findFailingVerseIdentityField`) keeps its existing refusal wording during an outage. **Limit:** it fails closed, but says "did not pass" rather than "try again".
+
+### 6.4 Proof
+
+- `npx vitest run tests/textScreeningProfiles.test.mjs`: **6/6**.
+  - The 3 settings routes carry the gate before the runtime context and the handler.
+  - The canary in a bio, a display name or a link is refused with the contract, and the handler never runs.
+  - Ordinary text passes.
+  - The path collector covers only profile paths.
+  - The identity hook gives `blocked + unavailable` on an engine error, and empty text still passes.
+- The existing identity-hook and settings suites (`outreachDraftGenerate`, `modMediaSafetyVerseSend`, `verseB6S2CommandPanelSettings`): 38/38.
+- **Whole suite:** 3060/3067, the same 7 inherited failures.
+- **Bindings:** `verseController.js` and `translationRoutes.js` are refreshed. No server-file mismatch remains.
+
+### 6.5 011: still to implement
+
+- **The curated term lists** (EN/ES/FR/DE/JA/KO/zh-Hant, tiered). Choosing the open-source list (licence and tier mapping) and importing it is the next 011 step.
+- **The hold path** (`202 content_held`) per surface. It matters once a hold tier exists, i.e. with the lists.
+
+## 7. Round 2, continued: PS-SAFE-API-002 and the L1 republish
+
+### 7.1 Release order (coordinator's replacement directive, step 1)
+
+At the start of this turn the reviewed L1 `656d99b1` was republished unchanged as `server-source` (#1176, "Round 1 L1 republish, decoupling"). The iMac carries #1162 by identity, and release-1 assembly (L1 only) becomes eligible. Everything after `fa6070fd` stays `server-work` until release-source 1 is out. Then the #1168 fix set and later goes out as `server-source`.
+
+### 7.2 PS-SAFE-API-002 (owner, 29 Oct): fixed-unverified (source + fixture)
+
+- **`observe` is refused in production.** `publicationGate.gateMode()` honours `RORA_PUBLICATION_GATE=observe` only when `NODE_ENV` isn't `production` (the repo's production convention). In production the gate enforces and logs the refusal once. "A single switch that publishes held content must not exist" now holds in production whatever the variable says.
+- **Missing jobs are re-created.**
+  - `recreateMissingMediaJobs()` (`mediaReviewRecovery.js`) pages through the gate-held subjects (`pending_review` with a required media check: the same predicate as the Phase 1 live read).
+  - It finds those with **no** `moderation_media_jobs` row, rebuilds each from its stored row (`fetchAndNormalize`) and re-queues its media through the existing `queueForMediaReview`. That is an idempotent upsert: one job per subject and URL.
+  - Paging is bounded (200 × 5 per tick). A subject gone since is skipped. A failed re-queue is **reported**: the run fails, so the heartbeat shows it, while the others still go. `queueForMediaReview` keeps its send-path behaviour and rethrows only for the sweep.
+  - The essential `moderation_media` job now runs the re-creation **before** it wakes the worker.
+- **Live context** (read-only, Phase 1): 1 gate-held subject with media, 0 stranded.
+- **Proof:**
+  - `tests/publicationHoldRecovery.test.mjs` **5/5**: production refuses observe and outside production honours it; only subjects without a job are rebuilt, with the exact hold predicate; skip, failure reporting, bounded paging; the scheduler order;
+  - `publicationGateEdits.test.mjs` 53/53;
+  - `publicationGate.contract.mjs` all assertions passed;
+  - `modMediaSafetyPublicationGate.contract.mjs` 11/11.
+- **Whole suite:** 3065/3072, the same 7 inherited failures.
+- **Binding:** `accountLifecycleScheduler.js` is refreshed.
+
+### 7.3 012 copy removal by media hash: design read (live, read-only, `evidence/catalog/d2-media-hash-columns.mjs`)
+
+Content hashes exist only on `media_upload_stages`, `channel_hub_attachment_stages`, `channel_hub_message_attachments` and `media_screening_results` (the primary key). `owned_media_objects`, the registry the purge and the fences use, has **no** hash. So "remove identical copies by hash" first needs a per-object hash index:
+- a hash column on `owned_media_objects`, filled at admission for new uploads;
+- a backfill for existing objects (reading their bytes: an owner grant, like the L1 backfill).
+
+That is the next 012 step, as a migration with its proof. The intake, clock, alert and record are unaffected.
+
+## 8. PS-SAFE-API-010 (B1, owner's middle path): fixed-unverified (source + fixture)
+
+Owner decision, 29 Oct: nudity the classifier quarantined is shown **blurred by default**. Only **root** can reveal it, every reveal is audited, and reveal is **never** available for anything carrying a child-safety code. "Looks like a minor" routes the item into the L4 flow without any download.
+
+| Part | Change |
+|---|---|
+| Blur | `subjectMediaReviewService.js`: on the queue and held-media byte routes, a subject or admission carrying `adult_policy_violation` gets a **blurred rendition** (`sharp`: down to 32 px, back up to at most 480 px, blurred, JPEG, `private, no-store`, same-origin), never the original. A video has no blurred preview and stays withheld until revealed. The ordinary review audit row still precedes the bytes. |
+| Reveal | `?reveal=nudity` serves the original **only to the root tier**, with a **required** audit row `quarantined_media_revealed` written before **every** reveal (no dedupe window). No audit row, no bytes. An admin or moderator asking to reveal is refused (404) and the refusal is recorded. `describe…` tells the portal `blurred`, `revealTier` and `canReveal`. |
+| Child safety | The MAIN-B5 C5-6.7 root reveal is **removed**: `decideSubjectMediaReview` withholds child-safety bytes at every tier, flag or not, and `/reports/:id/media` answers `child_safety_withheld` for every tier. The case workflow (record the NCMEC referral) is unchanged and needs no viewing. |
+| Portal | `QuarantineControls.jsx` (queue item and held-media panel): a blurred notice, "Reveal original (root, audited)" for root, and "Looks like a minor", which opens a child-safety case via the existing `POST /safety/cases` (admin and up). An open case withholds the media from every tier, so nothing is downloaded. `ChildSafetyReports.jsx` no longer offers any reveal. |
+
+**Proof:**
+- `node --experimental-test-module-mocks --test tests/subjectMediaReview.test.mjs`: **18/18**. It covers:
+  - child-safety bytes withheld for moderator, admin and root, with the old flag;
+  - a moderator gets the blurred bytes only (no original stream; private, no-store);
+  - only root reveals, with one required audit row per reveal, and no audit means no bytes;
+  - a video gets no preview;
+  - the **real** blur on a generated, benign colour-and-text image gives a small JPEG.
+- `mainBatch5ChildSafety.test.mjs` is updated to the B1 rule (withheld at every tier). With `modMediaSafetyHeldMedia` and `childSafetyL1Chunk2`: 44/44.
+- **Whole suite:** 3065/3072, the same 7 inherited failures.
+- **Binding:** `privilegeRouter.js` is refreshed.
+
+**Limits:** the portal screens are parse-checked only (dist rebuilt at the release; no browser check here). The L4 case flow's completion is PS-SAFE-API-013 and is unchanged.
+
+## 9. §4 contracts first: PS-AGE-API-031 (store age signal) and PS-AGE-API-903 (minor push quiet hours)
+
+The iMac (#1150) and android asked for these before their next native increments. This set publishes the **contracts and the server's rules**, with fixtures drift-tested against the real functions. The endpoints, storage and enforcement come next (§9.3).
+
+### 9.1 031: `roraArch/contracts/storeAgeSignal.js`, `contracts/age-signal-contract.json`
+
+- **One signal shape for both bridges**: `platform`, `source` (`apple_declared_age_range` or `google_play_age_signals`), `status` (`shared`, `declined`, `unavailable` or `error`), nullable `lowerBound` and `upperBound`, `provenance`, `consentStatus`, `observedAt`, `appVersion`. The schema is strict: the platform must match the source; bounds only on `shared`; no inverted bounds; no extra fields.
+- **Lowest-age rule (16-2):** a shared signal maps to a band from its **lowest possible age**. An upper-only range (the store's bottom range) counts as under 16. The effective band is the lowest of the birthday and every shared signal:
+  - `under_16`: sign-up refused, an existing account restricted;
+  - `16_17`: minor mode;
+  - `unknown`: protected like a minor.
+- **declined, unavailable and error never become an adult signal.** They add no band, so the birthday decides. This answers the iMac's "none of those unknown states may silently become an adult signal".
+- **Consent revoked (16-3)** restricts the account. A client report can only restrict, never lift.
+- **Native guidance:** iOS asks Declared Age Range with thresholds 16 and 18, so the ranges map exactly onto the bands. The status mapping is given for both stores.
+
+### 9.2 903: `roraArch/contracts/minorQuietHours.js`, `contracts/quiet-hours-contract.json`
+
+- **Windows, in the device's local time:**
+  - overnight 00:00–06:00, every day (owner 16-8);
+  - school 08:00–15:00, Monday–Friday, September–May. This is the server's reading of California SB 976 (H&S Code §27002). **The statute text is UNVERIFIED here**: the official and secondary sites refuse automated fetches. The coordinator's 16-16 check confirms it, and changing a window is a change to one policy object.
+- **An unknown or invalid IANA zone suppresses a minor's push** (fail-safe). Only the push alert is suppressed; the in-app notification stays. Adults are unaffected.
+- **Clients send `timeZone` on every registration and launch.** Clients don't suppress anything themselves: the server decides before dispatch.
+
+### 9.3 Next server-source (implementation)
+
+- Migration 07: `account_age_signals` (latest signal per user and platform; a deletion-manifest entry for its foreign key to `rora`) and `push_installations.time_zone`. Each gets a disposable-DB proof and the D-066 read.
+- `POST /rora/main/account/age-signal`, and `ageSignal` on the two sign-up completion routes (under 16 is refused).
+- `timeZone` on `POST /push/installations`, and the quiet-hours check in push dispatch eligibility for minor accounts.
+- The store revocation endpoints: Apple and Google notification configuration is UNKNOWN (owner supplies, O-15 and the console facts).
+
+### 9.4 Proof
+
+`npx vitest run tests/minorSignalsContracts.test.mjs`: **18/18**. It covers:
+- every published case for both contracts;
+- the schema refusals;
+- that no non-shared status can produce a band;
+- that a birthday under the minimum beats any store signal;
+- the window boundaries (05:59 quiet, 06:00 allowed, 14:59 quiet, 15:00 allowed);
+- that the published version equals the policy object's.
+
+No existing code changed, so the whole-suite result at `e30445d2` stands. No bound file changed.

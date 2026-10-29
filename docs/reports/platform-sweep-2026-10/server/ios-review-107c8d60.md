@@ -85,3 +85,32 @@ grep rora-frontend/ios shared/legal/release.json     # none bound
 ```
 
 Server source reads: the backend files cited above, at the server worktree head `d7b885a1`. Skills used: none.
+
+## 5. Re-check of the correction: `6e4f6c5708ca08b6eea7a35ef070f8fe662fcaf2` (iMac #1160). **review-pass**
+
+Server exec `server-mvtv9hwx-0jpcu`. The delta from `107c8d60` is 2 commits:
+- `370c6739`: iMac docs and evidence only;
+- `6e4f6c57`: the fix.
+
+The only product file that changes is `rora-frontend/ios/App/App/PrivacyInfo.xcprivacy` (`git diff --stat 107c8d60 6e4f6c57 -- rora-frontend backend-logic shared rora-admin-portal infra`: 1 file).
+
+| §2 item | Change at `6e4f6c57` | Result |
+|---|---|---|
+| 2.1 SearchHistory | `NSPrivacyCollectedDataTypeSearchHistory`: linked `true`, tracking `false`, purposes AppFunctionality and ProductPersonalization. The comment names the persona link, recent searches, taste profiles and the learning-consent gate. | **Pass**: matches the server facts cited in §2.1. |
+| 2.2 ProductInteraction | Purposes are now Analytics, AppFunctionality and ProductPersonalization. The comment now says interaction data drives taste profiles and recommendations and is never used for advertising. | **Pass**: matches §2.2. |
+
+**Whole-manifest parse** (`plistlib` on the file at `6e4f6c57`):
+- 14 collected types, every one linked and none tracking;
+- `NSPrivacyTracking=false`, no tracking domains;
+- the other 12 entries and their purposes are unchanged.
+
+The iMac's unsigned archive evidence (`evidence/native-r2-701/archive-verification.json`, attributed to them) reports a 14-type bundled aggregate and App and extension `UIDeviceFamily=[1]`.
+
+**Carried from §1, unchanged:** 700 (iPhone only), the native half of 703 (the Sign in with Apple entitlement on the App target only), the four 701 additions, and the territory and bindings checks (no iOS file is bound; `activationAllowed=false`).
+
+**PS-PRIV-IOS-701 is fixed-unverified** on source plus the iMac's local archive. These are still open:
+- the signed build;
+- the App Store Connect answers at Round 3;
+- the later reconciliation items in §3 (CoarseLocation if G-1 stores the visitor country; crash and performance data with the 034 error tracker).
+
+The O-15 note in §3 stands for the next signed build.

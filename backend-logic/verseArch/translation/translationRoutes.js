@@ -493,6 +493,9 @@ router.post(
           traceKey: moderationTrace,
           metadataSnapshot: { slug: identity.slug, name: identity.name },
         });
+        if (verdict?.unavailable) {
+          return fail(res, 503, "text_screening_unavailable", "This can't be checked right now. Try again.", { field });
+        }
         if (verdict?.blocked) {
           return fail(res, 400, GENERATE_ERROR.MODERATION_FAILED,
             "That name or address did not pass our community guidelines.", { field });

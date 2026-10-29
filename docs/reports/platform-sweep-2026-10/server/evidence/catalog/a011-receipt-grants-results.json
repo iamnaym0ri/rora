@@ -1,0 +1,44 @@
+{
+ "startedAt": "2026-10-29T18:50:38.478Z",
+ "readOnly": "on",
+ "result": {
+  "select": {
+   "label": "service_role SELECT",
+   "ok": true,
+   "rows": [
+    {
+     "t": "client_operation_receipts",
+     "svc_select": true
+    },
+    {
+     "t": "verse_dm_operation_receipts",
+     "svc_select": true
+    },
+    {
+     "t": "channel_hub_send_receipts",
+     "svc_select": true
+    }
+   ],
+   "rowCount": 3
+  },
+  "columns": {
+   "label": "probe columns",
+   "ok": true,
+   "rows": [
+    {
+     "table_name": "channel_hub_send_receipts",
+     "cols": "actor_user_id,verse_id,action_id"
+    },
+    {
+     "table_name": "client_operation_receipts",
+     "cols": "user_id,kind,operation_id"
+    },
+    {
+     "table_name": "verse_dm_operation_receipts",
+     "cols": "user_id,operation_id,verse_id"
+    }
+   ],
+   "rowCount": 3
+  }
+ }
+}

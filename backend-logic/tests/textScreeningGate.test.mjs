@@ -73,17 +73,17 @@ describe("matching", () => {
   });
 });
 
-function run(gate, body) {
+async function run(gate, body, req = {}) {
   const res = { statusCode: 200, body: null, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } };
   let nexted = false;
-  gate({ body, user: { id: 30 } }, res, () => { nexted = true; });
+  await gate({ body, user: { id: 30 }, headers: {}, params: {}, ...req }, res, () => { nexted = true; });
   return { res, nexted };
 }
 
 describe("the gate", () => {
-  test("refuses before the handler with the stable contract, and logs no text", () => {
+  test("refuses before the handler with the stable contract, and logs no text", async () => {
     logged.length = 0;
-    const { res, nexted } = run(screenTextBeforeWrite("main_dm", ["text"]), { threadId: 1, text: `[sweep-test] ${CANARY}` });
+    const { res, nexted } = await run(screenTextBeforeWrite("main_dm", ["text"]), { threadId: 1, text: `[sweep-test] ${CANARY}` });
     expect(nexted).toBe(false);
     expect(res.statusCode).toBe(422);
     expect(res.body).toEqual({ ok: false, code: "content_refused", surface: "main_dm", error: "This message can't be sent", guidelinesPath: "/community-guidelines" });
@@ -91,65 +91,99 @@ describe("the gate", () => {
     expect(logged[0].obj.terms).toEqual(["canary.refuse"]);
   });
 
-  test("passes ordinary text and requests without text (media-only, empty edits) to the handler", () => {
+  test("passes ordinary text and requests without text (media-only, empty edits) to the handler", async () => {
     const gate = screenTextBeforeWrite("verse_chat", ["content"]);
-    expect(run(gate, { content: "[sweep-test] good morning" }).nexted).toBe(true);
-    expect(run(gate, { attachments: [] }).nexted).toBe(true);
+    expect((await run(gate, { content: "[sweep-test] good morning" })).nexted).toBe(true);
+    expect((await run(gate, { attachments: [] })).nexted).toBe(true);
   });
 
-  test("fails closed: an unusable term list refuses the write with 503", () => {
+  test("fails closed: an unusable term list refuses the write with 503", async () => {
     const gate = screenTextBeforeWrite("main_comment", ["text"], { screen: () => { throw new Error("list unreadable"); } });
-    const { res, nexted } = run(gate, { text: "anything" });
+    const { res, nexted } = await run(gate, { text: "anything" });
     expect(nexted).toBe(false);
     expect(res.statusCode).toBe(503);
     expect(res.body).toMatchObject({ ok: false, code: "text_screening_unavailable", surface: "main_comment" });
   });
 
-  test("bios screen the name, the bio and each link's label and URL", () => {
+  test("bios screen the name, the bio and each link's label and URL", async () => {
     expect(collectTexts({ displayName: "n", bio: "b", links: [{ label: "l", url: "u" }, "s"] }, ["displayName", "bio", "links"])).toEqual(["n", "b", "l", "u", "s"]);
-    const { res } = run(screenTextBeforeWrite("verse_profile", ["displayName", "bio", "links"]), { links: [{ label: CANARY, url: "https://x.test" }] });
+    const { res } = await run(screenTextBeforeWrite("verse_profile", ["displayName", "bio", "links"]), { links: [{ label: CANARY, url: "https://x.test" }] });
     expect(res.statusCode).toBe(422);
   });
 
-  test("the client fixtures are exactly what the gate sends", () => {
+  test("the client fixtures are exactly what the gate sends", async () => {
     const fixtures = JSON.parse(readFileSync(new URL("../../docs/reports/platform-sweep-2026-10/server/contracts/text-screening-fixtures.json", import.meta.url), "utf8"));
-    const refused = run(screenTextBeforeWrite("main_dm", ["text"]), fixtures.cases.refused.request.body);
+    const refused = await run(screenTextBeforeWrite("main_dm", ["text"]), fixtures.cases.refused.request.body);
     expect({ status: refused.res.statusCode, body: refused.res.body }).toEqual(fixtures.cases.refused.response);
-    const failed = run(screenTextBeforeWrite("main_dm", ["text"], { screen: () => { throw new Error("x"); } }), fixtures.cases.unavailable.request.body);
+    const failed = await run(screenTextBeforeWrite("main_dm", ["text"], { screen: () => { throw new Error("x"); } }), fixtures.cases.unavailable.request.body);
     expect({ status: failed.res.statusCode, body: failed.res.body }).toEqual(fixtures.cases.unavailable.response);
-    expect(run(screenTextBeforeWrite("main_dm", ["text"]), fixtures.cases.allowed.request.body).nexted).toBe(true);
+    expect((await run(screenTextBeforeWrite("main_dm", ["text"]), fixtures.cases.allowed.request.body)).nexted).toBe(true);
+  });
+});
+
+describe("011-B: a retry of an operation that already has a receipt is answered by the handler, never refused", () => {
+  const probe = (answer) => Object.assign(async () => { if (answer instanceof Error) throw answer; return answer; }, { receiptName: "fixture" });
+  test("existing receipt: the handler answers (committed, conflict or expired), even for refused text", async () => {
+    const { nexted, res } = await run(screenTextBeforeWrite("main_dm", ["text"], { existingOperation: probe(true) }), { text: CANARY });
+    expect(nexted).toBe(true); expect(res.statusCode).toBe(200);
+  });
+  test("no receipt: a new write is screened and refused", async () => {
+    const { nexted, res } = await run(screenTextBeforeWrite("main_dm", ["text"], { existingOperation: probe(false) }), { text: CANARY });
+    expect(nexted).toBe(false); expect(res.statusCode).toBe(422);
+  });
+  test("unreadable receipt: fail closed with 503 and no write, also for ordinary text", async () => {
+    const { nexted, res } = await run(screenTextBeforeWrite("main_dm", ["text"], { existingOperation: probe(new Error("db down")) }), { text: "[sweep-test] hello" });
+    expect(nexted).toBe(false); expect(res.statusCode).toBe(503); expect(res.body.code).toBe("text_screening_unavailable");
+  });
+  test("a request without text never reads the receipt", async () => {
+    let read = false;
+    const gate = screenTextBeforeWrite("main_dm", ["text"], { existingOperation: Object.assign(async () => { read = true; return false; }, { receiptName: "x" }) });
+    expect((await run(gate, { attachments: [] })).nexted).toBe(true); expect(read).toBe(false);
+  });
+});
+
+describe("011-C: a term without an id never puts its text in a log", () => {
+  test("the derived id is opaque and the refusal log carries no term text", async () => {
+    const t = engine.compileTermList([{ terms: [{ term: "zqxvnoidterm", tier: "refuse" }] }]);
+    expect(t[0].id).toMatch(/^term:[a-f0-9]{16}$/);
+    logged.length = 0;
+    const termList = { terms: t, versions: ["fixture"] };
+    const { res } = await run(screenTextBeforeWrite("main_dm", ["text"], { screen: (v) => engine.screenText(v, { termList }) }), { text: "say zqxvnoidterm now" });
+    expect(res.statusCode).toBe(422);
+    expect(JSON.stringify(logged)).not.toContain("zqxvnoidterm");
+    expect(logged.at(-1).obj.terms).toEqual([t[0].id]);
   });
 });
 
 // Every person-to-person writing route, with the surface and the body field its schema uses.
 const INVENTORY = [
-  ["roraArch/mainController.js", "post", "/messages/send", "main_dm", ["text"]],
-  ["roraArch/mainController.js", "post", "/messages/send-staged", "main_dm", ["text"]],
-  ["roraArch/mainController.js", "post", "/messages/forward", "main_dm", ["body"]],
+  ["roraArch/mainController.js", "post", "/messages/send", "main_dm", ["text"], "client_operation_receipts:main_message"],
+  ["roraArch/mainController.js", "post", "/messages/send-staged", "main_dm", ["text"], "client_operation_receipts:main_message"],
   ["roraArch/mainController.js", "patch", "/messages/:messageId", "main_dm", ["body"]],
   ["roraArch/mainController.js", "post", "/messages/look-into/send", "verse_dm", ["text"]],
   ["roraArch/mainController.js", "post", "/messages/verse-reply", "verse_dm", ["content"]],
-  ["roraArch/mainController.js", "post", "/content/:postId/interaction", "main_comment", ["text"]],
-  ["roraArch/mainController.js", "post", "/posts/:postId/interaction", "main_comment", ["text"]],
-  ["roraArch/mainController.js", "post", "/feed/posts/:postId/interaction", "main_comment", ["text"]],
-  ["roraArch/mainController.js", "patch", "/content/:postId/interactions/:commentId", "main_comment", ["text"]],
-  ["roraArch/mainController.js", "patch", "/posts/:postId/interactions/:commentId", "main_comment", ["text"]],
-  ["roraArch/mainController.js", "patch", "/feed/posts/:postId/interactions/:commentId", "main_comment", ["text"]],
-  ["roraArch/mainController.js", "post", "/profile/verses/:verseId/comments", "verse_card_comment", ["body"]],
-  ["roraArch/mainController.js", "patch", "/profile/verses/:verseId/comments/:commentId", "verse_card_comment", ["body"]],
-  ["roraArch/mainController.js", "post", "/verses/:verseId/comments", "verse_card_comment", ["body"]],
-  ["roraArch/mainController.js", "patch", "/verses/:verseId/comments/:commentId", "verse_card_comment", ["body"]],
+  ["roraArch/mainController.js", "post", "/content/:postId/interaction", "main_comment", ["text"], "client_operation_receipts:main_comment"],
+  ["roraArch/mainController.js", "post", "/posts/:postId/interaction", "main_comment", ["text"], "client_operation_receipts:main_comment"],
+  ["roraArch/mainController.js", "post", "/feed/posts/:postId/interaction", "main_comment", ["text"], "client_operation_receipts:main_comment"],
+  ["roraArch/mainController.js", "patch", "/content/:postId/interactions/:commentId", "main_comment", ["text"], "client_operation_receipts:main_comment_edit"],
+  ["roraArch/mainController.js", "patch", "/posts/:postId/interactions/:commentId", "main_comment", ["text"], "client_operation_receipts:main_comment_edit"],
+  ["roraArch/mainController.js", "patch", "/feed/posts/:postId/interactions/:commentId", "main_comment", ["text"], "client_operation_receipts:main_comment_edit"],
+  ["roraArch/mainController.js", "post", "/profile/verses/:verseId/comments", "verse_card_comment", ["body"], "client_operation_receipts:profile_verse_comment"],
+  ["roraArch/mainController.js", "patch", "/profile/verses/:verseId/comments/:commentId", "verse_card_comment", ["body"], "client_operation_receipts:profile_verse_comment_edit"],
+  ["roraArch/mainController.js", "post", "/verses/:verseId/comments", "verse_card_comment", ["body"], "client_operation_receipts:profile_verse_comment"],
+  ["roraArch/mainController.js", "patch", "/verses/:verseId/comments/:commentId", "verse_card_comment", ["body"], "client_operation_receipts:profile_verse_comment_edit"],
   ["roraArch/mainController.js", "post", "/updateProfile", "main_profile", ["bio"]],
+  ["roraArch/mainController.js", "post", "/messages/look-into/operations/:operationId/send", "verse_dm", ["text"], "verse_dm_operation_receipts"],
   ["verseArch/verseController.js", "post", "/dm/message", "verse_dm", ["content"]],
   ["verseArch/verseController.js", "patch", "/dm/messages/:messageId", "verse_dm", ["content"]],
   ["verseArch/verseController.js", "post", "/chat/send", "verse_chat", ["content"]],
   ["verseArch/verseController.js", "patch", "/chat/messages/:messageId", "verse_chat", ["content"]],
   ["verseArch/verseController.js", "post", "/posts/:postId/comments", "verse_comment", ["text"]],
   ["verseArch/verseController.js", "patch", "/posts/:postId/comments/:commentId", "verse_comment", ["text"]],
-  ["verseArch/recipes/readerRoutes.js", "post", "/:id/reader/works/:workId/discussion", "reader_comment", ["text"]],
+  ["verseArch/recipes/readerRoutes.js", "post", "/:id/reader/works/:workId/discussion", "reader_comment", ["text"], "client_operation_receipts:main_comment"],
   ["verseArch/recipes/readerRoutes.js", "patch", "/:id/reader/works/:workId/discussion/:commentId", "reader_comment", ["text"]],
   ["verseArch/recipes/readerRoutes.js", "patch", "/:id/reader/profiles/me", "verse_profile", ["displayName", "bio", "links"]],
-  ["verseArch/recipes/showcaseRoutes.js", "post", "/:id/showcase/works/:workId/discussion", "showcase_comment", ["text"]],
+  ["verseArch/recipes/showcaseRoutes.js", "post", "/:id/showcase/works/:workId/discussion", "showcase_comment", ["text"], "client_operation_receipts:main_comment"],
   ["verseArch/recipes/showcaseRoutes.js", "patch", "/:id/showcase/works/:workId/discussion/:commentId", "showcase_comment", ["text"]],
 ];
 
@@ -157,8 +191,8 @@ const INVENTORY = [
 const ROUTERS = Object.fromEntries(await Promise.all([...new Set(INVENTORY.map((row) => row[0]))]
   .map(async (file) => [file, (await import(`../${file}`)).default])));
 
-describe("inventory: every person-to-person writing route carries the gate", () => {
-  test.each(INVENTORY)("%s %s %s", async (file, method, path, surface, fields) => {
+describe("inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs)", () => {
+  test.each(INVENTORY)("%s %s %s", async (file, method, path, surface, fields, receipt = null) => {
     const router = ROUTERS[file];
     const layer = router.stack.find((l) => l.route?.path === path && l.route.methods[method]);
     expect(layer, `${method} ${path} not found`).toBeTruthy();
@@ -166,6 +200,8 @@ describe("inventory: every person-to-person writing route carries the gate", () 
     const gateIndex = handlers.findIndex((h) => h.textScreeningSurface === surface);
     expect(gateIndex, `${method} ${path} has no ${surface} gate`).toBeGreaterThan(-1);
     expect([...handlers[gateIndex].textScreeningFields]).toEqual(fields);
+    // Reliable routes resolve an existing receipt before screening (011-B).
+    expect(handlers[gateIndex].textScreeningReceipt, `${method} ${path} receipt probe`).toBe(receipt);
     expect(gateIndex, "the gate must run before the handler").toBeLessThan(handlers.length - 1);
   });
 
@@ -174,5 +210,6 @@ describe("inventory: every person-to-person writing route carries the gate", () 
     const handlers = router.stack.flatMap((l) => l.route?.stack.map((s) => s.handle) || []);
     const gate = handlers.find((h) => h.textScreeningSurface === "verse_chat");
     expect(gate && [...gate.textScreeningFields]).toEqual(["body"]);
+    expect(gate.textScreeningReceipt).toBe("channel_hub_send_receipts");
   });
 });

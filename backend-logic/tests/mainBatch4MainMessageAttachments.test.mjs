@@ -32,8 +32,8 @@ import { createMessageUploadTransport } from '../middlewares/messageUploadTransp
 import { mapUploadError } from '../middlewares/multer.js';
 import { sendMessageSchema, sendStagedMessageSchema } from '../roraArch/schemas/sendMessageSchema.js';
 import { validate } from '../middlewares/validate.js';
-// PS-SAFE-API-011: the staged send line now carries the real pre-delivery text gate.
-import { screenTextBeforeWrite } from '../middlewares/textScreeningGate.js';
+// PS-SAFE-API-011: the staged send line carries the real pre-delivery text gate and its receipt probe (over this test's db double).
+import { screenTextBeforeWrite, clientOperationReceipt } from '../middlewares/textScreeningGate.js';
 import { requestOperation, operationReceipt } from '../roraArch/reliability/operationIdentity.js';
 import { structuralVideo } from './helpers/messageAttachmentFixtures.mjs';
 
@@ -120,8 +120,8 @@ function app() {
     .filter(line => line.startsWith("router.post('/messages/threads/:threadId/uploads/") || line.startsWith("router.post('/messages/send-staged'"));
   expect(lines).toHaveLength(3);
   const messaging = { sendMessage: (req, res) => res.status(201).json({ validatedCommit: req.body }) };
-  new Function('router', 'requireAuth', 'rateLimit', 'authorizeMainMessageUpload', 'messageUploadTransport', 'stageMainMessageAttachment', 'getMainMessageAttachmentStatus', 'validate', 'sendStagedMessageSchema', 'messaging', 'screenTextBeforeWrite', lines.join('\n'))
-    (router, requireAuth, rateLimit, authorizeMainMessageUpload, transport, stageMainMessageAttachment, getMainMessageAttachmentStatus, validate, sendStagedMessageSchema, messaging, screenTextBeforeWrite);
+  new Function('router', 'requireAuth', 'rateLimit', 'authorizeMainMessageUpload', 'messageUploadTransport', 'stageMainMessageAttachment', 'getMainMessageAttachmentStatus', 'validate', 'sendStagedMessageSchema', 'messaging', 'screenTextBeforeWrite', 'clientOperationReceipt', lines.join('\n'))
+    (router, requireAuth, rateLimit, authorizeMainMessageUpload, transport, stageMainMessageAttachment, getMainMessageAttachmentStatus, validate, sendStagedMessageSchema, messaging, screenTextBeforeWrite, clientOperationReceipt);
   router.use((err, _req, res, _next) => { const mapped = mapUploadError(err); res.status(mapped?.status || 500).json(mapped?.body || { code: 'isolated_unexpected_error' }); });
   return router;
 }

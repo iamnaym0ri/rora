@@ -33,7 +33,7 @@ import {
  * member's message send. The cost is a missed scan, which is what the situation
  * was before this existed at all.
  */
-export async function queueForMediaReview(subject) {
+export async function queueForMediaReview(subject, { throwOnError = false } = {}) {
   const mediaEnabled = await policyService.isClassifierEnabled("mediaScanning");
   // Disabling media scanning in policy never approves media (D-005). Items
   // admitted under a hold simply stay held for a person; nothing is released.
@@ -91,6 +91,8 @@ export async function queueForMediaReview(subject) {
       { err, subjectType: subject.subject_type, subjectId: subject.subject_id },
       "Media review enqueue failed; the send is unaffected but this image goes unscanned",
     );
+    // The recovery sweep (PS-SAFE-API-002) needs to know: it reports the failure.
+    if (throwOnError) throw err;
   }
 }
 

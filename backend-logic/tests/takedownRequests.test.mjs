@@ -242,3 +242,19 @@ describe("portal", () => {
     expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "invalid", note: "again" })).status).toBe(409);
   });
 });
+
+describe("012-A: the portal clock is computed from the fixed deadline, not a snapshot", () => {
+  test("remaining time advances with the current time, turns OVERDUE, and is absent once closed", async () => {
+    const clock = await import("../../rora-admin-portal/src/lib/takedownClock.js");
+    const due = Date.parse("2026-10-31T12:00:00Z");
+    const notice = { status: "received", dueAt: new Date(due).toISOString() };
+    expect(clock.remainingFor(notice, due - 3 * 3600e3)).toBe(3 * 3600e3);
+    expect(clock.remainingFor(notice, due - 3600e3)).toBe(3600e3);
+    expect(clock.remainingLabel(clock.remainingFor(notice, due - (2 * 3600e3 + 5 * 60e3)))).toBe("2h 5m left");
+    expect(clock.remainingLabel(clock.remainingFor(notice, due + 1))).toBe("OVERDUE");
+    expect(clock.remainingFor({ ...notice, status: "removed" }, due)).toBeNull();
+    expect(clock.remainingLabel(null)).toBe("closed");
+    expect(clock.CLOCK_TICK_MS).toBeLessThanOrEqual(60_000);
+    expect(clock.LIST_REFRESH_MS).toBeLessThanOrEqual(120_000);
+  });
+});

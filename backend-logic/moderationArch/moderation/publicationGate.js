@@ -80,10 +80,20 @@ export const GATE_OUTCOMES = Object.freeze({
  */
 export const GATE_MODES = Object.freeze({ ENFORCE: "enforce", OBSERVE: "observe" });
 
-export function gateMode() {
-  return String(process.env.RORA_PUBLICATION_GATE || "").trim().toLowerCase() === GATE_MODES.OBSERVE
-    ? GATE_MODES.OBSERVE
-    : GATE_MODES.ENFORCE;
+let observeRefusedLogged = false;
+export function gateMode({ env = process.env } = {}) {
+  if (String(env.RORA_PUBLICATION_GATE || "").trim().toLowerCase() !== GATE_MODES.OBSERVE) return GATE_MODES.ENFORCE;
+  // PS-SAFE-API-002 (owner, 29 Oct): "a single switch that publishes held
+  // content must not exist" in production. `observe` is honoured only outside
+  // production; there the variable is refused (logged once) and the gate enforces.
+  if (String(env.NODE_ENV || "").trim().toLowerCase() === "production") {
+    if (!observeRefusedLogged) {
+      observeRefusedLogged = true;
+      logger.error({ context: "publicationGate.mode" }, "RORA_PUBLICATION_GATE=observe is refused in production; the publication gate enforces");
+    }
+    return GATE_MODES.ENFORCE;
+  }
+  return GATE_MODES.OBSERVE;
 }
 
 /** Why a submission is being held, kept separate from a policy reason code. */

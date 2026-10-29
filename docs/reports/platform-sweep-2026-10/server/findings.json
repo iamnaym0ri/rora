@@ -34,13 +34,21 @@
       "Admission subjects (DMs, Look Into, Channel Hub, profile/group/anonymous-card/board/visual slots, Resources) get their job from the database trigger media_safety_admission_job_v1 (MEDIA_SAFETY_2026-10-06_04_admission_holds.sql:411-436, trigger at :720) in the same transaction as the hold, so the API enqueue is irrelevant there; Resources answer 503 MEDIA_ADMISSION_UNAVAILABLE and stay pending (verseResourceService.js)",
       "Recovery (mediaReviewRecovery.js @ 76f721a6) only dispatches EXISTING pending/stale jobs; nothing re-creates a missing job",
       "live read-only 29 Oct (evidence/catalog/d2-media-gates.mjs): moderation_media_jobs failed 0; gate-held subjects with media and no job: 0; all 9 publicationGate blocks on subject state are enforce/held",
-      "Residual lever (source @ 76f721a6): publicationGate.js:83-87 + 466-476: RORA_PUBLICATION_GATE=observe writes hold:false and publishes held content. Live value UNKNOWN (names only); the 9 live gate blocks are all enforce"
+      "Residual lever (source @ 76f721a6): publicationGate.js:83-87 + 466-476: RORA_PUBLICATION_GATE=observe writes hold:false and publishes held content. Live value UNKNOWN (names only); the 9 live gate blocks are all enforce",
+      "Phase 3 Round 2 (29 Oct): gateMode refuses RORA_PUBLICATION_GATE=observe when NODE_ENV=production (enforces, logged once); recreateMissingMediaJobs (mediaReviewRecovery.js) rebuilds gate-held subjects with no media job and re-queues them (idempotent upsert), run by the essential moderation_media job before it wakes the worker; failures reported, not swallowed; tests/publicationHoldRecovery.test.mjs 5/5; publicationGate contracts pass"
     ],
     "proof": "source + live (read-only counts)",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Re-create a missing job from the held subject (outbox or a recovery sweep over gate holds with no job), or move post jobs to a database trigger like the admission lane; refuse RORA_PUBLICATION_GATE=observe in production. Part 3 §4 asked that this be recorded; the owner triages it.",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "decision": "owner 29 Oct: re-create missing jobs for held subjects; refuse observe in production",
+      "proof": "source + fixture",
+      "remaining": [
+        "live: the essential job's next runs after the release (live read 29 Oct: 1 gate-held subject with media, 0 stranded)"
+      ]
+    }
   },
   {
     "id": "PS-SEC-DB-003",
@@ -193,13 +201,22 @@
       "Hold before publication on every image surface (source @ 76f721a6): posts/Verse posts/Showcase via screenForPublication (HELD until a verdict); DMs, Channel Hub, profile and Verse slots, Resources via media_admissions written HELD with a database-created job (see PS-SAFE-API-002). Async processing is therefore not publication before screening",
       "live read-only 29 Oct (evidence/catalog/d2-media-gates.mjs): jobs done 49, skipped 36, failed 0. Skip reasons, all system codes: covered_by_admission 31 (the API-lane duplicate of an admission subject, whose admission job scans it), already_decided 2, human_decision_preserved 1, source_unavailable 1 (post), attachment_obsolete 1 (verse_profile)",
       "backend-logic/moderationArch/privilege/subjectMediaReviewService.js @ 76f721a6: bytes withheld only for restricted child-safety codes; other quarantined media is served to moderators (audited)",
-      "embed-worker/safety_providers.py: SAFE_SEARCH_DETECTION on a bounded rendition"
+      "embed-worker/safety_providers.py: SAFE_SEARCH_DETECTION on a bounded rendition",
+      "Phase 3 Round 2 (29 Oct), owner B1 middle path: quarantined nudity (adult_policy_violation) is served blurred (sharp: 32 px then upscaled, private no-store) on the queue and held-media byte routes; the original only with ?reveal=nudity by the root tier, a required audit row 'quarantined_media_revealed' before every reveal (no window); child-safety media withheld at EVERY tier (the MAIN-B5 root reveal is removed); portal QuarantineControls (root reveal, 'Looks like a minor' opens a child-safety case, after which bytes are withheld); tests/subjectMediaReview.test.mjs 18/18, mainBatch5ChildSafety updated to the B1 rule"
     ],
     "proof": "live (read-only counts, policy flags) + source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Owner decision (the only open part): keep human review of quarantined nudity (moderators see it) or follow the brief's L1 (block without display, metadata only). Not P0: no image surface publishes before the classifier verdict; the stranded-hold path is PS-SAFE-API-002.",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "decision": "owner B1 29 Oct: blurred by default; root-only audited reveal; never for child-safety codes; 'looks like a minor' routes to L4 without download",
+      "proof": "source + fixture (+ real sharp blur on a generated benign image)",
+      "remaining": [
+        "portal dist rebuild at the release; browser check of the blurred view",
+        "the existing child-safety case flow's L4 completion (PS-SAFE-API-013) is unchanged"
+      ]
+    }
   },
   {
     "id": "PS-SAFE-API-011",
@@ -215,23 +232,25 @@
       "PUBLISHED, flagged only (source @ 76f721a6): DMs (moderateMainDm, moderateVerseDm), comments (moderateComment, moderateSharedContent), Verse chat (moderateVerseChatMessage) and profile bios, which are moderated after the save (identityService.js:553 moderateUserProfile, verseModel.js:655 moderateVerseProfile). decisionService.evaluate scores a string entry 0.7 (decisionService.js:316), below quarantine 0.9, so flagged + visible (:84-93); readFilter.js:167-173 hides only removed/quarantined/pending_review/soft_hidden",
       "fixture (evidence/d2/text-filter-boundary.test.mjs and identity-hook-boundary.test.mjs, 6/6, receipt evidence/d2/d2-fixtures.tap; baseline policy shape, real decision code, no database): the same benign baseline phrase is HELD by the publication gate, REFUSED (blocked:true) by the Verse identity hook, and left flagged + VISIBLE by the decision and by the post-save profile hook",
       "The term set has no slurs (policyBaseline.js: operator terms file RORA_MODERATION_TERMS_FILE; live value UNKNOWN, names only), so 'slurs blocked' (brief L2) is not met on any surface",
-      "Phase 3 Round 2 (29 Oct): pre-delivery text gate (middlewares/textScreeningGate.js, moderationArch/textSafety/textScreening.js) on 29 person-to-person write routes; 422 content_refused / 503 text_screening_unavailable (fail closed); whole-word and CJK whole-term matching; canary zqxv-canary-refuse in the operator term file; fixture tests/textScreeningGate.test.mjs 40/40 incl. route inventory; negative control on the unwired tree: 29 inventory failures; contracts/text-screening-fixtures.json"
+      "Phase 3 Round 2 (29 Oct): pre-delivery text gate (middlewares/textScreeningGate.js, moderationArch/textSafety/textScreening.js) on 29 person-to-person write routes; 422 content_refused / 503 text_screening_unavailable (fail closed); whole-word and CJK whole-term matching; canary zqxv-canary-refuse in the operator term file; fixture tests/textScreeningGate.test.mjs 40/40 incl. route inventory; negative control on the unwired tree: 29 inventory failures; contracts/text-screening-fixtures.json",
+      "iMac review #1168 (011-A/B/C) addressed: forward screens the source text in its service before any write; staged Look Into send gated before commit; reliable routes resolve an existing receipt (client_operation_receipts / verse_dm_operation_receipts / channel_hub_send_receipts) before screening, fail closed when unreadable; no-id terms get opaque ids; tests/textScreeningReplay.test.mjs 15/15 + tests/textScreeningGate.test.mjs 45/45"
     ],
     "proof": "live (read-only counts) + source + fixture",
-    "status": "fixed-unverified",
+    "status": "open",
     "supersedes": [
       "R-015"
     ],
     "proposed_fix": "Phase 3: screen text before delivery on DMs, comments, Verse chat and profile bios (the gate's text step, or the identity hook's not-clean = refuse rule before the write), make the identity hook fail closed on error, and add the severity rules (slurs/threats block, borderline hold) and an operator term set. P0 under the brief (Part 2 §6 D2-L2, Apple 1.2): the required filter does not stop publication on the main person-to-person text surfaces. R-015 is superseded by this state.",
     "owner_decision_needed": false,
     "phase3": {
-      "proof": "source + fixture",
-      "remaining": [
-        "curated multilingual term list (EN/ES/FR/DE/JA/KO/zh-Hant) with tiers",
+      "accepted_partial": "refuse-tier gate on every person-to-person write route + forward + staged Look Into, receipt-first on reliable routes, canary, fail closed (source + fixture)",
+      "remaining_implementation": [
+        "curated multilingual term lists (EN/ES/FR/DE/JA/KO/zh-Hant) with tiers",
         "hold path 202 content_held per surface",
-        "Verse persona bio via /verses/settings; identity hook fail-closed",
-        "live canary proof after release"
-      ]
+        "Verse persona bio via /verses/settings; identity hook fail-closed"
+      ],
+      "proof": "source + fixture",
+      "note": "open P0 until the remaining implementation lands (iMac #1168 register correction)"
     }
   },
   {
@@ -246,18 +265,19 @@
       "Phase 3 Round 2 (29 Oct): migration 06 takedown_requests (database-fixed 48h clock, immutable notice, NULL-safe bounds, no DELETE); public submit/lookup/status without an account (CSRF unchanged, per-address limits, idempotent on clientRequestId); owner alert without requester data; portal list/detail/decision (admin, audited first); fixture tests/takedownRequests.test.mjs 10/10; disposable-DB tests/takedownRequests.pgproof.mjs 7/7; contracts/takedown-fixtures.json"
     ],
     "proof": "source",
-    "status": "fixed-unverified",
+    "status": "open",
     "supersedes": [],
     "proposed_fix": "Phase 3 build item (server: request table, 48h clock, hash-based copy removal, portal view; android: the public form)",
     "owner_decision_needed": true,
     "phase3": {
-      "proof": "source + fixture + disposable-DB",
-      "remaining": [
+      "accepted_partial": "intake, database-fixed 48h clock, receipts, minimized alert, portal record with a live clock (source + fixture + disposable-DB)",
+      "remaining_implementation": [
         "copy removal by media hash from the portal decision",
-        "scheduled re-send of a failed alert",
-        "android public form",
-        "release: migration 06 + portal dist + D-066 live read"
-      ]
+        "re-send of a failed alert",
+        "android public form"
+      ],
+      "proof": "source + fixture + disposable-DB",
+      "note": "open P0 until the remaining implementation lands (iMac #1168 register correction)"
     }
   },
   {
