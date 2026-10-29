@@ -47,7 +47,7 @@ import * as childSafety from "./childSafetyCaseService.js";
 import * as emergencyService from "./emergencyService.js";
 import { assertCan, getAvailableActions, canDo } from "./privilegePolicyGate.js";
 import * as repository from "../moderation/repository.js";
-import { CHILD_SAFETY_REVEAL_TIER, childSafetyReasonCodes, countReportsByReason, describeChildSafetyReports, describeReportContexts,
+import { childSafetyReasonCodes, countReportsByReason, describeChildSafetyReports, describeReportContexts,
   resolveReportSubjectOwner } from "../moderation/reportContext.js";
 import * as policyService from "../moderation/policyService.js";
 import { recordPrivilegedEvent } from "../shared/audit.js";
@@ -1600,20 +1600,13 @@ router.get("/reports/:reportId/media", async (req, res) => {
     assertCan(req.privilegedActor, "review_subject_media");
     const report = await repository.getReport(req.params.reportId);
     if (!report) return res.status(404).json({ code: "report_not_found", error: "Report not found" });
-    const childSafetyReport = hasRestrictedChildSafetyCode([report.reason_code]);
-    const childSafetyReveal = childSafetyReport && req.query.reveal === "child_safety";
-    if (childSafetyReport && !childSafetyReveal) {
-      return res.json({ available: false, reason: "child_safety_blurred", revealTier: CHILD_SAFETY_REVEAL_TIER, items: [] });
-    }
-    if (childSafetyReveal && req.privilegedActor.tier !== CHILD_SAFETY_REVEAL_TIER) {
-      return res.status(403).json({ code: "child_safety_reveal_restricted",
-        error: "Only a root account can reveal child-safety media.", revealTier: CHILD_SAFETY_REVEAL_TIER });
+    // Owner B1 (29 Oct): child-safety media is never revealed, at any tier.
+    if (hasRestrictedChildSafetyCode([report.reason_code])) {
+      return res.json({ available: false, reason: "child_safety_withheld", items: [] });
     }
     const media = await describeSubjectMediaReview({ actor: req.privilegedActor, subjectType: report.subject_type,
-      subjectId: report.subject_id, childSafetyReveal });
-    const suffix = childSafetyReveal ? "?reveal=child_safety" : "";
-    return res.json({ ...media, items: media.items.map((item) => ({ ...item, path: `${item.path}${suffix}` })),
-      ...(childSafetyReport ? { revealTier: CHILD_SAFETY_REVEAL_TIER } : {}) });
+      subjectId: report.subject_id });
+    return res.json(media);
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }

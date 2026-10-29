@@ -201,13 +201,22 @@
       "Hold before publication on every image surface (source @ 76f721a6): posts/Verse posts/Showcase via screenForPublication (HELD until a verdict); DMs, Channel Hub, profile and Verse slots, Resources via media_admissions written HELD with a database-created job (see PS-SAFE-API-002). Async processing is therefore not publication before screening",
       "live read-only 29 Oct (evidence/catalog/d2-media-gates.mjs): jobs done 49, skipped 36, failed 0. Skip reasons, all system codes: covered_by_admission 31 (the API-lane duplicate of an admission subject, whose admission job scans it), already_decided 2, human_decision_preserved 1, source_unavailable 1 (post), attachment_obsolete 1 (verse_profile)",
       "backend-logic/moderationArch/privilege/subjectMediaReviewService.js @ 76f721a6: bytes withheld only for restricted child-safety codes; other quarantined media is served to moderators (audited)",
-      "embed-worker/safety_providers.py: SAFE_SEARCH_DETECTION on a bounded rendition"
+      "embed-worker/safety_providers.py: SAFE_SEARCH_DETECTION on a bounded rendition",
+      "Phase 3 Round 2 (29 Oct), owner B1 middle path: quarantined nudity (adult_policy_violation) is served blurred (sharp: 32 px then upscaled, private no-store) on the queue and held-media byte routes; the original only with ?reveal=nudity by the root tier, a required audit row 'quarantined_media_revealed' before every reveal (no window); child-safety media withheld at EVERY tier (the MAIN-B5 root reveal is removed); portal QuarantineControls (root reveal, 'Looks like a minor' opens a child-safety case, after which bytes are withheld); tests/subjectMediaReview.test.mjs 18/18, mainBatch5ChildSafety updated to the B1 rule"
     ],
     "proof": "live (read-only counts, policy flags) + source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Owner decision (the only open part): keep human review of quarantined nudity (moderators see it) or follow the brief's L1 (block without display, metadata only). Not P0: no image surface publishes before the classifier verdict; the stranded-hold path is PS-SAFE-API-002.",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "decision": "owner B1 29 Oct: blurred by default; root-only audited reveal; never for child-safety codes; 'looks like a minor' routes to L4 without download",
+      "proof": "source + fixture (+ real sharp blur on a generated benign image)",
+      "remaining": [
+        "portal dist rebuild at the release; browser check of the blurred view",
+        "the existing child-safety case flow's L4 completion (PS-SAFE-API-013) is unchanged"
+      ]
+    }
   },
   {
     "id": "PS-SAFE-API-011",

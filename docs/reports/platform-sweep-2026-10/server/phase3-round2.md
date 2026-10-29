@@ -359,3 +359,27 @@ Content hashes exist only on `media_upload_stages`, `channel_hub_attachment_stag
 - a backfill for existing objects (reading their bytes: an owner grant, like the L1 backfill).
 
 That is the next 012 step, as a migration with its proof. The intake, clock, alert and record are unaffected.
+
+## 8. PS-SAFE-API-010 (B1, owner's middle path): fixed-unverified (source + fixture)
+
+Owner decision, 29 Oct: nudity the classifier quarantined is shown **blurred by default**. Only **root** can reveal it, every reveal is audited, and reveal is **never** available for anything carrying a child-safety code. "Looks like a minor" routes the item into the L4 flow without any download.
+
+| Part | Change |
+|---|---|
+| Blur | `subjectMediaReviewService.js`: on the queue and held-media byte routes, a subject or admission carrying `adult_policy_violation` gets a **blurred rendition** (`sharp`: down to 32 px, back up to at most 480 px, blurred, JPEG, `private, no-store`, same-origin), never the original. A video has no blurred preview and stays withheld until revealed. The ordinary review audit row still precedes the bytes. |
+| Reveal | `?reveal=nudity` serves the original **only to the root tier**, with a **required** audit row `quarantined_media_revealed` written before **every** reveal (no dedupe window). No audit row, no bytes. An admin or moderator asking to reveal is refused (404) and the refusal is recorded. `describe…` tells the portal `blurred`, `revealTier` and `canReveal`. |
+| Child safety | The MAIN-B5 C5-6.7 root reveal is **removed**: `decideSubjectMediaReview` withholds child-safety bytes at every tier, flag or not, and `/reports/:id/media` answers `child_safety_withheld` for every tier. The case workflow (record the NCMEC referral) is unchanged and needs no viewing. |
+| Portal | `QuarantineControls.jsx` (queue item and held-media panel): a blurred notice, "Reveal original (root, audited)" for root, and "Looks like a minor", which opens a child-safety case via the existing `POST /safety/cases` (admin and up). An open case withholds the media from every tier, so nothing is downloaded. `ChildSafetyReports.jsx` no longer offers any reveal. |
+
+**Proof:**
+- `node --experimental-test-module-mocks --test tests/subjectMediaReview.test.mjs`: **18/18**. It covers:
+  - child-safety bytes withheld for moderator, admin and root, with the old flag;
+  - a moderator gets the blurred bytes only (no original stream; private, no-store);
+  - only root reveals, with one required audit row per reveal, and no audit means no bytes;
+  - a video gets no preview;
+  - the **real** blur on a generated, benign colour-and-text image gives a small JPEG.
+- `mainBatch5ChildSafety.test.mjs` is updated to the B1 rule (withheld at every tier). With `modMediaSafetyHeldMedia` and `childSafetyL1Chunk2`: 44/44.
+- **Whole suite:** 3065/3072, the same 7 inherited failures.
+- **Binding:** `privilegeRouter.js` is refreshed.
+
+**Limits:** the portal screens are parse-checked only (dist rebuilt at the release; no browser check here). The L4 case flow's completion is PS-SAFE-API-013 and is unchanged.
