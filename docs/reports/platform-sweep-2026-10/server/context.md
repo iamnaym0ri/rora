@@ -5,20 +5,18 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvtzjcam-la1kk`).
-  - **This turn:** `phase3-round2.md` §17 (server-work): the client-facing contract shapes in the coordinator's order.
-    - 011 held text (`contracts/held-text-contract.json`);
-    - 717 upload status, IMPLEMENTED (`GET /verses/:id/showcase/media/uploads/:uploadId`, `upload-status-contract.json`). The live read-only reconciliation shows `ca58256e` is absent server-side: no residue;
-    - 905/901 shape and 902 IMPLEMENTED (409 `birthday_locked`) (`signup-gates-contract.json`);
-    - 057 shape on the existing `X-Rora-Client` (`app-version-contract.json`);
-    - android's binding request `7088168b` applied.
-  - **Pending:** the iMac's review of server-source `7d5d944b` (#1217). Release-source 1 (#1188, R `662e3cf2`) awaits the owner's grant.
-  - **Next (coordinator order):**
-    1. (6) the 400 `share-card-redirect.js` wiring in `shareMetaHtml.js`;
-    2. then the implementations: the 011 hold path plus the curated term lists (dsojevic sev 3-4 refuse / 1-2 hold, per-language seeds from LDNOOBW, OpenCC zh-Hant, MIT/CC BY notices, a canary per tier); 905/901 (`signupRegions.json`, the G-0 dependency); 057 (`appVersionPolicy.json`, 426);
-    3. then 014 minor mode and the rest of the KEEP MOVING list.
-  - **Earlier:** #1217 `7d5d944b` (§16, server-source), `0b43d911` (§15), #1206 `b2ef22de`, #1204 `d188eea6`, #1201 `65d3093d`.
-- **Release 1 direct session (when granted):** follow `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
+- **Current task:** `server-verify-deploy` (exec `server-mvu1azb6-n16gu`). Release 1 (R `662e3cf2`) is **deploy-verified**, read-only (`release-1-deploy-verification.md`):
+  - `/health` ok on R; knownContent holding/not_checked;
+  - Railway `7078c707` SUCCESS; the `prod-pin` trigger deploy `a2063235` was SKIPPED;
+  - the rollback target `c2a5d425` is listed (REMOVED, superseded, image kept);
+  - catalog 36/36; D-066 ok; logs clean.
+  - **Pending:**
+    - the phones' benign upload (android-release, ios-release), then `server-verify-release`;
+    - iMac #1220 (changes-required on `7d5d944b`) for `server-address-review`;
+    - server-work `8948152e` (#1224, §17) with the clients.
+  - **Next:** `server-address-review` of #1220 when dispatched; Round 2 continues per §17.5.
+  - **Earlier:** #1224 `8948152e` (§17), #1217 `7d5d944b` (§16), `0b43d911` (§15).
+- **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
 - **ios-review of #1150 `107c8d60` (exec `server-mvtugvm0-cz4qk` a2): changes-required, narrow, on PS-PRIV-IOS-701.**
