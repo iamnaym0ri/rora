@@ -2,30 +2,32 @@
 
 ## 1. RESUME HERE
 
-Phase1 remains open. Current completed task: **imac-review-server**,
-execution `imac-mvsv8x7q-f1hkf`, input#1090
-`04fe8cc2-c944-4fc1-906d-8753c8664b36`. Reviewed exact fetched
-8a34c002ff2d2b73d9966b2699209c658143569e against9f0b33fa3bdeb645648eb8bb3354293f14487d54.
-Verdict **changes-required** for newPS-SAFE-API-714; report
-server-review-8a34c002.md and evidence/l1-review-8a34c002/. This commit is the
-report checkpoint; board seq is assigned on publication. On retry check for
-this execution's handoff before repeating work.
+Phase1 remains open. Current completed checkpoint: **imac-audit-continue**,
+execution `imac-mvsvinp9-rbenw`, input#1093
+2daa4cd7-4121-4dad-81e5-84b5b9e0492d /e0e0fc47f18579757a72ff34a499e7cacd3639ec.
+Start HEADdf2f0ac0a443c44c56d07567ae8049e53e14fe91 includes server-review#1097,
+message316cb10b-91fe-48b5-a520-a87b2b561bcf, changes-required on8a34c002 for714.
+Current handoff is **blocked**: XCTest UI Automation passcode prompt observed
+on the iPhone. No fresh preservation/build read or flow completed. Report
+journey-audit.md; evidence/journeys/automation-prerequisite.json. Board sequence
+is assigned on publication; on retry check this execution before repeating.
 
-Last published before this checkpoint: ios-audit **#1093**, message
-2daa4cd7-4121-4dad-81e5-84b5b9e0492d, commit
-e0e0fc47f18579757a72ff34a499e7cacd3639ec (also current turn's start HEAD).
-Prior server-review#1080/report4a569933 was changes-required on9f0b33fa.
-Carry its unchanged passes; do not redo the whole L1 review.
+Owner: complete Enable UI Automation on the iPhone, leave Rora idle at Main
+Feed, then `admin retry imac imac-mvsvinp9-rbenw`. Never send a passcode in text.
+WDA/owned forwards stopped; no tap/typing/social action or Rora install.
+Seven validated input hashes match. Register16 states unchanged.
 
 Branch ios/platform-sweep; sweep base1023f9a1f3dbc62a0d32963a267a15183f731a7f.
-No product/legal implementation change. Current evidence:76/76 vitest,
-11/11 contracts,27/27 adapted local PostgreSQL18.4 proof; extra SQL NULL probe
-reproduces714. Original Docker17 unavailable; author27/27 read/attributed.
-Xcode Accessibility=true; Validate App reached proposed app-record creation,
-cancelled without Next/upload. NewPS-STORE-IOS-715; PS-1.14 in_progress.
+Only iMac documentation/evidence changed. Last server review evidence carries:
+76/76 vitest,11/11 contracts,27/27 adapted PostgreSQL18.4 proof; extra714 NULL
+probe reproduced. Xcode715 persists (AX=true, app-record creation proposed,
+cancelled); no repeat attempted. No final Phase1 closure.
 
 ## 2. Next step
 
+- Phone prerequisite first: owner completes XCTest Enable UI Automation prompt
+  on-device, then retries current execution above. Fresh preservation/read-build
+  before any flow; last installed evidence is historical, not this attempt.
 - Server correct714: missing/null/empty seal metadata must fail closed in01
   mark-preserved and04 digest/delete gates; real PostgreSQL17 negatives and
   refreshed migration/rollback evidence, then new server-source delta. No owner
@@ -81,7 +83,8 @@ supplies); source category mapping is written in privacy-storage-audit.md.
 
 ## 4. Phone / preservation and social state
 
-No phone access this review. Historical#1086 preservation: account28,
+Current audit attempted WDA, captured the OS automation prompt, then stopped.
+No Rora input/fresh preservation. Historical#1086 preservation: account28,
 installedccee4b3f49c8df3767257d44e2a45bd81913d373 / ordinary
 ZIP527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a.
 152/152 installed web assets matched; native executable identity from prior receipt.
@@ -117,7 +120,7 @@ Development signing/local app+extension validation carried; executable SHA256
 No distribution cert/profile selected, validation incomplete, no upload/install.
 Organizer attempt cancelled. It does not satisfy seal/store build acceptance.
 
-MAIN UI TOUCHED:none. Skills used:none this turn; prior phone skill rora-iphone.
+MAIN UI TOUCHED:none. Skills used:rora-iphone and README this turn.
 No subagents. Three Vercel guards and five inherited untracked entries preserved.
 Only iMac reports/evidence authored. Never open parking files or print secrets.
 Future owner stops use owner step + admin retry role execution-id, not repeated

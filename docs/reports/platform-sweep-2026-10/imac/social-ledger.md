@@ -61,3 +61,11 @@ ONE spam report on own337/thread2:6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73,
 HTTP201/open. This is attributed peer evidence, not a second iMac report.
 Server can now close both named reports after the authorized portal pass;
 keep337 until closure. The prior instruction to report336 was already fulfilled.
+
+## Checkpoint imac-mvsvinp9-rbenw
+
+Zero new social actions. Native capture shows XCTest Enable UI Automation
+passcode prompt; no tap/typing or fresh Rora preservation read. Prior preservation
+is historical only. Both test-report closures still absent in combined#1095–1098;
+retain337. WDA/owned forwards stopped. No journal/settings/network/account change
+by this execution. Owner completes the prompt on-device before another flow pass.

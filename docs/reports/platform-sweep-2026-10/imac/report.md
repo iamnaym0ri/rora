@@ -1,6 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
-Latest checkpoint: **imac-review-server**, execution `imac-mvsv8x7q-f1hkf`.
+Latest checkpoint: **imac-audit-continue**, execution `imac-mvsvinp9-rbenw`.
+**Owner prerequisite:** XCTest UI Automation passcode prompt on the iPhone;
+no fresh preservation read or flow action completed. Native screenshot and
+runner timeout agree. WDA/owned forwards stopped; no app install, tap or social
+action. Detailed receipt: [journey-audit.md](journey-audit.md). Owner completes
+the prompt on-device, leaves Rora idle at Main Feed, then
+`admin retry imac imac-mvsvinp9-rbenw`. Register states unchanged; PS-1.13
+remains in_progress. Both test reports/own337 cleanup remain pending.
+
+Prior review checkpoint: **imac-review-server**, execution `imac-mvsv8x7q-f1hkf`.
 Reviewed8a34c002ff2d2b73d9966b2699209c658143569e against9f0b33fa:
 **changes-required** for new P1 PS-SAFE-API-714 (missing/null seal metadata
 bypasses SQL integrity and fallback cleanup gates). Prior709–713 source fixes
@@ -42,7 +51,7 @@ Prior installed evidence below carries from #1086/30b013374; it was not rerun.
 
 Native iPhone DM send337 persisted in thread2 between28/30. One neutral report
 on30's tagged336 was accepted201: `7b819c68-2ede-4e19-b566-132a852236f9`, open.
-Android can now report337; server can perform its portal pass. Cleanup remains
+Android subsequently reported337 (#1091); server can perform its portal pass. Cleanup remains
 open in [social-ledger.md](social-ledger.md). No repeat report/send is needed.
 
 CP search focus loss reproduced; Showcase215 preview/runtime/member reads
@@ -50,8 +59,8 @@ recovered; Health still says checking. The old White Cube enabled Save contrast
 case was not established by the current empty/disabled editor sample. Foreground
 DM badge cleared after read and returned for new338; no full F-WA7a or push closure.
 App Store Connect app-record/team facts are supplied. Xcode Validate App remains
-incomplete because the GUI automation route is unavailable and the new CLI
-attempt stopped at option validation; exact owner step in
+incomplete: the later AX=true attempt reached app-record creation and was
+cancelled (715); the older CLI attempt stopped at option validation. Details in
 [store-drafts.md](store-drafts.md). No distribution signing or upload completed.
 
 ## Register / proposed states
