@@ -26,7 +26,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 1. **Retry of `server-assemble` (once `admin-portal-build` is allowed):**
    1. `git switch server/platform-sweep-r` (fast-forward to `origin`; draft head `2d8a0aaf`).
    2. `check_go admin-portal-build`.
-   3. `cd rora-admin-portal && npm run build`. Its outDir is `../backend-logic/priv-portal-dist`; vite empties the dir first.
+   3. `cd rora-admin-portal && npm ci && npm run build`. **`rora-admin-portal` has NO node_modules on rora-Server**, so `npm ci` from `package-lock.json` is part of this build. If `check_go` names the install separately, ask for it as well. The outDir is `../backend-logic/priv-portal-dist`, and vite empties it first. Keep `git status` clean apart from the dist (`node_modules` is ignored).
    4. Commit ONLY `backend-logic/priv-portal-dist`. Verify that `R:backend-logic` differs from `656d99b1` only under `priv-portal-dist`, and that `shared`, `rora-admin-portal` and `rora-frontend` (= `ca86a9e1`) are unchanged.
    5. Run `checkLegalRelease` (only the 4 inherited issues; the dist isn't bound).
    6. In `release-proposal-1.md`, change the status line from DRAFT, and name the release commit in §1.
