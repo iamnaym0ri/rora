@@ -3,8 +3,8 @@
 PLATFORM-SWEEP, batch brief Part 3. Naming: **pipeline-L1 / D2-L5** (hash matching) plus the reporting half of **D2-L4**. The nudity check (**pipeline-L2 / D2-L1**, Vision SafeSearch) is a separate, later stage and is not changed here.
 
 - Branch `server/platform-sweep`, base `76f721a63c5261de555501afd6469f12a494b2bb` (live `/health` `deployedSha` at turn start, 28 Oct 22:54Z).
-- Status: **implemented on source, proven on mocks and a disposable Postgres. Review round 1 (iMac #1080, changes-required on `9f0b33fa`) is addressed in §12 and awaits the iMac's delta review. Not released, not live.** Nothing in production changed: no deploy, no migration applied, no environment change.
-- Pinboard: PS-U.01, PS-U.02 and PS-U.03 → `implemented`. The chunk 2 additions are §11; the review-round changes are §12. What is left is §9.
+- Status: **implemented on source, proven on mocks and a disposable Postgres. Review round 1 (iMac #1080, changes-required on `9f0b33fa`) is addressed in §12; the owner's evidence-fallback decision (#1087: a database table, no Railway volume) is §13. Both await the iMac's delta review. Not released, not live.** Nothing in production changed: no deploy, no migration applied, no environment change.
+- Pinboard: PS-U.01, PS-U.02 and PS-U.03 → `implemented`. The chunk 2 additions are §11; the review-round changes are §12; the database fallback is §13. What is left is §9.
 
 ## 1. Entry-point inventory (also D2 and GAP 7)
 
@@ -94,7 +94,7 @@ Reading of the answer, stricter than the SDK's `is_match`:
 ## 4. Match handling (brief §4)
 
 1. **Block.** The bytes never reach the media bucket, Vision, a thumbnailer, the gateway or a cache. Test 11 shows the staging client gets no call at all on a match or a hold, and cleared bytes take exactly the previous calls.
-2. **Preserve.** The **original** bytes (before any decode) are sealed to `RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY` and written exactly once, status-first, to the private bucket `child-safety-evidence` (`known-content/<evidence>.seal`), beside the replayable operation `known-content/pending/<evidence>.record.json`. If the bucket is down, both go to a local spool (§12.2, §12.3). The exact address, user agent and original name exist only inside the seal; the table keeps the /24 or /48 coarse address. The account snapshot follows the MAIN-B5 preservation precedent: no password, no birth date.
+2. **Preserve.** The **original** bytes (before any decode) are sealed to `RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY` and written exactly once, status-first, to the private bucket `child-safety-evidence` (`known-content/<evidence>.seal`), beside the replayable operation `known-content/pending/<evidence>.record.json`. If a Storage write fails, both go to the restricted database table `child_safety_known_content_pending` (§13); only if the database is unreachable too do they go to a local spool (§12.2, §12.3). The exact address, user agent and original name exist only inside the seal; the table keeps the /24 or /48 coarse address. The account snapshot follows the MAIN-B5 preservation precedent: no password, no birth date.
 3. **Record, in ONE transaction:** `record_known_content_match_v1` writes:
    - the case (`upload_admission`, origin `specialist_match`, `awaiting_external_report` + `not_reported` = **report_pending**);
    - the evidence row (`preserve_until` ≥ +1 year);
@@ -121,11 +121,13 @@ Failures never unblock: a failed step is logged with IDs and a fixed failure wor
 | # | File | sha256 | Sensitivity |
 |---|---|---|---|
 | 01 | `backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql` | `929647c23ec1c8c7ef6535d072344db9d1d4fb934074c13318f3117f3e46e9c1` (review round 1; was `94ca0897…` at `9f0b33fa`) | **Sensitive:** legal hold, deletion semantics (a new BEFORE DELETE trigger on `rora` that refuses only while a hold is in force), child-safety records, a CHECK widening on `child_safety_cases`, a new private bucket, a new restricted alert outbox. No row rewritten, no existing grant or RLS changed |
-| 01 rollback | `…01_known_content_evidence.rollback.sql` | `ac784ced870d83ac9f49d01c5dd7c8f581a5b4d4aa4fbdff295b0ec6f6f89e20` | Data-preserving: **refuses while any evidence or access-log row exists** (so the hold trigger stays while evidence does); keeps the bucket |
+| 01 rollback | `…01_known_content_evidence.rollback.sql` | `d5b3249692040d70e8b6f8c0215cd0b3edd5c20c47c3298542fede6251962801` | Data-preserving: **refuses while 04's table exists (roll back 04 first) and while any evidence or access-log row exists** (so the hold trigger stays while evidence does); keeps the bucket |
 | 02 | `…02_moderation_history_append_only.sql` | `36b0915f72d299a38b88cbcc751359469cd4029d8a40ded481fa85b4487d54fa` | **Sensitive:** grants on existing audit tables (SR-MODHIST-GRANT-01). Revokes UPDATE/DELETE/TRUNCATE on `moderation_events`, `privilege_audit_log` and `verse_moderation_actions` from anon, authenticated and service_role. INSERT and SELECT unchanged |
 | 02 rollback | `…02_moderation_history_append_only.rollback.sql` | `f09b51c58ff61524979b942b46a945e3a14f688a012c8e5ef6685cabab2171bb` | Grants only; restores the 28 Oct ACLs exactly |
 | 03 | `…03_heartbeat_components.sql` | `50d0863b55907880080d04973083fed55e78e28e756f8f5af26b50a8c5b23a58` | Low: one nullable `components` jsonb column (object-only CHECK) on `platform_heartbeats`; catalog-only change, no backfill |
 | 03 rollback | `…03_heartbeat_components.rollback.sql` | `15c474224d15be71732cd87fe64493333cad44cce68ef4aeb108d4da0ee66aa7` | Data-preserving: keeps the column (the old code ignores it); dropping it is a separate destructive decision |
+| 04 | `…04_known_content_pending.sql` | `5052ba2a09a1e8947bb9998c9f5ae7ba45b30ddcfcef65c84eca97bbb47703f2` | **Sensitive:** child-safety evidence, legal hold and deletion semantics. A new restricted, write-once table for the database evidence fallback (§13); replaces 01's `account_child_safety_hold_v1` and `child_safety_hold_guard_v1` bodies so pending rows count toward the hold. Requires 01. No row rewritten, no existing grant or RLS changed |
+| 04 rollback | `…04_known_content_pending.rollback.sql` | `cedabaafc0e4bcf8dda627b256324a0298bcdee758c7b69ea5b219467ff8ed86` | Data-preserving: **refuses while any pending row exists**; restores 01's two function bodies byte for byte (proven) |
 
 **Prerequisite reads, done read-only on 28 Oct** (`evidence/catalog/*.mjs` and `*-results.json`; every query is recorded in those scripts; names and counts only):
 - `child_safety_cases` columns and constraints as the migration expects; 2 existing cases (count only);
@@ -134,7 +136,7 @@ Failures never unblock: a failed step is logged with IDs and a fixed failure wor
 - storage holds 3 private buckets with 511 objects in total (the backfill scope);
 - **02's guard is empty on live.** The only SECURITY INVOKER function that mutates history is `purge_user_mod_records`: no API role can execute it, it has been revoked since 7 Sep, and current code doesn't call it. Every other mutator is SECURITY DEFINER, owned by postgres.
 
-**Proof on a disposable Postgres:** `tests/childSafetyL1Evidence.pgproof.mjs`, **24/24** (18 in chunk 1, 2 in chunk 2, 4 new and 3 extended in review round 1) (`evidence/child-safety-l1/childSafetyL1Evidence.pgproof.txt`). It runs on the docker `postgres:17` beside the live byte-removal gate fixture, MAIN-B5 D6 and the live operator-session function. It drives the **real** match handler as `service_role` through `pgRestSubset`; that is not PostgREST, but it issues the same RPC shape. It proves:
+**Proof on a disposable Postgres:** `tests/childSafetyL1Evidence.pgproof.mjs`, **27/27** (18 in chunk 1, 2 in chunk 2, 4 new and 3 extended in review round 1, 3 new and 2 extended for 04) (`evidence/child-safety-l1/childSafetyL1Evidence.pgproof.txt`). It runs on the docker `postgres:17` beside the live byte-removal gate fixture, MAIN-B5 D6 and the live operator-session function. It drives the **real** match handler as `service_role` through `pgRestSubset`; that is not PostgREST, but it issues the same RPC shape. It proves:
 - idempotent apply;
 - restricted tables and function grants;
 - the one-transaction record and its atomicity;
@@ -152,7 +154,7 @@ Failures never unblock: a failed step is logged with IDs and a fixed failure wor
 - 02's guard negative control, append-only and definer paths still working;
 - both rollbacks, including 01 refusing while evidence exists.
 
-**D-066 runtime read:** on the disposable database, `service_role` executes `record_known_content_match_v1`, `account_child_safety_hold_v1`, the status, mark, claim, finish and alert-state functions, and is refused every privilege on the evidence and alert tables. **Live, it is owed after the owner applies 01** (§7, step 4).
+**D-066 runtime read:** on the disposable database, `service_role` executes `record_known_content_match_v1`, `account_child_safety_hold_v1`, the status, mark, claim, finish and alert-state functions, and is refused every privilege on the evidence and alert tables. **Live, it is owed after the owner applies 01** (§7, step 4). For 04: `service_role` runs `known_content_evidence_store_ready_v1()` → true and `list_known_content_pending_v1`, and is refused every privilege on `child_safety_known_content_pending`.
 
 ## 6. Tests and evidence (mocks only, no real or simulated illegal imagery)
 
@@ -161,8 +163,8 @@ Failures never unblock: a failed step is logged with IDs and a fixed failure wor
 | `tests/childSafetyL1Stage.test.mjs` (vitest): contract, PhotoDNA slot, Shield request shape, every classification, fail-closed retry/timeout/429/4xx/5xx/network/malformed, readiness holds (incl. no alert route, unapplied migration), outcomes, scope, leak-free answers, inspect → check → decode order on all three paths, health, `/health` wiring, entry-point inventory and seam use, credentials | **15/15** | `evidence/child-safety-l1/childSafetyL1-review-round-vitest.txt` |
 | `tests/childSafetyL1LegalHoldGate.test.mjs` | **3/3** | same file |
 | `tests/childSafetyL1Chunk2.test.mjs` (vitest): case clock and queue order, the route filter, portal clock helpers and screen wiring, the restricted code and its portal mirror, the lift guard, heartbeat components and the schema-tolerant model | **11/11** | `childSafetyL1-chunk2-vitest.txt` |
-| `tests/childSafetyL1Review.test.mjs` (vitest, review round 1): original bytes (709), status-first evidence writes (711), durable record, ambiguous commit, restart recovery (710), alert route and readiness alarm (712) | **12/12** | `childSafetyL1-review-round-vitest.txt` |
-| `tests/childSafetyL1Evidence.pgproof.mjs` | **24/24** | `childSafetyL1Evidence.pgproof.txt` |
+| `tests/childSafetyL1Review.test.mjs` (vitest, review round 1): original bytes (709), status-first evidence writes (711), durable record, ambiguous commit, restart recovery (710), alert route and readiness alarm (712), the database fallback (§13) | **14/14** | `childSafetyL1-review-round-vitest.txt` |
+| `tests/childSafetyL1Evidence.pgproof.mjs` | **27/27** | `childSafetyL1Evidence.pgproof.txt` |
 | 33 upload-touching suites, base vs branch | 7 changed outcome (the stage failing closed, as designed); after an explicit test-only pass-through, all pass. Inherited failures are equal on both sides | `upload-suites-base-vs-branch.txt`, `upload-suites-after-passthrough.txt` |
 | Whole backend vitest, base `76f721a6` vs branch | base 2861/2868. Chunk 1: 2943/2950; chunk 2: 2954/2961; review round 1: see §12.8. **The same 7 inherited failing tests, none new** | `whole-suite-comparison.json` |
 | 11 plain-node contracts touching the heartbeat, reason codes, the portal and uploads (Command Panel phases 4 and 7, health probes and extension, control plane core, mature rules, child-safety audit coverage, privilege contract, Channel Hub lifecycle, operator and staged uploads) | all pass, at `490ff2e1` and now | `chunk2-contracts.txt` |
@@ -180,8 +182,9 @@ The images are generated 8×8 solid-colour PNGs. Every Shield answer is a mocked
 | `ARACHNID_SHIELD_URL` | no | default `https://shield.projectarachnid.com/` |
 | `ARACHNID_SHIELD_TIMEOUT_MS` | no | default 15000 |
 | `RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY` | yes | The owner's RSA public key, PEM (SPKI), at least 3072 bits; `\n` escapes accepted. Generate it offline: `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -aes-256-cbc -out rora-evidence-private.pem`, then `openssl pkey -in rora-evidence-private.pem -pubout -out rora-evidence-public.pem`. **The private key never goes to Railway, git or a message** |
-| `RORA_CHILD_SAFETY_ALERT_EMAIL` | **yes** (or `RORA_MEDIA_ALERT_EMAIL`) | Where match alerts go. **Without either, the stage holds every image and video upload** (`alert_route_absent`, §12.4) |
-| `RORA_CHILD_SAFETY_SPOOL_DIR` | no | The local fallback for a match record when the evidence bucket is down; default the OS temp dir. On Railway it survives a process restart but not a redeploy unless the owner mounts a volume there (§12.2, an owner decision) |
+| `RORA_CHILD_SAFETY_ALERT_EMAIL` | **yes** | Where match alerts and the readiness alarm go. **Owner fact (29 Oct): `rora-contact@rorasocial.com`**, the platform mailbox. **Without it (or the fallback below), the stage holds every image and video upload** (`alert_route_absent`, §12.4) |
+| `RORA_MEDIA_ALERT_EMAIL` | yes (the fallback route) | Set to the same `rora-contact@rorasocial.com` (owner fact 29 Oct): L1 falls back to it, and the existing media alerts use it |
+| `RORA_CHILD_SAFETY_SPOOL_DIR` | **do not set; no volume** (owner decision #1087, 29 Oct) | The local spool is now only the last resort, used when Storage **and** the database are both unreachable (§13). It defaults to the OS temp dir, which on Railway survives a process restart but not a redeploy. The durable fallback is the restricted database table (migration 04) |
 | `PHOTODNA_SUBSCRIPTION_KEY`, `PHOTODNA_ENDPOINT` | **do not set yet** | Slot only; no adapter until approval and documentation |
 
 The server's direct session checks the names exist, never their values. Nobody presses the Railway dashboard Deploy after setting them: the guarded SHA deploy picks them up.
@@ -193,24 +196,25 @@ The server's direct session checks the names exist, never their values. Nobody p
 **C. Order.**
 1. Variables, and the DNS TXT step.
 2. Read-only P0: re-read live `/health` `deployedSha` and the rollback deployment id.
-3. Apply 01, then 02, then 03, in the owner-granted direct session.
+3. Apply 01, then 02, then 03, then 04, in the owner-granted direct session.
 4. Catalog verification:
    - the tables, RLS and zero grants;
    - the function ACLs (record, hold, status, mark, claim, finish and alert states: `service_role` only; the export and the hold guard: no API role);
+   - 04: `child_safety_known_content_pending` (RLS on, no grants), its two triggers (`…_immutable`, `…_guard`), the hold, list, read, clear and store-ready functions (`service_role` only), and the two guard functions (no API role); `account_child_safety_hold_v1` and `child_safety_hold_guard_v1` now read the pending table;
    - the `rora_child_safety_hold_guard` trigger on `rora`;
    - the bucket is private;
    - the 02 ACLs.
 
-   Then the **D-066 runtime read**: as `service_role`, `SELECT account_child_safety_hold_v1(0)` → NULL, `SELECT * FROM known_content_match_status_v1('00000000-0000-0000-0000-000000000000')` → `recorded = false`, and `SELECT … FROM child_safety_known_content_evidence` and `… FROM child_safety_known_content_alerts` → permission denied.
+   Then the **D-066 runtime read**: as `service_role`, `SELECT account_child_safety_hold_v1(0)` → NULL, `SELECT * FROM known_content_match_status_v1('00000000-0000-0000-0000-000000000000')` → `recorded = false`, and `SELECT … FROM child_safety_known_content_evidence` and `… FROM child_safety_known_content_alerts` → permission denied. For 04 (a new table): `SELECT known_content_evidence_store_ready_v1()` → true, `SELECT count(*) FROM list_known_content_pending_v1(1)` → 0, and `SELECT … FROM child_safety_known_content_pending` → permission denied.
 5. Guarded SHA deploy of the release commit.
 6. `/health`:
    - `deployedSha` is the release commit;
    - `knownContent.configuration.enabledMatchers = 1`;
    - `knownContent.configuration.evidenceKey = "present"`;
-   - after the first upload, `knownContent.state = "ready"` (which now also needs the alert route and migration 01).
+   - after the first upload, `knownContent.state = "ready"` (which now also needs the alert route and migrations 01 and 04).
 7. A benign generated-image upload on both phones (`android-release`, `ios-release`).
 
-01 must precede the API, because the cleanup gate fails closed (`legal_hold_unverified`) without `account_child_safety_hold_v1`. 02 is independent. 03 may come before or after: the heartbeat model writes the tick without `components` when the column is missing.
+01 must precede the API, because the cleanup gate fails closed (`legal_hold_unverified`) without `account_child_safety_hold_v1`. 02 is independent. 03 may come before or after: the heartbeat model writes the tick without `components` when the column is missing. 04 requires 01 and must also precede the API: the readiness probe `known_content_evidence_store_ready_v1` exists only once 04 is applied, so the new code holds uploads until then.
 
 **Assembly step (not a production step):** rebuild `backend-logic/priv-portal-dist` from `rora-admin-portal` (`vite build`, under `check_go` at `server-assemble`). The Safety screen's report-pending clock and blocked-upload view (§11.2) are in portal source only. `server-fix-continue` may not build, and the committed dist is still the `76f721a6` build.
 
@@ -218,7 +222,8 @@ The server's direct session checks the names exist, never their values. Nobody p
 - **API:** the then-current Railway target, re-read at P0 (the deployment of `76f721a6` today; never `79b56524` or `4d2327da`). The old code ignores the new objects. **Hold condition:** an API rollback can't remove hold protection. The `rora` delete trigger (migration 01) refuses deleting a held account under any code version, and the hold stays until the 01 rollback, which refuses while any evidence exists. The old code has no known-content stage, so a rollback also stops the scanning. Roll back the API only together with that decision.
 - **03:** its rollback keeps the column (no action).
 - **02:** its rollback (grants only).
-- **01:** its rollback refuses while any evidence exists. That is deliberate: evidence under a legal hold is not dropped by a rollback.
+- **04, before 01:** its rollback refuses while any pending row exists (a pending row may be the only copy of sealed evidence) and restores 01's hold functions.
+- **01:** its rollback refuses while 04's table exists and while any evidence exists. That is deliberate: evidence under a legal hold is not dropped by a rollback.
 
 **E. Backfill (§6 of the brief).** A separate owner grant, after L1 is verified live: 511 stored objects across 3 buckets on 28 Oct. Not started; it can suspend accounts.
 
@@ -238,7 +243,7 @@ None of these blocks review.
 4. **Look Into remote imports** carry no request facts into the seal (no multipart file). The coarse address is null there (PS-SAFE-API-029, P3).
 5. **Shield account rate limits:** UNKNOWN, owner supplies (PS-SAFE-INFRA-007).
 6. **Disclosure drafts:** `child-safety-l1-disclosures.md` goes to D8. It is not published until L1 is live.
-7. **Spool durability on Railway** (§12.2): ephemeral unless the owner mounts a volume. An owner decision in the release proposal.
+7. **Evidence durability without a volume** (owner decision #1087): the database fallback (§13) replaces the volume. The spool remains the last resort and is lost on a redeploy. Pending rows can be as large as the largest upload (50,000,000 bytes).
 8. **Not live-proven:** Supabase Storage semantics (no-upsert conflict, `list` prefix) are modelled on fakes and on the documented API, not exercised against the self-hosted Storage. The first benign phone upload after the release exercises the clear path only.
 
 ## 10. What not to redo
@@ -360,7 +365,7 @@ Each run handles at most 50 spool files and 100 listed records, and it returns n
 - both storage fakes model one folder level with prefix search;
 - negative control: with the old call restored, 2 recovery tests fail.
 
-**Honest limit.** The spool is the fallback for when the evidence bucket is down. On Railway the filesystem survives a process restart, but not a redeploy or replica replacement, unless a volume is mounted. Mounting one is an owner decision. The pending alert names the evidence id either way.
+**Honest limit (superseded by §13).** The spool was the fallback when the evidence bucket was down, and it is lost on a redeploy. The owner chose a database fallback instead of a volume (#1087); §13 implements it, and the spool is now only the last resort.
 
 **Proofs:**
 - **vitest:**
@@ -436,7 +441,7 @@ No portal path or image-rendering path exists for it.
 
 ### 12.7 Log field (043) and legal bindings (044) → fixed-unverified
 
-- **043.** Every handler and recovery log uses `failure` with a fixed word: `seal_failed`, an `evidence_key_*` reason (`absent`, `invalid`, `not_rsa`, `too_short`), `record_failed`, `spool_failed`, `spool_move_failed`, `record_replay_failed`, `claim_unavailable`, `send_failed` or `alert_route_absent`. There is no `code` key and no provider error text.
+- **043.** Every handler and recovery log uses `failure` with a fixed word: `seal_failed`, an `evidence_key_*` reason (`absent`, `invalid`, `not_rsa`, `too_short`), `record_failed`, `spool_failed`, `spool_move_failed`, `record_replay_failed`, `pending_replay_failed`, `pending_store_unverified` (§13), `claim_unavailable`, `send_failed` or `alert_route_absent`. There is no `code` key and no provider error text.
 - **044.** Exactly the 10 bound files L1 changed were refreshed: the 8 the review named, plus `shared/uploadBytes.js` and `roraArch/services/accountLifecycleScheduler.js`, which changed in this round. Each hash is the sha256 of the file bytes, as `releaseGuard.mjs` computes it. `activationAllowed` stays `false`. `checkLegalRelease` shows **only the 4 inherited issues**.
 
 ### 12.8 Verification this round
@@ -444,7 +449,7 @@ No portal path or image-rendering path exists for it.
 | Proof | Result | Evidence (`evidence/child-safety-l1/`) |
 |---|---|---|
 | L1 vitest: Stage 15, LegalHoldGate 3, Chunk2 11, **Review 12**, plus 4 upload suites (`uploadBytes`, `mainBatch4MessageBytes`, `mainBatch4ImageQueue`, `verseB6ReaderUploadRefusals`) | **74/74** | `childSafetyL1-review-round-vitest.txt` |
-| Disposable Postgres 17 (`childSafetyL1Evidence.pgproof.mjs`) | **24/24** | `childSafetyL1Evidence.pgproof.txt` |
+| Disposable Postgres 17 (`childSafetyL1Evidence.pgproof.mjs`) | **24/24** at `01e3457f`; **27/27** with 04 (§13) | `childSafetyL1Evidence.pgproof.txt` |
 | Whole backend vitest vs base `76f721a6` | **2966/2973**, the same 7 inherited failures, **none new**. The first run of this round found 1 new failure (SR6-06), fixed in §12.1 | `whole-suite-comparison.json` (`branchReviewRound1`) |
 | 15 plain-node contract commands | 13 pass. `essentialScheduler` (embedded-postgres `libpq.so.5` missing) and `mobileRetention.proof` (needs its own disposable harness) fail **identically at the base**. Both are inherited and environmental | `review-round-contracts.txt` |
 | `checkLegalRelease` | only the 4 inherited issues | this section |
@@ -457,3 +462,100 @@ No portal path or image-rendering path exists for it.
 - any live Storage, Shield or email call.
 
 **Images** are generated solid-colour PNGs, and every provider answer is mocked.
+
+## 13. Owner decision #1087: a database fallback for match evidence, no Railway volume
+
+**The decision** (owner, 29 Oct, through the coordinator):
+- no Railway volume;
+- if the private Storage write fails during a match, keep the sealed evidence and the replay operation in a restricted database table, as ciphertext only and under the legal hold;
+- the recovery job moves them to Storage when Storage is back;
+- the local spool is only the last resort, when the database is unreachable too.
+
+This is a delta on `01e3457f`. The 709 to 713 fixes are unchanged.
+
+### 13.1 Migration 04 (`…04_known_content_pending.sql`, pre-approved, sensitive)
+
+**`child_safety_known_content_pending`** holds one write-once row per match whose Storage write failed:
+- the **exact record operation**: the RPC payload recovery replays. It holds the same metadata as the evidence row, never the bytes, and never the exact address or user agent, which exist only inside the seal;
+- the **sealed ciphertext** (`bytea`) when it didn't reach Storage, or NULL when it did;
+- `preserve_until`, at least one year after `held_at`.
+
+**Never plaintext, by constraint.** The stored bytes must hash to `seal_sha256`, and `seal_sha256` must equal the envelope's `contentCiphertextSha256`. Only the ciphertext the seal describes can be stored. Size: from 1 byte up to the evidence bucket's 64 MiB object limit. The largest upload today is 50,000,000 bytes (`MESSAGE_ATTACHMENT_MAX_BYTES`), so **a row can be as large as the largest upload**. In transit it is base64 (about 4/3 of that size) through the API's RPC.
+
+**Restricted.** RLS is on, with no policy, and nothing is granted to anon, authenticated or service_role. Only these definer functions touch the table, all `service_role` EXECUTE:
+- `hold_known_content_pending_v1`: an idempotent insert. A retry returns `held`; other content under the same id returns `conflict`;
+- `list_known_content_pending_v1`: returns no ciphertext, at most 50 rows;
+- `read_known_content_pending_seal_v1`: one row's ciphertext, base64;
+- `clear_known_content_pending_v1`;
+- `known_content_evidence_store_ready_v1`: the new readiness probe, so an unapplied 01 or 04 holds uploads.
+
+**Write-once, and the last copy is protected:**
+- a BEFORE UPDATE trigger refuses every update;
+- a BEFORE DELETE trigger refuses deletion, by any role and under any code version, until the match is recorded **and**, for sealed evidence, the evidence row says the bytes are preserved under the same digest.
+
+**Under the legal hold.** 04 replaces 01's `account_child_safety_hold_v1` (the purge gate) and `child_safety_hold_guard_v1` (the `rora` delete trigger) so that they count pending rows too. A match held only in the database already blocks the purge and any delete of the account.
+
+**The rollback** (`…04_…rollback.sql`):
+- refuses while any pending row exists;
+- otherwise restores 01's two function bodies byte for byte (proven) and drops the table and its functions.
+
+01's rollback now refuses while 04's table exists, so the order is enforced: 04 first.
+
+### 13.2 The handler and recovery (`matchHandling.js`, `admissionStage.js`)
+
+**At a match**, after sealing, the two Storage writes (seal, then record) run status-first as before. Then the evidence goes to the first of these that works:
+1. **Both stored:** `durable: bucket`, as before.
+2. **Either write failed:** `hold_known_content_pending_v1`, called twice at most (the second call settles a lost response), holds the exact operation and, if the seal didn't reach Storage, the ciphertext. Result: `durable: database`.
+3. **The database is unreachable too:** the 0600 local spool. Result: `durable: spool`.
+
+Recording then proceeds unchanged and status-first. A database copy with no ciphertext (the seal did reach Storage) is cleared at once when the record succeeds. A copy holding ciphertext waits for recovery.
+
+**Recovery** (`essential.known_content_recovery`) runs in this order:
+1. **Spool:** to Storage; if Storage is still down, into the database. Spool files are deleted only after one of the two holds them.
+2. **Database rows, oldest first, 20 per run:** each run
+   - reads the ciphertext and checks it against `seal_sha256`;
+   - stores it with `putExactlyOnce`;
+   - **reads it back and checks the digest again**, because the database copy may be the last one;
+   - replays the identical operation if the match isn't yet recorded, marks the bytes preserved and revokes the sessions;
+   - only then clears the row.
+
+   A conflict, or a read-back that can't be verified, leaves the row in place.
+3. **Bucket records,** as before.
+4. **Alerts.**
+
+The pending alert names the place: "sealed, in the restricted database fallback", or for the spool, "sealed, in the local recovery spool (lost on a redeploy)".
+
+### 13.3 Proof
+
+**vitest** (`childSafetyL1Review.test.mjs`, 14/14), with a fake database that models 04's semantics:
+- **Storage down at a match:** the database holds the identical operation and the ciphertext. The ciphertext's digest equals the envelope's, it opens to the original, and it isn't plaintext. No spool file is written.
+- **Storage still down:** recovery keeps the copy.
+- **Storage back:** the same ciphertext is stored, read back and marked, the copy is cleared, and the record is called once.
+- **Conflict under the key:** the copy is kept, the evidence stays unmarked, and no clear is attempted.
+- **Storage and database both down:** spool. Restart 1 (database back, Storage down): the spool moves into the database and the match is recorded. Restart 2 (Storage back): the same ciphertext is stored and the copy is cleared.
+
+**Disposable Postgres 17** (`childSafetyL1Evidence.pgproof.mjs`, 27/27). It runs the **real** handler and recovery as service_role through `pgRestSubset`:
+- **04 itself:** it applies idempotently; the table is restricted; function grants are service_role only, and the guards have none; D-066 reads as service_role.
+- **Storage down at a match:**
+  - the row is digest-tied, carries the 1-year hold, opens to the original and isn't plaintext;
+  - an UPDATE is refused, and a DELETE is refused even for the table owner;
+  - `clear` refuses a wrong digest, and refuses before the bytes are preserved;
+  - a retried hold returns `held`; other content under the id is `conflict`;
+  - both CHECKs refuse wrong bytes and a wrong digest (23514);
+  - 04's rollback refuses while the row exists, and 01's refuses while 04 exists;
+  - recovery stores the same ciphertext, marks it preserved, writes the preserved-media row and clears the copy.
+- **Database-only hold:** a match held only in the database puts the account under the hold. The purge gate and the delete trigger both see it, and recovery records the match and then clears the copy.
+- **Rollback and re-apply:** 04's rollback restores 01's bodies byte for byte, keeps the grant, and keeps the 01 hold in force. 04 refuses without 01 (`migration_01_required`). 01 and 04 re-apply.
+
+**Also:**
+- the Stage suite gains a readiness case: the probe returning false (04 absent) holds;
+- L1 + upload vitest: **76/76**;
+- whole backend suite: **2968/2975**, the same 7 inherited failures, none new (`whole-suite-comparison.json` `branchOwnerFallback04`);
+- the 15 contract commands: unchanged (13 pass; the 2 inherited environment failures);
+- `checkLegalRelease`: only the 4 inherited issues. No bound file changed in this delta.
+
+### 13.4 Limits
+
+- **Not live-proven.** The PostgREST request-body limit of the self-hosted API, for a base64 row of up to about 67 MB, is UNKNOWN (owner supplies). If the RPC is refused for size, the match falls to the spool and the alert says so. Storage and PostgREST behaviour remain modelled.
+- **Database load.** A large row is written once and read once by recovery. It is never updated (no lease column), so its CHECK hashes run only at insert.
+- **Order.** Recovery handles at most 20 database rows per run, oldest first. A row whose store can't be verified (Storage still down, or a conflict under the key) is kept and logged with its id only (`pending_store_unverified`). Newer rows wait behind it only if 20 or more are stuck.

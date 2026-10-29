@@ -1,5 +1,7 @@
 // CHILD-SAFETY-L1 (PLATFORM-SWEEP Part 3) — migrations 01 (evidence, legal hold,
-// one-transaction match record) and 02 (moderation history append-only) on the
+// one-transaction match record), 02 (moderation history append-only), 03
+// (heartbeat components) and 04 (the database evidence fallback, owner decision
+// 29 Oct: no volume) on the
 // disposable PostgreSQL helper, beside the LIVE byte-removal gate
 // (tests/fixtures/mainBatch5LiveMediaRemovalGate.sql) patched by MAIN-B5 D6, and
 // the REAL match handler (mediaArch/knownContent/matchHandling.js) calling the
@@ -35,6 +37,8 @@ const banLayer = read("../scripts/sql/TRACK_B_2026-10-03_ban_hides_content.sql")
 const banPredicates = banLayer.slice(banLayer.indexOf("CREATE OR REPLACE FUNCTION public.account_is_banned_v1"),
   banLayer.indexOf("-- 3. The content readers"));
 const m03 = read("../scripts/sql/PLATFORM_SWEEP_2026-10-28_03_heartbeat_components.sql");
+const m04 = read("../scripts/sql/PLATFORM_SWEEP_2026-10-28_04_known_content_pending.sql");
+const m04Rollback = read("../scripts/sql/PLATFORM_SWEEP_2026-10-28_04_known_content_pending.rollback.sql");
 // The live operator-session check, taken verbatim from the migration that created it.
 const ms13 = read("../scripts/sql/MEDIA_SAFETY_2026-10-06_13_child_safety.sql");
 const operatorSession = ms13.slice(ms13.indexOf("CREATE OR REPLACE FUNCTION public.child_safety_operator_session_v1"), ms13.indexOf("END $$;", ms13.indexOf("child_safety_operator_session_v1(p_actor uuid")) + "END $$;".length);
@@ -135,7 +139,9 @@ try {
     INSERT INTO rora VALUES (70, 'fixture_uploader', 'Fixture', 'u@example.invalid', 'secret-hash', 'enc:fixture', true, 'email', now() - interval '9 days', now(), '2000-01-01', 'adult', false),
                             (71, 'fixture_other', 'Other', 'o@example.invalid', 'secret-hash', 'enc:other', true, 'email', now(), now(), '2001-01-01', 'adult', false),
                             (72, 'fixture_prior', 'Prior', 'p@example.invalid', 'secret-hash', 'enc:prior', true, 'email', now(), now(), '2001-01-01', 'adult', false),
-                            (73, 'fixture_recovery', 'Recovery', 'r@example.invalid', 'secret-hash', 'enc:recovery', true, 'email', now(), now(), '2001-01-01', 'adult', false);
+                            (73, 'fixture_recovery', 'Recovery', 'r@example.invalid', 'secret-hash', 'enc:recovery', true, 'email', now(), now(), '2001-01-01', 'adult', false),
+                            (74, 'fixture_fallback', 'Fallback', 'f@example.invalid', 'secret-hash', 'enc:fallback', true, 'email', now(), now(), '2001-01-01', 'adult', false),
+                            (75, 'fixture_heldonly', 'Held', 'h@example.invalid', 'secret-hash', 'enc:held', true, 'email', now(), now(), '2001-01-01', 'adult', false);
     INSERT INTO moderation_subject_state(subject_type, subject_id, origin_architecture, owner_user_id, visibility_state, decision_state, reason_codes, metadata)
       VALUES ('user_profile', '72', 'main', 72, 'removed', 'actioned', '["csam"]', '{"ban_type":"suspension","suspended_until":"2026-11-01T00:00:00Z"}');
     INSERT INTO verse_moderation_actions(report_id, verse_id, actor_user_id, action) VALUES (1, 1, 70, 'note');`);
@@ -174,6 +180,25 @@ try {
       assert.equal(await x(role, "child_safety_hold_guard_v1()"), false);
       for (const priv of ["SELECT", "INSERT", "UPDATE", "DELETE"]) assert.equal((await one(`SELECT has_table_privilege($1,'public.child_safety_known_content_alerts',$2) p`, [role, priv])).p, false);
     }
+  });
+
+  const defsBefore04 = {};
+  await check("migration 04 (database evidence fallback) applies idempotently; the table is restricted and write-once; functions service_role only; guards no API role; D-066 read as service_role", async () => {
+    for (const fn of ["account_child_safety_hold_v1(bigint)", "child_safety_hold_guard_v1()"]) defsBefore04[fn] = (await one(`SELECT pg_get_functiondef($1::regprocedure) d`, [fn])).d;
+    await db.query(m04); await db.query(m04);
+    assert.equal((await one(`SELECT relrowsecurity r FROM pg_class WHERE relname='child_safety_known_content_pending'`)).r, true);
+    const x = async (role, fn) => (await one(`SELECT has_function_privilege($1, $2, 'EXECUTE') p`, [role, fn])).p;
+    for (const role of ["anon", "authenticated", "service_role"]) {
+      for (const priv of ["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"]) assert.equal((await one(`SELECT has_table_privilege($1,'public.child_safety_known_content_pending',$2) p`, [role, priv])).p, false, `${role} ${priv}`);
+      for (const fn of ["known_content_pending_guard_v1()", "known_content_pending_immutable_v1()"]) assert.equal(await x(role, fn), false, `${role} ${fn}`);
+    }
+    for (const fn of ["hold_known_content_pending_v1(uuid,jsonb,text,text)", "list_known_content_pending_v1(integer)", "read_known_content_pending_seal_v1(uuid)",
+      "clear_known_content_pending_v1(uuid,text)", "known_content_evidence_store_ready_v1()", "account_child_safety_hold_v1(bigint)"]) {
+      assert.equal(await x("service_role", fn), true, fn); assert.equal(await x("anon", fn), false, fn); assert.equal(await x("authenticated", fn), false, fn);
+    }
+    const ready = await asRole("service_role", (c) => c.query(`SELECT known_content_evidence_store_ready_v1() r, (SELECT count(*)::int FROM list_known_content_pending_v1(5)) n`));
+    assert.deepEqual(ready.rows[0], { r: true, n: 0 });
+    assert.equal((await refusal(asRole("service_role", (c) => c.query(`SELECT * FROM child_safety_known_content_pending`))))?.code, "42501");
   });
 
   // The real match handler, as service_role, with a generated key pair and a capturing storage double.
@@ -416,6 +441,64 @@ try {
     assert.match(recoveryMails[0].text, /Account suspended: yes/);
   });
 
+  await check("owner decision (no volume): Storage down at the match → the REAL handler holds the identical operation and the sealed ciphertext in the restricted table; digest-tied, never plaintext; write-once; undeletable until a digest-checked store; 04's rollback refuses; recovery moves it and clears it", async () => {
+    const down = { from: () => ({
+      upload: async () => ({ error: { message: "storage unavailable" } }),
+      download: async () => ({ data: null, error: { message: "storage unavailable" } }),
+      list: async () => ({ data: [], error: null }), remove: async () => ({ error: null }),
+    }) };
+    const handleDown = createMatchHandler({ env, db: { rpc: (n, a) => rest.rpc(n, a), storage: down }, reporter: createManualCyberTiplineReporter(),
+      send: async () => ({ sent: true }), endStreams: () => {}, log: { warn() {}, error() {}, info() {} } });
+    const r = await handleDown({ bytes, mime: "image/png", mediaClass: "image", uploaderUserId: 74, matches: [shieldMatch], context: { folder: "shell/posts/74" } });
+    assert.deepEqual({ durable: r.steps.durable, recorded: r.steps.recorded, suspended: r.steps.suspended, bytesPreserved: r.steps.bytesPreserved },
+      { durable: "database", recorded: true, suspended: true, bytesPreserved: false });
+    const row = await one(`SELECT seal_sha256, encode(sha256(seal_ciphertext),'hex') d, seal_ciphertext c, position($2::bytea in seal_ciphertext) pos, operation, (preserve_until - held_at >= interval '1 year') AS held_year
+                             FROM child_safety_known_content_pending WHERE evidence_id = $1`, [r.evidenceId, bytes.subarray(16, 48)]);
+    assert.equal(row.d, row.seal_sha256); assert.equal(row.seal_sha256, row.operation.p_evidence.envelope.contentCiphertextSha256);
+    assert.equal(row.pos, 0, "the plaintext is not in the stored bytes"); assert.equal(row.held_year, true);
+    assert.equal(crypto.createHash("sha256").update(openEvidence({ envelope: row.operation.p_evidence.envelope, contentCiphertext: row.c, privateKey }).content).digest("hex"),
+      crypto.createHash("sha256").update(bytes).digest("hex"), "the held ciphertext is the sealed original");
+    const ev = await one(`SELECT seal, bytes_preserved FROM child_safety_known_content_evidence WHERE evidence_id = $1`, [r.evidenceId]);
+    assert.deepEqual(ev.seal, row.operation.p_evidence.envelope); assert.equal(ev.bytes_preserved, false);
+    // Write-once and undeletable before settlement, even for the table owner.
+    assert.match(String((await refusal(db.query(`UPDATE child_safety_known_content_pending SET held_at = held_at WHERE evidence_id = $1`, [r.evidenceId])))?.message), /known_content_pending_immutable/);
+    assert.match(String((await refusal(db.query(`DELETE FROM child_safety_known_content_pending WHERE evidence_id = $1`, [r.evidenceId])))?.message), /known_content_pending_unsettled/);
+    assert.match((await rest.rpc("clear_known_content_pending_v1", { p_evidence_id: r.evidenceId, p_stored_sha256: "0".repeat(64) })).error?.message || "", /evidence_digest_mismatch/);
+    assert.match((await rest.rpc("clear_known_content_pending_v1", { p_evidence_id: r.evidenceId, p_stored_sha256: row.seal_sha256 })).error?.message || "", /known_content_pending_unsettled/);
+    // A retry of the same hold answers 'held'; other content under the id is a conflict.
+    assert.equal((await rest.rpc("hold_known_content_pending_v1", { p_evidence_id: r.evidenceId, p_operation: row.operation, p_seal_sha256: row.seal_sha256, p_seal_base64: row.c.toString("base64") })).data, "held");
+    assert.equal((await rest.rpc("hold_known_content_pending_v1", { p_evidence_id: r.evidenceId, p_operation: { ...row.operation, p_uploader: 1 }, p_seal_sha256: row.seal_sha256, p_seal_base64: null })).data, "conflict");
+    // CHECKs: bytes that are not the sealed ciphertext, or a digest that is not the envelope's, are refused.
+    const id2 = crypto.randomUUID();
+    const op2 = { ...row.operation, p_evidence_id: id2 };
+    assert.equal((await rest.rpc("hold_known_content_pending_v1", { p_evidence_id: id2, p_operation: op2, p_seal_sha256: row.seal_sha256, p_seal_base64: bytes.toString("base64") })).error?.code, "23514");
+    assert.equal((await rest.rpc("hold_known_content_pending_v1", { p_evidence_id: id2, p_operation: op2, p_seal_sha256: "b".repeat(64), p_seal_base64: null })).error?.code, "23514");
+    // 04's rollback refuses while the row exists; 01's refuses while 04 exists.
+    assert.match(String((await refusal(db.query(m04Rollback)))?.message), /known_content_pending_present/);
+    assert.match(String((await refusal(db.query(m01Rollback)))?.message), /migration_04_present/);
+    // Storage back: recovery stores the SAME ciphertext, reads it back, marks it preserved, then clears the copy.
+    await recoverKnownContentMatches({ db: rest, env, send: async () => ({ sent: true }), log: { warn() {}, error() {}, info() {} } });
+    assert.equal(stored.get(`${EVIDENCE_BUCKET}/known-content/${r.evidenceId}.seal`).body.equals(row.c), true);
+    assert.equal((await one(`SELECT bytes_preserved b FROM child_safety_known_content_evidence WHERE evidence_id = $1`, [r.evidenceId])).b, true);
+    assert.equal((await one(`SELECT count(*)::int n FROM child_safety_preserved_media WHERE object_key = $1`, [`known-content/${r.evidenceId}.seal`])).n, 1);
+    assert.equal((await one(`SELECT count(*)::int n FROM child_safety_known_content_pending WHERE evidence_id = $1`, [r.evidenceId])).n, 0);
+  });
+
+  await check("a match held ONLY in the database (not yet recorded) keeps the account under the legal hold: the purge gate and the delete trigger both see it", async () => {
+    const id = crypto.randomUUID();
+    const op = { p_evidence_id: id, p_uploader: 75, p_match: { provider: "arachnid_shield", classification: "csam", vendorTest: false },
+      p_evidence: { contentSha256: "9".repeat(64), mime: "image/png", mediaClass: "image", sizeBytes: 10, bytesPreserved: false } };
+    assert.equal((await rest.rpc("account_child_safety_hold_v1", { p_user_id: 75 })).data, null);
+    assert.equal((await rest.rpc("hold_known_content_pending_v1", { p_evidence_id: id, p_operation: op, p_seal_sha256: null, p_seal_base64: null })).data, "held");
+    assert.ok((await rest.rpc("account_child_safety_hold_v1", { p_user_id: 75 })).data, "the hold is in force from the database copy alone");
+    assert.match(String((await refusal(db.query(`DELETE FROM rora WHERE id = 75`)))?.message), /child_safety_legal_hold/);
+    // Recovery records it (the identical operation) and then clears the copy (nothing sealed to move).
+    await recoverKnownContentMatches({ db: rest, env, send: async () => ({ sent: true }), log: { warn() {}, error() {}, info() {} } });
+    assert.equal((await one(`SELECT count(*)::int n FROM child_safety_known_content_evidence WHERE evidence_id = $1`, [id])).n, 1);
+    assert.equal((await one(`SELECT count(*)::int n FROM child_safety_known_content_pending WHERE evidence_id = $1`, [id])).n, 0);
+    assert.ok((await rest.rpc("account_child_safety_hold_v1", { p_user_id: 75 })).data, "the hold continues from the evidence row");
+  });
+
   await check("migration 02 guard refuses (changing nothing) while an API-executable invoker function mutates history", async () => {
     await db.query(`CREATE FUNCTION fixture_invoker_delete() RETURNS void LANGUAGE sql AS $$ DELETE FROM moderation_events WHERE false $$;
       GRANT EXECUTE ON FUNCTION fixture_invoker_delete() TO service_role;`);
@@ -456,8 +539,8 @@ try {
     assert.deepEqual(col, { is_nullable: "YES", data_type: "jsonb" });
   });
 
-  await check("rollbacks: 01 refuses while evidence exists (legal hold is never dropped); 02 restores the 28 Oct grants exactly", async () => {
-    assert.match(String((await refusal(db.query(m01Rollback)))?.message), /known_content_evidence_present/);
+  await check("rollbacks: 01 refuses while 04 exists and while evidence exists (legal hold is never dropped); 02 restores the 28 Oct grants exactly", async () => {
+    assert.match(String((await refusal(db.query(m01Rollback)))?.message), /migration_04_present/);
     assert.equal((await one(`SELECT count(*)::int n FROM pg_proc WHERE proname='record_known_content_match_v1'`)).n, 1);
     await db.query(m02Rollback);
     for (const role of ["anon", "authenticated", "service_role"]) assert.equal((await one(`SELECT has_table_privilege($1,'public.moderation_events','DELETE') p`, [role])).p, true);
@@ -465,13 +548,22 @@ try {
     await db.query(m02);
   });
 
-  await check("01 rollback on an empty store removes it cleanly, and 01 re-applies", async () => {
+  await check("04 rollback on an empty fallback restores 01's hold functions exactly; then 01 refuses only for its evidence; on an empty store 01 rolls back cleanly; 01 and 04 re-apply", async () => {
+    const def = async (fn) => (await one(`SELECT pg_get_functiondef($1::regprocedure) d`, [fn])).d;
+    await db.query(m04Rollback);
+    assert.equal((await one(`SELECT to_regclass('public.child_safety_known_content_pending') r`)).r, null);
+    for (const fn of ["account_child_safety_hold_v1(bigint)", "child_safety_hold_guard_v1()"]) assert.equal(await def(fn), defsBefore04[fn], `${fn} is 01's body, byte for byte`);
+    assert.equal((await one(`SELECT has_function_privilege('service_role','account_child_safety_hold_v1(bigint)','EXECUTE') p`)).p, true, "the grant is kept");
+    assert.match(String((await refusal(db.query(`DELETE FROM rora WHERE id = 75`)))?.message), /child_safety_legal_hold/, "the 01 hold still guards the account");
+    assert.match(String((await refusal(db.query(m01Rollback)))?.message), /known_content_evidence_present/);
     await db.query(`DELETE FROM child_safety_known_content_alerts; DELETE FROM child_safety_evidence_access_log; DELETE FROM child_safety_preserved_media WHERE bucket='child-safety-evidence';
       DELETE FROM child_safety_known_content_evidence; DELETE FROM child_safety_cases WHERE subject_type='upload_admission';`);
     await db.query(m01Rollback);
     assert.equal((await one(`SELECT to_regclass('public.child_safety_known_content_evidence') r`)).r, null);
-    await db.query(m01);
+    assert.match(String((await refusal(db.query(m04)))?.message), /migration_01_required/);
+    await db.query(m01); await db.query(m04);
     assert.equal((await one(`SELECT relrowsecurity r FROM pg_class WHERE relname='child_safety_known_content_evidence'`)).r, true);
+    assert.equal((await def("account_child_safety_hold_v1(bigint)")).includes("child_safety_known_content_pending"), true);
   });
 
   await runtime.end();

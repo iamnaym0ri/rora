@@ -55,7 +55,7 @@ function fetchSequence(...answers) {
 }
 const shield = (fetchImpl, env = ENV, sleeps = []) => createArachnidShieldMatcher({ env, fetchImpl, sleepImpl: async (ms) => { sleeps.push(ms); } });
 const bucketDb = (isPublic = false, probeError = null) => ({ storage: { getBucket: async () => ({ data: { public: isPublic }, error: null }) },
-  rpc: async () => (probeError ? { data: null, error: probeError } : { data: [{ recorded: false }], error: null }) });
+  rpc: async (name) => (probeError ? { data: null, error: probeError } : { data: name === "known_content_evidence_store_ready_v1" ? true : null, error: null }) });
 
 test("contract: both matchers and the reporter conform; aggregation is fail-closed", () => {
   assertMatcher(shield(async () => response(200, scanned("no-known-match"))));
@@ -168,8 +168,9 @@ test("stage readiness fails closed: zero matchers, no evidence key, a weak key, 
     [ENV, { storage: { getBucket: async () => ({ data: null, error: { message: "Bucket not found" } }) } }],
     // iMac review PS-SAFE-API-712: no owner alert route holds too.
     [{ ARACHNID_SHIELD_USERNAME: USERNAME, ARACHNID_SHIELD_PASSWORD: PASSWORD, RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: PUBLIC_PEM }, bucketDb()],
-    // An unapplied migration 01 (the recording functions are missing) holds instead of failing at match time.
-    [ENV, bucketDb(false, { code: "PGRST202", message: "Could not find the function known_content_match_status_v1" })],
+    // An unapplied migration 01 or 04 (the recording functions or the database fallback are missing) holds instead of failing at match time.
+    [ENV, bucketDb(false, { code: "PGRST202", message: "Could not find the function known_content_evidence_store_ready_v1" })],
+    [ENV, { storage: { getBucket: async () => ({ data: { public: false }, error: null }) }, rpc: async () => ({ data: false, error: null }) }],
   ]) {
     const { stage, calls } = stageWith({ env, db });
     await assert.rejects(stage.admit({ bytes: png, mime: "image/png", mediaClass: "image", uploaderUserId: 7 }), isHeld);

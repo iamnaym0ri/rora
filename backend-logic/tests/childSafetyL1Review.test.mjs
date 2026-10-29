@@ -60,7 +60,8 @@ function fakeStorage() {
 function fakeDb(store) {
   const evidence = new Map();
   const alerts = new Map();
-  const state = { failRecord: 0, ambiguousRecord: 0, calls: [] };
+  const pending = new Map();
+  const state = { failRecord: 0, ambiguousRecord: 0, pendingDown: false, calls: [] };
   let alertId = 0;
   const rpc = async (name, args) => {
     state.calls.push([name, structuredClone(args)]);
@@ -95,10 +96,33 @@ function fakeDb(store) {
       if (args.p_sent) a.sent = true; else { a.lastFailure = args.p_failure; if (a.attempts >= 8) a.failed = true; }
       return { data: a.sent ? "sent" : a.failed ? "failed" : "pending", error: null };
     }
+    // Migration 04 (owner decision: no volume): write-once hold, digest-checked clear.
+    if (name.endsWith("_known_content_pending_v1") || name === "read_known_content_pending_seal_v1") {
+      if (state.pendingDown) return { data: null, error: { code: "57P01", message: "terminating connection" } };
+      const id = args.p_evidence_id;
+      if (name === "hold_known_content_pending_v1") {
+        const existing = pending.get(id);
+        if (existing) return { data: JSON.stringify(existing.operation) === JSON.stringify(args.p_operation) && existing.seal_sha256 === args.p_seal_sha256 ? "held" : "conflict", error: null };
+        const ciphertext = args.p_seal_base64 ? Buffer.from(args.p_seal_base64, "base64") : null;
+        if (ciphertext && sha(ciphertext) !== args.p_seal_sha256) return { data: null, error: { code: "23514", message: "check violation" } };
+        pending.set(id, { operation: structuredClone(args.p_operation), seal_sha256: args.p_seal_sha256, ciphertext });
+        return { data: "held", error: null };
+      }
+      if (name === "list_known_content_pending_v1") return { data: [...pending.entries()].slice(0, args.p_limit).map(([evidence_id, p]) => ({ evidence_id, operation: p.operation, seal_sha256: p.seal_sha256, has_ciphertext: Boolean(p.ciphertext) })), error: null };
+      if (name === "read_known_content_pending_seal_v1") return { data: pending.get(id)?.ciphertext?.toString("base64") ?? null, error: null };
+      if (name === "clear_known_content_pending_v1") {
+        const p = pending.get(id);
+        if (!p) return { data: true, error: null };
+        const e = evidence.get(id);
+        if (p.seal_sha256 && args.p_stored_sha256 !== p.seal_sha256) return { data: null, error: { message: "evidence_digest_mismatch" } };
+        if (!e || (p.seal_sha256 && !(e.bytesPreserved && e.payload.p_evidence.envelope?.contentCiphertextSha256 === p.seal_sha256))) return { data: null, error: { message: "known_content_pending_unsettled" } };
+        pending.delete(id); return { data: true, error: null };
+      }
+    }
     if (name === "revoke_user_sessions") return { data: 1, error: null };
     return { data: null, error: { message: `unexpected rpc ${name}` } };
   };
-  return { evidence, alerts, state, db: { rpc, storage: store.storage } };
+  return { evidence, alerts, pending, state, db: { rpc, storage: store.storage } };
 }
 
 const mails = () => { const sent = []; return { sent, send: async (m) => { sent.push(m); return { sent: true }; } }; };
@@ -107,7 +131,7 @@ async function tmpSpool() { return fs.mkdtemp(path.join(os.tmpdir(), "l1-spool-"
 function stageWithMatcher({ answer = MATCH, handleMatch, seen }) {
   return createKnownContentStage({
     env: ENV,
-    db: { storage: { getBucket: async () => ({ data: { public: false }, error: null }) }, rpc: async () => ({ data: [{ recorded: false }], error: null }) },
+    db: { storage: { getBucket: async () => ({ data: { public: false }, error: null }) }, rpc: async (name) => ({ data: name === "known_content_evidence_store_ready_v1" ? true : null, error: null }) },
     registry: { enabled: [{ id: "fake", enabled: true, match: async (bytes) => { seen.push(Buffer.from(bytes)); return { ...answer, provider: "fake" }; } }], describe: () => [] },
     handleMatch: handleMatch || (async () => {}),
     health: createKnownContentHealth({ env: ENV, send: async () => ({ sent: true }) }),
@@ -202,24 +226,74 @@ describe("PS-SAFE-API-711: the evidence write is exactly-once under ambiguous re
     expect(store.calls.filter((c) => c[0] === "upload" && c[1].endsWith(".seal"))).toHaveLength(1);
   });
 
-  test("bucket unreachable: ciphertext and record go to the spool; after a restart, recovery moves the SAME ciphertext (no re-seal) and records the match", async () => {
+  test("owner decision (no volume): Storage down at the match → the restricted database table holds the identical operation and the sealed ciphertext; no spool file; cleared only after a read-back digest check", async () => {
     const spool = await tmpSpool();
     const store = fakeStorage(); store.faults.uploadDown = true; store.faults.downloadDown = true;
-    const fake = fakeDb(store); fake.state.failRecord = 99;
+    const fake = fakeDb(store);
+    const handler = createMatchHandler({ env: ENV, db: fake.db, reporter: createManualCyberTiplineReporter(), send: mails().send, log: silent, endStreams: () => {}, spoolDir: spool });
+    const r = await handler({ bytes: original, mime: "image/png", mediaClass: "image", uploaderUserId: 7, matches: [MATCH], context: { folder: "shell/posts/7" } });
+    expect(r.steps).toMatchObject({ durable: "database", recorded: true, suspended: true, bytesPreserved: false });
+    expect(await fs.readdir(spool)).toEqual([]);
+    const held = fake.pending.get(r.evidenceId);
+    expect(held.operation).toEqual(fake.evidence.get(r.evidenceId).payload);
+    expect(sha(held.ciphertext)).toBe(held.seal_sha256);
+    expect(held.seal_sha256).toBe(held.operation.p_evidence.envelope.contentCiphertextSha256);
+    expect(held.ciphertext.includes(original.subarray(16, 48))).toBe(false);
+    expect(JSON.stringify(held.operation).includes(original.toString("base64").slice(0, 40))).toBe(false);
+    expect(sha(openEvidence({ envelope: held.operation.p_evidence.envelope, contentCiphertext: held.ciphertext, privateKey }).content)).toBe(sha(original));
+
+    // Storage still down: recovery keeps the database copy (the only copy).
+    await recoverKnownContentMatches({ db: fake.db, env: ENV, send: mails().send, log: silent, spoolDir: spool });
+    expect(fake.pending.has(r.evidenceId)).toBe(true);
+    expect(fake.evidence.get(r.evidenceId).bytesPreserved).toBe(false);
+
+    // Storage back: the SAME ciphertext is stored, read back, digest-checked, marked, then the copy is cleared.
+    store.faults.uploadDown = false; store.faults.downloadDown = false;
+    await recoverKnownContentMatches({ db: fake.db, env: ENV, send: mails().send, log: silent, spoolDir: spool });
+    expect(store.objects.get(`known-content/${r.evidenceId}.seal`).equals(held.ciphertext)).toBe(true);
+    expect(fake.evidence.get(r.evidenceId).bytesPreserved).toBe(true);
+    expect(fake.pending.has(r.evidenceId)).toBe(false);
+    expect(fake.state.calls.filter(([n]) => n === "record_known_content_match_v1")).toHaveLength(1);
+  });
+
+  test("the database copy is never cleared on an unverified store: other bytes under the key (conflict) keep it and leave the evidence unmarked", async () => {
+    const store = fakeStorage(); store.faults.uploadDown = true; store.faults.downloadDown = true;
+    const fake = fakeDb(store);
+    const handler = createMatchHandler({ env: ENV, db: fake.db, reporter: createManualCyberTiplineReporter(), send: mails().send, log: silent, endStreams: () => {}, spoolDir: await tmpSpool() });
+    const r = await handler({ bytes: original, mime: "image/png", mediaClass: "image", uploaderUserId: 7, matches: [MATCH], context: { folder: "shell/posts/7" } });
+    store.faults.uploadDown = false; store.faults.downloadDown = false;
+    store.faults.conflictKeys.add(`known-content/${r.evidenceId}.seal`);
+    await recoverKnownContentMatches({ db: fake.db, env: ENV, send: mails().send, log: silent, spoolDir: await tmpSpool() });
+    expect(store.objects.get(`known-content/${r.evidenceId}.seal`).toString()).toBe("other bytes");
+    expect(fake.pending.has(r.evidenceId)).toBe(true);
+    expect(fake.evidence.get(r.evidenceId).bytesPreserved).toBe(false);
+    expect(fake.state.calls.some(([n]) => n === "clear_known_content_pending_v1")).toBe(false);
+  });
+
+  test("Storage AND the database unreachable: the local spool is the last resort; a restart with Storage still down moves it into the database; Storage back moves the SAME ciphertext (no re-seal)", async () => {
+    const spool = await tmpSpool();
+    const store = fakeStorage(); store.faults.uploadDown = true; store.faults.downloadDown = true;
+    const fake = fakeDb(store); fake.state.failRecord = 99; fake.state.pendingDown = true;
     const handler = createMatchHandler({ env: ENV, db: fake.db, reporter: createManualCyberTiplineReporter(), send: mails().send, log: silent, endStreams: () => {}, spoolDir: spool });
     const r = await handler({ bytes: original, mime: "image/png", mediaClass: "image", uploaderUserId: 7, matches: [MATCH], context: { folder: "shell/posts/7" } });
     expect(r.steps).toMatchObject({ durable: "spool", recorded: false, bytesPreserved: false });
     const spooledSeal = await fs.readFile(path.join(spool, `${r.evidenceId}.seal`));
     const stat = await fs.stat(path.join(spool, `${r.evidenceId}.record.json`));
     expect(stat.mode & 0o777).toBe(0o600);
-    // "Restart": a fresh recovery run with only the spool, the bucket and the database.
-    store.faults.uploadDown = false; store.faults.downloadDown = false; fake.state.failRecord = 0;
+    // "Restart" 1: the database is back, Storage is not. The spool moves into the database and the match is recorded.
+    fake.state.pendingDown = false; fake.state.failRecord = 0;
+    await recoverKnownContentMatches({ db: fake.db, env: ENV, send: mails().send, log: silent, spoolDir: spool });
+    expect(await fs.readdir(spool)).toEqual([]);
+    expect(fake.pending.get(r.evidenceId).ciphertext.equals(spooledSeal)).toBe(true);
+    expect(fake.evidence.get(r.evidenceId)).toMatchObject({ suspended: true, bytesPreserved: false });
+    // "Restart" 2: Storage is back.
+    store.faults.uploadDown = false; store.faults.downloadDown = false;
     await recoverKnownContentMatches({ db: fake.db, env: ENV, send: mails().send, log: silent, spoolDir: spool });
     expect(store.objects.get(`known-content/${r.evidenceId}.seal`).equals(spooledSeal)).toBe(true);
     const row = fake.evidence.get(r.evidenceId);
     expect(row.bytesPreserved).toBe(true);
     expect(sha(spooledSeal)).toBe(row.payload.p_evidence.envelope.contentCiphertextSha256);
-    expect(await fs.readdir(spool)).toEqual([]);
+    expect(fake.pending.has(r.evidenceId)).toBe(false);
     expect(store.objects.has(`known-content/pending/${r.evidenceId}.record.json`)).toBe(false);
   });
 });

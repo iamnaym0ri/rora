@@ -17,8 +17,13 @@
 //                 including the seal envelope). Each write is status-first: a
 //                 lost response is resolved by reading the object back and
 //                 comparing digests; nothing is ever overwritten or re-sealed.
-//                 If the bucket is unreachable, both go to the local spool
-//                 (mode 0600) and recovery moves them later.
+//                 If a Storage write fails, the operation and (when it did not
+//                 reach Storage) the sealed ciphertext go to the restricted,
+//                 write-once database table child_safety_known_content_pending
+//                 (migration 04, owner decision 29 Oct: no volume), which counts
+//                 toward the legal hold. Only if the database is unreachable too
+//                 do they go to the local spool (mode 0600, the last resort: it
+//                 does not survive a redeploy). Recovery moves either to Storage.
 //   4. record   — ONE database transaction (record_known_content_match_v1):
 //                 case (report_pending), evidence row (1-year hold), preserved
 //                 object, suspension, audit rows and the owner-alert outbox
@@ -124,6 +129,25 @@ async function readObject(bucket, key) {
   return blobBytes(read.data);
 }
 
+/**
+ * The database fallback (migration 04): hold the exact operation and, when it
+ * is not in Storage, the sealed ciphertext. Idempotent on the evidence id, so a
+ * second call settles a lost response. True only when the row is held.
+ */
+async function holdInDatabase(db, operation, { sealSha256 = null, ciphertext = null } = {}) {
+  const args = {
+    p_evidence_id: operation.p_evidence_id,
+    p_operation: operation,
+    p_seal_sha256: sealSha256,
+    p_seal_base64: ciphertext ? ciphertext.toString("base64") : null,
+  };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data, error } = await settle(db.rpc("hold_known_content_pending_v1", args));
+    if (!error) return data === "held";
+  }
+  return false;
+}
+
 async function spoolWrite(dir, evidenceId, recordBytes, ciphertext) {
   await fs.mkdir(dir, { recursive: true, mode: 0o700 });
   if (ciphertext) await fs.writeFile(path.join(dir, `${evidenceId}${SEAL_SUFFIX}`), ciphertext, { mode: 0o600, flag: "wx" }).catch((error) => { if (error?.code !== "EEXIST") throw error; });
@@ -163,7 +187,7 @@ function pendingAlertText({ evidenceId, occurredAt, provider, vendorTest, steps 
     `Provider: ${provider || "unknown"}`,
     `Case recorded: NO (pending recovery)`,
     `Account suspended: NO (pending recovery; sessions revoked: ${steps.sessionsRevoked === true ? "yes" : "no"})`,
-    `Evidence bytes: ${vendorTest ? "not applicable" : steps.durable === "bucket" ? "sealed, in the evidence store" : steps.durable === "spool" ? "sealed, in the local recovery spool" : "NOT preserved durably"}`,
+    `Evidence bytes: ${vendorTest ? "not applicable" : ({ bucket: "sealed, in the evidence store", database: "sealed, in the restricted database fallback", spool: "sealed, in the local recovery spool (lost on a redeploy)" })[steps.durable] || "NOT preserved durably"}`,
     "",
     "Do not download, forward or open the material outside the evidence runbook. Do not reply with user data.",
   ].join("\n");
@@ -311,8 +335,11 @@ export function createMatchHandler({
     };
     const recordBytes = Buffer.from(JSON.stringify(record));
     const recordState = (await putExactlyOnce(bucket, recordKey(evidenceId), recordBytes)).state;
+    const sealSha256 = sealed ? sha256(sealed.contentCiphertext) : null;
     if (recordState === "stored" && (sealState === "stored" || sealState === "none")) {
       steps.durable = "bucket";
+    } else if (await holdInDatabase(db, payload, { sealSha256, ciphertext: sealState === "stored" ? null : sealed?.contentCiphertext })) {
+      steps.durable = "database";
     } else {
       try {
         await spoolWrite(spoolDir || spoolDirectory(env), evidenceId, recordBytes, sealState === "stored" ? null : sealed?.contentCiphertext);
@@ -334,6 +361,11 @@ export function createMatchHandler({
     // bytes; recovery finishes anything else from the same record.
     if (steps.recorded && steps.durable === "bucket" && (steps.bytesPreserved || !sealed)) {
       await settle(bucket.remove([recordKey(evidenceId)]));
+    }
+    // A database copy whose ciphertext already reached Storage is settled now;
+    // one holding the ciphertext waits for recovery's digest-checked store.
+    if (steps.recorded && steps.durable === "database" && (steps.bytesPreserved || !sealed)) {
+      await settle(db.rpc("clear_known_content_pending_v1", { p_evidence_id: evidenceId, p_stored_sha256: sealSha256 }));
     }
 
     // 5. Sessions.
@@ -376,10 +408,12 @@ export function createMatchHandler({
 }
 
 /**
- * Finish every incomplete match (PS-SAFE-API-710/711): move spooled records and
- * ciphertext into the evidence bucket (status-first), replay each stored
- * record operation unchanged (idempotent on the evidence id), mark preserved
- * bytes, revoke the uploader's sessions, then deliver due owner alerts.
+ * Finish every incomplete match (PS-SAFE-API-710/711, owner decision 29 Oct):
+ * move spooled records into the evidence bucket, or the database fallback if
+ * the bucket is still down; move database-held ciphertext into the bucket and
+ * clear the database copy only after a read-back digest check; replay each
+ * stored record operation unchanged (idempotent on the evidence id), mark
+ * preserved bytes, revoke the uploader's sessions, then deliver due alerts.
  * Returns no counts on purpose: the essential scheduler's public summary must
  * not reveal match activity. Never throws for one bad record.
  */
@@ -405,7 +439,14 @@ export async function recoverKnownContentMatches({
         else sealOk = sha256((await readObject(bucket, sealKey(evidenceId))) || Buffer.alloc(0)) === record.sealSha256;
       }
       const recordOk = (await putExactlyOnce(bucket, recordKey(evidenceId), recordBytes)).state === "stored";
-      if (sealOk && recordOk) {
+      let moved = sealOk && recordOk;
+      if (!moved && record.operation?.p_evidence_id === evidenceId) {
+        const spooled = record.sealSha256 && !sealOk ? await fs.readFile(path.join(dir, `${evidenceId}${SEAL_SUFFIX}`)).catch(() => null) : null;
+        if (!record.sealSha256 || sealOk || (spooled && sha256(spooled) === record.sealSha256)) {
+          moved = await holdInDatabase(db, record.operation, { sealSha256: record.sealSha256 || null, ciphertext: sealOk ? null : spooled });
+        }
+      }
+      if (moved) {
         await fs.rm(path.join(dir, `${evidenceId}${SEAL_SUFFIX}`), { force: true });
         await fs.rm(path.join(dir, name), { force: true });
       }
@@ -414,7 +455,45 @@ export async function recoverKnownContentMatches({
     }
   }
 
-  // b. Bucket records → database.
+  // b. Database-held matches → Storage, then the record (bounded: rows can be large).
+  const held = await settle(db.rpc("list_known_content_pending_v1", { p_limit: 20 }));
+  for (const row of Array.isArray(held?.data) ? held.data : []) {
+    const evidenceId = String(row?.evidence_id || "");
+    const operation = row?.operation;
+    if (!UUID.test(evidenceId) || operation?.p_evidence_id !== evidenceId) continue;
+    try {
+      const digest = row.seal_sha256 || null;
+      let sealStored = !digest;
+      if (digest) {
+        if (row.has_ciphertext) {
+          const read = await settle(db.rpc("read_known_content_pending_seal_v1", { p_evidence_id: evidenceId }));
+          const bytes = typeof read?.data === "string" ? Buffer.from(read.data, "base64") : null;
+          if (bytes && sha256(bytes) === digest) await putExactlyOnce(bucket, sealKey(evidenceId), bytes);
+        }
+        // The database copy may be the last one: trust only a read-back digest.
+        sealStored = sha256((await readObject(bucket, sealKey(evidenceId))) || Buffer.alloc(0)) === digest;
+        if (!sealStored) log.warn({ context: "knownContent.recovery", evidenceId, failure: "pending_store_unverified" }, "Database-held evidence not yet verified in Storage; the database copy is kept");
+      }
+      let status = await matchStatus(db, evidenceId);
+      if (!status?.recorded) {
+        const result = await recordStatusFirst(db, operation);
+        if (!result.recorded) continue;
+        status = await matchStatus(db, evidenceId);
+      }
+      if (digest && sealStored && status && !status.bytes_preserved) {
+        await settle(db.rpc("mark_known_content_bytes_preserved_v1", { p_evidence_id: evidenceId, p_ciphertext_sha256: digest }));
+        status = await matchStatus(db, evidenceId);
+      }
+      if (!operation.p_match?.vendorTest && operation.p_uploader) await settle(db.rpc("revoke_user_sessions", { p_user_id: operation.p_uploader }));
+      if (status?.recorded && (!digest || (sealStored && status.bytes_preserved))) {
+        await settle(db.rpc("clear_known_content_pending_v1", { p_evidence_id: evidenceId, p_stored_sha256: digest }));
+      }
+    } catch {
+      log.error({ context: "knownContent.recovery", evidenceId, failure: "pending_replay_failed" }, "Database-held match could not be finished yet; retried next run");
+    }
+  }
+
+  // c. Bucket records → database.
   const listing = await settle(bucket.list(PENDING_PREFIX, { limit: 100, sortBy: { column: "name", order: "asc" } }));
   const entries = Array.isArray(listing?.data) ? listing.data.filter((o) => String(o?.name || "").endsWith(RECORD_SUFFIX)) : [];
   for (const entry of entries.slice(0, limit)) {
@@ -447,7 +526,7 @@ export async function recoverKnownContentMatches({
     }
   }
 
-  // c. Owner alerts.
+  // d. Owner alerts.
   await deliverKnownContentAlerts({ db, env, send, log });
   return {};
 }

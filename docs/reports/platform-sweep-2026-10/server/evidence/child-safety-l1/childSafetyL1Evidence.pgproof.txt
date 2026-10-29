@@ -1,4 +1,4 @@
-[18:06:48.608] INFO: Supabase client initialized
+[18:28:39.161] INFO: Supabase client initialized
     service: "rora-backend"
     keyType: "service_role"
     host: "127.0.0.1:9"
@@ -6,6 +6,7 @@
 PASS migration 01 applies, and applies again unchanged (idempotent)
 PASS the evidence store and its access log are restricted: RLS on, no table privilege for anon, authenticated or service_role
 PASS function grants: record and hold executable by service_role only; export by no API role
+PASS migration 04 (database evidence fallback) applies idempotently; the table is restricted and write-once; functions service_role only; guards no API role; D-066 read as service_role
 PASS a match (mocked answer) is recorded in ONE call as service_role: case report_pending, evidence, legal hold, preserved object, suspension, audit
 PASS the sealed evidence opens only with the owner's private key and holds the exact bytes and the request facts
 PASS the owner alert carries IDs only: no image, no link, no account id, no address
@@ -22,9 +23,11 @@ PASS export: root with a live session gets the envelope (ciphertext only) and th
 PASS status-first recovery functions: status before and after a record; bytes marked preserved only with the recorded digest; idempotent
 PASS PS-SAFE-API-712: the alert outbox is written in the record transaction, claimed under a lease, retried, and finished sent or failed after 8 attempts
 PASS PS-SAFE-API-710: both record calls fail (as service_role) → the durable record holds the operation; recovery replays it through the real SQL: case, suspension, preserved bytes, outbox alert
+PASS owner decision (no volume): Storage down at the match → the REAL handler holds the identical operation and the sealed ciphertext in the restricted table; digest-tied, never plaintext; write-once; undeletable until a digest-checked store; 04's rollback refuses; recovery moves it and clears it
+PASS a match held ONLY in the database (not yet recorded) keeps the account under the legal hold: the purge gate and the delete trigger both see it
 PASS migration 02 guard refuses (changing nothing) while an API-executable invoker function mutates history
 PASS migration 02: history is append-only for anon, authenticated and service_role; INSERT and SELECT unchanged; definer paths still work
 PASS migration 03: the heartbeat gains a nullable object-only components column, idempotently; a tick without it still writes
-PASS rollbacks: 01 refuses while evidence exists (legal hold is never dropped); 02 restores the 28 Oct grants exactly
-PASS 01 rollback on an empty store removes it cleanly, and 01 re-applies
-childSafetyL1Evidence.pgproof: 24 checks passed
+PASS rollbacks: 01 refuses while 04 exists and while evidence exists (legal hold is never dropped); 02 restores the 28 Oct grants exactly
+PASS 04 rollback on an empty fallback restores 01's hold functions exactly; then 01 refuses only for its evidence; on an empty store 01 rolls back cleanly; 01 and 04 re-apply
+childSafetyL1Evidence.pgproof: 27 checks passed

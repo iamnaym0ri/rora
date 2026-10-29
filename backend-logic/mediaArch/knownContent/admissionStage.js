@@ -55,15 +55,15 @@ export function createKnownContentStage({
   let bucketCheckedAt = 0;
   let bucketReady = false;
 
-  // The evidence store: the private bucket AND the recording functions (an
-  // unapplied migration 01 holds uploads instead of failing at match time).
-  // Checked together, cached for a minute.
+  // The evidence store: the private bucket AND the recording functions and the
+  // database fallback (an unapplied migration 01 or 04 holds uploads instead of
+  // failing at match time). Checked together, cached for a minute.
   async function evidenceStoreReady() {
     if (now() - bucketCheckedAt < BUCKET_CHECK_TTL_MS) return bucketReady;
     try {
       const { data, error } = await db.storage.getBucket(EVIDENCE_BUCKET);
-      const probe = error ? { error } : await db.rpc("known_content_match_status_v1", { p_evidence_id: "00000000-0000-0000-0000-000000000000" });
-      bucketReady = !error && data?.public === false && !probe?.error;
+      const probe = error ? { error } : await db.rpc("known_content_evidence_store_ready_v1");
+      bucketReady = !error && data?.public === false && !probe?.error && probe?.data === true;
     } catch {
       bucketReady = false;
     }

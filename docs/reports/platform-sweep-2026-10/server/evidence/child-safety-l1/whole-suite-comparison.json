@@ -59,5 +59,20 @@
     ],
     "note": "after all review-round fixes; a first run of this round showed 1 new failure (SR6-06 decoder refusal: the stage now precedes the decoder), fixed by the explicit test pass-through"
   },
-  "newlyFailingTestsReviewRound1": []
+  "newlyFailingTestsReviewRound1": [],
+  "branchOwnerFallback04": {
+    "tests": 2975,
+    "passed": 2968,
+    "failedTests": [
+      "durable leases, scheduled ticks, failure retry and restart operate with legal activation false",
+      "refuses a shared directory, symlink and excessive retention",
+      "privileged route stress harness step-up fallback pressure records success and failure run lifecycles",
+      "privileged route stress harness targeted session revocation pressure invalidates only selected sessions",
+      "runtime admin controls apply from database on the next operation account bans are enforced on the next authenticated platform request",
+      "runtime admin controls apply from database on the next operation account suspensions are enforced on the next authenticated platform request",
+      "M1: every row in the C6-CMD maps reaches a handler every Showcase panel action has a case in the wall host"
+    ],
+    "note": "after migration 04 (database evidence fallback, owner decision #1087)"
+  },
+  "newlyFailingTestsOwnerFallback04": []
 }

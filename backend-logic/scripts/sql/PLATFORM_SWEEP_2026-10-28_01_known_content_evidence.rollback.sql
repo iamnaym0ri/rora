@@ -9,10 +9,14 @@
 -- functions; roll the API back to the previous deployment first. While any
 -- evidence exists this rollback refuses, so the database-level hold guard
 -- (rora_child_safety_hold_guard) stays in force for every code version.
+-- Order: 04's rollback first (this one refuses while 04's table exists).
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 DO $$
 BEGIN
+  IF to_regclass('public.child_safety_known_content_pending') IS NOT NULL THEN
+    RAISE EXCEPTION 'migration_04_present: roll back 04 (the database evidence fallback) first';
+  END IF;
   IF to_regclass('public.child_safety_known_content_evidence') IS NOT NULL
      AND EXISTS (SELECT 1 FROM public.child_safety_known_content_evidence) THEN
     RAISE EXCEPTION 'known_content_evidence_present: refusing to drop evidence under legal hold';
