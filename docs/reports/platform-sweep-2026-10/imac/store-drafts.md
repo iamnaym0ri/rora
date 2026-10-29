@@ -8,7 +8,7 @@ final app and server register before submission; they do not claim a ready listi
 
 | Item | Current evidence | State |
 |---|---|---|
-| Apple 1.2 filtering / report / block / contact | In-app Settings → Support and Legal reached on the iPhone with native taps. Support exposes bug/feedback forms; Legal exposes Terms/Privacy links. No form submitted. | Server PS-SAFE-API-011 P1 at 490ff2e1 supersedes R-015 with a partial filter, not no filter. Full per-surface/report/block/contact/reply-time proof pending. A Support screen alone is not complete 1.2 evidence. |
+| Apple 1.2 filtering / report / block / contact | In-app Settings → Support and Legal reached on the iPhone with native taps. Support exposes bug/feedback forms; Legal exposes Terms/Privacy links. No form submitted. | Server PS-SAFE-API-011 P0 at 240c52d2 supersedes R-015: text filtering gaps remain despite stricter pre-save Verse identity checks. Full report/block/contact/reply-time proof remains bounded as in final-findings.md. A Support screen alone is not complete 1.2 evidence. |
 | Apple 4.8 login | Installed-app readiness GET returned Google/Discord true, Apple false; source visibility gates agree. | PS-STORE-IOS-703 P0, carries R-016 open. Owner chooses enable Apple or remove third-party login on iOS. |
 | Apple 5.1.1(v) deletion | Native iPhone walk reached final empty confirmation and cancelled at default/largest standard text; account28 preserved. | End-to-end completion remains P0 PS-DEL-API-008 / SR-PURGE-COPYREVIEW-01, server 490ff2e1. Never submit deletion of28. |
 | iPhone-only launch | Both target device families and local archive still include iPad. | PS-STORE-IOS-700 P1. Phase 3 change under the addendum. |
@@ -143,3 +143,13 @@ Store rejection. The then-recorded PS-STORE-IOS-715 P1 is now withdrawn as
 not a defect under owner#184; no app record was supposed to exist yet.
 Receipt: evidence/l1-review-8a34c002/organizer-validation.json. No owner
 reconciliation/retry request remains from that earlier contradictory fact.
+
+
+Final Phase1 disposition (29Oct, cleanup execution imac-mvt0ugoe-mh3ol):
+[final-findings.md](final-findings.md) is current. iMac crosscheck#1138 passed
+server findings240c52d2; its011 is OPEN/P0. The two neutral reports are closed,
+and own337 now has DELETE200/reopen cleanup proof.717's upload/draft residue
+remains; no successful publishing or final L1 phone proof is claimed. Archive
+and signature checks carry unchanged. Validate App/distribution signing and
+console facts remain at seal(owner registers). No new build, validation,
+record creation, upload or submission occurred in this final evidence turn.

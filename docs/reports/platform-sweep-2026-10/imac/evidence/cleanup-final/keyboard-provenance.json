@@ -1,0 +1,10 @@
+{
+  "method": "native WDA via iphone type and dismiss-keyboard; inline orchestration",
+  "typed": "anShow",
+  "target": "previously empty Search your owned verses field",
+  "typeCommands": 1,
+  "dismissKeyboardCommands": 1,
+  "socialTextCreated": false,
+  "finalFocus": "BODY",
+  "scope": "same existing search term already retained in prior evidence; no new content text or file selection"
+}

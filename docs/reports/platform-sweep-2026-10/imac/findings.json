@@ -317,7 +317,8 @@
       "I/installed: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/publish-attempt.json, publish-outcome.json, network.jsonl: one native Publish work on account28, existing owner Verse215, members visibility, generated403-byte PNG. POST /verses/215/showcase/media sent2026-10-29T03:20:10.760Z; transport cancelled after12 seconds with no HTTP response recorded. No work POST followed in the continuously attached attempt capture.",
       "I + C: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/media-outcome-read.json at03:21:14.920Z: normal works GET200 returns2 original works,0 tagged works; own draft retains uploadId ca58256e-0edb-4d0f-9c3c-009accc9efe6, stagedMedia=null, attemptPresent=false. Stored-image outcome UNKNOWN; this is not proof that the server stored nothing.",
       "C/source: rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx:121,165-197 and useShowcaseRuntime.js:359-375 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: staging waits for POST receipt before persisting resourceId; original-work receipt reconciliation requires saved.attempt. Failed staging has no read-only upload status path here; picking a file assigns a fresh uploadId.",
-      "Limit: one ordinary installed attempt, not an induced outage or a proven server root cause; no L1 live claim. File placement was explicit Inspector fixture setup through existing file-input boundary, not native picker proof. Native publish was not retried; local draft and generated fixture retained."
+      "Limit: one ordinary installed attempt, not an induced outage or a proven server root cause; no L1 live claim. File placement was explicit Inspector fixture setup through existing file-input boundary, not native picker proof. Native publish was not retried; local draft and generated fixture retained.",
+      "I/C final cleanup 2026-10-29T04:34:48.782Z: evidence/cleanup-final/draft-controls.json confirms the exact tagged draft restored, stagedMedia=null, no saved attempt, no Discard control anywhere in the installed screen; Publish disabled. Native Close editor and keep draft retains the exact row. ShowcaseComposer.jsx:242-245,443-450 @ ccee4b3f exposes Close/Publish, not explicit discard. No reselect, upload or storage erase. Draft and upload ca58256e remain disclosed Phase3 residue."
     ],
     "status": "open",
     "supersedes": [],
@@ -328,18 +329,19 @@
     "id": "PS-FUNC-IOS-718",
     "workstream": "B",
     "surface": "ios",
-    "title": "The tagged DM remains after its native Unsend confirmation",
+    "title": "First DM Unsend did not complete; the cleared later retry succeeds, cause unverified",
     "criterion": "PLATFORM-SWEEP r1 Part2 \u00a76 B DM integrity and \u00a75 SWEEP-SOCIAL cleanup, pinned 2026-10-28",
     "severity": "P2",
     "evidence": [
       "I/installed: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/unsend-attempt.json and native-events.jsonl: one native Confirm: Unsend for everyone on account28 message337/thread2 at2026-10-29T03:09:03.735Z, after exact target text/owner checks. Connection-timeout dialog subsequently visible; Close used without retry.",
-      "I + app read: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/unsend-outcome-read.json and unsend-reopened-status.json: GET200 and native Back/reopen at03:24:07.932Z still show337 by28 with exact tagged text. No second unsend or direct API mutation.",
+      "I + app read: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/unsend-outcome-read.json and unsend-reopened-status.json: GET200 and native Back/reopen at03:24:07.932Z still show337 by28 with exact tagged text. At that earlier checkpoint, no second unsend or direct API mutation had occurred.",
       "C/source: rora-frontend/src/main/messages/MessagesSection.jsx:2826 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: ordinary unsend awaits DELETE before filtering/refetch; ThreadMessageActions.jsx:204,328 invokes the handler. The bounded Inspector capture did not capture a DELETE receipt; attribution of the timeout to that DELETE is UNKNOWN.",
-      "Limit: this is a failed cleanup observation, not proof of a particular backend defect or successful deletion. Both neutral reports remain closed by attributed server evidence; no other content was touched."
+      "Limit on the initial observation: it did not prove a particular backend defect or successful deletion. The later successful cleanup is recorded separately below. Both neutral reports remain closed by attributed server evidence; no other content was touched.",
+      "I/installed final cleanup: after fresh GET200 proved337 still present by28, one coordinator-cleared additional native confirmation sent DELETE /rora/main/messages/337 at2026-10-29T04:33:31.265Z; HTTP200 at04:33:32.115Z. Native Back/reopen and GET200 at04:33:50.544Z show no337 and zero tagged own messages. evidence/cleanup-final/unsend-before.json, unsend-attempt.json, network.jsonl and unsend-reopened.json. Cleanup obligation is satisfied; original failure cause remains UNKNOWN. No product fix occurred."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Correlate the recorded time/target with the authorized server read and inspect native handler/request outcome. Resolve this own test target with a status-checked cleanup retry only after the retry fence is cleared; prove absence after reopen. Do not repeat reports or send a replacement message.",
+    "proposed_fix": "No further cleanup retry or server removal of337 is needed. Investigate or triage the first failed confirmation and its unknown request attribution; preserve the later successful DELETE/reopen as recovery evidence, not a permanent fix. Never repeat reports or send a replacement message.",
     "owner_decision_needed": true
   }
 ]

@@ -1,69 +1,70 @@
 # PLATFORM-SWEEP — iMac report
 
-**Phase1 remains open: native cleanup and benign media publication did not
-complete.** Retry imac-mvsy3dwi-r85qs.a2 cleared the XCTest prerequisite and
-performed one native unsend of own337 and one native Publish work in existing
-Verse215.337 remains after reopen; the upload timed out without a media receipt.
-The original upload coordinate and local test draft are preserved. No blind
-retry, product fix, install or deployment occurred.
+**Phase 1 evidence finalized for Android cross-check.** Own DM 337 is removed
+with DELETE 200 and native reopen/GET proof. The tagged Showcase draft has no
+UI discard control and remains with upload ca58256e as explicitly disclosed
+Phase 3 residue under 717. The ledger is reconciled, **not fully reversed**.
+This dispatch directs publication of ios-findings with named residue; no
+further owner-step stop or broad audit is requested.
 
-[Current consolidated coverage, evidence and next action](consolidation-checkpoint.md)
-contains the complete disposition. New findings are **PS-FUNC-IOS-717 P1**
-(ambiguous staged upload without status recovery) and **PS-FUNC-IOS-718 P2**
-(337 still present after native confirmation; request attribution unknown).
-P1/P2 states are proposed open, not owner triage decisions.
+[final-findings.md](final-findings.md) is the current consolidated scope,
+cleanup proof, limitations and next action. Earlier reports below are historical;
+their stop instructions and pending statuses are superseded by this section.
 
-**18 records:11 open(1P0/3P1/7P2),6 fixed-unverified(2P0/4P1),1 duplicate(P1).**
-All-record severity counts:3P0/8P1/7P2. The open iMac P0 is PS-STORE-IOS-703
-(Apple login services).709/710 are source-fixed P0s awaiting final release.
-715 is closed by ID as **not a defect** and excluded from these counts: app
-registration/Validate App are at seal(owner registers). Never create a record.
+18 findings: **3 P0 / 8 P1 / 7 P2**; **11 open, 6 fixed-unverified,
+1 duplicate**. Open P0: **PS-STORE-IOS-703**, Apple 4.8. Source-fixed P0s
+709/710 still require the final release. 715 is not a defect: registration and
+Validate App are at seal (owner registers). No owner acceptance is claimed.
 
-| Finding IDs | Current disposition |
+| IDs | Current disposition |
 |---|---|
-|700–703|iPad family, privacy categories, trust/pinning and Apple4.8 remain open.|
-|704–708|Close glyph, CP focus, historical light action, intermittent reads and Health checking remain open; exact evidence/limits in the register.|
-|709–714|Independent L1 source/fixture/disposable-DB review passes; fixed-unverified pending granted live release. No new server review this task.|
-|716|Duplicate physical iPhone proof for canonical Android413 Block/Restrict host defect.|
-|717–718|This retry's media-recovery and DM-cleanup findings; no root-cause or production fix claim.|
+| 700–703 | iPad family, privacy categories, trust/pinning and Apple 4.8 remain open. |
+| 704–708 | Close glyph, CP focus, historical light action, intermittent reads and Health checking remain open with bounded evidence. |
+| 709–714 | Independent L1 source/fixture/disposable-DB passes carry; fixed-unverified live. |
+| 716 | Duplicate iPhone evidence for canonical Android 413 Block/Restrict defect. |
+| 717 | Open P1: uncertain staged upload; final installed editor has no discard control. Tagged draft and upload coordinate remain. |
+| 718 | Open P2 for the initial failed Unsend; cleared later retry succeeds. Message cleanup complete, initial cause unverified; no product fix. |
 
-[findings.json](findings.json) holds criterion versions, severity, source/evidence,
-old IDs under supersedes and proposed fixes. Server-attributed deletion008 /
-SR-PURGE-COPYREVIEW-01 and partial filtering011 / R-015 remain in the server
-register; no iMac production SQL was run. The source passes for server043/044
-carry from8a34c002. The final L1 review passed656d99b1; owner#183 moves variables,
-L1 deployment and benign phone proof to the final combined release.
+Only 717/718 evidence and 718's title/fix scope changed in this final cleanup.
+[findings.json](findings.json) retains all criterion pins and supersedes mappings.
+Server findings at240c52d2 passed iMac cross-check#1138;011 is P0,008 deletion
+remains P0. Shared F-WA/FILTER items remain attributed to Android. These are
+canonical peer findings, not iMac production reads or new product closures.
 
-The phone remains account28 on clientccee4b3f / ordinary ZIP527312c1,
-152/152 assets exact. All4 original recovery rows, entry and push hashes are
-unchanged. Only the new tagged Showcase draft was added:2 drafts/3 prior failed
-actions/0 mutations; working and durable hashes agree. Final Feed/BODY/0 dialogs;
-WDA/owned forwards stopped and lock free.29 native taps have fresh target/screen
-receipts. No OS/network/account change. Generated PNG placement was Inspector
-setup; native file-picker selection is not claimed.
+Installed account28 and152/152 assets match clientccee4b3f / ordinary ZIP527312c1.
+No Rora build/install. The existing WDA runner became ready after the allowed
+gate.23 native taps and2 navigation swipes carried fresh screen/target checks.
+One additional own337 unsend returned200; native reopen and GET200 show no337.
+No report, new send, file reselect, upload or publish was repeated.
 
-Both neutral reports are closed/restored by server#1107; Android removed336.
-Own337 and the unresolved staged upload/test draft still need cleanup. See
-[social-ledger.md](social-ledger.md). The retry's explicit uncertain-mutation
-fence prevents a second attempt without clearance. **ios-findings is withheld.**
-Owner action and server status-only correlation request are fully specified in
-the consolidation report. This is not a new production-write request.
+Final preservation: all5 recovery values unchanged, all3 old failed rows and
+the tagged Showcase draft row exact. The empty thread2 draft only refreshed
+its timestamp/row hash;0text/0files.2drafts/3oldfailedactions/0mutations.
+Working/durable agree at a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b.
+Rora returned to native Feed shell/BODY/0dialogs (captured while feed loaded),
+WDA/8100/9100 stopped and lock free. No agent OS/network/account change.
 
-Verification added:11 exact source blobs;4/4 local lifecycle fixtures; three
-computed contrast spots above4.5:1; preservation, JSON/AST/schema and diff checks.
-Previous35/35 security and10/10 recovery fixtures carry. Simulator UI outage,
-cold-start and long-feed memory remain explicitly unmeasured. Owner-deferred
-VoiceOver, granular CP rows and store registration/validation are not defects.
+[social-ledger.md](social-ledger.md) gives each final disposition. Both neutral
+reports are closed/restored; audit history is intentionally retained. Own337
+is now absent. Draft:showcase:1:215:new remains because only Close-and-keep is
+available. Server state for upload ca58256e-0edb-4d0f-9c3c-009accc9efe6 remains
+UNKNOWN; no storage cleanup or production write is inferred or requested.
 
-Detailed prior evidence remains in security-audit.md, privacy-storage-audit.md,
-flow-audit.md, core-flow-audit.md, journey-audit.md, store-drafts.md and the three
-server-review reports. Their dated observations remain historical; current
-scope and state are the table in consolidation-checkpoint.md and context.md.
+Offline final receipts, JSON/JSONL/AST/schema, preservation and guard checks
+pass; git diff checks pass. Prior35/35 security,10/10 recovery and4/4 lifecycle
+fixtures carry. Simulator UI offline/poor-network, cold-start and long-feed
+memory remain unmeasured. VoiceOver is owner-deferred. App Store registration,
+distribution signing/Validate App and final-release L1 proof remain at seal or
+the final release as directed. Unverified coverage is not called a pass.
 
-Only iMac reports/evidence authored; three deployment guards retained and five
-inherited untracked entries preserved. MAIN UI TOUCHED:none. Skills used:
-[rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md) and its README.
-Fresh-session entry:context.md at this handoff commit.
+PS-1.12/.13 assessment implemented; PS-1.14 in_progress through seal validation;
+PS-1.15 in_progress pending Android cross-check. Only iMac docs/evidence changed.
+Five inherited untracked entries and three deploy guards preserved;
+activationAllowed=false. **MAIN UI TOUCHED: none.** Skills used:
+[rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md) and README.
+Fresh-session entry: context.md at this handoff commit.
+
+## Historical cross-check and cleanup checkpoints
 
 ## Server findings cross-check — 29 October 2026
 

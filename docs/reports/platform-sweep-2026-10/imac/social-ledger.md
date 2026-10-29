@@ -1,9 +1,11 @@
 # iMac SWEEP-SOCIAL ledger
 
-PLATFORM-SWEEP r1. Only this role's actions. Current state is the latest retry section below. **Cleanup open**, not ready for
-final ios-findings. Account28 is preserved; counterparty only30/thread2. The
-coordinator has cleared the cleanup fence; a3/a4 stopped at the renewed physical
-XCTest prerequisite before using that allowance.
+PLATFORM-SWEEP r1. Only this role's actions. **Latest disposition: the final
+cleanup section at the end supersedes earlier pending/stop instructions.** Own
+337 is removed; both reports are restored/closed. The tagged Showcase draft and
+uncertain upload remain disclosed Phase3 residue under717. Ledger reconciled,
+not fully reversed; final ios-findings publication follows this dispatch's
+residue instruction. Account28 preserved; only30/thread2 as counterparty.
 
 | UTC | Actor | Action | Target / receipt | Cleanup and evidence |
 |---|---|---|---|---|
@@ -175,3 +177,45 @@ Owner completes the on-device step and tells coordinator done; coordinator
 holds the next phone turn. Normal ios-audit progress, no admin retry command.
 Then perform only the cleared cleanup, fresh preservation and final ledger
 reconciliation. No repeated media test or report cycle is requested.
+
+
+## Final cleanup — imac-mvt0ugoe-mh3ol
+
+This dispatch cleared only the conditional337 retry and UI-only tagged draft
+cleanup, then required ios-findings with named residues. The owner was present
+for XCTest startup. Existing WDA became ready; no agent passcode input, settings
+change, Rora build or install. Prior stop instructions above are historical.
+
+| UTC29Oct2026 | Actor | Action / target | Final proof and disposition |
+|---|---|---|---|
+|04:32:40.234Z|28|Native reopen thread2 and normal GET200|337 still present, author28/counterpart30, exact tagged text. This justified the one cleared additional attempt.|
+|04:33:31.265Z|28|ONE additional native Confirm: Unsend for everyone on337|DELETE337 sent once, HTTP200 at04:33:32.115Z. Native Back/reopen plus GET200 at04:33:50.544Z: no337, zero tagged own messages in loaded results. **337 cleanup complete.** No further attempt or server removal needed.|
+|04:34:48.782Z|28|Opened own215's existing tagged draft through CP|Exact title restored, stagedMedia=null, no saved attempt, Publish disabled, no Discard control. Native Close editor and keep draft; no reselect/upload/publish/erase. **Draft retained residue under717.**|
+|04:35:59.815Z|28|Final preservation/Feed return|Account/entry/push unchanged; all5 row values unchanged. Three old failed rows and tagged Showcase row exact; empty message draft timestamp/row hash refreshed only.2drafts/3oldfailedactions/0mutations; working/durable agree.|
+
+Proof: evidence/cleanup-final/unsend-before.json, unsend-attempt.json,
+network.jsonl, unsend-reopened.json, draft-controls.json, native-events.jsonl,
+after-preservation.json, final-phone.json and verification.json. Raw screen
+captures stay private; target/screenshot-digest receipts are retained.
+
+Final obligations:
+- Own report7b819c68-2ede-4e19-b566-132a852236f9 and peer report
+  6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 remain resolved_no_action/restored per
+  the carried server receipt. Audit/report history is intentionally retained.
+- Own337 is absent with fresh proof. Android owns336; never touch it.
+- `draft:showcase:1:215:new` remains exact. UI-only discard is unavailable;
+  phase3 must provide safe cleanup. Its title is `[sweep-test] iPhone media audit 20261029`.
+- Upload`ca58256e-0edb-4d0f-9c3c-009accc9efe6` remains UNKNOWN server/storage
+  residue, no returned resourceID. Original coordinate/benign fixture retained.
+  No retry or out-of-release production cleanup is requested.
+- Empty`draft:message:main:2` has0text/0files and no pending send. Its value hash
+  is unchanged; only normal app timestamp/row hash changed. No storage edit.
+
+The journal is now a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b;
+durable copy matches. 23 native taps,2 navigation swipes and a native anShow
+search/keyboard-dismiss sequence. No new social text, media, report, follow,
+reaction, block, profile/CP save or other-member mutation. Existing-member
+entry/read/presence/subscription activity is not claimed absent. WDA and owned
+forwards stopped; lockfree. Final native Feed shell/BODY/0dialogs; capture was
+a loading frame, not a new feed-content proof. Agent OS/network/account settings
+unchanged. The initial718 failure remains open for triage despite cleanup success.

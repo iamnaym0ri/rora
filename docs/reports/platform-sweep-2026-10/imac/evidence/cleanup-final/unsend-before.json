@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-29T04:32:40.234Z",
+  "status": 200,
+  "threadId": 2,
+  "counterpartId": 30,
+  "target": {
+    "id": 337,
+    "senderId": 28,
+    "tagged": true,
+    "exact": true
+  },
+  "domTarget": true
+}
