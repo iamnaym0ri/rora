@@ -77,7 +77,7 @@
           "held": true
         }
       },
-      "client": "Reserved code. Not emitted by this source (no term is in the hold tier yet); ships with the curated term lists."
+      "client": "Reserved code. Not emitted by this source (no term is in the hold tier yet). The full shape (heldId, target, message, guidelines link, the sender's held-items read, release/refusal events) is fixed in held-text-contract.json; it ships with the hold path and the curated term lists."
     }
   },
   "retries": "On a route with an operation id (Idempotency-Key, the Look Into operation id or the Channel Hub actionKey), a retry of an operation that already has a receipt gets the ORIGINAL outcome (committed, conflict or expired) and is never screened again; 422 content_refused therefore always means this operation was never stored. A forward is screened on the source message's text."

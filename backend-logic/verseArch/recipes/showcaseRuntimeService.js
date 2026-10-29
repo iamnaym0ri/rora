@@ -48,6 +48,7 @@ import {
   createProfileImageResource,
   describeDelegatedImages,
   discardProfileImageResource,
+  readProfileImageIntake,
   resolveDelegatedImageAccess,
   resolveDelegatedImageTarget,
   validateProfileImageResources,
@@ -1051,6 +1052,24 @@ export async function discardShowcaseWorkImage({ verseId, userId, resourceId }) 
     );
   }
   return { discarded: true, cleanupStatus: result.cleanupStatus };
+}
+
+/**
+ * PS-FUNC-IOS-717: what became of one Work-image upload, by the client's
+ * upload id (the idempotencyKey it sent). Read-only; owner only, like intake.
+ * Contract: docs/reports/platform-sweep-2026-10/server/contracts/upload-status-contract.json.
+ */
+export async function readShowcaseWorkImageUpload({ verseId, userId, uploadId }) {
+  const context = await resolveShowcaseRuntimeAuthority({ verseId, userId, requireOwner: true });
+  const result = await readProfileImageIntake(
+    { verseId: context.verseId, userId: context.userId },
+    { idempotencyKey: uploadId, authority: SHOWCASE_WORK_IMAGE_AUTHORITY },
+  );
+  if (!result.ok) {
+    throw new ShowcaseRuntimeError(`SHOWCASE_MEDIA_${result.code || "FAILED"}`, result.error || "Upload status is unavailable.", result.httpStatus || 503);
+  }
+  const { ok: _ok, ...status } = result;
+  return { uploadId: String(uploadId), ...status, ...(status.media ? { media: { resourceId: status.media.resourceId, renditionKey: SHOWCASE_WORK_IMAGE_RENDITION } } : {}) };
 }
 
 async function bindWorkImage(context, resourceId, previousResourceId) {

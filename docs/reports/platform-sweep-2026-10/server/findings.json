@@ -255,7 +255,8 @@
       "proof": "source + fixture",
       "note": "open P0 until the remaining implementation lands (iMac #1168 register correction)",
       "review_bd51af75": "iMac #1194 bypasses fixed in source (§12): one settings-path parser shared by writer and gate, noncanonical paths refused 400; username screened on the three settings routes; the canonical Channel Hub profile save screens display name, bio and music text for new mutations (retained receipts replay unscreened). Stays open P0 for the term lists and hold path.",
-      "decision_requested": "§15.2: no maintained list is tiered AND covers the 7 languages; options A (dsojevic EN tiers + curated per-language slur files seeded from LDNOOBW, OpenCC for zh-Hant; refuse-only, hold tier empty) or B (hosted classifier); hold path needs a pre-delivery per-surface held state. Coordinator/owner decision."
+      "decision_requested": "§15.2: no maintained list is tiered AND covers the 7 languages; options A (dsojevic EN tiers + curated per-language slur files seeded from LDNOOBW, OpenCC for zh-Hant; refuse-only, hold tier empty) or B (hosted classifier); hold path needs a pre-delivery per-surface held state. Coordinator/owner decision.",
+      "held_shape_2026_10_29": "Coordinator decision 29 Oct (option A, curated seeds, hold path now). Held-state shape fixed in contracts/held-text-contract.json (phase3-round2.md §17.1): 202 content_held with heldId and target, the sender's own held-items read, moderator release (original write as the sender after an authority re-check) or refusal, inbox events, 14-day expiry, retention. Implementation and term lists follow; hold-tier terms stay refused (422) until then."
     }
   },
   {
@@ -1116,7 +1117,8 @@
       "R-022"
     ],
     "proposed_fix": "Owner sets a minimum supported version per platform. The server answers a stable update_required contract below it (never revoking sessions); android and iOS show the update state.",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": "Round 2 (phase3-round2.md §17.4): shape fixed in contracts/app-version-contract.json on the EXISTING X-Rora-Client header: appVersionPolicy.json per platform, 426 update_required for a declared mobile client below the minimum, GET /rora/main/app/version-policy. Implementation follows; the final release sets the minimums."
   },
   {
     "id": "PS-OPS-API-058",

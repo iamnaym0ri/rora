@@ -326,13 +326,15 @@ export async function saveBirthDateIfMissing(userId, birthDate) {
     .select("id")
     .maybeSingle();
   if (error) throw error;
-  if (data) return true;
+  if (data) return "saved";
 
+  // PS-AGE-API-902 (birthday locked after sign-up): an account that already
+  // has a birthday keeps it; the caller answers birthday_locked.
   const existing = await supabase.from("rora")
     .select("id").eq("id", userId).eq("eligibility_review_required", false)
     .or("birth_date.not.is.null,birth_date_enc.not.is.null").maybeSingle();
   if (existing.error) throw existing.error;
-  return Boolean(existing.data);
+  return existing.data ? "existing" : null;
 }
 
 export async function grantBackerBadge(userId, grantValues) {

@@ -51,6 +51,7 @@ import {
   observeContentChange,
 } from "../operationalTelemetry/contentEventEmitter.js";
 import * as model from "./verseResourceModel.js";
+import { uploadRegistryKey } from "../../shared/stagedMediaUpload.js";
 import { readImageIntrinsics } from "./imageIntrinsics.js";
 import {
   getResourceTypeDef,
@@ -118,6 +119,8 @@ export const __deps = {
   // Media admission seam: contract tests observe the admission without a
   // database (resourceMediaAdmission.js).
   admitResourceMedia,
+  // PS-FUNC-IOS-717: the storage stage of one upload (status and expiry only).
+  readUploadStage,
 };
 
 // ─── Managed image intake adapters ──────────────────────────────────────────
@@ -1320,6 +1323,64 @@ export async function createProfileImageResource(
     }),
     ...(admission.view ? { pending: true, _moderation: admission.view } : {}),
   };
+}
+
+/**
+ * PS-FUNC-IOS-717: what became of one managed-image upload, by its upload key,
+ * read-only. The Resource id is deterministic (profileIntakeResourceId) and the
+ * storage stage is keyed by uploadRegistryKey, so the exact upload is found
+ * without listing. States (contracts/upload-status-contract.json):
+ *   absent    — no stage and no Resource (never received, or the stage expired
+ *               before any Resource): nothing to remove on the server;
+ *   in_flight — a live stage without a Resource yet: retry the SAME upload;
+ *   staged    — a staged Resource (review "pending" while the automatic media
+ *               review holds it);
+ *   bound     — no longer staged: it belongs to saved state (a Work);
+ *   discarded — removed by its owner; cleanupStatus says whether the bytes are gone.
+ * A read that fails is a 503, never "absent".
+ */
+export async function readProfileImageIntake(ctxInput, { idempotencyKey, authority = PROFILE_AUTHORITY } = {}, db = supabase, registry = __deps.readUploadStage) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!loaded.context.isMember || !loaded.context.subaccountId) return fail("FORBIDDEN", "active membership required", 403);
+  const adapter = managedAdapter(authority);
+  if (!adapter) return fail("INVALID_PROFILE_SLOT", "managed image authority is invalid", 422);
+  const intakeKey = String(idempotencyKey || "").trim();
+  if (!PROFILE_INTAKE_KEY.test(intakeKey)) return fail("INVALID_IDEMPOTENCY_KEY", "profile upload key is invalid", 400);
+  const resourceId = profileIntakeResourceId({
+    verseId: loaded.verseId, userId: loaded.context.userId, subaccountId: loaded.context.subaccountId, idempotencyKey: intakeKey, authority,
+  });
+  let row;
+  try { row = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db); }
+  catch { return fail("UPLOAD_STATUS_UNAVAILABLE", "upload status is unavailable", 503); }
+  const owned = row
+    && String(row.metadata?.authority || "") === String(authority)
+    && Number(row.created_by_user_id) === Number(loaded.context.userId)
+    && Number(row.created_by_subaccount_id) === Number(loaded.context.subaccountId);
+  if (owned) {
+    const binding = String(row.metadata?.bindingStatus || "");
+    if (String(row.status) === "deleted") return { ok: true, state: "discarded", cleanupStatus: row.metadata?.cleanupStatus || "retry_required" };
+    if (binding === "staged") {
+      return { ok: true, state: "staged", review: isResourcePendingAdmission(row) ? "pending" : "clear",
+        media: profileImageDescriptor({ verseId: loaded.verseId, resourceId, renditionKey: adapter.slots.main || Object.values(adapter.slots)[0] }) };
+    }
+    return { ok: true, state: "bound" };
+  }
+  let stage;
+  try {
+    stage = await registry({
+      requestKey: uploadRegistryKey({ ownerId: loaded.context.userId, authority: "resource", folder: `verse/${loaded.verseId}/resources/${adapter.folder}`, requestKey: intakeKey }),
+    }, db);
+  } catch { return fail("UPLOAD_STATUS_UNAVAILABLE", "upload status is unavailable", 503); }
+  const live = stage && ["reserved", "stored", "published"].includes(String(stage.status)) && !(stage.status !== "published" && new Date(stage.expires_at).getTime() <= Date.now());
+  return { ok: true, state: live ? "in_flight" : "absent" };
+}
+
+/** The storage stage for one request key (status and expiry only), or null. */
+async function readUploadStage({ requestKey }, db = supabase) {
+  const { data, error } = await db.from("media_upload_stages").select("status, expires_at").eq("request_key", requestKey).maybeSingle();
+  if (error) throw Object.assign(new Error("upload_stage_unavailable"), { cause: error });
+  return data || null;
 }
 
 /**

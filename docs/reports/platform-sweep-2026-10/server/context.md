@@ -5,11 +5,19 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-address-review` (exec `server-mvtzflff-n8ebo`), addressing iMac #1209 (changes-required on `65d3093d`).
-  - **This turn:** `phase3-round2.md` §16: 031 A (merged retained record, revision check, sticky revocation, the transition to adulthood, operator reset), B (`account_age_install_ids`), C (sign-up hold `store_signal_unrecorded` and release; 503 with no session if the hold fails), D (903 zone freshness `time_zone_reported_at`, `timeZoneRecorded`, `age_restricted`). Migrations 07 and 09 amended (still unapplied). Published as **server-source** (carries §13-§15 too).
-  - **Pending:** the iMac's delta review of this server-source against `65d3093d`. Release-source 1 (#1188, R `662e3cf2`) awaits the owner's grant. The 011 list/hold decision (§15.2) is with the coordinator.
-  - **Next:** the KEEP MOVING order: 902 birthday lock, 014 minor mode (DMs, feed, discovery; they read `readEffectiveAgeStatus`), 901 state gates, G-0/047, 905, then 057, grants 004/016/017, etc. Optional: a root portal action wrapping `reset_account_age_signal_v1`.
-  - **Earlier:** `0b43d911` (§15, server-work), #1206 `b2ef22de` (§14), #1204 `d188eea6` (§13), #1201 `65d3093d` (§12).
+- **Current task:** `server-fix-continue` (exec `server-mvtzjcam-la1kk`).
+  - **This turn:** `phase3-round2.md` §17 (server-work): the client-facing contract shapes in the coordinator's order.
+    - 011 held text (`contracts/held-text-contract.json`);
+    - 717 upload status, IMPLEMENTED (`GET /verses/:id/showcase/media/uploads/:uploadId`, `upload-status-contract.json`). The live read-only reconciliation shows `ca58256e` is absent server-side: no residue;
+    - 905/901 shape and 902 IMPLEMENTED (409 `birthday_locked`) (`signup-gates-contract.json`);
+    - 057 shape on the existing `X-Rora-Client` (`app-version-contract.json`);
+    - android's binding request `7088168b` applied.
+  - **Pending:** the iMac's review of server-source `7d5d944b` (#1217). Release-source 1 (#1188, R `662e3cf2`) awaits the owner's grant.
+  - **Next (coordinator order):**
+    1. (6) the 400 `share-card-redirect.js` wiring in `shareMetaHtml.js`;
+    2. then the implementations: the 011 hold path plus the curated term lists (dsojevic sev 3-4 refuse / 1-2 hold, per-language seeds from LDNOOBW, OpenCC zh-Hant, MIT/CC BY notices, a canary per tier); 905/901 (`signupRegions.json`, the G-0 dependency); 057 (`appVersionPolicy.json`, 426);
+    3. then 014 minor mode and the rest of the KEEP MOVING list.
+  - **Earlier:** #1217 `7d5d944b` (§16, server-source), `0b43d911` (§15), #1206 `b2ef22de`, #1204 `d188eea6`, #1201 `65d3093d`.
 - **Release 1 direct session (when granted):** follow `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -126,6 +134,13 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§17 (29 Oct):** done.
+  - Tests: `showcaseUploadStatus` 8/8, `birthdayLock` 3/3, `birthdayCompletion` +1. Whole suite 3175, the same 7 inherited failures.
+  - The Showcase/R1/R6 contract scripts fail identically at HEAD `7d5d944b` (inherited; the archive needs `rora-frontend/src`).
+  - Live read `evidence/catalog/r717-upload-reconcile.mjs`.
+  - The installed-client header already exists (`installedClient.js`, `X-Rora-Client`); reuse it, never add another.
+  - The upload registry key is `uploadRegistryKey()` in `shared/stagedMediaUpload.js`.
 
 - **#1209 fixes (29 Oct, §16):** done.
   - Tests: `ageSignalService` 40/40 (memoryTables, 23505 trigger, hold/release modelled), `signupBirthday` 21/21, `pushDispatch` 34/34 (node, needs `SUPABASE_URL`), `pushNotificationsV2.pgproof` 17/17 (real PostgREST; resets the model's optional-column cache after 07), pgproofs 07 11/11, 09 10/10, `ageSignalSequences.pgproof` 9/9 (real service via `pgRestSubset`; parse `date`/`timestamptz` as text like PostgREST: `pg.types.setTypeParser(1082/1184)`).

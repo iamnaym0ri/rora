@@ -844,3 +844,86 @@ Published as **server-source** (task `server-address-review`). It carries every 
 - Minor-mode consumers other than push (014: DMs, feed, discovery) are not built yet; they read the same effective status.
 - The sign-up "hold fails" outcome leaves the account gated by legal acceptance only. Once the user accepts, it is unprotected until the app's next launch report. That needs the database to accept the account, then refuse 3 signal writes and the hold write in a row.
 - §12.4 said 45 tests across its three suites; the actual count was 49 (the reviewer's correction, accepted).
+
+## 17. Client-facing contracts first (coordinator order after #1209): 011 held text, 717 upload status, 905/901/902 gates, 057 app version
+
+Published as **server-work**. Server-source `7d5d944b` (#1217) is under the iMac's review; this joins the next server-source. The coordinator's direction: the clients wait on shapes, not implementations, so each shape is published as soon as it is fixed. Two are implemented here as well (717 status, 902 lock). android's binding request at `7088168b` is applied (§17.6).
+
+### 17.1 PS-SAFE-API-011: the held state (`contracts/held-text-contract.json`)
+
+The coordinator decided on 29 Oct (under the owner's Part 4 decision):
+- option A, curated per-language seeds;
+- build the hold path now;
+- refuse = dsojevic severity 3-4 plus threat phrases;
+- hold = ambiguous or reclaimed terms (severity 1-2);
+- one canary per tier.
+
+| Part | Shape |
+|---|---|
+| Submit | **202** `{ok:true, code:"content_held", surface, held:true, heldId, target:{type,id}, message:"This message can't be sent until it's reviewed.", guidelinesPath:"/community-guidelines"}`. Same request, path and operation id as the surface. A retry with the same operation id returns the same 202 and `heldId` (receipt-first). |
+| Sender view | The held text shows only in the sender's own view, marked as waiting for review; never as sent. The composer clears, and the client never re-sends it. A held edit leaves the existing content in place; a held bio keeps the current bio. Nobody else sees anything: no surface row, realtime, push, notification, search or feed entry. |
+| Read | `GET /rora/main/held-text?surface=&targetType=&targetId=`: the caller's own held items (at most 50), so a reload can render them. |
+| Decision | A moderator decides in the portal (root, or admin with the review capability), audited; never automatically.<br>- **Release:** the original write runs as the sender, with the original operation id, after re-checking current authority, so normal delivery follows. Inbox event `held_text_released`.<br>- **Refusal, failed release, or expiry after 14 days:** inbox event `held_text_refused` ("This message can't be sent" plus the guidelines link). |
+| Retention | The held text exists only while held; it is cleared at the decision. The decision record (term ids, versions, decision, times, moderator) is kept 1 year. Deletion purges both. |
+| Privacy | A held DM or chat text is visible to the reviewing moderator. **The privacy text must say so** (D8, for the coordinator). |
+| Until it ships | A hold-tier term is refused with 422 (stricter); no 202 is emitted. The canary `zqxv-canary-hold` is added with the implementation. |
+
+**Design note:** held text waits in a queue, not in the surface tables. Release performs the original write, so the 11 gated routes keep their existing delivery code. Holding inside each surface table instead would need a hidden state on 11 surfaces and their readers.
+
+### 17.2 PS-FUNC-IOS-717 server half: upload identity, status and removal (`contracts/upload-status-contract.json`), IMPLEMENTED
+
+| Part | What |
+|---|---|
+| Identity | `uploadId` = the `idempotencyKey` of `POST /verses/:id/showcase/media`. The same id with the same bytes is a safe retry (replayed). With different bytes it is 409. A new file gets a new id. |
+| Status (new) | `GET /verses/:id/showcase/media/uploads/:uploadId`: owner only, read-only, `no-store`.<br>- Resource id: derived by the deterministic `profileIntakeResourceId`.<br>- Storage stage: keyed by `uploadRegistryKey`, a new single derivation in `shared/stagedMediaUpload.js` that the stage path now also uses.<br>- States: `absent`, `in_flight` (a live stage without a Resource: retry the same upload), `staged` (`review: pending/clear`, plus the media descriptor), `bound` (part of a saved Work), `discarded` (`cleanupStatus`).<br>- A failed read is 503 `SHOWCASE_MEDIA_UPLOAD_STATUS_UNAVAILABLE`, **never** absent. Another account's read of the same id is absent (ids are namespaced by the account and its persona). |
+| Removal | `DELETE /verses/:id/showcase/media/:resourceId` is unchanged; its outcomes are now written down. 200 is idempotent (retries the byte removal). 404 means confirm with the status read first. 409 means it became part of a Work. |
+| `ca58256e` reconciliation | Live, read-only (`evidence/catalog/r717-upload-reconcile.mjs` with results; existence and status enums only). **absent:**<br>- no storage stage (stage rows are kept 30 days after cleanup, so none was ever reserved);<br>- no Resource row (`verse_resources` rows are never hard-deleted by code, and the read included deleted rows);<br>- no Work references it;<br>- the account has 0 staged Work images in Verse 215.<br>**There is no server residue.** The only residue is the iPhone's local draft; discarding it needs no server call. |
+
+**Proof:**
+- `vitest tests/showcaseUploadStatus.test.mjs` **8/8**. It runs the real intake, discard and status read over in-memory tables and covers:
+  - absent; in_flight (reserved or stored; expired, cleanup or cleaned read as absent);
+  - staged pending, then clear (the real intake stores every new upload held);
+  - bound; discarded/complete;
+  - cross-account isolation;
+  - the failed-read 503s, 400 and 403;
+  - the shared key derivation on the 717 coordinates;
+  - the route mounted GET-only behind `requireAuth`.
+- `verseB6S2ResourceIntegrity` 71/71 alongside.
+- `stagedMediaUpload` 4/4, `operatorMediaUpload` 1/1, `mainBatch4UploadTransport` 17/17, `chatAttachmentLimits` 31/31 (node).
+- `showcaseCanonicalRuntimeContract` 35/36, `verseResourcesContract` 129/131, `verseResourcePrivateStorageContract` 30/33: **the same failures at HEAD `7d5d944b`** (`git archive` comparison, identical failure lines), so inherited.
+
+### 17.3 Sign-up and account gates (`contracts/signup-gates-contract.json`)
+
+| Item | State | Shape |
+|---|---|---|
+| **902** birthday lock (owner 16-5) | **IMPLEMENTED** | `POST /auth/complete-birthday` still fills only a missing birthday. An account that already has one now gets **409** `birthday_locked` (`birthdayRequired:false`, contact address) instead of a silent 200. A repeat of a successful completion gets the same 409, which the client treats as done. An under-16 date still holds the account first (unchanged). No settings or profile field carries the birthday. Corrections are the operator's review. |
+| **905** country gate (G-1) | shape | Signal: `CF-IPCountry`; XX, T1 or absent is refused while enforced. List: `signupRegions.json` `countries`, the 12 from countries.md, **UNKNOWN here (coordinator supplies)**. Applies to new accounts only (eligibility, signup start, the OAuth new-account branch, both completions). Refusal: 403 `country_not_available` "Rora isn't available in your country yet." The probe adds `available`/`code` to the existing `GET /auth/signup/mode`. Sign-in is unaffected. |
+| **901** state gates (16-11) | shape | Signal: `cf-region-code` with US. Needs Cloudflare's visitor-location managed transform: **UNKNOWN whether enabled (O-7/O-8)**. List: `gatedUsStates` MS and TN (owner text, 29 Oct); NE and FL pending 16-16.<br>- Applies to 16-17 accounts only: sign-up 403 `region_requires_adult`; sign-in from a gated state 403 with no session.<br>- US without a region header: 428 `region_required`, and the client resends with `region`. The header wins.<br>- Nothing is stored. |
+
+**Both gates depend on G-0** (the origin locked behind Cloudflare, O-8). Until then the location headers can be forged.
+
+**Proof (902):** `vitest birthdayCompletion` 17/17 across the three birthday suites (1 new); `tests/birthdayLock.test.mjs` **3/3** (new, the real model: saved, existing, never overwritten, under review).
+
+### 17.4 PS-COMPAT-API-057: minimum app version (`contracts/app-version-contract.json`)
+
+| Part | What |
+|---|---|
+| Header | The EXISTING `X-Rora-Client: platform=…; app=<version>+<build>; contract=1; caps=…`. It is parsed on every request by `installedClientMiddleware`, and bundled builds already send it (`axios.jsx`). No new header. The web sends nothing and is never gated. |
+| Policy | `backend-logic/roraArch/contracts/appVersionPolicy.json` (reviewed source, no environment variable), per platform `{ minimumVersion, storeUrl }`. `null` means no floor. The final release sets both to its version (owner C4). |
+| Gate | A declared iOS or Android client below the minimum gets **426** `{ok:false, code:"update_required", platform, minimumVersion, storeUrl, message:"Update Rora to keep using it."}` on every `/rora/main` and `/verses` request.<br>- Exempt: the policy probe, `/health`, the legal catalog, logout.<br>- A declared mobile client with a missing or unparseable `app=` counts as below the minimum once one is set (fail closed).<br>- Never retried. |
+| Probe | `GET /rora/main/app/version-policy?platform=` → `{minimumVersion, storeUrl, updateRequired}`. |
+| Release builds | `VITE_MOBILE_APP_VERSION` must be the store version (android and the iMac). |
+
+### 17.5 Not yet
+
+- **(6) 400:** the `share-card-redirect.js` wiring in `shareMetaHtml.js`, plus the CSP origin check. The API, media and LiveKit origins are deployment values: **UNKNOWN, owner supplies** (names only through the relay).
+- The implementations of 011 hold, 905, 901 and 057.
+- The 011 term-list curation (refuse seeds from dsojevic and LDNOOBW, OpenCC for zh-Hant, third-party notices).
+
+### 17.6 Common
+
+- **android's binding request at `7088168b`** (`round2-age-signals/legal-binding-request.json`): applied. `Register.jsx` and `RegisterComplete.jsx`, both hashes equal to android's bytes.
+- **Refreshed backend bindings:** `authOnboardingModel.js`, `birthdayService.js`, `stagedMediaUpload.js`, `verseResourceService.js`, `showcaseRuntimeService.js`.
+- **Combined view** (this backend plus android `7088168b`): all 349 bindings match. `activationAllowed=false`.
+- **Whole vitest suite:** 3175 pass, the same 7 inherited failures. The non-vitest files it lists are the usual node:test files.
+- **Live read:** one, `r717-upload-reconcile.mjs` (READ ONLY transaction, rolled back; statuses and counts only).
