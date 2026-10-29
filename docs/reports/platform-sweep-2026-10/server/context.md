@@ -10,7 +10,8 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - **Report:** `phase3-round2.md` §1-4. **Contracts:** `contracts/text-screening-fixtures.json` and `takedown-fixtures.json`.
   - **The iMac reviews it next; android integrates.**
   - **Round 1:** #1151 republished `656d99b1` (L1).
-  - **ios-review:** #1157, changes-required on 701 (SearchHistory and ProductPersonalization); the iMac is addressing it.
+  - **ios-review:** #1157 was changes-required on 701. The correction `6e4f6c57` (#1160) is **review-pass** (exec `server-mvtv9hwx-0jpcu`, `ios-review-107c8d60.md` §5). The next ios-review is a delta from `6e4f6c57`.
+  - **The iMac carried L1 `656d99b1` for Round 1:** #1162 review-pass.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
 - **ios-review of #1150 `107c8d60` (exec `server-mvtugvm0-cz4qk` a2): changes-required, narrow, on PS-PRIV-IOS-701.**
