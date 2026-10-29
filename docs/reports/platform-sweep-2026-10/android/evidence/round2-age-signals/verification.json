@@ -1,0 +1,83 @@
+{
+  "task": "android-incorporate-server",
+  "execution": "android-mvtyx84m-emqih",
+  "proof": "source and isolated fixtures, not installed or live",
+  "base": "c3ef9c963c48218e79828e3c4da23612826e4968",
+  "merged": [
+    "65d3093d641aa268ab91f2d24ea5395cd7b51c93",
+    "d188eea64a86579f9a630afb627e3c4c5961de1f"
+  ],
+  "mergeCommits": [
+    "16b450b3ec1fd03f90835055effc7bb612e11447",
+    "e7cb81ee66214c43551a741c2071b228f06df63e"
+  ],
+  "inputHashes": {
+    "docs/reports/platform-sweep-2026-10/server/phase3-round2.md": "eee33c82b3a7f7744185b8a12e8a6d714c5938b8e6105f004fbe668dafb1147e",
+    "docs/reports/platform-sweep-2026-10/server/contracts/age-signal-contract.json": "313ed7d741cda5bf2af44b2665204100effdcf972db55b046b9cad3ef3fee980",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_08_missing_media_jobs.sql": "47ff444050005441e5b3eb02786b16e94722161e566438b36ed05d29f593101b"
+  },
+  "tests": {
+    "node": {
+      "passed": 49,
+      "failed": 0
+    },
+    "nativeJUnit": {
+      "passed": 5,
+      "failed": 0
+    },
+    "eslint": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "commandPanelFreeze": {
+      "passed": 9813,
+      "total": 9813
+    }
+  },
+  "builds": {
+    "mergeFrontend": "passed before client edits",
+    "nativeDebugCompileAndUnitTest": "passed; no APK/install",
+    "finalFrontend": "guard refused: two legal source mismatches; not bypassed"
+  },
+  "legalBindingsRequested": {
+    "rora-frontend/src/pages/Register.jsx": {
+      "previous": "24e597b79db347270847f75be83e355fc33faec44d5258c9f5254241520ce6d1",
+      "required": "f676116c6e4f6000f1f06af90c752b3b2b2edb9ff8389172f60480f0ddc36364"
+    },
+    "rora-frontend/src/pages/RegisterComplete.jsx": {
+      "previous": "f3965c828462a246926931aa4ef16990addde2f845acd34418a850c00ca925c8",
+      "required": "2b4e99bcd41466bb44e6c4b2ce51ca6153937fdbfcad2fb196dbadef63870663"
+    }
+  },
+  "activationAllowed": false,
+  "deploymentGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "socialLedger": {
+    "sha256": "5319d0a8fb0f2f95e101a37d336aa69e7bce4d326fd480e28473e5b2c7fe9a30",
+    "unchangedFrom": "c3ef9c963c48218e79828e3c4da23612826e4968",
+    "delta": 0
+  },
+  "phoneTouched": false,
+  "productionWrites": false,
+  "originalUntrackedEntriesRetained": 12,
+  "sdk": {
+    "coordinate": "com.google.android.play:age-signals:0.0.4",
+    "aarSha256": "0f47c1dcef35feb637d879cd7fffff555a19398b850b2cc9814f61f54876e989",
+    "nativeLibraries": 0,
+    "activityExported": false,
+    "minSdk": 23
+  },
+  "artifactHashes": {
+    "final-build.txt": "ff4c5746e303100d3aa9cb614aa3173f4c3700aff948c3698111e798edbe9a19",
+    "legal-binding-request.json": "0dde98cfeaac241542c20f4b8fe55311b783cac215b93bd1dcd73484b3758c65",
+    "lint.txt": "0237cb58601f6471197fd6c22b0fe7ab0fd3bbdfcc7a0f16501073c9b34aae05",
+    "merge-build.txt": "9d2882595d11ddfc60222ab374873226c4266b10d8bfe55f3ca2d4eab6ced080",
+    "native-results.xml": "758785b7503e40cf118dd3205f6b25ffc79b58e2f7e8fddd752b666e4af10434",
+    "native-tests.txt": "feb57467d10964c90a4d2200bbd59c26d9f02ee1ec7a216f1628995be09bd09a",
+    "node-tests.txt": "ee4f9fda1f7df276cf53218c68a2eb85f6ab2c5bacfce17db0e43315281f6575",
+    "sdk-signatures.txt": "e79b74296dc0f3171828745d4ec55da046a1f83130986c418b412310990d9601"
+  }
+}

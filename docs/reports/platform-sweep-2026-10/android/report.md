@@ -1,5 +1,9 @@
 # PLATFORM-SWEEP Android — Phase 1 findings report
 
+## Phase 3 revision 2 — store age signals and timezone checkpoint
+
+See [round2-age-signals.md](round2-age-signals.md) and [verification](evidence/round2-age-signals/verification.json). Exact 65d3093d and authorized d188eea6 are merged. Android Play 0.0.4 bridge, shared sign-up/launch reporting and 903 IANA timezone refresh are implemented with 49 Node and 5 native JUnit passes; native compile and focused lint pass. 405 stays open/partial; canonical 031/903 await server #1209 corrections and installed/store proof. Final frontend build passes 9813/9813 freeze, then refuses exactly 2 server-owned legal binding mismatches. Required hashes are in the report; guard intact. No install/phone/live or acceptance claim. MAIN UI TOUCHED: approved native age flow at signup/OAuth completion and authenticated launch reporting/existing gating refresh. Ledger and 23 finding states unchanged. One client-work, not complete client-source.
+
 ## Phase 3 revision 2 — Showcase recovery checkpoint
 
 See [round2-showcase-drafts.md](round2-showcase-drafts.md) and [verification](evidence/round2-showcase-drafts/verification.json). Canonical iMac 717 stays **open/partial**: explicit safe draft discard, pre-upload durable intent, late local receipt recovery and acknowledged staged-image removal/replacement are implemented. Unknown uploads, saves and removals remain preserved without resend. The original iPhone upload and server status contract remain unresolved. 24 Node tests and 23 actual-composer browser checks pass; ESLint and legal integrity pass. No build/install or physical claim; prior freeze dependency awaits source incorporation. Own 23 finding states and ledger unchanged. MAIN UI TOUCHED:none. One client-work handoff, not a complete client-source.

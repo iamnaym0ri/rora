@@ -1,5 +1,6 @@
 // Pure registration lifetime; the Bridge still owns the sole TAP listener.
 import { PUSH_PAYLOAD_VERSIONS, pushFields } from './pushTap.js';
+import { deviceTimeZone } from './deviceTimeZone.js';
 const HINT = 'rora.push.installation.v1';
 // Which account the phone's notification state belongs to. It must outlive the
 // page: an app launch and the reload after a session end start a new page,
@@ -31,8 +32,11 @@ export function notificationStateOnReset({ reason = null, nextAccount = null } =
 }
 
 export function createPushReconciler({ plugin, http, boundary, platform, storage = () => globalThis.localStorage,
-  now = Date.now, timeoutMs = 15_000, cooldownMs = 60_000, bindingCooldownMs = 15_000, notifications = NO_NATIVE_NOTIFICATIONS } = {}) {
+  now = Date.now, timeZone = deviceTimeZone, timeoutMs = 15_000, cooldownMs = 60_000, bindingCooldownMs = 15_000, notifications = NO_NATIVE_NOTIFICATIONS } = {}) {
   let attachment = null, flight = null, owner = null, lastSuccess = 0, lastBindingCheck = -Infinity;
+  let lastTimeZone;
+  const currentZone = () => { try { return timeZone() ?? null; } catch { return null; } };
+  const fresh = () => lastTimeZone === currentZone() && now() - lastSuccess < cooldownMs;
   function hint() {
     try { const value = JSON.parse(storage()?.getItem(HINT) || 'null');
       return value?.v === 1 && /^[0-9a-f-]{36}$/i.test(value.id) ? value.id : null;
@@ -69,6 +73,7 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
   }
   function reset(boundaryEvent) {
     retire(owner); owner = null; flight = null; attachment = null; lastSuccess = 0;
+    lastTimeZone = undefined;
     try { storage()?.removeItem(HINT); } catch { /* unavailable */ }
     // Logout or another account: the display credential, the tag and every
     // shown notification of the previous account go with it. A session end
@@ -101,7 +106,7 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
       if (['prompt','prompt-with-rationale'].includes(permission) && requestPermission) permission = (await plugin.requestPermissions()).receive;
       if (!valid()) return;
       if (permission !== 'granted') { run.finish({ state: permission === 'denied' ? 'denied' : 'prompt' }); return; }
-      if (attachment && !requestPermission && now()-lastSuccess<cooldownMs) {
+      if (attachment && !requestPermission && fresh()) {
         // Keep an existing callback owner below; the public guard normally
         // handles this before retiring the prior set.
         run.finish({ state: 'active', registration: attachment }); return;
@@ -119,8 +124,10 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
             const installationId = attachment?.installationId || hint();
             const capabilities = await notifications.capabilities();
             if (!valid()) return;
+            const zone = currentZone();
             const { data } = await http.post('/rora/main/push/installations', {
               platform: platform(), token: value, ...(installationId ? { installationId } : {}),
+              timeZone: zone,
               ...(capabilities ? { capabilities } : {}),
             }, { signal: run.abort.signal });
             if (!valid()) return;
@@ -135,7 +142,7 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
             // The account changed meanwhile: what was just stored was the previous account's.
             if (!boundary.current(generation)) { void notifications.clear().catch(() => {}); return; }
             if (!valid()) return;
-            saveHint(attachment.installationId); lastSuccess = now();
+            saveHint(attachment.installationId); lastSuccess = now(); lastTimeZone = zone;
             // The phone's notification state now belongs to this account.
             setNotificationOwner(boundary.account());
             run.finish({ state: 'active', registration: attachment });
@@ -168,7 +175,7 @@ export function createPushReconciler({ plugin, http, boundary, platform, storage
     // Coalesce rapid callbacks without checking permission or reopening native
     // listeners repeatedly. Every later foreground still reconciles silently.
     sync(options = {}) {
-      if (attachment && owner?.alive && !options.requestPermission && now()-lastSuccess<cooldownMs) return Promise.resolve({ state: 'active', registration: attachment });
+      if (attachment && owner?.alive && !options.requestPermission && fresh()) return Promise.resolve({ state: 'active', registration: attachment });
       return start(options);
     },
     reset,

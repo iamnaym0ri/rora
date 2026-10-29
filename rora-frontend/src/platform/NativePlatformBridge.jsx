@@ -1,4 +1,5 @@
 import { createLifecycleRecovery } from "./lifecycleRecovery.js";
+import { syncStoreAgeSignal } from './storeAgeSignals.js';
 import { withNextQuery } from '../main/utils/authNext.js';
 import { dispatchProductDestination } from './linkDelivery.js';
 import { createNativeLinkOwner } from './nativeLinkOwner.js';
@@ -124,6 +125,9 @@ export default function NativePlatformBridge() {
   useEffect(() => { openingCommitted(); }, []);
   useEffect(() => () => { if (isNativeTrial()) finishDeviceTransfer(); }, [location.key]);
   useEffect(() => { if (isNativeTrial() && auth.user?.id) void recoveryRef.current?.resume(); }, [auth.user?.id]);
+  useEffect(() => {
+    if (isNativeTrial() && auth.user?.id) void syncStoreAgeSignal(() => current.current.auth.refreshUser({ clearOnError: false }));
+  }, [auth.user?.id]);
   useEffect(() => {
     if (!isNativeTrial()) return undefined;
     void initializeNativeFiles().catch(() => toast.error('Temporary file storage is unavailable.'));
@@ -322,7 +326,10 @@ export default function NativePlatformBridge() {
       // Shown conversation notifications and the iPhone's icon badge follow
       // what was read elsewhere (notification contract v2); signed out after a
       // session end, the phone asks whether its enrollment still holds (r5).
-      if (isActive) { void syncNotificationState(); void recheckNotificationBinding(); }
+      if (isActive) {
+        void syncNotificationState(); void recheckNotificationBinding();
+        void syncStoreAgeSignal(() => current.current.auth.refreshUser({ clearOnError: false }));
+      }
     }));
     const dismissFullscreen = createFullscreenBackDismiss(document, () => {
       if (!stopped) toast.error('Could not exit fullscreen. Try the video’s fullscreen button.');

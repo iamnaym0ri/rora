@@ -1,0 +1,51 @@
+Compiled from "com.google.android.play:age-signals@@0.0.4"
+public interface com.google.android.play.agesignals.AgeSignalsManager {
+  public abstract com.google.android.gms.tasks.Task<com.google.android.play.agesignals.AgeSignalsResult> checkAgeSignals(com.google.android.play.agesignals.AgeSignalsRequest);
+  public abstract com.google.android.gms.tasks.Task<com.google.android.play.agesignals.AgeSignalsAccessResult> requestAgeSignalsAccess(com.google.android.play.agesignals.AgeSignalsAccessRequest);
+}
+Compiled from "com.google.android.play:age-signals@@0.0.4"
+public abstract class com.google.android.play.agesignals.AgeSignalsResult {
+  public static com.google.android.play.agesignals.AgeSignalsResult$Builder builder();
+  public abstract java.lang.Integer ageLower();
+  public abstract java.lang.Integer ageRangeSource();
+  public abstract java.lang.Integer ageUpper();
+  public abstract java.lang.Integer significantChangeStatus();
+  public abstract java.lang.String installId();
+  public abstract java.util.Date significantChangeApprovalDate();
+  public com.google.android.play.agesignals.AgeSignalsResult();
+  public static com.google.android.play.agesignals.AgeSignalsResult zza(android.os.Bundle);
+}
+Compiled from "com.google.android.play:age-signals@@0.0.4"
+public abstract class com.google.android.play.agesignals.AgeSignalsAccessRequest {
+  public abstract android.app.Activity activity();
+  public static com.google.android.play.agesignals.AgeSignalsAccessRequest$Builder builder();
+  public com.google.android.play.agesignals.AgeSignalsAccessRequest();
+}
+Compiled from "com.google.android.play:age-signals@@0.0.4"
+public interface com.google.android.play.agesignals.model.SignificantChangeStatus extends java.lang.annotation.Annotation {
+  public static final int UNSPECIFIED;
+  public static final int APPROVED;
+  public static final int PENDING;
+  public static final int DECLINED;
+}
+Compiled from "com.google.android.play:age-signals@@0.0.4"
+public interface com.google.android.play.agesignals.model.AgeRangeSource extends java.lang.annotation.Annotation {
+  public static final int UNSPECIFIED;
+  public static final int TIER_A;
+  public static final int TIER_B;
+  public static final int TIER_C;
+  public static final int TIER_D;
+}
+Compiled from "com.google.android.play:age-signals@@0.0.4"
+public interface com.google.android.play.agesignals.model.AgeSignalsStatus extends java.lang.annotation.Annotation {
+  public static final int UNSPECIFIED;
+  public static final int SHARED;
+  public static final int NOT_SHARED;
+  public static final int VERIFICATION_REQUIRED;
+}
+Compiled from "com.google.android.play:age-signals@@0.0.4"
+public class com.google.android.play.agesignals.AgeSignalsException extends com.google.android.gms.common.api.ApiException {
+  public int getErrorCode();
+  public com.google.android.play.agesignals.AgeSignalsException(int);
+  public com.google.android.play.agesignals.AgeSignalsException(com.google.android.gms.common.api.Status);
+}

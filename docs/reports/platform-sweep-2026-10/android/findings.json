@@ -96,17 +96,19 @@
     "id": "PS-STORE-ANDROID-405",
     "workstream": "C",
     "surface": "android",
-    "title": "Android has no Play Age Signals integration for the batch D3 launch design",
-    "criterion": "PLATFORM-SWEEP r1 Part2 D3; Play Age Signals official documentation checked 2026-10-28; Google Play policy pin2026-10-28",
+    "title": "Play Age Signals integration has source proof; release and store verification remain",
+    "criterion": "PLATFORM-SWEEP r1 Part2 D3; Play Age Signals official documentation checked 2026-10-28; Google Play policy pin2026-10-28; Phase3 age-signal-2026-10-29.2 / Google Play Age Signals SDK0.0.4 pinned2026-10-29",
     "severity": "P1",
     "evidence": [
       "Tracked Android Java/Kotlin/Gradle and client JS/JSX search for AgeSignals, age-signals, agesignals and declaredAge found no integration; installed APK exact manager class absent in evidence/store/inventory.json",
       "rora-frontend/src/pages/Register.jsx:157,406,688 and RegisterComplete.jsx:108,149 @ da50a94c3b94b23503f2e62e11d05d59e0f16748 implement declared birthday/server screening without store age-category input",
-      "https://developer.android.com/google/play/age-signals/overview describes signals, significant changes and revoked approvals. Console access: at seal (owner registers); region-specific applicability UNKNOWN (owner supplies); no legal conclusion or runtime test claimed"
+      "https://developer.android.com/google/play/age-signals/overview describes signals, significant changes and revoked approvals. Console access: at seal (owner registers); region-specific applicability UNKNOWN (owner supplies); no legal conclusion or runtime test claimed",
+      "C/I source in containing commit: Play0.0.4 native access/read mapping and shared sign-up/launch reporting; docs/reports/platform-sweep-2026-10/android/round2-age-signals.md and evidence/round2-age-signals/verification.json. Native compile plus5JUnit and49Node tests pass. No real minor, Play sandbox or installed proof.",
+      "Source consumes65d3093d andd188eea6 contracts as fixtures. #1209 server protective-state/order, install correlation, signup durability and timezone persistence corrections remain prerequisites. Final ordinary frontend build stops only at2server-owned legal binding mismatches; no bypass."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Phase3: coordinate native bridge, shared signup and server contract implementing lower-age rule, minor defaults and revoked consent; add significant-change release handling. Test official/mock inputs. Owner supplies Play access/settings and launch scope. Do not guess unavailable-signal semantics.",
+    "proposed_fix": "Source bridge and client reporting implemented; keep open/partial until server #1209 corrections/review, two legal bindings, iOS native read() parity, combined release and sandbox/device proofs. Record significant-change notices and Play console setup in the release checklist; store registration remains owner Round3.",
     "owner_decision_needed": true
   },
   {

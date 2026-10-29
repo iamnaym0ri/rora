@@ -1,4 +1,5 @@
 import { screenBirthday, birthdayScreenMessage } from "./auth/screenBirthday.js";
+import { signupAgeSignal } from '../platform/storeAgeSignals.js';
 import { shownLegalSubmission } from "./legal/currentLegal.js";
 import { createIdempotencyKey } from "../main/utils/createIdempotencyKey.js";
 import InfoLink from "./legal/InfoLink.jsx";
@@ -679,6 +680,7 @@ export default function Register() {
 
       try {
         legalSubmissionKey.current ??= createIdempotencyKey();
+        const storeAge = await signupAgeSignal();
         const response = await axios.post(
           "/rora/main/auth/signup/complete-profile",
           {
@@ -686,6 +688,7 @@ export default function Register() {
             username: String(username || "").trim(),
             name: String(displayName || "").trim() || undefined,
             birthDate,
+            ...storeAge,
             backerKey: String(backerKey || "").trim() || undefined,
             acceptedTerms: legalAccepted,
             acceptedPrivacy: legalAccepted,
