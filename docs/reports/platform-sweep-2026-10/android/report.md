@@ -1,5 +1,9 @@
 # PLATFORM-SWEEP Android — Phase 1 findings report
 
+## Phase 3 revision 2 — Showcase recovery checkpoint
+
+See [round2-showcase-drafts.md](round2-showcase-drafts.md) and [verification](evidence/round2-showcase-drafts/verification.json). Canonical iMac 717 stays **open/partial**: explicit safe draft discard, pre-upload durable intent, late local receipt recovery and acknowledged staged-image removal/replacement are implemented. Unknown uploads, saves and removals remain preserved without resend. The original iPhone upload and server status contract remain unresolved. 24 Node tests and 23 actual-composer browser checks pass; ESLint and legal integrity pass. No build/install or physical claim; prior freeze dependency awaits source incorporation. Own 23 finding states and ledger unchanged. MAIN UI TOUCHED:none. One client-work handoff, not a complete client-source.
+
 ## Phase 3 revision 2 — web response policy checkpoint
 
 See [round2-web-policy.md](round2-web-policy.md) and [verification](evidence/round2-web-policy/verification.json). 400 is partially implemented and stays **open**: enforcing CSP/supporting headers plus an external share-redirect asset. Six focused tests and 20 browser probes pass, along with framing, route-header, form and mocked OAuth checks. The actual server share renderer reproduces a blocked inline redirect; the proposed external script works in a fixture, but server integration and configured-origin confirmation are required before release. No broad script allowance, build bypass or deployment. Existing ordinary build dependency from #1199 remains. Counts unchanged; MAIN UI TOUCHED:none; ledger unchanged. This is client-work, not release-compatible client-source.

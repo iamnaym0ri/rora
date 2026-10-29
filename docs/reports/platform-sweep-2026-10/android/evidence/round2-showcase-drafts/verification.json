@@ -1,0 +1,78 @@
+{
+  "base": "7784376ad48a7d577685c3c618eeaa225a6c3db4",
+  "source": "containing commit",
+  "finding": {
+    "id": "PS-FUNC-IOS-717",
+    "proposedState": "open",
+    "progress": "partial shared-client preservation and safe discard; server reconciliation unavailable"
+  },
+  "unitTests": {
+    "passed": 24,
+    "failed": 0,
+    "newRecoveryTests": 11,
+    "existingOperationTests": 13
+  },
+  "browser": {
+    "passed": 23,
+    "results": [
+      "close/reopen keeps text",
+      "confirmation focuses Keep draft",
+      "Back dismisses confirmation and keeps draft",
+      "text-only discard acknowledges local removal without network",
+      "unrelated row preserved",
+      "legacy unknown prevents discard replacement and publish",
+      "legacy row retained beyond draft TTL",
+      "legacy check is read-only and keeps upload id",
+      "pending controls fit 320px",
+      "lost upload never creates a work",
+      "lost upload durable intent locks discard",
+      "reload/check does not upload again",
+      "lost discard retains receipt and intent",
+      "reload never repeats ambiguous DELETE",
+      "staged draft discards exactly acknowledged resource",
+      "late response retains newer text and never publishes after leaving",
+      "recovered image enables explicit publish",
+      "explicit publish reuses recovered resource",
+      "unknown work save cannot be discarded",
+      "replacement awaits staged image discard",
+      "replacement sends new bytes only after cleanup acknowledgement",
+      "reopened editor locks during replacement discard",
+      "late replacement receipt restores editor without another mutation"
+    ],
+    "mode": "isolated Chromium at 390px and 320px; no real API"
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "legalArtifactIntegrity": "pass",
+  "changedBindings": [],
+  "activationAllowed": false,
+  "vercelDeploymentGuards": false,
+  "socialLedgerSha256": "5319d0a8fb0f2f95e101a37d336aa69e7bce4d326fd480e28473e5b2c7fe9a30",
+  "findingsSha256": "8269b3c06683bdfe29eef4eb70ce1d10b132b383104e817463dc85cc595eb831",
+  "socialLedgerDelta": 0,
+  "phoneAccess": false,
+  "buildInstallDeploy": false,
+  "productionActions": false,
+  "fixtureOnly": true,
+  "physicalEvidence": "none; still required on both phones",
+  "serverSourcesMerged": [],
+  "browserSessionClosed": true,
+  "fixtureServerStopped": true,
+  "skills": [
+    "Playwright CLI"
+  ],
+  "fileHashes": {
+    "rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx": "03664e7ad54ee01376b22c75f8718cb6e678d7bdf5a21afd85df6b13130a2d51",
+    "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js": "a0174d4cb6cfb9cd2516115ff21bf49c43b3b01f75dc9ea48cce6ce481ed136f",
+    "rora-frontend/src/blocks/features/showcase/showcaseDraftRecovery.js": "02884b6b90821b4a66552b67366b9df6deee09ac3fe1db98499b1ee543385fb0",
+    "rora-frontend/tests/showcase-draft-recovery.test.mjs": "d6c42ff4b9efc28201a1367e277da19d588429520a6b50c841f755c4893e7c0f"
+  },
+  "inputHashes": {
+    "round2-web-policy.md": "a65ca581d49cc19e40d54cafcf665380f7cac65d1a053c5a1fd1eca2605eb3f4",
+    "context.md": "a696fab293b13a8bced8c43867347e0e0950362540def2d7e5516030ada0cb37",
+    "findings.json": "8269b3c06683bdfe29eef4eb70ce1d10b132b383104e817463dc85cc595eb831",
+    "verification.json": "fd8da02b72e9ce2b64eb4bd0c595afad655a0e2f17cd3f869cc21f6d898f6fa5"
+  }
+}
