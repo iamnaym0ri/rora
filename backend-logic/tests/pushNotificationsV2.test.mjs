@@ -456,6 +456,7 @@ function dispatchHarness({
         isPushStoreMissing: () => false,
       },
       authority: {
+        ageStatus: async () => ({ minorMode: false }),
         checkCurrentEvent: async () => ({ ok: true }),
         getSettingsRow: async () => ({ settings: { notifications: { push: { enabled: true } } } }),
       },

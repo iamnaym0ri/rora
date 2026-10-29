@@ -620,7 +620,8 @@
     "status": "open",
     "supersedes": [],
     "proposed_fix": "Phase 3 build (server + android + imac): read the store signal at sign-up, take the lower of signal and birthday, refuse under 16, minor defaults for 16-17, restrict on revocation, notify the stores before significant changes",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": "Round 2 (server source, phase3-round2.md §9-§11): contract, migration 07 (account_age_signals), POST /account/age-signal (lowest-age rule), ageSignal at both sign-up completions (under 16 rejected like an under-16 birthday, sticky). With it, 903 (owner 16-8, quiet hours): push_installations.time_zone, timeZone on registration, dispatch suppresses minor_quiet_hours for non-adult accounts (unknown zone quiet; unreadable age retries). Remaining: the restricted state across the product, store revocation endpoints (O-15), both clients; SB 976 school window UNVERIFIED. Stays open."
   },
   {
     "id": "PS-SEC-API-032",

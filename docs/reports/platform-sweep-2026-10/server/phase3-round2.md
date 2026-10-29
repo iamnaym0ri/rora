@@ -468,3 +468,53 @@ Published as **server-work**: server-source `bd51af75` is under the iMac's revie
 - **After applying:** the catalog shows RLS, the grants, the 3 named CHECKs and the column.
 - **D-066:** read `SELECT count(*) FROM account_age_signals` as `service_role`.
 - **Live purge guard:** `purge_account_database_v2`'s manifest guard reports 0 unclassified foreign keys (the `tests/verseB6S2AccountPurgePgProof.mjs` pattern).
+
+## 11. §9.3, second part (a): quiet hours at dispatch, the age signal at sign-up (903, 031)
+
+Published as **server-work**. Server-source `bd51af75` is still under the iMac's review, so this joins the next server-source.
+
+| Part | What |
+|---|---|
+| 903 at dispatch | `pushDispatchService.evaluateEligibility` reads the account's effective age status (`readEffectiveAgeStatus`, the lowest-age rule) after the account and category switches.<br>- **Not adult** (16-17, unknown, refused, so anything with `minorMode !== false`): `quietHoursActive` runs on the installation's `time_zone`; quiet answers `{ suppress: true, reason: "minor_quiet_hours" }`.<br>- **Unknown zone** (NULL or invalid): quiet.<br>- **Age status unreadable:** `{ retry: true, reason: "age_status_unavailable" }`, never a speculative send (the module's existing rule for mutable facts).<br>- Only the push alert is suppressed; the in-app notification row is untouched (contract `effect`). Adults are unaffected. |
+| Installation reads | `time_zone` is an optional column in `withBindingColumns` with the same missing-column fallback as `session_ref`: before migration 07 the zone reads as unknown, which only ever suppresses a minor's push. |
+| Before migration 07 | `readEffectiveAgeStatus` reads a missing `account_age_signals` (42P01 / PGRST205 naming that table) as **no signals**: none can have been stored, so the birthday alone decides. Without this, deploying the code before 07 would have made every push retry. Any other signal read failure stays 503 / retry. The release order still applies 07 first. |
+| 031 at sign-up | `ageSignal` (the contract's `storeAgeSignalSchema`, optional) on `POST /auth/signup/complete-profile` and `/auth/oauth/complete-profile` (the OAuth schema is the same object).<br>- **Under 16 by the signal** (a lower bound under 16, or Apple's upper-only bottom range): `assertSignupEligibility` records a **rejected** decision (sticky for the session, no birthday hash) and answers **403 `eligibility_review_required`**, exactly like an under-16 birthday. Nothing is written: no user, no reservation, no signal.<br>- **Otherwise** (16-17, adult, declined, unavailable, error): the account is created as today, and the signal is stored for it (`recordAgeSignal`) so the lowest-age rule applies from the first request. A failed store is logged (`code` only) and not fatal: the app re-sends at launch (`POST /account/age-signal`).<br>- A malformed signal is 400 `validation_error` from the existing `validate` middleware. |
+
+**Proof (fixtures; mock signals only, never a real minor):**
+- `node --test tests/pushDispatch.test.mjs`: **32/32**. The new 903 cases:
+  - 05:00 Los Angeles: a minor is suppressed `minor_quiet_hours`, an adult is accepted;
+  - 21:00 Tokyo: a minor is accepted;
+  - a NULL zone is suppressed;
+  - an unknown age band in the New York school window is suppressed;
+  - an age status that throws retries `age_status_unavailable`.
+- The other push harnesses inject `ageStatus` and still pass:
+  - `pushNotificationsV2.test.mjs` **38/38**;
+  - `pushNotificationsV2.pgproof.mjs` **16/16**;
+  - `pushAccountReplacement.pgproof.mjs` **20/20** (`--experimental-test-module-mocks`).
+- `npx vitest run tests/signupBirthday.test.mjs`: **15/15**, 7 new. Both providers:
+  - an under-16 signal (upper-only and 13-15) refuses an adult birthday with 403, records the sticky rejection, and writes no user and no signal;
+  - 16-17, declined and unavailable signals create the account and are stored for it;
+  - no signal stores nothing;
+  - a failed store keeps the account (201) and logs only the code.
+
+  The schema accepts the contract's signal and rejects four malformed ones.
+- `tests/ageSignalService.test.mjs`: **8/8**. The new case: a missing table (PGRST205, 42P01) means the birthday decides; a timeout or another table's error stays 503.
+- **Whole suite:** 3097 pass, the same 7 inherited failures (essentialScheduler 1, privacyResponse 1, privilegeStress 2, runtimeControlsRealtime 2, verseB6CommandPanelOps 1).
+- **Bindings:** `signupCompleteProfileSchema.js`, `authOnboardingService.js` and `signupEligibilityService.js` are refreshed. `checkLegalRelease` reports no backend mismatch; `activationAllowed=false`.
+
+**For the clients (android, iMac):**
+- send the signal as `ageSignal` in the completion body when the bridge has one;
+- handle 403 `eligibility_review_required` there as they already do for an under-16 birthday;
+- send `timeZone` (IANA) on push registration.
+
+Contracts updated: `contracts/age-signal-contract.json` (`status`, `endpoints.signUp`) and `contracts/quiet-hours-contract.json` (`status`).
+
+**Limits:**
+- Dispatch reads the age status per delivery (2 reads). That is acceptable at current volume; a cache would have to expire on a new signal.
+- The `restricted` state (revoked consent, a store under-16 after sign-up) is answered by the endpoint but not yet enforced across the product. That is part 2b.
+- Store revocation notifications: console facts UNKNOWN (O-15).
+- The SB 976 school window is still marked UNVERIFIED (§9).
+
+**Next (§9.3, part 2b):**
+- bind `restricted` in the product: refused or revoked accounts held like an under-16 birthday through the existing hold path;
+- the revocation endpoints, once O-15 supplies the console facts.

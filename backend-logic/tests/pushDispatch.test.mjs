@@ -65,6 +65,7 @@ function harness({
   sendResult = { accepted: true, uncertain: false, messageId: "m1", failureClass: null, code: null, retryAfterSeconds: null, providerTimestampMs: null },
   providerReady = true,
   namespace = "com.rorasocial.trial",
+  ageStatus = { minorMode: false },
 } = {}) {
   const calls = { suppressed: [], failed: [], completed: [], disabled: [], sent: [], enqueued: [] };
   return {
@@ -99,6 +100,8 @@ function harness({
         isPushStoreMissing: () => false,
       },
       authority: {
+        // PS-AGE-API-903: an adult recipient unless a test says otherwise.
+        ageStatus: async () => { if (ageStatus instanceof Error) throw ageStatus; return ageStatus; },
         checkCurrentEvent: async (currentEvent) => {
           if (currentEvent.event_type === "verse_removed") return { ok: true };
           if (!versePreference.allowed) return { suppress: true, reason: versePreference.reason || 'verse_muted' };
@@ -441,4 +444,29 @@ test("one exploding delivery neither abandons the batch nor holds its lease", as
     h.calls.failed.some((call) => call.code === "worker_exception"),
     "the failed row must be released rather than left holding a lease until it lapses",
   );
+});
+
+// ─── PS-AGE-API-903 (owner 16-8): minor push quiet hours ─────────────────────
+// The harness clock is 2026-09-23T12:00:00Z, a Wednesday in September.
+test("903: a minor's push in quiet hours is suppressed (minor_quiet_hours); the same moment for an adult is sent", async () => {
+  const quietZone = "America/Los_Angeles"; // 05:00 local: overnight
+  const minor = harness({ ageStatus: { minorMode: true }, installationRow: { ...installation(), time_zone: quietZone } });
+  const suppressed = await sendOne(delivery(), minor.deps);
+  assert.deepEqual(suppressed, { outcome: "suppressed", reason: "minor_quiet_hours" });
+  assert.equal(minor.calls.sent.length, 0);
+  const adult = harness({ ageStatus: { minorMode: false }, installationRow: { ...installation(), time_zone: quietZone } });
+  assert.equal((await sendOne(delivery(), adult.deps)).outcome, "accepted");
+});
+
+test("903: a minor outside quiet hours is sent; an unknown zone is quiet; an unreadable age status retries, never sends", async () => {
+  const awake = harness({ ageStatus: { minorMode: true }, installationRow: { ...installation(), time_zone: "Asia/Tokyo" } }); // 21:00 Wednesday
+  assert.equal((await sendOne(delivery(), awake.deps)).outcome, "accepted");
+  const unknownZone = harness({ ageStatus: { minorMode: true }, installationRow: { ...installation(), time_zone: null } });
+  assert.deepEqual(await sendOne(delivery(), unknownZone.deps), { outcome: "suppressed", reason: "minor_quiet_hours" });
+  const unknownAge = harness({ ageStatus: { band: "unknown", minorMode: true }, installationRow: { ...installation(), time_zone: "America/New_York" } }); // 08:00 school
+  assert.equal((await sendOne(delivery(), unknownAge.deps)).reason, "minor_quiet_hours");
+  const down = harness({ ageStatus: new Error("db down"), installationRow: { ...installation(), time_zone: "Asia/Tokyo" } });
+  const result = await evaluateEligibility({ delivery: delivery(), installation: { ...installation(), time_zone: "Asia/Tokyo" }, event: event() }, down.deps);
+  assert.deepEqual(result, { retry: true, reason: "age_status_unavailable" });
+  assert.equal(down.calls.sent.length, 0);
 });

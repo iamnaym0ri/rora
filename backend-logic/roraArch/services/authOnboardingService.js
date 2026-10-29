@@ -44,6 +44,7 @@ import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 import { validateBirthDate } from "../contracts/birthdayPolicy.js";
+import { recordAgeSignal } from "./accountAgeSignalService.js";
 import { VERIFICATION_CODE_TTL_MS, generateVerificationCode, verificationCodeDigest, verificationCodeMatches } from "../contracts/verificationCode.js";
 import { notifyPrivilegedChange } from "../../moderationArch/privilege/privStreamNotify.js";
 import { PRIV_TOPIC } from "../../moderationArch/privilege/privStreamContract.js";
@@ -597,6 +598,18 @@ export async function signupVerifyEmail(req, res) {
 }
 
 /**
+ * PS-AGE-API-031: a store age signal shared at sign-up is stored once the
+ * account exists (an under-16 signal never gets here: assertSignupEligibility
+ * rejects it like an under-16 birthday). A failed store is not fatal: the app
+ * re-sends its signal at launch (POST /account/age-signal).
+ */
+async function storeSignupAgeSignal(userId, ageSignal, context) {
+  if (!ageSignal) return;
+  try { await recordAgeSignal({ userId, signal: ageSignal }); }
+  catch (err) { logger.warn({ code: err?.code, context }, "Sign-up age signal not stored; the app re-sends it at launch"); }
+}
+
+/**
  * POST /rora/main/auth/signup/complete-profile
  * Body: { signupToken, username, name?, birthDate, acceptedTerms, acceptedPrivacy }
  */
@@ -735,6 +748,8 @@ export async function signupCompleteProfile(req, res) {
         );
       }
     }
+
+    await storeSignupAgeSignal(sessionUser.id, req.body.ageSignal, "authOnboarding.signupCompleteProfile.ageSignal");
 
     let legalPending = false;
     try {
@@ -1230,6 +1245,8 @@ export async function oauthCompleteProfile(req, res) {
         );
       }
     }
+
+    await storeSignupAgeSignal(sessionUser.id, req.body.ageSignal, "authOnboarding.oauthCompleteProfile.ageSignal");
 
     let legalPending = false;
     try {

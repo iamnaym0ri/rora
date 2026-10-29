@@ -11,6 +11,12 @@ const SIGNAL_COLUMNS = "platform,source,status,lower_bound,upper_bound,provenanc
 
 function fail(status, code, message) { return Object.assign(new Error(message), { status, code }); }
 
+// Before migration 07 the table is absent, so no signal can have been stored:
+// the birthday alone decides. Any other read failure stays a 503.
+function signalTableMissing(error) {
+  return ["42P01", "PGRST205"].includes(String(error?.code || "")) && String(error?.message || "").includes("account_age_signals");
+}
+
 export function signalFromRow(row) {
   return { platform: row.platform, source: row.source, status: row.status, lowerBound: row.lower_bound, upperBound: row.upper_bound,
     provenance: row.provenance, consentStatus: row.consent_status, observedAt: row.observed_at };
@@ -21,7 +27,7 @@ export async function readEffectiveAgeStatus(userId, { db = supabase, now = new 
     db.from("rora").select(AGE_STATUS_COLUMNS).eq("id", userId).maybeSingle(),
     db.from("account_age_signals").select(SIGNAL_COLUMNS).eq("user_id", userId),
   ]);
-  if (accountError || signalError) throw fail(503, "age_status_unavailable", "Age status is unavailable");
+  if (accountError || (signalError && !signalTableMissing(signalError))) throw fail(503, "age_status_unavailable", "Age status is unavailable");
   if (!account) throw fail(404, "account_not_found", "Account not found");
   return effectiveAgeStatus({ birthdayStatus: readAgeStatus(account, now), signals: (rows || []).map(signalFromRow) });
 }

@@ -1,7 +1,7 @@
 {
   "contract": "PS-AGE-API-031 store age signal (owner 16-1, 16-2, 16-3; 29 Oct). Server rules: backend-logic/roraArch/contracts/storeAgeSignal.js. Mock or sandbox signals only; never a real minor account.",
   "version": "age-signal-2026-10-29.1",
-  "status": "CONTRACT published; the storing endpoint, the sign-up integration and the store revocation notifications follow in the next server-source (listed under next).",
+  "status": "CONTRACT published. In source (server-work, joining the next server-source): the storing endpoint (migration 07) and the sign-up integration (an under-16 signal is rejected by the eligibility gate like an under-16 birthday, 403 eligibility_review_required; other signals are stored once the account exists). Store revocation notifications remain (console facts UNKNOWN, O-15).",
   "signal": {
     "platform": "ios | android",
     "source": "apple_declared_age_range (ios) | google_play_age_signals (android)",
@@ -24,8 +24,8 @@
     "consentStatus revoked restricts the account until resolved (16-3). A client report can only restrict, never lift a restriction."
   ],
   "endpoints": {
-    "launch": "POST /rora/main/account/age-signal (signed in; on every launch where the bridge returns a result). Body: one signal. NEXT SERVER-SOURCE.",
-    "signUp": "the same signal object as ageSignal in POST /rora/main/auth/signup/complete-profile and /auth/oauth/complete-profile. NEXT SERVER-SOURCE.",
+    "launch": "POST /rora/main/account/age-signal (signed in; on every launch where the bridge returns a result). Body: one signal.",
+    "signUp": "the same signal object as optional ageSignal in POST /rora/main/auth/signup/complete-profile and /auth/oauth/complete-profile. Under 16 by the signal: 403 eligibility_review_required (the same response and sticky rejection as an under-16 birthday). Otherwise 201 as today, and the signal is stored for the new account.",
     "revocation": "Apple App Store Server Notifications and Google's equivalent to a server endpoint: payload facts UNKNOWN (owner supplies the console configuration, O-15)."
   },
   "response": { "ageStatus": { "band": "under_16 | 16_17 | adult | unknown", "minorMode": "boolean", "restricted": "boolean", "refused": "boolean", "consentRevoked": "boolean" } },

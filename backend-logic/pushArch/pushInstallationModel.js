@@ -443,10 +443,14 @@ let confirmationMissingUntil = 0;
  * schema) the row comes back without the field, which callers read as
  * "unknown" (`session_ref`) or "confirmed" (`binding_confirmed_at`).
  */
+let timeZoneMissingUntil = 0;
 async function withBindingColumns(read, now = Date.now()) {
   const optional = [];
   if (sessionRefMissingUntil <= now) optional.push("session_ref");
   if (confirmationMissingUntil <= now) optional.push("binding_confirmed_at");
+  // PS-AGE-API-903 (migration 07). Before 07 is applied the column is absent:
+  // the zone reads as unknown, which only ever suppresses a minor's push.
+  if (timeZoneMissingUntil <= now) optional.push("time_zone");
   for (;;) {
     const result = await read([SAFE_COLUMNS, ...optional].join(", "));
     if (!result.error) return result;
@@ -456,6 +460,9 @@ async function withBindingColumns(read, now = Date.now()) {
     } else if (optional.includes("session_ref") && isSessionRefMissing(result.error)) {
       sessionRefMissingUntil = now + 60_000;
       optional.splice(optional.indexOf("session_ref"), 1);
+    } else if (optional.includes("time_zone") && isColumnMissing(result.error, "time_zone")) {
+      timeZoneMissingUntil = now + 60_000;
+      optional.splice(optional.indexOf("time_zone"), 1);
     } else {
       return result;
     }

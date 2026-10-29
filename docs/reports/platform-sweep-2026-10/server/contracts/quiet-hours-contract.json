@@ -1,7 +1,7 @@
 {
   "contract": "PS-AGE-API-903 push quiet hours for 16-17 accounts (owner 16-8, 29 Oct). Server rules: backend-logic/roraArch/contracts/minorQuietHours.js.",
   "version": "minor-quiet-hours-2026-10-29.1",
-  "status": "CONTRACT published; the timeZone field on push registration and dispatch enforcement follow in the next server-source.",
+  "status": "CONTRACT published. In source (server-work, joining the next server-source): timeZone on push registration and dispatch enforcement (suppress reason minor_quiet_hours for every account whose effective age status is not adult; an unreadable age status retries, never sends).",
   "client": {
     "timeZone": "IANA zone name from the device (e.g. America/Los_Angeles), sent as timeZone on POST /rora/main/push/installations at every registration and app launch. NEXT SERVER-SOURCE accepts and stores it per installation.",
     "noClientSuppression": "Clients do not suppress pushes themselves: the server decides before dispatch. A notification extension is not the policy boundary."

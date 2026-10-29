@@ -427,7 +427,7 @@ async function queue(userId, installationId) {
 async function verdict(delivery) {
   const installation = await installationModel.findByInstallationId(delivery.installation_id);
   const event = { id: "1", user_id: delivery.user_id, event_type: "direct_message_received", status: "unread" };
-  const deps = { ...dispatch.defaultDeps, authority: { getSettingsRow: async () => PUSH_ON, checkCurrentEvent: async () => ({ ok: true }) }, now: () => Date.now() };
+  const deps = { ...dispatch.defaultDeps, authority: { getSettingsRow: async () => PUSH_ON, checkCurrentEvent: async () => ({ ok: true }), ageStatus: async () => ({ minorMode: false }) }, now: () => Date.now() };
   const v = await dispatch.evaluateEligibility({ delivery, installation, event }, deps);
   return v.ok ? "sendable" : `${v.suppress ? "suppressed" : "retry"}:${v.reason}`;
 }

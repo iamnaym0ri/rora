@@ -11,7 +11,7 @@ import { storeAgeSignalSchema } from "../roraArch/contracts/storeAgeSignal.js";
 import { pushRegisterSchema } from "../roraArch/schemas/pushSchemas.js";
 import { flattenManifest } from "../roraArch/contracts/accountDeletion.js";
 
-function fakeDb({ account = { birth_date: "1990-01-01" }, failUpsert = false } = {}) {
+function fakeDb({ account = { birth_date: "1990-01-01" }, failUpsert = false, signalReadError = null } = {}) {
   const state = { signals: [], updates: [] };
   return {
     state,
@@ -29,6 +29,7 @@ function fakeDb({ account = { birth_date: "1990-01-01" }, failUpsert = false } =
         },
         update: (patch) => { state.updates.push({ table, patch, filters }); return q; },
         then: (resolve, reject) => {
+          if (table === "account_age_signals" && signalReadError) return Promise.resolve({ data: null, error: signalReadError }).then(resolve, reject);
           if (table === "account_age_signals") return Promise.resolve({ data: state.signals.filter((s) => filters.every(([c, v]) => s[c] === v)), error: null }).then(resolve, reject);
           return Promise.resolve({ data: null, error: null }).then(resolve, reject);
         },
@@ -62,6 +63,14 @@ describe("POST /account/age-signal service", () => {
   test("a failed write is 503 and nothing is claimed; an unknown account is 404", async () => {
     await expect(recordAgeSignal({ userId: 34, signal: sig() }, { db: fakeDb({ failUpsert: true }), now: NOW })).rejects.toMatchObject({ status: 503, code: "age_signal_unavailable" });
     await expect(readEffectiveAgeStatus(35, { db: fakeDb({ account: null }), now: NOW })).rejects.toMatchObject({ status: 404 });
+  });
+  test("before migration 07 (no signal table) the birthday alone decides; any other signal read failure is 503", async () => {
+    const missing = { code: "PGRST205", message: "Could not find the table 'public.account_age_signals' in the schema cache" };
+    expect(await readEffectiveAgeStatus(36, { db: fakeDb({ signalReadError: missing }), now: NOW })).toMatchObject({ band: "adult", minorMode: false });
+    expect(await readEffectiveAgeStatus(36, { db: fakeDb({ account: { birth_date: "2009-06-01" }, signalReadError: { code: "42P01", message: 'relation "account_age_signals" does not exist' } }), now: NOW })).toMatchObject({ band: "16_17", minorMode: true });
+    for (const error of [{ code: "57014", message: "canceling statement due to statement timeout" }, { code: "PGRST205", message: "Could not find the table 'public.other_table'" }]) {
+      await expect(readEffectiveAgeStatus(36, { db: fakeDb({ signalReadError: error }), now: NOW })).rejects.toMatchObject({ status: 503, code: "age_status_unavailable" });
+    }
   });
   test("the purge manifest classifies the new foreign key (purge guard: unclassified_account_reference otherwise)", () => {
     expect(flattenManifest().some((e) => e.table === "account_age_signals" && e.column === "user_id" && e.disposition === "purge")).toBe(true);
