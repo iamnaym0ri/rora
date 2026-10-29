@@ -1,3 +1,4 @@
+import { textScreeningOutcome } from './textScreeningOutcome.js';
 export const ACTION_MAX_AGE = 86400_000;
 export const ACTION_MAX_ATTEMPTS = 6;
 // Answers to the very first POST of an operation that prove the server stored
@@ -126,7 +127,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         const serverDefinite = error?.response?.data?.definite === true
           && (error?.response?.data?.operation?.state === 'not_committed' || error?.response?.data?.code === 'operation_cancelled');
         const definite = serverDefinite || (allowFirstRefusal && firstPost
-          && DEFINITE_REFUSALS.includes(error?.response?.status));
+          && (DEFINITE_REFUSALS.includes(error?.response?.status) || Boolean(textScreeningOutcome(error))));
         const message = committed ? 'This submission committed, but its content is no longer accessible.'
           : error?.code === 'attachment_reselect' ? error.message
           : definite ? (error?.response?.data?.message || error?.response?.data?.error || 'The server refused this submission. Your draft is preserved.')

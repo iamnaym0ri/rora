@@ -20,6 +20,7 @@ const sections = [
     title: "Remove an intimate image shared without consent",
     body: <>
         <p>If an intimate photo or video depicts you and was shared without your consent, you or your authorized representative can request its removal. This includes digitally altered or AI-generated imagery. You do not need a Rora account or ownership of the copyright.</p>
+        <p>Use the <InfoLink to="/takedown-request">intimate image removal form</InfoLink> to receive a request reference, or contact us by email below.</p>
         <p>Email <a href={`mailto:${email}?subject=Intimate%20image%20removal%20request`}>{email}</a> with the subject “Intimate image removal request” and include:</p>
         <ul>
           <li>Your electronic or physical signature. Typing your name as your signature is acceptable.</li>

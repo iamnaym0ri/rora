@@ -1,0 +1,37 @@
+{
+  "serverSource": "fa6070fd54abb53035a4897f15cab73fd41d68a0",
+  "owner": "server",
+  "activationAllowed": false,
+  "sourceBindings": [
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "previousSha256": "4becace7b7f84d86b8b0c45915ec1af1f151d7e32c1b36c9f4ad72ddc4d3464c",
+      "requiredSha256": "08f2371f006ddb80a9cdce590221e587527128298c25e2079e96bfaed2eed2a1"
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "previousSha256": "69e695f33af48ac21b28df8e1bf4f1a7daed3f7eddf49ac2267efa799b392b2b",
+      "requiredSha256": "d8b29063778fda2e38eff312a3b6d1d2ea1bfe53f94b4ebaad128083c5bfa24c"
+    },
+    {
+      "path": "rora-frontend/src/pages/Contact.jsx",
+      "previousSha256": "a19b70a7c732e13ed6d5d8cfb9acf11f6a57327bd6d30f8b98bfa609437491b5",
+      "requiredSha256": "ea45a65e09f256fe6e6c7e7ea2a2bd796bb91afb2b011ed68a8b517b4423b6e0"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+      "previousSha256": "d96b5b67f509d8e34eefa77847591d51df0be2987430d7003d53f6afdc9a4ff8",
+      "requiredSha256": "f721df7d907890fac4ea6bf3c8c706283525848573fce45b4f8ff73bda376d70"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+      "previousSha256": "84431c9a3e36033c01cf51c53c55bdc9e346a6a88371a202d9e54f357a4b0c3d",
+      "requiredSha256": "253807010749aaadf672f9f03668013854965cd1f1d559645dfe6662039fee10"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/infoNavigation.js",
+      "previousSha256": "fe7162f4c3da0340fed89b0b71c0c3a719352c9a07b5b17f2a57a76b94ce978a",
+      "requiredSha256": "822bf21e8d0d1002ef70f31a46f513353f99f86f032be23ff252337cfb853152"
+    }
+  ]
+}

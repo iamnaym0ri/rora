@@ -22,6 +22,7 @@ import DeleteAccount from './pages/DeleteAccount.jsx';
 import ChildSafety from './pages/ChildSafety.jsx';
 import CommunityGuidelines from './pages/CommunityGuidelines.jsx';
 import InfoRouteHost from './pages/legal/InfoRouteHost.jsx';
+import TakedownRequest from './pages/TakedownRequest.jsx';
 import LegalHistory from './pages/legal/LegalHistory.jsx';
 import UpcomingPolicy from './pages/legal/UpcomingPolicy.jsx';
 import Appeal from './pages/Appeal.jsx';
@@ -100,6 +101,7 @@ createRoot(document.getElementById('root')).render(
                 publish. Behind auth they would satisfy neither. */}
             <Route path='/delete-account' element={<DeleteAccount />} />
             <Route path='/child-safety' element={<ChildSafety />} />
+            <Route path='/takedown-request' element={<TakedownRequest />} />
             <Route path='/community-guidelines' element={<CommunityGuidelines />} />
             <Route path='/legal/history' element={<LegalHistory />} />
             {/* The service-change notice links straight here, so it has to answer

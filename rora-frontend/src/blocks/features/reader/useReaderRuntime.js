@@ -3,6 +3,7 @@ import useRecipePanelReturn from '../../../commands/useRecipePanelReturn.js';
 import useDismissLayer from '../../../platform/useDismissLayer.js';
 import { useContext } from 'react';
 import { readerCreateFailure } from './readerCreateFailure.js';
+import { createReaderWork } from './readerCreateRequest.js';
 import { AuthContext } from '../../../authContext.js';
 import { recoveryStore, recoveryOwner } from '../../../platform/browserRecovery.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -620,12 +621,8 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
             setDraftError("This device could not preserve the publication request. Nothing was sent. Keep this editor open.");
             return;
           }
-          const form = new FormData();
-          form.append("meta", JSON.stringify(meta));
           createSent = true;
-          const response = await axios.post("/verses/aesthetic/posts/create", form, {
-            headers: { "Content-Type": "multipart/form-data" },
-          });
+          const response = await createReaderWork(axios, meta);
           // A new work held for review is not "published" (8B server checkpoint S).
           accepted = response.data?.review?.status === "unknown"
             ? { outcome: "review_unknown", notice: "Work published. Its current review status could not be checked." }

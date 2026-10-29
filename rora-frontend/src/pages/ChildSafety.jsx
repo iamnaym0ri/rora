@@ -82,6 +82,7 @@ const sections = [
       </ul>
       <p><strong>Do not download, forward, screenshot or email the material itself.</strong> Give us its location on Rora — a post, message or Verse link — and what concerns you. Sending it to us spreads it further and can be an offence in itself.</p>
       <p>If a child is in immediate danger, contact your local emergency services first. Rora is not an emergency response service.</p>
+      <p>For intimate imagery shared without your consent, you or your authorized representative can use the <InfoLink to="/takedown-request">intimate image removal form</InfoLink> without an account. Do not attach the imagery.</p>
       <p>In the United States you can also report directly to the National Center for Missing &amp; Exploited Children at <a href="https://report.cybertip.org" target="_blank" rel="noreferrer noopener">report.cybertip.org <ArrowUpRight size={19} aria-hidden="true" /></a>. Reporting to Rora does not replace, delay or prevent that.</p>
     </>,
   },

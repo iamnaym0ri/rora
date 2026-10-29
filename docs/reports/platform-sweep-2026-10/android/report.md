@@ -1,6 +1,10 @@
 # PLATFORM-SWEEP Android — Phase 1 findings report
 
-## Phase 3 revision 2 — public-document checkpoint
+## Phase 3 revision 2 — safety form and refusal checkpoint
+
+See [round2-safety-forms.md](round2-safety-forms.md). Server fa6070fd consumed; prior030 build passes at merge ae6672cf9. New012 anonymous form,011 shared refusal/draft handling, and406 request identity have source/fixture proof (21+3tests and local browser).406 is fixed-unverified; totals16open/6fixed-unverified/1verified. Current build stops on six new server-owned bindings; no phone/live closure. PS-3.04/3.05/3.07 in_progress. MAIN UI TOUCHED: approved public form/links/exemption and refusal notice/guidelines link. Ledger unchanged. Context contains the current resume point.
+
+## Earlier Phase 3 revision 2 — public-document checkpoint
 
 Owner fix-plan #1146 authorizes Part4. See [round2-public-documents.md](round2-public-documents.md). PS-SAFE-WEB-030 has source/fixture implementation: public guidelines plus21 static legal/safety readers;3/3 focused tests, isolated no-JS/JS web checks and protected-gate/return checks pass. PS-3.07 in_progress. Ordinary artifact build correctly refuses seven stale server-owned legal bindings; exact refresh request is in evidence/round2-public-documents/binding-request.json. No build/install/live/physical pass, no duplicate finding, no social delta. Existing23 own finding states carry. This checkpoint is progress pending binding/build/review, not client-source. Part4 supersedes the old L1 and store timing below: L1 releases first now; store registration is Round3. MAIN UI TOUCHED: authorized public guidelines, legal-footer safety links, document routing/return and exact public exemptions from account gates.
 

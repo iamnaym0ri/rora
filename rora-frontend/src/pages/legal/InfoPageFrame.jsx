@@ -51,6 +51,7 @@ export default function InfoPageFrame({ title, updated, policyKey, children, doc
       <nav className="info-safety-links" aria-label="Safety and community">
         <InfoLink to="/community-guidelines">Community guidelines</InfoLink>
         <InfoLink to="/child-safety">Child safety standards</InfoLink>
+        <InfoLink to="/takedown-request">Request intimate image removal</InfoLink>
       </nav>
       <button type="button" className="info-back info-footer-back" aria-label="Return to previous page" onClick={back}><ArrowLeft size={17} aria-hidden="true" /> Back</button>
       {user && policyKey && <div className="info-consent">

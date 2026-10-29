@@ -117,9 +117,10 @@
       "rora-frontend/src/blocks/features/reader/useReaderRuntime.js:608,626 @ b6ef9e66f56bad5f187dd1aa1c914194a20024ae supplies meta.idempotencyKey but only Content-Type in headers. src/axios.jsx:171 adds a different generated Idempotency-Key for FormData",
       "backend-logic/verseArch/recipes/readerCreateReplay.js:52 and verseService.js:13874 reject differing header/metadata keys before create. Replay blob bbe9687e329a4a1388da748a8fc59af9bcb41869 equals named live-base76f721a6. readerRuntimeModel.js:33 maps the observed copy to READER_IDEMPOTENCY_KEY_INVALID",
       "evidence/flows/reader-key-reproduction.json: extracted interceptor/function reproduction rejects mismatched keys before mocked operation boundary; matching-key control accepted (2/2). No network or DB. Real response body not captured; source/fixture attribution is distinguished from native observation",
-      "Own draft cancelled/discarded; four original drafts/zero actions and exact journal hash restored. No post ID received, no resend; no creation/edit/delete success claimed"
+      "Own draft cancelled/discarded; four original drafts/zero actions and exact journal hash restored. No post ID received, no resend; no creation/edit/delete success claimed",
+      "SOURCE/FIXTURE: Round2 readerCreateRequest.js sends the durable meta.idempotencyKey as Idempotency-Key; useReaderRuntime.js calls it only after the existing journal flush. Actual shared axios + browser mock transport proves equality and unchanged caption; evidence/round2-safety-forms/verification.json in containing commit. No phone create/edit/delete or live closure yet."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "LG-R-recipe-01"
     ],

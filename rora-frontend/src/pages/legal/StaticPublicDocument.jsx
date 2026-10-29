@@ -20,6 +20,6 @@ export default function StaticPublicDocument({ title, updated, sections, documen
     {sections.map(section => <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`}>
       <h2 id={`${section.id}-title`}>{section.title}</h2>{section.body}
     </section>)}
-    <footer><a href="/contact">Contact and reporting</a> · <a href="/community-guidelines">Community guidelines</a> · <a href="/child-safety">Child safety standards</a></footer>
+    <footer><a href="/contact">Contact and reporting</a> · <a href="/community-guidelines">Community guidelines</a> · <a href="/child-safety">Child safety standards</a> · <a href="/takedown-request">Request intimate image removal</a></footer>
   </main>;
 }

@@ -1,4 +1,7 @@
 import { ownsShowcaseOutcome, ownsVerseDesignOutcome } from './platform/verseRequestOutcome.js';
+import { ownsTakedownOutcome } from './pages/legal/takedownSubmission.js';
+import { textScreeningOutcome } from './platform/textScreeningOutcome.js';
+import { showTextScreeningNotice } from './platform/textScreeningNotice.jsx';
 import { Capacitor } from '@capacitor/core';
 import axios from "axios";
 import toast from 'react-hot-toast';
@@ -163,7 +166,7 @@ axios.interceptors.request.use(async (config) => {
     // Native Showcase owns its inline read/recovery outcome. Opt-in is only
     // used by that runtime/editor; Main's shared renderers never set this flag.
     const localShowcaseOutcome = ownsShowcaseOutcome(config, path) || ownsVerseDesignOutcome(config, path);
-    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome,
+    config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome || ownsTakedownOutcome(config, path),
         returnFocus: captureServiceReturnFocus(),
         query: JSON.stringify(config.params || {}) + new URL(config.url || '/', config.baseURL || window.location.origin).search,
         operationKey: config.headers?.get?.('Idempotency-Key') || config.headers?.['Idempotency-Key'] || null });
@@ -241,6 +244,13 @@ axios.interceptors.response.use(
             if(typeof window.onSessionTimeout == "function"){
                 window.onSessionTimeout();
             }
+        }
+        const screening = textScreeningOutcome(err);
+        if (screening) {
+            err.message = screening.message;
+            err.response.data = { ...err.response.data, message: screening.message, error: screening.message };
+            showTextScreeningNotice(screening);
+            return Promise.reject(err);
         }
         await reportServiceFailure(err);
         // After classifying it: in the app, a server-side failure carries no
