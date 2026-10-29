@@ -17,9 +17,14 @@
 --          metadata only, as the evidence row stores: never the bytes, never the
 --          exact address or user agent, which exist only inside the seal);
 --        - the sealed ciphertext (bytea) when it did not reach Storage, NULL
---          when it did. CHECKs tie it to the seal: its sha256 must equal both
---          seal_sha256 and the envelope's contentCiphertextSha256, so only the
---          ciphertext the envelope describes can be stored, never plaintext;
+--          when it did. The API's sealer (evidenceSeal.js) does the encryption;
+--          the CHECKs validate CONSISTENCY: a sealed row needs a well-formed
+--          envelope (01's known_content_seal_envelope_valid_v1), and the bytes'
+--          sha256, seal_sha256 and the envelope's contentCiphertextSha256 must
+--          all agree. A metadata-only row (vendor test, or no seal key) has no
+--          envelope, no digest and no bytes. iMac review PS-SAFE-API-714: every
+--          comparison must be explicitly TRUE, so SQL NULL (a missing, empty or
+--          partial envelope, or a NULL digest) can't pass a CHECK or the guard;
 --        - preserve_until >= held_at + 1 year.
 --      Rows can be as large as the largest upload (50,000,000 bytes today;
 --      capped here at the evidence bucket's 64 MiB object limit).
@@ -50,7 +55,8 @@ SET LOCAL statement_timeout = '60s';
 
 DO $$
 BEGIN
-  IF to_regclass('public.child_safety_known_content_evidence') IS NULL THEN
+  IF to_regclass('public.child_safety_known_content_evidence') IS NULL
+     OR to_regprocedure('public.known_content_seal_digest_v1(jsonb)') IS NULL THEN
     RAISE EXCEPTION 'migration_01_required';
   END IF;
 END $$;
@@ -68,16 +74,20 @@ CREATE TABLE IF NOT EXISTS public.child_safety_known_content_pending (
   CONSTRAINT child_safety_known_content_pending_operation CHECK (
     jsonb_typeof(operation) = 'object' AND operation->>'p_evidence_id' = evidence_id::text AND octet_length(operation::text) <= 262144),
   CONSTRAINT child_safety_known_content_pending_one_year CHECK (preserve_until >= held_at + interval '1 year'),
-  CONSTRAINT child_safety_known_content_pending_digest CHECK (seal_sha256 IS NULL OR (
-    seal_sha256 ~ '^[0-9a-f]{64}$' AND operation->'p_evidence'->'envelope'->>'contentCiphertextSha256' = seal_sha256)),
-  CONSTRAINT child_safety_known_content_pending_ciphertext CHECK (seal_ciphertext IS NULL OR (
-    seal_sha256 IS NOT NULL AND octet_length(seal_ciphertext) BETWEEN 1 AND 67108864
-    AND encode(sha256(seal_ciphertext), 'hex') = seal_sha256))
+  -- Metadata-only: no envelope and no digest. Sealed: a valid envelope whose
+  -- digest IS seal_sha256 (explicitly true; NULL fails).
+  CONSTRAINT child_safety_known_content_pending_digest CHECK (
+    (seal_sha256 IS NULL AND coalesce(jsonb_typeof(operation->'p_evidence'->'envelope'), 'null') = 'null')
+    OR (seal_sha256 IS NOT NULL AND coalesce(public.known_content_seal_digest_v1(operation->'p_evidence'->'envelope') = seal_sha256, false))),
+  CONSTRAINT child_safety_known_content_pending_ciphertext CHECK (
+    seal_ciphertext IS NULL
+    OR coalesce(seal_sha256 IS NOT NULL AND octet_length(seal_ciphertext) BETWEEN 1 AND 67108864
+                AND encode(sha256(seal_ciphertext), 'hex') = seal_sha256, false))
 );
 CREATE INDEX IF NOT EXISTS child_safety_known_content_pending_uploader_idx
   ON public.child_safety_known_content_pending (uploader_user_id, preserve_until) WHERE NOT vendor_test;
 COMMENT ON TABLE public.child_safety_known_content_pending IS
-  'CHILD-SAFETY-L1 (owner decision 29 Oct): the database fallback for a known-content match whose Storage write failed. Write-once; sealed ciphertext only; counts toward the account''s legal hold; deleted only by recovery after a digest-checked store. Restricted (RLS on, no grants).';
+  'CHILD-SAFETY-L1 (owner decision 29 Oct): the database fallback for a known-content match whose Storage write failed. Write-once; holds the API sealer''s ciphertext, with its digest and seal envelope validated as consistent; counts toward the account''s legal hold; deleted only by recovery after a digest-checked store. Restricted (RLS on, no grants).';
 ALTER TABLE public.child_safety_known_content_pending ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.child_safety_known_content_pending FROM PUBLIC, anon, authenticated, service_role;
 
@@ -103,7 +113,10 @@ DECLARE e public.child_safety_known_content_evidence;
 BEGIN
   SELECT * INTO e FROM public.child_safety_known_content_evidence x WHERE x.evidence_id = OLD.evidence_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'known_content_pending_unsettled' USING ERRCODE = 'P0001'; END IF;
-  IF OLD.seal_sha256 IS NOT NULL AND NOT (e.bytes_preserved AND e.seal->>'contentCiphertextSha256' = OLD.seal_sha256) THEN
+  -- iMac review PS-SAFE-API-714: refuse unless settlement is explicitly TRUE
+  -- (a NULL from a missing or partial seal refuses too).
+  IF OLD.seal_sha256 IS NOT NULL
+     AND (e.bytes_preserved AND public.known_content_seal_digest_v1(e.seal) = OLD.seal_sha256) IS NOT TRUE THEN
     RAISE EXCEPTION 'known_content_pending_unsettled' USING ERRCODE = 'P0001';
   END IF;
   RETURN OLD;

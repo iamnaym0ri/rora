@@ -42,6 +42,9 @@ DROP FUNCTION IF EXISTS public.record_known_content_match_v1(uuid, bigint, jsonb
 DROP TABLE IF EXISTS public.child_safety_known_content_alerts;
 DROP TABLE IF EXISTS public.child_safety_evidence_access_log;
 DROP TABLE IF EXISTS public.child_safety_known_content_evidence;
+-- The seal validators (iMac review PS-SAFE-API-714) go after the tables whose CHECKs use them.
+DROP FUNCTION IF EXISTS public.known_content_seal_digest_v1(jsonb);
+DROP FUNCTION IF EXISTS public.known_content_seal_envelope_valid_v1(jsonb);
 ALTER TABLE public.child_safety_cases DROP CONSTRAINT IF EXISTS child_safety_cases_subject_type_check;
 ALTER TABLE public.child_safety_cases ADD CONSTRAINT child_safety_cases_subject_type_check
   CHECK (subject_type = ANY (ARRAY['post'::text, 'comment'::text, 'seed_asset'::text, 'main_dm_message'::text, 'verse_dm_message'::text,

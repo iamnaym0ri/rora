@@ -50,6 +50,11 @@ const one = async (sql, params = []) => (await db.query(sql, params)).rows[0];
 const refusal = async (promise) => promise.then(() => null, (error) => error);
 const ROOT = "00000000-0000-4000-8000-0000000000f1", ADMIN = "00000000-0000-4000-8000-0000000000a1";
 const SESSION = "00000000-0000-4000-8000-0000000000e1";
+// A well-formed seal envelope's shape (the fields evidenceSeal.js writes), for
+// SQL-only fixtures; the handler checks use real seals.
+const envelopeFor = (digest) => ({ alg: "rora-evidence-seal.v1:RSA-OAEP-256+A256GCM", keyId: "fixture",
+  wrappedKey: "d3JhcHBlZA==", contentIv: "aXY=", contentTag: "dGFn", contentCiphertextSha256: digest,
+  factsIv: "aXY=", factsTag: "dGFn", factsCiphertext: "e30=" });
 
 async function asRole(role, fn) {
   const client = new pg.Client({ connectionString: db.connectionString });
@@ -191,6 +196,7 @@ try {
     for (const role of ["anon", "authenticated", "service_role"]) {
       for (const priv of ["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE"]) assert.equal((await one(`SELECT has_table_privilege($1,'public.child_safety_known_content_pending',$2) p`, [role, priv])).p, false, `${role} ${priv}`);
       for (const fn of ["known_content_pending_guard_v1()", "known_content_pending_immutable_v1()"]) assert.equal(await x(role, fn), false, `${role} ${fn}`);
+      if (role !== "service_role") for (const fn of ["known_content_seal_envelope_valid_v1(jsonb)", "known_content_seal_digest_v1(jsonb)"]) assert.equal(await x(role, fn), false, `${role} ${fn}`);
     }
     for (const fn of ["hold_known_content_pending_v1(uuid,jsonb,text,text)", "list_known_content_pending_v1(integer)", "read_known_content_pending_seal_v1(uuid)",
       "clear_known_content_pending_v1(uuid,text)", "known_content_evidence_store_ready_v1()", "account_child_safety_hold_v1(bigint)"]) {
@@ -379,7 +385,7 @@ try {
     const id = crypto.randomUUID();
     const before = (await rest.rpc("known_content_match_status_v1", { p_evidence_id: id })).data[0];
     assert.equal(before.recorded, false);
-    const sealed = { alg: "rora-evidence-seal.v1:RSA-OAEP-256+A256GCM", contentCiphertextSha256: "c".repeat(64) };
+    const sealed = envelopeFor("c".repeat(64));
     const rec = await rest.rpc("record_known_content_match_v1", { p_evidence_id: id, p_uploader: 73, p_match: { provider: "arachnid_shield", classification: "csam" },
       p_evidence: { contentSha256: "d".repeat(64), mime: "image/png", mediaClass: "image", sizeBytes: 10, bucket: EVIDENCE_BUCKET, objectKey: `known-content/${id}.seal`, bytesPreserved: false, envelope: sealed } });
     assert.equal(rec.error, null);
@@ -441,7 +447,7 @@ try {
     assert.match(recoveryMails[0].text, /Account suspended: yes/);
   });
 
-  await check("owner decision (no volume): Storage down at the match → the REAL handler holds the identical operation and the sealed ciphertext in the restricted table; digest-tied, never plaintext; write-once; undeletable until a digest-checked store; 04's rollback refuses; recovery moves it and clears it", async () => {
+  await check("owner decision (no volume): Storage down at the match → the REAL handler holds the identical operation and the sealed ciphertext in the restricted table; bytes, digest and a valid seal envelope agree (the sealer encrypts; the stored bytes are not the plaintext); write-once; undeletable until a digest-checked store; 04's rollback refuses; recovery moves it and clears it", async () => {
     const down = { from: () => ({
       upload: async () => ({ error: { message: "storage unavailable" } }),
       download: async () => ({ data: null, error: { message: "storage unavailable" } }),
@@ -482,6 +488,86 @@ try {
     assert.equal((await one(`SELECT bytes_preserved b FROM child_safety_known_content_evidence WHERE evidence_id = $1`, [r.evidenceId])).b, true);
     assert.equal((await one(`SELECT count(*)::int n FROM child_safety_preserved_media WHERE object_key = $1`, [`known-content/${r.evidenceId}.seal`])).n, 1);
     assert.equal((await one(`SELECT count(*)::int n FROM child_safety_known_content_pending WHERE evidence_id = $1`, [r.evidenceId])).n, 0);
+  });
+
+  await check("PS-SAFE-API-714: missing, empty, partial, NULL or malformed seal metadata is refused by every service-role function (hold, record, mark), and cleanup can't discard an unsettled fallback even if a NULL slips past a CHECK", async () => {
+    const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
+    const benign = Buffer.from("benign fixture text, not an image");
+    const digest = sha(benign);
+    const opWith = (id, envelope, extra = {}) => ({ p_evidence_id: id, p_uploader: 74, p_match: { provider: "arachnid_shield", classification: "csam", vendorTest: false },
+      p_evidence: { contentSha256: "8".repeat(64), mime: "image/png", mediaClass: "image", sizeBytes: benign.length, bucket: EVIDENCE_BUCKET,
+        objectKey: `known-content/${id}.seal`, bytesPreserved: false, ...(envelope === undefined ? {} : { envelope }), ...extra } });
+    const hold = (id, envelope, sha256, b64) => rest.rpc("hold_known_content_pending_v1", { p_evidence_id: id, p_operation: opWith(id, envelope), p_seal_sha256: sha256, p_seal_base64: b64 });
+    const { contentCiphertextSha256: _drop, ...noDigest } = envelopeFor(digest);
+    const cases = [
+      ["envelope missing", undefined, digest, benign.toString("base64")],
+      ["envelope {} (the iMac's probe)", {}, digest, benign.toString("base64")],
+      ["envelope JSON null with a digest", null, digest, benign.toString("base64")],
+      ["digest key missing", noDigest, digest, benign.toString("base64")],
+      ["digest null", { ...envelopeFor(digest), contentCiphertextSha256: null }, digest, benign.toString("base64")],
+      ["digest malformed", envelopeFor("XYZ"), "XYZ", null],
+      ["digest wrong", envelopeFor("7".repeat(64)), digest, benign.toString("base64")],
+      ["a field missing (wrappedKey)", (({ wrappedKey, ...e }) => e)(envelopeFor(digest)), digest, benign.toString("base64")],
+      ["algorithm wrong", { ...envelopeFor(digest), alg: "none" }, digest, benign.toString("base64")],
+      ["a sealed operation downgraded to metadata-only (no digest, no bytes)", envelopeFor(digest), null, null],
+      ["bytes without a digest", undefined, null, benign.toString("base64")],
+    ];
+    for (const [label, envelope, sha256, b64] of cases) {
+      const id = crypto.randomUUID();
+      const r = await hold(id, envelope, sha256, b64);
+      assert.equal(r.error?.code, "23514", `hold refused: ${label}`);
+      assert.equal((await one(`SELECT count(*)::int n FROM child_safety_known_content_pending WHERE evidence_id = $1`, [id])).n, 0, label);
+    }
+    // The legitimate shapes still hold: metadata-only, and a valid sealed envelope with matching bytes.
+    assert.equal((await hold(crypto.randomUUID(), null, null, null)).data, "held", "metadata-only (JSON null envelope)");
+    const sealedId = crypto.randomUUID();
+    assert.equal((await hold(sealedId, envelopeFor(digest), digest, benign.toString("base64"))).data, "held", "a valid sealed shape");
+
+    // record: an envelope that is present must be valid; preserved bytes need one.
+    for (const [label, envelope, preserved] of [["empty", {}, true], ["null digest", { ...envelopeFor(digest), contentCiphertextSha256: null }, false],
+      ["a string", "sealed", false], ["preserved with no envelope", undefined, true]]) {
+      const id = crypto.randomUUID();
+      const r = await rest.rpc("record_known_content_match_v1", { ...opWith(id, envelope, { bytesPreserved: preserved }) });
+      assert.match(r.error?.message || "", /evidence_envelope_invalid/, `record refused: ${label}`);
+      assert.equal((await one(`SELECT count(*)::int n FROM child_safety_known_content_evidence WHERE evidence_id = $1`, [id])).n, 0);
+    }
+    // The iMac's chain (hold → record → mark with a NULL digest → clear) now breaks at its first link; and on a
+    // legitimately recorded row, mark refuses NULL/empty/malformed/wrong digests, before and after marking.
+    assert.equal((await rest.rpc("record_known_content_match_v1", { ...opWith(sealedId, envelopeFor(digest)) })).error, null);
+    for (const bad of [null, "", "ZZ", "A".repeat(64)]) {
+      assert.match((await rest.rpc("mark_known_content_bytes_preserved_v1", { p_evidence_id: sealedId, p_ciphertext_sha256: bad })).error?.message || "", /evidence_digest_invalid/, `mark ${bad}`);
+    }
+    assert.match((await rest.rpc("mark_known_content_bytes_preserved_v1", { p_evidence_id: sealedId, p_ciphertext_sha256: "6".repeat(64) })).error?.message || "", /evidence_digest_mismatch/);
+    assert.match((await rest.rpc("clear_known_content_pending_v1", { p_evidence_id: sealedId, p_stored_sha256: digest })).error?.message || "", /known_content_pending_unsettled/, "not preserved yet");
+    assert.match((await rest.rpc("clear_known_content_pending_v1", { p_evidence_id: sealedId, p_stored_sha256: null })).error?.message || "", /evidence_digest_mismatch/);
+    assert.equal((await rest.rpc("mark_known_content_bytes_preserved_v1", { p_evidence_id: sealedId, p_ciphertext_sha256: digest })).data, true);
+    for (const bad of [null, "ZZ"]) assert.match((await rest.rpc("mark_known_content_bytes_preserved_v1", { p_evidence_id: sealedId, p_ciphertext_sha256: bad })).error?.message || "", /evidence_digest_invalid/, `marked row, ${bad}`);
+    assert.match((await rest.rpc("mark_known_content_bytes_preserved_v1", { p_evidence_id: sealedId, p_ciphertext_sha256: "6".repeat(64) })).error?.message || "", /evidence_digest_mismatch/, "marked row, wrong digest");
+    assert.equal((await rest.rpc("clear_known_content_pending_v1", { p_evidence_id: sealedId, p_stored_sha256: digest })).data, true, "settled: cleared");
+
+    // The evidence table itself refuses an invalid seal, even for the table owner.
+    assert.equal((await refusal(db.query(`INSERT INTO child_safety_known_content_evidence (evidence_id, vendor_test, detected_at, provider, providers, surface, content_sha256, mime, media_class, size_bytes, bytes_preserved, seal, preserve_until)
+      VALUES ($1, true, now(), 'arachnid_shield', '{}', 'x', $2, 'image/png', 'image', 1, false, '{}'::jsonb, now() + interval '2 years')`, [crypto.randomUUID(), "8".repeat(64)])))?.code, "23514");
+
+    // Defence in depth: with the evidence seal CHECK removed inside a rolled-back transaction, an evidence row
+    // claiming preserved bytes under an EMPTY seal still can't release a sealed fallback row (the guard is NULL-safe).
+    const tx = new pg.Client({ connectionString: db.connectionString });
+    await tx.connect();
+    try {
+      await tx.query("BEGIN");
+      const id = crypto.randomUUID();
+      await tx.query(`SELECT hold_known_content_pending_v1($1, $2::jsonb, $3, $4)`, [id, JSON.stringify(opWith(id, envelopeFor(digest))), digest, benign.toString("base64")]);
+      const con = (await tx.query(`SELECT conname FROM pg_constraint WHERE conrelid = 'public.child_safety_known_content_evidence'::regclass AND contype = 'c' AND pg_get_constraintdef(oid) LIKE '%known_content_seal_envelope_valid_v1%'`)).rows.map((r) => r.conname);
+      assert.equal(con.length, 1);
+      await tx.query(`ALTER TABLE child_safety_known_content_evidence DROP CONSTRAINT ${con[0]}`);
+      await tx.query(`INSERT INTO child_safety_known_content_evidence (evidence_id, vendor_test, detected_at, provider, providers, surface, content_sha256, mime, media_class, size_bytes, bytes_preserved, evidence_bucket, evidence_object_key, seal, preserve_until)
+        VALUES ($1, true, now(), 'arachnid_shield', '{}', 'x', $2, 'image/png', 'image', 1, true, 'child-safety-evidence', $3, '{}'::jsonb, now() + interval '2 years')`, [id, "8".repeat(64), `known-content/${id}.seal`]);
+      assert.match(String((await refusal(tx.query(`DELETE FROM child_safety_known_content_pending WHERE evidence_id = $1`, [id])))?.message), /known_content_pending_unsettled/);
+    } finally {
+      await tx.query("ROLLBACK").catch(() => {});
+      await tx.end();
+    }
+    assert.equal((await one(`SELECT count(*)::int n FROM pg_constraint WHERE conrelid = 'public.child_safety_known_content_evidence'::regclass AND pg_get_constraintdef(oid) LIKE '%known_content_seal_envelope_valid_v1%'`)).n, 1, "rolled back: the CHECK is in place");
   });
 
   await check("a match held ONLY in the database (not yet recorded) keeps the account under the legal hold: the purge gate and the delete trigger both see it", async () => {
@@ -560,6 +646,7 @@ try {
       DELETE FROM child_safety_known_content_evidence; DELETE FROM child_safety_cases WHERE subject_type='upload_admission';`);
     await db.query(m01Rollback);
     assert.equal((await one(`SELECT to_regclass('public.child_safety_known_content_evidence') r`)).r, null);
+    assert.deepEqual(await one(`SELECT to_regprocedure('public.known_content_seal_envelope_valid_v1(jsonb)') v, to_regprocedure('public.known_content_seal_digest_v1(jsonb)') d`), { v: null, d: null }, "the 714 validators go with 01");
     assert.match(String((await refusal(db.query(m04)))?.message), /migration_01_required/);
     await db.query(m01); await db.query(m04);
     assert.equal((await one(`SELECT relrowsecurity r FROM pg_class WHERE relname='child_safety_known_content_evidence'`)).r, true);

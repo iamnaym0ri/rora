@@ -74,6 +74,16 @@
 --      code version can delete an account whose evidence is under its hold.
 --      The evidence row stores the planned evidence locator even before the
 --      bytes are confirmed (bytes_preserved says whether they are).
+--   9. (iMac review PS-SAFE-API-714) known_content_seal_envelope_valid_v1 and
+--      known_content_seal_digest_v1: ONE strict, never-NULL definition of a
+--      well-formed seal envelope (the algorithm, the wrapped key, IVs, tags,
+--      sealed facts and a 64-hex ciphertext digest). Every gate uses it: the
+--      evidence row's seal CHECK, the record function (an envelope that is
+--      present must be valid; preserved bytes need one), the mark function
+--      (a NULL or malformed digest is refused, also for rows already marked)
+--      and migration 04's fallback CHECKs and delete guard. SQL NULL can no
+--      longer pass any of them. The validation proves envelope/digest
+--      CONSISTENCY; the encryption itself is the API's sealer (evidenceSeal.js).
 --
 -- No existing row is rewritten. No existing grant or RLS changes.
 -- Rollback: PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.rollback.sql
@@ -99,6 +109,36 @@ BEGIN
 END $$;
 
 -- 1 ──────────────────────────────────────────────────────────────────────────
+-- iMac review PS-SAFE-API-714: a seal envelope is valid only when every field
+-- the sealer writes is present and well-formed. Never NULL: a missing or
+-- malformed envelope is false, so no CHECK or IF can pass it by NULL.
+CREATE OR REPLACE FUNCTION public.known_content_seal_envelope_valid_v1(p_envelope jsonb)
+  RETURNS boolean LANGUAGE sql IMMUTABLE PARALLEL SAFE
+  SET search_path TO 'pg_catalog'
+AS $function$
+  SELECT coalesce(
+    jsonb_typeof(p_envelope) = 'object'
+    AND p_envelope->>'alg' = 'rora-evidence-seal.v1:RSA-OAEP-256+A256GCM'
+    AND jsonb_typeof(p_envelope->'contentCiphertextSha256') = 'string'
+    AND (p_envelope->>'contentCiphertextSha256') ~ '^[0-9a-f]{64}$'
+    AND jsonb_typeof(p_envelope->'wrappedKey') = 'string' AND (p_envelope->>'wrappedKey') ~ '^[A-Za-z0-9+/]+={0,2}$'
+    AND jsonb_typeof(p_envelope->'contentIv') = 'string' AND (p_envelope->>'contentIv') ~ '^[A-Za-z0-9+/]+={0,2}$'
+    AND jsonb_typeof(p_envelope->'contentTag') = 'string' AND (p_envelope->>'contentTag') ~ '^[A-Za-z0-9+/]+={0,2}$'
+    AND jsonb_typeof(p_envelope->'factsIv') = 'string' AND (p_envelope->>'factsIv') ~ '^[A-Za-z0-9+/]+={0,2}$'
+    AND jsonb_typeof(p_envelope->'factsTag') = 'string' AND (p_envelope->>'factsTag') ~ '^[A-Za-z0-9+/]+={0,2}$'
+    AND jsonb_typeof(p_envelope->'factsCiphertext') = 'string' AND (p_envelope->>'factsCiphertext') ~ '^[A-Za-z0-9+/]+={0,2}$',
+    false);
+$function$;
+
+-- The envelope's ciphertext digest, or NULL when the envelope is not valid.
+-- Callers compare with `= x IS TRUE` (or IS NOT TRUE to refuse), never bare.
+CREATE OR REPLACE FUNCTION public.known_content_seal_digest_v1(p_envelope jsonb)
+  RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE
+  SET search_path TO 'pg_catalog', 'public'
+AS $function$
+  SELECT CASE WHEN public.known_content_seal_envelope_valid_v1(p_envelope) THEN p_envelope->>'contentCiphertextSha256' END;
+$function$;
+
 CREATE TABLE IF NOT EXISTS public.child_safety_known_content_evidence (
   evidence_id          uuid        PRIMARY KEY,
   case_reference       text        REFERENCES public.child_safety_cases(case_reference),
@@ -124,7 +164,7 @@ CREATE TABLE IF NOT EXISTS public.child_safety_known_content_evidence (
   bytes_preserved      boolean     NOT NULL,
   evidence_bucket      text,
   evidence_object_key  text,
-  seal                 jsonb       CHECK (seal IS NULL OR jsonb_typeof(seal) = 'object'),
+  seal                 jsonb       CHECK (seal IS NULL OR public.known_content_seal_envelope_valid_v1(seal)),
   preserve_until       timestamptz NOT NULL,
   CONSTRAINT child_safety_known_content_evidence_one_year CHECK (preserve_until >= recorded_at + interval '1 year'),
   CONSTRAINT child_safety_known_content_evidence_case_unless_test CHECK (vendor_test OR case_reference IS NOT NULL),
@@ -206,6 +246,15 @@ BEGIN
   v_preserved := coalesce((p_evidence->>'bytesPreserved')::boolean, false);
   IF v_provider IS NULL OR v_provider !~ '^[a-z0-9_.-]{2,40}$' THEN RAISE EXCEPTION 'match_provider_invalid'; END IF;
   IF v_test AND v_preserved THEN RAISE EXCEPTION 'vendor_test_is_not_evidence'; END IF;
+  -- iMac review PS-SAFE-API-714: an envelope that is present must be valid, and
+  -- preserved bytes need one (no empty, partial or NULL-digest seal is stored).
+  IF coalesce(jsonb_typeof(p_evidence->'envelope'), 'null') <> 'null'
+     AND NOT public.known_content_seal_envelope_valid_v1(p_evidence->'envelope') THEN
+    RAISE EXCEPTION 'evidence_envelope_invalid';
+  END IF;
+  IF v_preserved AND NOT public.known_content_seal_envelope_valid_v1(p_evidence->'envelope') THEN
+    RAISE EXCEPTION 'evidence_envelope_invalid';
+  END IF;
 
   IF p_uploader IS NOT NULL AND NOT v_test THEN
     SELECT jsonb_build_object('id', a.id, 'username', a.username, 'name', a.name, 'email', a.email, 'email_enc', a.email_enc,
@@ -352,12 +401,18 @@ CREATE OR REPLACE FUNCTION public.mark_known_content_bytes_preserved_v1(p_eviden
 AS $function$
 DECLARE e public.child_safety_known_content_evidence;
 BEGIN
+  -- iMac review PS-SAFE-API-714: a NULL or malformed digest is refused before
+  -- anything else, and the comparison must be explicitly true, also for a row
+  -- that is already marked.
+  IF p_ciphertext_sha256 IS NULL OR p_ciphertext_sha256 !~ '^[0-9a-f]{64}$' THEN RAISE EXCEPTION 'evidence_digest_invalid'; END IF;
   SELECT * INTO e FROM public.child_safety_known_content_evidence x WHERE x.evidence_id = p_evidence_id FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'evidence_not_found'; END IF;
   IF e.vendor_test THEN RAISE EXCEPTION 'vendor_test_is_not_evidence'; END IF;
+  IF NOT public.known_content_seal_envelope_valid_v1(e.seal) OR e.evidence_bucket IS NULL OR e.evidence_object_key IS NULL THEN
+    RAISE EXCEPTION 'evidence_not_sealed';
+  END IF;
+  IF (public.known_content_seal_digest_v1(e.seal) = p_ciphertext_sha256) IS NOT TRUE THEN RAISE EXCEPTION 'evidence_digest_mismatch'; END IF;
   IF e.bytes_preserved THEN RETURN true; END IF;
-  IF e.seal IS NULL OR e.evidence_bucket IS NULL OR e.evidence_object_key IS NULL THEN RAISE EXCEPTION 'evidence_not_sealed'; END IF;
-  IF p_ciphertext_sha256 IS DISTINCT FROM (e.seal->>'contentCiphertextSha256') THEN RAISE EXCEPTION 'evidence_digest_mismatch'; END IF;
   UPDATE public.child_safety_known_content_evidence SET bytes_preserved = true WHERE evidence_id = p_evidence_id;
   INSERT INTO public.child_safety_preserved_media (case_reference, bucket, object_key, preserved_at, preserve_until)
   VALUES (e.case_reference, e.evidence_bucket, e.evidence_object_key, clock_timestamp(),
@@ -456,7 +511,9 @@ REVOKE ALL ON FUNCTION public.record_known_content_match_v1(uuid, bigint, jsonb,
                        public.claim_known_content_alerts_v1(integer),
                        public.finish_known_content_alert_v1(bigint, boolean, text),
                        public.known_content_alert_states_v1(text[]),
-                       public.child_safety_hold_guard_v1()
+                       public.child_safety_hold_guard_v1(),
+                       public.known_content_seal_envelope_valid_v1(jsonb),
+                       public.known_content_seal_digest_v1(jsonb)
   FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.export_known_content_evidence_v1(uuid, uuid, uuid, text), public.child_safety_hold_guard_v1() FROM service_role;
 GRANT EXECUTE ON FUNCTION public.record_known_content_match_v1(uuid, bigint, jsonb, jsonb),

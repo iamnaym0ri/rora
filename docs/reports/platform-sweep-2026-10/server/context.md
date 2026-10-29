@@ -5,7 +5,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 1, with CHILD-SAFETY-L1 (owner-marked urgent) running alongside it.
-- **Current task:** `server-owner-input` (exec `server-mvsusj2y-0st02`). The owner decided (#1087): no Railway volume, and a database fallback for L1 evidence. That is built as migration 04 plus the handler and recovery changes, a delta on `01e3457f` (`child-safety-l1.md` §13). The new server-source asks the iMac for a delta review from `9f0b33fa` (round 1 plus 04).
+- **Current task:** `server-address-review` (exec `server-mvsw9ru7-vrrb6`). The iMac's #1097 was changes-required on `8a34c002`, with PS-SAFE-API-714 P1 (NULL seal metadata passed the 04 CHECK, the 01 mark function and the 04 delete guard). That is fixed with one strict envelope validator in 01 (`child-safety-l1.md` §14), and the new server-source asks for the iMac's delta review from `8a34c002`.
 - **Last handoffs:**
   - #1058 `server-work` (L1 chunk 1, `5eb1d6a3`);
   - #1064 `server-audit` (chunk 1, `490ff2e1`);
@@ -14,7 +14,8 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - #1073 `server-audit` (chunk 3, `ae298852`);
   - exec `server-mvssrdcv-tx96v`: idle informational (no SWEEP-SOCIAL test report yet);
   - #1085 `server-source` (L1 review round 1, `01e3457f`);
-  - this dispatch: `server-source` (owner decision #1087, migration 04). The commit is in the handoff and in `git log`.
+  - #1090 `server-source` (owner decision #1087, migration 04, `8a34c002`);
+  - this dispatch: `server-source` (714 fix). The commit is in the handoff and in `git log`.
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
 - **Branch:** `server/platform-sweep`, from `76f721a6`, which is live `/health` `deployedSha` (28 Oct 22:54Z) and the coordinator's named base. The worktree's previous branch `server/verse-b6-s2-r` is untouched.
 - **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`, and the agent had the key at turn start. The Vercel deploy guard is in place (`git.deploymentEnabled: false` in all three `vercel.json`).
@@ -27,7 +28,8 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - **Decided (#1087):** no volume; the database fallback is migration 04 (§13). Release order: 01, 02, 03, 04, then the API. Rollback order: 04 first.
    - **Owner fact (29 Oct):** `RORA_CHILD_SAFETY_ALERT_EMAIL` and `RORA_MEDIA_ALERT_EMAIL` are both `rora-contact@rorasocial.com` (§7 table). At release, check the live variable NAMES only.
    - Assembly must rebuild `priv-portal-dist` (`check_go` at `server-assemble`) and apply migrations 01, 02 and 03 under the owner's grant (`child-safety-l1.md` §7).
-2. **Phase 1, what is left:**
+2. **PORTAL ACTION PASS (standing directive, its own server-audit turn):** both SWEEP-SOCIAL test reports exist: `7b819c68-2ede-4e19-b566-132a852236f9` (28 reported 30's DM 336) and `6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73` (30 reported 28's DM 337). For each: triage, one reversible action, the appeal path if one exists, reverse, check the audit trail, close. Ledger every action, then publish `server-audit` with both closure receipts. Never touch report 040 or any other report.
+3. **Phase 1, what is left:**
    - the portal action pass (triage, action, appeal, user action, then closing each test report and logging it) once android or imac file SWEEP-SOCIAL test reports;
    - the android cross-check when its findings arrive;
    - then `server-findings`.
@@ -132,11 +134,12 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - The quarantine reuses the live ban layer; `account_content_hidden_v1` drives 3 readers (`evidence/catalog/l1-quarantine-live-results.json`).
   - The portal build is denied in `server-fix-continue`.
   - The Python worker's restricted set is deliberately unchanged (`child-safety-l1.md` §11.4).
-- **Running the proofs:** `node tests/childSafetyL1Evidence.pgproof.mjs` (docker `postgres:17`) (27 checks) and `npx vitest run tests/childSafetyL1*.test.mjs` (43 tests) with `SUPABASE_URL=http://127.0.0.1:9`.
+- **Running the proofs:** `node tests/childSafetyL1Evidence.pgproof.mjs` (docker `postgres:17`) (28 checks) and `npx vitest run tests/childSafetyL1*.test.mjs` (43 tests) with `SUPABASE_URL=http://127.0.0.1:9`.
 - **Round-1 facts:**
   - Supabase Storage `list` `search` is a name **prefix** filter, so pending match records live in `known-content/pending/`. The fakes model this, with a negative control.
   - The essential job `essential.known_content_recovery` matches the live claim guard.
   - `verseB6ReaderUploadRefusals.test.mjs` now takes the pass-through, because L1 precedes the decoder.
   - `essentialScheduler.test.mjs` and `mobileRetention.proof.mjs` fail at the base too (environment).
-  - Whole suite: 2968/2975 after 04, the same 7 inherited failures.
+  - Whole suite: 2968/2975 after 04, the same 7 inherited failures (no JS changed in the 714 delta).
+  - 714: every seal gate uses `known_content_seal_envelope_valid_v1` / `known_content_seal_digest_v1` (01). Compare with `coalesce(…, false)` or `IS NOT TRUE`, never bare. Negative control: `evidence/child-safety-l1/pgproof-714-negative-control-8a34c002.txt`. The iMac has no docker; their PG 18.4 run is attributed to them.
   - 04 facts: the largest upload is 50,000,000 bytes (`MESSAGE_ATTACHMENT_MAX_BYTES`), and the bucket limit is 64 MiB. Postgres reads `interval '1 year' year` as a field qualifier, so give the alias with AS. The self-hosted PostgREST body limit for a base64 row is UNKNOWN.

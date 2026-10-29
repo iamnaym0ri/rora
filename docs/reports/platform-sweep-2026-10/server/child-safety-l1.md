@@ -120,13 +120,13 @@ Failures never unblock: a failed step is logged with IDs and a fixed failure wor
 
 | # | File | sha256 | Sensitivity |
 |---|---|---|---|
-| 01 | `backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql` | `929647c23ec1c8c7ef6535d072344db9d1d4fb934074c13318f3117f3e46e9c1` (review round 1; was `94ca0897…` at `9f0b33fa`) | **Sensitive:** legal hold, deletion semantics (a new BEFORE DELETE trigger on `rora` that refuses only while a hold is in force), child-safety records, a CHECK widening on `child_safety_cases`, a new private bucket, a new restricted alert outbox. No row rewritten, no existing grant or RLS changed |
-| 01 rollback | `…01_known_content_evidence.rollback.sql` | `d5b3249692040d70e8b6f8c0215cd0b3edd5c20c47c3298542fede6251962801` | Data-preserving: **refuses while 04's table exists (roll back 04 first) and while any evidence or access-log row exists** (so the hold trigger stays while evidence does); keeps the bucket |
+| 01 | `backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql` | `b3452392c7521b390d2ef329eaf65d280e6ec3ba49b6989faa3ffa558dd57305` (714 fix; was `929647c2…` at `01e3457f`/`8a34c002`, `94ca0897…` at `9f0b33fa`) | **Sensitive:** legal hold, deletion semantics (a new BEFORE DELETE trigger on `rora` that refuses only while a hold is in force), child-safety records, a CHECK widening on `child_safety_cases`, a new private bucket, a new restricted alert outbox. No row rewritten, no existing grant or RLS changed |
+| 01 rollback | `…01_known_content_evidence.rollback.sql` | `30d050b2f374c60a20e5a956ee09ab27fe4b89e867652702749560bc76e80a72` | Data-preserving: **refuses while 04's table exists (roll back 04 first) and while any evidence or access-log row exists** (so the hold trigger stays while evidence does); keeps the bucket |
 | 02 | `…02_moderation_history_append_only.sql` | `36b0915f72d299a38b88cbcc751359469cd4029d8a40ded481fa85b4487d54fa` | **Sensitive:** grants on existing audit tables (SR-MODHIST-GRANT-01). Revokes UPDATE/DELETE/TRUNCATE on `moderation_events`, `privilege_audit_log` and `verse_moderation_actions` from anon, authenticated and service_role. INSERT and SELECT unchanged |
 | 02 rollback | `…02_moderation_history_append_only.rollback.sql` | `f09b51c58ff61524979b942b46a945e3a14f688a012c8e5ef6685cabab2171bb` | Grants only; restores the 28 Oct ACLs exactly |
 | 03 | `…03_heartbeat_components.sql` | `50d0863b55907880080d04973083fed55e78e28e756f8f5af26b50a8c5b23a58` | Low: one nullable `components` jsonb column (object-only CHECK) on `platform_heartbeats`; catalog-only change, no backfill |
 | 03 rollback | `…03_heartbeat_components.rollback.sql` | `15c474224d15be71732cd87fe64493333cad44cce68ef4aeb108d4da0ee66aa7` | Data-preserving: keeps the column (the old code ignores it); dropping it is a separate destructive decision |
-| 04 | `…04_known_content_pending.sql` | `5052ba2a09a1e8947bb9998c9f5ae7ba45b30ddcfcef65c84eca97bbb47703f2` | **Sensitive:** child-safety evidence, legal hold and deletion semantics. A new restricted, write-once table for the database evidence fallback (§13); replaces 01's `account_child_safety_hold_v1` and `child_safety_hold_guard_v1` bodies so pending rows count toward the hold. Requires 01. No row rewritten, no existing grant or RLS changed |
+| 04 | `…04_known_content_pending.sql` | `30a21e5c86d170ce313a9e175e0dac97a5083d1af8010d900a71ea6eaba5878b` | **Sensitive:** child-safety evidence, legal hold and deletion semantics. A new restricted, write-once table for the database evidence fallback (§13); replaces 01's `account_child_safety_hold_v1` and `child_safety_hold_guard_v1` bodies so pending rows count toward the hold. Requires 01. No row rewritten, no existing grant or RLS changed |
 | 04 rollback | `…04_known_content_pending.rollback.sql` | `cedabaafc0e4bcf8dda627b256324a0298bcdee758c7b69ea5b219467ff8ed86` | Data-preserving: **refuses while any pending row exists**; restores 01's two function bodies byte for byte (proven) |
 
 **Prerequisite reads, done read-only on 28 Oct** (`evidence/catalog/*.mjs` and `*-results.json`; every query is recorded in those scripts; names and counts only):
@@ -136,7 +136,7 @@ Failures never unblock: a failed step is logged with IDs and a fixed failure wor
 - storage holds 3 private buckets with 511 objects in total (the backfill scope);
 - **02's guard is empty on live.** The only SECURITY INVOKER function that mutates history is `purge_user_mod_records`: no API role can execute it, it has been revoked since 7 Sep, and current code doesn't call it. Every other mutator is SECURITY DEFINER, owned by postgres.
 
-**Proof on a disposable Postgres:** `tests/childSafetyL1Evidence.pgproof.mjs`, **27/27** (18 in chunk 1, 2 in chunk 2, 4 new and 3 extended in review round 1, 3 new and 2 extended for 04) (`evidence/child-safety-l1/childSafetyL1Evidence.pgproof.txt`). It runs on the docker `postgres:17` beside the live byte-removal gate fixture, MAIN-B5 D6 and the live operator-session function. It drives the **real** match handler as `service_role` through `pgRestSubset`; that is not PostgREST, but it issues the same RPC shape. It proves:
+**Proof on a disposable Postgres:** `tests/childSafetyL1Evidence.pgproof.mjs`, **28/28** (18 in chunk 1, 2 in chunk 2, 4 new and 3 extended in review round 1, 3 new and 2 extended for 04, 1 new and 2 extended for 714) (`evidence/child-safety-l1/childSafetyL1Evidence.pgproof.txt`). It runs on the docker `postgres:17` beside the live byte-removal gate fixture, MAIN-B5 D6 and the live operator-session function. It drives the **real** match handler as `service_role` through `pgRestSubset`; that is not PostgREST, but it issues the same RPC shape. It proves:
 - idempotent apply;
 - restricted tables and function grants;
 - the one-transaction record and its atomicity;
@@ -164,7 +164,7 @@ Failures never unblock: a failed step is logged with IDs and a fixed failure wor
 | `tests/childSafetyL1LegalHoldGate.test.mjs` | **3/3** | same file |
 | `tests/childSafetyL1Chunk2.test.mjs` (vitest): case clock and queue order, the route filter, portal clock helpers and screen wiring, the restricted code and its portal mirror, the lift guard, heartbeat components and the schema-tolerant model | **11/11** | `childSafetyL1-chunk2-vitest.txt` |
 | `tests/childSafetyL1Review.test.mjs` (vitest, review round 1): original bytes (709), status-first evidence writes (711), durable record, ambiguous commit, restart recovery (710), alert route and readiness alarm (712), the database fallback (§13) | **14/14** | `childSafetyL1-review-round-vitest.txt` |
-| `tests/childSafetyL1Evidence.pgproof.mjs` | **27/27** | `childSafetyL1Evidence.pgproof.txt` |
+| `tests/childSafetyL1Evidence.pgproof.mjs` | **28/28** | `childSafetyL1Evidence.pgproof.txt` |
 | 33 upload-touching suites, base vs branch | 7 changed outcome (the stage failing closed, as designed); after an explicit test-only pass-through, all pass. Inherited failures are equal on both sides | `upload-suites-base-vs-branch.txt`, `upload-suites-after-passthrough.txt` |
 | Whole backend vitest, base `76f721a6` vs branch | base 2861/2868. Chunk 1: 2943/2950; chunk 2: 2954/2961; review round 1: see §12.8. **The same 7 inherited failing tests, none new** | `whole-suite-comparison.json` |
 | 11 plain-node contracts touching the heartbeat, reason codes, the portal and uploads (Command Panel phases 4 and 7, health probes and extension, control plane core, mature rules, child-safety audit coverage, privilege contract, Channel Hub lifecycle, operator and staged uploads) | all pass, at `490ff2e1` and now | `chunk2-contracts.txt` |
@@ -480,7 +480,7 @@ This is a delta on `01e3457f`. The 709 to 713 fixes are unchanged.
 - the **sealed ciphertext** (`bytea`) when it didn't reach Storage, or NULL when it did;
 - `preserve_until`, at least one year after `held_at`.
 
-**Never plaintext, by constraint.** The stored bytes must hash to `seal_sha256`, and `seal_sha256` must equal the envelope's `contentCiphertextSha256`. Only the ciphertext the seal describes can be stored. Size: from 1 byte up to the evidence bucket's 64 MiB object limit. The largest upload today is 50,000,000 bytes (`MESSAGE_ATTACHMENT_MAX_BYTES`), so **a row can be as large as the largest upload**. In transit it is base64 (about 4/3 of that size) through the API's RPC.
+**Envelope and digest consistency (corrected in §14, PS-SAFE-API-714).** The API's sealer (`evidenceSeal.js`) does the encryption. The constraints validate consistency: a sealed row needs a well-formed envelope, and the stored bytes' sha256, `seal_sha256` and the envelope's `contentCiphertextSha256` must all agree. That is not, by itself, a mathematical proof of encryption. Size: from 1 byte up to the evidence bucket's 64 MiB object limit. The largest upload today is 50,000,000 bytes (`MESSAGE_ATTACHMENT_MAX_BYTES`), so **a row can be as large as the largest upload**. In transit it is base64 (about 4/3 of that size) through the API's RPC.
 
 **Restricted.** RLS is on, with no policy, and nothing is granted to anon, authenticated or service_role. Only these definer functions touch the table, all `service_role` EXECUTE:
 - `hold_known_content_pending_v1`: an idempotent insert. A retry returns `held`; other content under the same id returns `conflict`;
@@ -528,7 +528,7 @@ The pending alert names the place: "sealed, in the restricted database fallback"
 ### 13.3 Proof
 
 **vitest** (`childSafetyL1Review.test.mjs`, 14/14), with a fake database that models 04's semantics:
-- **Storage down at a match:** the database holds the identical operation and the ciphertext. The ciphertext's digest equals the envelope's, it opens to the original, and it isn't plaintext. No spool file is written.
+- **Storage down at a match:** the database holds the identical operation and the ciphertext. The ciphertext's digest equals the envelope's, it opens to the original, and the stored bytes don't contain the plaintext. No spool file is written.
 - **Storage still down:** recovery keeps the copy.
 - **Storage back:** the same ciphertext is stored, read back and marked, the copy is cleared, and the record is called once.
 - **Conflict under the key:** the copy is kept, the evidence stays unmarked, and no clear is attempted.
@@ -537,7 +537,7 @@ The pending alert names the place: "sealed, in the restricted database fallback"
 **Disposable Postgres 17** (`childSafetyL1Evidence.pgproof.mjs`, 27/27). It runs the **real** handler and recovery as service_role through `pgRestSubset`:
 - **04 itself:** it applies idempotently; the table is restricted; function grants are service_role only, and the guards have none; D-066 reads as service_role.
 - **Storage down at a match:**
-  - the row is digest-tied, carries the 1-year hold, opens to the original and isn't plaintext;
+  - the row's bytes, digest and envelope agree, it carries the 1-year hold, it opens to the original, and the stored bytes don't contain the plaintext;
   - an UPDATE is refused, and a DELETE is refused even for the table owner;
   - `clear` refuses a wrong digest, and refuses before the bytes are preserved;
   - a retried hold returns `held`; other content under the id is `conflict`;
@@ -559,3 +559,82 @@ The pending alert names the place: "sealed, in the restricted database fallback"
 - **Not live-proven.** The PostgREST request-body limit of the self-hosted API, for a base64 row of up to about 67 MB, is UNKNOWN (owner supplies). If the RPC is refused for size, the match falls to the spool and the alert says so. Storage and PostgREST behaviour remain modelled.
 - **Database load.** A large row is written once and read once by recovery. It is never updated (no lease column), so its CHECK hashes run only at insert.
 - **Order.** Recovery handles at most 20 database rows per run, oldest first. A row whose store can't be verified (Storage still down, or a conflict under the key) is kept and logged with its id only (`pending_store_unverified`). Newer rows wait behind it only if 20 or more are stuck.
+
+## 14. Review of `8a34c002` (iMac #1097): PS-SAFE-API-714, NULL-safe seal gates → fixed-unverified
+
+**The finding (P1, iMac register).** Three SQL predicates passed on SQL NULL when the seal metadata was missing:
+1. 04's digest CHECK compared the operation envelope's digest with `seal_sha256`. A missing envelope digest made that NULL, and a CHECK accepts NULL.
+2. 01's `mark_known_content_bytes_preserved_v1` accepted an empty envelope and a NULL digest (`IS DISTINCT FROM` of two NULLs is false), and marked the bytes preserved.
+3. 04's delete guard evaluated `NOT (…)` to NULL, so PL/pgSQL skipped the refusal and `clear_known_content_pending_v1` removed the row.
+
+The iMac reproduced the chain on PostgreSQL 18.4 through the service-role functions, with benign text bytes and `envelope = {}`.
+
+**The fix: one strict, never-NULL definition, used by every gate.**
+- **Migration 01** adds `known_content_seal_envelope_valid_v1(jsonb)`. It is IMMUTABLE and returns false rather than NULL. It requires:
+  - the exact algorithm `rora-evidence-seal.v1:RSA-OAEP-256+A256GCM`;
+  - a 64-hex `contentCiphertextSha256`;
+  - `wrappedKey`, `contentIv`, `contentTag`, `factsIv`, `factsTag` and `factsCiphertext`, each as a base64 string.
+
+  It also adds `known_content_seal_digest_v1(jsonb)`: the digest, or NULL when the envelope isn't valid. Callers compare its result explicitly as TRUE. Neither function is granted to anon or authenticated.
+- **The evidence table's seal CHECK** uses the validator. An invalid seal is refused even for the table owner.
+- **`record_known_content_match_v1`:** an envelope that is present must be valid, and preserved bytes need a valid one (`evidence_envelope_invalid`).
+- **`mark_known_content_bytes_preserved_v1`:**
+  - refuses a NULL or non-64-hex digest first (`evidence_digest_invalid`);
+  - requires a valid stored seal (`evidence_not_sealed`);
+  - requires an explicitly TRUE digest match (`evidence_digest_mismatch`);
+  - applies all of this to rows already marked too. The early return now comes after the checks.
+- **04's CHECKs** distinguish the two legitimate shapes:
+  - **metadata-only:** no envelope, no digest, no bytes (a vendor test, or no seal key);
+  - **sealed:** a valid envelope whose digest is explicitly `seal_sha256`. Bytes, when present, must hash to it.
+
+  Every comparison sits inside `coalesce(…, false)`. A sealed operation can't be downgraded to metadata-only.
+- **04's delete guard** refuses whenever `(bytes_preserved AND seal digest = seal_sha256)` is not TRUE. A NULL refuses.
+- **The order guard:** 04 refuses unless 01's validator exists (`migration_01_required`).
+- **The rollback:** 01's rollback drops the validators after the tables whose CHECKs use them. 04's rollback is unchanged (`cedabaaf…`).
+- **Wording corrected.** The guarantee is the API's sealer plus validated envelope and digest consistency. It is not "never plaintext by constraint" (§13.1, the 04 header and the table comment).
+
+**Proof on a real PostgreSQL 17** (docker `postgres:17`, `childSafetyL1Evidence.pgproof.mjs`, **28/28**). The new check runs through the real service-role functions:
+- **The hold refuses (23514), and no row is written, for 11 shapes:**
+  - envelope missing;
+  - `{}` (the iMac's probe);
+  - JSON null with a digest;
+  - the digest key missing;
+  - the digest null;
+  - the digest malformed;
+  - the digest wrong;
+  - a field missing;
+  - a wrong algorithm;
+  - a sealed operation downgraded to metadata-only;
+  - bytes without a digest.
+
+  The legitimate metadata-only and sealed shapes still hold.
+- **The record function refuses** an empty envelope, a NULL-digest envelope, a string envelope, and preserved bytes with no envelope.
+- **The mark function** refuses NULL, `""`, `"ZZ"` and uppercase hex as invalid, and a wrong digest as a mismatch. It does so both before and after marking, and accepts only the exact digest.
+- **`clear`** refuses before preservation, and refuses a NULL stored digest. It clears only once the match is settled.
+- **The evidence table's CHECK** refuses `seal = '{}'` from the table owner.
+- **Defence in depth:** inside a rolled-back transaction, the evidence CHECK is dropped and an evidence row claims preserved bytes under an empty seal. The guard still refuses deleting the sealed fallback row. The rollback restores the CHECK, and the proof asserts it.
+- **The rollback checks** now also assert that 01's rollback removes both validators. Everything earlier still passes: the real handler, recovery replays and the byte-exact 04 rollback.
+
+**Negative control:** the same new proof against the `8a34c002` SQL (`git archive`, with only the two new validator-grant assertions removed). The first 21 checks pass, then the 714 check fails at its first case, because the old CHECK accepts a hold with no envelope (`evidence/child-safety-l1/pgproof-714-negative-control-8a34c002.txt`).
+
+**Carried.** No JavaScript changed in this delta, so these results stand:
+- L1 + upload vitest 76/76;
+- the whole suite 2968/2975 (the same 7 inherited failures);
+- the 15 contract commands (13 pass, plus the 2 inherited environment failures).
+
+No other test reads these migration files. `checkLegalRelease` shows only the 4 inherited issues; no bound file changed.
+
+**Migrations at this commit:**
+
+| File | sha256 |
+|---|---|
+| 01 | `b3452392c7521b390d2ef329eaf65d280e6ec3ba49b6989faa3ffa558dd57305` |
+| 01 rollback | `30d050b2f374c60a20e5a956ee09ab27fe4b89e867652702749560bc76e80a72` |
+| 04 | `30a21e5c86d170ce313a9e175e0dac97a5083d1af8010d900a71ea6eaba5878b` |
+| 04 rollback | `cedabaafc0e4bcf8dda627b256324a0298bcdee758c7b69ea5b219467ff8ed86` (unchanged) |
+
+02 and 03 and their rollbacks are unchanged.
+
+**Not in this delta:**
+- the portal action pass for the two SWEEP-SOCIAL test reports. It is the owner's standing directive, but this task is limited to the review's findings, so it runs in its own server-audit turn;
+- PS-STORE-IOS-715, which is the iMac's and the owner's.
