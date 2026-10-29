@@ -1,4 +1,5 @@
 import { sendRecipeCompatibilityFailure } from "../shared/recipeCompatibilityGate.js";
+import { screenTextBeforeWrite } from "../../middlewares/textScreeningGate.js";
 import { operationError } from "../../roraArch/reliability/operationIdentity.js";
 import { DiscussionOperationError, nativeDiscussionOperation } from "./discussionOperation.js";
 import express from "express";
@@ -148,7 +149,7 @@ router.get("/:id/reader/works/:workId/discussion/:commentId/replies", requireAut
   } catch (err) { return sendFailure(res, err, "reader.discussion.replies"); }
 });
 
-router.post("/:id/reader/works/:workId/discussion", requireAuth, rateLimit("reader-comment", 60, 20), async (req, res) => {
+router.post("/:id/reader/works/:workId/discussion", requireAuth, rateLimit("reader-comment", 60, 20), screenTextBeforeWrite("reader_comment", ["text"]), async (req, res) => {
   try {
     const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
     if (keys.some((key) => !new Set(["text", "parentId", "operationId"]).has(key))) {
@@ -162,7 +163,7 @@ router.post("/:id/reader/works/:workId/discussion", requireAuth, rateLimit("read
   } catch (err) { return sendFailure(res, err, "reader.discussion.create"); }
 });
 
-router.patch("/:id/reader/works/:workId/discussion/:commentId", requireAuth, rateLimit("reader-comment-mutate", 60, 30), async (req, res) => {
+router.patch("/:id/reader/works/:workId/discussion/:commentId", requireAuth, rateLimit("reader-comment-mutate", 60, 30), screenTextBeforeWrite("reader_comment", ["text"]), async (req, res) => {
   try {
     const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
     if (keys.length !== 1 || keys[0] !== "text") {
@@ -192,7 +193,7 @@ router.get("/:id/reader/profiles/:subaccountId", requireAuth, rateLimit("reader-
   } catch (err) { return sendFailure(res, err, "reader.profile.get"); }
 });
 
-router.patch("/:id/reader/profiles/me", requireAuth, rateLimit("reader-write", 60, 10), async (req, res) => {
+router.patch("/:id/reader/profiles/me", requireAuth, rateLimit("reader-write", 60, 10), screenTextBeforeWrite("verse_profile", ["displayName", "bio", "links"]), async (req, res) => {
   try {
     return res.json({ ok: true, ...(await updateReaderMemberProfile({ verseId: req.params.id, userId: req.user?.id, patch: req.body })) });
   } catch (err) { return sendFailure(res, err, "reader.profile.update"); }

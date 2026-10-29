@@ -95,7 +95,16 @@ export const DESTINATIONS = [
     // assume: an internal case is not a report to an authority.
     description: "Internal cases. Resolving one is not a referral to an authority.",
     actions: ["view_child_safety_cases"],
+  },  {
+    id: "takedown-requests",
+    workspace: "moderation",
+    label: "Takedown requests",
+    path: "/takedown-requests",
+    title: "Takedown requests",
+    description: "TAKE IT DOWN notices with their 48-hour removal deadlines.",
+    actions: ["view_takedown_requests"],
   },
+
   {
     id: "appeals",
     workspace: "today",

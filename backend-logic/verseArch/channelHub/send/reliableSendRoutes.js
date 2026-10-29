@@ -1,4 +1,5 @@
 import express from "express";
+import { screenTextBeforeWrite } from "../../../middlewares/textScreeningGate.js";
 import requireAuth from "../../../middlewares/requireAuth.js";
 import { validate } from "../../../middlewares/validate.js";
 import { rateLimitKeyed } from "../../../shared/rateLimit.js";
@@ -36,6 +37,7 @@ router.post(
   requireAuth,
   reliableSendRateLimit,
   validate(channelHubSendIdempotencyRequestSchema),
+  screenTextBeforeWrite("verse_chat", ["body"]),
   attachVerseRuntimeContext,
   sendReliableChannelHubMessage,
 );

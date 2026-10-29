@@ -75,6 +75,9 @@ const ACTION_TIERS = {
   // PS-DEL-API-008: the deletion review the purge requires (the privacy_request
   // task, the staff-record review and the copy-review attestation).
   review_account_deletion: "root",
+  // PS-SAFE-API-012: TAKE IT DOWN notices (requester contact is personal data).
+  view_takedown_requests: "admin",
+  decide_takedown_request: "admin",
 
   // User detail
   view_user_history: "mod",

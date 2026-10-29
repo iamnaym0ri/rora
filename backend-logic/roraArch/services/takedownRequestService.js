@@ -1,0 +1,159 @@
+import { createHash, randomInt } from "node:crypto";
+import { supabase } from "../../shared/db.js";
+import { logger } from "../../shared/logger.js";
+import { sendTransactionalEmail } from "./emailSender.js";
+
+/**
+ * PS-SAFE-API-012: TAKE IT DOWN notices (D2-L3). Anyone may file; the 48-hour
+ * clock starts at receipt and is fixed by the database (migration 06). The
+ * receipt is idempotent on clientRequestId, so an ambiguous submit is resolved
+ * by looking it up or resending the same payload, never by a second notice.
+ */
+
+export const TAKEDOWN_ERRORS = Object.freeze({
+  CONFLICT: "takedown_request_conflict",
+  NOT_FOUND: "takedown_request_not_found",
+  UNAVAILABLE: "takedown_unavailable",
+});
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I, O, 0, 1
+const RECEIPT_FIELDS = "reference,status,received_at,due_at,request_sha256";
+
+function fail(status, code, message) { return Object.assign(new Error(message), { status, code }); }
+
+export function newReference(rand = randomInt) {
+  let out = "TD-";
+  for (let i = 0; i < 10; i += 1) out += ALPHABET[rand(ALPHABET.length)];
+  return out;
+}
+
+/** The canonical payload a receipt is bound to (order-stable, trimmed values). */
+export function canonicalRequest(body) {
+  return JSON.stringify({
+    requesterRole: body.requesterRole,
+    signatureName: body.signatureName,
+    contactEmail: String(body.contactEmail).toLowerCase(),
+    contactPhone: body.contactPhone ?? null,
+    contentLocations: [...body.contentLocations],
+    description: body.description,
+    goodFaithStatementVersion: body.goodFaithStatementVersion,
+  });
+}
+export function requestDigest(body) {
+  return createHash("sha256").update(canonicalRequest(body)).digest("hex");
+}
+
+export function receipt(row, { replayed = false } = {}) {
+  return { ok: true, reference: row.reference, status: row.status, receivedAt: row.received_at, dueAt: row.due_at, replayed };
+}
+
+async function findByClientId(clientRequestId, db) {
+  const { data, error } = await db.from("takedown_requests").select(RECEIPT_FIELDS)
+    .eq("client_request_id", clientRequestId).maybeSingle();
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The request could not be checked. Try again.");
+  return data || null;
+}
+
+// The owner's phone gets the reference and the deadline; never the requester,
+// the locations or the description.
+export async function alertTakedownReceived(row, { env = process.env, send = sendTransactionalEmail, db = supabase } = {}) {
+  const to = String(env.RORA_TAKEDOWN_ALERT_EMAIL || env.RORA_MEDIA_ALERT_EMAIL || "").trim();
+  if (!to) throw new Error("takedown alert route not configured");
+  const result = await send({
+    to, purpose: "takedown_request_received",
+    subject: `TAKE IT DOWN notice ${row.reference}: remove by ${row.due_at}`,
+    text: `A TAKE IT DOWN notice (${row.reference}) was received at ${row.received_at}. The 48-hour removal deadline is ${row.due_at}. Review it in the moderator portal under Takedown requests. This email deliberately carries no requester or content details.`,
+  });
+  if (result?.sent !== true) throw new Error("takedown alert not accepted");
+  await db.from("takedown_requests").update({ alerted_at: new Date().toISOString() }).eq("reference", row.reference);
+}
+
+export async function submitTakedownRequest(body, { db = supabase, alert = alertTakedownReceived, rand = randomInt } = {}) {
+  const digest = requestDigest(body);
+  const existing = await findByClientId(body.clientRequestId, db);
+  if (existing) {
+    if (existing.request_sha256 !== digest) throw fail(409, TAKEDOWN_ERRORS.CONFLICT, "This request id was already used for a different notice.");
+    return receipt(existing, { replayed: true });
+  }
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const { data, error } = await db.from("takedown_requests").insert({
+      reference: newReference(rand), client_request_id: body.clientRequestId, request_sha256: digest,
+      requester_role: body.requesterRole, signature_name: body.signatureName, contact_email: body.contactEmail,
+      contact_phone: body.contactPhone ?? null, content_locations: body.contentLocations, description: body.description,
+      good_faith_statement_version: body.goodFaithStatementVersion, good_faith_confirmed: true,
+    }).select(RECEIPT_FIELDS).single();
+    if (!error) {
+      // Recording the notice is what starts the clock; a failed alert never
+      // undoes it. The portal lists every open notice by deadline regardless.
+      await alert(data).catch((err) => logger.error({ err, reference: data.reference, context: "takedownRequest.alert" },
+        "TAKE IT DOWN alert failed; the notice is recorded and listed in the portal"));
+      return receipt(data);
+    }
+    if (error.code !== "23505") throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The request could not be recorded. Try again.");
+    // A concurrent submit with the same id won the insert: answer with it.
+    const raced = await findByClientId(body.clientRequestId, db);
+    if (raced) {
+      if (raced.request_sha256 !== digest) throw fail(409, TAKEDOWN_ERRORS.CONFLICT, "This request id was already used for a different notice.");
+      return receipt(raced, { replayed: true });
+    }
+    // Otherwise the reference collided; draw another.
+  }
+  throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The request could not be recorded. Try again.");
+}
+
+export async function lookupTakedownRequest(clientRequestId, { db = supabase } = {}) {
+  const row = await findByClientId(clientRequestId, db);
+  if (!row) throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "No request with this id was received.");
+  return receipt(row, { replayed: true });
+}
+
+export async function takedownStatus(reference, { db = supabase } = {}) {
+  if (!/^TD-[A-HJ-NP-Z2-9]{10}$/.test(String(reference || ""))) throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "No request with this reference.");
+  const { data, error } = await db.from("takedown_requests").select("reference,status,received_at,due_at,decided_at")
+    .eq("reference", reference).maybeSingle();
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The request could not be checked. Try again.");
+  if (!data) throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "No request with this reference.");
+  return { ok: true, reference: data.reference, status: data.status, receivedAt: data.received_at, dueAt: data.due_at, decidedAt: data.decided_at };
+}
+
+// ── Portal (admin and up) ───────────────────────────────────────────────
+export const TAKEDOWN_DECISIONS = Object.freeze(["in_review", "removed", "not_found", "invalid"]);
+
+export async function listTakedownRequests({ db = supabase, now = Date.now(), status = "open" } = {}) {
+  let query = db.from("takedown_requests")
+    .select("reference,status,requester_role,received_at,due_at,alerted_at,decided_at,content_locations")
+    .order("due_at", { ascending: true }).limit(200);
+  if (status === "open") query = query.in("status", ["received", "in_review"]);
+  const { data, error } = await query;
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown requests are unavailable");
+  return (data || []).map((r) => {
+    const open = r.status === "received" || r.status === "in_review";
+    const remainingMs = Date.parse(r.due_at) - now;
+    return { reference: r.reference, status: r.status, requesterRole: r.requester_role, receivedAt: r.received_at, dueAt: r.due_at,
+      alerted: Boolean(r.alerted_at), decidedAt: r.decided_at, locationCount: Array.isArray(r.content_locations) ? r.content_locations.length : 0,
+      remainingMs: open ? remainingMs : null, overdue: open && remainingMs <= 0 };
+  });
+}
+
+export async function getTakedownRequest(reference, { db = supabase } = {}) {
+  const { data, error } = await db.from("takedown_requests")
+    .select("reference,status,requester_role,signature_name,contact_email,contact_phone,content_locations,description,good_faith_statement_version,received_at,due_at,alerted_at,decided_at,decision_note")
+    .eq("reference", reference).maybeSingle();
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+  if (!data) throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
+  return data;
+}
+
+export async function decideTakedownRequest({ reference, decision, note, actor, db = supabase }) {
+  if (!TAKEDOWN_DECISIONS.includes(decision)) throw fail(400, "takedown_decision_invalid", "Unknown decision");
+  const text = String(note ?? "").trim();
+  if (decision !== "in_review" && !text) throw fail(400, "takedown_decision_note_required", "Say what was done");
+  if (text.length > 2000) throw fail(400, "takedown_decision_note_too_long", "The note is limited to 2,000 characters");
+  const closing = decision !== "in_review";
+  const { data, error } = await db.from("takedown_requests")
+    .update({ status: decision, decided_at: closing ? new Date().toISOString() : null, decided_by_account_id: closing ? actor.id : null, decision_note: text || null })
+    .eq("reference", reference).in("status", ["received", "in_review"])
+    .select("reference,status,decided_at").maybeSingle();
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The decision could not be recorded");
+  if (!data) throw fail(409, "takedown_request_closed", "This request is already closed or does not exist");
+  return data;
+}
