@@ -1,0 +1,3 @@
+bundletool1.18.1 validate exited0. One base module; no validation failure. Detailed payload listing retained locally.
+Raw evidence: C:/rw/main-b4/output/platform-sweep-aab/bundle-validate.txt
+Raw SHA256: 8a5dfb9da38f17c8fff161daa796266169ee9399d428183d6fbf90f7fd78eac3

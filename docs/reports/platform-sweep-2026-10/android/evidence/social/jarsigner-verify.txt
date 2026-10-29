@@ -1,0 +1,3 @@
+jarsigner -verify exited0; jar verified. Warnings: untrusted self-signed certificate chain; no timestamp; POSIX attributes not covered; JarInputStream cannot see the appended manifest and reports entry-order inconsistencies. The separate verifying JarFile receipt covers every payload entry. No Play acceptance claimed.
+Raw evidence: C:/rw/main-b4/output/platform-sweep-aab/jarsigner-verify.txt
+Raw SHA256: b2274ff66187dd97d126a29c87992ebd2ca31f9fe8ee798c27c3ce202e0da4c1

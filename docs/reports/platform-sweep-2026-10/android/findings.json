@@ -161,5 +161,24 @@
     "supersedes": ["R-035"],
     "proposed_fix": "After owner triage, update Axios and resolve follow-redirects to compatible patched releases; recheck current advisories and browser/native CSRF, multipart, timeout and recovery behavior. Receipt recommends axios1.21.0; listed first patches are axios1.20.0/follow-redirects1.16.1. No product or lockfile change in Phase1.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-COMPAT-ANDROID-409",
+    "workstream": "A",
+    "surface": "android",
+    "title": "Recipe compatibility is implemented but minimum-version update enforcement remains absent",
+    "criterion": "OWASP MASVS v2.1.0 MASVS-CODE-2; PLATFORM-SWEEP r1 legacy R-022 closure",
+    "severity": "P2",
+    "evidence": [
+      "rora-frontend/src/axios.jsx:19,182 @ f13b4f1c485aa4ae6fecab0a69c87b8edb6385db sends X-Rora-Client for bundled clients; src/main/contracts/installedClient.js:80 and verses/VerseUpdateRequired.jsx:16 implement recipe-specific compatibility/update guidance",
+      "backend-logic/roraArch/contracts/installedClient.js:96,120,148 parses appVersion but recipeCompatibility decides by capabilities only. Exact blob ea132ceda38d2578f9673becad2b640848047e5e equals fetched server31fbf8c41362a87ef545b81643f10788c0821d5a; Android did not edit backend",
+      "evidence/social/installed-client-tests.txt:7/7 existing contract tests pass. evidence/social/version-boundary.json:versions0.0.1 and1.0.0 both allow known Reader; both refuse unknown recipe. Pure local source contracts, zero network",
+      "Bounded source search for client-policy/minVersion/minimumVersion in frontend src and backend roraArch found no matches. Current response interceptor has no minimum-build update state. This source finding is not a production enforcement probe",
+      "R-022 requires a below-minimum app to show an update screen. Its former claim that no header exists is obsolete; its minimum-version closure is still unmet. https://mas.owasp.org/MASVS/controls/MASVS-CODE-2/ checked2026-10-29"
+    ],
+    "status": "open",
+    "supersedes": ["R-022"],
+    "proposed_fix": "After owner triage, agree the minimum supported installed version/contract policy with server, implement the corresponding client update state and store handoff, and prove below-minimum/refused versus supported behavior on isolated clients. Preserve server authorization and drafts; never revoke owner sessions for this test. No current exploit or broken deployed contract demonstrated.",
+    "owner_decision_needed": true
   }
 ]

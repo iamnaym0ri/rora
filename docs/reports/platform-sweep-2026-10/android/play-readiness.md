@@ -1,5 +1,7 @@
 # Google Play evidence and disclosure draft — checkpoint 2
 
+**Checkpoint5 delta:** [aab-audit.md](aab-audit.md) supersedes earlier “no signing inputs/no AAB” statements. A local release-signed AAB now exists: SHA2568991631048469a905ca4889846cc4721e78d132d61a5e17b4a0022f12a0a767d, upload certificate8acea3d4e80e7b7288ca833f503fb9afe132f08231eae7bcae5b2ba7e5802372. Target36/nondebug,152 assets match, all4 native libraries16KB ELF-aligned, configPAGE_ALIGNMENT_16K, derived debug validation APK16KB ZIP-aligned. No install/upload/Console acceptance; audit versionCode2 is not a final upload decision. Play app-signing certificate/Console enrollment and G7 install method remain UNKNOWN(owner supplies).16KB runtime still unverified. New AAB FCM/Installations markers present and exact Analytics/Crashlytics/AdID/AgeSignals markers absent, within the bounded scan; the field-by-field Data safety draft below remains qualified. Shield is not assumed live. Jar verification warnings/coverage and all artifact limits are retained in the linked report.
+
 28 October 2026. Criteria: Google Play Developer Program Policies as published on 28 October 2026; MASVS v2.1.0 where identified. Source audit at `da50a94c3b94b23503f2e62e11d05d59e0f16748`; product `ccee4b3f49c8df3767257d44e2a45bd81913d373`. This is an evidence draft, not a submitted form, policy activation, release artifact, or claim of launch readiness.
 
 ## Policy and store checklist

@@ -1,0 +1,113 @@
+{
+  "at": "2026-10-29T00:44:51.606Z",
+  "evidence": "local audit artifact; not installed or uploaded",
+  "source": "f13b4f1c485aa4ae6fecab0a69c87b8edb6385db",
+  "base": "ca86a9e12a9b201c861f00a720cb6d5dedc5e991",
+  "frontendTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+  "aab": {
+    "path": "C:/rw/main-b4/output/platform-sweep-aab/rora-f13b4f1c-audit.aab",
+    "sha256": "8991631048469a905ca4889846cc4721e78d132d61a5e17b4a0022f12a0a767d",
+    "bytes": 15035979,
+    "certificateSha256": "8acea3d4e80e7b7288ca833f503fb9afe132f08231eae7bcae5b2ba7e5802372",
+    "signatureCoverage": {
+      "payloadEntries": 1180,
+      "unsignedPayloadEntries": 0,
+      "signerSha256": "8acea3d4e80e7b7288ca833f503fb9afe132f08231eae7bcae5b2ba7e5802372"
+    },
+    "alignment": "PAGE_ALIGNMENT_16K",
+    "manifest": {
+      "sha256": "63ab09abf8c8caa31446b1e9a4853edbc42d2fb0de3d6e912d6c7dc2e313651b",
+      "target36": true,
+      "debuggableTrue": false,
+      "testOnlyTrue": false,
+      "versionCode2": true,
+      "applicationId": true,
+      "textNormalization": "bundletool dump XML; LF line endings and trailing whitespace removed for committed evidence; original output retained locally",
+      "rawDumpSha256": "a670b1c76fb08203eb42a9150ba14ef3366ee610de2ac3d4383776a5f2a28155"
+    }
+  },
+  "derivedValidationApk": {
+    "path": "C:/rw/main-b4/output/platform-sweep-aab/universal.apk",
+    "sha256": "729151fda458b21d9b59e08a3adb8b612961dfdfbdfc2eb28af851282e27b2b8",
+    "bytes": 15984277,
+    "signer": "Android Debug, default bundletool validation key",
+    "signerSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "nativeLibraries": [
+      {
+        "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+        "abi": "arm64-v8a",
+        "segmentAlignment": [
+          "0x4000",
+          "0x4000",
+          "0x4000"
+        ],
+        "segmentAligned": true,
+        "stored": true,
+        "archiveAligned": true
+      },
+      {
+        "name": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+        "abi": "armeabi-v7a",
+        "segmentAlignment": [
+          "0x4000",
+          "0x4000"
+        ],
+        "segmentAligned": true,
+        "stored": true,
+        "archiveAligned": true
+      },
+      {
+        "name": "lib/x86/libdatastore_shared_counter.so",
+        "abi": "x86",
+        "segmentAlignment": [
+          "0x4000",
+          "0x4000"
+        ],
+        "segmentAligned": true,
+        "stored": true,
+        "archiveAligned": true
+      },
+      {
+        "name": "lib/x86_64/libdatastore_shared_counter.so",
+        "abi": "x86_64",
+        "segmentAlignment": [
+          "0x4000",
+          "0x4000"
+        ],
+        "segmentAligned": true,
+        "stored": true,
+        "archiveAligned": true
+      }
+    ],
+    "zipalignExit": 0,
+    "apksignerExit": 0
+  },
+  "tool": {
+    "bundletool": "1.18.1",
+    "download": "https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar",
+    "sha256": "675786493983787ffa11550bdb7c0715679a44e1643f3ff980a529e9c822595c"
+  },
+  "gates": {
+    "androidBuild": "go=true before AAB build, build-apks and source Java checker",
+    "installed": false,
+    "uploaded": false,
+    "deployed": false
+  },
+  "build": {
+    "script": "evidence/social/build-aab.ps1",
+    "log": "C:/rw/main-b4/output/platform-sweep-aab-build.log",
+    "logSha256": "723e6bf9b58582eeebde6a0e52237d04d0b4ee1888218fb636812c26e1a6e7b4",
+    "cpIsolationFiles": 17,
+    "cpContracts": 18,
+    "cpFreezeAssertions": 9813,
+    "bundleTextAssets": 67,
+    "bundleForbidden": 0
+  },
+  "limits": [
+    "Not final combined R or a Play app-signing receipt",
+    "No16KB runtime/emulator proof",
+    "Console accepts versionCode2: UNKNOWN(owner supplies)",
+    "App Signing/enrollment and G7 phone method: UNKNOWN(owner supplies)",
+    "JAR stream-order/self-signed/timestamp warnings retained; coverage independently checked"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "evidence": "isolated source contract; zero network",
+  "cases": [
+    {
+      "appVersion": "0.0.1",
+      "known": {
+        "recipeKey": "reader",
+        "state": "supported",
+        "supported": true,
+        "mutationsAllowed": true
+      },
+      "unknown": {
+        "recipeKey": "future_recipe",
+        "state": "update_required",
+        "supported": false,
+        "mutationsAllowed": false
+      }
+    },
+    {
+      "appVersion": "1.0.0",
+      "known": {
+        "recipeKey": "reader",
+        "state": "supported",
+        "supported": true,
+        "mutationsAllowed": true
+      },
+      "unknown": {
+        "recipeKey": "future_recipe",
+        "state": "update_required",
+        "supported": false,
+        "mutationsAllowed": false
+      }
+    }
+  ],
+  "limit": "No configured minimum is consumed by this contract. This is not a production refusal probe or a physical update-screen proof."
+}

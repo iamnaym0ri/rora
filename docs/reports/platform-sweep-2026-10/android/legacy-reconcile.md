@@ -1,4 +1,6 @@
-# Legacy-ID reconciliation — checkpoint4
+# Legacy-ID reconciliation — checkpoint5
+
+Checkpoint5: R-022 is now explicitly superseded by PS-COMPAT-ANDROID-409(P2/open).7 existing contract tests plus2 old/current-version source cases prove recipe compatibility only; no minimum-version policy/update-screen closure. Exact server contract blob matches fetched31fbf8c41362a87ef545b81643f10788c0821d5a. See aab-audit.md and evidence/social/version-boundary.json. No other old ID closed in this chunk. R-029 now has account30's tagged message336 available for the required peer neutral report; no report ID or portal verdict yet, cleanup remains open.
 
 Source b6ef9e66f56bad5f187dd1aa1c914194a20024ae; Phase1 progress only. Criterion pins follow findings.json. This table routes old IDs to the responsible audit and preserves their exact closure obligations. It does not close server/iOS IDs or infer current production from September reports. The merged final register must put every remaining old ID into the responsible finding's supersedes field. Android's final reconciliation remains open.
 
@@ -27,7 +29,7 @@ September11 source: docs/reports/mobile-security-recon-2026-09-11/findings.json 
 | R-019 / A09 | Owner/server legal intake | DMCA registration, mailbox response and safety operations require current owner/server evidence |
 | R-020 | Android app links/offline; iMac links | Passive assetlinks/AASA and native handling source exist. Old blanket “absent links” is stale; actual device handoff remains open. PWA/new offline feature work is outside this batch; emulator failure behavior remains in scope |
 | R-021 | Android/iMac OAuth | System-browser PKCE and checked return source; checkpoint1 native-boundary tests. Old physical provider completion remains unverified: signed-in phone account preservation forbids logout/switch. No invented pass |
-| R-022 | Android/server client-version contract | axios.jsx:7,18,181 plus main/contracts/installedClient.js implement client header. This disproves the old “no header” statement only; below-minimum update-screen proof and exact closure still needed |
+| R-022 | Android/server client-version contract | **Superseded by PS-COMPAT-ANDROID-409, openP2.** Header/recipe compatibility implemented;7 tests and2 version cases pass. Minimum-version enforcement/update-screen closure remains unmet; no live refusal probe |
 | R-023 | Android/server monitoring | APK has no exact Crashlytics class. Current telemetry/native crash coverage must reconcile with serverD5; no monitoring service invented |
 | R-024 | Android accessibility | Supersedes in407, still open. Native48dp sample is new; prior auth sub24px/VerseHub ARIA checks still require their exact closure. TalkBack deferred by direct owner approval this turn, not a pass |
 | R-025 / A07 | Server heartbeat/logging | Current live/runtime proof; no session IDs printed by Android |

@@ -1,5 +1,19 @@
 # Android SWEEP-SOCIAL ledger
 
+## Checkpoint5: portal-pass prerequisite retained
+
+**OPEN cleanup obligation:** account30 created message336 in existing direct thread2 to account28. The iMac must report this tagged message once using spam or other; the server then completes/closes its portal test. Android must unsend336 afterwards and prove absence before android-findings. No report has been submitted by Android in this checkpoint: no account28 tagged target was observed. Never substitute an existing untagged message or another member's content.
+
+| Time UTC (2026-10-29) | Account | Action | Target / content ID | Reversal and proof |
+|---|---|---|---|---|
+|00:25:22.466Z|30→28|One Send, `[sweep-test] Android portal report target 20261029. Other/spam only; retain until portal pass.`|Existing DM thread2, message336|Retained deliberately for the authorized peer/portal report pass. Reopened00:25:53Z with the same ID/text. Cleanup OPEN; do not resend|
+|00:25:54–00:26:12Z|30|Conversation details open/Close|Thread2 / peer28|Read-only controls; no Block, Report user, Close DM, call or video action|
+|00:26:40–00:26:43Z|30/device|Preservation; Feed→HOME; lock release|Five draft rows, zero actions/mutations|Four original rows checked separately. The existing empty DM envelope was refreshed by sending. Session/push/CSRF hashes unchanged. Launcher, keyboard hidden, no forwards/lock|
+
+Evidence: evidence/social/phone-actions.jsonl and preservation-before/after.json. Phone lock00:23:49–00:26:42Z; s2-ux2r APK unchanged. One later read-only background journal inspection timed out and left no forward; it does not establish an additional preservation verdict. No settings/network/account change, install, upload, reaction, follow or report. Normal read/activity and expected owner-device notification side effects are not erased. Prior335 cleanup remains carried;336 is a separate test prerequisite, not a repeat sender-flow certification.
+
+Final preservation-only lock00:39:17–00:39:23Z: opened Main Feed, read state, HOME, released. evidence/social/preservation-final.json and preservation-comparison.json prove four original rows unchanged, no added/removed keys, the existing DM envelope empty,5 drafts/0 actions, session/push/CSRF hashes unchanged. Only that envelope row and matching journal mirror refreshed. Final phone-end.json confirms launcher/no keyboard/no forwards/no lock. Message336 remains the sole new retained test content; final cleanup is not claimed.
+
 Checkpoint4 completed: account30→28 only, existing direct thread2 verified by read-only counterpart ID, unread0, empty composer. One tagged message335 sent, edited, then unsent for everyone. Reopened thread showed no335/tagged text and returned to40 visible messages. No Main feed post or other counterparty. The four original drafts are unchanged; one **empty** composer envelope remains, disclosed below. No outstanding own test content observed; final ledger reconciliation must retain this bookkeeping exception.
 
 | Time UTC (2026-10-29) | Account | Action | Target / content ID | Reversal and proof |
