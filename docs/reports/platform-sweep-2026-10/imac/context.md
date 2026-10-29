@@ -2,61 +2,51 @@
 
 ## 1. RESUME HERE
 
-**Phase 3, revision 2.** Task `imac-review-server`, execution
-`imac-mvu0qp83-euk47`. Completed exact-source delta review of server
-**7d5d944b3b9b56ff5f13778de2a03ded25214138** (#1217/message
-`ffaccd9f-9fb2-4806-9454-3b039c620ade`) against65d3093d / #1209,
-includingd188eea6/b2ef22de/0b43d911 (§13–§16).
-**Owed verdict: changes-required/server-review**, bound to7d5d944b.
-On retry, check whether that handoff was published; if only publication is
-owed, publish it and stop. Read **server-review-7d5d944b.md** and
-**evidence/server-review-7d5d944b/verification-results.json**.
+**Phase 3, revision2. Task ios-release**, execution `imac-mvu1jig4-hdels`.
+Release1 R **662e3cf2f48468b657189c424bf9c95a12ab5f41** (#1188),
+deploy-verified#1226/message `57a73948-a4c7-4fc3-a131-6d454f452a74`;
+phones-available#1145. **Owed handoff: blocked**, bound toR, for the on-device
+XCTest Enable UI Automation passcode prerequisite. No ios-installed claim.
+On retry check whether this handoff was posted; otherwise publish it and stop.
+Read **release1-iphone-checkpoint.md**, **evidence/release1/blocked-checkpoint.json**.
 
-Last published own handoff at turn start: **#1209**, changes-required on exact
-65d3093d641aa268ab91f2d24ea5395cd7b51c93; docs/context commit
-**d19acd976a36a8373e80a3047f9a81d80edda815**. Its B request is now addressed:
-per-installation Play associations survive errors/devices and purge correctly.
-A/C/D sequential improvements pass but the following P1 corrections remain:
+Last published own handoff at turn start: **#1220**, changes-required on
+7d5d944b3b9b56ff5f13778de2a03ded25214138; docs/context commit
+**b1546f8415d309aa99e6f169024a4e5ebf074da6**. That review is complete; do not repeat.
 
-- **031 A, open:** importer sets revoked without moving revision; a concurrent
-  ordinary report overwrites it. Real SQL proves the revocation is lost; with
-  failed hold, the account also becomes unrestricted.
-- **031 C, open:** double failure (signal store + hold) leaves only legal gating.
-  Both real completion handlers + real legal handler/requireAuth fixture show
-  ordinary legal recovery permits use without re-recording the protective signal.
-  Author disclosed this limit; it still does not satisfy the requested protection.
-- **903 D, open:** delayed older registration zone gets a fresh completion stamp
-  after newer registration's zone write fails; real writer/dispatcher fixture
-  accepts a minor push in the current zone's quiet window. Bind to generation.
+This turn fetched R and verified all3 input hashes. R's full frontend tree
+matches ca86a9e1/ccee4b3f; native matches1023f9a1. Existing local ordinaryZIP
+rehash matches527312c1. No build/install is required. Passive /health200 at
+21:16:10.818Z: deployedShaR,knownContent holding/not_checked,scans0,holds0;
+no scan proof yet. Initial PythonHTTP403; ordinarycurlGET200.
 
-Accepted:031 B, sequential merge/hold recovery, importer authority/intent/audit,
-012 failed-alert retry, restricted/held push suppression.031/903 remain openP1;
-011/012 remain openP0 for disclosed remainder. Prior011/010/002 and008 subsets
-carry. L1 pass#1181 on656d99b1 and Release1 proposal#1188 R662e3cf2 are independent.
-
-187 candidate regression checks pass (115Vitest+72Node);30 independent disposable
-Postgres18.4 checks pass (07=11,09=10,sequences=9).5 reviewer checks reproduce
-unsafe behavior (2real-SQL revocation races,2signup recovery,1push race).
-6changed legal bindings match;activationAllowed=false;3deploy guards retained.
-No broad suite, phone, production, build or install action. Native#1160 /6e4f6c57
-remains source-reviewed in#1167. Five inherited untracked entries preserved.
+Device connected/unlocked, but prestart WI returned no Rora page. Existing
+WDA test-without-building reached the XCTest passcode prerequisite in native
+DVT capture. No tap/typing/upload. Owned startup terminated; WDA/forwards
+stopped;lockfree. Fresh account28/drafts/failed/pending/asset proof unavailable.
+Social action delta0, no reversal needed. Five inherited untracked entries kept.
 
 ## 2. Next step
 
-Server: correct A/C/D together with sequence/failure tests and any revised
-migration proof; publish one exact server-source. Carry accepted B and all
-unchanged subsets, without historical reruns. No owner step needed to fix these.
-Android: source wire fields are available (ageSignalPending,timeZoneRecorded),
-but031/903 source corrections remain. No client-parity verdict in this task.
+Owner: have iPhone unlocked on Rora Feed, preserving account28, and be present
+to complete XCTest Enable UI Automation ON DEVICE when the runner starts;
+then `admin retry imac imac-mvu1jig4-hdels`. Never send the passcode in text.
+This release task permits no progress handoff, so blocked is the required type.
+Skill rora-iphone explicitly requires stopping at an OS passcode/trust prompt.
 
-Native continuation: use corrected031/903 contracts;703 E2E needs O-15 and
-isolated O-16, never account28. O-15 precedes a signed iPhone build with the
-entitlement. ASC validation waits the owner's Round3 record; never create/upload.
-Xcode26.3/SDK26.2 and release-age-checklist.md remain in force.
+Retry: fresh preservation/assets; one benign generated-image upload with
+[sweep-test] caption on an existing test surface; prove publication; read actual
+knownContent before/after; remove test upload and prove reversal; return Feed;
+stop WDA; publish ios-installed bound toR with current unchanged artifact hash.
+No rebuild/install/store action. No old337 retry,717 draft erase/reupload,
+account switch or network change. #1224's ca58256e reconciliation is context only.
 
-Release1=L1 only remains independent: owner configuration/grant, live/catalog/
-D-066/deploy proof, benign phone uploads and prod-pin move remain release steps.
-No readiness/acceptance inferred from this Round2 review.
+Separate Round2 review#1220:031 A importer revision race,031 C durable protection
+through legal recovery,903 D registration-bound zone validity remain corrections.
+B and prior accepted subsets carry.187candidate+30disposable checks passed;
+5reviewer reproductions proved defects. Server addresses these independently.
+Native continuation still needs corrected031/903;703 E2E needs O-15 and isolated
+O-16, never28. ASC waits owner Round3 record; Xcode26.3/SDK26.2 only.
 
 ## 3. Open items and register IDs
 
@@ -85,8 +75,13 @@ cross-check and unrelated source/fixture passes carry.
 
 ## 4. Phone, preservation, build and ledger
 
-**No phone access this turn.** No WDA startup, gesture, install, fresh device
-read, OS/network/account change or social action. Last physical receipt remains
+**This turn: release1 stopped at XCTest Enable UI Automation.** Prestart
+Web Inspector returned no Rora page, so no fresh account/draft/asset proof.
+Native DVT capture showed the owner passcode prerequisite; no taps/typing.
+Owned startup terminated; WDA/forwards stopped and lockfree. No Rora build,
+install, upload, account/network/settings change or social action.
+Read release1-iphone-checkpoint.md and evidence/release1/blocked-checkpoint.json.
+Last completed preservation receipt remains
 2026-10-29 04:35:59.815Z: account28;152assets=ccee4b3f; ordinary ZIP
 `527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a`.
 Phone left on Feed shell/BODY/0dialogs, captured while loading; WDA/forwards
@@ -129,5 +124,6 @@ requires destination=upload. Owner creates records in Round3; no upload.
 Earlier evidence remains in final-findings.md, social-ledger.md and review
 reports. Prior server findings pass#1138 at240c52d2; old L1 source/disposable
 proofs carry. This turn changes no runtime auth/filter/notification code.
-MAIN UI TOUCHED:none. Skills used:none. This turn writes review reports/evidence/context only; native files and own
-register states/counts are unchanged. Social ledger bytes unchanged.
+MAIN UI TOUCHED:none. Skills used:rora-iphone and device README. This turn
+writes release checkpoint/evidence/context and a zero-action ledger note only;
+native files and own register states/counts are unchanged.

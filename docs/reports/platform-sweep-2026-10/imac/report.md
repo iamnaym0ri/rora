@@ -248,3 +248,17 @@ guards verified;activationAllowed=false. No product, phone or production changes
 
 Full review:[server-review-7d5d944b.md](server-review-7d5d944b.md), evidence beside
 it;context.md at the publication commit. Skills:none. MAIN UI TOUCHED:none.
+
+
+## Release1 iPhone checkpoint — 662e3cf2
+
+Blocked at XCTest Enable UI Automation, before any tap or upload. R's client
+and native trees match the current build's source; local ZIP527312c1 rehashed.
+All3 input artifacts match; passive /health200 points toR,knownContent remains
+idle holding/not_checked with0scans/0holds. No fresh on-device preservation
+claim: WI returned no Rora page. Automation/forwards stopped and lockfree.
+No Rora build/install; no ios-installed verdict; no social action or residue.
+
+Owner on-device prerequisite and exact retry command are in
+[release1-iphone-checkpoint.md](release1-iphone-checkpoint.md).
+Skills:rora-iphone/README. MAIN UI TOUCHED:none.

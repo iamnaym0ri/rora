@@ -230,3 +230,17 @@ unsigned local Xcode archive does not touch the phone. Previous account28,
 337 stays removed and both reports stay resolved; no replay. 717's exact
 Showcase draft and upload ca58256e remain outstanding for the decided
 Android/server recovery/discard fix. No direct storage/database cleanup.
+
+
+## Release1 iPhone checkpoint — imac-mvu1jig4-hdels
+
+Release R662e3cf2, task ios-release,29Oct2026. **Zero social actions, uploads,
+taps or typing.** Fresh preservation stopped at no inspectable Rora page;
+starting existing WDA exposed the on-device XCTest Enable UI Automation
+passcode prerequisite. No existing draft or failed action was touched. No
+new contentID, uploadID or cleanup obligation. Historical717 residue retained.
+Owned automation/forwards stopped,lockfree. No Rora build/install/network/
+account/settings change. Retry requires owner present for the on-device prompt.
+
+Report: release1-iphone-checkpoint.md; evidence/release1/blocked-checkpoint.json.
+The planned one benign upload and its reversal remain unperformed.
