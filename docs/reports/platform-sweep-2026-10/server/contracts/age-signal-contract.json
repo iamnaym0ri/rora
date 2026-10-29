@@ -1,0 +1,40 @@
+{
+  "contract": "PS-AGE-API-031 store age signal (owner 16-1, 16-2, 16-3; 29 Oct). Server rules: backend-logic/roraArch/contracts/storeAgeSignal.js. Mock or sandbox signals only; never a real minor account.",
+  "version": "age-signal-2026-10-29.1",
+  "status": "CONTRACT published; the storing endpoint, the sign-up integration and the store revocation notifications follow in the next server-source (listed under next).",
+  "signal": {
+    "platform": "ios | android",
+    "source": "apple_declared_age_range (ios) | google_play_age_signals (android)",
+    "status": "shared | declined | unavailable | error",
+    "lowerBound": "integer or null: the store's lower age bound (shared only)",
+    "upperBound": "integer or null: the store's upper age bound (shared only)",
+    "provenance": "self_declared | guardian_declared | verified | unknown | null",
+    "consentStatus": "not_required | granted | pending | revoked | unknown | null",
+    "observedAt": "ISO 8601 with offset: when the device read the signal",
+    "appVersion": "optional, at most 40 characters"
+  },
+  "nativeGuidance": {
+    "ios": "Ask DeclaredAgeRange with thresholds 16 and 18, so the ranges map exactly to under 16, 16-17 and 18+. Map the user's choice not to share to status declined; an unsupported OS, ineligible region or missing entitlement to unavailable; a thrown error to error.",
+    "android": "Report Play Age Signals' verified or supervised range as shared with its bounds; a user or device without a signal as unavailable; an API failure as error."
+  },
+  "rules": [
+    "A shared signal maps to a band from its LOWEST possible age: under 16, 16-17 or adult. An upper-only range (the store's bottom range) counts as under 16.",
+    "declined, unavailable and error add NO band and never count as adult: the self-declared birthday decides, and an unknown birthday stays protected.",
+    "The effective band is the LOWEST of the birthday and every shared signal (16-2). under_16: sign-up refused, an existing account restricted. 16_17: minor mode. unknown: protected like a minor.",
+    "consentStatus revoked restricts the account until resolved (16-3). A client report can only restrict, never lift a restriction."
+  ],
+  "endpoints": {
+    "launch": "POST /rora/main/account/age-signal (signed in; on every launch where the bridge returns a result). Body: one signal. NEXT SERVER-SOURCE.",
+    "signUp": "the same signal object as ageSignal in POST /rora/main/auth/signup/complete-profile and /auth/oauth/complete-profile. NEXT SERVER-SOURCE.",
+    "revocation": "Apple App Store Server Notifications and Google's equivalent to a server endpoint: payload facts UNKNOWN (owner supplies the console configuration, O-15)."
+  },
+  "response": { "ageStatus": { "band": "under_16 | 16_17 | adult | unknown", "minorMode": "boolean", "restricted": "boolean", "refused": "boolean", "consentRevoked": "boolean" } },
+  "cases": [
+    { "name": "adult birthday, store 16-17: minor mode (lowest wins)", "birthday": "adult", "signals": [{ "platform": "ios", "source": "apple_declared_age_range", "status": "shared", "lowerBound": 16, "upperBound": 17, "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "16_17", "minorMode": true, "restricted": false, "refused": false } },
+    { "name": "store under 16: refused", "birthday": "adult", "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "shared", "lowerBound": null, "upperBound": 15, "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "under_16", "minorMode": false, "restricted": true, "refused": true } },
+    { "name": "minor birthday, store 18+: still minor (lowest wins)", "birthday": "minor", "signals": [{ "platform": "ios", "source": "apple_declared_age_range", "status": "shared", "lowerBound": 18, "upperBound": null, "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "16_17", "minorMode": true, "restricted": false, "refused": false } },
+    { "name": "declined never becomes adult: the birthday decides", "birthday": "adult", "signals": [{ "platform": "ios", "source": "apple_declared_age_range", "status": "declined", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "adult", "minorMode": false, "restricted": false, "refused": false } },
+    { "name": "unavailable and no birthday: unknown, protected", "birthday": null, "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "unavailable", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "unknown", "minorMode": true, "restricted": false, "refused": false } },
+    { "name": "consent revoked: restricted", "birthday": "minor", "signals": [{ "platform": "ios", "source": "apple_declared_age_range", "status": "shared", "lowerBound": 16, "upperBound": 17, "consentStatus": "revoked", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "16_17", "minorMode": true, "restricted": true, "refused": false, "consentRevoked": true } }
+  ]
+}

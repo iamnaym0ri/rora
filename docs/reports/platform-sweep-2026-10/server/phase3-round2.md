@@ -383,3 +383,45 @@ Owner decision, 29 Oct: nudity the classifier quarantined is shown **blurred by 
 - **Binding:** `privilegeRouter.js` is refreshed.
 
 **Limits:** the portal screens are parse-checked only (dist rebuilt at the release; no browser check here). The L4 case flow's completion is PS-SAFE-API-013 and is unchanged.
+
+## 9. §4 contracts first: PS-AGE-API-031 (store age signal) and PS-AGE-API-903 (minor push quiet hours)
+
+The iMac (#1150) and android asked for these before their next native increments. This set publishes the **contracts and the server's rules**, with fixtures drift-tested against the real functions. The endpoints, storage and enforcement come next (§9.3).
+
+### 9.1 031: `roraArch/contracts/storeAgeSignal.js`, `contracts/age-signal-contract.json`
+
+- **One signal shape for both bridges**: `platform`, `source` (`apple_declared_age_range` or `google_play_age_signals`), `status` (`shared`, `declined`, `unavailable` or `error`), nullable `lowerBound` and `upperBound`, `provenance`, `consentStatus`, `observedAt`, `appVersion`. The schema is strict: the platform must match the source; bounds only on `shared`; no inverted bounds; no extra fields.
+- **Lowest-age rule (16-2):** a shared signal maps to a band from its **lowest possible age**. An upper-only range (the store's bottom range) counts as under 16. The effective band is the lowest of the birthday and every shared signal:
+  - `under_16`: sign-up refused, an existing account restricted;
+  - `16_17`: minor mode;
+  - `unknown`: protected like a minor.
+- **declined, unavailable and error never become an adult signal.** They add no band, so the birthday decides. This answers the iMac's "none of those unknown states may silently become an adult signal".
+- **Consent revoked (16-3)** restricts the account. A client report can only restrict, never lift.
+- **Native guidance:** iOS asks Declared Age Range with thresholds 16 and 18, so the ranges map exactly onto the bands. The status mapping is given for both stores.
+
+### 9.2 903: `roraArch/contracts/minorQuietHours.js`, `contracts/quiet-hours-contract.json`
+
+- **Windows, in the device's local time:**
+  - overnight 00:00–06:00, every day (owner 16-8);
+  - school 08:00–15:00, Monday–Friday, September–May. This is the server's reading of California SB 976 (H&S Code §27002). **The statute text is UNVERIFIED here**: the official and secondary sites refuse automated fetches. The coordinator's 16-16 check confirms it, and changing a window is a change to one policy object.
+- **An unknown or invalid IANA zone suppresses a minor's push** (fail-safe). Only the push alert is suppressed; the in-app notification stays. Adults are unaffected.
+- **Clients send `timeZone` on every registration and launch.** Clients don't suppress anything themselves: the server decides before dispatch.
+
+### 9.3 Next server-source (implementation)
+
+- Migration 07: `account_age_signals` (latest signal per user and platform; a deletion-manifest entry for its foreign key to `rora`) and `push_installations.time_zone`. Each gets a disposable-DB proof and the D-066 read.
+- `POST /rora/main/account/age-signal`, and `ageSignal` on the two sign-up completion routes (under 16 is refused).
+- `timeZone` on `POST /push/installations`, and the quiet-hours check in push dispatch eligibility for minor accounts.
+- The store revocation endpoints: Apple and Google notification configuration is UNKNOWN (owner supplies, O-15 and the console facts).
+
+### 9.4 Proof
+
+`npx vitest run tests/minorSignalsContracts.test.mjs`: **18/18**. It covers:
+- every published case for both contracts;
+- the schema refusals;
+- that no non-shared status can produce a band;
+- that a birthday under the minimum beats any store signal;
+- the window boundaries (05:59 quiet, 06:00 allowed, 14:59 quiet, 15:00 allowed);
+- that the published version equals the policy object's.
+
+No existing code changed, so the whole-suite result at `e30445d2` stands. No bound file changed.

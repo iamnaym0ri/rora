@@ -5,10 +5,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvtx2oab-nqepl`).
-  - **This turn:** PS-SAFE-API-010 (B1): blurred quarantine, root-only audited reveal, child-safety never revealed, "Looks like a minor". See `phase3-round2.md` §8. Published as `server-work`.
-  - **RELEASE ORDER:** step 1 is done (#1176). Waiting for the iMac's carry and `server-assemble`; release 1 is L1 only.
-  - **Earlier:** #1178 `72465159` (002); #1174 `439277bd`; #1172 `5774f378`.
+- **Current task:** `server-fix-continue` (exec `server-mvtxb8iq-nbiqg`).
+  - **This turn:** the 031 and 903 contracts and rules (`phase3-round2.md` §9). Published as `server-work`.
+  - **The iMac passed the L1 republish** (#1181, carrying #1162/#1103), so `server-assemble` (release 1, L1 only) is eligible.
+  - **Earlier:** #1182 `e30445d2` (B1/010); #1178 `72465159` (002).
 - **Assembly turn (when `server-assemble` arrives):** use the release-1 recipe in §2 item 1 on `server/platform-sweep-r` (draft `2d8a0aaf`), L1 only. Publish `release-source`, then (KEEP MOVING) a `server-work` note.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -38,7 +38,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 2. **Round 2, continue** (coordinator KEEP MOVING; publish `server-work` every turn until release 1's release-source exists):
    - **011:** choose the maintained open-source term list with tiers (licence, tier mapping, EN/ES/FR/DE/JA/KO/zh-Hant) and import it with fixtures (real slurs only in term files and fixtures), then the hold path (`202 content_held`) per surface.
    - **012:** copy removal by media hash needs a hash column on `owned_media_objects` (set at admission) and a backfill (owner grant). Design read in §7.3. Then the scheduled re-send of a failed alert.
-   - **Then:** (002 and B1/010 are done) §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
+   - **Next:** §9.3 (migration 07, the age-signal endpoint and sign-up, push `timeZone` and quiet-hours enforcement), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
    - **Each `server-source`:** fold in android's latest `binding-request.json` (LEGAL BINDINGS directive) and name the android commit applied.
 3. **Release 2 needs:** migrations 05 and 06 (entries in `phase3-round2.md` §1.4 and §4.3), the `priv-portal-dist` rebuild (two new screens), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
 
