@@ -156,9 +156,12 @@ export async function renderBlurred(buffer) {
   return sharp(small).resize(480, 480, { fit: "inside", kernel: "cubic" }).blur(6).jpeg({ quality: 60 }).toBuffer();
 }
 
-async function sendBlurred(res, object, { download, render }) {
+async function sendBlurred(res, object, { download, render, stillServable }) {
   if (object.kind !== "image") return refuse(res);
   const blurred = await render(await download(object));
+  // The download and render are asynchronous: decide again (authority, the
+  // serving mode, the object) before the first byte, as the stream path does.
+  if (!(await stillServable())) return refuse(res);
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
   res.setHeader("Cache-Control", "private, no-store");
@@ -496,7 +499,21 @@ export async function serveSubjectMediaForReview(req, res, { db = supabase, stre
     });
     if (childSafetyBasis) await writeAudit();
     else await ensureAudited(auditKey, now(), writeAudit);
-    if (nudity === "blurred") return await sendBlurred(res, object, { download, render });
+
+    // Decided again once the bytes are ready and before the first byte or
+    // validator: a decision, reassignment, closure, child-safety case, a new
+    // classification that changes the serving mode (an ordinary item gaining
+    // a nudity code, or losing it) or a different object stops it. A changed
+    // mode is refused, never served under the earlier mode or reveal audit.
+    const stillServable = async () => {
+      const again = await decideSubjectMediaReview({ actor, subjectType, subjectId, childSafetyReveal }, { db });
+      if (!again.allowed) return false;
+      if (nudityServingMode({ codes: again.state?.reason_codes, actor, query: req.query }) !== nudity) return false;
+      const current = await subjectReviewObjects(subjectType, subjectId, { db });
+      const same = current.items[index];
+      return Boolean(same && same.bucket === object.bucket && same.objectKey === object.objectKey);
+    };
+    if (nudity === "blurred") return await sendBlurred(res, object, { download, render, stillServable });
 
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
@@ -504,15 +521,7 @@ export async function serveSubjectMediaForReview(req, res, { db = supabase, stre
       req, res, bucket: object.bucket, objectKey: object.objectKey,
       cacheControl: CACHE_POLICY.PRIVATE,
       corp: "same-origin",
-      // Decided again once Storage has answered and before the first byte or
-      // validator: a decision, reassignment or closure in between stops it.
-      beforeResponse: async () => {
-        const again = await decideSubjectMediaReview({ actor, subjectType, subjectId, childSafetyReveal }, { db });
-        if (!again.allowed) return false;
-        const current = await subjectReviewObjects(subjectType, subjectId, { db });
-        const same = current.items[index];
-        return Boolean(same && same.bucket === object.bucket && same.objectKey === object.objectKey);
-      },
+      beforeResponse: stillServable,
     });
   } catch (error) {
     if (!(error instanceof StorageStreamError)) {
@@ -674,7 +683,18 @@ export async function serveAdmissionMediaForReview(req, res, { db = supabase, st
       ipAddress: req.ip,
       sessionId: req.privilegedSession?.id || null,
     }));
-    if (nudity === "blurred") return await sendBlurred(res, object, { download, render });
+    // The same final check as the subject path, plus the admission's
+    // revision; the mode is recomputed from the CURRENT admission's codes.
+    const stillServable = async () => {
+      const current = await readAdmissionForReview(admission.id, { db });
+      const again = await decideAdmissionMediaReview({ actor, admission: current }, { db });
+      if (!again.allowed || current.revision !== admission.revision) return false;
+      const mode = nudityServingMode({ codes: [...admissionReasonCodes(current), ...reasonCodeList(again.state?.reason_codes)], actor, query: req.query });
+      if (mode !== nudity) return false;
+      const same = (await admissionReviewObjects(current, { db })).items[index];
+      return Boolean(same && same.bucket === object.bucket && same.objectKey === object.objectKey);
+    };
+    if (nudity === "blurred") return await sendBlurred(res, object, { download, render, stillServable });
 
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
@@ -682,13 +702,7 @@ export async function serveAdmissionMediaForReview(req, res, { db = supabase, st
       req, res, bucket: object.bucket, objectKey: object.objectKey,
       cacheControl: CACHE_POLICY.PRIVATE,
       corp: "same-origin",
-      beforeResponse: async () => {
-        const current = await readAdmissionForReview(admission.id, { db });
-        const again = await decideAdmissionMediaReview({ actor, admission: current }, { db });
-        if (!again.allowed || current.revision !== admission.revision) return false;
-        const same = (await admissionReviewObjects(current, { db })).items[index];
-        return Boolean(same && same.bucket === object.bucket && same.objectKey === object.objectKey);
-      },
+      beforeResponse: stillServable,
     });
   } catch (error) {
     if (!(error instanceof StorageStreamError)) {

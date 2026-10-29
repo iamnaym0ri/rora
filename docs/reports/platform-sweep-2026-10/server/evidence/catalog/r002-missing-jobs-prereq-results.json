@@ -1,0 +1,132 @@
+{
+  "startedAt": "2026-10-29T19:49:10.998Z",
+  "readOnly": "on",
+  "result": {
+    "columns": {
+      "label": "key columns of moderation_subject_state and moderation_media_jobs",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "subject_id",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "subject_type",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "decision_state",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "metadata",
+          "data_type": "jsonb",
+          "is_nullable": "YES"
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "subject_id",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "subject_type",
+          "data_type": "text",
+          "is_nullable": "NO"
+        }
+      ],
+      "rowCount": 6
+    },
+    "indexes": {
+      "label": "indexes on the two tables (names and definitions)",
+      "ok": true,
+      "rows": [
+        {
+          "tablename": "moderation_media_jobs",
+          "indexname": "moderation_media_jobs_admission_idx",
+          "indexdef": "CREATE INDEX moderation_media_jobs_admission_idx ON public.moderation_media_jobs USING btree (admission_id) WHERE (admission_id IS NOT NULL)"
+        },
+        {
+          "tablename": "moderation_media_jobs",
+          "indexname": "moderation_media_jobs_claim_idx",
+          "indexdef": "CREATE INDEX moderation_media_jobs_claim_idx ON public.moderation_media_jobs USING btree (status, available_at) WHERE (status = 'pending'::text)"
+        },
+        {
+          "tablename": "moderation_media_jobs",
+          "indexname": "moderation_media_jobs_pkey",
+          "indexdef": "CREATE UNIQUE INDEX moderation_media_jobs_pkey ON public.moderation_media_jobs USING btree (id)"
+        },
+        {
+          "tablename": "moderation_media_jobs",
+          "indexname": "moderation_media_jobs_subject_url_uidx",
+          "indexdef": "CREATE UNIQUE INDEX moderation_media_jobs_subject_url_uidx ON public.moderation_media_jobs USING btree (subject_type, subject_id, media_url)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "idx_mod_subject_decision",
+          "indexdef": "CREATE INDEX idx_mod_subject_decision ON public.moderation_subject_state USING btree (decision_state) WHERE (decision_state <> 'clean'::text)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "idx_mod_subject_owner",
+          "indexdef": "CREATE INDEX idx_mod_subject_owner ON public.moderation_subject_state USING btree (owner_user_id)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "idx_mod_subject_state_assigned_to",
+          "indexdef": "CREATE INDEX idx_mod_subject_state_assigned_to ON public.moderation_subject_state USING btree (assigned_to) WHERE (assigned_to IS NOT NULL)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "idx_mod_subject_unique",
+          "indexdef": "CREATE UNIQUE INDEX idx_mod_subject_unique ON public.moderation_subject_state USING btree (subject_type, subject_id)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "idx_mod_subject_updated",
+          "indexdef": "CREATE INDEX idx_mod_subject_updated ON public.moderation_subject_state USING btree (updated_at DESC)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "idx_mod_subject_visibility",
+          "indexdef": "CREATE INDEX idx_mod_subject_visibility ON public.moderation_subject_state USING btree (visibility_state) WHERE (visibility_state <> 'visible'::text)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "moderation_subject_state_pkey",
+          "indexdef": "CREATE UNIQUE INDEX moderation_subject_state_pkey ON public.moderation_subject_state USING btree (id)"
+        }
+      ],
+      "rowCount": 11
+    },
+    "functionFree": {
+      "label": "held_subjects_missing_media_jobs_v1 does not exist yet",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "heldSet": {
+      "label": "gate-held subjects needing a media check: total and without any job (counts only)",
+      "ok": true,
+      "rows": [
+        {
+          "held": 1,
+          "missing": 0
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

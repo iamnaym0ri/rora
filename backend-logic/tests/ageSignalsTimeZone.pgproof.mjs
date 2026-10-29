@@ -60,6 +60,32 @@ try {
     ];
     for (const [over, pattern] of bad) { const [t, p] = ins(over); await refused(t, p, pattern); }
   });
+  // Amended before any application (the iMac's review of bd51af75): Google Play
+  // Age Signals 0.0.4 fields, android only; the installId for revocation only.
+  await check("Play 0.0.4: verification_required, tier, significant change and installId stored on an android row; correlated by installId", async () => {
+    await db.query("SET LOCAL ROLE service_role");
+    const [t, p] = ins({ platform: "android", source: "google_play_age_signals", lower_bound: 13, upper_bound: 15, age_range_source: "TIER_B",
+      significant_change_status: "pending", significant_change_approved_on: "2026-10-01", provider_install_id: "inst-synthetic-1" });
+    await db.query(t, p);
+    const [t2, p2] = ins({ user_id: 930002, platform: "android", source: "google_play_age_signals", status: "verification_required", lower_bound: null, upper_bound: null });
+    await db.query(t2, p2);
+    assert.deepEqual((await db.query(`SELECT user_id FROM account_age_signals WHERE platform='android' AND provider_install_id = ANY($1)`, [["inst-synthetic-1", "other"]])).rows.map((r) => Number(r.user_id)), [930001]);
+    await db.query("RESET ROLE");
+    const plan = (await db.query(`SELECT indexdef FROM pg_indexes WHERE indexname='account_age_signals_install_idx'`)).rows[0];
+    assert.match(plan.indexdef, /\(provider_install_id\) WHERE \(provider_install_id IS NOT NULL\)/);
+  });
+  await check("Play fields are refused on an ios row; installId shape, tier and change enums are enforced", async () => {
+    const bad = [
+      [{ provider_install_id: "inst-synthetic-1" }, /play_fields_android/], [{ age_range_source: "TIER_A" }, /play_fields_android/],
+      [{ significant_change_status: "pending" }, /play_fields_android/],
+      [{ platform: "android", source: "google_play_age_signals", provider_install_id: "has space" }, /provider_install_id/],
+      [{ platform: "android", source: "google_play_age_signals", provider_install_id: "x".repeat(129) }, /provider_install_id/],
+      [{ platform: "android", source: "google_play_age_signals", age_range_source: "TIER_E" }, /age_range_source/],
+      [{ platform: "android", source: "google_play_age_signals", significant_change_status: "APPROVED" }, /significant_change_status/],
+      [{ platform: "android", source: "google_play_age_signals", status: "verification_required" }, /bounds_only_shared/],
+    ];
+    for (const [over, pattern] of bad) { const [t, p] = ins(over); await refused(t, p, pattern); }
+  });
   await check("anon and authenticated have nothing on the signals", async () => {
     for (const role of ["anon", "authenticated"]) {
       await db.query(`SET LOCAL ROLE ${role}`);

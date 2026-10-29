@@ -353,3 +353,139 @@ test("B1: the real blur turns a (generated, benign) image into a small JPEG with
   assert.ok(meta.width <= 480 && meta.height <= 480);
   assert.ok(blurred.length < source.length);
 });
+
+// ─── The iMac's review of bd51af75: the final check before the first byte ───
+// The blur's download and render are asynchronous, and the original stream's
+// recheck used to test authority and object only. Now both paths, subject and
+// admission, re-decide authority, the CURRENT serving mode and the object (and
+// the admission revision) immediately before the response; a changed mode is
+// refused, never served under the earlier mode or reveal audit. Benign text
+// buffers and mocked case rows only.
+const ROOT_ACTOR = { id: "00000000-0000-4000-8000-0000000000f0", tier: "root" };
+
+test("010 race: a child-safety case added while the blur renders: refused, no bytes", async () => {
+  nudityPost1();
+  const res = fakeRes();
+  await review.serveSubjectMediaForReview(reqFor(MOD_A, 1), res, {
+    db,
+    download: async () => {
+      tables.child_safety_cases.push({ subject_type: "post", subject_id: "1", state: "assessing" });
+      return Buffer.from("benign fixture bytes");
+    },
+    render: async () => Buffer.from("benign blurred fixture bytes"),
+  });
+  assert.equal(res.statusCode, 404);
+  assert.notEqual(String(res.body), "benign blurred fixture bytes", "no blurred byte after the case appeared");
+});
+
+test("010 race: the blurred mode changing before the response (code cleared, object replaced) is refused", async () => {
+  for (const change of [
+    () => { tables.moderation_subject_state.find((s) => s.subject_id === "1").reason_codes = []; },
+    () => { tables.rora_posts[0].media = [{ url: url("p/1/other.png"), storagePath: "p/1/other.png" }]; tables.owned_media_objects.push({ id: "o2", bucket: "rora-media", object_key: "p/1/other.png", deleted_at: null }); },
+    () => { tables.moderation_subject_state.find((s) => s.subject_id === "1").decision_state = "clean"; },
+  ]) {
+    nudityPost1();
+    review.resetReviewAuditWindow();
+    const res = fakeRes();
+    await review.serveSubjectMediaForReview(reqFor(MOD_A, 1), res, {
+      db, download: async () => { change(); return Buffer.from("x"); }, render: async () => Buffer.from("blurred"),
+    });
+    assert.equal(res.statusCode, 404);
+    assert.notEqual(String(res.body), "blurred");
+  }
+});
+
+test("010 race: an ordinary item gaining a nudity code before the first byte stops the ORIGINAL stream", async () => {
+  seedPost1();
+  let allowed;
+  await review.serveSubjectMediaForReview(reqFor(MOD_A, 1), fakeRes(), {
+    db,
+    stream: async (args) => {
+      tables.moderation_subject_state.find((s) => s.subject_id === "1").reason_codes = ["adult_policy_violation"];
+      allowed = await args.beforeResponse();
+    },
+  });
+  assert.equal(allowed, false, "the newly required blur/root reveal is enforced, not the earlier ordinary mode");
+});
+
+test("010 race: a root reveal is not reused for a changed subject (child-safety case, replaced object)", async () => {
+  for (const change of [
+    () => tables.child_safety_cases.push({ subject_type: "post", subject_id: "1", state: "assessing" }),
+    () => { tables.rora_posts[0].media = [{ url: url("p/1/other.png"), storagePath: "p/1/other.png" }]; tables.owned_media_objects.push({ id: "o2", bucket: "rora-media", object_key: "p/1/other.png", deleted_at: null }); },
+  ]) {
+    nudityPost1();
+    tables.child_safety_cases = tables.child_safety_cases.filter((c) => c.subject_id !== "1");
+    review.resetReviewAuditWindow();
+    let allowed;
+    await review.serveSubjectMediaForReview({ ...reqFor(ROOT_ACTOR, 1), query: { reveal: "nudity" } }, fakeRes(), {
+      db, stream: async (args) => { change(); allowed = await args.beforeResponse(); },
+    });
+    assert.equal(allowed, false);
+  }
+  // Steady state: the root reveal still streams when nothing changed.
+  nudityPost1();
+  tables.child_safety_cases = tables.child_safety_cases.filter((c) => c.subject_id !== "1");
+  let steady;
+  await review.serveSubjectMediaForReview({ ...reqFor(ROOT_ACTOR, 1), query: { reveal: "nudity" } }, fakeRes(), {
+    db, stream: async (args) => { steady = await args.beforeResponse(); },
+  });
+  assert.equal(steady, true);
+});
+
+// The admission path (held slots): the same final check, plus its revision.
+// A change REPLACES the row (a real read returns a fresh row, never the
+// request's own object).
+const ADMISSION = "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a";
+const HELD_OBJECT = "7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d";
+function seedAdmission(codes = []) {
+  tables.media_admissions = [{ id: ADMISSION, subject_type: "post", subject_id: "1", revision: 3, state: "awaiting_review",
+    hold_reason: null, objects: [{ objectId: HELD_OBJECT, mime: "image/png" }], suitability_codes: codes }];
+  tables.owned_media_objects = [{ id: HELD_OBJECT, bucket: "rora-media", object_key: "held/a.png", deleted_at: null }];
+}
+const admissionReq = (actor, query = {}) => ({ params: { admissionId: ADMISSION, index: "0" }, query,
+  privilegedActor: actor, privilegedSession: { id: "sess-adm" }, ip: "198.51.100.23", method: "GET", headers: {} });
+
+test("010 race (admission): steady state serves; a nudity code, a new revision or a child-safety hold before the first byte stops the original", async () => {
+  seedAdmission();
+  let steady;
+  await review.serveAdmissionMediaForReview(admissionReq(MOD_A), fakeRes(), { db, stream: async (args) => { steady = await args.beforeResponse(); } });
+  assert.equal(steady, true);
+  for (const change of [
+    () => { tables.media_admissions[0] = { ...tables.media_admissions[0], suitability_codes: ["adult_policy_violation"] }; },
+    () => { tables.media_admissions[0] = { ...tables.media_admissions[0], revision: 4 }; },
+    () => { tables.media_admissions[0] = { ...tables.media_admissions[0], hold_reason: "csam" }; },
+    () => { tables.media_admissions[0] = { ...tables.media_admissions[0], state: "released" }; },
+  ]) {
+    seedAdmission();
+    review.resetReviewAuditWindow();
+    let allowed;
+    await review.serveAdmissionMediaForReview(admissionReq(MOD_A), fakeRes(), { db, stream: async (args) => { change(); allowed = await args.beforeResponse(); } });
+    assert.equal(allowed, false);
+  }
+});
+
+test("010 race (admission): a blurred held image is refused when authority or mode changes during the render", async () => {
+  for (const change of [
+    () => { tables.child_safety_cases.push({ subject_type: "post", subject_id: "1", state: "assessing" }); },
+    () => { tables.media_admissions[0] = { ...tables.media_admissions[0], suitability_codes: [] }; },
+    () => { tables.media_admissions[0] = { ...tables.media_admissions[0], revision: 4 }; },
+  ]) {
+    seedAdmission(["adult_policy_violation"]);
+    tables.child_safety_cases = tables.child_safety_cases.filter((c) => c.subject_id !== "1");
+    review.resetReviewAuditWindow();
+    const res = fakeRes();
+    await review.serveAdmissionMediaForReview(admissionReq(MOD_A), res, {
+      db, download: async () => { change(); return Buffer.from("x"); }, render: async () => Buffer.from("blurred"),
+    });
+    assert.equal(res.statusCode, 404);
+    assert.notEqual(String(res.body), "blurred");
+  }
+  // Steady state: blurred is served.
+  seedAdmission(["adult_policy_violation"]);
+  tables.child_safety_cases = tables.child_safety_cases.filter((c) => c.subject_id !== "1");
+  review.resetReviewAuditWindow();
+  const res = fakeRes();
+  await review.serveAdmissionMediaForReview(admissionReq(MOD_A), res, { db, download: async () => Buffer.from("x"), render: async () => Buffer.from("blurred") });
+  assert.equal(res.statusCode, 200);
+  assert.equal(String(res.body), "blurred");
+});

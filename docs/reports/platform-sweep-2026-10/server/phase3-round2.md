@@ -518,3 +518,108 @@ Contracts updated: `contracts/age-signal-contract.json` (`status`, `endpoints.si
 **Next (§9.3, part 2b):**
 - bind `restricted` in the product: refused or revoked accounts held like an under-16 birthday through the existing hold path;
 - the revocation endpoints, once O-15 supplies the console facts.
+
+## 12. Review fixes for the iMac's #1194 (changes-required on `bd51af75`)
+
+Task `server-address-review`, exec `server-mvty3a95-tt7ps`. Exactly the four findings in `imac/server-review-bd51af75.md` (fetched at `24642749`, sha256 `6151f1a8…`, matching the input), plus the two server-work commits made after `bd51af75` (`24dd6cee`, `15057990`: §10-§11), which this server-source carries for review. The accepted #1168 subsets and the carried proofs (05, 06) are untouched.
+
+### 12.1 PS-SAFE-API-011: both profile bypasses (P0, stays open for the term lists and hold path)
+
+| Finding | Fix |
+|---|---|
+| `profile..bio` passed the gate (literal-path compare) and the writer stored it as `profile.bio` | New `verseArch/shared/settingsPath.js`: ONE parser (`settingPathParts`, empty segments dropped, as the writer always did), used by `setNestedSettingValue`, `deleteNestedSettingPath` and the gate's `profileSettingPathTexts`. `setVerseSettingPath` also refuses a noncanonical path (`400 Invalid path`) before any read or write. That closes the same literal-compare gap for the `profile.pfp`/`profile.banner` media branch. |
+| Audit of the synced text fields | `normalizeProfileSettingsPatch` also syncs `username` to the persona. `username` is now screened on all three settings routes (PATCH, PUT, path). |
+| `PATCH /:verseId/channel-hub/profile/me` unscreened | `saveChannelHubMemberProfile` screens the normalized patch's text (`profilePatchTexts`: `identity.displayName`, `content.bio`, `content.music` note, artists, genres; pictures and paint carry no text):<br>- the screen runs after membership, field authority and normalization, and before the resource authority and any write;<br>- only a NEW mutation is screened: a retained idempotency key goes to the DB authority unscreened (replay, or `IDEMPOTENCY_KEY_REUSED`), as on every reliable route;<br>- a no-op save writes nothing and isn't screened;<br>- the handler passes the contract's `surface: "verse_profile"` and `guidelinesPath` through. |
+
+**Proof:**
+- `node tests/channelHubProfileSave.mjs` **32/32**, 6 new checks:
+  - a canary in each text field is 422 `content_refused` with no write;
+  - ordinary text saves;
+  - a screen that throws is 503 `text_screening_unavailable`;
+  - a committed save's retry replays from its receipt, and the same key with other text is `IDEMPOTENCY_KEY_REUSED`;
+  - a non-member's canary is 403 (authority first);
+  - a no-op isn't screened.
+- `vitest tests/textScreeningProfiles.test.mjs` **8/8**: six noncanonical spellings screened and refused through the REAL registered gate; the writer uses the shared parser; the handler refuses `profile..bio` and `.profile.pfp` with 400.
+- Other Channel Hub harnesses: adversarial 41/41, contract parity 20/20, projection 52/52.
+
+### 12.2 PS-SAFE-API-010: the final check before bytes, and the item-scoped reveal (P1)
+
+| Finding | Fix |
+|---|---|
+| `sendBlurred` returned before any recheck (async download and render) | One `stillServable()` per request re-reads authority, recomputes the serving mode from the CURRENT codes, and re-checks the object identity. `sendBlurred` calls it after rendering and before the first byte; false means refused (404, no bytes). |
+| The original stream's `beforeResponse` ignored the serving mode | The stream uses the same `stillServable()`. An ordinary item that gains `adult_policy_violation` before the first byte is refused; so is a blurred item whose code was cleared (any mode change fails closed, never served under the earlier mode or reveal audit). |
+| Admission path | The same check, plus the admission's revision, and the mode recomputed from the CURRENT admission's codes. |
+| Portal reveal not item-scoped (`ContentDetailScreen`, `HeldMediaDecisionPanel`) | `rora-admin-portal/src/lib/revealScope.js`: the reveal is stored as the key of the item it was pressed on (subject, admission, revision) and applies only while the current item has that key. The detail screen also clears it on every load. |
+
+**Proof:**
+- `node --experimental-test-module-mocks --test tests/subjectMediaReview.test.mjs` **24/24**, 6 new race tests with benign text buffers and mocked case rows:
+  - blur with a child-safety case added mid-render;
+  - blur with the code cleared, the object replaced, or the item closed;
+  - original with nudity arriving before the first byte;
+  - root reveal with a case or object change, plus steady state;
+  - admission original with a nudity code, revision, child-safety hold or release;
+  - admission blur with a case, a code removal or a revision, plus steady state.
+- `vitest tests/portalRevealScope.test.mjs` **3/3**: a navigation sequence on the helper, plus both components pinned to it by source. The portal has no DOM test environment here, so this is source + helper proof, not a rendered-browser claim. The two JSX files parse (esbuild, no output written); the dist rebuild stays a release step.
+
+### 12.3 PS-SAFE-API-002: eventual coverage and isolated dispatch (P2)
+
+| Finding | Fix |
+|---|---|
+| Page zero every tick, "has a job" applied after the limit | **Migration 08** `PLATFORM_SWEEP_2026-10-29_08_missing_media_jobs.sql` (sha256 `47ff444050005441e5b3eb02786b16e94722161e566438b36ed05d29f593101b`; NOT sensitive: one read-only function, no table, row, RLS or grant change on an existing table). `held_subjects_missing_media_jobs_v1(p_after_type, p_after_id, p_limit)`:<br>- returns held subjects with NO job, in keyset order, filtered BEFORE the limit (bounded 1..1000);<br>- STABLE, SECURITY INVOKER, `search_path` pinned;<br>- EXECUTE for service_role only.<br>The sweep calls it with a keyset cursor that carries across ticks and wraps at the end, so a subject that keeps failing never holds later ones back. |
+| Before 08 is applied | PGRST202/42883 falls back to the bounded scan, whose page now also rotates across ticks. Logged once per process. |
+| Recreation failure blocked the dispatch | `runModerationMediaMaintenance()` (the scheduler's `moderation_media` job): the dispatch of EXISTING jobs runs even when recreation fails, and the run then fails with the recreation error (truthful heartbeat; nothing swallowed). |
+
+**Rollback:** `…08_missing_media_jobs.rollback.sql` (sha256 `63c718632c6705d57f6328366f9c9d79640855a5963446a45ad8473b9ec0c915`) drops the function; nothing is stored.
+
+**Proof:**
+- `node tests/missingMediaJobs.pgproof.mjs` **7/7** on postgres:17, through service_role with BYPASSRLS as live (D-066-style runtime call):
+  - only held-without-job subjects, in keyset order;
+  - the keyset is strictly-after, and the limit applies after the filter;
+  - bounds (NULL/0/negative → 200, above 1000 → 1000);
+  - the REAL sweep over the real function across three ticks, past four persistently failing subjects;
+  - anon and authenticated denied; STABLE, INVOKER, `search_path`; callable in READ ONLY;
+  - the rollback drops it with no row changed.
+- `vitest tests/publicationHoldRecovery.test.mjs` **10/10**:
+  - the function path;
+  - repeated ticks past failures;
+  - the pre-08 rotating scan reaches a subject behind a held-with-job block;
+  - dispatch runs when recreation fails;
+  - dispatch failure reported;
+  - counts merged.
+- **Live read** (read-only, counts only; `evidence/catalog/r002-missing-jobs-prereq.mjs`): key columns are text NOT NULL; `idx_mod_subject_unique` and `moderation_media_jobs_subject_url_uidx` lead with `(subject_type, subject_id)`; the function name is free; 1 held subject, 0 missing a job.
+
+### 12.4 PS-AGE-API-031: provider correlation and the pinned Play mapping (P1, stays open)
+
+Google Play Age Signals **0.0.4** (`com.google.android.play:age-signals:0.0.4`), documentation read 29 Oct 2026:
+- "Request age signals";
+- "Understand age signals responses";
+- "Revoked app approvals".
+
+**Migration 07 was amended before any application** (it is in no database and was not in the reviewed `bd51af75`). New sha256: `d3e5abe01814ecd3045f6cefff9a36f26226b03b79608faf3c3743d8222d4c3b`; the rollback is unchanged (`64574250e5e47413aa9125b5d0bb6385ba25d7444c476c9b3c0db0e112d4cd87`).
+
+**Audit mismatch:** §10 listed these two hashes swapped. At `24dd6cee` the migration was `c5593a40…` and the rollback `64574250…`.
+
+| Part | What |
+|---|---|
+| Wire mapping | Pinned in the contract (`nativeMapping.android`, `nativeGuidance.android`) and in `playAgeSignalsToWire()`. `requestAgeSignalsAccess().ageSignalsStatus()` maps as:<br>- `SHARED` → `checkAgeSignals()`: `shared`, bounds = `ageLower`/`ageUpper` (both null: shared, no band), `ageRangeSource` tier and its provenance, significant change, `installId`;<br>- `NOT_SHARED` → `declined`;<br>- `VERIFICATION_REQUIRED` → `verification_required`;<br>- `AgeSignalsException` → `error`;<br>- no Play Store → `unavailable`.<br>No outcome collapses into an age. |
+| Rule | `verification_required` adds no band and keeps minor protections over an adult birthday (`verificationRequired`). A pending or declined significant change is carried as `significantChangeBlocked`, not an age. |
+| Provider correlation | `installId`, Android only, stored as `account_age_signals.provider_install_id` (CHECK `^[A-Za-z0-9._:-]{1,128}$`, partial index):<br>- **purpose:** ONLY to match Play's "Revoked app approvals" CSV;<br>- **account binding:** the signed-in sender;<br>- **lifetime:** the latest only (replaced by each signal), gone with the row (cascade + purge manifest);<br>- **privacy:** never logged or returned, and excluded from the rule's reads;<br>- **lookup:** `installAccountsForRevocation(ids)` returns account ids. The import flow follows with O-15. |
+| Schema | Play fields are android only; `provenance` must match the tier; date format; enums. |
+
+**Proof:**
+- `vitest` 45/45 across `ageSignalService` (12, 4 new), `minorSignalsContracts` (22, 4 new contract cases) and `signupBirthday` (15);
+- `node tests/ageSignalsTimeZone.pgproof.mjs` **9/9**, 2 new: the Play fields stored and correlated by installId through service_role, and refused on iOS or when malformed.
+
+### 12.5 Common
+
+- **Negative control** (the new tests copied into a `git archive bd51af75` tree):
+  - Channel Hub: 2 of the new checks fail;
+  - media races: 5 of 6 fail (the root-reveal-reuse case already held there, so it stays as a regression guard);
+  - settings, recovery and portal: 12 fail, and the portal helper doesn't exist.
+- **Whole suite:** 3116 pass, the same 7 inherited failures.
+- **Bindings:** refreshed `accountLifecycleScheduler.js`, `verseController.js` and `verseService.js`. `checkLegalRelease` shows no backend mismatch; `activationAllowed=false`.
+- **Android's binding request:** the latest is still `1a9266d5`'s (applied at `439277bd`). All 69 bound client files equal android's head `51f07743`, so nothing new to fold.
+- **Release 2 additions:**
+  - **migration 08** (prerequisite read: the function is absent; after: `pg_proc` attributes, EXECUTE grants, and a service_role call);
+  - **migration 07's new sha**;
+  - the **portal dist** rebuild now also carries the reveal scope.
