@@ -64,11 +64,12 @@
     "evidence": [
       "Installed A16 s2-ux2r SHA256 46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b: repeated native swipes over Settings rows leave body.scrollTop=0; Account Lifecycle top906.71 CSS px exceeds viewport832",
       "2026-10-28T23:19:13Z: native gutter swipe changes scrollTop to315.38 and reveals Account Lifecycle; no JS scrolling. evidence/store/phone-observations.md and settings-list.png",
-      "rora-frontend/src/main/main.css:32014,32018,32115 @ da50a94c3b94b23503f2e62e11d05d59e0f16748: body scrolls; nonshrinking inner wrapper retains overflow:auto and overscroll:contain. Installed wrapper clientHeight=scrollHeight=841; body706/1021"
+      "rora-frontend/src/main/main.css:32014,32018,32115 @ da50a94c3b94b23503f2e62e11d05d59e0f16748: body scrolls; nonshrinking inner wrapper retains overflow:auto and overscroll:contain. Installed wrapper clientHeight=scrollHeight=841; body706/1021",
+      "Source/fixture Phase3 F round at containing commit: main/main.css gives the phone index one scroll owner (body); wrapper overflow visible and list overflow clip remove both containment traps. Actual SettingsPage browser at390x844/320x568/root-font200% reaches the final row. Old-CSS control stays0; corrected body reaches168/444px. round2-main-f.md; evidence/round2-main-f/verification.json. Native swipe proof remains pending."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "After triage, establish one scroll owner for the phone Settings index; prove ordinary row-area swipes reach every entry on both phones. Name Main Settings UI changes in the fix handoff. Gutter workaround is not a pass.",
+    "proposed_fix": "Implemented under owner Part4 F-round approval; complete guarded build, independent review and physical verification before verified. See round2-main-f.md.",
     "owner_decision_needed": false
   },
   {
@@ -139,13 +140,14 @@
       "rora-frontend/src/main/settings/SettingsPage.jsx:863,887 and main/main.css:31979 @ b6ef9e66f56bad5f187dd1aa1c914194a20024ae; screenshots settings-font-maximum.png and settings-font-restored.png",
       "https://developer.android.com/guide/topics/ui/accessibility/views/apps-views recommends at least48x48dp. This is not by itself a WCAG2.2AA minimum24px failure",
       "R-024's earlier auth-page sub24px and VerseHub ARIA findings are carried, not reclosed by this sample; legacy-reconcile.md records the remaining exact old-ID closure",
-      "Owner/coordinator directive #188 (CROSS-CHECKS), supplied with execution android-mvsy8tge-yte6x, explicitly reaffirms TalkBack/VoiceOver deferral; OWNER FACTS (29 Oct), item3 says carry and do not re-ask. TalkBack is excluded by owner scope, not passed."
+      "Owner/coordinator directive #188 (CROSS-CHECKS), supplied with execution android-mvsy8tge-yte6x, explicitly reaffirms TalkBack/VoiceOver deferral; OWNER FACTS (29 Oct), item3 says carry and do not re-ask. TalkBack is excluded by owner scope, not passed.",
+      "Owner Part4 smaller choices: fix407 where it overlaps F round, remainder deferred post-launch. Containing commit makes Settings Back48x48, Log out at least48px high and lifecycle Close48x48 with visible17px SVG; browser default/200% root-font proof in round2-main-f.md. Installed proof pending. Profile40px target and remaining R-024 auth/ARIA carry are explicitly deferred, not fixed."
     ],
-    "status": "open",
+    "status": "deferred",
     "supersedes": [
       "R-024"
     ],
-    "proposed_fix": "After triage, increase effective hit areas on affected phone controls without triggering logout in tests; recheck spacing, accessibility names and both font sizes. Complete R-024 auth/ARIA checks before closing that old ID. Main UI would be touched. TalkBack is separately owner-deferred under directive #188 (CROSS-CHECKS), reaffirming OWNER FACTS (29 Oct), item3.",
+    "proposed_fix": "F-round Settings target overlap implemented with fixture proof; verify on phones with F round. Remaining Profile target and R-024 carry deferred post-launch under Part4. R-024 is not closed; TalkBack remains owner-deferred.",
     "owner_decision_needed": false
   },
   {
@@ -239,14 +241,15 @@
       "Installed s2-ux2r APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b, account30/thread2: existing shared message334 -> member Post dialog -> Enter Verse -> /verse/myarchive/feed -> hardware Back. Settled /main/messages shows conversation list, selected2 but phone detail hidden",
       "evidence/journeys/phone-actions.jsonl native inputs01:35:34–01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
       "rora-frontend/src/main/components/SharedVersePostDialog.jsx:151 @ 8a8e286e806cf057154b9418394f78fd3a08c49d navigates without conversation return state; MessagesSection.jsx:650 initializes phoneThreadOpen from return state/URL while711 and2074 preserve conversation state on other entry paths",
-      "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict"
+      "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict",
+      "Source/fixture Phase3 F round at containing commit: MessagesSection.jsx remembers conversationReturn before opening the member dialog; SharedVersePostDialog.jsx hands it to existing deepLinkDestinationState. Actual MessagesSection and dialog restore40rows, thread991, anchor1018/1020 and exact offsets via helper return/browser Back; next Back opens list. Verse destination is a fixture, not the complete native runtime. Native Back/iPhone parity remain pending. round2-main-f.md; evidence/round2-main-f/verification.json."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "F-WA7b"
     ],
-    "proposed_fix": "After triage, use the existing conversation-return contract for the member shared-post host's Verse entry and prove native Back restores the exact open thread/scroll on both phones. This affects Main navigation and needs an explicit V14 exception if triaged as a P2 fix.",
-    "owner_decision_needed": true
+    "proposed_fix": "Implemented under owner Part4 F-round approval; complete guarded build, independent review and physical verification before verified. See round2-main-f.md.",
+    "owner_decision_needed": false
   },
   {
     "id": "PS-UX-ANDROID-413",
@@ -259,12 +262,13 @@
       "Installed s2-ux2r, account30/thread2 peer28: native Conversation details -> Block opens an invisible sheet twice, at01:36:52Z and01:37:35Z on2026-10-29. No Block/Restrict submitted; hardware Back dismisses both",
       "evidence/journeys/phone-actions.jsonl, block-confirmation.png and block-recheck.png: viewport832 CSSpx, layer y832, dialog y859.38/h801.54, position static; Cancel offscreen around1577. Native Cancel was refused and sent no input",
       "Installed ancestor chain is layer -> root DIV -> BODY, outside .main-shell-root.is-phone. rora-frontend/src/main.jsx:83 and main/moderation/UserModerationProvider.jsx:81 @ 8a8e286e806cf057154b9418394f78fd3a08c49d mount the modal beside the router; BlockUserModal.jsx:202 uses MobileBottomSheet; MobileOverlayPrimitives.jsx:17-41 falls back inline when its committed anchor has no closest phone shell; main.css:1529 scopes layer styling to Main",
-      "This proves the DM entry is inaccessible on the A16, not that all block entries or server enforcement fail. Phone account/session/drafts preserved; no relationship mutation"
+      "This proves the DM entry is inaccessible on the A16, not that all block entries or server enforcement fail. Phone account/session/drafts preserved; no relationship mutation",
+      "Source/fixture Phase3 F round at containing commit: BlockUserModal opts into committed document.body portal in MobileOverlayPrimitives; moderation.css supplies scoped fixed viewport geometry without moving the provider. 390x844/320x568/root-font200% show controls, contained scrolling, inert background, Tab containment, Escape/Cancel/native-dismiss callback and focus restoration; route retirement preserves sheet. CSS-scope negative control places dialog below viewport. No block write; native phone proof pending. Canonical duplicate iOS716 remains with iMac. round2-main-f.md; evidence/round2-main-f/verification.json."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "After owner triage, give the moderation sheet the correct committed host and viewport/scroll ownership across Main and Verse callers. Verify visible controls, dismissal, keyboard and confirmation on both phones using owner-controlled or isolated targets; preserve moderation authority. Name the necessary Main modal change in the fix handoff.",
-    "owner_decision_needed": true
+    "proposed_fix": "Implemented under owner Part4 F-round approval; complete guarded build, independent review and physical verification before verified. See round2-main-f.md.",
+    "owner_decision_needed": false
   },
   {
     "id": "PS-UX-ANDROID-414",
@@ -432,11 +436,12 @@
       "C source @ bdf97cd4a5df8903d37b65a983d3d501b1e4c605: rora-frontend/src/main/main.css:28277 gives the phone thread background #030405 through theme.css:793; main.css:28509-28510 uses theme.css:398 white alpha0.42 for .main-chat-row-time at .7rem. These are default dark tokens, not a new installed computed-style read.",
       "C source: rora-frontend/src/main/messages/MessagesSection.jsx:4961 renders the informational timestamp in a normal DM row; the specific phone rule overrides main.css:9696. Normal unselected/non-hover rows have no opaque underlay beyond the thread background.",
       "I isolated colour arithmetic: evidence/crosscheck-1113/contrast.mjs and contrast.json composite white alpha0.42 over RGB(3,4,5) to RGB(108.84,109.42,110), contrast3.985415688699328:1, below4.5:1. Black/white, equal-colour and alpha controls pass; comparison uses unrounded values.",
-      "crosscheck-response-1113.md scopes this to the default dark source palette; light/selected/hover/custom backgrounds, full cascade and fresh installed rendering were not assessed. Reading small timestamps is affected; no broader content access or assistive-technology failure is asserted."
+      "crosscheck-response-1113.md scopes this to the default dark source palette; light/selected/hover/custom backgrounds, full cascade and fresh installed rendering were not assessed. Reading small timestamps is affected; no broader content access or assistive-technology failure is asserted.",
+      "Source/fixture Phase3 F round at containing commit: phone timestamp uses existing semantic type-a66. Actual rendered timestamps with bundled fonts/light refinements composite to minimum8.4956:1 across dark/light normal/hover/selected rows (six samples), exceeding4.5:1. Custom backgrounds and installed rendering are not certified. round2-main-f.md; evidence/round2-main-f/verification.json."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "After owner triage and the applicable Main UI freeze decision, raise timestamp foreground contrast to at least4.5:1 on supported row backgrounds and verify source plus installed rendering. P2 is not an automatic V14 exception; defer or obtain an explicit owner exception before changing Main. No fix in this evidence turn.",
-    "owner_decision_needed": true
+    "proposed_fix": "Implemented under owner Part4 F-round approval; complete guarded build, independent review and physical verification before verified. See round2-main-f.md.",
+    "owner_decision_needed": false
   }
 ]

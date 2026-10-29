@@ -2179,7 +2179,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const handleSharedPostOpen = useCallback(async (sharedContent) => {
     if (sharedContent?.access === 'locked' || sharedContent?.contentType === 'verse_post') {
-      openSharedVersePost(sharedContent); return;
+      // The member dialog can leave Main for the Verse runtime. Preserve the
+      // same thread and reading anchor used by every other conversation exit.
+      const conversationReturn = rememberConversationReturn();
+      openSharedVersePost({ ...sharedContent, conversationReturn }); return;
     }
     if (sharedContent?.contentType === 'profile') {
       if (sharedContent.canOpenProfile && (sharedContent.username || sharedContent.profileUserId)) navigate(`/profile/${encodeURIComponent(sharedContent.username || sharedContent.profileUserId)}`);

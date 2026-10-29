@@ -1,0 +1,880 @@
+{
+  "base": "1a9266d52cd38ce0b1d9ce7c9d42c76b4e7b72e9",
+  "proof": "source and isolated Chromium fixtures; no installed/live claim",
+  "product": [
+    {
+      "path": "rora-frontend/src/main/components/SharedVersePostDialog.jsx",
+      "sha256": "f288c620bd2e4cce136a5316482b60b99ad7db4676d8e1585178664b8357271c"
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "sha256": "fd4eff18714ca66ce2b066fa53715d17bde073a953af5d326fa8f26ad11ed6de"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "sha256": "67b667efeb40c964d4fe4147f8d6517eb8dbb42aa140f8cd04d9a7855910fce9"
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+      "sha256": "bd3787411cc928c652d66eec74de961f98c9e70686fe0bc5bbf12db79bf13d9f"
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/BlockUserModal.jsx",
+      "sha256": "19082aee9564a96189679c29ea7674ddf9af70fbbbb57592e9887038129b0eea"
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/moderation.css",
+      "sha256": "55ca30751eb6f7f8c7ada2999a3d012e71e950e5f4374214605969bb246c38b4"
+    }
+  ],
+  "results": {
+    "settings": {
+      "settings": [
+        {
+          "width": 390,
+          "height": 844,
+          "scale": 1,
+          "before": {
+            "bodyTop": 0,
+            "bodyHeight": 750,
+            "bodyContent": 918,
+            "wrapTop": 0,
+            "wrapHeight": 786,
+            "wrapContent": 786,
+            "wrapOverflow": "visible",
+            "back": {
+              "width": 48,
+              "height": 48
+            },
+            "logout": {
+              "width": 96.359375,
+              "height": 48
+            },
+            "overflow": false
+          },
+          "after": {
+            "bodyTop": 168,
+            "bodyHeight": 750,
+            "bodyContent": 918,
+            "wrapTop": 0,
+            "wrapHeight": 786,
+            "wrapContent": 786,
+            "wrapOverflow": "visible",
+            "back": {
+              "width": 48,
+              "height": 48
+            },
+            "logout": {
+              "width": 96.359375,
+              "height": 48
+            },
+            "overflow": false
+          }
+        },
+        {
+          "width": 320,
+          "height": 568,
+          "scale": 1,
+          "before": {
+            "bodyTop": 0,
+            "bodyHeight": 474,
+            "bodyContent": 918,
+            "wrapTop": 0,
+            "wrapHeight": 786,
+            "wrapContent": 786,
+            "wrapOverflow": "visible",
+            "back": {
+              "width": 48,
+              "height": 48
+            },
+            "logout": {
+              "width": 96.359375,
+              "height": 48
+            },
+            "overflow": false
+          },
+          "after": {
+            "bodyTop": 444,
+            "bodyHeight": 474,
+            "bodyContent": 918,
+            "wrapTop": 0,
+            "wrapHeight": 786,
+            "wrapContent": 786,
+            "wrapOverflow": "visible",
+            "back": {
+              "width": 48,
+              "height": 48
+            },
+            "logout": {
+              "width": 96.359375,
+              "height": 48
+            },
+            "overflow": false
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "scale": 2,
+          "before": {
+            "bodyTop": 0,
+            "bodyHeight": 750,
+            "bodyContent": 918,
+            "wrapTop": 0,
+            "wrapHeight": 786,
+            "wrapContent": 786,
+            "wrapOverflow": "visible",
+            "back": {
+              "width": 48,
+              "height": 48
+            },
+            "logout": {
+              "width": 144.703125,
+              "height": 48
+            },
+            "overflow": false
+          },
+          "after": {
+            "bodyTop": 168,
+            "bodyHeight": 750,
+            "bodyContent": 918,
+            "wrapTop": 0,
+            "wrapHeight": 786,
+            "wrapContent": 786,
+            "wrapOverflow": "visible",
+            "back": {
+              "width": 48,
+              "height": 48
+            },
+            "logout": {
+              "width": 144.703125,
+              "height": 48
+            },
+            "overflow": false
+          }
+        }
+      ],
+      "lifecycle": [
+        {
+          "scale": 1,
+          "button": {
+            "width": 48,
+            "height": 48
+          },
+          "icon": {
+            "width": 17,
+            "height": 17
+          },
+          "padding": "0px"
+        },
+        {
+          "scale": 2,
+          "button": {
+            "width": 48,
+            "height": 48
+          },
+          "icon": {
+            "width": 17,
+            "height": 17
+          },
+          "padding": "0px"
+        }
+      ],
+      "mutations": []
+    },
+    "block": {
+      "results": [
+        {
+          "width": 390,
+          "height": 844,
+          "scale": 1,
+          "destination": "main",
+          "dismiss": "escape",
+          "geometry": {
+            "parent": "BODY",
+            "position": "fixed",
+            "rect": {
+              "x": 0,
+              "y": 261.1875,
+              "right": 390,
+              "bottom": 844,
+              "height": 582.8125
+            },
+            "footer": {
+              "top": 731.625,
+              "bottom": 832
+            },
+            "body": {
+              "height": 378,
+              "scrollHeight": 378
+            },
+            "rootInert": true,
+            "focusInside": true,
+            "overflow": false,
+            "depth": 1
+          },
+          "after": {
+            "inert": false,
+            "depth": 0,
+            "focused": "Open global Block"
+          }
+        },
+        {
+          "width": 320,
+          "height": 568,
+          "scale": 1,
+          "destination": "main",
+          "dismiss": "cancel",
+          "geometry": {
+            "parent": "BODY",
+            "position": "fixed",
+            "rect": {
+              "x": 0,
+              "y": 124.96875,
+              "right": 320,
+              "bottom": 568,
+              "height": 443.03125
+            },
+            "footer": {
+              "top": 455.625,
+              "bottom": 556
+            },
+            "body": {
+              "height": 239,
+              "scrollHeight": 378
+            },
+            "rootInert": true,
+            "focusInside": true,
+            "overflow": false,
+            "depth": 1
+          },
+          "after": {
+            "inert": false,
+            "depth": 0,
+            "focused": "Open global Block"
+          }
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "scale": 2,
+          "destination": "verse",
+          "dismiss": "native",
+          "geometry": {
+            "parent": "BODY",
+            "position": "fixed",
+            "rect": {
+              "x": 0,
+              "y": 185.6875,
+              "right": 390,
+              "bottom": 844,
+              "height": 658.3125
+            },
+            "footer": {
+              "top": 692.3125,
+              "bottom": 832
+            },
+            "body": {
+              "height": 381,
+              "scrollHeight": 1009
+            },
+            "rootInert": true,
+            "focusInside": true,
+            "overflow": false,
+            "depth": 1
+          },
+          "after": {
+            "inert": false,
+            "depth": 0,
+            "focused": "Open global Block"
+          }
+        }
+      ],
+      "routeRetirementSurvived": true,
+      "mutations": []
+    },
+    "return": {
+      "proof": "Actual MessagesSection + SharedVersePostDialog; fixture Verse destination uses existing origin restoration helper",
+      "results": [
+        {
+          "back": "origin",
+          "before": {
+            "view": "thread",
+            "count": 40,
+            "top": 1292,
+            "anchor": "1018",
+            "offset": -32.546875
+          },
+          "origin": {
+            "path": "/tests/fixtures/platform-sweep-f.html",
+            "state": {
+              "messageThreadReturn": {
+                "token": "1793301359508-7c7194f78636b",
+                "mode": "main",
+                "threadId": "991",
+                "instanceKey": "",
+                "replyTargetSubaccountId": "",
+                "phoneThreadOpen": true,
+                "scrollFromBottom": 1035,
+                "scrollAnchor": {
+                  "messageId": "1018",
+                  "offset": -33
+                }
+              }
+            },
+            "focusId": null,
+            "scrollY": 0,
+            "createdAt": 1793301359825
+          },
+          "after": {
+            "view": "thread",
+            "count": 40,
+            "top": 1292,
+            "anchor": "1018",
+            "offset": -32.546875
+          }
+        },
+        {
+          "back": "history",
+          "before": {
+            "view": "thread",
+            "count": 40,
+            "top": 1443,
+            "anchor": "1020",
+            "offset": -42.234375
+          },
+          "origin": {
+            "path": "/tests/fixtures/platform-sweep-f.html",
+            "state": {
+              "messageThreadReturn": {
+                "token": "1793301361590-602f3fb4ead5b8",
+                "mode": "main",
+                "threadId": "991",
+                "instanceKey": "",
+                "replyTargetSubaccountId": "",
+                "phoneThreadOpen": true,
+                "scrollFromBottom": 885,
+                "scrollAnchor": {
+                  "messageId": "1020",
+                  "offset": -42
+                }
+              }
+            },
+            "focusId": null,
+            "scrollY": 0,
+            "createdAt": 1793301361908
+          },
+          "after": {
+            "view": "thread",
+            "count": 40,
+            "top": 1443,
+            "anchor": "1020",
+            "offset": -42.234375
+          }
+        }
+      ],
+      "nextBack": "list",
+      "unexpected": []
+    },
+    "contrast": {
+      "criterion": "WCAG 2.2 AA SC 1.4.3",
+      "minimum": 4.5,
+      "samples": [
+        {
+          "theme": "dark",
+          "state": "normal",
+          "foreground": "rgba(255, 255, 255, 0.66)",
+          "background": [
+            3,
+            4,
+            5,
+            1
+          ],
+          "ratio": 8.792956129803143,
+          "chain": [
+            {
+              "node": "main-chat-row-time",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-row-meta",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-row-body",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "rora-msg-swipe main-chat-row is-self",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "DIV",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-body",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-messages-center",
+              "background": "rgb(3, 4, 5)"
+            },
+            {
+              "node": "main-messaging-core",
+              "background": "rgb(3, 4, 5)"
+            },
+            {
+              "node": "main-messages-layout",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-section main-messages-section is-phone-messages",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-shell-root is-phone",
+              "background": "rgb(0, 0, 0)"
+            },
+            {
+              "node": "DIV",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "BODY",
+              "background": "rgb(0, 0, 0)"
+            },
+            {
+              "node": "HTML",
+              "background": "rgb(0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "theme": "dark",
+          "state": "hover",
+          "foreground": "rgba(255, 255, 255, 0.66)",
+          "background": [
+            3,
+            4,
+            5,
+            1
+          ],
+          "ratio": 8.792956129803143,
+          "chain": [
+            {
+              "node": "main-chat-row-time",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-row-meta",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-row-body",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "rora-msg-swipe main-chat-row is-self",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "DIV",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-body",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-messages-center",
+              "background": "rgb(3, 4, 5)"
+            },
+            {
+              "node": "main-messaging-core",
+              "background": "rgb(3, 4, 5)"
+            },
+            {
+              "node": "main-messages-layout",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-section main-messages-section is-phone-messages",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-shell-root is-phone",
+              "background": "rgb(0, 0, 0)"
+            },
+            {
+              "node": "DIV",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "BODY",
+              "background": "rgb(0, 0, 0)"
+            },
+            {
+              "node": "HTML",
+              "background": "rgb(0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "theme": "dark",
+          "state": "selected",
+          "foreground": "rgba(255, 255, 255, 0.66)",
+          "background": [
+            16.86,
+            17.805,
+            18.75,
+            1
+          ],
+          "ratio": 8.495634925835624,
+          "chain": [
+            {
+              "node": "main-chat-row-time",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-row-meta",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-row-body",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "rora-msg-swipe main-chat-row is-self is-selected",
+              "background": "rgba(255, 255, 255, 0.055)"
+            },
+            {
+              "node": "DIV",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-body",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-messages-center",
+              "background": "rgb(3, 4, 5)"
+            },
+            {
+              "node": "main-messaging-core",
+              "background": "rgb(3, 4, 5)"
+            },
+            {
+              "node": "main-messages-layout",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-section main-messages-section is-phone-messages",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-shell-root is-phone",
+              "background": "rgb(0, 0, 0)"
+            },
+            {
+              "node": "DIV",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "BODY",
+              "background": "rgb(0, 0, 0)"
+            },
+            {
+              "node": "HTML",
+              "background": "rgb(0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "theme": "light",
+          "state": "normal",
+          "foreground": "rgba(11, 15, 25, 0.784)",
+          "background": [
+            251,
+            251,
+            251,
+            1
+          ],
+          "ratio": 9.721952906358919,
+          "chain": [
+            {
+              "node": "main-chat-row-time",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-row-meta",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-row-body",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "rora-msg-swipe main-chat-row is-self",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "DIV",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-body",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-messages-center",
+              "background": "rgb(251, 251, 251)"
+            },
+            {
+              "node": "main-messaging-core",
+              "background": "rgb(251, 251, 251)"
+            },
+            {
+              "node": "main-messages-layout",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-section main-messages-section is-phone-messages",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-shell-root is-phone",
+              "background": "rgb(239, 241, 245)"
+            },
+            {
+              "node": "DIV",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "BODY",
+              "background": "rgb(239, 241, 245)"
+            },
+            {
+              "node": "HTML",
+              "background": "rgb(239, 241, 245)"
+            }
+          ]
+        },
+        {
+          "theme": "light",
+          "state": "hover",
+          "foreground": "rgba(11, 15, 25, 0.784)",
+          "background": [
+            239.72,
+            239.90800000000002,
+            240.37800000000001,
+            1
+          ],
+          "ratio": 9.155665726623125,
+          "chain": [
+            {
+              "node": "main-chat-row-time",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-row-meta",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-row-body",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "rora-msg-swipe main-chat-row is-self",
+              "background": "rgba(11, 15, 25, 0.047)"
+            },
+            {
+              "node": "DIV",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-body",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-messages-center",
+              "background": "rgb(251, 251, 251)"
+            },
+            {
+              "node": "main-messaging-core",
+              "background": "rgb(251, 251, 251)"
+            },
+            {
+              "node": "main-messages-layout",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-section main-messages-section is-phone-messages",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-shell-root is-phone",
+              "background": "rgb(239, 241, 245)"
+            },
+            {
+              "node": "DIV",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "BODY",
+              "background": "rgb(239, 241, 245)"
+            },
+            {
+              "node": "HTML",
+              "background": "rgb(239, 241, 245)"
+            }
+          ]
+        },
+        {
+          "theme": "light",
+          "state": "selected",
+          "foreground": "rgba(11, 15, 25, 0.784)",
+          "background": [
+            236.6,
+            236.84,
+            237.44,
+            1
+          ],
+          "ratio": 8.998707284727796,
+          "chain": [
+            {
+              "node": "main-chat-row-time",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-row-meta",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-row-body",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "rora-msg-swipe main-chat-row is-self is-selected",
+              "background": "rgba(11, 15, 25, 0.06)"
+            },
+            {
+              "node": "DIV",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-chat-body",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-messages-center",
+              "background": "rgb(251, 251, 251)"
+            },
+            {
+              "node": "main-messaging-core",
+              "background": "rgb(251, 251, 251)"
+            },
+            {
+              "node": "main-messages-layout",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-section main-messages-section is-phone-messages",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "main-shell-root is-phone",
+              "background": "rgb(239, 241, 245)"
+            },
+            {
+              "node": "DIV",
+              "background": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "node": "BODY",
+              "background": "rgb(239, 241, 245)"
+            },
+            {
+              "node": "HTML",
+              "background": "rgb(239, 241, 245)"
+            }
+          ]
+        }
+      ]
+    },
+    "negative": {
+      "proof": "CSS fault injection only, not an old-source build",
+      "settings": {
+        "oldScroll": 0,
+        "fixedScroll": 168
+      },
+      "lifecycle": {
+        "oldIcon": {
+          "width": 0,
+          "height": 17
+        }
+      },
+      "blockWithoutScopedStyle": {
+        "position": "static",
+        "top": 871.59375,
+        "bottom": 1645.078125,
+        "viewport": 844
+      }
+    }
+  },
+  "fixtures": [
+    {
+      "path": "rora-frontend/tests/fixtures/platform-sweep-f.html",
+      "sha256": "256727814dc1c7071085711c8f7d176f4f82942694e3f0da1511835b2fc0d166"
+    },
+    {
+      "path": "rora-frontend/tests/fixtures/platform-sweep-f.jsx",
+      "sha256": "6bf50b74c7ba69349fc141b38eed315032215459cdf122d55b2e3a5528243b1c"
+    }
+  ],
+  "tests": {
+    "node": "28/28",
+    "eslint": "0 errors; existing production Fast Refresh export warning plus fixture export warning"
+  },
+  "guard": {
+    "activationAllowed": false,
+    "issues": [
+      "source_mismatch:rora-frontend/src/axios.jsx",
+      "source_mismatch:rora-frontend/src/main.jsx",
+      "source_mismatch:rora-frontend/src/pages/Contact.jsx",
+      "source_mismatch:rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+      "source_mismatch:rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+      "source_mismatch:rora-frontend/src/pages/legal/infoNavigation.js"
+    ],
+    "bindingRequestUnchanged": true,
+    "newBoundFiles": []
+  },
+  "deploymentGuards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false,
+      "sha256": "14793921629848f6a86f8a20263a9c85694c09eeb92c1b0efe62e46f98c41863"
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false,
+      "sha256": "d8209115a448d5e218f94369a0a9703c7213cf26d71c967565b341d104100ea7"
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false,
+      "sha256": "d8209115a448d5e218f94369a0a9703c7213cf26d71c967565b341d104100ea7"
+    }
+  ],
+  "socialLedger": {
+    "delta": 0,
+    "sha256": "5319d0a8fb0f2f95e101a37d336aa69e7bce4d326fd480e28473e5b2c7fe9a30"
+  },
+  "limitations": [
+    "No build/install this turn: carried six-hash gate remains.",
+    "No phone access; both physical touch/Back passes pending.",
+    "Verse destination fixture uses existing return helper; full native Verse exit not exercised.",
+    "Browser root-font enlargement is not a system text-size or assistive-technology pass.",
+    "Network sandbox aborts non-local requests; fixture API methods are memory-only; server API proxy disabled."
+  ]
+}

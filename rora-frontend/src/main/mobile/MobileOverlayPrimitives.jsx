@@ -14,7 +14,7 @@ function cx(...parts) {
   return parts.filter(Boolean).join(" ");
 }
 
-function useMobileOverlayRoot(enabled = true) {
+function useMobileOverlayRoot(enabled = true, portalToBody = false) {
   const anchorRef = useRef(null);
   const [mountNode, setMountNode] = useState(undefined);
   // A render-time document query can find the outgoing route's shell, which
@@ -26,7 +26,7 @@ function useMobileOverlayRoot(enabled = true) {
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
     const next = anchor?.isConnected
-      ? enabled ? anchor.closest(".main-shell-root.is-phone, .main-settings-shell.is-phone-settings") : null
+      ? portalToBody ? document.body : enabled ? anchor.closest(".main-shell-root.is-phone, .main-settings-shell.is-phone-settings") : null
       : undefined;
     if (next !== mountNode) setMountNode(next);
   });
@@ -67,6 +67,11 @@ export function MobileBottomSheet({
   handleLabel = 'discussion',
   open = false,
   className = "",
+  // Global decisions live above the router and must survive a route's shell.
+  // The caller supplies scoped viewport styles; ordinary Main sheets retain
+  // their committed nearest-shell host.
+  portalToBody = false,
+  layerClassName = "",
   title = "",
   titleClassName = "",
   titleStyle,
@@ -94,7 +99,7 @@ export function MobileBottomSheet({
   const layerRef = useRef(null);
   const phaseRef = useRef(open ? "open" : "closed");
   const [phase, setPhase] = useState(open ? "open" : "closed");
-  const overlayRoot = useMobileOverlayRoot();
+  const overlayRoot = useMobileOverlayRoot(true, portalToBody);
   useAnchoredSheetKeyboard(sectionRef, phase === "open" && placement === "bottom", overlayRoot.mountNode);
   const canExpand = expandable && placement === "bottom";
   const canSwipe = (dismissible && swipeToClose) || canExpand;
@@ -287,7 +292,7 @@ export function MobileBottomSheet({
       </section>
   );
   return renderInMobileOverlayRoot(
-    <div ref={layerRef} className={cx("main-mobile-sheet-layer", containViewport && "is-viewport-contained", placement && `is-${placement}`, phase === "closing" && "is-closing")} role="presentation">
+    <div ref={layerRef} className={cx("main-mobile-sheet-layer", layerClassName, containViewport && "is-viewport-contained", placement && `is-${placement}`, phase === "closing" && "is-closing")} role="presentation">
       <button
         type="button"
         className="main-mobile-scrim"

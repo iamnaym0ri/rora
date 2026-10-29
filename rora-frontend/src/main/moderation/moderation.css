@@ -47,6 +47,155 @@
 
 .rora-mod-card.is-report { width: min(520px, 100%); }
 
+/* The global provider is outside Main and Verse route shells. Keep the same
+ * phone sheet chrome here, scoped to its body portal, with no route layout or
+ * colour changes behind it. The shared primitive still owns focus, Back,
+ * scroll locking, safe dismissal and the internally scrolling body. */
+.rora-mod-phone-layer,
+.rora-mod-phone-layer * { box-sizing: border-box; }
+
+.rora-mod-phone-layer {
+  --mobile-safe-top: env(safe-area-inset-top, 0px);
+  --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+  position: fixed;
+  inset: 0;
+  z-index: 2147483020;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.rora-mod-phone-layer .main-mobile-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--rora-veil-a70);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: rora-mod-fade .32s ease;
+}
+
+.rora-mod-phone-layer .main-mobile-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: min(78dvh, calc(100dvh - var(--mobile-safe-top) - 14px));
+  margin: 0;
+  padding: 8px 12px calc(12px + var(--mobile-safe-bottom));
+  border: 1px solid var(--rora-edge-a13);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--rora-tone-050507-a99);
+  color: var(--rora-type-a94);
+  box-shadow: 0 -20px 60px var(--rora-shade-a58);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  animation: rora-mod-sheet-rise .32s cubic-bezier(.32,.72,0,1);
+  transition: transform .26s cubic-bezier(.32,.72,0,1);
+}
+
+.rora-mod-phone-layer .main-mobile-sheet-handle {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 4px;
+  box-sizing: content-box;
+  padding: 9px 0;
+  margin: -4px 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rora-ink-a20);
+  background-clip: content-box;
+  touch-action: none;
+}
+
+.rora-mod-phone-layer .main-mobile-sheet-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 12px;
+  border-bottom: 1px solid var(--rora-edge-a06);
+}
+
+.rora-mod-phone-layer .main-mobile-sheet-kicker {
+  margin: 0;
+  color: var(--rora-type-a66);
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.rora-mod-phone-layer .main-mobile-sheet-header h2 {
+  margin: 0;
+  color: var(--rora-type-a95);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.rora-mod-phone-layer .main-mobile-icon-btn {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rora-edge-a13);
+  border-radius: 999px;
+  background: var(--rora-ink-a045);
+  color: var(--rora-type-a86);
+}
+
+.rora-mod-phone-layer .main-mobile-sheet-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.rora-mod-phone-layer .rora-mod-card {
+  flex: 1 1 auto;
+  width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+}
+
+.rora-mod-phone-layer .rora-mod-head { display: none; }
+.rora-mod-phone-layer .rora-mod-body { padding: 12px 2px 14px; }
+.rora-mod-phone-layer .rora-mod-foot { padding: 10px 2px 2px; }
+.rora-mod-phone-layer.is-closing .main-mobile-sheet { animation: none; }
+.rora-mod-phone-layer.is-closing .main-mobile-scrim {
+  opacity: 0;
+  animation: none;
+  transition: opacity .18s ease;
+}
+
+@keyframes rora-mod-sheet-rise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rora-mod-phone-layer .main-mobile-sheet,
+  .rora-mod-phone-layer .main-mobile-scrim {
+    animation: none;
+    transition: none;
+  }
+}
+
 @keyframes rora-mod-rise {
   from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.985); }
   to { opacity: 1; transform: none; }

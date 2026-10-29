@@ -28506,7 +28506,7 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-time {
-    color: var(--rora-type-a42);
+    color: var(--rora-type-a66);
     font-size: .7rem;
   }
 
@@ -31977,6 +31977,7 @@ body.main-shell-viewport-lock {
 
   /* Icon-led and compact so it never crowds the phone title. */
   .main-settings-shell.is-phone-settings .main-settings-head-logout {
+    min-height: 48px;
     padding: 8px 12px;
     font-size: .78rem;
   }
@@ -31993,6 +31994,11 @@ body.main-shell-viewport-lock {
     display: none;
   }
   .main-settings-shell.is-phone-settings .main-settings-back-btn {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    padding: 0;
     background: var(--rora-ink-a06);
     border-color: var(--rora-edge-a12);
   }
@@ -32114,10 +32120,15 @@ body.main-shell-viewport-lock {
 
   .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-rail-wrap {
     min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
+    /* The body owns index scrolling. This non-shrinking wrapper cannot
+       scroll, so containment here swallowed gestures over the actual rows. */
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+  .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-rail {
+    /* Clip the rounded list without creating another scroll container. */
+    overflow: clip;
+    overscroll-behavior: auto;
   }
   .main-settings-shell.is-phone-settings .main-settings-content {
     width: 100%;
@@ -36064,8 +36075,11 @@ body.main-shell-viewport-lock {
 }
 
 .main-settings-lifecycle-close {
-  width: 34px;
-  height: 34px;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(255,100,100,.24);
   background: transparent;
@@ -36073,6 +36087,10 @@ body.main-shell-viewport-lock {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.main-settings-lifecycle-close svg {
+  flex-shrink: 0;
 }
 
 .main-settings-lifecycle-close:hover {

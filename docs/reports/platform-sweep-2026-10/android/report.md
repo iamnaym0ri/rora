@@ -1,5 +1,9 @@
 # PLATFORM-SWEEP Android — Phase 1 findings report
 
+## Phase 3 revision 2 — Main F round checkpoint
+
+See [round2-main-f.md](round2-main-f.md) and [verification](evidence/round2-main-f/verification.json).403/412/413/422 move fixed-unverified;704 proposed likewise to iMac and716 remains its duplicate of413.407's Settings overlap is implemented; remainder deferred by owner Part4. Totals23:11open/10fixed-unverified/1verified/1deferred. Actual-component browser checks, CSS negative controls and28tests pass. No build/install: the same six server-owned bindings remain mismatched. MAIN UI TOUCHED: approved Settings scrolling/targets, global Block sheet, shared-Verse return, timestamp contrast, lifecycle Close. Ledger unchanged; physical/review proof pending. #1168's server changes-required is recorded as a release dependency, not fixed here.
+
 ## Phase 3 revision 2 — safety form and refusal checkpoint
 
 See [round2-safety-forms.md](round2-safety-forms.md). Server fa6070fd consumed; prior030 build passes at merge ae6672cf9. New012 anonymous form,011 shared refusal/draft handling, and406 request identity have source/fixture proof (21+3tests and local browser).406 is fixed-unverified; totals16open/6fixed-unverified/1verified. Current build stops on six new server-owned bindings; no phone/live closure. PS-3.04/3.05/3.07 in_progress. MAIN UI TOUCHED: approved public form/links/exemption and refusal notice/guidelines link. Ledger unchanged. Context contains the current resume point.

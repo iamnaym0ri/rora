@@ -1,0 +1,36 @@
+✔ the conversation open last comes back with every loaded page, its paging and its since cursor (1.6485ms)
+✔ a legacy timestamp cursor is kept as it came (cursors are opaque here) (0.1848ms)
+✔ opening another conversation leaves the previous one its newest page and no paging (0.6834ms)
+✔ only the server's rows are remembered; two identical messages stay two (0.9931ms)
+✔ another account never reads it, and remembering for another account forgets the first (0.3563ms)
+✔ a session reset (logout, account change, session end) forgets everything (0.5092ms)
+✔ memory is bounded: twelve conversations, the least recent out first (0.5813ms)
+✔ the reread after coming back covers what is shown and keeps every page (0.4072ms)
+✔ the anchor is the first message at least partly in view, with its offset (0.3661ms)
+✔ the scroll offset that puts the anchor back (0.3499ms)
+✔ the device defect: 80 loaded, parked at 500, back on the newest 40 lands at the top (1.3228ms)
+✔ back whole: the anchor puts the message being read exactly where it was (0.5188ms)
+✔ back whole with messages that arrived meanwhile: the anchor holds, a distance alone does not (0.8069ms)
+✔ an anchor message that left the list (unsent meanwhile) restores nothing (0.504ms)
+✔ Messages keeps its memory in conversationMemory.js and no copy of its own (0.6583ms)
+✔ a conversation back whole holds its rows, its older cursor and its since cursor, and its load rereads them (0.4175ms)
+✔ the way to a profile carries the reading anchor, and the way back hands it to the scroll (0.4617ms)
+✔ the scroll restores by the anchor, holds it while settling, and only a new newest message of ours pulls down (0.2535ms)
+✔ Look Into detours retain only the exact account/token and forget on session reset (0.4688ms)
+✔ one snapshot step, shared by every way out of a conversation (1.6107ms)
+✔ a shared Verse post: the Verse's Main deep-link origin carries the conversation's snapshot (2.9035ms)
+✔ a shared Verse: the preview returns to this conversation with its snapshot (1.3811ms)
+✔ a shared Main post: the owner's profile returns to this conversation (0.3445ms)
+✔ an active visit returns its exact origin after 28 minutes, once, with a fresh restoration timestamp (2.1616ms)
+✔ ten-minute admission boundary remains exact; a new mount cannot revive a stale handoff (0.2851ms)
+✔ stale pending handoffs are removed even while a captured visit remains usable (1.8518ms)
+✔ capture retains path validation, strips recursive handoffs and cannot relabel the origin account (0.3348ms)
+✔ conversation state and focus target survive a long visit without changing pending-link semantics (0.271ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 268.0271
