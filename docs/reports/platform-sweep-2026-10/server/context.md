@@ -5,11 +5,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvtxb8iq-nbiqg`).
-  - **This turn:** the 031 and 903 contracts and rules (`phase3-round2.md` §9). Published as `server-work`.
-  - **The iMac passed the L1 republish** (#1181, carrying #1162/#1103), so `server-assemble` (release 1, L1 only) is eligible.
-  - **Earlier:** #1182 `e30445d2` (B1/010); #1178 `72465159` (002).
-- **Assembly turn (when `server-assemble` arrives):** use the release-1 recipe in §2 item 1 on `server/platform-sweep-r` (draft `2d8a0aaf`), L1 only. Publish `release-source`, then (KEEP MOVING) a `server-work` note.
+- **Current task:** `server-assemble` (exec `server-mvtx4ps1-9rcbr`), done.
+  - **#1188 `release-source` 1:** R = `662e3cf2` on `server/platform-sweep-r` (L1 `656d99b1` + base client `ca86a9e1` + base iOS `1023f9a1` + rebuilt portal dist). The proposal is at `1af691b0`: `release-proposal-1.md` FINAL. Next: the owner sets the L1 variables and grants a direct session → `backend-live` → `server-verify-deploy` (read-only) → the phones' benign uploads → `server-verify-release`.
+  - **RELEASE ORDER step 4:** the Round 2 head (this commit) is published as `server-source` for the iMac's delta review against `fa6070fd`. It carries android's latest binding request (`1a9266d5`, applied at `439277bd`; no newer request exists).
+- **Release 1 direct session (when granted):** follow `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
 - **ios-review of #1150 `107c8d60` (exec `server-mvtugvm0-cz4qk` a2): changes-required, narrow, on PS-PRIV-IOS-701.**
