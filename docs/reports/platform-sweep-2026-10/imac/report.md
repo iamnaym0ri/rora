@@ -195,3 +195,12 @@ reviewer checks reproduce defects, not acceptance.011/012 remain open P0s
 with partial implementation.008 source/fixture acceptance carries, and L1
 pass#1162 remains bound to656d99b1. No product, phone, ledger or production
 changes. Full review: server-review-fa6070fd.md; evidence/server-review-fa6070fd/.
+
+## Release1 L1 carry on republish #1176
+
+Exact656d99b1 carries review-pass#1162/#1103 by fetched commit and artifact
+identity; no re-review/test rerun. Current receipt:
+evidence/l1-carry-r2/verification-1176.json; report:
+server-review-656d99b1-r2-carry.md (last section). Newer Round2 work is not
+included. Native#1160 review-pass#1167 recorded as context; states unchanged.
+No product, phone, ledger or production changes.

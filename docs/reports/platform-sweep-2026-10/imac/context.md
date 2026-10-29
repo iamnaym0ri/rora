@@ -2,62 +2,62 @@
 
 ## 1. RESUME HERE
 
-**Phase 3, revision 2.** Current task `imac-review-server`, execution
-`imac-mvtvluaf-r0tvm`. Review complete: publish **changes-required** satisfying
-`server-review`, exact source **fa6070fd54abb53035a4897f15cab73fd41d68a0**,
-causation `6fb758e5-bbe7-4d92-b8ac-d554f5731f20` (#1163).
-Delta base **240c52d2cf85d59462956ccfa03bd1d5293dc70a**.
-Read **server-review-fa6070fd.md** and **evidence/server-review-fa6070fd/**.
-Required: PS-011 forward/staged Look Into screening gaps; pre-receipt refusal
-regression; correct unfinished PS-011/012 register states to open. Secondary
-011 term-ID fallback and012 stale clock observations are in the same report.
-Do not repeat the review if a retry only owes publication. Use explicit
-`manifest_rev:2` and a revision/task/source-specific dedup key.
+**Phase3, revision2.** Current task `imac-review-server`, execution
+`imac-mvtwxptr-a563w`. Work complete: publish **review-pass/server-review**
+on exact **656d99b1b9b923d75588c5225a64440763dd5fe0**, input#1176/message
+`2382ee77-cf65-4495-a1bb-83fe00112668`. It is identical to source passed in
+#1162 (carrying#1103). Fresh fetch/hash/ancestry checks pass. No re-review,
+test rerun, build or phone action. Read **server-review-656d99b1-r2-carry.md**
+(last section) and **evidence/l1-carry-r2/verification-1176.json**.
+If publication alone is owed on retry, publish it and stop. Use explicit
+manifest_rev2 and a unique task/source/input dedup key.
 
-Latest completed review handoff **#1162**, ID
-`c268c1db-d71e-4e01-8eff-ea0653176472`, carried original #1103 on exact
-L1 **656d99b1b9b923d75588c5225a64440763dd5fe0**. Its report/context evidence
-is at **370c67398a095e890c25e9dd2c9bf6ffe1fe0b88**. The old missing-verdict
-blocker is resolved; do not republish or re-review L1.
+Last own handoff **#1168**, changes-required on Round2 sourcefa6070fd,
+report/context commit **7913a9f8633dc1e0619f43ae0777ac3e83710e40**.
+Read server-review-fa6070fd.md for the two screening gaps, receipt regression,
+partial-status correction and additional observations. Server-work#1172
+**5774f378007b9f0a6e6843ff7a6fd38778beacfe** reports those addressed;
+#1174 **439277bd77bbfaee9bb4425c965b24b9eb7d6c9f** adds bindings/persona and
+identity work. These are context only, not reviewed or passed here.
 
-Latest native source **#1160**, **6e4f6c5708ca08b6eea7a35ef070f8fe662fcaf2**,
-corrected only the two privacy-manifest items in server #1157: linked,
-nontracking SearchHistory with functionality+personalization, and
-ProductInteraction personalization/comment. Unsigned archive proved14types.
-Server began that delta re-review (#1166); no verdict consumed in this task.
-700/native703 accepted metadata from107c8d607 remains unchanged.
+L1 prior valid review **#1162**, IDc268c1db-d71e-4e01-8eff-ea0653176472,
+source656d99b1, evidence at370c67398a095e890c25e9dd2c9bf6ffe1fe0b88.
+The old missing-verdict blocker is resolved. #1176 explicitly requests a new
+carry edge so L1 assembly is decoupled from later Round2 sources.
 
-Owner fix-plan #1146/Part4 and the Xcode26.3/SDK26.2 decision govern.
-Phase1 cross-check #1142 carries. Branch ios/platform-sweep; this review's
-own documentation base is6e4f6c570; original sweep base1023f9a1.
-Five inherited untracked entries preserved. No product changes this turn.
+Native source **#1160**, **6e4f6c5708ca08b6eea7a35ef070f8fe662fcaf2**, now
+has server **review-pass#1167**: the two701 manifest corrections accepted;
+700/native703 acceptance carries. Signed build/ASC and final collection
+reconciliation remain; do not repeat the accepted metadata correction.
+
+Own docs base7913a9f86; branchios/platform-sweep; originalbase1023f9a1.
+Owner Part4 and Xcode26.3/SDK26.2 decision govern. Five inherited untracked
+entries preserved. No product or register state changes this turn.
 
 ## 2. Next step
 
-Server: address report011-A/B, add behavioral canary/replay tests, amend the
-partial implementation states, and republish one coherent server-source.
-Carry008 authority/SQL and012 intake/SQL checks and the11 verified legal
-binding hashes; recheck only changes and touched surfaces. Term-ID logging,
-portal clock refresh and migration06 sensitivity label are also recorded.
-No owner action is needed for these corrections.
+Coordinator/server: consume this exact L1 carry for **Release1=L1 only**, base
+clientccee4b3f. Assembly's portal build needs check_go; production configuration,
+grant, catalog/D-066/deploy verification, benign phone uploads and prod-pin
+move remain release steps. No production authorization is supplied here.
 
-Coordinator: the older L1-only source still has exact review-pass #1162.
-The new source verdict is changes-required; it does not widen Round1 assembly
-or authorize deployment. Owner grant/configuration, catalog/runtime reads,
-benign phone uploads and prod-pin step still belong to release orchestration.
+After release-source1, server may republish Round2 work as the next validated
+server-source for delta review againstfa6070fd. Carry the accepted subsets
+from#1168; do not assume#1172/#1174 claims are independently verified.
+Android client-work#1170 at1a9266d5 is context only until client-source.
 
-Native continuation waits for its managed task: consume server031/903 contracts
-before implementing bridge/quiet-hours integration; native703 end-to-end waits
-O-15 and O-16 in an isolated owner-signed-in test environment, never account28.
-ASC validation waits the owner's Round3 record; never create/upload. The
-significant-change toolchain decision remains in release-age-checklist.md.
+Native continuation:031/903 bridge contracts still awaited;703 end-to-end
+needs O-15 and the isolated owner-created O-16 account, never account28.
+O-15 must precede a signed iPhone build carrying the Apple entitlement.
+ASC validation waits owner Round3 record; never create/upload. Later
+significant-change tooling is recorded in release-age-checklist.md.
 
 ## 3. Open items and register IDs
 
 18 findings: 3P0/8P1/7P2. States: **3open,8fixed-unverified,5deferred,
 1accepted-risk,1duplicate**. 700/701 moved to fixed-unverified using source
 and unsigned archive proof.700 is independently source-reviewed in#1157;
-701 correction awaits re-review. Neither is installed/ASC-validated. 703/R-016 remains openP0, native capability accepted in#1157 only. 704 is open
+701 correction independently passed in#1167. Neither is installed/ASC-validated. 703/R-016 remains openP0, native capability accepted in#1157 only. 704 is open
 and authorized for Android's Main round; 717 is open with cleanup residue.
 
 Owner Part4 decisions now recorded: 702 platform trust accepted for launch;
