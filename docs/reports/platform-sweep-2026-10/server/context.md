@@ -11,7 +11,8 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - #1064 `server-audit` (chunk 1, `490ff2e1`);
   - #1069 `server-source` (L1 complete, `9f0b33fa`, awaiting the iMac review);
   - #1071 `server-audit` (chunk 2, `2e9831e6`);
-  - this turn's `server-audit` (exec `server-mvssgsxa-abuag`), source = the commit that adds this revision of the file.
+  - #1073 `server-audit` (chunk 3, `ae298852`);
+  - this dispatch (exec `server-mvssrdcv-tx96v`): **idle informational**. No new input: no SWEEP-SOCIAL test report exists yet (read-only check `evidence/catalog/portal-test-reports-since.mjs`: 0 by 28/30 since 28 Oct), no iMac L1 review, no android findings.
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
 - **Branch:** `server/platform-sweep`, from `76f721a6`, which is live `/health` `deployedSha` (28 Oct 22:54Z) and the coordinator's named base. The worktree's previous branch `server/verse-b6-s2-r` is untouched.
 - **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`, and the agent had the key at turn start. The Vercel deploy guard is in place (`git.deploymentEnabled: false` in all three `vercel.json`).
@@ -28,6 +29,8 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - then `server-findings`.
 
    The only open report (6 Oct, spam, a non-test profile) is not to be touched.
+
+   Directive (coordinator): android (account 30) files ONE spam/other report on account 28's `[sweep-test]` content, and the iMac (28) files ONE on 30's. They name the report ids. Re-run `portal-test-reports-since.mjs` first; act only when the reporter AND the subject owner are 28/30.
 
 ## 3. Open items and register IDs (`findings.json`)
 

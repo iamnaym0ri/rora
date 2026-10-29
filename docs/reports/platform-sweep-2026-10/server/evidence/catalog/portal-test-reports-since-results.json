@@ -1,0 +1,22 @@
+{
+  "startedAt": "2026-10-29T00:21:31.118Z",
+  "readOnly": "on",
+  "result": {
+    "since": {
+      "label": "reports by 28/30 since 28 Oct",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "verseReports": {
+      "label": "verse moderation reports by 28/30 since 28 Oct (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}
