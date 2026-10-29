@@ -2,7 +2,7 @@
 
 **Nothing is deployed or applied.** No migration has run on production, no environment variable is set, and nothing has been pushed to `main`. Every production step below is the owner's, as **one** grant for the server's direct session.
 
-**Status at this commit: a DRAFT, one step short.** The portal dist rebuild (§1.3) is refused by `check_go` (`admin-portal-build` is not an allowed side effect of `server-assemble`). The release commit is final only once the dist is rebuilt and committed on `server/platform-sweep-r`. Every other assembly check below is done and passes.
+**Status: FINAL.** The release commit **R = `662e3cf2f48468b657189c424bf9c95a12ab5f41`** on `server/platform-sweep-r` is `656d99b1` (L1), plus the base client `ca86a9e1` and the base iOS line `1023f9a1` merged, plus the portal dist rebuilt under `check_go admin-portal-build` (go, 29 Oct). The proposal itself sits in the commit after R and changes no product file. Every assembly check below passes.
 
 ## 1. The source
 
@@ -10,7 +10,7 @@
 
 | Input | Commit | Review |
 |---|---|---|
-| Server source | `656d99b1b9b923d75588c5225a64440763dd5fe0` (`server/platform-sweep`) | iMac **review-pass #1103**, after #1080 and #1097. Delta chain `9f0b33fa` → `01e3457f` → `8a34c002` → `656d99b1` |
+| Server source | `656d99b1b9b923d75588c5225a64440763dd5fe0` (`server/platform-sweep`) | iMac **review-pass #1103**, after #1080 and #1097; carried under revision 2 by #1162 and, for the decoupling republish #1176, by #1181. Delta chain `9f0b33fa` → `01e3457f` → `8a34c002` → `656d99b1` |
 | Client (base) | android `ca86a9e12a9b201c861f00a720cb6d5dedc5e991` = product `ccee4b3f`, which both phones run | no client-source in this release: no rebuild, no install |
 | iOS (base) | `1023f9a1f3dbc62a0d32963a267a15183f731a7f` | docs only since its merge base; native tree unchanged |
 | Live base | `76f721a63c5261de555501afd6469f12a494b2bb` | `/health` `deployedSha` (passive read, 29 Oct, this turn) |
@@ -21,7 +21,7 @@
 
 | Path | Equals | Result |
 |---|---|---|
-| `backend-logic` | `656d99b1` (reviewed) | equal (the dist rebuild will change only `backend-logic/priv-portal-dist`) |
+| `backend-logic` | `656d99b1` (reviewed) | equal except `backend-logic/priv-portal-dist` (the rebuilt dist: 4 files) |
 | `shared` | `656d99b1` | equal |
 | `rora-admin-portal` | `656d99b1` | equal |
 | `rora-frontend` (incl. `ios`, `android`) | `ca86a9e1`, the phones' client | equal |
@@ -40,10 +40,10 @@
 | Check | Result |
 |---|---|
 | `checkLegalRelease` on R | only the 4 inherited issues (`release_prerequisites_unresolved`, `terms_selection_mismatch`, `privacy_selection_mismatch`, `release_evidence_incomplete`). `activationAllowed=false`. The 28 client files are not bound, so no binding changed in assembly |
-| Client build check (`check_go client-build-check`: go) | `vite build` passes; the private-data-plane bundle assertion passes (69 text assets, 0 forbidden findings). Nothing committed (`dist` is ignored) |
-| Backend, whole vitest suite on R | **2968/2975**: the same 7 failures as at `76f721a6`, none new |
+| Client build check (`check_go client-build-check`: go, 29 Oct) | The prebuild passes (Command Panel freeze 9813/9813, operations contract 18/18), and `vite build` of the base client passes, written to a /tmp directory. Nothing is committed |
+| Backend on R | The L1 suites `childSafetyL1*.test.mjs` **43/43**. The whole vitest suite: **2968/2975**, the same 7 inherited failures as at `76f721a6`, none new. The disposable PostgreSQL 17 proof (`childSafetyL1Evidence.pgproof.mjs`): **28/28**, rerun on R |
 | Disposable PostgreSQL 17 proof on R (`childSafetyL1Evidence.pgproof.mjs`) | **28/28** |
-| **Portal dist rebuild** (`backend-logic/priv-portal-dist`, `vite build` in `rora-admin-portal`) | **NOT DONE: `check_go admin-portal-build` → go=false.** The committed dist is still the `76f721a6` build. Without the rebuild, the Safety screen's report-pending clock (PS-SAFE-ADMIN-006) and the owner-alert state label (PS-SAFE-API-712) don't reach production. The API that feeds them does |
+| **Portal dist rebuild** (`backend-logic/priv-portal-dist`) | **DONE.** `check_go admin-portal-build` → go; `npm ci` (102 packages) and `vite build` in `rora-admin-portal` from the reviewed `656d99b1` portal source; only the dist is committed (`662e3cf2`). The Safety screen's report-pending clock (PS-SAFE-ADMIN-006) and the owner-alert state label (PS-SAFE-API-712) ship with it |
 
 ## 2. Owner prerequisites (before the deploy)
 
@@ -118,7 +118,7 @@
 
 **Deploy: the guarded SHA method.**
 - **The tool:** the owner session's `tools/rel.mjs`: `rel.mjs deploy <R> 8bb1a0cd-e29c-45a2-b881-a1c11fc3105e 76f721a63c5261de555501afd6469f12a494b2bb` (`serviceInstanceDeployV2` with `commitSha = R`). The guards are: variables unchanged during the deploy, unrelated services unchanged, 0 triggers, then `/health`.
-- **Where the tool lives:** NOT in the repo or on rora-Server (PS-OPS-INFRA-037). The last copy is the R2a receipt's appendix B, `docs/reports/verse-batch6/stage2/evidence/release-application-r2a.md`, `tools/rel.mjs` sha256 `7ac58dbf…`. The owner's session supplies it.
+- **Where the tool lives (O-3):** NOT in the repo (PS-OPS-INFRA-037). On rora-Server, copies exist in the owner's earlier release worktrees (`~/rora-r2a-release/tools/rel.mjs`, plus two more under `~/rora-b6s2-*`; found by name, not opened). The reference copy is the R2a receipt's appendix B, `docs/reports/verse-batch6/stage2/evidence/release-application-r2a.md`, `tools/rel.mjs` sha256 `7ac58dbf…`. **The direct session verifies the hash before using it.**
 
 **Verification after the deploy:**
 1. **`/health`:** `deployedSha = R`. In the `knownContent` block: `configuration.enabledMatchers = 1`, `evidenceKey = "present"` and the alert route present. After the first scan, `state = "ready"`.
@@ -131,6 +131,8 @@
 - Channel Hub answers its existing inspection and transient codes.
 
 **No web build.** The website and Vercel are not in this release.
+
+**After `deploy-verified` (owner, Part 4 Round 1 step 7):** move `prod-pin` to R (`662e3cf2`), so the dashboard can only ever redeploy what is live. Until O-5 is set up, `prod-pin` doesn't exist and the dashboard Deploy button stays untouched.
 
 ## 4. Rollback
 
