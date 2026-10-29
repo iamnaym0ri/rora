@@ -1,5 +1,9 @@
 # PLATFORM-SWEEP Android — Phase 1 findings report
 
+## Phase 3 revision 2 — web response policy checkpoint
+
+See [round2-web-policy.md](round2-web-policy.md) and [verification](evidence/round2-web-policy/verification.json). 400 is partially implemented and stays **open**: enforcing CSP/supporting headers plus an external share-redirect asset. Six focused tests and 20 browser probes pass, along with framing, route-header, form and mocked OAuth checks. The actual server share renderer reproduces a blocked inline redirect; the proposed external script works in a fixture, but server integration and configured-origin confirmation are required before release. No broad script allowance, build bypass or deployment. Existing ordinary build dependency from #1199 remains. Counts unchanged; MAIN UI TOUCHED:none; ledger unchanged. This is client-work, not release-compatible client-source.
+
 ## Phase 3 revision 2 — server incorporation and Apple client checkpoint
 
 See [round2-server-apple.md](round2-server-apple.md) and [verification](evidence/round2-server-apple/verification.json). Exact server-source #1189 (`bd51af75`) is merged; the six source bindings now pass legal artifact integrity. Apple is eligible by default, while server readiness still gates Login/Register and Settings. 15 focused tests and 26 actual-screen browser checks pass. 011 receipt-before-screening is covered without changing the conservative retry policy. 703 remains open for native/provider/revocation proof; #1194 server changes remain unresolved. Ordinary build stops at the server-owned freeze inventory (9812/9813), requiring the two intentional resource helper additions from prior source `0dd24a76`; no bypass or install. MAIN UI TOUCHED: approved Apple eligibility on existing login, signup/completion and connected-account controls. Ledger unchanged; own finding counts unchanged. Context names the next work and exact baseline request.

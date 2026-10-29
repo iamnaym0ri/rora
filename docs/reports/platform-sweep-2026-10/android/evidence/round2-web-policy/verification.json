@@ -1,0 +1,43 @@
+{
+  "execution": "android-mvtyn2h5-c0tcc",
+  "base": "51f07743c776bf60f48a533d2206610b5c0b881f",
+  "inputArtifactHashesVerified": 3,
+  "finding": "PS-SEC-WEB-400",
+  "proposedState": "open",
+  "implementation": "partial; policy and external redirect asset",
+  "focusedTests": { "passed": 6, "failed": 0 },
+  "browser": {
+    "pass": true,
+    "browserProbes": 20,
+    "results": {
+      "module": true, "font": true, "stylesheet": true, "inlineStyle": true,
+      "evalBlocked": true, "inlineBlocked": true, "externalScriptBlocked": true,
+      "mimeBlocked": true, "baseBlocked": true, "api": true, "livekitHttps": true,
+      "unlistedConnectBlocked": true, "livekitWss": true, "unlistedWssBlocked": true,
+      "events": true, "worker": true, "dataImage": true, "blobImage": true,
+      "httpsImage": true, "permissions": true
+    },
+    "violations": ["script-src", "script-src-elem", "base-uri", "connect-src", "form-action"],
+    "navigationAllowed": true,
+    "framingDenied": 2,
+    "headerPaths": ["/", "/login", "/delete-account", "/community-guidelines", "/s/fixture", "/.well-known/assetlinks.json"],
+    "shareCardInlineRedirectBlocked": true,
+    "externalShareRedirectWorks": true,
+    "untrustedShareRedirectBlocked": true,
+    "releaseCompatible": false,
+    "externalMockRequests": ["api.rorasocial.com/fixture-api", "fixture.livekit.cloud/fixture-api", "preview.invalid/pixel.svg", "api.rorasocial.com/rora/main/auth/apple/start"],
+    "sockets": ["fixture.livekit.cloud"],
+    "actualExternalNetwork": 0,
+    "limits": "static browser policy fixture; positive WSS is mocked plumbing plus static allowance, negative WSS uses native CSP; server must wire the external share script; not a Vercel deployment, full application build, native proof or real call"
+  },
+  "eslint": { "errors": 0, "warnings": 0 },
+  "existingHeadersAndRewrites": "unchanged",
+  "legalArtifactIntegrity": "pass",
+  "activationAllowed": false,
+  "vercelGuards": [false, false, false],
+  "socialLedgerDelta": 0,
+  "phoneAccess": false,
+  "productionAccess": false,
+  "buildAttempted": false,
+  "releasePrerequisites": ["server external share-script integration", "verify deployed connection origins against CSP", "server freeze baseline refresh and guarded full build", "independent review and edge/app verification"]
+}

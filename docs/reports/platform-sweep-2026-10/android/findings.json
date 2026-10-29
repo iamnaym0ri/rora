@@ -9,13 +9,14 @@
     "evidence": [
       "Live passive GET 2026-10-28: app.rorasocial.com /, /login and /delete-account all HTTP 200, no CSP or CSP report-only, no X-Frame-Options; HTML has no CSP meta. evidence/passive-web.json",
       "rora-frontend/vercel.json:2 @ ca86a9e12a9b201c861f00a720cb6d5dedc5e991 configures headers only for association files; rora-frontend/index.html:3 has no CSP",
-      "R-033 in docs/reports/mobile-security-recon-2026-09-11/findings.json already recorded the SPA CSP gap as a limitation; this supersedes that limitation only"
+      "R-033 in docs/reports/mobile-security-recon-2026-09-11/findings.json already recorded the SPA CSP gap as a limitation; this supersedes that limitation only",
+      "SOURCE/FIXTURE: Round2 containing commit adds enforcing CSP, anti-framing/nosniff/referrer/permissions headers and public/share-card-redirect.js.6focused tests/20browser probes pass; actual server share HTML inline redirect is blocked, proposed external asset passes in a fixture. round2-web-policy.md; evidence/round2-web-policy/verification.json. Not deployed or release-compatible until server integration and origin checks; no compiled/full-app claim."
     ],
     "status": "open",
     "supersedes": [
       "R-033"
     ],
-    "proposed_fix": "In a triaged fix round, add app-shell CSP including frame-ancestors and supporting response headers, verifying API/media/fonts/OAuth/share compatibility on an isolated build before the owner deploys. No XSS exploit or authenticated clickjacking action has been demonstrated.",
+    "proposed_fix": "Partially implemented: keep row open until server shareMetaHtml references/serves the reviewed external redirect asset, deployed API/media/LiveKit origins match the connection policy, the freeze baseline refresh permits the ordinary build, and independent/edge/app verification passes. Legacy R-033 CSP limitation is not closed live.",
     "owner_decision_needed": false
   },
   {
