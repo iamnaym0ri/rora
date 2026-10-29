@@ -425,3 +425,201 @@ The iMac (#1150) and android asked for these before their next native increments
 - that the published version equals the policy object's.
 
 No existing code changed, so the whole-suite result at `e30445d2` stands. No bound file changed.
+
+## 10. §9.3, first part: storage, the age-signal endpoint and the push time zone (031, 903)
+
+Published as **server-work**: server-source `bd51af75` is under the iMac's review, and a newer server-source would supersede it. This set joins the next one.
+
+| Part | What |
+|---|---|
+| Migration 07 | `PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.sql` (sha256 `64574250e5e47413aa9125b5d0bb6385ba25d7444c476c9b3c0db0e112d4cd87`). **SENSITIVE**: age data about possible minors.<br>- `account_age_signals`: the latest signal per account and platform. The table's CHECKs mirror the contract: platform/source pairing, bounds only when shared, bounds order and range, enums. RLS on; service_role SELECT, INSERT, UPDATE and DELETE; nothing for anon or authenticated. Its foreign key to `rora` is ON DELETE CASCADE **and** classified PURGE in the deletion manifest in the same change, so the purge's `unclassified_account_reference` guard stays satisfied.<br>- `push_installations.time_zone`: nullable, 1–64 characters. |
+| Rollback | `…07_age_signals_time_zone.rollback.sql` (sha256 `c5593a40f89aca25649250351ba100070596d6a284c27fb4457a46ba136f713c`). It **refuses while any signal exists**; on an empty table it drops it. It **keeps** `time_zone` (the old code ignores it). |
+| Endpoint | `POST /rora/main/account/age-signal` (signed in; 30 per hour; strict `storeAgeSignalSchema`). It upserts the latest signal for the platform, reads the birthday's status (`AGE_STATUS_COLUMNS`, never the date on the request path) and every stored signal, and answers `{ ok, ageStatus: { band, minorMode, restricted, refused, consentRevoked } }` by the lowest-age rule. A failed write is 503 and claims nothing. |
+| Push | `pushRegisterSchema` accepts `timeZone` forgivingly: a malformed value is dropped, never a failed registration. After a successful registration, `recordInstallationTimeZone` stores the zone on **that account's own** installation; an invalid zone is stored as unknown (NULL). It is best effort: a failed write leaves the zone unknown, which only ever suppresses a minor's push. |
+
+**Proof:**
+- `node tests/ageSignalsTimeZone.pgproof.mjs`: **7/7** on postgres:17, through `service_role` with BYPASSRLS as live. It covers:
+  - the D-066 store, upsert per platform and read;
+  - 11 constraint refusals;
+  - nothing for anon or authenticated;
+  - the delete cascade;
+  - the `time_zone` bounds;
+  - the rollback refusing while a signal exists and dropping the empty table while keeping `time_zone`.
+- `npx vitest run tests/ageSignalService.test.mjs`: **7/7**. It covers:
+  - the lowest-age rule through the service;
+  - declined never adult;
+  - revoked restricts; store under-16 refuses;
+  - 503 and 404;
+  - the manifest classification;
+  - the forgiving `timeZone` schema;
+  - the own-installation write, with an invalid zone stored as unknown.
+- `minorSignalsContracts` 18/18.
+- **Whole suite:** 3090/3097, the same 7 inherited failures.
+- **Bindings:** `accountDeletion.js` and `mainController.js` are refreshed.
+
+**Next (§9.3, second part):**
+- the quiet-hours check in push dispatch eligibility for minor accounts (`effectiveAgeStatus` × `quietHoursActive` per installation);
+- `ageSignal` on the two sign-up completion routes (under 16 refused);
+- making the `restricted` state bind in the product;
+- the store revocation endpoints (console facts UNKNOWN, O-15).
+
+**Release 2 entry for migration 07:**
+- **Prerequisite reads:** `to_regclass('public.account_age_signals')` is NULL; `push_installations` has no `time_zone`.
+- **After applying:** the catalog shows RLS, the grants, the 3 named CHECKs and the column.
+- **D-066:** read `SELECT count(*) FROM account_age_signals` as `service_role`.
+- **Live purge guard:** `purge_account_database_v2`'s manifest guard reports 0 unclassified foreign keys (the `tests/verseB6S2AccountPurgePgProof.mjs` pattern).
+
+## 11. §9.3, second part (a): quiet hours at dispatch, the age signal at sign-up (903, 031)
+
+Published as **server-work**. Server-source `bd51af75` is still under the iMac's review, so this joins the next server-source.
+
+| Part | What |
+|---|---|
+| 903 at dispatch | `pushDispatchService.evaluateEligibility` reads the account's effective age status (`readEffectiveAgeStatus`, the lowest-age rule) after the account and category switches.<br>- **Not adult** (16-17, unknown, refused, so anything with `minorMode !== false`): `quietHoursActive` runs on the installation's `time_zone`; quiet answers `{ suppress: true, reason: "minor_quiet_hours" }`.<br>- **Unknown zone** (NULL or invalid): quiet.<br>- **Age status unreadable:** `{ retry: true, reason: "age_status_unavailable" }`, never a speculative send (the module's existing rule for mutable facts).<br>- Only the push alert is suppressed; the in-app notification row is untouched (contract `effect`). Adults are unaffected. |
+| Installation reads | `time_zone` is an optional column in `withBindingColumns` with the same missing-column fallback as `session_ref`: before migration 07 the zone reads as unknown, which only ever suppresses a minor's push. |
+| Before migration 07 | `readEffectiveAgeStatus` reads a missing `account_age_signals` (42P01 / PGRST205 naming that table) as **no signals**: none can have been stored, so the birthday alone decides. Without this, deploying the code before 07 would have made every push retry. Any other signal read failure stays 503 / retry. The release order still applies 07 first. |
+| 031 at sign-up | `ageSignal` (the contract's `storeAgeSignalSchema`, optional) on `POST /auth/signup/complete-profile` and `/auth/oauth/complete-profile` (the OAuth schema is the same object).<br>- **Under 16 by the signal** (a lower bound under 16, or Apple's upper-only bottom range): `assertSignupEligibility` records a **rejected** decision (sticky for the session, no birthday hash) and answers **403 `eligibility_review_required`**, exactly like an under-16 birthday. Nothing is written: no user, no reservation, no signal.<br>- **Otherwise** (16-17, adult, declined, unavailable, error): the account is created as today, and the signal is stored for it (`recordAgeSignal`) so the lowest-age rule applies from the first request. A failed store is logged (`code` only) and not fatal: the app re-sends at launch (`POST /account/age-signal`).<br>- A malformed signal is 400 `validation_error` from the existing `validate` middleware. |
+
+**Proof (fixtures; mock signals only, never a real minor):**
+- `node --test tests/pushDispatch.test.mjs`: **32/32**. The new 903 cases:
+  - 05:00 Los Angeles: a minor is suppressed `minor_quiet_hours`, an adult is accepted;
+  - 21:00 Tokyo: a minor is accepted;
+  - a NULL zone is suppressed;
+  - an unknown age band in the New York school window is suppressed;
+  - an age status that throws retries `age_status_unavailable`.
+- The other push harnesses inject `ageStatus` and still pass:
+  - `pushNotificationsV2.test.mjs` **38/38**;
+  - `pushNotificationsV2.pgproof.mjs` **16/16**;
+  - `pushAccountReplacement.pgproof.mjs` **20/20** (`--experimental-test-module-mocks`).
+- `npx vitest run tests/signupBirthday.test.mjs`: **15/15**, 7 new. Both providers:
+  - an under-16 signal (upper-only and 13-15) refuses an adult birthday with 403, records the sticky rejection, and writes no user and no signal;
+  - 16-17, declined and unavailable signals create the account and are stored for it;
+  - no signal stores nothing;
+  - a failed store keeps the account (201) and logs only the code.
+
+  The schema accepts the contract's signal and rejects four malformed ones.
+- `tests/ageSignalService.test.mjs`: **8/8**. The new case: a missing table (PGRST205, 42P01) means the birthday decides; a timeout or another table's error stays 503.
+- **Whole suite:** 3097 pass, the same 7 inherited failures (essentialScheduler 1, privacyResponse 1, privilegeStress 2, runtimeControlsRealtime 2, verseB6CommandPanelOps 1).
+- **Bindings:** `signupCompleteProfileSchema.js`, `authOnboardingService.js` and `signupEligibilityService.js` are refreshed. `checkLegalRelease` reports no backend mismatch; `activationAllowed=false`.
+
+**For the clients (android, iMac):**
+- send the signal as `ageSignal` in the completion body when the bridge has one;
+- handle 403 `eligibility_review_required` there as they already do for an under-16 birthday;
+- send `timeZone` (IANA) on push registration.
+
+Contracts updated: `contracts/age-signal-contract.json` (`status`, `endpoints.signUp`) and `contracts/quiet-hours-contract.json` (`status`).
+
+**Limits:**
+- Dispatch reads the age status per delivery (2 reads). That is acceptable at current volume; a cache would have to expire on a new signal.
+- The `restricted` state (revoked consent, a store under-16 after sign-up) is answered by the endpoint but not yet enforced across the product. That is part 2b.
+- Store revocation notifications: console facts UNKNOWN (O-15).
+- The SB 976 school window is still marked UNVERIFIED (§9).
+
+**Next (§9.3, part 2b):**
+- bind `restricted` in the product: refused or revoked accounts held like an under-16 birthday through the existing hold path;
+- the revocation endpoints, once O-15 supplies the console facts.
+
+## 12. Review fixes for the iMac's #1194 (changes-required on `bd51af75`)
+
+Task `server-address-review`, exec `server-mvty3a95-tt7ps`. Exactly the four findings in `imac/server-review-bd51af75.md` (fetched at `24642749`, sha256 `6151f1a8…`, matching the input), plus the two server-work commits made after `bd51af75` (`24dd6cee`, `15057990`: §10-§11), which this server-source carries for review. The accepted #1168 subsets and the carried proofs (05, 06) are untouched.
+
+### 12.1 PS-SAFE-API-011: both profile bypasses (P0, stays open for the term lists and hold path)
+
+| Finding | Fix |
+|---|---|
+| `profile..bio` passed the gate (literal-path compare) and the writer stored it as `profile.bio` | New `verseArch/shared/settingsPath.js`: ONE parser (`settingPathParts`, empty segments dropped, as the writer always did), used by `setNestedSettingValue`, `deleteNestedSettingPath` and the gate's `profileSettingPathTexts`. `setVerseSettingPath` also refuses a noncanonical path (`400 Invalid path`) before any read or write. That closes the same literal-compare gap for the `profile.pfp`/`profile.banner` media branch. |
+| Audit of the synced text fields | `normalizeProfileSettingsPatch` also syncs `username` to the persona. `username` is now screened on all three settings routes (PATCH, PUT, path). |
+| `PATCH /:verseId/channel-hub/profile/me` unscreened | `saveChannelHubMemberProfile` screens the normalized patch's text (`profilePatchTexts`: `identity.displayName`, `content.bio`, `content.music` note, artists, genres; pictures and paint carry no text):<br>- the screen runs after membership, field authority and normalization, and before the resource authority and any write;<br>- only a NEW mutation is screened: a retained idempotency key goes to the DB authority unscreened (replay, or `IDEMPOTENCY_KEY_REUSED`), as on every reliable route;<br>- a no-op save writes nothing and isn't screened;<br>- the handler passes the contract's `surface: "verse_profile"` and `guidelinesPath` through. |
+
+**Proof:**
+- `node tests/channelHubProfileSave.mjs` **32/32**, 6 new checks:
+  - a canary in each text field is 422 `content_refused` with no write;
+  - ordinary text saves;
+  - a screen that throws is 503 `text_screening_unavailable`;
+  - a committed save's retry replays from its receipt, and the same key with other text is `IDEMPOTENCY_KEY_REUSED`;
+  - a non-member's canary is 403 (authority first);
+  - a no-op isn't screened.
+- `vitest tests/textScreeningProfiles.test.mjs` **8/8**: six noncanonical spellings screened and refused through the REAL registered gate; the writer uses the shared parser; the handler refuses `profile..bio` and `.profile.pfp` with 400.
+- Other Channel Hub harnesses: adversarial 41/41, contract parity 20/20, projection 52/52.
+
+### 12.2 PS-SAFE-API-010: the final check before bytes, and the item-scoped reveal (P1)
+
+| Finding | Fix |
+|---|---|
+| `sendBlurred` returned before any recheck (async download and render) | One `stillServable()` per request re-reads authority, recomputes the serving mode from the CURRENT codes, and re-checks the object identity. `sendBlurred` calls it after rendering and before the first byte; false means refused (404, no bytes). |
+| The original stream's `beforeResponse` ignored the serving mode | The stream uses the same `stillServable()`. An ordinary item that gains `adult_policy_violation` before the first byte is refused; so is a blurred item whose code was cleared (any mode change fails closed, never served under the earlier mode or reveal audit). |
+| Admission path | The same check, plus the admission's revision, and the mode recomputed from the CURRENT admission's codes. |
+| Portal reveal not item-scoped (`ContentDetailScreen`, `HeldMediaDecisionPanel`) | `rora-admin-portal/src/lib/revealScope.js`: the reveal is stored as the key of the item it was pressed on (subject, admission, revision) and applies only while the current item has that key. The detail screen also clears it on every load. |
+
+**Proof:**
+- `node --experimental-test-module-mocks --test tests/subjectMediaReview.test.mjs` **24/24**, 6 new race tests with benign text buffers and mocked case rows:
+  - blur with a child-safety case added mid-render;
+  - blur with the code cleared, the object replaced, or the item closed;
+  - original with nudity arriving before the first byte;
+  - root reveal with a case or object change, plus steady state;
+  - admission original with a nudity code, revision, child-safety hold or release;
+  - admission blur with a case, a code removal or a revision, plus steady state.
+- `vitest tests/portalRevealScope.test.mjs` **3/3**: a navigation sequence on the helper, plus both components pinned to it by source. The portal has no DOM test environment here, so this is source + helper proof, not a rendered-browser claim. The two JSX files parse (esbuild, no output written); the dist rebuild stays a release step.
+
+### 12.3 PS-SAFE-API-002: eventual coverage and isolated dispatch (P2)
+
+| Finding | Fix |
+|---|---|
+| Page zero every tick, "has a job" applied after the limit | **Migration 08** `PLATFORM_SWEEP_2026-10-29_08_missing_media_jobs.sql` (sha256 `47ff444050005441e5b3eb02786b16e94722161e566438b36ed05d29f593101b`; NOT sensitive: one read-only function, no table, row, RLS or grant change on an existing table). `held_subjects_missing_media_jobs_v1(p_after_type, p_after_id, p_limit)`:<br>- returns held subjects with NO job, in keyset order, filtered BEFORE the limit (bounded 1..1000);<br>- STABLE, SECURITY INVOKER, `search_path` pinned;<br>- EXECUTE for service_role only.<br>The sweep calls it with a keyset cursor that carries across ticks and wraps at the end, so a subject that keeps failing never holds later ones back. |
+| Before 08 is applied | PGRST202/42883 falls back to the bounded scan, whose page now also rotates across ticks. Logged once per process. |
+| Recreation failure blocked the dispatch | `runModerationMediaMaintenance()` (the scheduler's `moderation_media` job): the dispatch of EXISTING jobs runs even when recreation fails, and the run then fails with the recreation error (truthful heartbeat; nothing swallowed). |
+
+**Rollback:** `…08_missing_media_jobs.rollback.sql` (sha256 `63c718632c6705d57f6328366f9c9d79640855a5963446a45ad8473b9ec0c915`) drops the function; nothing is stored.
+
+**Proof:**
+- `node tests/missingMediaJobs.pgproof.mjs` **7/7** on postgres:17, through service_role with BYPASSRLS as live (D-066-style runtime call):
+  - only held-without-job subjects, in keyset order;
+  - the keyset is strictly-after, and the limit applies after the filter;
+  - bounds (NULL/0/negative → 200, above 1000 → 1000);
+  - the REAL sweep over the real function across three ticks, past four persistently failing subjects;
+  - anon and authenticated denied; STABLE, INVOKER, `search_path`; callable in READ ONLY;
+  - the rollback drops it with no row changed.
+- `vitest tests/publicationHoldRecovery.test.mjs` **10/10**:
+  - the function path;
+  - repeated ticks past failures;
+  - the pre-08 rotating scan reaches a subject behind a held-with-job block;
+  - dispatch runs when recreation fails;
+  - dispatch failure reported;
+  - counts merged.
+- **Live read** (read-only, counts only; `evidence/catalog/r002-missing-jobs-prereq.mjs`): key columns are text NOT NULL; `idx_mod_subject_unique` and `moderation_media_jobs_subject_url_uidx` lead with `(subject_type, subject_id)`; the function name is free; 1 held subject, 0 missing a job.
+
+### 12.4 PS-AGE-API-031: provider correlation and the pinned Play mapping (P1, stays open)
+
+Google Play Age Signals **0.0.4** (`com.google.android.play:age-signals:0.0.4`), documentation read 29 Oct 2026:
+- "Request age signals";
+- "Understand age signals responses";
+- "Revoked app approvals".
+
+**Migration 07 was amended before any application** (it is in no database and was not in the reviewed `bd51af75`). New sha256: `d3e5abe01814ecd3045f6cefff9a36f26226b03b79608faf3c3743d8222d4c3b`; the rollback is unchanged (`64574250e5e47413aa9125b5d0bb6385ba25d7444c476c9b3c0db0e112d4cd87`).
+
+**Audit mismatch:** §10 listed these two hashes swapped. At `24dd6cee` the migration was `c5593a40…` and the rollback `64574250…`.
+
+| Part | What |
+|---|---|
+| Wire mapping | Pinned in the contract (`nativeMapping.android`, `nativeGuidance.android`) and in `playAgeSignalsToWire()`. `requestAgeSignalsAccess().ageSignalsStatus()` maps as:<br>- `SHARED` → `checkAgeSignals()`: `shared`, bounds = `ageLower`/`ageUpper` (both null: shared, no band), `ageRangeSource` tier and its provenance, significant change, `installId`;<br>- `NOT_SHARED` → `declined`;<br>- `VERIFICATION_REQUIRED` → `verification_required`;<br>- `AgeSignalsException` → `error`;<br>- no Play Store → `unavailable`.<br>No outcome collapses into an age. |
+| Rule | `verification_required` adds no band and keeps minor protections over an adult birthday (`verificationRequired`). A pending or declined significant change is carried as `significantChangeBlocked`, not an age. |
+| Provider correlation | `installId`, Android only, stored as `account_age_signals.provider_install_id` (CHECK `^[A-Za-z0-9._:-]{1,128}$`, partial index):<br>- **purpose:** ONLY to match Play's "Revoked app approvals" CSV;<br>- **account binding:** the signed-in sender;<br>- **lifetime:** the latest only (replaced by each signal), gone with the row (cascade + purge manifest);<br>- **privacy:** never logged or returned, and excluded from the rule's reads;<br>- **lookup:** `installAccountsForRevocation(ids)` returns account ids. The import flow follows with O-15. |
+| Schema | Play fields are android only; `provenance` must match the tier; date format; enums. |
+
+**Proof:**
+- `vitest` 45/45 across `ageSignalService` (12, 4 new), `minorSignalsContracts` (22, 4 new contract cases) and `signupBirthday` (15);
+- `node tests/ageSignalsTimeZone.pgproof.mjs` **9/9**, 2 new: the Play fields stored and correlated by installId through service_role, and refused on iOS or when malformed.
+
+### 12.5 Common
+
+- **Negative control** (the new tests copied into a `git archive bd51af75` tree):
+  - Channel Hub: 2 of the new checks fail;
+  - media races: 5 of 6 fail (the root-reveal-reuse case already held there, so it stays as a regression guard);
+  - settings, recovery and portal: 12 fail, and the portal helper doesn't exist.
+- **Whole suite:** 3116 pass, the same 7 inherited failures.
+- **Bindings:** refreshed `accountLifecycleScheduler.js`, `verseController.js` and `verseService.js`. `checkLegalRelease` shows no backend mismatch; `activationAllowed=false`.
+- **Android's binding request:** the latest is still `1a9266d5`'s (applied at `439277bd`). All 69 bound client files equal android's head `51f07743`, so nothing new to fold.
+- **Release 2 additions:**
+  - **migration 08** (prerequisite read: the function is absent; after: `pg_proc` attributes, EXECUTE grants, and a service_role call);
+  - **migration 07's new sha**;
+  - the **portal dist** rebuild now also carries the reveal scope.

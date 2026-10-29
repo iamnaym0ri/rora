@@ -3,7 +3,7 @@ import {removeBlockedCallParticipants} from './blockedCallCleanup.js';
 import { supabase } from '../../shared/db.js';
 import { runDeletionSweep } from './accountDeletionService.js';
 import { cleanupReliableActionReceipts, cleanupPushRetention } from './mobileRetentionService.js';
-import { recoverMediaReview, recreateMissingMediaJobs } from '../../moderationArch/moderation/mediaReviewRecovery.js';
+import { runModerationMediaMaintenance } from '../../moderationArch/moderation/mediaReviewRecovery.js';
 import { logger } from '../../shared/logger.js';
 import { recordWorkerStarted, recordWorkerSucceeded, recordWorkerFailed } from '../../verseArch/configCore/workerObservability.js';
 
@@ -19,8 +19,9 @@ export function essentialJobs(sweep=runDeletionSweep) {
   ['prune_reviewed_admin_records_v1','prune_closed_rights_records_v1'].includes(name)?{p_limit:100}:{})})),
   {name:'account_deletion',run:sweep}, {name:'blocked_calls',run:removeBlockedCallParticipants}, {name:'learning_cleanup',run:()=>runLearningCleanup()},
   {name:'action_receipts',run:()=>cleanupReliableActionReceipts()}, {name:'push_retention',run:()=>cleanupPushRetention()},
-  // PS-SAFE-API-002: re-create jobs a failed enqueue never wrote, then wake the worker.
-  {name:'moderation_media',run:async()=>{const {recreated}=await recreateMissingMediaJobs();const result=await recoverMediaReview();return {...result,recreated};}},
+  // PS-SAFE-API-002: re-create jobs a failed enqueue never wrote, then wake the
+  // worker for existing jobs EVEN IF re-creation failed (the run still fails).
+  {name:'moderation_media',run:()=>runModerationMediaMaintenance()},
   // CHILD-SAFETY-L1 (iMac review PS-SAFE-API-710/711/712): finish incomplete
   // known-content matches from their stored records and deliver owner alerts.
   // Returns no counts, so the public worker summary never reveals match activity.

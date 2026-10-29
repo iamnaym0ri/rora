@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { birthDateSchema } from "./birthdaySchema.js";
+import { storeAgeSignalSchema } from "../contracts/storeAgeSignal.js";
 
 export const signupCompleteProfileSchema = z.object({
   signupToken: z.string().trim().min(1, "signupToken is required"),
@@ -14,4 +15,6 @@ export const signupCompleteProfileSchema = z.object({
   }),
   acceptedTerms: z.literal(true),
   acceptedPrivacy: z.literal(true),
+  // PS-AGE-API-031: the store age signal, when the device has one.
+  ageSignal: storeAgeSignalSchema.optional(),
 });

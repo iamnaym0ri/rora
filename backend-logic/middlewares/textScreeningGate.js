@@ -1,6 +1,7 @@
 import { logger } from "../shared/logger.js";
 import { supabase } from "../shared/db.js";
 import { screenText, TEXT_SCREENING_CODES } from "../moderationArch/textSafety/textScreening.js";
+import { settingPathParts } from "../verseArch/shared/settingsPath.js";
 
 /**
  * PS-SAFE-API-011: the pre-delivery text gate. Mounted AFTER request
@@ -147,20 +148,23 @@ export function channelHubActionReceipt({ db = () => supabase } = {}) {
   });
 }
 
+/** The persona profile fields the settings writes sync to the persona (verseService normalizeProfileSettingsPatch). */
+export const VERSE_PROFILE_TEXT_KEYS = Object.freeze(["displayName", "username", "bio", "links"]);
+
 /**
  * POST /verses/settings/path: a profile value written by path ("profile",
- * "profile.bio", "profile.links", ...). Collects the display name, the bio and
- * every link label and URL that the write would store.
+ * "profile.bio", "profile.links.0.label", ...). The path is parsed exactly as
+ * the writer parses it (settingPathParts), so "profile..bio" is screened as
+ * profile.bio (the handler also refuses noncanonical paths). Collects the
+ * display name, username, bio and every link label and URL the write would
+ * store.
  */
 export function profileSettingPathTexts(body) {
-  const path = String(body?.path || "");
-  if (path !== "profile" && !path.startsWith("profile.")) return [];
-  const leaf = path.slice("profile".length + 1);
-  if (!leaf) return collectTexts({ profile: body?.value }, ["profile.displayName", "profile.bio", "profile.links"]);
-  if (["displayName", "bio", "links"].some((k) => leaf === k || leaf.startsWith(`${k}.`))) {
-    const value = body?.value;
-    if (typeof value === "string") return [value];
-    return collectTexts({ v: Array.isArray(value) ? value : [value] }, ["v"]);
-  }
-  return [];
+  const parts = settingPathParts(body?.path);
+  if (parts[0] !== "profile") return [];
+  const value = body?.value;
+  if (parts.length === 1) return collectTexts({ profile: value }, VERSE_PROFILE_TEXT_KEYS.map((k) => `profile.${k}`));
+  if (!VERSE_PROFILE_TEXT_KEYS.includes(parts[1])) return [];
+  if (typeof value === "string") return [value];
+  return collectTexts({ v: Array.isArray(value) ? value : [value] }, ["v"]);
 }

@@ -53,7 +53,7 @@ describe("the Verse persona bio is screened before the settings write", () => {
     expect(gateIndex).toBeGreaterThan(-1);
     const contextIndex = handlers.findIndex((h) => h.name === "attachVerseRuntimeContext");
     expect(gateIndex).toBeLessThan(contextIndex === -1 ? handlers.length - 1 : contextIndex);
-    for (const profile of [{ bio: `[sweep-test] ${CANARY}` }, { displayName: CANARY }, { links: [{ label: "site", url: `https://x.test/${CANARY}` }] }]) {
+    for (const profile of [{ bio: `[sweep-test] ${CANARY}` }, { displayName: CANARY }, { username: CANARY }, { links: [{ label: "site", url: `https://x.test/${CANARY}` }] }]) {
       const run = await runGate(handlers[gateIndex], body(profile));
       expect(run.reached).toBe(false);
       expect(run.res.statusCode).toBe(422);
@@ -68,6 +68,39 @@ describe("the Verse persona bio is screened before the settings write", () => {
     expect(profileSettingPathTexts({ path: "profile", value: { displayName: "n", bio: "b" } })).toEqual(["n", "b"]);
     expect(profileSettingPathTexts({ path: "discovery.saveSearchHistory", value: false })).toEqual([]);
     expect(profileSettingPathTexts({ path: "profileX.bio", value: CANARY })).toEqual([]);
+  });
+
+  // The iMac's review of bd51af75: "profile..bio" passed the gate with no text
+  // collected, then the writer (which drops empty segments) stored it as bio.
+  test("noncanonical paths are parsed exactly as the writer parses them: screened, and the real gate refuses", async () => {
+    for (const path of ["profile..bio", ".profile.bio", "profile.bio.", "profile...displayName", "..profile..username", "profile..links..0..label"]) {
+      expect(profileSettingPathTexts({ path, value: CANARY }), path).toEqual([CANARY]);
+      const gate = chain("post", "/settings/path").find((fn) => fn.textScreeningSurface === "verse_profile");
+      const run = await runGate(gate, { verseType: "aesthetic", path, value: `[sweep-test] ${CANARY}` });
+      expect(run.reached, path).toBe(false);
+      expect(run.res.statusCode).toBe(422);
+    }
+    expect(profileSettingPathTexts({ path: "profile..", value: { bio: CANARY } })).toEqual([CANARY]);
+  });
+
+  test("the writer and the gate share one parser; the handler refuses noncanonical paths before any read or write", async () => {
+    const { settingPathParts, isCanonicalSettingPath } = await import("../verseArch/shared/settingsPath.js");
+    expect(settingPathParts("profile..bio")).toEqual(["profile", "bio"]);
+    expect(isCanonicalSettingPath("profile.bio")).toBe(true);
+    expect(isCanonicalSettingPath("discovery.saveSearchHistory")).toBe(true);
+    for (const path of ["profile..bio", ".profile.pfp", "profile.banner.", "..", ""]) expect(isCanonicalSettingPath(path), path).toBe(false);
+    const source = (await import("node:fs")).readFileSync(new URL("../verseArch/verseService.js", import.meta.url), "utf8");
+    for (const fn of ["setNestedSettingValue", "deleteNestedSettingPath"]) {
+      const body = source.slice(source.indexOf(`function ${fn}(`), source.indexOf("\n}\n", source.indexOf(`function ${fn}(`)));
+      expect(body, fn).toContain("settingPathParts(path)");
+    }
+    const { setVerseSettingPath } = await import("../verseArch/verseService.js");
+    for (const path of ["profile..bio", ".profile.pfp"]) {
+      const res = { statusCode: 200, body: null, headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } };
+      await setVerseSettingPath({ body: { verseType: "aesthetic", path, value: "[sweep-test] hello" }, user: { id: 30 }, headers: {}, params: {} }, res);
+      expect(res.statusCode, path).toBe(400);
+      expect(String(res.body?.error || res.body?.message)).toMatch(/Invalid path/);
+    }
   });
 });
 

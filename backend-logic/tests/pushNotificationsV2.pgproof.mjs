@@ -181,6 +181,7 @@ function dispatchDeps() {
     providerStatus: status,
     installationModel: { ...m.installations, readToken: async () => "proof-device-token" },
     authority: {
+      ageStatus: async () => ({ minorMode: false }),
       checkCurrentEvent: async () => ({ ok: true }),
       getSettingsRow: async () => ({ settings: { notifications: { push: { enabled: true } } } }),
     },

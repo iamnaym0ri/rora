@@ -101,6 +101,8 @@ export async function patchChannelHubProfileHandler(req, res) {
         error: result.error,
         ...(result.errorCode ? { code: result.errorCode } : {}),
         ...(result.validation ? { validation: result.validation } : {}),
+        // PS-SAFE-API-011: the refusal contract's surface and guidelinesPath.
+        ...(result.textScreening || {}),
         // A conflict tells the client which revision to reload to. It carries
         // no other member's data and no internal state.
         ...(Number.isSafeInteger(result.currentRevision) ? { currentRevision: result.currentRevision } : {}),

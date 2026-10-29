@@ -23,6 +23,7 @@
  * which is precisely the defence against a late callback from account A
  * landing on account B's binding.
  */
+import { isValidTimeZone } from "../roraArch/contracts/minorQuietHours.js";
 import { randomUUID } from "node:crypto";
 import { supabase } from "../shared/db.js";
 import { decryptField, encryptField, lookupHash } from "../shared/protectedData.js";
@@ -442,10 +443,14 @@ let confirmationMissingUntil = 0;
  * schema) the row comes back without the field, which callers read as
  * "unknown" (`session_ref`) or "confirmed" (`binding_confirmed_at`).
  */
+let timeZoneMissingUntil = 0;
 async function withBindingColumns(read, now = Date.now()) {
   const optional = [];
   if (sessionRefMissingUntil <= now) optional.push("session_ref");
   if (confirmationMissingUntil <= now) optional.push("binding_confirmed_at");
+  // PS-AGE-API-903 (migration 07). Before 07 is applied the column is absent:
+  // the zone reads as unknown, which only ever suppresses a minor's push.
+  if (timeZoneMissingUntil <= now) optional.push("time_zone");
   for (;;) {
     const result = await read([SAFE_COLUMNS, ...optional].join(", "));
     if (!result.error) return result;
@@ -455,6 +460,9 @@ async function withBindingColumns(read, now = Date.now()) {
     } else if (optional.includes("session_ref") && isSessionRefMissing(result.error)) {
       sessionRefMissingUntil = now + 60_000;
       optional.splice(optional.indexOf("session_ref"), 1);
+    } else if (optional.includes("time_zone") && isColumnMissing(result.error, "time_zone")) {
+      timeZoneMissingUntil = now + 60_000;
+      optional.splice(optional.indexOf("time_zone"), 1);
     } else {
       return result;
     }
@@ -641,4 +649,17 @@ export async function deleteRetiredBefore(cutoffIso, db = supabase) {
     .select("id");
   if (error) throw error;
   return (data || []).length;
+}
+
+/**
+ * PS-AGE-API-903: record the device's IANA time zone on the account's own
+ * installation. An invalid zone is stored as unknown (NULL), which suppresses
+ * a minor's push during quiet-hours checks. Only this account's row moves.
+ */
+export async function recordInstallationTimeZone({ installationId, userId, timeZone }, db = supabase) {
+  const zone = isValidTimeZone(timeZone) ? timeZone : null;
+  const { error } = await db.from("push_installations").update({ time_zone: zone })
+    .eq("installation_id", installationId).eq("user_id", userId);
+  if (error) throw error;
+  return zone;
 }

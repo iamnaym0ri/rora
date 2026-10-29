@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { validateBirthDate, declaredAgeBand } from "../contracts/birthdayPolicy.js";
+import { AGE_BANDS, bandFromSignal } from "../contracts/storeAgeSignal.js";
 import * as model from "../models/signupEligibilityModel.js";
 import { logger } from "../../shared/logger.js";
 
@@ -21,8 +22,13 @@ export async function assertSignupEligibility(req, { screen = false, token = nul
   const value = req.body?.birthDate;
   const birthday = value === undefined ? null : validateBirthDate(value);
   if (birthday && !birthday.valid && birthday.code !== "age_requirement_not_met") throw fail(birthday.code, birthday.message);
+  // PS-AGE-API-031: under the lowest-age rule a store signal under 16 is
+  // rejected exactly like an under-16 birthday, and the rejection sticks.
+  const signalUnderMinimum = bandFromSignal(req.body?.ageSignal) === AGE_BANDS.UNDER_MINIMUM;
   let decision;
-  if ((screen && birthday) || birthday?.code === "age_requirement_not_met") {
+  if (signalUnderMinimum) {
+    decision = await model.recordDecision(key, null, true);
+  } else if ((screen && birthday) || birthday?.code === "age_requirement_not_met") {
     decision = await model.recordDecision(key, birthday.valid ? birthHash(req, value) : null, !birthday.valid);
   } else {
     decision = await model.readDecision(key);

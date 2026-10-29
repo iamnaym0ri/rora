@@ -348,6 +348,7 @@ import {
 import { designStudioService } from "./designStudio/designStudioService.js";
 import { refuseIfContained } from "../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS, blockStatesFor } from "../verseSupportArch/verseAccessRegistry.js";
+import { isCanonicalSettingPath, settingPathParts } from "./shared/settingsPath.js";
 
 const resolveChannelHubChatAuthority = createChannelHubChatAuthority({ model: verseModel });
 
@@ -6200,7 +6201,7 @@ async function persistRuntimeViewerSettings({ subAcc, userId, verseType, verseId
 
 function setNestedSettingValue(source, path, value) {
   const next = isPlainObj(source) ? sanitizeAny(source) || {} : {};
-  const parts = String(path || "").split(".").filter(Boolean);
+  const parts = settingPathParts(path);
   if (!parts.length) return next;
 
   let cur = next;
@@ -6216,7 +6217,7 @@ function setNestedSettingValue(source, path, value) {
 
 function deleteNestedSettingPath(source, path) {
   const next = isPlainObj(source) ? sanitizeAny(source) || {} : {};
-  const parts = String(path || "").split(".").filter(Boolean);
+  const parts = settingPathParts(path);
   if (!parts.length) return next;
 
   let cur = next;
@@ -16201,6 +16202,10 @@ export async function setVerseSettingPath(req, res) {
     if (!userId) return sendError(res, traceId, 401, "Unauthorized");
     if (!verseType) return sendError(res, traceId, 400, "Missing verseType");
     if (!path) return sendError(res, traceId, 400, "Missing path");
+    // PS-SAFE-API-011: only canonical paths. "profile..bio" or ".profile.pfp"
+    // used to reach the writer (which drops empty segments) while the text
+    // gate and the media branch below compared the literal text.
+    if (!isCanonicalSettingPath(path)) return sendError(res, traceId, 400, "Invalid path");
 
     let subAcc = ctx
       ? await ensureSubaccount(ctx)

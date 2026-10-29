@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   pending: { email: "demo@example.test", name: "Demo", email_verified: true, password_hash: "hash", expires_at: "2099-01-01", flow: "oauth", provider: "google", provider_user_id: "demo-provider" },
-  saveUser: vi.fn(), insertUser: vi.fn(), removePending: vi.fn(), createIdentity: vi.fn(), saveLegal: vi.fn(),
+  saveUser: vi.fn(), insertUser: vi.fn(), removePending: vi.fn(), createIdentity: vi.fn(), saveLegal: vi.fn(), recordSignal: vi.fn(),
 }));
 vi.mock("../roraArch/models/signupEligibilityModel.js", () => ({
   readDecision: vi.fn(async () => ({ state: "eligible", pending_token: "verified-token", birth_hash: crypto.createHmac("sha256", "fixture-session").update("2000-02-29").digest("hex") })),
@@ -30,11 +30,14 @@ vi.mock("../roraArch/contracts/usernameReservation.js", () => ({
 vi.mock("../roraArch/contracts/connectorContract.js", () => ({ linkDiscordConnector: vi.fn(), refreshDiscordConnectorOnSignIn: vi.fn(), unlinkConnector: vi.fn() }));
 vi.mock("../roraArch/services/starterVerseService.js", () => ({ ensureStarterVerseMemberships: vi.fn() }));
 vi.mock("../roraArch/services/legalConsentService.js", () => ({ persistLegalAcceptanceForUser: mocks.saveLegal }));
+vi.mock("../roraArch/services/accountAgeSignalService.js", () => ({ recordAgeSignal: mocks.recordSignal }));
 vi.mock("../roraArch/services/emailSender.js", () => ({ sendVerificationEmail: vi.fn() }));
 vi.mock("bcrypt", () => ({ default: { hash: vi.fn(async () => "test-hash") } }));
 
 const { signupCompleteProfile, oauthCompleteProfile } = await import("../roraArch/services/authOnboardingService.js");
 const { logger } = await import("../shared/logger.js");
+const eligibilityModel = await import("../roraArch/models/signupEligibilityModel.js");
+const { signupCompleteProfileSchema } = await import("../roraArch/schemas/signupCompleteProfileSchema.js");
 
 function fixture(birthDate = "2000-02-29") {
   const req = {
@@ -98,5 +101,64 @@ describe("birthday persistence across signup providers", () => {
     expect(logger.warn).toHaveBeenCalledWith(expect.objectContaining({ code: "23514" }), expect.any(String));
     expect(logger.error).toHaveBeenCalledWith(expect.objectContaining({ code: "23514" }), expect.any(String));
     expect(JSON.stringify([...logger.warn.mock.calls, ...logger.error.mock.calls, ...res.json.mock.calls])).not.toContain("2000-02-29");
+  });
+});
+
+// PS-AGE-API-031: the store age signal at sign-up (lowest-age rule). Mock
+// signals only; no real account.
+describe("store age signal at sign-up", () => {
+  const signal = (fields) => ({ platform: "ios", source: "apple_declared_age_range", observedAt: "2026-10-29T08:00:00Z", ...fields });
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.saveUser.mockImplementation(async (username, _hash, name, email, birthDate) => ({ id: 123, username, name, email, birth_date: birthDate }));
+    mocks.recordSignal.mockResolvedValue({ ok: true });
+  });
+
+  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: a signal under 16 refuses an adult birthday before any write, and the rejection sticks", async (_name, handler) => {
+    for (const bounds of [{ lowerBound: null, upperBound: 15 }, { lowerBound: 13, upperBound: 15 }]) {
+      const { req, res } = fixture();
+      req.body.ageSignal = signal({ status: "shared", ...bounds });
+      await handler(req, res);
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: "eligibility_review_required" }));
+      expect(eligibilityModel.recordDecision).toHaveBeenLastCalledWith(expect.any(String), null, true);
+      expect(req.session.user).toBeUndefined();
+    }
+    expect(mocks.saveUser).not.toHaveBeenCalled();
+    expect(mocks.insertUser).not.toHaveBeenCalled();
+    expect(mocks.recordSignal).not.toHaveBeenCalled();
+  });
+
+  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: a 16-17, declined or unavailable signal creates the account and is stored for it", async (_name, handler) => {
+    for (const fields of [{ status: "shared", lowerBound: 16, upperBound: 17 }, { status: "declined" }, { status: "unavailable" }]) {
+      mocks.recordSignal.mockClear();
+      const { req, res } = fixture();
+      req.body.ageSignal = signal(fields);
+      await handler(req, res);
+      expect(res.status).toHaveBeenCalledWith(201);
+      expect(mocks.recordSignal).toHaveBeenCalledWith({ userId: 123, signal: req.body.ageSignal });
+    }
+    expect(eligibilityModel.recordDecision).not.toHaveBeenCalled();
+  });
+
+  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: no signal stores nothing; a failed store does not undo the account", async (_name, handler) => {
+    let { req, res } = fixture();
+    await handler(req, res);
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(mocks.recordSignal).not.toHaveBeenCalled();
+    mocks.recordSignal.mockRejectedValue(Object.assign(new Error("x"), { code: "age_signal_unavailable" }));
+    ({ req, res } = fixture());
+    req.body.ageSignal = signal({ status: "shared", lowerBound: 18, upperBound: null });
+    await handler(req, res);
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(logger.warn).toHaveBeenCalledWith(expect.objectContaining({ code: "age_signal_unavailable" }), expect.any(String));
+  });
+
+  test("the schema accepts the contract's signal and rejects a malformed one", () => {
+    const { req } = fixture();
+    expect(signupCompleteProfileSchema.safeParse({ ...req.body, ageSignal: signal({ status: "shared", lowerBound: 16, upperBound: 17 }) }).success).toBe(true);
+    for (const bad of [signal({ status: "shared", source: "google_play_age_signals" }), signal({ status: "declined", lowerBound: 18 }), signal({ status: "shared", lowerBound: 18, upperBound: 16 }), { ...signal({ status: "shared" }), extra: 1 }]) {
+      expect(signupCompleteProfileSchema.safeParse({ ...req.body, ageSignal: bad }).success).toBe(false);
+    }
   });
 });

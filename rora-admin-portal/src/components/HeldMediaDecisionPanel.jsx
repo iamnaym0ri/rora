@@ -1,5 +1,6 @@
 import { useState } from "react";
 import QuarantineControls, { reviewPath } from "./QuarantineControls.jsx";
+import { revealApplies, revealScopeKey } from "../lib/revealScope.js";
 import { Link } from "react-router-dom";
 import ReasonCodeField from "./ReasonCodeField.jsx";
 import StatusBadge from "./StatusBadge.jsx";
@@ -44,9 +45,11 @@ export default function HeldMediaDecisionPanel({ item, mediaReview, can, onDecid
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   // Owner B1: the server serves quarantined nudity blurred; root may reveal (audited).
-  const [nudityRevealed, setNudityRevealed] = useState(false);
+  const [revealedFor, setRevealedFor] = useState(null);
 
   if (!item) return null;
+  const revealKey = revealScopeKey({ subjectType: item.subjectType, subjectId: item.subjectId, admissionId: item.admissionId, revision: item.revision });
+  const nudityRevealed = revealApplies(revealedFor, revealKey);
   const open = OPEN_STATES.has(item.state);
   const reviewItems = mediaReview?.available && Array.isArray(mediaReview.items) ? mediaReview.items : [];
   const clearBlocked = item.restricted && !maySafetyOperate(can);
@@ -137,7 +140,7 @@ export default function HeldMediaDecisionPanel({ item, mediaReview, can, onDecid
         <>
           <p className="muted">Private review copy of the held media. Each view is recorded in the audit log.</p>
           <QuarantineControls mediaReview={mediaReview} subjectType={item.subjectType} subjectId={item.subjectId}
-            revealed={nudityRevealed} onReveal={() => setNudityRevealed(true)} can={can} onEscalated={onDecided} />
+            revealed={nudityRevealed} onReveal={() => setRevealedFor(revealKey)} can={can} onEscalated={onDecided} />
           <div className="media-grid">
             {reviewItems.map((entry) => {
               const url = buildPortalUrl(reviewPath(entry.path, nudityRevealed)).toString();

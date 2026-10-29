@@ -2,6 +2,8 @@ import { orderVerseCollection } from "./contracts/verseCollectionOrder.js";
 import { screenTextBeforeWrite, clientOperationReceipt, lookIntoOperationReceipt } from "../middlewares/textScreeningGate.js";
 import { takedownRequestSchema, takedownLookupSchema } from "./schemas/takedownRequestSchema.js";
 import * as takedownRequests from "./services/takedownRequestService.js";
+import { storeAgeSignalSchema } from "./contracts/storeAgeSignal.js";
+import * as accountAgeSignals from "./services/accountAgeSignalService.js";
 import { getFeedShareRecipients } from "./services/feedShareRecipientsService.js";
 import { authorizeMainMessageUpload, stageMainMessageAttachment, getMainMessageAttachmentStatus } from './services/mainMessageAttachments.js';
 import { getOperationResult, cancelOperationRequest } from "./reliability/operationService.js";
@@ -1474,6 +1476,20 @@ router.post("/settings", requireAuth, validate(updateSettingsSchema), settings.u
 router.get("/legal/catalog", legalConsent.getPublicLegalCatalog);
 router.get("/legal/consent-status", requireAuth, legalConsent.getConsentStatus);
 router.post("/legal/accept", requireAuth, legalConsent.acceptLegalDocuments);
+
+// ─── PS-AGE-API-031: store age signal (contracts/age-signal-contract.json) ──
+// The native bridge reports the latest Apple Declared Age Range / Google Play
+// Age Signals result on each launch. The answer is the account's effective age
+// status under the lowest-age rule; a client report can only ever restrict.
+router.post("/account/age-signal", requireAuth, rateLimit("age-signal", 3600, 30), validate(storeAgeSignalSchema), async (req, res) => {
+  try {
+    const userId = req.session?.user?.id || req.user?.id;
+    return res.json(await accountAgeSignals.recordAgeSignal({ userId, signal: req.body }));
+  } catch (err) {
+    if (!err?.status || err.status >= 500) logger.error({ err, context: "ageSignal.record" }, "Age signal not recorded");
+    return res.status(err?.status || 503).json({ ok: false, code: err?.code || "age_signal_unavailable", error: err?.status ? err.message : "The age signal could not be recorded" });
+  }
+});
 // ─── PS-SAFE-API-012: TAKE IT DOWN notices (public; no account) ──────────
 // Anyone may file. CSRF double-submit applies exactly as for every /rora/main
 // write: fetch GET /rora/main/csrf first. Limited per network address (the

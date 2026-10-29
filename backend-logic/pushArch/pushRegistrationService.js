@@ -911,6 +911,14 @@ export const registerInstallation = withUser(async (req, userId, res) => {
     sessionKeyLive: (key) => sessionKeyStillLive(req.sessionStore, key),
   });
   rememberSessionInstallation(req.session, result, { res, sessionId: req.sessionID });
+  // PS-AGE-API-903: the zone rides on every registration. Best effort: a
+  // failed write leaves the zone unknown, which only ever suppresses a minor's
+  // push; it never fails the registration.
+  const installationId = result?.body?.registration?.installationId;
+  if (req.body.timeZone !== undefined && result?.status < 300 && typeof installationId === "string") {
+    await installationModelDefault.recordInstallationTimeZone({ installationId, userId, timeZone: req.body.timeZone })
+      .catch((error) => logger.warn({ err: error, context: "push.timeZone" }, "Installation time zone not recorded"));
+  }
   return result;
 });
 

@@ -1,5 +1,6 @@
 import PageHeading from "../components/PageHeading.jsx";
 import QuarantineControls, { reviewPath } from "../components/QuarantineControls.jsx";
+import { revealApplies, revealScopeKey } from "../lib/revealScope.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import JsonBlock from "../components/JsonBlock.jsx";
@@ -104,6 +105,7 @@ export default function ContentDetailScreen() {
     setError("");
     setNotice("");
     setActiveMediaIndex(-1);
+    setRevealedFor(null);
 
     const subjectPath = `/queue/item/${encodeURIComponent(subjectType)}/${encodeURIComponent(subjectId)}`;
     const [subjectResult, heldResult] = await Promise.allSettled([
@@ -144,7 +146,9 @@ export default function ContentDetailScreen() {
   const mediaReview = payload?.mediaReview || null;
   const reviewItems = mediaReview?.available && Array.isArray(mediaReview.items) ? mediaReview.items : [];
   // Owner B1: the server serves quarantined nudity blurred; root may reveal (audited).
-  const [nudityRevealed, setNudityRevealed] = useState(false);
+  const [revealedFor, setRevealedFor] = useState(null);
+  const revealKey = revealScopeKey({ subjectType, subjectId, admissionId, revision: held?.item?.revision });
+  const nudityRevealed = revealApplies(revealedFor, revealKey);
   const classification = payload?.classification || null;
   const backTarget = location.state?.from || null;
   const backLabel = String(location.state?.fromLabel || "").trim() || "Back";
@@ -403,7 +407,7 @@ export default function ContentDetailScreen() {
               </p>
             ) : null}
             <QuarantineControls mediaReview={mediaReview} subjectType={subjectType} subjectId={subjectId}
-              revealed={nudityRevealed} onReveal={() => setNudityRevealed(true)} can={can} onEscalated={loadItem} />
+              revealed={nudityRevealed} onReveal={() => setRevealedFor(revealKey)} can={can} onEscalated={loadItem} />
             {!reviewItems.length && mediaReview && !mediaReview.available && modState.visibility_state !== "visible" && MEDIA_REVIEW_REASONS[mediaReview.reason] ? (
               <p className="muted">{MEDIA_REVIEW_REASONS[mediaReview.reason]}</p>
             ) : null}

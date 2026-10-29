@@ -46,8 +46,10 @@
       "decision": "owner 29 Oct: re-create missing jobs for held subjects; refuse observe in production",
       "proof": "source + fixture",
       "remaining": [
-        "live: the essential job's next runs after the release (live read 29 Oct: 1 gate-held subject with media, 0 stranded)"
-      ]
+        "live: the essential job's next runs after the release (live read 29 Oct: 1 gate-held subject with media, 0 stranded)",
+        "migration 08 applied with release 2 (live catalog + service_role runtime read)"
+      ],
+      "review_bd51af75": "iMac #1194: open at bd51af75 (page-zero starvation; recreation failure blocked dispatch). Fixed in source (phase3-round2.md §12): migration 08 anti-join before the limit + rotating keyset cursor + rotating pre-08 scan; dispatch runs even when recreation fails, run still fails. Proof: fixture 10/10, postgres:17 7/7 (real sweep over the real function), negative control fails on bd51af75. Awaiting the iMac re-check."
     }
   },
   {
@@ -215,7 +217,8 @@
       "remaining": [
         "portal dist rebuild at the release; browser check of the blurred view",
         "the existing child-safety case flow's L4 completion (PS-SAFE-API-013) is unchanged"
-      ]
+      ],
+      "review_bd51af75": "iMac #1194: open at bd51af75 (blur sent without the final recheck; original stream recheck ignored the serving mode; portal reveal not item-scoped). Fixed in source (§12): one recheck of authority, current serving mode, object identity and admission revision after render / before the first byte on subject and admission paths; portal reveal keyed to subject+admission+revision and cleared on load. Proof: node 24/24 with 6 race cases (5 fail on bd51af75), portal scope 3/3 (source + helper; no rendered-browser claim). Awaiting the iMac re-check."
     }
   },
   {
@@ -250,7 +253,8 @@
         "Verse persona bio via /verses/settings; identity hook fail-closed"
       ],
       "proof": "source + fixture",
-      "note": "open P0 until the remaining implementation lands (iMac #1168 register correction)"
+      "note": "open P0 until the remaining implementation lands (iMac #1168 register correction)",
+      "review_bd51af75": "iMac #1194 bypasses fixed in source (§12): one settings-path parser shared by writer and gate, noncanonical paths refused 400; username screened on the three settings routes; the canonical Channel Hub profile save screens display name, bio and music text for new mutations (retained receipts replay unscreened). Stays open P0 for the term lists and hold path."
     }
   },
   {
@@ -620,7 +624,8 @@
     "status": "open",
     "supersedes": [],
     "proposed_fix": "Phase 3 build (server + android + imac): read the store signal at sign-up, take the lower of signal and birthday, refuse under 16, minor defaults for 16-17, restrict on revocation, notify the stores before significant changes",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": "Round 2 (server source, phase3-round2.md §9-§11): contract, migration 07 (account_age_signals), POST /account/age-signal (lowest-age rule), ageSignal at both sign-up completions (under 16 rejected like an under-16 birthday, sticky). With it, 903 (owner 16-8, quiet hours): push_installations.time_zone, timeZone on registration, dispatch suppresses minor_quiet_hours for non-adult accounts (unknown zone quiet; unreadable age retries). Remaining: the restricted state across the product, store revocation endpoints (O-15), both clients; SB 976 school window UNVERIFIED. Stays open. iMac #1194 (bd51af75): provider correlation + Play 0.0.4 mapping added in source (§12): installId stored android-only for revocation correlation only; verification_required, ageRangeSource tier, significant change status/date; migration 07 amended before any application."
   },
   {
     "id": "PS-SEC-API-032",
