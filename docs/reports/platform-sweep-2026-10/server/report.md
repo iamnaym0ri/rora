@@ -14,9 +14,9 @@ CHILD-SAFETY-L1 (Part 3) has its own report, `child-safety-l1.md`.
 | PS-1.02 D1 deletion and purge | traced (the fix is an owner action) | §1 |
 | PS-1.03 D2 inventory and D3 age facts | assessed: L1–L7 and D3 | §2, §6.1 |
 | PS-1.04 D4–D7 | assessed (documentation; the restore proof is Phase 3) | §6.4 |
-| PS-1.05 portal pass | in progress: live login with TOTP, read-only views and the audit trail are done. Triage, action and appeal are waiting on SWEEP-SOCIAL test reports from the phone roles, because the only open report is not test content | §6.3 |
+| PS-1.05 portal pass | done: the read-only pass (28 Oct), and the action pass on both SWEEP-SOCIAL test reports (29 Oct: triage, soft-hide, restore, close, audit trail). The appeal step can be filed only by the content owner from the app, so the server did not exercise it | §6.3 |
 | PS-1.06 D8 legal code facts | assessed: requirement table, served documents, processor list | §7 |
-| PS-U.01–U.03 CHILD-SAFETY-L1 | implemented; server-source #1069 awaits the iMac review | `child-safety-l1.md` |
+| PS-U.01–U.03 CHILD-SAFETY-L1 | implemented; the iMac review passed (#1103) on `656d99b1`. Release 1 is assembled as a draft on `server/platform-sweep-r` (`release-proposal-1.md`), waiting only on the portal dist rebuild gate | `child-safety-l1.md` |
 
 ## 1. D1: account deletion and purge (PS-DEL-API-008, P0; PS-DEL-API-009)
 
@@ -186,7 +186,17 @@ Commit: this revision of the report. The chunk covers:
 - The **one open report** is a spam report from 6 Oct on a user profile that **isn't** owner-controlled test content (`portal-test-report-results.json`). §1.4 forbids acting on it. It has waited three weeks for triage (PS-MOD-ADMIN-040, owner).
 - The held media is released only on your word.
 
-**Still to run:** triage, action, appeal and user-action steps on SWEEP-SOCIAL test reports, once android or imac file one (`spam`/`other` on `[sweep-test]` content between accounts 30 and 28). After that, close each test report from the portal and log it in `social-ledger.md`.
+**Action pass, 29 Oct 02:21Z** (`evidence/portal/portal-action-pass.mjs` and its output; read-only preflight and postcheck in `evidence/catalog/portal-pass-*.mjs`). One login, TOTP generated locally, signed out.
+
+| Report | Reporter → subject (owner) | Triage | Reversible action | Reversed | Closed | Audit trail |
+|---|---|---|---|---|---|---|
+| `7b819c68-2ede-4e19-b566-132a852236f9` | 28 → `main_dm_message:336` (30) | open, spam | soft-hide → `soft_hidden`/`actioned` | restore → `visible`/`clean` | `resolved_no_action` (02:21:37.649Z) | `content_soft_hidden`, `content_restored`, `report_resolved`; moderation events `soft_hidden`, `restored` |
+| `6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73` | 30 → `main_dm_message:337` (28) | open, spam | soft-hide → `soft_hidden`/`actioned` | restore → `visible`/`clean` | `resolved_no_action` (02:21:40.448Z) | the same |
+
+- **Scope held.** The preflight confirmed that reporter and subject owner are both in {28, 30}. The only other open report (6 Oct) was not touched, and it is still the only open report.
+- **The appeal path** exists only as an owner-filed appeal from the app (`POST /moderation/appeal`). The portal can only uphold or overturn one. No appeal existed for either subject, and the server never acts as a user, so the step was not exercised. Exercising it needs one of the phones to file an appeal on its own DM while that DM is hidden.
+- **Residue:** after restore, both state rows keep reason code `spam` while `visible`/`clean`. That is normal restore behaviour; nothing is hidden.
+- **The phones may now unsend DMs 336 and 337.**
 
 ### 6.4 D4–D7
 

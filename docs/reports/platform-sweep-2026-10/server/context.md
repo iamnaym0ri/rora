@@ -4,8 +4,8 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 
 ## 1. RESUME HERE
 
-- **Phase:** Phase 1, with CHILD-SAFETY-L1 (owner-marked urgent) running alongside it.
-- **Current task:** `server-address-review` (exec `server-mvsw9ru7-vrrb6`). The iMac's #1097 was changes-required on `8a34c002`, with PS-SAFE-API-714 P1 (NULL seal metadata passed the 04 CHECK, the 01 mark function and the 04 delete guard). That is fixed with one strict envelope validator in 01 (`child-safety-l1.md` §14), and the new server-source asks for the iMac's delta review from `8a34c002`.
+- **Phase:** Release 1 (CHILD-SAFETY-L1, server only) assembly, with Phase 1 still open.
+- **Current task:** `server-assemble` (exec `server-mvswwjpx-kz609`). **BLOCKED** on `check_go admin-portal-build`: it is not an allowed side effect of `server-assemble`, and the coordinator requires the `priv-portal-dist` rebuild. R is a DRAFT at `2d8a0aaf` on `server/platform-sweep-r` (pushed). Every other check passes. The portal action pass is DONE (both test reports closed; `report.md` §6.3, `social-ledger.md`).
 - **Last handoffs:**
   - #1058 `server-work` (L1 chunk 1, `5eb1d6a3`);
   - #1064 `server-audit` (chunk 1, `490ff2e1`);
@@ -15,28 +15,29 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - exec `server-mvssrdcv-tx96v`: idle informational (no SWEEP-SOCIAL test report yet);
   - #1085 `server-source` (L1 review round 1, `01e3457f`);
   - #1090 `server-source` (owner decision #1087, migration 04, `8a34c002`);
-  - this dispatch: `server-source` (714 fix). The commit is in the handoff and in `git log`.
+  - #1100 `server-source` (714 fix, `656d99b1`): iMac review-pass #1103;
+  - this dispatch: `blocked` (portal-dist build gate), with R draft `2d8a0aaf` and both closure receipts.
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
 - **Branch:** `server/platform-sweep`, from `76f721a6`, which is live `/health` `deployedSha` (28 Oct 22:54Z) and the coordinator's named base. The worktree's previous branch `server/verse-b6-s2-r` is untouched.
 - **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`, and the agent had the key at turn start. The Vercel deploy guard is in place (`git.deploymentEnabled: false` in all three `vercel.json`).
 
 ## 2. Next step
 
-1. **CHILD-SAFETY-L1:** wait for the iMac's delta `server-review` of the round-1 server-source.
-   - On `changes-required`: fix only those findings, run `checkLegalRelease` (only the 4 inherited issues may remain; refresh exactly the changed bound files), and publish a new server-source.
-   - On pass: `server-continue-after-source`. L1 is the server's complete L1 backend; Phase 1 audit work continues.
-   - **Decided (#1087):** no volume; the database fallback is migration 04 (§13). Release order: 01, 02, 03, 04, then the API. Rollback order: 04 first.
-   - **Owner fact (29 Oct):** `RORA_CHILD_SAFETY_ALERT_EMAIL` and `RORA_MEDIA_ALERT_EMAIL` are both `rora-contact@rorasocial.com` (§7 table). At release, check the live variable NAMES only.
-   - Assembly must rebuild `priv-portal-dist` (`check_go` at `server-assemble`) and apply migrations 01, 02 and 03 under the owner's grant (`child-safety-l1.md` §7).
-2. **PORTAL ACTION PASS (standing directive, its own server-audit turn):** both SWEEP-SOCIAL test reports exist: `7b819c68-2ede-4e19-b566-132a852236f9` (28 reported 30's DM 336) and `6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73` (30 reported 28's DM 337). For each: triage, one reversible action, the appeal path if one exists, reverse, check the audit trail, close. Ledger every action, then publish `server-audit` with both closure receipts. Never touch report 040 or any other report.
+1. **Retry of `server-assemble` (once `admin-portal-build` is allowed):**
+   1. `git switch server/platform-sweep-r` (fast-forward to `origin`; draft head `2d8a0aaf`).
+   2. `check_go admin-portal-build`.
+   3. `cd rora-admin-portal && npm run build`. Its outDir is `../backend-logic/priv-portal-dist`; vite empties the dir first.
+   4. Commit ONLY `backend-logic/priv-portal-dist`. Verify that `R:backend-logic` differs from `656d99b1` only under `priv-portal-dist`, and that `shared`, `rora-admin-portal` and `rora-frontend` (= `ca86a9e1`) are unchanged.
+   5. Run `checkLegalRelease` (only the 4 inherited issues; the dist isn't bound).
+   6. In `release-proposal-1.md`, change the status line from DRAFT, and name the release commit in §1.
+   7. Push, then publish `source-ready`/`release-source` (task `server-assemble`) with the proposal in the body. Draft at about 3,300 characters.
+   - If instead the owner or coordinator decide to release WITHOUT the dist rebuild: change only the proposal's status line (the portal L1 views stay at the `76f721a6` build), push, and publish.
+2. **After the release-source:** the owner's grant → `server-verify-deploy`. Then the phones' benign-upload proof → `server-verify`.
 3. **Phase 1, what is left:**
-   - the portal action pass (triage, action, appeal, user action, then closing each test report and logging it) once android or imac file SWEEP-SOCIAL test reports;
    - the android cross-check when its findings arrive;
    - then `server-findings`.
 
-   The only open report (6 Oct, spam, a non-test profile) is not to be touched.
-
-   Directive (coordinator): android (account 30) files ONE spam/other report on account 28's `[sweep-test]` content, and the iMac (28) files ONE on 30's. They name the report ids. Re-run `portal-test-reports-since.mjs` first; act only when the reporter AND the subject owner are 28/30.
+   The portal action pass is done. The only open report (6 Oct, spam, a non-test profile) is not to be touched (PS-MOD-ADMIN-040).
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -98,7 +99,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Pinboard:**
   - PS-U.01, PS-U.02 and PS-U.03 are `implemented`.
   - PS-1.01, PS-1.02, PS-1.03, PS-1.04 and PS-1.06 are `implemented` (assessed).
-  - PS-1.05 is `in_progress` (read-only pass done; the action pass waits on test reports).
+  - PS-1.05 is `implemented`: the read-only pass on 28 Oct, and the action pass on 29 Oct on both test reports. The appeal step is owner-filed only and was not exercised.
 - **Owner prerequisites for the L1 release** (`child-safety-l1.md` §7):
   - the Shield variables;
   - the evidence public key;
@@ -109,7 +110,11 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 4. Phone and preservation state
 
 - The server role touches no phone and takes no social actions.
-- **Portal:** one read-only pass on 28 Oct (login, views, logout; audited). No decision, release or report change. Logged in `social-ledger.md`.
+- **Portal:**
+  - a read-only pass on 28 Oct;
+  - the action pass on 29 Oct 02:21Z: one login; soft-hide and restore of DMs 336 and 337; both reports `7b819c68` and `6d6a1ae2` closed `resolved_no_action`; signed out. Logged in `social-ledger.md`.
+
+  The phones may now unsend 336 and 337. The DM state rows keep reason code `spam` while visible/clean (normal restore residue).
 - `portal.env` is present with all 4 keys; the login works from rora-Server (tier `admin`). The script is `evidence/portal/portal-pass.mjs`.
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
@@ -134,6 +139,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - The quarantine reuses the live ban layer; `account_content_hidden_v1` drives 3 readers (`evidence/catalog/l1-quarantine-live-results.json`).
   - The portal build is denied in `server-fix-continue`.
   - The Python worker's restricted set is deliberately unchanged (`child-safety-l1.md` §11.4).
+- **Release 1 facts:**
+  - Railway project `694d97d3-…`, service `rora`, environment `production`. Active API deployment `8bb1a0cd-e29c-45a2-b881-a1c11fc3105e` (`76f721a6`, read on 29 Oct); it is the rollback target.
+  - `rel.mjs` exists only in the R2a receipt appendix (`docs/reports/verse-batch6/stage2/evidence/release-application-r2a.md`).
+  - The portal dist is committed (Railway doesn't build it). R merges `ca86a9e1` (client) and `1023f9a1` (iOS docs); the merges are conflict-free.
 - **Running the proofs:** `node tests/childSafetyL1Evidence.pgproof.mjs` (docker `postgres:17`) (28 checks) and `npx vitest run tests/childSafetyL1*.test.mjs` (43 tests) with `SUPABASE_URL=http://127.0.0.1:9`.
 - **Round-1 facts:**
   - Supabase Storage `list` `search` is a name **prefix** filter, so pending match records live in `known-content/pending/`. The fakes model this, with a negative control.
