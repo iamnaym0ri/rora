@@ -1,0 +1,37 @@
+(node:71895) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[21:10:45.908] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+PASS migration 01 applies, and applies again unchanged (idempotent)
+PASS the evidence store and its access log are restricted: RLS on, no table privilege for anon, authenticated or service_role
+PASS function grants: record and hold executable by service_role only; export by no API role
+INDEPENDENT_NULL_BOUNDARY {"validatorRefusals":39,"validControl":true,"role":"service_role","emptyEnvelopeHoldRefused":"23514","emptyEnvelopeRecordRefused":"evidence_envelope_invalid","nullDigestMarkRefused":"evidence_digest_invalid","writtenRows":0,"transactionRolledBack":true,"fixtureOnly":true}
+PASS migration 04 (database evidence fallback) applies idempotently; the table is restricted and write-once; functions service_role only; guards no API role; D-066 read as service_role
+PASS a match (mocked answer) is recorded in ONE call as service_role: case report_pending, evidence, legal hold, preserved object, suspension, audit
+PASS the sealed evidence opens only with the owner's private key and holds the exact bytes and the request facts
+PASS the owner alert carries IDs only: no image, no link, no account id, no address
+PASS record is idempotent on the evidence id (a retried call writes nothing new)
+PASS an existing timed suspension with a restricted code is merged and made indefinite (it can no longer lapse on its own)
+PASS existing content is quarantined: the live ban layer reads the match suspension as a ban in force (content and media hidden), and a prior timed suspension no longer lapses
+PASS one transaction: a refused record leaves nothing behind (no case, no suspension, no event)
+PASS a vendor TEST classification is blocked and recorded, never suspends, never preserves bytes, never opens a case
+PASS the single byte-removal gate refuses to remove the sealed evidence object
+PASS the legal hold: in force for the uploader, absent for others and for a vendor test; readable by service_role
+PASS the hold at the database: no code version can delete a held account; once the hold lapses the account deletes and the evidence survives (no FK)
+PASS PS-SAFE-API-713: the root export returns every reporting fact (account snapshot, classification, hashes, context, digest) and never bytes
+PASS export: root with a live session gets the envelope (ciphertext only) and the access is logged; admin and a dead session are refused
+PASS status-first recovery functions: status before and after a record; bytes marked preserved only with the recorded digest; idempotent
+PASS PS-SAFE-API-712: the alert outbox is written in the record transaction, claimed under a lease, retried, and finished sent or failed after 8 attempts
+PASS PS-SAFE-API-710: both record calls fail (as service_role) → the durable record holds the operation; recovery replays it through the real SQL: case, suspension, preserved bytes, outbox alert
+PASS owner decision (no volume): Storage down at the match → the REAL handler holds the identical operation and the sealed ciphertext in the restricted table; bytes, digest and a valid seal envelope agree (the sealer encrypts; the stored bytes are not the plaintext); write-once; undeletable until a digest-checked store; 04's rollback refuses; recovery moves it and clears it
+PASS PS-SAFE-API-714: missing, empty, partial, NULL or malformed seal metadata is refused by every service-role function (hold, record, mark), and cleanup can't discard an unsettled fallback even if a NULL slips past a CHECK
+PASS a match held ONLY in the database (not yet recorded) keeps the account under the legal hold: the purge gate and the delete trigger both see it
+PASS migration 02 guard refuses (changing nothing) while an API-executable invoker function mutates history
+PASS migration 02: history is append-only for anon, authenticated and service_role; INSERT and SELECT unchanged; definer paths still work
+PASS migration 03: the heartbeat gains a nullable object-only components column, idempotently; a tick without it still writes
+PASS rollbacks: 01 refuses while 04 exists and while evidence exists (legal hold is never dropped); 02 restores the 28 Oct grants exactly
+PASS 04 rollback on an empty fallback restores 01's hold functions exactly; then 01 refuses only for its evidence; on an empty store 01 rolls back cleanly; 01 and 04 re-apply
+childSafetyL1Evidence.pgproof: 28 checks passed

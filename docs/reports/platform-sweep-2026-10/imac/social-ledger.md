@@ -69,3 +69,9 @@ passcode prompt; no tap/typing or fresh Rora preservation read. Prior preservati
 is historical only. Both test-report closures still absent in combined#1095–1098;
 retain337. WDA/owned forwards stopped. No journal/settings/network/account change
 by this execution. Owner completes the prompt on-device before another flow pass.
+
+## Review checkpoint imac-mvswiesv-ppomo
+
+Zero phone/social actions. Server#1100 explicitly keeps both test reports for
+the separate portal pass; no closure receipt. Preserve337 and do not repeat
+report336 or send337. Phone automation prerequisite#1101 remains unresolved.

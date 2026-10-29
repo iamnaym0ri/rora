@@ -274,9 +274,14 @@
       "C/source: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_04_known_content_pending.sql:71,106 @ 8a34c002ff2d2b73d9966b2699209c658143569e: missing envelope digest produces NULL accepted by CHECK and skipped by IF refusal",
       "C/source: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql:349 @ 8a34c002ff2d2b73d9966b2699209c658143569e: empty seal plus NULL argument marks bytes preserved",
       "D/disposable: evidence/l1-review-8a34c002/pgproof-null-boundary.txt; real candidate SQL on local PostgreSQL18.4 as service_role, rolled-back fixture transaction: emptyEnvelopeAccepted=true, nullDigestMarkedPreserved=true, clearWithoutStorageProof=true; no Storage calls",
-      "Scope limit: malformed internal RPC input, not an observed public route or current normal JS sealer output; no real content or production write"
+      "Scope limit: malformed internal RPC input, not an observed public route or current normal JS sealer output; no real content or production write",
+      "C/source: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql:115,167,250,407,414 and 04_known_content_pending.sql:79,119 @ 656d99b1b9b923d75588c5225a64440763dd5fe0: never-NULL envelope validator, explicit digest equality, malformed mark refusal before idempotent return, NULL-safe delete guard",
+      "D/disposable independent: evidence/l1-review-656d99b1/pgproof-local.txt, exact candidate SQL/script with only Docker starter replaced by existing local PostgreSQL18.4 adapter:28/28; rollback refusal, restoration/reapply, runtime-role grants/reads and legal hold pass",
+      "D/disposable independent: pgproof-null-regression.txt:39 malformed-envelope shapes refused/valid control accepted; original service_role empty-envelope hold now23514, record evidence_envelope_invalid, NULL mark evidence_digest_invalid;0 rows written; transaction rolled back;28/28 base proof also passes",
+      "D/attributed server: PostgreSQL17 docker28/28 and old8a34c002 negative control fails first714 case after21 prior checks; not rerun locally on17",
+      "Independent server-review pass at656d99b1; fixed-unverified pending granted live migration/catalog+D-066 and release verification. Prior709\u2013713/043/044 passes carry."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Require valid present non-null seal/digest fields for sealed fallback rows, explicitly true integrity predicates, and non-null digest checks in mark/clear paths. Retain deliberate metadata-only states. Add PostgreSQL17 missing/null/empty/malformed envelope tests and prove unsettled cleanup refusal. Describe encryption proof as real sealing plus validated consistency.",
     "owner_decision_needed": false

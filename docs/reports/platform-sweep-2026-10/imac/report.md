@@ -1,6 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
-Latest checkpoint: **imac-audit-continue**, execution `imac-mvsvinp9-rbenw`.
+Latest checkpoint: **imac-review-server**, execution `imac-mvswiesv-ppomo`.
+**Review pass** on656d99b1b9b923d75588c5225a64440763dd5fe0, delta from8a34c002.
+PS-SAFE-API-714 is now fixed-unverified: exact SQL suite28/28 on disposable
+PostgreSQL18.4; original counterexample refused with0 rows,39 malformed-envelope
+cases false. Server's PostgreSQL17 result28/28 is attributed. Prior709–713/043/044
+passes carry. [Detailed verdict](server-review-656d99b1.md). Source assembly may
+proceed under its coordinator gate; live release/phone checks remain due.
+No phone, Xcode or social action; stop#1101 and715 remain unchanged.
+
+Prior audit checkpoint: **imac-audit-continue**, execution `imac-mvsvinp9-rbenw`.
 **Owner prerequisite:** XCTest UI Automation passcode prompt on the iPhone;
 no fresh preservation read or flow action completed. Native screenshot and
 runner timeout agree. WDA/owned forwards stopped; no app install, tap or social
@@ -65,7 +74,7 @@ cancelled (715); the older CLI attempt stopped at option validation. Details in
 
 ## Register / proposed states
 
-**16 findings:11 open (1P0/4P1/6P2),5 fixed-unverified (2P0/3P1).**
+**16 findings:10 open (1P0/3P1/6P2),6 fixed-unverified (2P0/4P1).**
 No production verification or acceptance. Current PS-U.04 and PS-1.14 remain
 in_progress; prior PS-1.12/.13 audit state carries.
 
@@ -78,7 +87,7 @@ in_progress; prior PS-1.12/.13 audit state carries.
 | PS-UX-IOS-707 / CP10-IOS-READ-FAIL-01 | Open; current215 recovered, earlier preview/Hub failures remain unexplained. |
 | PS-UX-IOS-708 / CP10-IOS-HEALTH-STATE-01 | Current215 checking observed; expectation mismatch remains open. |
 | PS-SAFE-API-709–713 | Independent source/fixture delta passes; fixed-unverified pending release. |
-| PS-SAFE-API-714 | Open P1: SQL null-handling failure proven through service-role functions. |
+| PS-SAFE-API-714 | Fixed-unverified P1 at656d99b1: SQL NULL bypass refused by source and independent disposable proof; live release due. |
 | PS-STORE-IOS-715 | Open P1: Xcode proposes app-record creation; cancelled, owner reconciliation needed. |
 
 Server-attributed PS-DEL-API-008P0/SR-PURGE-COPYREVIEW-01 and

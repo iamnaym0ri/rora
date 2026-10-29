@@ -1,0 +1,42 @@
+[
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.rollback.sql",
+    "sha256": "30d050b2f374c60a20e5a956ee09ab27fe4b89e867652702749560bc76e80a72",
+    "changed": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql",
+    "sha256": "b3452392c7521b390d2ef329eaf65d280e6ec3ba49b6989faa3ffa558dd57305",
+    "changed": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history_append_only.rollback.sql",
+    "sha256": "f09b51c58ff61524979b942b46a945e3a14f688a012c8e5ef6685cabab2171bb",
+    "changed": false
+  },
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history_append_only.sql",
+    "sha256": "36b0915f72d299a38b88cbcc751359469cd4029d8a40ded481fa85b4487d54fa",
+    "changed": false
+  },
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_03_heartbeat_components.rollback.sql",
+    "sha256": "15c474224d15be71732cd87fe64493333cad44cce68ef4aeb108d4da0ee66aa7",
+    "changed": false
+  },
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_03_heartbeat_components.sql",
+    "sha256": "50d0863b55907880080d04973083fed55e78e28e756f8f5af26b50a8c5b23a58",
+    "changed": false
+  },
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_04_known_content_pending.rollback.sql",
+    "sha256": "cedabaafc0e4bcf8dda627b256324a0298bcdee758c7b69ea5b219467ff8ed86",
+    "changed": false
+  },
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_04_known_content_pending.sql",
+    "sha256": "30a21e5c86d170ce313a9e175e0dac97a5083d1af8010d900a71ea6eaba5878b",
+    "changed": true
+  }
+]

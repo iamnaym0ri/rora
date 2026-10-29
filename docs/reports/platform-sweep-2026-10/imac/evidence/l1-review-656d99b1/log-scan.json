@@ -1,0 +1,65 @@
+{
+  "scope": "two local fixture transcripts only; no production logs or universal absence claim",
+  "results": {
+    "pgproof-local.txt": [
+      {
+        "pattern": "BEGIN (?:RSA )?PRIVATE KEY",
+        "count": 0
+      },
+      {
+        "pattern": "fixture-key",
+        "count": 0
+      },
+      {
+        "pattern": "Authorization:",
+        "count": 0
+      },
+      {
+        "pattern": "Bearer [A-Za-z0-9]",
+        "count": 0
+      },
+      {
+        "pattern": "\"(?:access_token|refresh_token|password)\"\\s*:",
+        "count": 0
+      },
+      {
+        "pattern": "wrappedKey\\s*:",
+        "count": 0
+      },
+      {
+        "pattern": "factsCiphertext\\s*:",
+        "count": 0
+      }
+    ],
+    "pgproof-null-regression.txt": [
+      {
+        "pattern": "BEGIN (?:RSA )?PRIVATE KEY",
+        "count": 0
+      },
+      {
+        "pattern": "fixture-key",
+        "count": 0
+      },
+      {
+        "pattern": "Authorization:",
+        "count": 0
+      },
+      {
+        "pattern": "Bearer [A-Za-z0-9]",
+        "count": 0
+      },
+      {
+        "pattern": "\"(?:access_token|refresh_token|password)\"\\s*:",
+        "count": 0
+      },
+      {
+        "pattern": "wrappedKey\\s*:",
+        "count": 0
+      },
+      {
+        "pattern": "factsCiphertext\\s*:",
+        "count": 0
+      }
+    ]
+  }
+}
