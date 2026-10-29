@@ -282,3 +282,49 @@ Exactly the review's findings; the accepted 008, 012 and 011 subsets carry.
 **Whole suite after these fixes:** 3054/3061, the same 7 inherited failures.
 
 **Bindings:** `mainController.js` and `messagingService.js` are refreshed. The server-file mismatches are 0; the 7 client entries are unchanged (they match android's `5a839678`).
+
+## 6. Round 2, continued: 011 remainder (Verse persona bio, identity hook) and android's binding request
+
+**Server-work** under RELEASE ORDER. It joins the next `server-source` after release 1's release-source.
+
+### 6.1 android's binding request at `1a9266d5` (`round2-safety-forms/binding-request.json`)
+
+The 6 entries are refreshed exactly: `axios.jsx`, `main.jsx`, `pages/Contact.jsx`, `pages/legal/InfoPageFrame.jsx`, `InfoRouteHost.jsx` and `infoNavigation.js`.
+- Before writing, each current entry was checked against android's `previousSha256` and each `requiredSha256` against the blob at `1a9266d5`; all 12 match.
+- `activationAllowed=false`.
+- On a combined tree (this branch plus android's client files at `1a9266d5`), `checkLegalRelease` shows **only the 4 inherited issues**.
+
+### 6.2 The Verse persona bio (`/verses/settings`)
+
+`patchVerseSettings` persists the settings, **profile included**, before it syncs the profile to the persona, so a check inside the sync would come after a write. The gate therefore sits on the three settings write routes, **before** the runtime context and the handler:
+
+| Route | Screened |
+|---|---|
+| `PATCH /verses/settings` | `patch.profile.displayName`, `.bio`, `.links` (labels and URLs) |
+| `PUT /verses/settings` | `settings.profile.displayName`, `.bio`, `.links` |
+| `POST /verses/settings/path` | `profileSettingPathTexts`: the value written under `profile`, `profile.displayName`, `profile.bio` or `profile.links`; any other path is untouched |
+
+These routes have no operation receipts, so screening is immediate. The response is the same 011 contract (`422 content_refused`, surface `verse_profile`).
+
+### 6.3 The Verse identity hook fails closed
+
+`moderateVerseIdentityField` returned `blocked:false` when its engine threw (fail open). It now returns `blocked:true, unavailable:true`. Its callers already refuse before saving:
+- Reader notes and setup-generated names now answer **503 `text_screening_unavailable`** ("try again") on `unavailable`;
+- the Verse config path (`findFailingVerseIdentityField`) keeps its existing refusal wording during an outage. **Limit:** it fails closed, but says "did not pass" rather than "try again".
+
+### 6.4 Proof
+
+- `npx vitest run tests/textScreeningProfiles.test.mjs`: **6/6**.
+  - The 3 settings routes carry the gate before the runtime context and the handler.
+  - The canary in a bio, a display name or a link is refused with the contract, and the handler never runs.
+  - Ordinary text passes.
+  - The path collector covers only profile paths.
+  - The identity hook gives `blocked + unavailable` on an engine error, and empty text still passes.
+- The existing identity-hook and settings suites (`outreachDraftGenerate`, `modMediaSafetyVerseSend`, `verseB6S2CommandPanelSettings`): 38/38.
+- **Whole suite:** 3060/3067, the same 7 inherited failures.
+- **Bindings:** `verseController.js` and `translationRoutes.js` are refreshed. No server-file mismatch remains.
+
+### 6.5 011: still to implement
+
+- **The curated term lists** (EN/ES/FR/DE/JA/KO/zh-Hant, tiered). Choosing the open-source list (licence and tier mapping) and importing it is the next 011 step.
+- **The hold path** (`202 content_held`) per surface. It matters once a hold tier exists, i.e. with the lists.

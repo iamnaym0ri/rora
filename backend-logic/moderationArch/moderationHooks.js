@@ -374,8 +374,12 @@ export async function moderateVerseIdentityField({
         || result.decision?.decision !== DECISION_STATES.CLEAN,
     };
   } catch (err) {
-    logger.error({ err, context: "moderationHooks.moderateVerseIdentityField" }, "Moderation hook failed");
-    return { blocked: false, decision: null };
+    // PS-SAFE-API-011 (owner, 29 Oct): the identity hook fails CLOSED. Its
+    // callers refuse before saving, so an engine error refuses the save rather
+    // than letting unscreened identity text through; `unavailable` lets them
+    // say "try again" instead of "did not pass".
+    logger.error({ err, context: "moderationHooks.moderateVerseIdentityField" }, "Moderation hook failed; identity text refused (fail closed)");
+    return { blocked: true, unavailable: true, decision: null };
   }
 }
 

@@ -27,6 +27,8 @@ function valueAt(body, path) {
 export function collectTexts(body, fields) {
   const out = [];
   for (const field of fields) {
+    // A named function collects texts a fixed path can't express.
+    if (typeof field === "function") { for (const t of field(body) || []) if (typeof t === "string") out.push(t); continue; }
     const value = valueAt(body, field);
     if (typeof value === "string") out.push(value);
     else if (Array.isArray(value)) {
@@ -143,4 +145,22 @@ export function channelHubActionReceipt({ db = () => supabase } = {}) {
     return exists(db().from("channel_hub_send_receipts").select("action_id")
       .eq("actor_user_id", userId).eq("verse_id", verseId).eq("action_id", key.toLowerCase()).maybeSingle());
   });
+}
+
+/**
+ * POST /verses/settings/path: a profile value written by path ("profile",
+ * "profile.bio", "profile.links", ...). Collects the display name, the bio and
+ * every link label and URL that the write would store.
+ */
+export function profileSettingPathTexts(body) {
+  const path = String(body?.path || "");
+  if (path !== "profile" && !path.startsWith("profile.")) return [];
+  const leaf = path.slice("profile".length + 1);
+  if (!leaf) return collectTexts({ profile: body?.value }, ["profile.displayName", "profile.bio", "profile.links"]);
+  if (["displayName", "bio", "links"].some((k) => leaf === k || leaf.startsWith(`${k}.`))) {
+    const value = body?.value;
+    if (typeof value === "string") return [value];
+    return collectTexts({ v: Array.isArray(value) ? value : [value] }, ["v"]);
+  }
+  return [];
 }

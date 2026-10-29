@@ -5,7 +5,7 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 //      docs/self-verse-rebuild/phase-4/PHASE_4_ORCHESTRATION_MODEL.md
 
-import { screenTextBeforeWrite } from "../middlewares/textScreeningGate.js";
+import { screenTextBeforeWrite, profileSettingPathTexts } from "../middlewares/textScreeningGate.js";
 import express from "express";
 import * as verseService from "./verseService.js"
 import requireAuth from "../middlewares/requireAuth.js";
@@ -616,7 +616,7 @@ router.get("/settings", requireAuth, attachVerseRuntimeContext, verseService.get
 router.post("/settings/profile-media", requireAuth, upload.single("file"), attachVerseRuntimeContext, verseService.uploadVerseProfileMedia);
 
 // PATCH /verses/settings
-router.patch("/settings", requireAuth, validate(patchVerseSettingsSchema), attachVerseRuntimeContext, verseService.patchVerseSettings);
+router.patch("/settings", requireAuth, validate(patchVerseSettingsSchema), screenTextBeforeWrite("verse_profile", ["patch.profile.displayName", "patch.profile.bio", "patch.profile.links"]), attachVerseRuntimeContext, verseService.patchVerseSettings);
 
 // Channel Hub subaccount account contract (blueprint: docs/parking2.md
 // §§12,16). The dedicated path enforces the strict patch schema; the
@@ -663,13 +663,13 @@ router.post(
 );
 
 // PUT /verses/settings
-router.put("/settings", requireAuth, attachVerseRuntimeContext, verseService.replaceVerseSettings);
+router.put("/settings", requireAuth, screenTextBeforeWrite("verse_profile", ["settings.profile.displayName", "settings.profile.bio", "settings.profile.links"]), attachVerseRuntimeContext, verseService.replaceVerseSettings);
 
 // POST /verses/settings/reset
 router.post("/settings/reset", requireAuth, attachVerseRuntimeContext, verseService.resetVerseSettings);
 
 // POST /verses/settings/path
-router.post("/settings/path", requireAuth, attachVerseRuntimeContext, verseService.setVerseSettingPath);
+router.post("/settings/path", requireAuth, screenTextBeforeWrite("verse_profile", [profileSettingPathTexts]), attachVerseRuntimeContext, verseService.setVerseSettingPath);
 
 // POST /verses/settings/path/delete
 router.post("/settings/path/delete", requireAuth, attachVerseRuntimeContext, verseService.deleteVerseSettingPath);
