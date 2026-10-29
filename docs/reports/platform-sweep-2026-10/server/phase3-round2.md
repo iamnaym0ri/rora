@@ -328,3 +328,34 @@ These routes have no operation receipts, so screening is immediate. The response
 
 - **The curated term lists** (EN/ES/FR/DE/JA/KO/zh-Hant, tiered). Choosing the open-source list (licence and tier mapping) and importing it is the next 011 step.
 - **The hold path** (`202 content_held`) per surface. It matters once a hold tier exists, i.e. with the lists.
+
+## 7. Round 2, continued: PS-SAFE-API-002 and the L1 republish
+
+### 7.1 Release order (coordinator's replacement directive, step 1)
+
+At the start of this turn the reviewed L1 `656d99b1` was republished unchanged as `server-source` (#1176, "Round 1 L1 republish, decoupling"). The iMac carries #1162 by identity, and release-1 assembly (L1 only) becomes eligible. Everything after `fa6070fd` stays `server-work` until release-source 1 is out. Then the #1168 fix set and later goes out as `server-source`.
+
+### 7.2 PS-SAFE-API-002 (owner, 29 Oct): fixed-unverified (source + fixture)
+
+- **`observe` is refused in production.** `publicationGate.gateMode()` honours `RORA_PUBLICATION_GATE=observe` only when `NODE_ENV` isn't `production` (the repo's production convention). In production the gate enforces and logs the refusal once. "A single switch that publishes held content must not exist" now holds in production whatever the variable says.
+- **Missing jobs are re-created.**
+  - `recreateMissingMediaJobs()` (`mediaReviewRecovery.js`) pages through the gate-held subjects (`pending_review` with a required media check: the same predicate as the Phase 1 live read).
+  - It finds those with **no** `moderation_media_jobs` row, rebuilds each from its stored row (`fetchAndNormalize`) and re-queues its media through the existing `queueForMediaReview`. That is an idempotent upsert: one job per subject and URL.
+  - Paging is bounded (200 × 5 per tick). A subject gone since is skipped. A failed re-queue is **reported**: the run fails, so the heartbeat shows it, while the others still go. `queueForMediaReview` keeps its send-path behaviour and rethrows only for the sweep.
+  - The essential `moderation_media` job now runs the re-creation **before** it wakes the worker.
+- **Live context** (read-only, Phase 1): 1 gate-held subject with media, 0 stranded.
+- **Proof:**
+  - `tests/publicationHoldRecovery.test.mjs` **5/5**: production refuses observe and outside production honours it; only subjects without a job are rebuilt, with the exact hold predicate; skip, failure reporting, bounded paging; the scheduler order;
+  - `publicationGateEdits.test.mjs` 53/53;
+  - `publicationGate.contract.mjs` all assertions passed;
+  - `modMediaSafetyPublicationGate.contract.mjs` 11/11.
+- **Whole suite:** 3065/3072, the same 7 inherited failures.
+- **Binding:** `accountLifecycleScheduler.js` is refreshed.
+
+### 7.3 012 copy removal by media hash: design read (live, read-only, `evidence/catalog/d2-media-hash-columns.mjs`)
+
+Content hashes exist only on `media_upload_stages`, `channel_hub_attachment_stages`, `channel_hub_message_attachments` and `media_screening_results` (the primary key). `owned_media_objects`, the registry the purge and the fences use, has **no** hash. So "remove identical copies by hash" first needs a per-object hash index:
+- a hash column on `owned_media_objects`, filled at admission for new uploads;
+- a backfill for existing objects (reading their bytes: an owner grant, like the L1 backfill).
+
+That is the next 012 step, as a migration with its proof. The intake, clock, alert and record are unaffected.

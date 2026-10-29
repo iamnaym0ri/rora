@@ -1,0 +1,44 @@
+{
+ "startedAt": "2026-10-29T19:05:26.888Z",
+ "readOnly": "on",
+ "result": {
+  "columns": {
+   "label": "hash-like columns on media tables",
+   "ok": true,
+   "rows": [
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "sha256",
+     "data_type": "text"
+    },
+    {
+     "table_name": "channel_hub_message_attachments",
+     "column_name": "sha256",
+     "data_type": "text"
+    },
+    {
+     "table_name": "media_screening_results",
+     "column_name": "sha256",
+     "data_type": "text"
+    },
+    {
+     "table_name": "media_upload_stages",
+     "column_name": "sha256",
+     "data_type": "text"
+    }
+   ],
+   "rowCount": 4
+  },
+  "indexes": {
+   "label": "indexes naming those columns",
+   "ok": true,
+   "rows": [
+    {
+     "tablename": "media_screening_results",
+     "indexname": "media_screening_results_pkey"
+    }
+   ],
+   "rowCount": 1
+  }
+ }
+}

@@ -34,13 +34,21 @@
       "Admission subjects (DMs, Look Into, Channel Hub, profile/group/anonymous-card/board/visual slots, Resources) get their job from the database trigger media_safety_admission_job_v1 (MEDIA_SAFETY_2026-10-06_04_admission_holds.sql:411-436, trigger at :720) in the same transaction as the hold, so the API enqueue is irrelevant there; Resources answer 503 MEDIA_ADMISSION_UNAVAILABLE and stay pending (verseResourceService.js)",
       "Recovery (mediaReviewRecovery.js @ 76f721a6) only dispatches EXISTING pending/stale jobs; nothing re-creates a missing job",
       "live read-only 29 Oct (evidence/catalog/d2-media-gates.mjs): moderation_media_jobs failed 0; gate-held subjects with media and no job: 0; all 9 publicationGate blocks on subject state are enforce/held",
-      "Residual lever (source @ 76f721a6): publicationGate.js:83-87 + 466-476: RORA_PUBLICATION_GATE=observe writes hold:false and publishes held content. Live value UNKNOWN (names only); the 9 live gate blocks are all enforce"
+      "Residual lever (source @ 76f721a6): publicationGate.js:83-87 + 466-476: RORA_PUBLICATION_GATE=observe writes hold:false and publishes held content. Live value UNKNOWN (names only); the 9 live gate blocks are all enforce",
+      "Phase 3 Round 2 (29 Oct): gateMode refuses RORA_PUBLICATION_GATE=observe when NODE_ENV=production (enforces, logged once); recreateMissingMediaJobs (mediaReviewRecovery.js) rebuilds gate-held subjects with no media job and re-queues them (idempotent upsert), run by the essential moderation_media job before it wakes the worker; failures reported, not swallowed; tests/publicationHoldRecovery.test.mjs 5/5; publicationGate contracts pass"
     ],
     "proof": "source + live (read-only counts)",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Re-create a missing job from the held subject (outbox or a recovery sweep over gate holds with no job), or move post jobs to a database trigger like the admission lane; refuse RORA_PUBLICATION_GATE=observe in production. Part 3 §4 asked that this be recorded; the owner triages it.",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "decision": "owner 29 Oct: re-create missing jobs for held subjects; refuse observe in production",
+      "proof": "source + fixture",
+      "remaining": [
+        "live: the essential job's next runs after the release (live read 29 Oct: 1 gate-held subject with media, 0 stranded)"
+      ]
+    }
   },
   {
     "id": "PS-SEC-DB-003",
