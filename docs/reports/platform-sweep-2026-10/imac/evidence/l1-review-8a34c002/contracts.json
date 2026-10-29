@@ -1,0 +1,46 @@
+[
+  {
+    "test": "commandPanelPhase7.contract.mjs",
+    "exitCode": 0
+  },
+  {
+    "test": "healthExtension.contract.mjs",
+    "exitCode": 0
+  },
+  {
+    "test": "healthProbes.contract.mjs",
+    "exitCode": 0
+  },
+  {
+    "test": "controlPlaneCore.contract.mjs",
+    "exitCode": 0
+  },
+  {
+    "test": "commandPanelPhase4.contract.mjs",
+    "exitCode": 0
+  },
+  {
+    "test": "modMediaSafetyMatureRules.contract.mjs",
+    "exitCode": 0
+  },
+  {
+    "test": "childSafetyAuditCoverage.contract.mjs",
+    "exitCode": 0
+  },
+  {
+    "test": "privilegeContract.mjs",
+    "exitCode": 0
+  },
+  {
+    "test": "channelHubPrivateAttachmentLifecycle.contract.mjs",
+    "exitCode": 0
+  },
+  {
+    "test": "operatorMediaUpload.test.mjs",
+    "exitCode": 0
+  },
+  {
+    "test": "stagedMediaUpload.test.mjs",
+    "exitCode": 0
+  }
+]

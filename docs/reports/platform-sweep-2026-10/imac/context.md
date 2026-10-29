@@ -2,137 +2,123 @@
 
 ## 1. RESUME HERE
 
-Phase1 open. Latest completed coherent work: **imac-audit-continue**,
-execution `imac-mvsurvhg-pmoo3`, from ios-audit #1086
-`30b013374c4e6c2f7ca55d0b55d884229525cf58` (also start HEAD, fetched).
-Read `privacy-storage-audit.md`, `social-ledger.md` and evidence/privacy.
-No phone access this turn; core-flow-audit.md and its preservation receipt carry.
-This commit is the docs checkpoint; its ios-audit board seq is assigned after
-push. On retry inspect this execution's existing handoff before repeating work.
-Last published handoff before this checkpoint: **ios-audit #1086**, message
-`b4a87472-6e70-4d65-853c-a4355befafe2`, report commit30b013374.
-L1 changes-required #1080/report4a569933 reviewed9f0b33fa; do not redo it.
-Server01e3457f is an unreviewed delta for a separate dispatched review. Its
-claimed fixes709–713/043/044 do not close IDs in this audit. No final ios-findings.
+Phase1 remains open. Current completed task: **imac-review-server**,
+execution `imac-mvsv8x7q-f1hkf`, input#1090
+`04fe8cc2-c944-4fc1-906d-8753c8664b36`. Reviewed exact fetched
+8a34c002ff2d2b73d9966b2699209c658143569e against9f0b33fa3bdeb645648eb8bb3354293f14487d54.
+Verdict **changes-required** for newPS-SAFE-API-714; report
+server-review-8a34c002.md and evidence/l1-review-8a34c002/. This commit is the
+report checkpoint; board seq is assigned on publication. On retry check for
+this execution's handoff before repeating work.
 
-Branch `ios/platform-sweep`; sweep base
-`1023f9a1f3dbc62a0d32963a267a15183f731a7f`. Product/legal unchanged.
-Latest audit: PS701 expanded with social graph/support/diagnostics; 23 source
-hashes/17 snapshot matches;10/10 recovery fixtures; archive executable unchanged.
-CLI validation exit70 before packaging (export destination rejected); no upload
-retry. Prior installed audit: native DM send337 persisted; neutral report on336 accepted;
-unread0 after read,1 after new338; owner215 preview/runtime/member reads recovered;
-CP search focus defect reproduced; Health still checking. Exact12 source matches,
-152/152 installed assets. No new archive/install. Prior WDA stopped; phone Feed.
+Last published before this checkpoint: ios-audit **#1093**, message
+2daa4cd7-4121-4dad-81e5-84b5b9e0492d, commit
+e0e0fc47f18579757a72ff34a499e7cacd3639ec (also current turn's start HEAD).
+Prior server-review#1080/report4a569933 was changes-required on9f0b33fa.
+Carry its unchanged passes; do not redo the whole L1 review.
+
+Branch ios/platform-sweep; sweep base1023f9a1f3dbc62a0d32963a267a15183f731a7f.
+No product/legal implementation change. Current evidence:76/76 vitest,
+11/11 contracts,27/27 adapted local PostgreSQL18.4 proof; extra SQL NULL probe
+reproduces714. Original Docker17 unavailable; author27/27 read/attributed.
+Xcode Accessibility=true; Validate App reached proposed app-record creation,
+cancelled without Next/upload. NewPS-STORE-IOS-715; PS-1.14 in_progress.
 
 ## 2. Next step
 
-**Owner29 Oct scope supersedes old granular checklist:** core-system integrity,
-not every menu/setting; no per-setting proof table or P-half row reconcile.
-Recheck only reported CP09/10,F-WA7a/b,FILTER-01 unless a core flow encounters a
-new issue. Carry old registers without expanding scope.
+- Server correct714: missing/null/empty seal metadata must fail closed in01
+  mark-preserved and04 digest/delete gates; real PostgreSQL17 negatives and
+  refreshed migration/rollback evidence, then new server-source delta. No owner
+  action required for code work. Carry709–713/043/044 source passes; release and
+  phone proofs remain. Do not assemble8a34c002 as review-passed.
+- Owner record/team fact is supplied, but Organizer proposes creating
+  com.rorasocial.app. Do not create another record. Owner reconcile existing
+  record/bundle/team/Xcode account access, then
+  `admin retry imac imac-mvsv8x7q-f1hkf`; resume Validate App, record result and
+  certificate/profile, never Distribute App or Upload. AXIsProcessTrusted is
+  now true; no repeat access question. Direct AX works despite System Events
+  -1712. Prior CLI destination=export rejection is unchanged; do not retry it.
+- Android#1091/8a8e286e supplies reciprocal report on337:
+  6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73, spam,201/open. Server must perform its
+  authorized portal pass/close this and7b819c68-2ede-4e19-b566-132a852236f9
+  (28 reporting30's336). Keep337 until closure, then unsend own337 and prove
+  absence. Do not re-report336, re-send337 or touch anything else in thread2.
+- Next iMac audit: fresh preservation; remaining broad post/media and connected
+  flows, profile/discovery/block integration, F-WA7b/FILTER-01 where applicable,
+  simulator resilience/runtime limits, final old-ID reconcile/store/cleanup.
+  Owner29 Oct scope: platform integrity, no per-setting proof table or P-half
+  row walk. Only recheck reported defects unless a core flow encounters another.
+- VoiceOver owner-deferred. Largest-standard-text Settings/lifecycle sample and
+  restoration carry; not whole-app accessibility certification.
 
-- Android reports own account28 test message337 in thread2 once, spam/other;
-  records its receipt. Server performs authorized portal pass and closes report
-  `7b819c68-2ede-4e19-b566-132a852236f9` (28 reporting30's336), plus Android's
-  report when provided. Retain337 until portal work completes; iMac then reverses
-  its own337 and proves removal. Do not touch336 or report anything again.
-- Next iMac audit: fresh preservation, remaining broad post/media + connected
-  actions, profile/discovery/block integration, F-WA7b/FILTER-01 where applicable;
-  remaining security/privacy/runtime and simulator resilience evidence; final
-  older-ID reconcile/store checklist/cleanup. No new phone network changes.
-- ASC app record/team fact is supplied. Organizer Validate App remains **not run**:
-  macOS automation access returns AXIsProcessTrusted=false; System Events timed
-  out(-1712). Existing archive path below. Owner can Validate App in Organizer,
-  use authorized automatic distribution signing if required, record certificate,
-  profile and result, never Upload; then `admin retry imac imac-mvsurvhg-pmoo3`.
-  Alternatively resume agent validation after macOS Accessibility access exists.
-  No distribution certificate/profile selected yet; no signing/ASC rejection.
-  New CLI attempt method=validation/destination=export exited70 before packaging
-  because Xcode requires upload destination. Stopped; do not retry with upload or
-  repeat unchanged options. Receipt evidence/privacy/validation-attempt.json.
-  Privacy source mapping is now written; server/provider retention and actual
-  console answers remain to reconcile, not a new phone pass prerequisite.
-- VoiceOver explicitly owner-deferred; do not retry. Largest-standard-text
-  Settings/lifecycle sample and restoration carry, not whole-app certification.
-
-Ordinary fixes wait for fix-plan. Urgent L1 has separate authority; server owns
-its changes. Re-review only a newly dispatched server delta and touched surfaces.
-No deploy/environment/migration authority exercised by this iMac audit.
+Ordinary fixes await fix-plan. Urgent L1 server fixes are separately authorized.
+No live SQL, deploy, migration application or environment changes in this review.
+Only disposable local test migrations were executed; no new migration authored.
 
 ## 3. Open IDs / state
 
-14 findings remain open:3P0/5P1/6P2. PS-1.12/.13/.14 andPS-U.04 in_progress;
-Phase1 crosschecks remain separate/open. No fixed/accepted state this turn.
+16 findings:11 open (1P0/4P1/6P2),5 fixed-unverified (2P0/3P1).
+No live verification/owner acceptance. PS-U.04 andPS-1.14 remain in_progress;
+PS-1.12/.13 carry in_progress. Phase1 crosschecks remain separate/open.
 
--700P1 iPad;701P1 manifest messages/social graph/support/diagnostics;702P2 trust pinning;
-703P0 Apple login/R-016;704P2 deletion Close SVG width0.
--705P2/CP09-IOS-SEARCH-FOCUS-01 **reproduced**: statement search/editor/return,
-clear via native9 Backspaces → H2 focus, searchFocused=false. Android owns fix.
--706P2/CP09-IOS-LIGHT-ACTION-01 exact White Cube enabled-state case unverified;
-current empty editor disabled Save is dark glyph on light button, no theme/save.
--707P2/CP10-IOS-READ-FAIL-01 open intermittent failures; current Showcase215
-preview/runtime/members recovered. Historical Hub211 not rechecked; no root cause.
--708P2/CP10-IOS-HEALTH-STATE-01 Showcase Health checking observed again;
-server/operator reconcile expectation/commissioning. No false-health inference.
--709/710P0 original bytes/durable match recovery;711/712/713P1 storage locator,
-alerts/report metadata: server-owned L1 review findings at9f0b33fa. Carry server
-043 log and044 eight legal bindings by attribution, no duplicates.
+700P1 iPad;701P1 manifest message/social graph/support/diagnostic categories;
+702P2 trust pinning;703P0 Apple login/R-016;704P2 deletion Close SVG width0.
+705P2/CP09-IOS-SEARCH-FOCUS-01 reproduced clear→H2 focus.
+706P2/CP09-IOS-LIGHT-ACTION-01 exact enabled White Cube case still unverified.
+707P2/CP10-IOS-READ-FAIL-01 intermittent failures;215 recovered, Hub211 not redone.
+708P2/CP10-IOS-HEALTH-STATE-01 Health checking persists, expectation open.
+709–713 fixed-unverified at8a34c002: independent source/fixture/DB passes,
+release/live due. New714P1: service-role malformed seal→NULL checks bypass
+integrity/cleanup; not a public exploit or normal sealer output. New715P1:
+Organizer discovery proposes app creation; owner fact reconciliation needed.
+Server043 log/044 bindings proposed fixed-unverified by attribution, no duplicates.
 
-Server-attributed PS-DEL-API-008P0/SR-PURGE-COPYREVIEW-01 and PS-SAFE-API-011P1/
-R-015 partial filter carry at490ff2e1; do not say “no text filter”. F-WA7a sample
-cleared/reappeared correctly with new338, not a full closure or APNs proof.
-F-WA7b remains due. No P-half/per-setting work remains required by the new scope.
+Server-attributed DEL-API-008P0/SR-PURGE-COPYREVIEW-01 and SAFE-API-011P1/R-015
+partial filter carry at490ff2e1. Do not say no text filter. F-WA7a foreground
+sample cleared/reappeared with338, not full closure or APNs proof; F-WA7b due.
+Actual App Privacy answers and provider/search retention remain UNKNOWN(owner
+supplies); source category mapping is written in privacy-storage-audit.md.
 
 ## 4. Phone / preservation and social state
 
-Account28, installed ccee4b3f49c8df3767257d44e2a45bd81913d373,
-ordinary ZIP527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a.
-Fresh152/152 local web hashes; native executable uses prior install receipt.
-Final `/main/feed`, BODY,0 dialogs,896 viewport; WDA/forwards stopped, lock free.
-Three pre-existing failed rows exact;0 pending mutations; push/entry hashes exact.
-One new empty thread2 draft envelope after send:0 text/0 files. Durable matches
-working hash `352d81597ffac87d1e0e60c0bbe32ab6988aa13f5c620d59c21b3746bad63bd0`.
-Do not claim whole journal unchanged or delete that envelope by storage editing.
-Fresh boundary required before every future flow/install.
-This is the historical #1086 boundary, not a fresh read in the current turn.
+No phone access this review. Historical#1086 preservation: account28,
+installedccee4b3f49c8df3767257d44e2a45bd81913d373 / ordinary
+ZIP527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a.
+152/152 installed web assets matched; native executable identity from prior receipt.
+FinalFeed/BODY/0 dialogs; WDA/forwards stopped, lock free.3 pre-existing failed
+rows exact,0 pending mutations, push/entry hashes exact. One new empty thread2
+message draft envelope after337 (0text/0files); durable/working journal matches
+352d81597ffac87d1e0e60c0bbe32ab6988aa13f5c620d59c21b3746bad63bd0.
+Do not erase that envelope or claim the full journal never changed.
 
-**Social cleanup OPEN:** message337 by28 retained for30 report/portal pass;
-report7b819c68… on30's336 status open. All text tagged. No content edited/deleted;
-no other counterparty, setting mutation, media upload, calls/video, network/account
-change. Normal thread read acknowledged336; new338 unread observed, not opened.
-Do not resend337 or re-report336 on retry. No CP setting changed; statement empty
-and closed unchanged; all temporary searches cleared. Private originals under
-`.b6-builds/platform-sweep-core/private`; never commit raw screenshots/events.
+Cleanup OPEN: own337 retained for portal completion; both report receipts now
+known, neither closed by supplied evidence. Prior336 normal read acknowledged;
+338 unread observed, not opened (Android subsequently reports own338 unsent).
+No other counterparty/settings/network/account action. All temporary CP search
+text cleared; empty statement closed unchanged. Text size restored50; VoiceOver
+owner-deferred. Fresh boundary before every future flow/install.
 
 ## 5. What not to redo
 
-Do not replay any evidence/core live-action helper. One attempted report and one
-actual message Send completed; initial typing assertion stopped before Send,
-then exact settled draft was sent once. Missing-target helpers sent no tap.
-Report/network receipts and IDs are the continuation boundary.
+No replay of evidence/core live helpers or preserved0947aa67/20dcb1ce.
+Never disturb Photo312/event1917, Video323/event1928 or closed recovery proof.
+No repeat report336/send337. Portal closure must precede own content cleanup.
+Prior security35/35, privacy recovery10/10 and installed hashes carry.
+Current reviewed20 delta files and6 input artifact hashes match candidate.
+Ten legal bindings match, activationAllowed=false. No new tests/code needed
+until next source delta. Local SQL proof ran on18.4, not Docker17/PostgREST;
+owned temporary cluster/data removed. Fixture logs had0 hits for7 bounded
+private-field patterns; not a production-log or universal secret scan.
 
-Prior L1 verdict changes-required #1080:29/29 focused tests+11/11 contracts local,
-mocked709–712 reproductions. Docker absent; author20/20 pgproof read, not rerun.
-Report `server-review-9f0b33fa.md`. No migrations applied. Prior35/35 boundary/link/
-protected-media tests and153 snapshot matches carry. This audit has no code
-change warranting repeat suites/archive. Security evidence in security-audit.md.
-
-Xcode26.3(17C529), iOSSDK26.2. Development-signed archive:
-`/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive`.
-Local app/extension validation+codesign pass carried; mainSHA256
+Archive Xcode26.3(17C529)/SDK26.2:
+/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive
+Development signing/local app+extension validation carried; executable SHA256
 4dc547540a7f64609ef3ed9680e7c83a1362148f869084d8ee4dc201dd7561e9.
-Not distribution exported/ASC validated/uploaded/installed/combinedR/seal-ready.
+No distribution cert/profile selected, validation incomplete, no upload/install.
+Organizer attempt cancelled. It does not satisfy seal/store build acceptance.
 
-MAIN UI TOUCHED:none. Three Vercel guards retained; five inherited untracked
-entries untouched. Prior phone skill:rora-iphone+README; no subagents. No parking contents,
-secrets, preserved recovery replays, legal activation or other-role product edits.
-Future owner step requested_action uses `owner: <step>, then admin retry imac
-<execution-id>`; repeat imac-input does not schedule. check_go before build/install.
-
-Current turn: skills none; no phone/OS setting or social action. One allowed
-check_go ios-build for CLI archive validation; no build/upload/install result.
-Do not rerun passing10/10 recovery fixtures without a relevant delta. Initial
-isolated-snapshot missing-dependency failures were harness setup only; unchanged
-dependencies resolved them. Do not claim fixture success proves WebKit backup
-protection. Source/provenance hashes and three parsed manifests are recorded.
+MAIN UI TOUCHED:none. Skills used:none this turn; prior phone skill rora-iphone.
+No subagents. Three Vercel guards and five inherited untracked entries preserved.
+Only iMac reports/evidence authored. Never open parking files or print secrets.
+Future owner stops use owner step + admin retry role execution-id, not repeated
+imac-input. check_go before every build/install/deploy; no production deploy.

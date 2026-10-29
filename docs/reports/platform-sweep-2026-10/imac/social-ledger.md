@@ -53,3 +53,11 @@ Zero new social actions or phone access in this source/privacy checkpoint. The
 prior physical preservation receipt carries historically, not as a fresh read.
 No closure receipt for report7b819c68… or reciprocal report337 was present in the
 combined inputs. Keep337; no repeat report, send or cleanup before portal closure.
+
+## Review checkpoint imac-mvsv8x7q-f1hkf
+
+Zero new social actions or phone access. Android#1091 /8a8e286e supplies its
+ONE spam report on own337/thread2:6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73,
+HTTP201/open. This is attributed peer evidence, not a second iMac report.
+Server can now close both named reports after the authorized portal pass;
+keep337 until closure. The prior instruction to report336 was already fulfilled.

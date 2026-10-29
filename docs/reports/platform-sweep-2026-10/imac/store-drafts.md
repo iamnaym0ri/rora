@@ -72,7 +72,7 @@ Populate final notes only after release verification:
 Owner29 October supplied: App Store Connect has the `com.rorasocial.app` record
 and the Xcode Apple ID is on that team. These facts are resolved.
 
-The existing archive has **not** run Validate App: macOS reports
+Historical checkpoint: the existing archive had **not** reached Validate App; macOS reported
 `AXIsProcessTrusted()=false`; System Events process lookup timed out(-1712).
 Direct Xcode name lookup and toolchain26.3/17C529 succeed. This is an automation
 access prerequisite, not an App Store rejection. No distribution certificate or
@@ -83,7 +83,7 @@ Owner step: open the existing
 `/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive`
 in Xcode Organizer; choose Validate App, use authorized automatic distribution
 signing if requested, record validation result/certificate/profile, never Upload;
-then `admin retry imac imac-mvsurvhg-pmoo3`. Agent validation can also resume
+Historical retry: `admin retry imac imac-mvsurvhg-pmoo3`. That access prerequisite was subsequently resolved; agent validation can resume
 after macOS Accessibility access is available. No access grant attempted here.
 Agreements, listing state and existing age answers remain UNKNOWN(owner supplies).
 
@@ -125,3 +125,18 @@ was produced. See privacy-storage-audit.md and evidence/privacy/validation-attem
 The remaining step is the Organizer Validate App action above, never Upload.
 The supplied record/team fact is resolved; submitted App Privacy answers remain
 UNKNOWN (owner supplies). New draft mappings do not assert a listing mismatch.
+
+## Latest Organizer attempt (supersedes the earlier access blocker)
+
+Execution imac-mvsv8x7q-f1hkf: AXIsProcessTrusted=true; direct Accessibility
+navigation reaches Organizer. With check_go allowed, opened the same archive,
+pressed Validate App and its recommended Validate method. Xcode proposed
+creating com.rorasocial.app in App Store Connect despite the owner's existing
+record/team fact. Cancelled before Next. No app record created, certificate or
+profile selected, export or upload. This is a discovery/setup prompt, not a
+Store rejection. PS-STORE-IOS-715 P1/open; PS-1.14 in_progress. Receipt:
+evidence/l1-review-8a34c002/organizer-validation.json.
+
+Owner: reconcile the existing bundle/team record and Xcode account access,
+then admin retry imac imac-mvsv8x7q-f1hkf. Resume Validate App only; never
+Distribute App or Upload. Do not repeat the resolved Accessibility question.

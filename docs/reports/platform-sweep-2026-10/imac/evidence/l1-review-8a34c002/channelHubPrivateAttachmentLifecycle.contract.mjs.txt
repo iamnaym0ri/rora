@@ -1,0 +1,16 @@
+[20:46:59.121] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+14 passed, 0 failed
+[20:46:59.885] INFO: Channel Hub attachment staged
+    service: "rora-backend"
+    outcome: "verified"
+[20:46:59.886] INFO: Channel Hub attachment content rejected
+    service: "rora-backend"
+    outcome: "rejected"
+    category: "CHANNEL_HUB_ATTACHMENT_NOT_FOUND"
+[20:46:59.886] ERROR: Channel Hub attachment operation failed
+    service: "rora-backend"
+    outcome: "temporary_failure"

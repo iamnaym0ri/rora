@@ -1,0 +1,21 @@
+{
+  "reviewedSource": "8a34c002ff2d2b73d9966b2699209c658143569e",
+  "reviewBase": "9f0b33fa3bdeb645648eb8bb3354293f14487d54",
+  "verdict": "changes-required",
+  "sourceDeltaFiles": 20,
+  "validatedArtifactHashes": 6,
+  "fixturePassed": 76,
+  "contractsPassed": 11,
+  "localDisposablePostgres": "18.4",
+  "localPgChecksPassed": 27,
+  "nullBoundaryReproduced": true,
+  "originalDocker17": "not available; author transcript inspected",
+  "ownDisposableClusterRemoved": true,
+  "legalBindingsMatching": 10,
+  "activationAllowed": false,
+  "vercelDeploymentDisabledGuards": 3,
+  "registerStates": {
+    "open": 11,
+    "fixed-unverified": 5
+  }
+}

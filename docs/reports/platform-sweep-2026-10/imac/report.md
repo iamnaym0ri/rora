@@ -1,6 +1,27 @@
 # PLATFORM-SWEEP — iMac report
 
-Latest checkpoint: **imac-audit-continue**, execution `imac-mvsurvhg-pmoo3`,
+Latest checkpoint: **imac-review-server**, execution `imac-mvsv8x7q-f1hkf`.
+Reviewed8a34c002ff2d2b73d9966b2699209c658143569e against9f0b33fa:
+**changes-required** for new P1 PS-SAFE-API-714 (missing/null seal metadata
+bypasses SQL integrity and fallback cleanup gates). Prior709–713 source fixes
+pass independently and move to fixed-unverified pending release;043/044 proposed
+fixed-unverified in the server register. Detailed verdict:
+[server-review-8a34c002.md](server-review-8a34c002.md).
+
+Local76/76 vitest,11/11 contracts,27/27 adapted PostgreSQL18.4 proof pass.
+The original Docker17 proof could not start; its author27/27 receipt is attributed.
+An additional service-role SQL probe reproduces714 without a Storage call.
+No backend/shared-client/migration implementation change or production action.
+
+New standing Xcode instruction handled: Accessibility=true. Validate App reached
+an app-record creation form despite the supplied existing-record fact. Cancelled
+before Next; no certificate/profile selected, record created or upload. New
+PS-STORE-IOS-715 P1/open; owner access/record reconciliation needed. This store
+finding is outside the server verdict. PS-1.14 and PS-U.04 remain in_progress.
+No phone/social action. Reciprocal337 report receipt now supplied by Android#1091;
+both report closures and own337 cleanup remain pending.
+
+Prior ios-audit checkpoint #1093: **imac-audit-continue**, execution `imac-mvsurvhg-pmoo3`,
 29 October2026 UTC. Phase1 progress; **not final findings or release verification**.
 Detailed current evidence: [privacy-storage-audit.md](privacy-storage-audit.md).
 
@@ -35,8 +56,9 @@ attempt stopped at option validation; exact owner step in
 
 ## Register / proposed states
 
-**14 open =3P0,5P1,6P2**, unchanged count. No fixed/accepted issue. PS-1.12/.14
-progressed but remain in_progress; PS-1.13 andPS-U.04 carry in_progress.
+**16 findings:11 open (1P0/4P1/6P2),5 fixed-unverified (2P0/3P1).**
+No production verification or acceptance. Current PS-U.04 and PS-1.14 remain
+in_progress; prior PS-1.12/.13 audit state carries.
 
 | IDs | Current disposition |
 |---|---|
@@ -46,12 +68,14 @@ progressed but remain in_progress; PS-1.13 andPS-U.04 carry in_progress.
 | PS-UX-IOS-706 / CP09-IOS-LIGHT-ACTION-01 | Open; current disabled dark-on-light button does not close historical enabled White Cube case. |
 | PS-UX-IOS-707 / CP10-IOS-READ-FAIL-01 | Open; current215 recovered, earlier preview/Hub failures remain unexplained. |
 | PS-UX-IOS-708 / CP10-IOS-HEALTH-STATE-01 | Current215 checking observed; expectation mismatch remains open. |
-| PS-SAFE-API-709–713 | Prior L1 changes-required verdict carries; not changed or rereviewed in this task. |
+| PS-SAFE-API-709–713 | Independent source/fixture delta passes; fixed-unverified pending release. |
+| PS-SAFE-API-714 | Open P1: SQL null-handling failure proven through service-role functions. |
+| PS-STORE-IOS-715 | Open P1: Xcode proposes app-record creation; cancelled, owner reconciliation needed. |
 
 Server-attributed PS-DEL-API-008P0/SR-PURGE-COPYREVIEW-01 and
 PS-SAFE-API-011P1/R-015 **partial filtering** carry at490ff2e1. These are not
-new iMac database reads or duplicate findings. Prior L1 server043/044 included
-in that verdict by attribution. No old ID closed this turn.
+new iMac database reads or duplicate findings. Prior L1 server043/044 now source-reviewed at8a34c002; proposed fixed-unverified
+by attribution. Legacy non-L1 IDs unchanged; no live closure claimed.
 
 ## Evidence and preservation
 

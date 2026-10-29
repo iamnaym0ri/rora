@@ -184,9 +184,10 @@
     "evidence": [
       "backend-logic/shared/stagedMediaUpload.js:57; shared/uploadBytes.js:49; shared/operatorMediaUpload.js:12; verseArch/channelHub/attachments/attachmentService.js:135 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
       "C/source: docs/reports/platform-sweep-2026-10/imac/server-review-9f0b33fa.md",
-      "C/local mocked fixture: docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-9f0b33fa/reproduce.mjs and reproductions.txt; no provider, production or phone calls"
+      "C/local mocked fixture: docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-9f0b33fa/reproduce.mjs and reproductions.txt; no provider, production or phone calls",
+      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Retain immutable originals; perform basic checks then L1 before re-encoding. Preserve original bytes on match. Test staging, Channel Hub, operator imports and earlier-preparing callers.",
     "owner_decision_needed": false
@@ -201,9 +202,10 @@
     "evidence": [
       "backend-logic/mediaArch/knownContent/matchHandling.js:96,156,175,193; admissionStage.js:103 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
       "C/source: docs/reports/platform-sweep-2026-10/imac/server-review-9f0b33fa.md",
-      "C/local mocked fixture: docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-9f0b33fa/reproduce.mjs and reproductions.txt; no provider, production or phone calls"
+      "C/local mocked fixture: docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-9f0b33fa/reproduce.mjs and reproductions.txt; no provider, production or phone calls",
+      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Make the sealed envelope, original evidence, matched payload and operation identity durable across storage/database failures and restart. Recover status before retry; do not claim suspension/report_pending until committed.",
     "owner_decision_needed": false
@@ -218,9 +220,10 @@
     "evidence": [
       "backend-logic/mediaArch/knownContent/matchHandling.js:110,150; scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql:215 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
       "C/source: docs/reports/platform-sweep-2026-10/imac/server-review-9f0b33fa.md",
-      "C/local mocked fixture: docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-9f0b33fa/reproduce.mjs and reproductions.txt; no provider, production or phone calls"
+      "C/local mocked fixture: docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-9f0b33fa/reproduce.mjs and reproductions.txt; no provider, production or phone calls",
+      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Use stable object identity and ciphertext digest for status-first ambiguous-write recovery; retain uncertain locators, prevent overwrite and prove commit-response loss/conflict/restart.",
     "owner_decision_needed": false
@@ -235,9 +238,10 @@
     "evidence": [
       "backend-logic/mediaArch/knownContent/admissionStage.js:70; matchHandling.js:185; health.js:30,60 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
       "C/source: docs/reports/platform-sweep-2026-10/imac/server-review-9f0b33fa.md",
-      "C/local mocked fixture: docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-9f0b33fa/reproduce.mjs and reproductions.txt; no provider, production or phone calls"
+      "C/local mocked fixture: docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-9f0b33fa/reproduce.mjs and reproductions.txt; no provider, production or phone calls",
+      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Require alert routing/delivery prerequisites for release; persist and retry failed match notifications; alert sustained readiness failures without match counts or private payloads.",
     "owner_decision_needed": false
@@ -251,11 +255,47 @@
     "severity": "P1",
     "evidence": [
       "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql:258; moderationArch/privilege/childSafetyCaseService.js:38,120; docs/reports/platform-sweep-2026-10/server/child-safety-l1.md \u00a78 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
-      "C/source: docs/reports/platform-sweep-2026-10/imac/server-review-9f0b33fa.md"
+      "C/source: docs/reports/platform-sweep-2026-10/imac/server-review-9f0b33fa.md",
+      "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Expose necessary reporting metadata through a root-only live-session audited export, with denied-role and no-media proofs; make the runbook executable without unlogged table reads.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SAFE-API-714",
+    "workstream": "D",
+    "surface": "db",
+    "title": "Missing seal digests bypass pending-evidence integrity and cleanup gates",
+    "criterion": "PLATFORM-SWEEP r1 Part3 coordinator note \u00a73 and \u00a7\u00a74,5,10 pinned 2026-10-28; owner database-fallback decision 2026-10-29; ASVS 5.0.0 L2",
+    "severity": "P1",
+    "evidence": [
+      "C/source: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_04_known_content_pending.sql:71,106 @ 8a34c002ff2d2b73d9966b2699209c658143569e: missing envelope digest produces NULL accepted by CHECK and skipped by IF refusal",
+      "C/source: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql:349 @ 8a34c002ff2d2b73d9966b2699209c658143569e: empty seal plus NULL argument marks bytes preserved",
+      "D/disposable: evidence/l1-review-8a34c002/pgproof-null-boundary.txt; real candidate SQL on local PostgreSQL18.4 as service_role, rolled-back fixture transaction: emptyEnvelopeAccepted=true, nullDigestMarkedPreserved=true, clearWithoutStorageProof=true; no Storage calls",
+      "Scope limit: malformed internal RPC input, not an observed public route or current normal JS sealer output; no real content or production write"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Require valid present non-null seal/digest fields for sealed fallback rows, explicitly true integrity predicates, and non-null digest checks in mark/clear paths. Retain deliberate metadata-only states. Add PostgreSQL17 missing/null/empty/malformed envelope tests and prove unsettled cleanup refusal. Describe encryption proof as real sealing plus validated consistency.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-STORE-IOS-715",
+    "workstream": "C",
+    "surface": "store",
+    "title": "Xcode validation proposes creating the supplied existing App Store app record",
+    "criterion": "Apple App Review/store submission validation criteria pinned 2026-10-28; PLATFORM-SWEEP PS-1.14 and owner Validate App directive 2026-10-29",
+    "severity": "P1",
+    "evidence": [
+      "Local Xcode26.3 Organizer: exact existing Rora-audit-ccee4b3f.xcarchive, bundle com.rorasocial.app, version1.0.0(1); Validate App -> recommended Validate reaches app-registration creation form",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-8a34c002/organizer-validation.json: AXIsProcessTrusted=true; cancelled before Next; no record creation, certificate/profile selection or upload",
+      "Owner says app record exists and Xcode account belongs to that team; reason Xcode proposes creation UNKNOWN (owner supplies). No Store validation error/rejection was returned"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Owner reconcile existing app record/bundle/team and signed-in Xcode account access; resume Validate App on the existing archive, record result and certificate/profile. Do not create another record or upload to bypass the prompt.",
+    "owner_decision_needed": true
   }
 ]
