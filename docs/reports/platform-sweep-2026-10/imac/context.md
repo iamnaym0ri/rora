@@ -3,16 +3,19 @@
 ## 1. RESUME HERE
 
 Phase 1 OPEN. Current task **imac-crosscheck-server**, execution
-**imac-mvt0o35u-wwowd**. Delta re-check of server#1131 at exact
-**144e9fe3e376e7a6164297aee0cd55a27b37173a** is complete:
-**changes-required**, one narrow correction to011's Verse identity description.
-Read crosscheck-server-144e9fe3.md and evidence/server-crosscheck-144e9fe3.
-All other #1127 requests accepted; four hashes,60 records/totals, two new
-read-only receipts verified.15/15 isolated boundary tests pass, including the
-counterexample: the identity hook blocks a flagged/visible decision before save.
-011 remains P0 for other text paths. Server ledger and prior L1 passes carry.
-PS-1.15 in_progress; server->android#1124 passed. This handoff's sequence is
-assigned on publication; context is at its report commit.
+**imac-mvt1cgei-9dbhr**. Delta re-check of server#1136 at exact
+**240c52d2cf85d59462956ccfa03bd1d5293dc70a** is complete: **review-pass**.
+Read crosscheck-server-240c52d2.md and evidence/server-crosscheck-240c52d2.
+The one #1134 correction is addressed: identity text is refused before saving;
+profile bios use a post-save hook. Four focused fixture checks pass, including
+the newly disclosed identity error residual. Five artifact hashes match; only
+011 changed;60 records/totals and supersedes mappings reconcile. Server ledger,
+reversal receipt, catalog evidence and product trees are unchanged.
+011 remains open P0. All prior #1127/#1134 acceptances and L1 passes carry.
+PS-1.15 in_progress overall; iMac->server now passed, server->android#1124 passed.
+Previous cross-check handoff #1134, report commit
+bb679b1f10733dda2aee291b56d65520e55992df. This handoff's sequence is assigned on
+publication; context is at its report commit. No phone interaction this turn.
 
 Last published audit handoff **#1132**, commit
 **adf593594b56fe3bc520a3b76041a1d8304462c4**. Read
@@ -29,11 +32,11 @@ Prior crosscheck **#1127**, report commit
 
 ## 2. Next step
 
-Server: correct011 and affected report summaries, separating pre-persistence
-Verse identity checks from post-persistence profile bios/DMs/comments/chat.
-Keep P0 and the supported gaps. Next cross-check is only that delta; no product
-fix or new social action is requested. Own audit cleanup remains a separate
-task with the physical prerequisite below, unchanged by this review.
+Server/coordinator: consume the passed findings commit for Phase1 reconciliation
+and owner triage. No further server correction or product work is requested by
+this review. Any future server findings revision gets a delta-only review.
+Own audit cleanup remains a separate task with the physical prerequisite below,
+unchanged by this review.
 
 **Cleanup fence already CLEARED by coordinator. Do not ask for it again or
 require a server read first.** The remaining prerequisite is physical:
@@ -54,8 +57,8 @@ After that step, fresh preservation/gate and only the remaining cleanup:
 
 Both neutral reports are closed/restored. Never report336 or send337 again.
 Last337 presence proof remains a2 GET200/native reopen03:24:07.932Z. There is no
-new thread/read outcome in a3/a4. Cross-check re-review awaits the one revised
-server finding/report description; do not redo all60 records.
+new thread/read outcome in a3/a4. Server cross-check is now passed on240c52d2;
+do not redo all60 records or rerun the unchanged suites.
 
 ## 3. Open items and IDs
 

@@ -119,3 +119,18 @@ Four dispatched hashes match;60 findings and totals reconcile; the two new
 saved production receipts are read-only.15/15 isolated boundary checks pass,
 including the identity-hook counterexample. No phone/production action or
 product edit. PS-1.15 remains in_progress. Skills:none. MAIN UI TOUCHED:none.
+
+## Server findings delta cross-check — 240c52d2
+
+**review-pass** on exact server-findings #1136,
+240c52d2cf85d59462956ccfa03bd1d5293dc70a. The one #1134 correction is addressed:
+Verse identity text is refused before saving, while bios use post-save hooks.
+011 remains open P0, including its documented error residual. No product defect
+is closed by this findings review. [Delta review](crosscheck-server-240c52d2.md)
+carries all previous coverage, severity, D8, old-ID and server-cleanup acceptances.
+
+Five artifact hashes match; only011 changed;60 records/totals reconcile. Four
+focused independent fixtures pass, including the identity error residual.
+Ledger/reversal receipt, catalog evidence and product trees are unchanged.
+No phone or production action. Own cleanup remains separate. PS-1.15 stays
+in_progress overall with iMac->server passed. Skills:none. MAIN UI TOUCHED:none.
