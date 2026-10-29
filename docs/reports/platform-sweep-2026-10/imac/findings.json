@@ -305,5 +305,41 @@
     ],
     "proposed_fix": "Android single writer fixes canonical PS-UX-ANDROID-413 after triage: give provider-owned moderation sheets an appropriate phone host/style boundary; preserve focus, inert, cancellation and authorization. Recheck accessible Cancel and final block/restrict controls on both phones without changing existing owner relationships.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-IOS-717",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Showcase image upload timeout leaves an unresolved staged-image outcome without a receipt check",
+    "criterion": "PLATFORM-SWEEP r1 Part2 \u00a76 B media upload/publish and resilience, pinned 2026-10-28; owner integrity-sweep scope 2026-10-29",
+    "severity": "P1",
+    "evidence": [
+      "I/installed: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/publish-attempt.json, publish-outcome.json, network.jsonl: one native Publish work on account28, existing owner Verse215, members visibility, generated403-byte PNG. POST /verses/215/showcase/media sent2026-10-29T03:20:10.760Z; transport cancelled after12 seconds with no HTTP response recorded. No work POST followed in the continuously attached attempt capture.",
+      "I + C: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/media-outcome-read.json at03:21:14.920Z: normal works GET200 returns2 original works,0 tagged works; own draft retains uploadId ca58256e-0edb-4d0f-9c3c-009accc9efe6, stagedMedia=null, attemptPresent=false. Stored-image outcome UNKNOWN; this is not proof that the server stored nothing.",
+      "C/source: rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx:121,165-197 and useShowcaseRuntime.js:359-375 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: staging waits for POST receipt before persisting resourceId; original-work receipt reconciliation requires saved.attempt. Failed staging has no read-only upload status path here; picking a file assigns a fresh uploadId.",
+      "Limit: one ordinary installed attempt, not an induced outage or a proven server root cause; no L1 live claim. File placement was explicit Inspector fixture setup through existing file-input boundary, not native picker proof. Native publish was not retried; local draft and generated fixture retained."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Android/server reconcile this exact upload coordinate before cleanup. Preserve and query the same upload identity after ambiguous staging, including reselection/restart; expose a status-first recovery and explicit safe draft/staged-resource cleanup. Recheck benign publish/edit/delete after the transport cause and outcome are known. P1 proposed because this prevents completion of the core publishing/cleanup path.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-FUNC-IOS-718",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "The tagged DM remains after its native Unsend confirmation",
+    "criterion": "PLATFORM-SWEEP r1 Part2 \u00a76 B DM integrity and \u00a75 SWEEP-SOCIAL cleanup, pinned 2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "I/installed: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/unsend-attempt.json and native-events.jsonl: one native Confirm: Unsend for everyone on account28 message337/thread2 at2026-10-29T03:09:03.735Z, after exact target text/owner checks. Connection-timeout dialog subsequently visible; Close used without retry.",
+      "I + app read: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/unsend-outcome-read.json and unsend-reopened-status.json: GET200 and native Back/reopen at03:24:07.932Z still show337 by28 with exact tagged text. No second unsend or direct API mutation.",
+      "C/source: rora-frontend/src/main/messages/MessagesSection.jsx:2826 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: ordinary unsend awaits DELETE before filtering/refetch; ThreadMessageActions.jsx:204,328 invokes the handler. The bounded Inspector capture did not capture a DELETE receipt; attribution of the timeout to that DELETE is UNKNOWN.",
+      "Limit: this is a failed cleanup observation, not proof of a particular backend defect or successful deletion. Both neutral reports remain closed by attributed server evidence; no other content was touched."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Correlate the recorded time/target with the authorized server read and inspect native handler/request outcome. Resolve this own test target with a status-checked cleanup retry only after the retry fence is cleared; prove absence after reopen. Do not repeat reports or send a replacement message.",
+    "owner_decision_needed": true
   }
 ]

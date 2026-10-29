@@ -1,0 +1,18 @@
+{
+  "at": "2026-10-29T03:21:14.920Z",
+  "method": "read-only installed app status, no retry",
+  "status": 200,
+  "worksCount": 2,
+  "ownTestWorks": [],
+  "draft": {
+    "key": "draft:showcase:1:215:new",
+    "type": "draft",
+    "uploadId": "ca58256e-0edb-4d0f-9c3c-009accc9efe6",
+    "stagedMedia": null,
+    "attemptPresent": false,
+    "title": "[sweep-test] iPhone media audit 20261029",
+    "visibility": "members",
+    "missingFile": "sweep-test-colours.png"
+  },
+  "inlineError": "The save could not be confirmed. Your draft and original request are kept."
+}

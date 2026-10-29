@@ -1,6 +1,6 @@
 # iMac SWEEP-SOCIAL ledger
 
-PLATFORM-SWEEP r1. Only this role's actions. **Cleanup open**, not ready for
+PLATFORM-SWEEP r1. Only this role's actions. Current state is the latest retry section below. **Cleanup open**, not ready for
 final ios-findings. Account28 is preserved; counterparty only30/thread2.
 
 | UTC | Actor | Action | Target / receipt | Cleanup and evidence |
@@ -122,3 +122,29 @@ reverse, and no repeated report/send. WDA/owned forwards stopped; lock free.
 Prior#1111 preservation carries historically only. Next fresh authorized phone
 pass inspects337, unsends it once, and proves absence after reopen. Both reports
 must remain closed; never remove audit records to make the ledger look empty.
+
+
+## Retry imac-mvsy3dwi-r85qs.a2 — cleanup NOT complete
+
+XCTest prerequisite cleared. Account28/clientccee4b3f/ZIP527312c1 freshly
+verified. Both report closures carry unchanged; no report/send repeated.
+
+| UTC29Oct2026 | Actor | Action / target | Outcome and cleanup |
+|---|---|---|---|
+|03:09:03.735Z|28|ONE native final Unsend confirmation on own337/thread2, exact tagged text verified|Timeout dialog later visible, Close only. GET200 + native reopen03:24:07.932Z still show337. No second attempt; request outcome attribution unknown.718open.|
+|03:18:29Z|28|Own new215 composer, tagged title,403-byte blue/yellow PNG, membersvisibility|File placement Inspector setup, native title/visibility. Only new draft:showcase:1:215:new; existing rows untouched.|
+|03:20:10.760Z|28|ONE native Publish work; POST/verses/215/showcase/media|Cancelled at transport timeout03:20:22.763Z, no HTTP response. UploadIdca58256e-0edb-4d0f-9c3c-009accc9efe6. No media receipt; no workPOST in attached capture. WorksGET200:2original/0tagged. Stagedbytes UNKNOWN; keepdraft/coordinate pendingreconciliation.717open.|
+|03:22–03:24Z|28|Native Close editor and keep draft, CP exit,337status-only reopen, finalFeed|No other content change. Original4journalrows exact; one newtestdraft retained,2drafts/3oldfailedactions/0mutations. Working/durableagree; entry/pushunchanged.|
+
+Evidence/final-retry verification.json, native-events.jsonl,
+unsend-reopened-status.json, media-outcome-read.json and network.jsonl establish
+these limits. No new workID/resourceID was returned. Nothing is described as
+reversed merely because a local request timed out. No stagedimage/draft was
+erased and no uncertainwrite repeated. No comments/reactions/follows/block,
+profile save, call/video or other-member actions. Normal membership-entry,
+read-acknowledgement/presence/subscription traffic is not claimed absent.
+
+FinalFeed/BODY/0dialogs; allsettings unchanged, WDA/ownedforwards stopped and
+lockfree. Owner retry fence requires explicit clearance for status-checked
+cleanup; server status-only correlation requested, no productionwrite requested.
+Do not publish ios-findings until337andthisupload/draft are resolved with proof.

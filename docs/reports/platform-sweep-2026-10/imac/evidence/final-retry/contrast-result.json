@@ -1,0 +1,51 @@
+{
+  "criterion": "WCAG 2.2 AA 1.4.3, pinned 2026-10-28",
+  "method": "computed sRGB source-over alpha, luminance formula; bounded installed style sample, not physical whole-app certification",
+  "samples": [
+    {
+      "sample": "inline upload error",
+      "foreground": [
+        236.0,
+        235.0,
+        230.0
+      ],
+      "background": [
+        17.0,
+        17.0,
+        21.0
+      ],
+      "ratio": 15.78,
+      "aaNormalText": true
+    },
+    {
+      "sample": "Title label",
+      "foreground": [
+        169.1,
+        168.4,
+        165.8
+      ],
+      "background": [
+        13.0,
+        13.0,
+        16.0
+      ],
+      "ratio": 8.196,
+      "aaNormalText": true
+    },
+    {
+      "sample": "selected Members",
+      "foreground": [
+        13.0,
+        13.0,
+        16.0
+      ],
+      "background": [
+        236.0,
+        235.0,
+        230.0
+      ],
+      "ratio": 16.257,
+      "aaNormalText": true
+    }
+  ]
+}
