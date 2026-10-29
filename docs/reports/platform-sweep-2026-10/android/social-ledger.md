@@ -1,5 +1,13 @@
 # Android SWEEP-SOCIAL ledger
 
+## Checkpoint7: no new social mutations; prior cleanup still open
+
+2026-10-29, own lock01:33:31–01:39:41Z: fresh account30 and unchanged installed APK. Read existing shared334 in owner thread2, entered its member Reader Verse, hardware Back returned to list (412). Opened peer28's Block/Restrict entry twice, sheet offscreen (413), dismissed with hardware Back both times. **No final block, restrict, report, share, send, join, edit, text entry or setting change.** Inbox opened/Back closed; unread7 unchanged. Three feed swipes; normal visit/read activity only.
+
+Before/after exact five journal rows, full journal/mirror, recovery/push storage and session/push/CSRF hashes match. Five drafts/zero actions/mutations. Final launcher/no keyboard, own lock released, no forwards. `evidence/journeys/preservation-before.json`, `preservation-after.json`, `verification.json`, `phone-end.json`. The whole-batch original-four-row exception411 remains; it was not removed or retried.
+
+**Outstanding:** own336 retained until server portal closure. iMac #1086 has already reported336 as7b819c68-2ede-4e19-b566-132a852236f9; Android's337 report6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 is already submitted. Neither is resubmitted. Server returns closure receipts; Android then unsends336 once and proves absence. iMac owns337 cleanup. No closure receipt supplied to this turn, so android-findings remains unavailable. No further neutral report is owed.
+
 ## Checkpoint6: report submitted, separate benign media reversed
 
 2026-10-29 00:49Z: account30, existing DM thread2 to28, typed `[sweep-test]x` then deleted all text and backed out, as directed to clear the empty envelope. No Send. Empty envelope remained; evidence/integrity/preservation-empty-cleanup.json. Never edited storage.

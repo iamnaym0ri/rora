@@ -214,7 +214,43 @@
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "After triage, safely remove a truly empty composer envelope through the existing account-scoped draft API or expose a UI discard action. Preserve attachment/reply metadata and pending operations. Until then retain this harmless empty-envelope cleanup exception explicitly; never describe the journal as byte-identical or four rows.",
+    "proposed_fix": "After triage, safely remove a truly empty composer envelope through the existing account-scoped draft API or expose a UI discard action. Preserve attachment/reply metadata and pending operations. Until then retain this harmless empty-envelope cleanup exception explicitly; never describe the whole-batch journal as byte-identical or four rows.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-412",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Back from a DM shared-post Verse returns to the conversation list",
+    "criterion": "PLATFORM-SWEEP revision1 B core-flow integrity and F-WA7b recheck; Material platform-navigation assessment pinned2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "Installed s2-ux2r APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b, account30/thread2: existing shared message334 -> member Post dialog -> Enter Verse -> /verse/myarchive/feed -> hardware Back. Settled /main/messages shows conversation list, selected2 but phone detail hidden",
+      "evidence/journeys/phone-actions.jsonl native inputs01:35:34–01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
+      "rora-frontend/src/main/components/SharedVersePostDialog.jsx:151 @ 8a8e286e806cf057154b9418394f78fd3a08c49d navigates without conversation return state; MessagesSection.jsx:650 initializes phoneThreadOpen from return state/URL while711 and2074 preserve conversation state on other entry paths",
+      "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict"
+    ],
+    "status": "open",
+    "supersedes": ["F-WA7b"],
+    "proposed_fix": "After triage, use the existing conversation-return contract for the member shared-post host's Verse entry and prove native Back restores the exact open thread/scroll on both phones. This affects Main navigation and needs an explicit V14 exception if triaged as a P2 fix.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-UX-ANDROID-413",
+    "workstream": "B",
+    "surface": "android",
+    "title": "DM Block/Restrict sheet opens below the visible Android viewport",
+    "criterion": "PLATFORM-SWEEP revision1 B report/block core-flow integrity; WCAG2.2 AA operability audit and Material phone conventions pinned2026-10-28",
+    "severity": "P1",
+    "evidence": [
+      "Installed s2-ux2r, account30/thread2 peer28: native Conversation details -> Block opens an invisible sheet twice, at01:36:52Z and01:37:35Z on2026-10-29. No Block/Restrict submitted; hardware Back dismisses both",
+      "evidence/journeys/phone-actions.jsonl, block-confirmation.png and block-recheck.png: viewport832 CSSpx, layer y832, dialog y859.38/h801.54, position static; Cancel offscreen around1577. Native Cancel was refused and sent no input",
+      "Installed ancestor chain is layer -> root DIV -> BODY, outside .main-shell-root.is-phone. rora-frontend/src/main.jsx:83 and main/moderation/UserModerationProvider.jsx:81 @ 8a8e286e806cf057154b9418394f78fd3a08c49d mount the modal beside the router; BlockUserModal.jsx:202 uses MobileBottomSheet; MobileOverlayPrimitives.jsx:17-41 falls back inline when its committed anchor has no closest phone shell; main.css:1529 scopes layer styling to Main",
+      "This proves the DM entry is inaccessible on the A16, not that all block entries or server enforcement fail. Phone account/session/drafts preserved; no relationship mutation"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "After owner triage, give the moderation sheet the correct committed host and viewport/scroll ownership across Main and Verse callers. Verify visible controls, dismissal, keyboard and confirmation on both phones using owner-controlled or isolated targets; preserve moderation authority. Name the necessary Main modal change in the fix handoff.",
+    "owner_decision_needed": true
   }
 ]
