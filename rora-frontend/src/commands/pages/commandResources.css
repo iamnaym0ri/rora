@@ -45,3 +45,112 @@
 .v-command-panel-design .cp-task-page :is(.v-command-panel-design-preview-label,.v-command-panel-design-preview-label small,.v-command-panel-design-search-wrap small,.v-command-panel-design-search-wrap span) { font: inherit; color: var(--cmd-meta-color); letter-spacing: normal; text-transform: none; }
 .v-command-panel-design .cp-task-page input[type=range] { accent-color: var(--cmd-body-color); padding: 0; }
 @media (max-width: 360px) { .v-command-panel-resources .v-command-panel-resources-toolbar { grid-template-columns: minmax(0,1fr); } }
+
+/* Owner, 27 Oct: one filter button inside the search field, lit while any
+ * filter is on; the filters themselves open in a sheet in the Verse's colours. */
+.v-command-panel-resources .v-command-panel-resource-search { position: relative; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-search input { padding-right: 52px; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 36px; height: 36px; min-width: 0; min-height: 0; padding: 0;
+  border: 1px solid var(--cmd-line); border-radius: 50%; background: transparent; color: var(--cmd-meta-color);
+}
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn::after { content: ""; position: absolute; inset: -4px; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn[data-active] { background: var(--cmd-body-color); border-color: var(--cmd-body-color); color: var(--cmd-panel); }
+.cp-resource-filters .cp-resource-filter-group + .cp-resource-filter-group { margin-top: 12px; }
+.cp-resource-filters .cp-resource-filter-group h3 { margin: 8px 0 4px; font: 500 .9375rem/1.4 var(--cmd-font-body, inherit); color: var(--cmd-meta-color); }
+.cp-resource-filters .cp-choice-options button[aria-pressed=true] { color: var(--cmd-body-color); }
+.cp-resource-filters .cp-leave-actions { padding-top: 20px; }
+/* The read-only line is the list's subtitle, with its circular info button. */
+.v-command-panel-resources .v-command-panel-resource-createbar { align-items: center; }
+.v-command-panel-resources .v-command-panel-resource-subtitle {
+  flex: 0 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere;
+  font: 600 1.125rem/1.35 var(--cmd-font-title, inherit); color: var(--cmd-title-color, var(--cmd-body-color));
+  letter-spacing: 0; text-transform: none;
+}
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-info-btn {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0;
+  border: 1px solid var(--cmd-line); border-radius: 50%; background: transparent; color: var(--cmd-body-color);
+}
+.v-command-panel-resource-storage-note { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.v-command-panel-resource-storage-note p { margin: 0; }
+/* The read-only subtitle keeps its info button beside it, wrapping its own words. */
+.v-command-panel-resources .v-command-panel-resource-createbar:has(> .v-command-panel-resource-subtitle) { flex-wrap: nowrap; justify-content: flex-start; }
+/* Filters as pills: every choice in view, the chosen one filled. */
+.cp-resource-filters .cp-resource-filter-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-resource-filters .cp-resource-filter-options button {
+  min-height: 44px; padding: 10px 16px; border: 1px solid var(--cmd-line); border-radius: 999px;
+  background: transparent; color: var(--cmd-body-color); font: inherit; overflow-wrap: anywhere; text-align: center;
+}
+.cp-resource-filters .cp-resource-filter-options button[aria-pressed=true] { background: var(--cmd-body-color); border-color: var(--cmd-body-color); color: var(--cmd-panel); font-weight: 600; }
+.cp-resource-filters .cp-resource-filter-options button:focus-visible { outline: 2px solid var(--cmd-body-color); outline-offset: 2px; }
+.cp-resource-filters .cp-leave-actions button { width: 100%; }
+
+/* Round 2 (owner, 28 Oct). */
+/* A smaller filter circle with air inside the field: a 30px circle drawn inside
+ * a 46px button flush with the field's edge. The button itself is the target,
+ * and it reaches past 44px: iOS delivers the click for a touch at the target's
+ * right edge at a rounded x, one point past a 44px button, onto the search
+ * field (iMac, 28 Oct: FILTER-01). The button's transform makes it a stacking
+ * context, so the circle stays under the icon. */
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn {
+  right: 0; width: 46px; height: 46px; border: 0; border-radius: 0; background: transparent;
+}
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn::before {
+  content: ""; position: absolute; inset: 8px; z-index: -1; border: 1px solid var(--cmd-line); border-radius: 50%;
+}
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn::after { content: none; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn[data-active] { background: transparent; color: var(--cmd-panel); }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn[data-active]::before { background: var(--cmd-body-color); border-color: var(--cmd-body-color); }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn:focus-visible { outline: none; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-filter-btn:focus-visible::before { outline: 2px solid var(--cmd-body-color); outline-offset: 2px; }
+/* A Rora picker in a resource form looks like the fields beside it, and the
+ * field's small-caps label style stays on its label (iMac, 28 Oct). */
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-field .cp-choice-trigger {
+  min-height: 44px; padding: 0 12px; border: 1px solid var(--cmd-line); border-radius: 10px;
+  background: var(--cmd-panel); color: var(--cmd-body-color); font: inherit;
+}
+.v-command-panel-resources .v-command-panel-resource-field .cp-choice span { font: inherit; letter-spacing: normal; text-transform: none; color: inherit; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-search input { padding-right: 48px; }
+/* The phone page's 44px floor for every control (an :is() worth 0,5,1) would
+ * stretch the button with the field; the button is already 44px. */
+.v-command-panel[data-phone-page="true"] .v-command-panel-resources .cp-task-page .v-command-panel-resource-search .v-command-panel-resource-filter-btn { min-width: 0; min-height: 0; }
+/* The empty state stands in the middle of where the list would be. */
+.v-command-panel-resources [data-role=resource-library-empty] {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
+  min-height: calc(var(--mobile-visible-height, 100dvh) * .36); border: 0; background: transparent; padding: 24px 12px;
+}
+.v-command-panel-resources [data-role=resource-library-empty] strong { font: 650 1.25rem/1.3 var(--cmd-font-title, inherit); color: var(--cmd-body-color); }
+.v-command-panel-resources [data-role=resource-library-empty] span { color: var(--cmd-meta-color); max-width: 30ch; }
+/* A row that opens says so. */
+.v-command-panel-resources .v-command-panel-resource-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+.v-command-panel-resources .v-command-panel-resource-row-chevron { grid-column: 3; grid-row: 1 / span 2; align-self: center; color: var(--cmd-meta-color); }
+/* Owner: + Add and the info circle opposite the title. */
+.v-command-panel-resources .cp-task-heading .v-command-panel-resource-title-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+.v-command-panel-resources .cp-task-page .v-command-panel-resource-add {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid var(--cmd-body-color); background: var(--cmd-body-color); color: var(--cmd-panel); font-weight: 650;
+}
+.cp-resource-add-sheet .cp-resource-add-options { display: grid; gap: 10px; }
+.cp-resource-add-sheet .cp-resource-add-options button {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) 18px; align-items: center; gap: 14px; width: 100%; min-height: 64px;
+  padding: 12px 14px; border: 1px solid var(--cmd-line); border-radius: 14px; background: transparent; color: var(--cmd-body-color); font: inherit; text-align: start;
+}
+.cp-resource-add-sheet .cp-resource-add-options button > svg:first-child { color: var(--rd-brass, var(--cmd-body-color)); }
+.cp-resource-add-sheet .cp-resource-add-options button > svg:last-child { color: var(--cmd-meta-color); }
+.cp-resource-add-sheet .cp-resource-add-options span { display: grid; gap: 2px; min-width: 0; }
+.cp-resource-add-sheet .cp-resource-add-options small { color: var(--cmd-meta-color); font-size: .875rem; }
+.cp-resource-add-sheet .cp-resource-add-pack {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 18px;
+  border: 1px dashed var(--cmd-line-strong, var(--cmd-line)); border-radius: 14px; background: transparent; color: var(--cmd-body-color); font: inherit; font-weight: 600;
+}
+.cp-resource-add-sheet .cp-resource-add-pack:disabled { opacity: .55; }
+/* Design: the picker's icon and words on one line, and rounded frames. */
+.v-command-panel-design .cp-task-page .v-command-panel-design-file {
+  display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; margin: 0;
+  min-height: 48px; padding: 10px 16px; border-radius: 14px; font: inherit; font-weight: 600;
+}
+.v-command-panel-design .cp-task-page .v-command-panel-design-file > svg { width: 20px; height: 20px; flex: none; }
+.v-command-panel-design .cp-task-page .v-command-panel-design-save { min-height: 48px; border-radius: 14px; font: inherit; font-weight: 600; }
+.v-command-panel-design .cp-task-page .v-command-panel-design-preview :is(.v-command-panel-design-hero, .v-command-panel-design-search-preview) { border-radius: 14px; overflow: hidden; }
+.v-command-panel-design .cp-task-page .v-command-panel-design-preview > :is(div, figure, section) { border-radius: 16px; }

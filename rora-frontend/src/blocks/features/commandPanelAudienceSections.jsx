@@ -1,8 +1,7 @@
 import { aboutCapabilityLabel, verseDescription } from '../../commands/commandInformation.js';
 import CommandVerseLifecyclePage from '../../commands/pages/CommandVerseLifecyclePage.jsx';
-import useCommandOperation from '../../commands/pages/useCommandOperation.js';
-import { commandOutcome } from '../../commands/commandOutcome.js';
-import { useMemo, useState } from "react";
+import useVerseLeave from '../../commands/pages/useVerseLeave.js';
+import { useMemo } from "react";
 import {
   BadgeCheck,
   Flag,
@@ -13,21 +12,11 @@ import {
   Users,
 } from "lucide-react";
 
-import axios from "../../axios.jsx";
 import {
   CAPABILITY_DESCRIPTORS,
   VERSE_CAPABILITY,
   resolveActorCapabilities,
 } from "../../commands/verseAuthority.js";
-import {
-  COMMAND_REASON,
-  cancelled,
-  failed,
-} from "../../commands/commandResult.js";
-import {
-  VERSE_LIFECYCLE_ACTION,
-  confirmDestructive,
-} from "../../commands/commandConfirmation.js";
 import { useVerse } from "../../verseContext.js";
 
 function words(value) {
@@ -210,6 +199,7 @@ export function CommandPanelAudienceHomeSection({
   onRunCommand = null,
   onSurfaceResult = null,
   onExitVerse = null,
+  showMembershipControls = true,
 }) {
   const {
     verseId,
@@ -220,10 +210,6 @@ export function CommandPanelAudienceHomeSection({
     ownerUserId,
     memberCount,
   } = useVerse();
-  const [leaving, setLeaving] = useState(false);
-  const [leaveReceipt, setLeaveReceipt] = useState(null);
-  const [leaveUncertain, setLeaveUncertain] = useState(false);
-  const leaveOperation = useCommandOperation(`verse:${verseId}:leave`);
   const facts = useMemo(
     () => verseFacts({ verseName, rawPayload, verseManifest, ownerUserId, memberCount }),
     [verseName, rawPayload, verseManifest, ownerUserId, memberCount],
@@ -235,51 +221,15 @@ export function CommandPanelAudienceHomeSection({
     [commands],
   );
 
-  const leave = async (retry = false) => {
-    const pending = leaveOperation.current();
-    if (leaving || (pending && retry !== true) || leaveReceipt || !actor?.hasStanding || actor?.isCanonicalOwner) return;
-    if (retry === true && !pending) return;
-    const proceed = retry === true || await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_LEAVE, { name: facts.name, confirmLabel: `Leave ${facts.name || 'this Verse'}` });
-    if (!proceed) {
-      onSurfaceResult?.(cancelled({ message: "No change made." }));
-      return;
-    }
-    setLeaving(true);
-    try {
-      const body = pending?.body || {
-        verseKey: firstText(userSubAccount?.versetype, recipeKey, "self_verse"),
-        verseId: Number(verseId),
-        reason: "left_from_command_panel",
-      };
-      if (!pending && !await leaveOperation.begin({ body })) throw new Error('unconfirmed');
-      if (!leaveOperation.live()) return;
-      const response = await axios.post("/rora/main/verses/leave", body);
-      if (!leaveOperation.live()) return;
-      const until = formatDate(response.data?.canRejoinBefore);
-      if (!until) throw new Error('unconfirmed');
-      await leaveOperation.settle(); setLeaveUncertain(false);
-      setLeaveReceipt(`You left ${facts.name}. Rejoin before ${until} to restore your Verse persona.`);
-      setLeaving(false);
-    } catch (error) {
-      if (!leaveOperation.live()) return;
-      if (error.response?.data?.code === 'VERSE_ALREADY_LEFT') { await leaveOperation.settle(); setLeaveUncertain(false); setLeaveReceipt('You have already left this Verse.'); setLeaving(false); return; }
-      const uncertain = commandOutcome({ error }).outcomeState === 'uncertain';
-      if (!uncertain) await leaveOperation.settle();
-      setLeaveUncertain(uncertain);
-      onSurfaceResult?.(failed(
-        COMMAND_REASON.BACKEND_REJECTED,
-        error?.response?.data?.message || error?.response?.data?.error || "The membership could not be ended right now.",
-      ));
-      setLeaving(false);
-    }
-  };
+  const { leave, leaving, leaveReceipt, leaveUncertain, pending: leavePending } = useVerseLeave({ verseId, name: facts.name, actor, userSubAccount, recipeKey, onSurfaceResult });
 
   return (
     <div className="v-command-panel-audience" data-role="command-panel-audience-home" data-audience-tier={tier}>
       {tier === "member" && <MemberIdentity actor={actor} userSubAccount={userSubAccount} />}
       <VerseIdentity facts={facts} />
       {tier === "member" && <MemberCapabilities actor={actor} />}
-      {tier === "member" && !actor?.isCanonicalOwner && (
+      {/* On the phone, reporting and leaving live in Settings (owner, 28 Oct). */}
+      {showMembershipControls && tier === "member" && !actor?.isCanonicalOwner && (
         <section className="v-command-panel-audience-card" data-role="audience-member-actions">
           <AudienceCardHeader
             icon={BadgeCheck}
@@ -305,7 +255,7 @@ export function CommandPanelAudienceHomeSection({
                   <strong>Leave this Verse</strong>
                   <span>Deactivate your membership and return to your Verse list.</span>
                 </div>
-                <button type="button" className="is-danger" onClick={() => { void leave(); }} disabled={leaving || leaveUncertain || !!leaveReceipt || !!leaveOperation.pending}>
+                <button type="button" className="is-danger" onClick={() => { void leave(); }} disabled={leaving || leaveUncertain || !!leaveReceipt || !!leavePending}>
                   <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
                   {leaving ? "Leaving…" : "Leave this Verse"}
                 </button>
@@ -318,7 +268,7 @@ export function CommandPanelAudienceHomeSection({
         </section>
       )}
       {leaveReceipt && <div role="status"><p>{leaveReceipt}</p><button type="button" onClick={onExitVerse}>Return to your Verses</button></div>}
-      {(leaveUncertain || leaveOperation.pending) && <div role="status"><p>Leaving could not be confirmed. You can retry the same request. If you already left, it will confirm that result.</p><button type="button" disabled={leaving} onClick={() => leave(true)}>Retry leaving</button></div>}
+      {(leaveUncertain || leavePending) && <div role="status"><p>Leaving could not be confirmed. You can retry the same request. If you already left, it will confirm that result.</p><button type="button" disabled={leaving} onClick={() => leave(true)}>Retry leaving</button></div>}
       {tier === "visitor" && (
         <section className="v-command-panel-audience-card" data-role="audience-visitor-state">
           <AudienceCardHeader
@@ -341,17 +291,21 @@ export function CommandPanelAudienceHomeSection({
   );
 }
 
-export function CommandPanelVerseLifecycleControl({ actor }) {
-  const { verseId, verseName } = useVerse();
-  return <CommandVerseLifecyclePage verseId={verseId} verseName={verseName} actor={actor} />;
+export function CommandPanelVerseLifecycleControl({ actor, inline = false }) {
+  const { verseId, verseName, rawPayload } = useVerse();
+  // The display name ("BroadR"), not the route name ("broadr").
+  const name = [rawPayload?.verse?.name, rawPayload?.name, verseName].find(value => typeof value === 'string' && value.trim())?.trim();
+  return <CommandVerseLifecyclePage verseId={verseId} verseName={name} actor={actor} inline={inline} />;
 }
 
+// About shows the Verse and what your role allows (owner, 27 Oct); your own
+// Verse profile lives on Overview.
 export function CommandPanelAboutSection({ actor }) {
-  const { verseName, rawPayload, verseManifest, ownerUserId, memberCount, userSubAccount } = useVerse();
+  const { verseName, rawPayload, verseManifest, ownerUserId, memberCount } = useVerse();
   const facts = verseFacts({ verseName, rawPayload, verseManifest, ownerUserId, memberCount });
   return <div className="v-command-panel-audience" data-role="command-panel-about">
     <VerseIdentity facts={facts} />
-    {actor?.isInsider && <><MemberIdentity actor={actor} userSubAccount={userSubAccount} /><MemberCapabilities actor={actor} recipeKey={verseManifest?.recipe?.key} /></>}
+    {actor?.isInsider && <MemberCapabilities actor={actor} recipeKey={verseManifest?.recipe?.key} />}
     {!actor?.isInsider && <p className="cp-task-description">You’re visiting. Only public information is shown here.</p>}
   </div>;
 }

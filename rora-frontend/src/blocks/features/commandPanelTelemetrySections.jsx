@@ -21,6 +21,8 @@
 // has no corresponding breakdown surface. A declared dimension with no values
 // may render an empty state inside that real surface; an undeclared concept is
 // omitted instead of being explained to the user.
+import { CommandTaskPage } from '../../commands/pages/CommandTaskPage.jsx';
+import CommandRefreshButton from '../../commands/pages/CommandRefreshButton.jsx';
 import { useMemo, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
@@ -203,11 +205,11 @@ export function CommandPanelDiagnosticsSection() {
   }
 
   return (
+    <CommandTaskPage verseScoped title="Health" data-role="command-panel-diagnostics-page"
+      description="See what is working, what needs attention, and what has not been checked yet."
+      actions={<CommandRefreshButton label="Refresh health" onRefresh={telemetryState.reload} confirmation="Health refreshed" />}>
     <div className="v-command-panel-insights" data-role="command-panel-diagnostics">
-      <div className="v-command-panel-insights-note" data-role="recipe-diagnostics-hint">
-        See what is working, what needs attention, and what has not been checked yet.
-      </div>
-      <CommandPanelWindowPicker value={window} onChange={setWindow} onReload={telemetryState.reload} label="diagnostics" />
+      <CommandPanelWindowPicker value={window} onChange={setWindow} label="diagnostics" />
       {telemetryState.status !== "ready" ? (
         <TelemetryReadState status={telemetryState.status} error={telemetryState.error} onRetry={telemetryState.reload} label="diagnostics" />
       ) : telemetryState.telemetry?.available === false ? (
@@ -216,5 +218,6 @@ export function CommandPanelDiagnosticsSection() {
         <HealthDiagnostics telemetry={telemetryState.telemetry} />
       )}
     </div>
+    </CommandTaskPage>
   );
 }

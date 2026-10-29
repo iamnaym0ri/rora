@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import axios from '../../axios.jsx';
 import { confirmRora } from '../../platform/confirmRora.js';
 import { confirmDestructive, VERSE_LIFECYCLE_ACTION } from '../commandConfirmation.js';
@@ -8,8 +9,12 @@ import useCommandRead from './useCommandRead.js';
 import { useCommandPageBack } from './commandPageGuard.js';
 import { CommandTaskPage, CommandTaskGroup, CommandTaskRow, CommandTaskState } from './CommandTaskPage.jsx';
 
-export default function CommandVerseLifecyclePage({ verseId, verseName, actor }) {
-  const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [notice, setNotice] = useState('');
+// `inline` (the phone, owner 28 Oct): the Danger zone is open on Content and
+// identity itself, as its last block, with no page of its own to step into.
+export default function CommandVerseLifecyclePage({ verseId, verseName, actor, inline = false }) {
+  const [opened, setOpen] = useState(false);
+  const open = inline || opened;
+  const [busy, setBusy] = useState(false), [notice, setNotice] = useState('');
   const flight = useRef(false);
   const [canRetry, setCanRetry] = useState(false);
   const op = useCommandOperation(`verse:${verseId}:lifecycle`);
@@ -18,7 +23,7 @@ export default function CommandVerseLifecyclePage({ verseId, verseName, actor })
     if (!Array.isArray(data?.verses)) throw new Error('unavailable');
     return data;
   }, actor?.isCanonicalOwner === true && open, busy);
-  useCommandPageBack(open, () => { if (!busy) setOpen(false); });
+  useCommandPageBack(opened && !inline, () => { if (!busy) setOpen(false); });
   if (!actor?.isCanonicalOwner) return null;
   const archived = read.data?.verses || [];
   const currentArchived = archived.some(item => String(item.verse_id) === String(verseId));
@@ -69,6 +74,19 @@ export default function CommandVerseLifecyclePage({ verseId, verseName, actor })
       setNotice(result.message);
     } finally { flight.current = false; setBusy(false); }
   };
+  const body = <>
+        <p>Archive hides a Verse from active lists and stops people entering it. Content, members and design are kept for Restore.</p>
+        {notice && <p role="status">{notice}</p>}
+        {op.pending && <><button disabled={busy} onClick={() => check(false)}>Check saved status</button>{canRetry && <button disabled={busy} onClick={() => check(true)}>Retry same change</button>}</>}
+        {read.state !== 'ready' ? <CommandTaskState state={read.state} title="Archived Verses couldn’t be loaded." onRetry={read.load} /> : <>
+          {!currentArchived && <CommandTaskGroup title="This Verse"><CommandTaskRow label={`Archive ${verseName || 'this Verse'}`} disabled={busy || !!op.pending} onOpen={() => change('archive', verseId, verseName || 'This Verse')} /></CommandTaskGroup>}
+          <CommandTaskGroup title="Restore an archived Verse">{archived.length ? archived.map(item => <CommandTaskRow key={item.verse_id} label={item.name || 'Archived Verse'} value="Archived" description="Restore access with its content and members intact." disabled={busy || !!op.pending} onOpen={() => change('restore', item.verse_id, item.name || 'This Verse')} />) : <p>No archived Verses.</p>}</CommandTaskGroup>
+        </>}
+      </>;
+  if (inline) return <section className="cp-task-page cp-danger-zone" data-role="command-panel-verse-lifecycle" data-cp-owned-dirty="true" aria-labelledby="cp-danger-zone-title">
+    <h3 id="cp-danger-zone-title" className="cp-danger-zone-title"><TriangleAlert size={18} aria-hidden="true" />Danger zone</h3>
+    {body}
+  </section>;
   return <div className="cp-task-page" data-role="command-panel-verse-lifecycle" data-cp-owned-dirty="true">
     {!open ? <CommandTaskGroup><CommandTaskRow label="Danger zone" description="Archive this Verse or restore an archived Verse you own." onOpen={() => setOpen(true)} /></CommandTaskGroup>
       : <CommandTaskPage title="Danger zone" onBack={() => { if (!busy) setOpen(false); }}>

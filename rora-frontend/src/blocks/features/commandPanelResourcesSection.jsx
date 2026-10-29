@@ -3,7 +3,9 @@ import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Archive,
+  ChevronRight,
   ExternalLink,
+  Funnel,
   FileText,
   Flag,
   FolderOpen,
@@ -14,6 +16,7 @@ import {
   X,
   Info,
   Pencil,
+  Plus,
   Save,
   Search,
   Trash2,
@@ -22,6 +25,7 @@ import {
 import { useVerse } from "../../verseContext.js";
 import { VERSE_CAPABILITY, can, resolveVerseActor } from "../../commands/verseAuthority.js";
 import CommandPanelResourcePacksPanel from "./commandPanelResourcePacksPanel.jsx";
+import CommandChoice from "../../commands/pages/CommandChoice.jsx";
 import verseResourcesClient, {
   PUBLIC_FILE_WARNING,
   PRIVATE_FILE_NOTE,
@@ -38,6 +42,8 @@ import { DESTRUCTIVE_ACTION, confirmDestructive } from "../../commands/commandCo
 import { resolveAttachmentScopeTargets } from "../../commands/commandPanelContract.js";
 
 import { CommandTaskPage } from "../../commands/pages/CommandTaskPage.jsx";
+import { MobileBottomSheet } from "../../main/mobile/MobileOverlayPrimitives.jsx";
+import "../../commands/pages/commandChoice.css";
 import CommandLeaveSheet from "../../commands/pages/CommandLeaveSheet.jsx";
 import { useCommandPageBack } from "../../commands/pages/commandPageGuard.js";
 import useCommandOperation from "../../commands/pages/useCommandOperation.js";
@@ -59,6 +65,9 @@ const VISIBILITY_LABELS = Object.freeze({
   members: "Members",
   public: "Public",
 });
+// Rora pickers, not the system one (owner rule; iMac, 28 Oct).
+const VISIBILITY_OPTIONS = RESOURCE_VISIBILITIES.map((value) => ({ value, label: VISIBILITY_LABELS[value] }));
+const UPLOAD_TYPE_OPTIONS = [{ value: "file", label: "File" }, { value: "image", label: "Image" }, { value: "pdf", label: "PDF" }];
 
 // PHASE 1 — the SECOND copy of the over-granting nine-role list lived here and
 // is named in no grounding document. It seeded the optimistic pre-fetch state,
@@ -196,6 +205,7 @@ export default function CommandPanelResourcesSection({
   const [typeFilter, setTypeFilter] = useState("");
   const [visibilityFilter, setVisibilityFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("active");
+  const filtersActive = (typeFilter ? 1 : 0) + (visibilityFilter ? 1 : 0) + (statusFilter !== "active" ? 1 : 0);
   const [selectedId, setSelectedId] = useState(null);
   const [detail, setDetail] = useState(null);
   const [links, setLinks] = useState([]);
@@ -224,6 +234,11 @@ export default function CommandPanelResourcesSection({
     return () => cancelAnimationFrame(frame);
   }, [formError, busy, operation.pending]);
   const [showStorageNote, setShowStorageNote] = useState(initialAction === "storageNote");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterButtonRef = useRef(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const addButtonRef = useRef(null);
+  const infoButtonRef = useRef(null);
   // XR-R1 — official starter pack import surface, opened from the createbar or a
   // command (resourceAction "importPack"). Imported items become normal local
   // resources, so import success just refreshes the library.
@@ -785,19 +800,17 @@ export default function CommandPanelResourcesSection({
         )}
         {isUpload && (
           <>
-            <label className="v-command-panel-resource-field">
+            <div className="v-command-panel-resource-field">
               <span>Type</span>
-              <select
+              <CommandChoice
+                label="Type"
                 value={form.resourceType}
-                onChange={(e) => setFormField("resourceType", e.target.value)}
+                options={UPLOAD_TYPE_OPTIONS}
+                onChange={(value) => setFormField("resourceType", value)}
                 disabled={busy || !!operation.pending}
                 data-role="resource-upload-type"
-              >
-                <option value="file">File</option>
-                <option value="image">Image</option>
-                <option value="pdf">PDF</option>
-              </select>
-            </label>
+              />
+            </div>
             <label className="v-command-panel-resource-field">
               <span>File</span>
               <NativeFileInput
@@ -832,19 +845,17 @@ export default function CommandPanelResourcesSection({
           </label>
         )}
         <div className="v-command-panel-resource-form-grid">
-          <label className="v-command-panel-resource-field">
+          <div className="v-command-panel-resource-field">
             <span>Visibility</span>
-            <select
+            <CommandChoice
+              label="Visibility"
               value={form.visibility}
-              onChange={(e) => setFormField("visibility", e.target.value)}
+              options={VISIBILITY_OPTIONS}
+              onChange={(value) => setFormField("visibility", value)}
               disabled={busy || !!operation.pending}
               data-role="resource-visibility-input"
-            >
-              {RESOURCE_VISIBILITIES.map((value) => (
-                <option key={value} value={value}>{VISIBILITY_LABELS[value]}</option>
-              ))}
-            </select>
-          </label>
+            />
+          </div>
           <label className="v-command-panel-resource-check">
             <input
               type="checkbox"
@@ -934,14 +945,11 @@ export default function CommandPanelResourcesSection({
               <span>Description</span>
               <textarea value={editForm.description} onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))} rows={4} disabled={busy || !!operation.pending} />
             </label>
-            <label className="v-command-panel-resource-field">
+            <div className="v-command-panel-resource-field">
               <span>Visibility</span>
-              <select value={editForm.visibility} onChange={(e) => setEditForm((prev) => ({ ...prev, visibility: e.target.value }))} disabled={busy || !!operation.pending}>
-                {RESOURCE_VISIBILITIES.map((value) => (
-                  <option key={value} value={value}>{VISIBILITY_LABELS[value]}</option>
-                ))}
-              </select>
-            </label>
+              <CommandChoice label="Visibility" value={editForm.visibility} options={VISIBILITY_OPTIONS}
+                onChange={(value) => setEditForm((prev) => ({ ...prev, visibility: value }))} disabled={busy || !!operation.pending} />
+            </div>
             {formError && !operation.pending && <div className="v-command-panel-resource-error">{formError}</div>}
             <div className="v-command-panel-resource-actions">
               <button type="button" className="v-command-panel-resource-btn" onClick={back} disabled={busy || !!operation.pending} aria-label="Cancel editing"><X size={18} aria-hidden="true" /></button>
@@ -1118,9 +1126,20 @@ export default function CommandPanelResourcesSection({
         {mode ? renderCreateForm() : detailStatus === 'loading' ? <p role="status">Loading resource…</p> : detailStatus === 'error' ? <p role="alert">This resource couldn’t be loaded. Return to the library to try again.</p> : renderDetail()}
       </CommandTaskPage>}
       <div hidden={!!(mode || selectedId || showPacks)}>
-      <CommandTaskPage title="Resources" description="Shared links, notes and files. Choose an item to open or manage it.">
+      <CommandTaskPage verseScoped title="Resources" description="Shared links, notes and files. Choose an item to open or manage it."
+        actions={canCreate ? <div className="v-command-panel-resource-title-actions">
+          <button type="button" ref={addButtonRef} className="v-command-panel-resource-add" onClick={() => setAddOpen(true)}
+            aria-haspopup="dialog" aria-expanded={addOpen} data-role="resource-add-open"><Plus size={18} aria-hidden="true" />Add</button>
+          <button type="button" ref={infoButtonRef} className="v-command-panel-resource-info-btn" onClick={() => setShowStorageNote(true)}
+            data-role="resource-storage-note-toggle" aria-label="About resource storage" aria-haspopup="dialog" aria-expanded={showStorageNote}>
+            <Info size={18} aria-hidden="true" />
+          </button>
+        </div> : null}>
       <div className="v-command-panel-resources-toolbar">
-        <label className="v-command-panel-resource-search">
+        {/* A div, not a label: iOS handed a tap at the filter button's right edge to
+            the label, which focused the search field (iMac, 28 Oct: FILTER-01). The
+            input carries its own name. */}
+        <div className="v-command-panel-resource-search">
           <Search size={15} strokeWidth={2} aria-hidden="true" />
           <input
             ref={searchRef}
@@ -1130,21 +1149,45 @@ export default function CommandPanelResourcesSection({
             placeholder="Search resources…"
             data-role="resource-search-input"
           />
-        </label>
-        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Resource type" data-role="resource-type-filter">
-          <option value="">All types</option>
-          {RESOURCE_TYPES.map((type) => <option key={type} value={type}>{TYPE_LABELS[type]}</option>)}
-        </select>
-        <select value={visibilityFilter} onChange={(e) => setVisibilityFilter(e.target.value)} aria-label="Resource visibility" data-role="resource-visibility-filter">
-          <option value="">All visibility</option>
-          {RESOURCE_VISIBILITIES.map((visibility) => <option key={visibility} value={visibility}>{VISIBILITY_LABELS[visibility]}</option>)}
-        </select>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Resource status" data-role="resource-status-filter">
-          <option value="active">Active</option>
-          <option value="archived">Archived</option>
-        </select>
-
+          {/* The three filters live behind one button inside the field
+              (owner, 27 Oct). Lit while any filter differs from its default. */}
+          <button type="button" ref={filterButtonRef} className="v-command-panel-resource-filter-btn"
+            aria-label={filtersActive ? `Filters, ${filtersActive} on` : "Filters"} aria-haspopup="dialog" aria-expanded={filtersOpen}
+            data-active={filtersActive ? "true" : undefined} data-role="resource-filter-open" onClick={() => setFiltersOpen(true)}>
+            <Funnel size={17} strokeWidth={2} aria-hidden="true" />
+          </button>
+        </div>
       </div>
+      <span className="cp-choice">
+        <MobileBottomSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} returnFocus={() => filterButtonRef.current}
+          title="Filter resources" labelledBy="cp-resource-filters-title" handleLabel="filters" className="cp-choice-sheet cp-resource-filters">
+          {[
+            { key: "type", label: "Type", value: typeFilter, set: setTypeFilter, role: "resource-type-filter",
+              options: [{ value: "", label: "All types" }, ...RESOURCE_TYPES.map((type) => ({ value: type, label: TYPE_LABELS[type] }))] },
+            { key: "visibility", label: "Visibility", value: visibilityFilter, set: setVisibilityFilter, role: "resource-visibility-filter",
+              options: [{ value: "", label: "All visibility" }, ...RESOURCE_VISIBILITIES.map((visibility) => ({ value: visibility, label: VISIBILITY_LABELS[visibility] }))] },
+            { key: "status", label: "Status", value: statusFilter, set: setStatusFilter, role: "resource-status-filter",
+              options: [{ value: "active", label: "Active" }, { value: "archived", label: "Archived" }] },
+          ].map((group) => (
+            <section key={group.key} className="cp-resource-filter-group" data-role={group.role} aria-label={group.label}>
+              <h3>{group.label}</h3>
+              <div className="cp-resource-filter-options" role="group" aria-label={group.label}>
+                {group.options.map((option) => {
+                  const on = String(option.value) === String(group.value);
+                  return <button key={option.value || "all"} type="button" aria-pressed={on} data-value={option.value}
+                    onClick={() => group.set(option.value)}>
+                    {option.label}
+                  </button>;
+                })}
+              </div>
+            </section>
+          ))}
+          <div className="cp-leave-actions">
+            <button type="button" className="cp-leave-primary" onClick={() => setFiltersOpen(false)}>Show resources</button>
+            {filtersActive > 0 && <button type="button" onClick={() => { setTypeFilter(""); setVisibilityFilter(""); setStatusFilter("active"); }}>Clear filters</button>}
+          </div>
+        </MobileBottomSheet>
+      </span>
 
       {initialPlacement?.scopeType && (
         <div className="v-command-panel-resource-warning" data-role="resource-placement-focus" data-scope={lower(initialPlacement.scopeType)}>
@@ -1164,31 +1207,47 @@ export default function CommandPanelResourcesSection({
         </div>
       )}
 
-      <div className="v-command-panel-resource-createbar" data-role="resource-createbar">
-        {canCreate ? (
-          <>
-            <button type="button" onClick={() => openCreate("link")} data-role="resource-create-link"><Link2 size={15} strokeWidth={2} aria-hidden="true" /> Link</button>
-            <button type="button" onClick={() => openCreate("text")} data-role="resource-create-text"><FileText size={15} strokeWidth={2} aria-hidden="true" /> Text</button>
-            <button type="button" onClick={() => openCreate("file")} data-role="resource-create-file"><Upload size={15} strokeWidth={2} aria-hidden="true" /> File</button>
-            <button type="button" disabled={!canManage || !!operation.pending} onClick={() => { rememberOrigin(); setShowPacks(true); }} data-role="resource-import-pack"><Package size={15} strokeWidth={2} aria-hidden="true" /> Import starter pack</button>
-          </>
-        ) : (
-          <span data-role="resource-readonly-banner">
-            {mineOnly ? "Resources added from your account in this Verse." : "Shared resources available in this Verse."}
-          </span>
-        )}
-        <button type="button" className="ghost" onClick={() => setShowStorageNote((v) => !v)} data-role="resource-storage-note-toggle" aria-label="About resource storage" aria-expanded={showStorageNote}>
+      {!canCreate && <div className="v-command-panel-resource-createbar" data-role="resource-createbar">
+        <h3 className="v-command-panel-resource-subtitle" data-role="resource-readonly-banner">
+          {mineOnly ? "Your Resources" : "Shared Resources Available"}
+        </h3>
+        <button type="button" ref={infoButtonRef} className="v-command-panel-resource-info-btn" onClick={() => setShowStorageNote(true)}
+          data-role="resource-storage-note-toggle" aria-label="About resource storage" aria-haspopup="dialog" aria-expanded={showStorageNote}>
           <Info size={18} aria-hidden="true" />
         </button>
-      </div>
+      </div>}
 
-      {showStorageNote && (
-        <div className="v-command-panel-resource-warning" data-role="resource-storage-note">
-          <p>{PRIVATE_FILE_NOTE}</p>
-          <p>{PUBLIC_FILE_WARNING}</p>
-          <p>{LEGACY_PUBLIC_FILE_NOTE}</p>
-        </div>
-      )}
+      {/* Add: the three kinds, then starter packs, in a centred overlay. */}
+      {canCreate && <span className="cp-choice">
+        <MobileBottomSheet open={addOpen} onClose={() => setAddOpen(false)} returnFocus={() => addButtonRef.current}
+          title="Add a resource" labelledBy="cp-resource-add-title" handleLabel="add a resource" placement="center" swipeToClose={false}
+          className="cp-choice-sheet cp-center-sheet cp-resource-add-sheet">
+          <div className="cp-resource-add-options" role="group" aria-label="Add a resource">
+            <button type="button" onClick={() => { setAddOpen(false); openCreate("link"); }} data-role="resource-create-link">
+              <Link2 size={20} aria-hidden="true" /><span><strong>Link</strong><small>A web address to share</small></span><ChevronRight size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => { setAddOpen(false); openCreate("text"); }} data-role="resource-create-text">
+              <FileText size={20} aria-hidden="true" /><span><strong>Text note</strong><small>Guidelines, notes or a welcome</small></span><ChevronRight size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => { setAddOpen(false); openCreate("file"); }} data-role="resource-create-file">
+              <Upload size={20} aria-hidden="true" /><span><strong>File</strong><small>Upload an image, PDF or document</small></span><ChevronRight size={18} aria-hidden="true" /></button>
+          </div>
+          {canManage && <button type="button" className="cp-resource-add-pack" disabled={!!operation.pending}
+            onClick={() => { setAddOpen(false); rememberOrigin(); setShowPacks(true); }} data-role="resource-import-pack">
+            <Package size={18} aria-hidden="true" />Import starter pack</button>}
+        </MobileBottomSheet>
+      </span>}
+
+      {/* The storage notes open in the middle of the screen (owner, 27 Oct). */}
+      <span className="cp-choice">
+        <MobileBottomSheet open={showStorageNote} onClose={() => setShowStorageNote(false)} returnFocus={() => infoButtonRef.current}
+          title="About resource storage" labelledBy="cp-resource-storage-title" handleLabel="storage notes" placement="center" swipeToClose={false}
+          className="cp-choice-sheet cp-center-sheet">
+          <div className="v-command-panel-resource-storage-note" data-role="resource-storage-note">
+            <p>{PRIVATE_FILE_NOTE}</p>
+            <p>{PUBLIC_FILE_WARNING}</p>
+            <p>{LEGACY_PUBLIC_FILE_NOTE}</p>
+          </div>
+        </MobileBottomSheet>
+      </span>
 
 
 
@@ -1234,19 +1293,12 @@ export default function CommandPanelResourcesSection({
                 <span>
                   {audienceResources.length === 0
                     ? canCreate
-                      ? "Things you’ve shared in this Verse — links, notes and files."
+                      ? "Links, notes and files you share appear here. Use Add to start."
                       : mineOnly
                         ? "You haven’t added any resources here yet."
                         : "Nothing has been shared here yet."
                     : "Nothing matches what you’re filtering by."}
                 </span>
-                {audienceResources.length === 0 && canCreate && (
-                  <div className="v-command-panel-resource-empty-actions">
-                    <button type="button" onClick={() => openCreate("link")}>Add Link</button>
-                    <button type="button" onClick={() => openCreate("text")}>Add Text</button>
-                    <button type="button" onClick={() => openCreate("file")}>Upload File</button>
-                  </div>
-                )}
               </div>
             )}
             {filtered.map((resource) => {
@@ -1292,6 +1344,7 @@ export default function CommandPanelResourcesSection({
                       </span>
                     )}
                   </span>
+                  <ChevronRight className="v-command-panel-resource-row-chevron" size={20} aria-hidden="true" />
                   <span className="v-command-panel-resource-row-date">
                     {formatDate(resource.updatedAt || resource.updated_at || resource.createdAt || resource.created_at) || ""}
                   </span>

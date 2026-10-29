@@ -18434,3 +18434,9 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
     border-radius: 0 !important;
   }
 }
+
+/* Report and request sheets read as one sentence and a row of choices (owner, 28 Oct). */
+.v-sheet .v-sheet-intro { display: block; }
+.v-sheet .v-sheet-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.v-sheet .v-sheet-choice { min-height: 40px; padding: 8px 14px; border: 1px solid var(--cmd-line, rgba(255, 255, 255, 0.22)); border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.v-sheet .v-sheet-choice.is-selected { border-color: var(--cmd-body-color, #fff); background: var(--cmd-body-color, #fff); color: var(--cmd-panel, #000); font-weight: 600; }

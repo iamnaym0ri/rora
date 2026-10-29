@@ -17,6 +17,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../axios.jsx";
 import { CommandPanelAnalyticsSection, CommandPanelDiagnosticsSection } from "./commandPanelTelemetrySections.jsx";
 import { CommandPageGuard } from "../../commands/pages/commandPageGuard.js";
+import { CommandPanelPageContext } from "../../commands/pages/commandPanelPageContext.js";
+import CommandMemberSettingsPage from "../../commands/pages/CommandMemberSettingsPage.jsx";
 import { adaptGovernanceControls, declaresReports } from '../../commands/governanceDeclaration.js';
 import CommandLeaveSheet from '../../commands/pages/CommandLeaveSheet.jsx';
 import ModerationReportsPage from "../../commands/pages/ModerationReportsPage.jsx";
@@ -127,6 +129,16 @@ import {
 } from "./commandPanelAudienceSections.jsx";
 import "../../verse.css";
 
+// What scrolls a page: the content on a phone page, the body elsewhere.
+const PANEL_SCROLLERS = '.v-command-panel-content, .v-command-panel-body';
+// The Verse's own name for a phone page subtitle ("caser Overview").
+const phoneVerseTitle = (rawPayload, verseName) => [rawPayload?.verse?.name, rawPayload?.name, verseName]
+  .find((value) => typeof value === "string" && value.trim())?.trim() || "This Verse";
+// A phone page's subtitle where it differs from its section name.
+const PHONE_PAGE_SUBTITLES = Object.freeze({ about: "About Page" });
+// Every recipe's "report this Verse" command, whatever the recipe calls it.
+const isVerseReport = (cmd) => cmd?.intent === "OPEN_REPORT_TARGET_SHEET" && cmd?.payload?.target_type === "verse";
+
 // Icons are platform chrome; section names, labels, groups and availability
 // come from the compiled operations contract.
 const SECTION_ICONS = Object.freeze({
@@ -196,6 +208,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     // write any more than it changes the write.
     refreshVerseRooms,
     refreshRecipeState,
+    verseName,
   } = useVerse();
 
   const [query, setQuery] = useState(String(payload?.initialQuery || ""));
@@ -209,6 +222,9 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const [activeSection, setActiveSection] = useState(() => resolveInitialSection(payload));
   const [activeSectionPayload, setActiveSectionPayload] = useState(() => payload || {});
   const setupOrigin = useRef(null);
+  // Owner, 28 Oct: a section opened from another page (Overview's Manage rows)
+  // steps back to that page, not to the index.
+  const sectionOrigin = useRef([]);
   const [liveRecipeState, setLiveRecipeState] = useState(null);
   const [terminalMemberState, setTerminalMemberState] = useState(() => {
     const seed = Array.isArray(rawPayload?.verse?.members) ? rawPayload.verse.members : [];
@@ -492,7 +508,9 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     && !query.trim()
     && effectiveActiveSection !== "recipe"
     && surfacedSections.has(effectiveActiveSection)
-    && (effectiveActiveSection !== 'moderation' || activeSectionPayload?.focusCommandId);
+    && (effectiveActiveSection !== 'moderation' || activeSectionPayload?.focusCommandId)
+    // A member's pinned rules and channel access live in Settings on the phone.
+    && !(phonePage && panelTier !== PANEL_TIER.OPERATOR && ['overview', 'members'].includes(effectiveActiveSection) && !activeSectionPayload?.focusCommandId);
   // SHEET ELIMINATION — the two section flips. Neither carries a
   // declaration: the components are Phase 4's and Phase 7's already, and
   // only their host was a sheet.
@@ -512,7 +530,10 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const showInsights = !query.trim() && effectiveActiveSection === "insights" && can(actor, VERSE_CAPABILITY.ANALYTICS_VIEW);
   const showAbout = !query.trim() && effectiveActiveSection === "about";
   const showVerseLogs = !query.trim() && effectiveActiveSection === "logs" && can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
-  const showDataSection = showAbout || showVerseHome || showMembersDirectory || showResourceLibrary
+  // Owner, 28 Oct: on the phone a member's Report section is Settings, holding
+  // channel access, pinned rules, every report and Leave this Verse.
+  const showMemberSettings = phonePage && !query.trim() && effectiveActiveSection === "moderation" && panelTier !== PANEL_TIER.OPERATOR;
+  const showDataSection = showAbout || showVerseHome || showMembersDirectory || showResourceLibrary || showMemberSettings
     || showRecipeControls || showSectionControls || showSetup || showInsights || showVerseLogs
     || showAnalytics || showDiagnostics || showNativeDesign;
 
@@ -580,10 +601,12 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const close = useCallback(() => {
     guardPage(() => emitIntent({ type: 'CLOSE_OVERLAY', from: 'CommandPanelBlock' }));
   }, [emitIntent, guardPage]);
+  const pendingScroll = useRef(null);
   const returnToSetup = useCallback(() => {
     const origin = setupOrigin.current;
     if (!origin) return;
     setupOrigin.current = null;
+    pendingScroll.current = origin.scrollTop;
     operationView.current++;
     setTerminalResult(null);
     setActiveSection('setup');
@@ -591,8 +614,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     setPhoneSection(true);
     setQuery('');
     requestAnimationFrame(() => {
-      const scroll = panelRef.current?.querySelector('.v-command-panel-body');
-      if (scroll) scroll.scrollTop = origin.scrollTop;
+      for (const scroll of panelRef.current?.querySelectorAll(PANEL_SCROLLERS) || []) scroll.scrollTop = origin.scrollTop;
       const row = Array.from(panelRef.current?.querySelectorAll('[data-setup-key]') || [])
         .find(element => element.getAttribute('data-setup-key') === origin.key);
       row?.focus({ preventScroll: true });
@@ -604,9 +626,20 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       setTerminalResult(null);
       if (phonePage && setupOrigin.current) {
         returnToSetup();
+      } else if (phonePage && phoneSection && sectionOrigin.current.length && sectionOrigin.current[sectionOrigin.current.length - 1].target === activeSectionPayload) {
+        const origin = sectionOrigin.current.pop();
+        setActiveSection(origin.section);
+        setActiveSectionPayload(origin.payload);
+        setQuery('');
       } else if (phonePage && activeSectionPayload?.focusCommandId) {
         setActiveSectionPayload({});
+      } else if (phonePage && phoneSection && sectionOrigin.current.length) {
+        const origin = sectionOrigin.current.pop();
+        setActiveSection(origin.section);
+        setActiveSectionPayload(origin.payload);
+        setQuery('');
       } else if (phonePage && phoneSection) {
+        sectionOrigin.current = [];
         setPhoneSection(false);
         setQuery('');
         setActiveSectionPayload({});
@@ -623,6 +656,14 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     commandBackRef.current = back;
     return () => { commandBackRef.current = null; };
   }, [phonePage, commandBackRef, goBack, phoneSection, activeSection, query]);
+  // A new page starts at its top. The body scroller is shared, so a long page's
+  // scroll carried into the next one and hid its heading (iMac, 28 Oct:
+  // SCROLL-03). Returning to Setup goes back to where it was instead.
+  useEffect(() => {
+    if (!phonePage) return;
+    for (const scroll of panelRef.current?.querySelectorAll(PANEL_SCROLLERS) || []) scroll.scrollTop = pendingScroll.current ?? 0;
+    pendingScroll.current = null;
+  }, [phonePage, phoneSection, effectiveActiveSection, activeSectionPayload]);
 
   const exitVerse = useCallback(() => {
     guardPage(() => emitIntent({
@@ -644,9 +685,12 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       setupOrigin.current = {
         payload: activeSectionPayload,
         key: document.activeElement?.closest('[data-setup-key]')?.getAttribute('data-setup-key'),
-        scrollTop: panelRef.current?.querySelector('.v-command-panel-body')?.scrollTop || 0,
+        scrollTop: Math.max(0, ...[...panelRef.current?.querySelectorAll(PANEL_SCROLLERS) || []].map((scroll) => scroll.scrollTop)),
       };
     } else if (resolveInitialSection(next) !== effectiveActiveSection) setupOrigin.current = null;
+    if (phonePage && phoneSection && effectiveActiveSection !== 'setup' && resolveInitialSection(next) !== effectiveActiveSection) {
+      sectionOrigin.current.push({ section: effectiveActiveSection, payload: activeSectionPayload, target: next });
+    } else if (!phoneSection) sectionOrigin.current = [];
     setActiveSection(next.channelId && next.initialSection === "analytics" ? "insights" : resolveInitialSection(next));
     setPhoneSection(true);
     setActiveSectionPayload(next);
@@ -897,6 +941,19 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     }
   }, [flat, activeIndex, runCommand, runTerminalInput, goBack, showDataSection, query, selectionExplicit]);
 
+  // Phone page titles (owner, 27 Oct): the header names the section and the
+  // page's subtitle carries this Verse's name, caser Overview.
+  const phoneSectionLabel = (section) => !phonePage ? section?.label
+    : section?.key === 'recipe' ? 'Content and identity'
+    : section?.key === 'moderation' && panelTier !== PANEL_TIER.OPERATOR ? 'Settings'
+    : section?.label;
+  const phoneSectionIcon = (key) => key === 'moderation' && phonePage && panelTier !== PANEL_TIER.OPERATOR ? Settings2 : (SECTION_ICONS[key] || Terminal);
+  const activeSectionLabel = phoneSectionLabel(visibleSections.find((section) => section.key === effectiveActiveSection)) || 'Verse Home';
+  const HeadlineIcon = phoneSectionIcon(effectiveActiveSection);
+  const phonePageContext = useMemo(() => ({ icon: HeadlineIcon }), [HeadlineIcon]);
+  const phoneCrumb = phonePage && phoneSection && !query.trim() ? activeSectionLabel : null;
+  const phoneHeadline = `${phoneVerseTitle(rawPayload, verseName)} ${PHONE_PAGE_SUBTITLES[effectiveActiveSection] || activeSectionLabel}`;
+
   const phoneTaskPage = phonePage && phoneSection && (
     (showModerationServices && reportsAvailable)
     || (showAnalytics && Boolean(activeSectionPayload?.channelId))
@@ -954,6 +1011,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
 
   return (
     <CommandPageGuard.Provider value={decisionGuardRef}>
+    <CommandPanelPageContext.Provider value={phonePageContext}>
     <div
       ref={panelRef}
       className="v-command-panel v-command-panel--admin"
@@ -980,7 +1038,9 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             in every Verse, centred. Its index has no Back; a page inside it
             has a bare <. The lit >_ button at the far right closes it. */}
         {phonePage && phoneSection && <button type="button" className="rd-command-back" onClick={goBack} aria-label="Back to Command Panel"><ChevronLeft size={28} strokeWidth={2} aria-hidden="true" /></button>}
-        {phonePage && <div className="rd-command-name">Command Panel</div>}
+        {/* Owner, 27 Oct: inside a page the title names it, Command Panel/Overview,
+            so the page itself no longer repeats its section name. */}
+        {phonePage && <div className="rd-command-name" data-crumb={phoneCrumb ? (phoneCrumb.length > 10 ? 'long' : 'short') : undefined}>{phoneCrumb ? <>Command Panel<span className="rd-command-crumb">/ {phoneCrumb}</span></> : 'Command Panel'}</div>}
         {phonePage && <button type="button" className="rd-command-toggle" onClick={close} aria-pressed="true" aria-label="Close Command Panel"><VerseCommandIcon /></button>}
         <span className="v-command-panel-head-glyph" aria-hidden="true">
           {panelTier === PANEL_TIER.OPERATOR
@@ -1045,7 +1105,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             const isDataSection = section.supply === "embedded" || !section.groups || section.groups.length === 0;
             const count = sectionCounts.get(section.key) || 0;
             const active = !query && effectiveActiveSection === section.key;
-            const SectionIcon = SECTION_ICONS[section.key] || Terminal;
+            const SectionIcon = phoneSectionIcon(section.key);
             return (
               <button
                 key={section.key}
@@ -1060,10 +1120,10 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                   <span className="v-command-panel-section-icon" aria-hidden="true">
                     <SectionIcon size={16} strokeWidth={2} />
                   </span>
-                  <span className="v-command-panel-section-label">{phonePage && section.key === 'recipe' ? 'Content and identity' : section.label}</span>
+                  <span className="v-command-panel-section-label">{phoneSectionLabel(section)}</span>
                 </span>
                 {/* Embedded operational surfaces carry no command-row count. */}
-                {!isDataSection && <span className="v-command-panel-section-count">{count}</span>}
+                {!isDataSection && !(phonePage && section.key === 'moderation' && panelTier !== PANEL_TIER.OPERATOR) && <span className="v-command-panel-section-count">{count}</span>}
               </button>
             );
           })}
@@ -1081,7 +1141,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
           <div className="v-command-panel-section-headline" data-role="command-panel-section-heading">
             {query
                 ? (phonePage ? `Results for "${query}"` : `Terminal suggestions for "${query}"`)
-              : (phonePage && effectiveActiveSection === 'recipe' ? 'Content and identity' : (visibleSections.find((section) => section.key === effectiveActiveSection)?.label || "Verse Home"))}
+              : (phonePage ? <>{phoneHeadline}<HeadlineIcon className="cp-task-title-icon" size={20} aria-hidden="true" /></> : (visibleSections.find((section) => section.key === effectiveActiveSection)?.label || "Verse Home"))}
           </div>
           {<CommandTerminalResult
             result={terminalResult}
@@ -1103,7 +1163,12 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
               onRunCommand={runCommand}
               onSurfaceResult={setTerminalResult}
               onExitVerse={exitVerse}
+              showMembershipControls={!phonePage}
             />
+          )}
+          {showMemberSettings && (
+            <CommandMemberSettingsPage commands={allCommands} onRunCommand={runCommand} actor={actor} recipeKey={recipeKey}
+              onSurfaceResult={setTerminalResult} onExitVerse={exitVerse} />
           )}
           {showMembersDirectory && (
             <CommandPanelMembersSection
@@ -1145,9 +1210,6 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
           )}
           {(showRecipeControls || showSectionControls) && (
             <>
-              {showRecipeControls && (
-                <CommandPanelVerseLifecycleControl actor={actor} onSurfaceResult={setTerminalResult} />
-              )}
               <CommandPanelRecipeControlsSection
                 phonePage={phonePage}
                 focusCommandId={activeSectionPayload?.focusCommandId}
@@ -1169,6 +1231,10 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                   }
                 }}
               />
+              {/* Owner, 28 Oct: the Danger zone is open on the page itself, last. */}
+              {showRecipeControls && (
+                <CommandPanelVerseLifecycleControl actor={actor} onSurfaceResult={setTerminalResult} inline={phonePage} />
+              )}
             </>
           )}
           {showSetup && (
@@ -1192,7 +1258,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
           )}
           {!showDataSection && grouped.map((group) => (
             <div className="v-command-panel-group" key={group.key} data-group={group.key}>
-              <div className="v-command-panel-group-label">{group.label}</div>
+              {/* On a phone page a single group is the page itself: its name is the subtitle. */}
+              {(!phonePage || query || grouped.length > 1) && <div className="v-command-panel-group-label">{group.label}</div>}
               {group.items.map((cmd) => {
                 const flatIdx    = flat.indexOf(cmd);
                 const isActive   = flatIdx === activeIndex;
@@ -1244,7 +1311,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                           {sourceTag}
                         </span>
                       )}
-                      <span className="v-command-panel-item-label">{cmd.label}</span>
+                      <span className="v-command-panel-item-label">{phonePage && isVerseReport(cmd) ? "Report this Verse" : cmd.label}</span>
                       {cmd.badge != null && (
                         <span className="v-command-panel-item-badge" aria-hidden="true">
                           {cmd.badge}
@@ -1263,12 +1330,12 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
                         )}
                       </span>
                     </span>
-                    {(cmd.description || cmd.disabledReason) && (
+                    {(cmd.description || cmd.disabledReason || (phonePage && isVerseReport(cmd))) && (
                       <span
                         id={describedBy}
                         className="v-command-panel-item-reason"
                       >
-                        {cmd.disabledReason || cmd.description}
+                        {cmd.disabledReason || cmd.description || "Flag this shared space for review."}
                       </span>
                     )}
                   </button>
@@ -1296,6 +1363,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
     <CommandLeaveSheet open={leavePage} onKeepEditing={() => { leaveAction.current = null; setLeavePage(false); }} onDiscard={() => {
       const proceed = leaveAction.current; leaveAction.current = null; editedRef.current = false; setLeavePage(false); proceed?.();
     }} />
+    </CommandPanelPageContext.Provider>
     </CommandPageGuard.Provider>
   );
 }

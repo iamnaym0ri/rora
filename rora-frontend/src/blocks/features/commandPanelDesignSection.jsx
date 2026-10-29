@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ImagePlus,
+  Images,
   LoaderCircle,
   Move,
   Palette,
@@ -359,11 +360,11 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
   return (
     <div className="v-command-panel-design" data-role="command-panel-native-design" data-cp-owned-dirty="true">
       <CommandLeaveSheet open={leave} onKeepEditing={() => setLeave(false)} onDiscard={discard} />
-      <CommandTaskPage title={activeSlot ? VISUAL_SLOTS.find(slot => slot.key === activeSlot).label : 'Appearance'} onBack={activeSlot ? back : undefined}>
+      <CommandTaskPage verseScoped={!activeSlot} title={activeSlot ? VISUAL_SLOTS.find(slot => slot.key === activeSlot).label : 'Design'} onBack={activeSlot ? back : undefined}>
       {readError && <div className="v-command-panel-design-notice" data-tone="error" role="status">
         <span>{readError}</span><button type="button" disabled={loading || !!savingSlot} onClick={() => { void loadVisuals(); }}>{loading ? 'Loading…' : 'Retry'}</button>
       </div>}
-      {!activeSlot && <CommandTaskGroup title="Verse images">{VISUAL_SLOTS.map(slot => <CommandTaskRow key={slot.key} label={slot.label} value={loading ? 'Loading…' : readError ? 'Unavailable' : pendingLabel(pendingSlots[slot.key]) || (current[slot.key]?.url ? 'Set' : 'Not set')} description={slot.description} disabled={loading || !!readError} onOpen={() => { setNotice(null); setActiveSlot(slot.key); }} />)}</CommandTaskGroup>}
+      {!activeSlot && <CommandTaskGroup title="Verse images" icon={Images}>{VISUAL_SLOTS.map(slot => <CommandTaskRow key={slot.key} label={slot.label} value={loading ? 'Loading…' : readError ? 'Unavailable' : pendingLabel(pendingSlots[slot.key]) || (current[slot.key]?.url ? 'Set' : 'Not set')} description={slot.description} disabled={loading || !!readError} onOpen={() => { setNotice(null); setActiveSlot(slot.key); }} />)}</CommandTaskGroup>}
       {operation.pending && <div role="status"><p>An image change is unconfirmed.</p><button disabled={!!savingSlot} onClick={checkPending}>Check image update</button></div>}
       {activeSlot && <header className="v-command-panel-design-intro">
         <span className="v-command-panel-design-intro-icon" aria-hidden="true"><Palette size={18} /></span>

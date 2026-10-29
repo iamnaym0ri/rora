@@ -1,11 +1,21 @@
 import { CommandTaskPage, CommandTaskGroup, CommandTaskRow } from "../../commands/pages/CommandTaskPage.jsx";
 import { usesObservedSetupCompletion } from "../../commands/providers/recipeProviderRegistry.js";
 import { useMemo } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, DoorOpen, Flag, IdCard, KeyRound, PenLine, Settings2 } from "lucide-react";
 import { createControlRecovery } from "../../commands/controlRecovery.js";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
 import { CommandPanelControlSurface } from "./commandPanelControlSurface.jsx";
+
+// Each declared group carries an icon beside its title on the phone, as the
+// Overview groups do (owner, 28 Oct). Keys come from the recipe manifest.
+function controlIcon(key = "") {
+  if (key === "publishing") return PenLine;
+  if (key === "access") return KeyRound;
+  if (key === "reporting") return Flag;
+  if (key === "identity" || key.endsWith("-identity")) return IdCard;
+  return Settings2;
+}
 
 function CommandButton({ command, onRunCommand }) {
   if (!command) return null;
@@ -76,8 +86,16 @@ export function CommandPanelRecipeControlsSection({
     </CommandTaskPage>;
     const roomControl = sectionControls.find(control => control.key === 'rooms');
     const rooms = Array.isArray(verseRooms) ? verseRooms : [];
-    return <CommandTaskPage title={roomControl ? 'Rooms and channels' : 'Settings'}>
-      {roomControl && <CommandTaskGroup title="Your rooms">{rooms.map(room => <section key={room.id}>
+    // An empty "Settings" block under another page's content reads as broken
+    // (owner, 27 Oct): with nothing to list, it is not drawn at all.
+    const listed = sectionControls.some(control => control.commandIds.some(id => commandById.has(id)
+      && (!roomControl || !['owner:edit-room', 'owner:edit-channel'].includes(id))));
+    if (!roomControl && !listed) return null;
+    // On Content and identity this page is the section itself, titled with the
+    // Verse's name; elsewhere it is that section's Settings block.
+    const ownSection = section === 'recipe';
+    return <CommandTaskPage verseScoped={ownSection} title={ownSection ? 'Content and identity' : roomControl ? 'Rooms and channels' : 'Settings'} data-role={ownSection ? 'command-panel-content-identity' : 'command-panel-section-controls'}>
+      {roomControl && <CommandTaskGroup title="Your rooms" icon={DoorOpen}>{rooms.map(room => <section key={room.id}>
         <CommandTaskRow label={room.name} description={room.topic || 'Room settings'}
           disabled={!commandById.get('owner:edit-room')?.enabled}
           onOpen={() => onOpenControl?.('owner:edit-room', { room })} />
@@ -85,7 +103,7 @@ export function CommandPanelRecipeControlsSection({
           disabled={!commandById.get('owner:edit-channel')?.enabled}
           onOpen={() => onOpenControl?.('owner:edit-channel', { channel, channelId: channel.id, chatroomSlug: room.name })} />)}
       </section>)}{!rooms.length && <p>No rooms are available. Create a room to start.</p>}</CommandTaskGroup>}
-      {sectionControls.map(control => <CommandTaskGroup key={control.key} title={control.label}>
+      {sectionControls.map(control => <CommandTaskGroup key={control.key} title={control.label} icon={controlIcon(control.key)}>
         {control.commandIds.filter(id => commandById.has(id) && (!roomControl || !['owner:edit-room', 'owner:edit-channel'].includes(id))).map(id => {
           const row = commandById.get(id);
           const embedded = control.surfaces?.some(surface => surface.commandId === id);

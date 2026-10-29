@@ -207,3 +207,44 @@ Report: android/cp-increment1-round.md; receipt: android/cp-increment1-round-evi
 ## Command Panel S2-16 DESIGN GATE successor (26 Oct 2026)
 
 Product b16802ddcc166d87b9437ee0cd01766fa0a7ca68 on server55927c6a, base715df451. RC-REC-01 final-author attribution and CP02-IOS-02 review composition corrected. 130/130 focused; freeze9603/9603. Ordinary APK962dbcacbe1a902fdbc46dba60d7d52a24356f79f852f3dedca402a902e11153 installed in place08:06Z. Account30/session/push/localStorage/journal exact; zero drafts/actions; normalXSRF rotation. Native first-focus200,edge/dirtyBack,recovery/noresend,namedreceipt,reportcontext and ordinarysinglefocusring proof. Owner acceptance:none; independent delta review/designgatepending. Report android/cp-inc1-s2-16.md; receipt android/cp-inc1-s2-16-evidence/android-install-receipt.json.
+
+## Command Panel UX round 1: the member view (27 Oct 2026, realtime, laptop)
+
+Branch `android/verse-b6-s2-ux` from `5a7e2c87` (the R2 client). The laptop session is the temporary client writer (directive #157); the iPhone gets this through the relay at the end of the track.
+
+**Ask (owner, caser as the example, global).** Header reads Command Panel/{section}; each page's own subtitle moves to the top with the Verse's name ("{Verse} Resources", "{Verse} Overview", "{Verse} Members", "{Verse} About Page"); no visible Back inside pages (swipe back); the People refresh animates and confirms. Resources: the three filters become one circular filter button inside the search field opening a Verse-coloured overlay (button and chosen filter lit); "Shared resources available in this Verse" becomes a subtitle with a circular info button opening a centred overlay; a resource's page starts with its own title. People: member pictures in the list; a member's page has picture and name side by side, the role in grey, the bio below, a "Member actions" group with Report member, and no Settings block (nor on the People page). About: only the Verse and Your access (no Verse profile); the Report section gains Report this Verse.
+
+**Change.**
+- Header: `Command Panel` on the index, `Command Panel/{section}` inside (19px, 16px and two lines for long names).
+- Subtitles: task pages take `verseScoped` (CommandTaskPage prefixes the Verse's name); pages without one use the section headline as "{Verse} {page}" in the page-title type; the headline hides when the page begins with its own title. Visible task-page Back hidden on the phone (native Back and the edge swipe unchanged; every such page registers `useCommandPageBack`).
+- `CommandRefreshButton`: the icon turns (at least 650 ms) and a confirmation says "Members refreshed".
+- Found and fixed: Rora's confirmation pill (z 12000) sat under Verse overlays (z 99999), so no confirmation raised inside the phone Command Panel was ever visible; lifted only while a Verse overlay is open (Main's layering unchanged).
+- Resources: filter pills in a Verse-coloured sheet (Type, Visibility, Status; Clear filters); the info notes in a centred overlay; the read-only line is a subtitle with its 44px circular info button beside it.
+- People: 48px pictures in rows, 56px on a member's page; a picture that fails to load falls back to the default avatar (the members route returns a stale legacy storage path for some members: a server item); your own row uses your Verse profile picture. The empty "Settings" block is not drawn, and section controls hide while a member's page is open.
+- About: Verse identity + Your access only. Report: a recipe's verse-report command (Showcase "Report this wall", Reader "Report this archive", Hub "Report this verse") reads "Report this Verse" with "Flag this shared space for review."; a single group drops its label; the recipe source letter is hidden on the phone.
+
+**Checks.** Freeze 9813/9813 unchanged (no regeneration: the new logic sits outside the frozen destination bodies' imported calls); lint clean. On the A16 (account 30): caser and HANGOUT member panels, every page's header/subtitle/back read back; resource page, member page, filter sheet (choice lit, button lit while a filter is on, cleared), info overlay centred, refresh turn + "Members refreshed" pill captured; headline x = card x (18).
+
+**APK.** `s2-ux1e.apk` sha256 `8ddcf534b1d1be11258189e48d4a7ecc70db463da2707b37df987d4ed4ae4ef8`, in place; account 30, 4 drafts, journal `54b653cb…` exact.
+
+## Command Panel UX round 2: owner and member views (27 Oct 2026, realtime, laptop)
+
+On `android/verse-b6-s2-ux` after round 1 (`e73137ef`). The owner's 23-item list (BroadR owner; HANGOUT and caser member) is done except Moderation (owner: no change). Two items are implemented but not exercised because the test Verses have no data for them: the member list's 5-row cap and the resource row chevron.
+
+**Change.**
+- Member "Report" is now "Settings": Channel access, Pinned, Report, and Leave last as a plain row.
+- Panel sheets (report, request, pinned) wear the panel and fill the screen. Cancel, ×, Close and native Back return to the page that opened them, every time.
+- Channel pickers on request access and channel reports.
+- Owner pages carry section and group icons.
+- Refresh opposite the title on Overview, Insights and Health. The History window uses a filter pill.
+- Charts on one scale over the drawn fields, with green and red bars, deltas, Year metadata and 10/23 dates.
+- Resources "+ Add" overlay.
+- Inline Danger zone ("Archive BroadR").
+- Members by power, with Roles on its own page.
+- Design aligned with the other pages.
+
+**Checks.** Freeze 9813/9813 unchanged; lint shows no errors. Resource, reporting and pack contracts pass. One pre-existing copy mismatch remains in `verseResources.contract.mjs`, from 67587ac92. The A16 walk covered every listed page.
+
+**APK.** `s2-ux2k.apk` sha256 `484a9794d83692c09a51b3efd60b481fa670724b335522f977d18553f2f52aaf`, in place; account 30, 4 drafts, journal `54b653cb…` exact.
+
+Report: android/cp-ux-round2.md; receipt: android/cp-ux-round2-evidence/android-install-receipt.json.

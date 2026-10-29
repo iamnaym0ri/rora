@@ -9,6 +9,7 @@ import useCommandRead from './useCommandRead.js';
 import useCommandOperation from './useCommandOperation.js';
 import { useCommandPageBack } from './commandPageGuard.js';
 import CommandLeaveSheet from './CommandLeaveSheet.jsx';
+import { Plus, ShieldCheck } from 'lucide-react';
 import { CommandTaskPage, CommandTaskGroup, CommandTaskRow, CommandTaskState } from './CommandTaskPage.jsx';
 
 export default function CommandRolesPage({ verseId, onBack, onChanged }) {
@@ -18,6 +19,12 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
   const [draft, setDraft, savedDraft] = useDurableDraft(`verse:${verseId}:role-editor`, null);
   const op = useCommandOperation(`verse:${verseId}:roles`);
   const flight = useRef(false);
+  const pageRef = useRef(null);
+  // Creating or editing a role is its own page (owner, 28 Oct): it starts at the top.
+  useEffect(() => {
+    const scroller = pageRef.current?.closest('.v-command-panel-body, .v-command-panel-content');
+    if (scroller) scroller.scrollTop = 0;
+  }, [editing, removing]);
   const outcomeRef = useRef(null);
   useEffect(() => {
     if (!notice || busy) return;
@@ -100,7 +107,7 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
   const start = role => { setNotice(''); setEditing(role?.id || ''); setDraft({ ...(role || { id: `role_${crypto.randomUUID().replaceAll('-', '').slice(0,20)}`, label: '', capabilities: [], isNew: true }), expectedRolesRevision: read.data.rolesRevision }); };
   const options = roleCapabilityOptions(read.data);
   const groups = [...new Set(options.map(option => rolePermissionGroup(option.key)))];
-  return <CommandTaskPage title={removing ? 'Remove role?' : editing != null ? (draft?.isNew ? 'New role' : original?.label || 'Edit role') : 'Roles'} onBack={back}
+  return <CommandTaskPage ref={pageRef} data-member-open="true" data-role="command-panel-roles" title={removing ? 'Remove role?' : editing != null ? (draft?.isNew ? 'New role' : original?.label || 'Edit role') : 'Roles'} onBack={back}
     description={editing == null ? 'Choose a role to change what its members can do.' : undefined}>
     {read.state !== 'ready' && <CommandTaskState state={read.state} title={read.state === 'loading' ? 'Loading roles…' : 'Roles couldn’t be loaded.'} onRetry={read.load} />}
     {notice && (editing == null || read.state !== 'ready') && <p ref={outcomeRef} role="status">{notice}</p>}{savedDraft.notice && <p role="status">{savedDraft.notice}</p>}
@@ -112,9 +119,13 @@ export default function CommandRolesPage({ verseId, onBack, onChanged }) {
         if (!draft.expectedRolesRevision) setDraft({ ...draft, expectedRolesRevision: read.data.rolesRevision });
         setEditing(draft.isNew ? '' : draft.id);
       }} /><CommandTaskRow label="Discard saved draft" disabled={!!op.pending} onOpen={closeEditor} /></>}
-      <CommandTaskGroup>{roles.map(role => <CommandTaskRow key={role.id} label={role.label} value={role.holderCount == null ? 'Member count unavailable' : `${role.holderCount} members`} disabled={!!draft} onOpen={() => start(role)} />)}</CommandTaskGroup>
-      {!roles.length && <p>No custom roles yet. Create one, then assign it from a member’s page.</p>}
-      <button disabled={!!draft || !!op.pending || roles.length >= (read.data.limit || 8)} onClick={() => start(null)}>Create role</button>
+      {roles.length > 0 && <CommandTaskGroup>{roles.map(role => <CommandTaskRow key={role.id} label={role.label} value={role.holderCount == null ? 'Member count unavailable' : `${role.holderCount} members`} disabled={!!draft} onOpen={() => start(role)} />)}</CommandTaskGroup>}
+      {!roles.length && <div className="cp-empty-state" data-role="roles-empty">
+        <ShieldCheck size={28} aria-hidden="true" />
+        <strong>No custom roles yet</strong>
+        <p>Create a role, choose what it may do, then give it to members from their page.</p>
+      </div>}
+      <button type="button" className="v-command-panel-control-submit cp-primary-wide" disabled={!!draft || !!op.pending || roles.length >= (read.data.limit || 8)} onClick={() => start(null)}><Plus size={18} aria-hidden="true" />Create role</button>
     </>}
     {read.state === 'ready' && editing != null && draft && (removing ? <>
       <p>{original?.holderCount == null ? 'The member count is unavailable.' : `${original.holderCount} members hold this role.`} They keep their membership and lose the permissions this role grants.</p>

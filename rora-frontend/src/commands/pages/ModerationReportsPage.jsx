@@ -168,7 +168,7 @@ export default function ModerationReportsPage({ actor, initialPage = 'reports', 
   };
   if (!allowed) return null;
   const rows = queue.data?.rows || [];
-  return <CommandTaskPage title={selected ? 'Report details' : page === 'restricted' ? 'Restricted channels' : 'Reports'} onBack={selected ? () => { setSelected(null); setNotice(''); } : null}><section className="ch-tasks" data-role="channel-moderation-page" aria-label="Moderation">
+  return <CommandTaskPage verseScoped={!selected && page !== 'restricted'} title={selected ? 'Report details' : page === 'restricted' ? 'Restricted channels' : 'Moderation'} onBack={selected ? () => { setSelected(null); setNotice(''); } : null}><section className="ch-tasks" data-role="channel-moderation-page" aria-label="Moderation">
     <div inert={confirm ? true : undefined} aria-hidden={confirm ? true : undefined}>
       {!selected && allowRestricted && <nav className="ch-task-nav" aria-label="Moderation pages">
         <button type="button" disabled={busy} aria-current={page === 'reports' ? 'page' : undefined} onClick={() => changePage('reports')}>Reports</button>

@@ -10,10 +10,20 @@
 .cp-choice-sheet .main-mobile-icon-btn { display: grid; place-items: center; border: 1px solid var(--cmd-line); background: transparent; color: inherit; min-width: 44px; min-height: 44px; border-radius: 50%; }
 .cp-choice-sheet .main-mobile-sheet-body { overflow: auto; overscroll-behavior: contain; min-height: 0; }
 .cp-choice-options { display: grid; }
-.cp-choice-options button { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 52px; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--cmd-line); border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; }
+.cp-choice-options button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 52px; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--cmd-line); border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; }
 .cp-choice-options button[aria-pressed=true] { font-weight: 650; }
 .cp-choice button:focus-visible { outline: 2px solid var(--cmd-body-color); outline-offset: 2px; }
 .cp-leave-actions { display: grid; gap: 12px; padding-block: 12px 4px; }
 .cp-leave-actions button { min-height: 44px; padding: 12px 16px; border: 1px solid var(--cmd-line); border-radius: 12px; background: transparent; color: inherit; font: inherit; }
 .cp-leave-actions .cp-leave-primary { background: var(--cmd-body-color); color: var(--cmd-panel); border-color: var(--cmd-body-color); font-weight: 650; }
 @media (prefers-reduced-motion: reduce) { .cp-choice .cp-choice-sheet { transition: none; } }
+
+/* A centred overlay for short information (owner, 27 Oct). */
+.cp-choice .main-mobile-sheet-layer.is-center { align-items: center; justify-content: center; padding: 24px 16px; }
+.cp-choice .cp-choice-sheet.is-center { width: min(100%, 480px); max-height: 80dvh; border-radius: 20px; padding: 4px 20px 24px; animation: cp-center-in .2s ease-out; }
+.cp-choice .cp-choice-sheet.is-center .main-mobile-sheet-handle { display: none; }
+.cp-choice .cp-choice-sheet.is-center .main-mobile-sheet-header { padding-top: 16px; }
+.cp-choice .cp-choice-sheet.is-center.is-closing { transform: none !important; opacity: 0; transition: opacity .18s ease-out; }
+@keyframes cp-center-in { from { opacity: 0; transform: scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .cp-choice .cp-choice-sheet.is-center { animation: none; } }
+.cp-choice-trigger .cp-choice-trigger-icon { flex: none; color: var(--rd-brass, var(--cmd-meta-color, currentColor)); }
