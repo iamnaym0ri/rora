@@ -25,17 +25,21 @@
     "id": "PS-SAFE-API-002",
     "workstream": "D",
     "surface": "api",
-    "title": "Vision SafeSearch (pipeline-L2 / D2-L1) enqueue failure is swallowed: an upload whose job could not be queued goes unscanned (fail-open)",
+    "title": "Vision SafeSearch (pipeline-L2 / D2-L1) API-side enqueue failure is swallowed: a gate-held post, Verse post or Showcase work whose job could not be queued stays held with no job and no automated re-enqueue (a stranded hold, not a visibility bypass)",
     "criterion": "Apple App Review Guidelines 1.2 filter (28 Oct 2026); PLATFORM-SWEEP Part 2 §6 D2-L1",
-    "severity": "P1",
+    "severity": "P2",
     "evidence": [
-      "backend-logic/moderationArch/moderation/asyncMediaReview.js:31-34 @ 76f721a6 (comment: 'Enqueue failures are swallowed deliberately')",
-      "backend-logic/moderationArch/moderation/asyncMediaReview.js:89-94 @ 76f721a6 (catch logs 'this image goes unscanned')"
+      "backend-logic/moderationArch/moderation/asyncMediaReview.js:31-34, 89-94 @ 76f721a6: the enqueue error is caught and logged ('this image goes unscanned'); moderationHooks.js:48-56 calls it un-awaited in a finally",
+      "Visibility gates (source @ 76f721a6): posts (mainContentService.js:212, feedService.js:96), Verse posts (verseService.js:14059) and Showcase works (showcaseRuntimeService.js:1252) call screenForPublication, which returns HELD/uncertain_result whenever media is present (publicationGate.js:326-436); the insert trigger rora_post_publication_hold_v1 (TRACK_B_2026-09-23_publication_gate.sql) writes soft_hidden + pending_review in the same transaction. A failed enqueue therefore leaves the item HELD, not published",
+      "Admission subjects (DMs, Look Into, Channel Hub, profile/group/anonymous-card/board/visual slots, Resources) get their job from the database trigger media_safety_admission_job_v1 (MEDIA_SAFETY_2026-10-06_04_admission_holds.sql:411-436, trigger at :720) in the same transaction as the hold, so the API enqueue is irrelevant there; Resources answer 503 MEDIA_ADMISSION_UNAVAILABLE and stay pending (verseResourceService.js)",
+      "Recovery (mediaReviewRecovery.js @ 76f721a6) only dispatches EXISTING pending/stale jobs; nothing re-creates a missing job",
+      "live read-only 29 Oct (evidence/catalog/d2-media-gates.mjs): moderation_media_jobs failed 0; gate-held subjects with media and no job: 0; all 9 publicationGate blocks on subject state are enforce/held",
+      "Residual lever (source @ 76f721a6): publicationGate.js:83-87 + 466-476: RORA_PUBLICATION_GATE=observe writes hold:false and publishes held content. Live value UNKNOWN (names only); the 9 live gate blocks are all enforce"
     ],
-    "proof": "source",
+    "proof": "source + live (read-only counts)",
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "On enqueue failure keep the subject under its publication/admission hold and retry through a durable outbox; never publish media whose L2 job does not exist. Owner triage (coordinator note §4).",
+    "proposed_fix": "Re-create a missing job from the held subject (outbox or a recovery sweep over gate holds with no job), or move post jobs to a database trigger like the admission lane; refuse RORA_PUBLICATION_GATE=observe in production. Part 3 §4 asked that this be recorded; the owner triages it.",
     "owner_decision_needed": true
   },
   {
@@ -172,39 +176,42 @@
     "id": "PS-SAFE-API-010",
     "workstream": "D",
     "surface": "api",
-    "title": "D2-L1 nudity classifier exists but is asynchronous (Vision SafeSearch via moderation_media_jobs), and media it blocks remains viewable by moderators through the audited byte route",
+    "title": "D2-L1 nudity classifier (Vision SafeSearch) holds every image surface before publication, but asynchronously, and media it quarantines stays viewable by moderators through the audited byte route (brief L1: 'never shown to anyone, including moderators')",
     "criterion": "Apple App Review Guidelines 1.2 (28 Oct 2026); PLATFORM-SWEEP Part 2 §6 D2-L1 ('never shown to anyone, including moderators')",
     "severity": "P1",
     "evidence": [
       "live policy v1.1.0 (activated 26 Sep): classifiers.mediaScanning=true (evidence/catalog/a-anon-policies-results.json)",
-      "live counts: moderation_media_jobs done 48, skipped 35; media_admissions released 31, awaiting_review 3 (evidence/catalog/a-grants-rls-results.json)",
-      "backend-logic/moderationArch/privilege/subjectMediaReviewService.js @ 76f721a6: bytes withheld only for restricted child-safety codes; other held media is served to moderators (audited)",
+      "Hold before publication on every image surface (source @ 76f721a6): posts/Verse posts/Showcase via screenForPublication (HELD until a verdict); DMs, Channel Hub, profile and Verse slots, Resources via media_admissions written HELD with a database-created job (see PS-SAFE-API-002). Async processing is therefore not publication before screening",
+      "live read-only 29 Oct (evidence/catalog/d2-media-gates.mjs): jobs done 49, skipped 36, failed 0. Skip reasons, all system codes: covered_by_admission 31 (the API-lane duplicate of an admission subject, whose admission job scans it), already_decided 2, human_decision_preserved 1, source_unavailable 1 (post), attachment_obsolete 1 (verse_profile)",
+      "backend-logic/moderationArch/privilege/subjectMediaReviewService.js @ 76f721a6: bytes withheld only for restricted child-safety codes; other quarantined media is served to moderators (audited)",
       "embed-worker/safety_providers.py: SAFE_SEARCH_DETECTION on a bounded rendition"
     ],
-    "proof": "live (counts, policy flags) + source",
+    "proof": "live (read-only counts, policy flags) + source",
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Owner decision: keep human review of nudity holds (moderators see them) or follow Part 2 L1 (block without display). Also see PS-SAFE-API-002 (enqueue fail-open). The 35 skipped jobs need a reason breakdown (next chunk).",
+    "proposed_fix": "Owner decision (the only open part): keep human review of quarantined nudity (moderators see it) or follow the brief's L1 (block without display, metadata only). Not P0: no image surface publishes before the classifier verdict; the stranded-hold path is PS-SAFE-API-002.",
     "owner_decision_needed": true
   },
   {
     "id": "PS-SAFE-API-011",
     "workstream": "D",
     "surface": "api",
-    "title": "D2-L2 text filter exists in part: the live policy holds content matching 15 baseline terms traced to the published terms; per-surface coverage (posts, comments, bios, Verse text, DMs) not yet verified",
+    "title": "D2-L2 text filter covers only posts and Showcase works: on DMs, comments, bios, Verse chat and Verse identity text a baseline-term hit is published (flagged, still visible)",
     "criterion": "Apple App Review Guidelines 1.2 (28 Oct 2026); PLATFORM-SWEEP Part 2 §6 D2-L2",
-    "severity": "P1",
+    "severity": "P0",
     "evidence": [
-      "evidence/catalog/a-session-text-results.json: active policy 1.1.0 textBlocklist 15, autoRemovePatterns 0; classifiers.textPatternMatching=true",
-      "backend-logic/moderationArch/moderation/policyBaseline.js @ 76f721a6 (hold before publication, rules traced to terms clauses)",
-      "backend-logic/moderationArch/moderation/publicationGate.js:305 @ 76f721a6"
+      "live read-only 29 Oct (evidence/catalog/d2-text-policy.mjs): active policy 1.1.0 textBlocklist 15 entries, all plain strings; autoQuarantine confidence 0.9, autoFlag 0.6; autoRemovePatterns 0; classifiers.textPatternMatching=true",
+      "Posts, Verse posts, Showcase works (source @ 76f721a6): screenForPublication step 2 (publicationGate.js:304-320) HOLDS a hit before publication (awaiting_human_review)",
+      "DMs (moderateMainDm, moderateVerseDm), comments (moderateComment, moderateSharedContent), Verse chat (moderateVerseChatMessage), profile bios (moderateUserProfile, moderateVerseProfile) and Verse identity fields (moderateVerseIdentityField) (moderationHooks.js @ 76f721a6) are decided AFTER the write by decisionService.evaluate: a string entry scores 0.7 (decisionService.js:316), below quarantine 0.9 and above flag 0.6, so the result is flagged + visible (decisionService.js:84-93); readFilter.js:167-173 hides only removed/quarantined/pending_review/soft_hidden",
+      "isolated proof (evidence/d2/text-filter-boundary.test.mjs, 3/3 pass, baseline policy shape, no database): the same benign baseline phrase is HELD by the publication gate and left VISIBLE (flagged) by the write-time decision",
+      "The term set has no slurs (policyBaseline.js: operator terms file RORA_MODERATION_TERMS_FILE; live value UNKNOWN, names only), so 'slurs blocked' (brief L2) is not met on any surface"
     ],
-    "proof": "live (counts) + source",
+    "proof": "live (read-only counts) + source + isolated test",
     "status": "open",
     "supersedes": [
       "R-015"
     ],
-    "proposed_fix": "Next chunk: map every text surface to the gate; Phase 3 extends coverage and severity rules (slurs/threats block, borderline hold). R-015 ('no text filter') is superseded by this partial state.",
+    "proposed_fix": "Phase 3: screen text before delivery on every text surface (the gate's text step, or hold a write-time blocklist hit as pending_review regardless of score), add the severity rules (slurs/threats block, borderline hold) and an operator term set. P0 under the brief (Part 2 §6 D2-L2, Apple 1.2): the required filter does not stop publication on most text surfaces. R-015 is superseded by this state.",
     "owner_decision_needed": false
   },
   {
@@ -272,7 +279,8 @@
     "evidence": [
       "backend-logic/server.js:136-143 @ 76f721a6 (hardcoded origins)",
       "live passive check 28 Oct: both origins receive access-control-allow-origin + allow-credentials true; https://evil.example and null receive none",
-      "backend-logic/server.js:243 sameSite none in production"
+      "backend-logic/server.js:243 sameSite none in production",
+      "CSRF interaction (source @ 76f721a6): GET /rora/main/csrf (server.js:495-498) returns the double-submit token in the JSON body, and CORS lets the two dev origins read credentialed responses, so a page on either origin can fetch the token and make authenticated mutations. The double-submit check itself holds (evidence/a/csrf-boundary.test.mjs, 11/11)"
     ],
     "proof": "live (passive) + source",
     "status": "open",
@@ -440,7 +448,7 @@
     "supersedes": [
       "GAP 10"
     ],
-    "proposed_fix": "Pick one major; Railway runtime: UNKNOWN (owner supplies, or a read-only build-log check in the next chunk)",
+    "proposed_fix": "Pick one major; Railway runtime: UNKNOWN (owner supplies)",
     "owner_decision_needed": false
   },
   {
@@ -482,17 +490,19 @@
     "id": "PS-SEC-DEP-027",
     "workstream": "A",
     "surface": "infra",
-    "title": "embed-worker requirements are unpinned (fastapi, uvicorn, psycopg, requests, pillow, torch, open_clip_torch, ...); pip-audit was not run",
+    "title": "Dependency coverage outside the three audited lockfiles: embed-worker requirements are unpinned and pip-audit could not run (check_go denied the install); aestheticBuilder has 1 moderate advisory",
     "criterion": "OWASP ASVS 5.0.0 L2 V15.2",
     "severity": "P2",
     "evidence": [
-      "embed-worker/requirements.txt @ 76f721a6 (no versions)",
-      "pip-audit not installed on rora-Server; installing needs a check_go install step"
+      "embed-worker/requirements.txt @ 76f721a6 (no versions): the deployed versions are not recorded anywhere in the repo, so no audit could state what production runs",
+      "check_go 'pip-audit-install' (29 Oct, exec server-mvt07fuw-grdeg): go=false, 'not in task server-address-crosscheck.allowed_side_effects []'; pip_audit is not installed on rora-Server",
+      "npm audit --omit=dev, 29 Oct: aestheticBuilder (a Railway service per infra/standby/runtime-failover-manifest.yaml) 1 moderate (fast-copy GHSA-jggr-w7fw-pc2j via pino-pretty, fix available), evidence/npm-audit-aestheticBuilder.json; root package-lock 0 (evidence/npm-audit-root.json; orchestration scripts and postponed 3D-avatar libraries, not a deployed surface)",
+      "Out of scope by the brief: rora-landing, rora-waitlist; docs/** baseline lockfiles are archived copies"
     ],
-    "proof": "source",
+    "proof": "source + local audit + gate record",
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Pin with hashes (pip-compile); run pip-audit in CI",
+    "proposed_fix": "Pin embed-worker with hashes (pip-compile) and run pip-audit in CI (needs an install step a relay task allows, or the owner's session); update pino-pretty in aestheticBuilder",
     "owner_decision_needed": false
   },
   {
@@ -1086,5 +1096,23 @@
     ],
     "proposed_fix": "Owner calendars the expiry and renews the reviews or replaces the images with rights-cleared assets before 10 Sep 2027.",
     "owner_decision_needed": true
+  },
+  {
+    "id": "PS-LEGAL-API-060",
+    "workstream": "D",
+    "surface": "legal",
+    "title": "Data export is operator-only: no self-service copy of a user's data; privacy requests go through the contact mailbox and the legal case workflow",
+    "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 2 §6 D8 (data export: record as an owner-accepted P2); US state privacy rights to a copy (thresholds not met yet, per the brief)",
+    "severity": "P2",
+    "evidence": [
+      "Privacy r6 §p11 (shared/legal/catalog.json, privacy:2026-09-09.r6): requests by email to rora-contact@rorasocial.com; 'An in-product export is a convenience'",
+      "source @ 76f721a6: shared/legalCaseWorkflow.js (intake, rights deadline, closure) handles requests; no self-service export or automated access-copy route found (search for access-copy/export/subject-access terms in backend-logic and the portal source)",
+      "Acceptance: the batch brief Part 2 §6 D8, registered by the owner, directs this be recorded as an owner-accepted P2 for the launch markets; no further approval is claimed"
+    ],
+    "proof": "source",
+    "status": "accepted-risk",
+    "supersedes": [],
+    "proposed_fix": "Post-launch: a self-service export of the account's own data (the brief's named remedy)",
+    "owner_decision_needed": false
   }
 ]

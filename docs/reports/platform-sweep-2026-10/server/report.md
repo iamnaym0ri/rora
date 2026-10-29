@@ -2,7 +2,7 @@
 
 Role: server (Claude Code, rora-Server). Branch `server/platform-sweep`, base `76f721a63c5261de555501afd6469f12a494b2bb`. That is the live API: `/health` `deployedSha` read at 22:54Z and 23:26Z on 28 Oct, equal to the coordinator's named commit.
 
-The register is `findings.json` (Part 2 §4 format; IDs PS-…-001 to 399). It holds 55 findings: 4 P0, 15 P1, 21 P2, 15 P3. Every finding names its proof label: source, live read-only, local scan, portal (read-only views), or disposable DB.
+The register is `findings.json` (Part 2 §4 format; IDs PS-…-001 to 399). It holds **60 findings: 5 P0, 13 P1, 26 P2, 16 P3** (totals in §9, revised after the iMac cross-check in §11). Every finding names its proof label: source, live read-only, local scan, isolated test, portal, or disposable DB.
 
 CHILD-SAFETY-L1 (Part 3) has its own report, `child-safety-l1.md`.
 
@@ -50,12 +50,12 @@ CHILD-SAFETY-L1 (Part 3) has its own report, `child-safety-l1.md`.
 
 | Layer | Exists today (live `76f721a6`) | Gap | Finding |
 |---|---|---|---|
-| L1 nudity classifier | Vision SafeSearch, asynchronous via `moderation_media_jobs` and the embed worker; `mediaScanning` on in live policy 1.1.0; DMs and slots admitted under a database hold (`media_admissions`: 31 released, 3 awaiting review) | Not synchronous; held media is visible to moderators through the audited byte route; the enqueue failure is swallowed | PS-SAFE-API-010, PS-SAFE-API-002 |
-| L2 text filter | Live policy holds content matching 15 baseline terms (traced to the published terms), before publication; `autoRemovePatterns` 0 | Per-surface coverage unverified; no severity tiers | PS-SAFE-API-011 (supersedes R-015) |
+| L1 nudity classifier | Vision SafeSearch, asynchronous via `moderation_media_jobs` and the embed worker; `mediaScanning` on in live policy 1.1.0. **Every image surface is held before publication** (§11.2): posts by the publication gate, DMs and slots by a database hold (`media_admissions`: 31 released, 3 awaiting review) | Quarantined media is visible to moderators through the audited byte route (owner decision); a swallowed API enqueue strands a held post (no bypass) | PS-SAFE-API-010 (P1), PS-SAFE-API-002 (P2) |
+| L2 text filter | 15 baseline terms (traced to the published terms) hold posts and Showcase works before publication; `autoRemovePatterns` 0 | **On DMs, comments, bios, Verse chat and identity text a hit is published (flagged, visible)** (§11.2); no slurs, no severity tiers | PS-SAFE-API-011 (**P0**; supersedes R-015) |
 | L3 TAKE IT DOWN | Ordinary reports and blocks only (live: 1 report, reason `spam`) | No form, no 48-hour clock, no hash copy removal, no request record | PS-SAFE-API-012 (P0) |
 | L4 CSAM handling | Cases (2, both `closed_no_escalation`), report-time preservation for posts and comments (0 rows), the manual NCMEC record, byte-removal refusal for preserved objects | NCMEC ESP registration (owner); account-level hold and upload evidence arrive with CHILD-SAFETY-L1 (unreleased) | PS-SAFE-API-013 (P0) |
 | L5 hash matching | Built on the branch (CHILD-SAFETY-L1), not live | Release and owner prerequisites | PS-SAFE-API-001 |
-| L6 published standards | Not yet checked | Next chunk: passive check of `/child-safety`, guidelines and contact URLs | — |
+| L6 published standards | Checked passively in §6.1 | No community-guidelines URL | PS-SAFE-WEB-030 |
 | L7 minor defaults | Under-18 and unknown-age accounts get friends-only profile and DMs and no personalization at settings creation. Live: 1 account in band 16–17, 31 with no stored band | Discovery doesn't exclude minors from adults; defaults are not enforced | PS-SAFE-API-014 |
 
 **Moderators and blocked media:** bytes are withheld at every tier only for the restricted child-safety codes. Other held media (a nudity hold) is shown to moderators through the audited route (`subjectMediaReviewService.js`).
@@ -196,7 +196,7 @@ Commit: this revision of the report. The chunk covers:
 - **Scope held.** The preflight confirmed that reporter and subject owner are both in {28, 30}. The only other open report (6 Oct) was not touched, and it is still the only open report.
 - **The appeal path** exists only as an owner-filed appeal from the app (`POST /moderation/appeal`). The portal can only uphold or overturn one. No appeal existed for either subject, and the server never acts as a user, so the step was not exercised. Exercising it needs one of the phones to file an appeal on its own DM while that DM is hidden.
 - **Residue:** after restore, both state rows keep reason code `spam` while `visible`/`clean`. That is normal restore behaviour; nothing is hidden.
-- **The phones may now unsend DMs 336 and 337.**
+- **The phones may now unsend DMs 336 and 337.** (This proves the server's reversal only; the unsend of each DM is that phone's own ledger item, §9.1.)
 
 ### 6.4 D4–D7
 
@@ -216,7 +216,8 @@ Commit: this revision of the report. The chunk covers:
 - Apple: Sign in with Apple, APNs;
 - Giphy, Resend (email), Cloudflare (cache purge), LiveKit (calls);
 - Project Arachnid (on the branch only);
-- the self-hosted embed worker for AI and embeddings. No LLM provider is called.
+- OpenAI and Anthropic, through their SDKs (`backend-logic/intelligenceArch/adapters/openaiAdapter.mjs`, `anthropicAdapter.mjs`; `openai` and `@anthropic-ai/sdk` in `package.json`) for AI-assisted Verse setup. **Corrected 29 Oct:** an earlier version of this list said no LLM provider is called, because the hostname search missed SDK-held endpoints. Privacy r6 §p8 names both, so policy and code agree;
+- the self-hosted embed worker for embeddings; Spotify (optional connector).
 - Hosting: Railway (API), Vercel (web), the self-hosted data plane.
 
 **The 10 false requirements** (PS-LEGAL-API-041, P0 for the seal):
@@ -244,7 +245,7 @@ The sources:
 - the 11 Sep recon (`mobile-security-recon-2026-09-11/findings.json`, R-001 to R-036);
 - the 12 Sep avoidable-risk audit (`avoidable-risk-repairs-2026-09-12/report.md`, A01 to A10);
 - the 13 Sep protected-data closure (`protected-data-2026-09-13/CLOSURE.md`; its open items are owner actions already carried in D1 and D8);
-- the VERSE-B6S2 carried SR items (`verse-batch6/stage2/final-report-stage2.md` §6);
+- the VERSE-B6S2 carried SR items (`verse-batch6/stage2/server/cp-r2-turn29.md` and `verse-batch6/stage2/server/server-complete-statement.md`; corrected pointer, the earlier `final-report-stage2.md` path does not exist);
 - the brief's GAP list and W-6.
 
 | Old ID | Disposition | PS finding |
@@ -332,15 +333,18 @@ Nothing runs on the `server/*`, `android/*` or `ios/*` branches that releases ar
 
 ## 9. Phase 1 complete: server findings (29 Oct)
 
-**The register:** `findings.json`, **59 findings** (IDs 001–059). Every record follows the Part 2 §4 format, pins its criterion version and labels its proof (source, fixture, disposable DB, installed or live).
+**The register:** `findings.json`, **60 findings** (IDs 001–060), revised after the iMac cross-check #1127 (§11). Every record follows the Part 2 §4 format, pins its criterion version and labels its proof (source, fixture, isolated test, disposable DB, installed or live).
 
 | Status | P0 | P1 | P2 | P3 | Total |
 |---|---|---|---|---|---|
-| open | 4 | 11 | 23 | 10 | 48 |
+| open | 5 | 9 | 24 | 10 | 48 |
 | fixed-unverified | 0 | 4 | 1 | 3 | 8 |
 | verified | 0 | 0 | 0 | 2 | 2 |
 | deferred | 0 | 0 | 0 | 1 | 1 |
-| **all** | **4** | **15** | **24** | **16** | **59** |
+| accepted-risk | 0 | 0 | 1 | 0 | 1 |
+| **all** | **5** | **13** | **26** | **16** | **60** |
+
+Changes in §11: 011 P1 → **P0**; 002 P1 → P2; 060 added (P2, accepted-risk under the brief's D8 direction).
 
 30 findings need an owner decision.
 
@@ -348,15 +352,18 @@ Nothing runs on the `server/*`, `android/*` or `ios/*` branches that releases ar
 - **PS-DEL-API-008:** account deletion never completes. Requests 3 and 4 are stopped at the copy-review gate, and no account has ever been purged. Owner action per request (§1).
 - **PS-SAFE-API-012:** D2-L3 TAKE IT DOWN notice-and-removal does not exist (no form, no 48-hour clock, no copy removal, no record).
 - **PS-SAFE-API-013:** D2-L4 CSAM handling exists only in part: NCMEC ESP registration is absent. L1's manual reporter covers known-content matches once live.
+- **PS-SAFE-API-011:** D2-L2 text filter: on DMs, comments, bios, Verse chat and Verse identity text a baseline-term hit is published (flagged, still visible); only posts and Showcase works are held (§11.2).
 - **PS-LEGAL-API-041:** D8: 10 of 14 legal-release requirements are false.
 
-**P1 (15):** 001 (L1 built, fixed-unverified; the release is parked for the final combined release), 002, 003, 005, 006, 010, 011, 014, 018, 020, 025, 031, 036, 037, 042. Details are in the register.
+**P1 (13):** 001 (L1 built, fixed-unverified; the release is parked for the final combined release), 003, 005, 006, 010, 014, 018, 020, 025, 031, 036, 037, 042. Details are in the register.
 
 **Added by the android cross-check (29 Oct):**
 - 056 (resource link schemes; the server half of android 402);
 - 057 (minimum client version; supersedes R-022);
 - 058 (supersedes R-007);
 - 059 (supersedes R-036, deferred).
+
+**Added by the iMac cross-check (29 Oct):** 060 (operator-only data export, P2 accepted-risk, §11.3).
 
 **Carried IDs (§8.1).** Every open old ID sits under a finding's `supersedes`: R-, A-, GAP, W-6 and SR- items. The exceptions:
 - the recon positives R-030 to R-032, which were never open (closed positives);
@@ -384,9 +391,108 @@ The server performs no phone or account social actions. Its ledger is the portal
 - the two state rows keep reason code `spam`;
 - the audit and moderation-event history is append-only by design.
 
-The phones have since unsent the DMs: 336 by android, with the proof in android `final-findings.md`; 337 is the iMac's.
+This table proves the reversal of the **server's** actions only. It does not prove either message was unsent. Android unsent 336 (android `final-findings.md`); DM 337 is the iMac's, and iMac #1125 shows it still present and the iMac's own cleanup open.
 
 ## 10. Next
 
 1. Phase 2: owner triage of the merged register (the coordinator).
 2. Phase 3 fixes join `server/platform-sweep-r`. The release proposal lists every build that `check_go` refuses (the `priv-portal-dist` rebuild with `npm ci`) as an owner-direct-session step.
+
+## 11. Cross-check revisions (iMac #1127 on `939c6f37`)
+
+The iMac's whole-set cross-check (`imac/crosscheck-server-939c6f37.md` at `d17bf8a2`) asked for three revisions (§3.1 to §3.3) and some cleanup. All of them are below. Nothing here is a product change. The server ledger and the accepted evidence carry.
+
+**Labels:**
+- **C** source at `76f721a6`, which equals live and is unchanged on this branch;
+- **I** isolated test (no database, no network);
+- **D** a read-only production read (`BEGIN TRANSACTION READ ONLY`, checked, rolled back, counts only).
+
+### 11.1 §6 A and portal coverage (PS-1.01, PS-1.05)
+
+| Row | Disposition | Evidence |
+|---|---|---|
+| CSRF, ordinary cookie-authenticated API | **pass**, with one aggravation registered | **C:** `csrfDoubleSubmit` is mounted at `server.js:500`, after the session and before every route `attachRoutes` registers. POST, PUT, PATCH and DELETE need the `XSRF-TOKEN` cookie and the `x-csrf-token` header to be equal (timing-safe).<br>**Exemptions:**<ul><li>`/calls/webhook` (provider, own auth);</li><li>the Google and Discord callbacks (GET, plus OAuth `state`);</li><li>the Apple form_post callback, by exact path (`state` plus `nonce`);</li><li>`/rora/main/csrf` (mints the token);</li><li>`/p/` (the portal's own `csrfCheck`, PS-ADMIN-API-039);</li><li>`/waitlist` (public, no session);</li><li>`/verses/internal/` (one bearer-token route, `verseController.js:365`).</li></ul>The routes mounted before it are `/internal/*` (bearer, mounted before the session) and the media routers (GET only).<br>**I:** `evidence/a/csrf-boundary.test.mjs` 11/11 (missing, absent or mismatched → 403; PUT, PATCH and DELETE enforced; the Apple exemption is exact-path only; Main and Verse mutations are not exempt). `tests/authOAuthContract.mjs` 88/88.<br>**Aggravation:** `/rora/main/csrf` returns the token to any origin CORS allows, so the two production dev origins can make authenticated mutations. This is added to **PS-SEC-API-015** (P2 stands: it needs a page on the victim's own `localhost:5173` or that Tailscale IP) |
+| Input validation beyond the zod count | **pass, representative**: not a per-route proof | **C:** 212 zod parse sites in 101 files (the brief's 135 is an older count). Global `express.json` limit is 2 MB (`server.js:179`).<br>Sampled caps: post text 5,000 (`createContentSchema`), comment 2,000 (`commentMutationSchema`), DM 4,000 (`sendMessageSchema`), username 3–30, appeal statement 2,000.<br>Registered gaps: 056 (resource link scheme) and 032 (legacy `/upload` without a limit) |
+| Rate limits, IDOR sample | carried | §6.2 |
+| Dependencies | **backend, portal and frontend: done** (025, 026; android 408)<br>**aestheticBuilder: done**<br>**root: done, not a deployed surface**<br>**embed-worker: gap** (027)<br>**landing and waitlist: excluded by the brief**<br>**`docs/**` baseline lockfiles: archived copies, excluded** | `npm audit --omit=dev`, 29 Oct:<ul><li>`aestheticBuilder`, a Railway service per `infra/standby/runtime-failover-manifest.yaml`: 1 moderate (`fast-copy` via `pino-pretty`);</li><li>root: 0.</li></ul>**pip-audit:** `check_go pip-audit-install` → `go=false` ("not in task server-address-crosscheck.allowed_side_effects []"). Its requirements are unpinned anyway, so no audit could name what production runs. Recorded in **PS-SEC-DEP-027** |
+| Portal: triage, soft-hide, restore, close, audit trail | **pass, live** | §6.3 (both SWEEP-SOCIAL reports) |
+| Portal: user actions (restrict, ban) | **isolated pass; unverified live** | **Not run live:** restricting or banning account 30 or 28 would sign out or restrict a phone the other roles use, and logout and account disruption are outside the fence.<br>**I:** `tests/privilegeRouteContracts.test.mjs` 73/73 (a restriction requires a stated reason and blocks at the normal auth boundary; a Main ban waits for session revocation) |
+| Portal: appeal | **unverified live** | An appeal is filed only by the content owner from the app. No phone filed one, so the portal's uphold/overturn step had nothing to act on (§6.3). The existing isolated proof `tests/reviewedPostDecisions.pgproof.mjs` (an overturn binds the reviewed snapshot and refuses a stale edit) is cited, **not re-run** this turn: it needs a current-schema clone |
+
+### 11.2 D2: visibility gates per surface, and severity
+
+**Where each surface's image (L1) and text (L2) checks run (C):**
+
+| Surface | Image: Vision (D2-L1) | Text: blocklist (D2-L2) | If the API enqueue fails |
+|---|---|---|---|
+| Main post (`mainContentService.js:212`, legacy `feedService.js:96`) | publication gate: HELD until a verdict | gate step 2: **held** | stays held, no job |
+| Verse post, including Reader works and Atlas entries (`verseService.js:14059`) | the same | **held** | stays held, no job |
+| Showcase work (`showcaseRuntimeService.js:1252`) | the same | **held** | stays held, no job |
+| Main and Verse DMs, Look Into, Channel Hub | `media_admissions` written HELD; the job comes from a database trigger in the same transaction | write-time decision: **published, flagged only** | not applicable (database job) |
+| Comments (Main, Verse, Reader, Showcase) | no media | write-time: **published, flagged only** | — |
+| Profile and Verse-profile media, group avatar, anonymous card, board covers, Verse visuals | slot admission held (database job) | bios and identity fields, write-time: **published, flagged only** | not applicable |
+| Verse Resources | resource admission; served only while `clean`; on enqueue failure, 503 and it stays pending | — | stays pending |
+
+**Live, read-only (D):** `evidence/catalog/d2-media-gates.mjs` and `d2-text-policy.mjs`.
+
+- **Media jobs:** done 49, skipped 36, failed 0. The skip reasons:
+  - `covered_by_admission` 31 (the API-lane duplicate of an admission subject; the admission job scans it);
+  - `already_decided` 2;
+  - `human_decision_preserved` 1;
+  - `source_unavailable` 1;
+  - `attachment_obsolete` 1.
+- **Holds:** gate-held subjects with media and no job: **0**. All 9 publication-gate blocks are `enforce`/held.
+- **Text policy:** the active policy has 15 blocklist entries, all plain strings. Quarantine is 0.9 and flag is 0.6.
+
+**Isolated (I):** `evidence/d2/text-filter-boundary.test.mjs` 3/3. It uses the baseline policy shape and one benign baseline phrase. The publication gate **holds** the phrase. The write-time decision gives it 0.7 (the default for a string entry), so the result is **flagged and visible**, and `readFilter` shows it.
+
+**Severity, reconciled:**
+
+| ID | Before → after | Why |
+|---|---|---|
+| PS-SAFE-API-002 | P1 → **P2** | The swallowed enqueue never publishes unscreened media: posts are already held, and admission subjects get a database job. Its effect is a **stranded hold**: no job, and recovery never re-creates one. None exists live. The residual lever is `RORA_PUBLICATION_GATE=observe`, which publishes held posts (live value UNKNOWN; all live blocks are `enforce`). It is still recorded against D2/Apple 1.2 as Part 3 §4 asks, for the owner's triage |
+| PS-SAFE-API-010 | **P1** (unchanged) | Every image surface holds until the classifier verdict, so this is not publication without the filter (not P0). The open part is the brief's "never shown to moderators": quarantined nudity is visible to moderators through the audited route. That is an owner decision. The skipped jobs are explained above |
+| PS-SAFE-API-011 | P1 → **P0** | The brief makes D2-L2 a launch P0 (Apple 1.2). The filter stops publication only on posts and Showcase works. On DMs, comments, bios, Verse chat and identity text, a hit is published. The term set also has no slurs |
+
+The prior known-content (L1 Arachnid) review is unchanged. None of this reopens it.
+
+### 11.3 D8: policy claims against code facts, and the export row
+
+Intended documents (`release.json`): terms `2026-09-08.r5`, privacy `2026-09-09.r6`. The served ones differ (PS-LEGAL-API-042). The comparison is against the intended text, with code facts at `76f721a6` (C) and live facts from earlier reads (D).
+
+| Claim (privacy r6 / terms r5) | Code or live fact | Result | Register |
+|---|---|---|---|
+| Birthday checked before signup, 16+ minimum, full date stored, not shown (p2, p13; t2) | `MINIMUM_AGE = 16` server-side (`shared/auth/birthdayPolicy.js`); `under_16` held at eligibility | match | (D3 store signals: PS-AGE-API-031) |
+| Technical data collected: IP, device, session, request timing (p3) | Request logging and sessions; sessions sealed (D: 7 sealed, 0 legacy) | match | PS-SEC-API-023 |
+| Deletion: a 30-day recovery deadline, then cleanup (p10; t16) | Requests 3 and 4 are overdue since 23 Oct; no purge has ever completed (D) | **mismatch: the policy overpromises today** | PS-DEL-API-008 (P0) |
+| Routine privileged-action records kept 30 days; closed rights records 90 days (p10) | The retention registry exists (`scripts/sql/2026-09-08_legal_essential_retention.sql`). The live effect was not re-verified in this turn | source match | PS-OPS-API-053 (essential jobs run) |
+| Moderation and legal-evidence copies "need separate handling" (p10) | L1 adds a 1-year legal hold and append-only moderation history (on R, not live) | match once released | PS-SAFE-API-001, PS-SEC-DB-003 |
+| AI-assisted setup uses OpenAI; Anthropic integrated (p8) | `intelligenceArch/adapters/openaiAdapter.mjs`, `anthropicAdapter.mjs` | **match** (the earlier §7 processor list was wrong; corrected) | — |
+| Aesthetic image naming and trend discovery paused (p8; t14) | `AESTHETIC_IMAGE_NAMING_RELEASED !== true` → null; `discoverEmergentSeeds.js` returns unless `EMERGENT_SAMPLING_RELEASED` | match | — |
+| "An enabled image-safety service may assess eligible material" (p8) | Vision SafeSearch on every image surface (D: 49 jobs done). Arachnid on R only | generic match; **Google Vision and Arachnid not named**, as the L1 brief §8 requires | drafts in `child-safety-l1-disclosures.md`; PS-LEGAL-API-041 `provider_configuration` |
+| Processors by category: CDN, sign-in, calling, GIF, Spotify (p8) | Cloudflare, Google/Apple, LiveKit, Giphy, Spotify, Resend (email), FCM/APNs | categories match; named list missing | PS-LEGAL-API-041 `provider_configuration` |
+| Restricted media not offered for shared CDN caching (p8) | Cloudflare cache-rule verification blocked (403 with the available tokens) | unverified | PS-LEGAL-API-041 `origin_and_cdn` |
+| TAKE IT DOWN: 48-hour removal and known-copy removal through Contact (t13) | No form, no clock, no copy removal, no record | **mismatch** | PS-SAFE-API-012 (P0) |
+| Reporting tools and Contact; the operator handles the inbox (t11) | Report flow live (§6.3); mailbox round trip unproven | partial | PS-LEGAL-API-041 `mailbox_delivery` |
+| Rights requests by email; "an in-product export is a convenience" (p11) | No self-service export; requests go through `shared/legalCaseWorkflow.js` (intake, deadline, closure) | match as written; the export limitation is registered | **PS-LEGAL-API-060** (new, P2, accepted-risk) |
+| No sale, no targeted advertising (p8) | No ad or analytics SDK in the API. The client AAB has no Analytics/AdID markers (android `play-readiness.md`) | match | — |
+
+**Store-form mapping:**
+- android's Data safety draft: `android/play-readiness.md` §"Data safety form draft" at `a8356cc8`. It asks the server for processors, retention, logging and exports; the table above supplies them.
+- The iMac's App Privacy notes: `imac/store-drafts.md` and `imac/privacy-storage-audit.md` at `d17bf8a2`.
+- The submitted answers are **at seal (owner registers)**.
+
+**PS-LEGAL-API-060 (new):** operator-only data export. P2, `accepted-risk`, under the brief's own direction (Part 2 §6 D8: "Record it as an owner-accepted P2"); no other approval is claimed. The remedy is a self-service export.
+
+### 11.4 Cleanup
+
+- The opening paragraph and §9 now state 60 findings.
+- The D2 table's L6 row points to §6.1, and the "next chunk" fixes in 010, 011 and 024 are replaced.
+- §6.3 and §9.1 no longer imply that both phones unsent their DMs: 337 is the iMac's open item (#1125).
+- The §8.1 Stage 2 pointer is corrected.
+
+**Production reads made this turn (D):**
+- `d2-media-gates.mjs`: jobs by status and subject type; skip reasons by subject type; failed count; post gate blocks by mode; posts with media since 26 Sep; posts since 23 Sep; subject-state gate blocks by hold and mode; gate-held subjects with media, with and without a job;
+- `d2-text-policy.mjs`: the active policy's blocklist element types and thresholds; decision × visibility counts.
+
+Both ran in one READ ONLY transaction each, with results beside the scripts. Counts and system codes only.

@@ -1,0 +1,157 @@
+{
+  "startedAt": "2026-10-29T03:52:00.183Z",
+  "readOnly": "on",
+  "result": {
+    "jobsByStatus": {
+      "label": "moderation_media_jobs: status x subject_type",
+      "ok": true,
+      "rows": [
+        {
+          "status": "done",
+          "subject_type": "main_dm_message",
+          "n": 35
+        },
+        {
+          "status": "done",
+          "subject_type": "post",
+          "n": 6
+        },
+        {
+          "status": "done",
+          "subject_type": "verse_chat_message",
+          "n": 1
+        },
+        {
+          "status": "done",
+          "subject_type": "verse_profile",
+          "n": 3
+        },
+        {
+          "status": "done",
+          "subject_type": "verse_resource",
+          "n": 4
+        },
+        {
+          "status": "skipped",
+          "subject_type": "main_dm_message",
+          "n": 30
+        },
+        {
+          "status": "skipped",
+          "subject_type": "post",
+          "n": 4
+        },
+        {
+          "status": "skipped",
+          "subject_type": "verse_chat_message",
+          "n": 1
+        },
+        {
+          "status": "skipped",
+          "subject_type": "verse_profile",
+          "n": 1
+        }
+      ],
+      "rowCount": 9
+    },
+    "skipReasons": {
+      "label": "moderation_media_jobs skipped: reason x subject_type",
+      "ok": true,
+      "rows": [
+        {
+          "subject_type": "main_dm_message",
+          "reason": "covered_by_admission",
+          "n": 30
+        },
+        {
+          "subject_type": "post",
+          "reason": "already_decided",
+          "n": 2
+        },
+        {
+          "subject_type": "post",
+          "reason": "human_decision_preserved",
+          "n": 1
+        },
+        {
+          "subject_type": "post",
+          "reason": "source_unavailable",
+          "n": 1
+        },
+        {
+          "subject_type": "verse_chat_message",
+          "reason": "covered_by_admission",
+          "n": 1
+        },
+        {
+          "subject_type": "verse_profile",
+          "reason": "attachment_obsolete",
+          "n": 1
+        }
+      ],
+      "rowCount": 6
+    },
+    "failedJobs": {
+      "label": "moderation_media_jobs failed: count",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "postGateModes": {
+      "label": "rora_posts gate blocks by mode",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "postsWithMediaSince26Sep": {
+      "label": "rora_posts with media since policy v1.1.0 activation, by gate block presence",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "postsSinceGate": {
+      "label": "rora_posts created since the publication gate migration (23 Sep): count",
+      "ok": true,
+      "rows": [
+        {
+          "n": 11
+        }
+      ],
+      "rowCount": 1
+    },
+    "stateGateBlocks": {
+      "label": "moderation_subject_state rows carrying a publicationGate block, by hold and mode",
+      "ok": true,
+      "rows": [
+        {
+          "subject_type": "post",
+          "mode": "enforce",
+          "held": true,
+          "n": 9
+        }
+      ],
+      "rowCount": 1
+    },
+    "strandedHolds": {
+      "label": "gate-held subjects (pending_review) with media checks but no media job",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "gateHeldWithMedia": {
+      "label": "gate-held subjects (pending_review) with media checks, total",
+      "ok": true,
+      "rows": [
+        {
+          "subject_type": "post",
+          "n": 1
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}
