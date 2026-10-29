@@ -64,3 +64,24 @@ Only iMac reports/evidence authored; three deployment guards retained and five
 inherited untracked entries preserved. MAIN UI TOUCHED:none. Skills used:
 [rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md) and its README.
 Fresh-session entry:context.md at this handoff commit.
+
+## Server findings cross-check — 29 October 2026
+
+**changes-required** on server findings
+`939c6f37bb9becf993fd24c44153d551ec653ddb` (#1118), first full cross-check.
+[The review](crosscheck-server-939c6f37.md) records three consolidated revisions:
+missing security/portal coverage dispositions; D2 filter coverage and severity
+evidence; D8 policy/code comparison and the missing accepted export P2 record.
+These are report/evidence requests to the server, with no product fix authorized
+by this task and no duplicate iMac register entries.
+
+All59 records have the required keys and unique IDs. Five supplied artifact
+hashes, the published totals,18 read-only receipts and the server ledger reversal
+pass independent offline assertions. The prior L1 source review carries because
+backend/admin/legal trees are unchanged since656d99b1. The server ledger pass
+does not claim iPhone337 unsend: own cleanup and the audit retry fence remain
+open exactly as#1125 records. No phone, production, build or install action here.
+PS-1.15 remains in_progress; skills used:none. MAIN UI TOUCHED:none.
+
+Evidence: [verification.json](evidence/server-crosscheck-939c6f37/verification.json).
+Resume:context.md at the publication commit.

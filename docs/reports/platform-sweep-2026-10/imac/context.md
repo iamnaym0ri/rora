@@ -2,20 +2,43 @@
 
 ## 1. RESUME HERE
 
-Phase 1 is OPEN. Task **imac-audit-continue**, execution
+Phase 1 is OPEN. Latest task **imac-crosscheck-server**, execution
+**imac-mvsyouj0-t5fhn**, completed with **changes-required** on exact server
+findings **939c6f37bb9becf993fd24c44153d551ec653ddb** (#1118). Read
+crosscheck-server-939c6f37.md and evidence/server-crosscheck-939c6f37/verification.json.
+All59 records read;5 input hashes and18 read-only receipts verified offline.
+Required server revision: compact missing security/portal coverage dispositions;
+D2 filtering visibility/coverage evidence and P0/P1 reconciliation; D8 policy/code
+comparison plus the missing accepted export P2 register row. Server ledger passes;
+unchanged L1 source passes carry. No new product issue/state assigned by iMac.
+PS-1.15 stays in_progress. Server->android passed separately in#1124.
+This handoff's sequence is assigned on publication; context belongs to the
+report's publication commit. Skills this turn:none. MAIN UI TOUCHED:none.
+
+The separate phone audit remains at handoff **#1125**, commit
+**c05b4fc2aaa312bd038288c846290cfadcf8aa61**. No phone or production action was
+taken in the cross-check. Resume its restrictions below only in its own task.
+
+Phone audit task **imac-audit-continue**, execution
 **imac-mvsy3dwi-r85qs.a2**. The XCTest prerequisite is resolved. This retry is
 blocked by the explicit uncertain-mutation retry fence, not by a passcode.
 One native unsend of337 and one native media Publish attempt did not complete.
 Do not replay the live action helpers. Read consolidation-checkpoint.md and
-its evidence/final-retry first; this context belongs to their handoff commit.
+its evidence/final-retry first; those observations belong to#1125.
 
 Latest prior handoff#1115 was blocked at
 d67e2c6679c05349936c9584a35340938bac09e8; validated audit#1111 is
-184ad5f773b825c0ded8a509d139bec61e13de48. This attempt's handoff sequence is
-assigned on publication. Check its messages before any retry.
+184ad5f773b825c0ded8a509d139bec61e13de48. The retry published#1125.
+Check its messages before any phone retry.
 
 ## 2. Next step
 
+Cross-check: await a revised server-findings source addressing report §3.1–3.3;
+re-review only that diff. No owner action is needed for the report revision.
+Do not repeat the full59-record first review. This work did not resolve the
+separate iPhone audit's owner retry fence or alter any recovery data.
+
+Phone audit (unchanged from#1125):
 Server: correlate own337/thread2 at03:09Z and own215 upload at03:20Z on29Oct2026,
 using existing authorized read-only evidence. Need status/IDs only. Upload
 coordinate **ca58256e-0edb-4d0f-9c3c-009accc9efe6**; no resourceId returned.
@@ -32,7 +55,7 @@ bytes on the server are UNKNOWN. Keep the original upload coordinate. Finish
 cleanup with proof, then connected publish/edit/delete if available, final
 preservation and ios-findings. The coverage table already disposes resilience,
 contrast and owner exclusions; do not restart the broad audit. Crosscheck-server
-is a separate scheduled task.
+is now completed separately as recorded at the start of this context.
 
 ## 3. Open items and IDs
 
