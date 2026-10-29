@@ -1,0 +1,30 @@
+{
+  "source": "7da3332d39e904e9d88e579901241e1e1a670a0f",
+  "at": "2026-10-28T08:47:31.293780+00:00",
+  "ordinary": true,
+  "installed": false,
+  "configuration": "Debug, existing development signing; ordinary release-channel profile",
+  "appId": "com.rorasocial.app",
+  "version": "1.0.0",
+  "build": "1",
+  "zipSha256": "3fec15f19dc924bbbcc0a89b25960cc5d28f8f9ae6527776272b323eab8d6a47",
+  "zipBytes": 9822525,
+  "executableSha256": "a9e7faa61a6e1d847b8ba50693cdfded465b3b68d5930251458ef2182297d6de",
+  "appManifestSha256": "980b8c8594e7ce20c4fdfe50770b90400d9264c0e4626d00aab72b1108614d31",
+  "assetsCount": 152,
+  "assetsEqualPriorCandidate_notExpected": false,
+  "fixtureMarkers": [],
+  "serverConfig": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "cleartext": false
+  },
+  "nativeWebViewHost": "app.rorasocial.com",
+  "siteOrigin": "https://rorasocial.com",
+  "apiOrigin": "https://api.rorasocial.com",
+  "activationAllowed": false,
+  "generatedStatus": " M rora-frontend/ios/App/CapApp-SPM/Package.swift\n",
+  "appPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-7da3332d-artifacts/ordinary.app",
+  "zipPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-7da3332d-artifacts/ordinary.zip"
+}

@@ -1,0 +1,73 @@
+{
+  "at": "2026-10-28T08:07:41.778Z",
+  "path": "/verse/anotherr-r/feed",
+  "outer": 0,
+  "keyboard": 0,
+  "offset": 0,
+  "scale": 1,
+  "headings": [
+    {
+      "text": "Anotherr R Members",
+      "rect": {
+        "x": 18,
+        "y": 184.703125,
+        "width": 322,
+        "height": 28.59375,
+        "top": 184.703125,
+        "right": 340,
+        "bottom": 213.296875,
+        "left": 18
+      }
+    },
+    {
+      "text": "Settings",
+      "rect": {
+        "x": 18,
+        "y": 613.4375,
+        "width": 378,
+        "height": 28.59375,
+        "top": 613.4375,
+        "right": 396,
+        "bottom": 642.03125,
+        "left": 18
+      }
+    }
+  ],
+  "scrolls": [
+    {
+      "class": "v-command-panel-body",
+      "top": 0,
+      "height": 703,
+      "scrollHeight": 703,
+      "rect": {
+        "x": 0,
+        "y": 159,
+        "width": 414,
+        "height": 703,
+        "top": 159,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      }
+    },
+    {
+      "class": "v-command-panel-content",
+      "top": 0,
+      "height": 703,
+      "scrollHeight": 785,
+      "rect": {
+        "x": 0,
+        "y": 159,
+        "width": 414,
+        "height": 703,
+        "top": 159,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      }
+    }
+  ],
+  "reportOpen": false,
+  "choiceLayers": [],
+  "focus": "H2"
+}

@@ -1,0 +1,321 @@
+[
+  {
+    "side": "right-1",
+    "before": {
+      "containerTag": "DIV",
+      "inputName": "Search resources",
+      "x": 394.5,
+      "y": 373.1875,
+      "box": {
+        "x": 351,
+        "y": 351.1875,
+        "width": 44,
+        "height": 44,
+        "top": 351.1875,
+        "right": 395,
+        "bottom": 395.1875,
+        "left": 351
+      },
+      "circle": {
+        "w": "30px",
+        "h": "30px",
+        "inset": "7px",
+        "boxSizing": "border-box",
+        "border": "1px",
+        "radius": "50%",
+        "z": "-1",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "button": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "color(srgb 0.786274 0.768784 0.728784)",
+        "transform": "matrix(1, 0, 0, 1, 0, -22)"
+      },
+      "afterContent": "none",
+      "label": "Filters",
+      "active": false,
+      "hit": true,
+      "expanded": "false",
+      "outer": 0,
+      "keyboard": 0
+    },
+    "native": {
+      "ok": true,
+      "tap": [
+        394.5,
+        373.1875
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    },
+    "after": {
+      "expanded": "false",
+      "heading": [
+        "Anotherr R Resources"
+      ],
+      "keyboard": 388,
+      "outer": 0,
+      "focus": "INPUT",
+      "filters": []
+    }
+  },
+  {
+    "side": "right-2",
+    "before": {
+      "containerTag": "DIV",
+      "inputName": "Search resources",
+      "x": 394.5,
+      "y": 373.1875,
+      "box": {
+        "x": 351,
+        "y": 351.1875,
+        "width": 44,
+        "height": 44,
+        "top": 351.1875,
+        "right": 395,
+        "bottom": 395.1875,
+        "left": 351
+      },
+      "circle": {
+        "w": "30px",
+        "h": "30px",
+        "inset": "7px",
+        "boxSizing": "border-box",
+        "border": "1px",
+        "radius": "50%",
+        "z": "-1",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "button": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "color(srgb 0.786274 0.768784 0.728784)",
+        "transform": "matrix(1, 0, 0, 1, 0, -22)"
+      },
+      "afterContent": "none",
+      "label": "Filters",
+      "active": false,
+      "hit": true,
+      "expanded": "false",
+      "outer": 0,
+      "keyboard": 0
+    },
+    "native": {
+      "ok": true,
+      "tap": [
+        394.5,
+        373.1875
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    },
+    "after": {
+      "expanded": "false",
+      "heading": [
+        "Anotherr R Resources"
+      ],
+      "keyboard": 388,
+      "outer": 0,
+      "focus": "INPUT",
+      "filters": []
+    }
+  },
+  {
+    "side": "left",
+    "before": {
+      "containerTag": "DIV",
+      "inputName": "Search resources",
+      "x": 351.5,
+      "y": 373.1875,
+      "box": {
+        "x": 351,
+        "y": 351.1875,
+        "width": 44,
+        "height": 44,
+        "top": 351.1875,
+        "right": 395,
+        "bottom": 395.1875,
+        "left": 351
+      },
+      "circle": {
+        "w": "30px",
+        "h": "30px",
+        "inset": "7px",
+        "boxSizing": "border-box",
+        "border": "1px",
+        "radius": "50%",
+        "z": "-1",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "button": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "color(srgb 0.786274 0.768784 0.728784)",
+        "transform": "matrix(1, 0, 0, 1, 0, -22)"
+      },
+      "afterContent": "none",
+      "label": "Filters",
+      "active": false,
+      "hit": true,
+      "expanded": "false",
+      "outer": 0,
+      "keyboard": 0
+    },
+    "native": {
+      "ok": true,
+      "tap": [
+        351.5,
+        373.1875
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    },
+    "after": {
+      "expanded": "true",
+      "heading": [
+        "Anotherr R Resources",
+        "Filter resources",
+        "Type",
+        "Visibility",
+        "Status"
+      ],
+      "keyboard": 0,
+      "outer": 0,
+      "focus": "BUTTON",
+      "filters": [
+        "All types",
+        "All visibility",
+        "Active"
+      ]
+    }
+  },
+  {
+    "side": "top",
+    "before": {
+      "containerTag": "DIV",
+      "inputName": "Search resources",
+      "x": 373,
+      "y": 351.6875,
+      "box": {
+        "x": 351,
+        "y": 351.1875,
+        "width": 44,
+        "height": 44,
+        "top": 351.1875,
+        "right": 395,
+        "bottom": 395.1875,
+        "left": 351
+      },
+      "circle": {
+        "w": "30px",
+        "h": "30px",
+        "inset": "7px",
+        "boxSizing": "border-box",
+        "border": "1px",
+        "radius": "50%",
+        "z": "-1",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "button": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "color(srgb 0.786274 0.768784 0.728784)",
+        "transform": "matrix(1, 0, 0, 1, 0, -22)"
+      },
+      "afterContent": "none",
+      "label": "Filters",
+      "active": false,
+      "hit": true,
+      "expanded": "false",
+      "outer": 0,
+      "keyboard": 0
+    },
+    "native": {
+      "ok": true,
+      "tap": [
+        373.0,
+        351.6875
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    },
+    "after": {
+      "expanded": "true",
+      "heading": [
+        "Anotherr R Resources",
+        "Filter resources",
+        "Type",
+        "Visibility",
+        "Status"
+      ],
+      "keyboard": 0,
+      "outer": 0,
+      "focus": "BUTTON",
+      "filters": [
+        "All types",
+        "All visibility",
+        "Active"
+      ]
+    }
+  },
+  {
+    "side": "bottom",
+    "before": {
+      "containerTag": "DIV",
+      "inputName": "Search resources",
+      "x": 373,
+      "y": 394.6875,
+      "box": {
+        "x": 351,
+        "y": 351.1875,
+        "width": 44,
+        "height": 44,
+        "top": 351.1875,
+        "right": 395,
+        "bottom": 395.1875,
+        "left": 351
+      },
+      "circle": {
+        "w": "30px",
+        "h": "30px",
+        "inset": "7px",
+        "boxSizing": "border-box",
+        "border": "1px",
+        "radius": "50%",
+        "z": "-1",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "button": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "color(srgb 0.786274 0.768784 0.728784)",
+        "transform": "matrix(1, 0, 0, 1, 0, -22)"
+      },
+      "afterContent": "none",
+      "label": "Filters",
+      "active": false,
+      "hit": true,
+      "expanded": "false",
+      "outer": 0,
+      "keyboard": 0
+    },
+    "native": {
+      "ok": true,
+      "tap": [
+        373.0,
+        394.6875
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    },
+    "after": {
+      "expanded": "true",
+      "heading": [
+        "Anotherr R Resources",
+        "Filter resources",
+        "Type",
+        "Visibility",
+        "Status"
+      ],
+      "keyboard": 0,
+      "outer": 0,
+      "focus": "BUTTON",
+      "filters": [
+        "All types",
+        "All visibility",
+        "Active"
+      ]
+    }
+  }
+]

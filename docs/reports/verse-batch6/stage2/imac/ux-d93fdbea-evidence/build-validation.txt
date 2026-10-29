@@ -1,0 +1,14 @@
+Exact d93fdbea build validation; complete logs retained locally (gitignored).
+
+ordinary-mobile.log
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+✓ built in 14.16s
+Private-data-plane bundle assertion passed: 67 text assets, 8456063 bytes, 0 forbidden findings.
+
+ordinary-cap.log
+[info] Sync finished in 0.162s
+
+ordinary-xcode.log
+** BUILD SUCCEEDED **

@@ -1,0 +1,196 @@
+{
+  "privateBase": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-76f18436-artifacts",
+  "count": 38,
+  "captures": [
+    {
+      "path": "private/before-build.png",
+      "sha256": "c19a676188d68e560e50c051494720cf20adaaa765227e3ffe0c48d6a3e7fe0a",
+      "bytes": 875712
+    },
+    {
+      "path": "private/filter-bottom-before.png",
+      "sha256": "8feb455f6fd255d1e9d94cb6d75a35c714a571ced917df9b051e529d26bff43c",
+      "bytes": 277992
+    },
+    {
+      "path": "private/filter-bottom-open.png",
+      "sha256": "5445d98096a784fa7ca50955e7e7725d1fd17bb158dabd5b555a366870bd4245",
+      "bytes": 341148
+    },
+    {
+      "path": "private/filter-failure-before-dismiss.png",
+      "sha256": "842af69fce64e216c830c20ecec9ca8b610f7ada6459b2d89101e8e3cbc57364",
+      "bytes": 283397
+    },
+    {
+      "path": "private/filter-final-page.png",
+      "sha256": "abe8ed14a551b83373099b7ab09bfec21cc4a71acc35b6f84dfd3f0eee47b7d8",
+      "bytes": 277803
+    },
+    {
+      "path": "private/filter-left-before.png",
+      "sha256": "688a67eac84c69f6bb1313b0f262c8cfaa32a591c0448dd37c856f2d707aff7f",
+      "bytes": 277730
+    },
+    {
+      "path": "private/filter-left-open.png",
+      "sha256": "5445d98096a784fa7ca50955e7e7725d1fd17bb158dabd5b555a366870bd4245",
+      "bytes": 341148
+    },
+    {
+      "path": "private/filter-right-1-before.png",
+      "sha256": "a822885e1f85e7d51f20712a6f205605d079040e8e343799105d609ce568dc53",
+      "bytes": 277691
+    },
+    {
+      "path": "private/filter-right-1-open.png",
+      "sha256": "0a77bc947a2bc151bc96f2d66302f3f108d148a5b27e248ab8384079fdd81874",
+      "bytes": 283565
+    },
+    {
+      "path": "private/filter-right-2-before-dismiss.png",
+      "sha256": "74702e8707eea8c71f8b3d8c9c2766483721ac91712ba94bca03f100924cf550",
+      "bytes": 283589
+    },
+    {
+      "path": "private/filter-right-2-before.png",
+      "sha256": "688a67eac84c69f6bb1313b0f262c8cfaa32a591c0448dd37c856f2d707aff7f",
+      "bytes": 277730
+    },
+    {
+      "path": "private/filter-right-2-open.png",
+      "sha256": "dc7d3211d21a8a14c01457880df99a234c797e6d549f8ea88c8719032fe2b064",
+      "bytes": 283438
+    },
+    {
+      "path": "private/filter-top-before.png",
+      "sha256": "8feb455f6fd255d1e9d94cb6d75a35c714a571ced917df9b051e529d26bff43c",
+      "bytes": 277992
+    },
+    {
+      "path": "private/filter-top-open.png",
+      "sha256": "5445d98096a784fa7ca50955e7e7725d1fd17bb158dabd5b555a366870bd4245",
+      "bytes": 341148
+    },
+    {
+      "path": "private/final-feed.png",
+      "sha256": "5fa99757095d73e853a7ee60acb6a300801422b286ed60173d8b5b3806ce1e85",
+      "bytes": 189543
+    },
+    {
+      "path": "private/final-preservation.png",
+      "sha256": "263a8a63fb81da20022f1c4cbbd3f4c3c7842be2112672afa1854aebface5427",
+      "bytes": 875372
+    },
+    {
+      "path": "private/final-verse-exit.png",
+      "sha256": "a896d5c634e82b04f7d3b3f9e0747f9cd2feb00b97d17c26e8244eb9ab491f7c",
+      "bytes": 1284940
+    },
+    {
+      "path": "private/main-owned.png",
+      "sha256": "d9fd41b1fb3a1c8025c002d406403fabf792703f6e0a44dcb6060eb02ab48c44",
+      "bytes": 581489
+    },
+    {
+      "path": "private/main-verses.png",
+      "sha256": "1426f241b3659eeb8e969faa671c78c5046b3f94df70d7a2a703716d05519c6d",
+      "bytes": 265109
+    },
+    {
+      "path": "private/owner-reader-entry.png",
+      "sha256": "e9939149916e84e2f4e2c434918bee6b853044e23a24e252b68c79715f66134a",
+      "bytes": 474672
+    },
+    {
+      "path": "private/owner-reader-panel.png",
+      "sha256": "4fe3934dd2981fee8a6a3f0fcbaf2e95b597061f4c8800adf5a56e961511303f",
+      "bytes": 288841
+    },
+    {
+      "path": "private/postinstall.png",
+      "sha256": "fac8a7398d77d53f5952a0838041c5fca92915303efac7ee4e1705ec4ff48c16",
+      "bytes": 179943
+    },
+    {
+      "path": "private/pre-tap-1793176237507073000.png",
+      "sha256": "b33aa01948ca42db0054e10f8d76fc39b1413abe841e276fdbea2f7263eade00",
+      "bytes": 1457211
+    },
+    {
+      "path": "private/pre-tap-1793176246027119000.png",
+      "sha256": "2d10b6b6b3067f38e8d405357d7c237010c440d14e0010d21c99b61d1cb6db39",
+      "bytes": 883414
+    },
+    {
+      "path": "private/pre-tap-1793176249754107000.png",
+      "sha256": "00b75fea6e9e25fcbb4cd489fc6d99fffb2b326070e0aeb43e294c36a7cb9cce",
+      "bytes": 582820
+    },
+    {
+      "path": "private/pre-tap-1793176253708099000.png",
+      "sha256": "c713fe80794c2daaf8fe81e223351d181faf3b24de8495faa01b6eec24a4f0ed",
+      "bytes": 205276
+    },
+    {
+      "path": "private/pre-tap-1793176261756093000.png",
+      "sha256": "0d12342e0e6b21b5176d78aa6bb019d820e75859795728ba2b512838a8861e14",
+      "bytes": 164216
+    },
+    {
+      "path": "private/pre-tap-1793176265172097000.png",
+      "sha256": "d9bcfd2cc761cc8efd793da215c48776a19f177df21f6dc0ff9a3b42b470c2c0",
+      "bytes": 468675
+    },
+    {
+      "path": "private/pre-tap-1793176268473329000.png",
+      "sha256": "4fe3934dd2981fee8a6a3f0fcbaf2e95b597061f4c8800adf5a56e961511303f",
+      "bytes": 288841
+    },
+    {
+      "path": "private/pre-tap-1793176355585672000.png",
+      "sha256": "5445d98096a784fa7ca50955e7e7725d1fd17bb158dabd5b555a366870bd4245",
+      "bytes": 341148
+    },
+    {
+      "path": "private/pre-tap-1793176360964793000.png",
+      "sha256": "5445d98096a784fa7ca50955e7e7725d1fd17bb158dabd5b555a366870bd4245",
+      "bytes": 341148
+    },
+    {
+      "path": "private/pre-tap-1793176366381995000.png",
+      "sha256": "5445d98096a784fa7ca50955e7e7725d1fd17bb158dabd5b555a366870bd4245",
+      "bytes": 341148
+    },
+    {
+      "path": "private/pre-tap-1793176385045910000.png",
+      "sha256": "abe8ed14a551b83373099b7ab09bfec21cc4a71acc35b6f84dfd3f0eee47b7d8",
+      "bytes": 277803
+    },
+    {
+      "path": "private/pre-tap-1793176388478243000.png",
+      "sha256": "e3fe2071c9f7d1bd34da492986aeb5488fc0bbf91915f3e0c0869a0062275156",
+      "bytes": 288657
+    },
+    {
+      "path": "private/pre-tap-1793176391935189000.png",
+      "sha256": "a896d5c634e82b04f7d3b3f9e0747f9cd2feb00b97d17c26e8244eb9ab491f7c",
+      "bytes": 1284940
+    },
+    {
+      "path": "private/preinstall.png",
+      "sha256": "ed6d4b1141ded1ab480258209bf8f86137232af703bc51a60af58d82cbc0e1d2",
+      "bytes": 876027
+    },
+    {
+      "path": "private/reader-final-index.png",
+      "sha256": "e3fe2071c9f7d1bd34da492986aeb5488fc0bbf91915f3e0c0869a0062275156",
+      "bytes": 288657
+    },
+    {
+      "path": "private/reader-resources.png",
+      "sha256": "a822885e1f85e7d51f20712a6f205605d079040e8e343799105d609ce568dc53",
+      "bytes": 277691
+    }
+  ]
+}

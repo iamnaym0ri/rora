@@ -1,0 +1,55 @@
+{
+  "method": "I: isolated JSX render of exact RequestAccessSheet source; no HTTP",
+  "results": [
+    {
+      "channelCount": 0,
+      "suppliedChannel": false,
+      "pickerCount": 0,
+      "submitPresent": false,
+      "submitDisabled": null
+    },
+    {
+      "channelCount": 0,
+      "suppliedChannel": true,
+      "pickerCount": 0,
+      "submitPresent": true,
+      "submitDisabled": false
+    },
+    {
+      "channelCount": 1,
+      "suppliedChannel": false,
+      "pickerCount": 0,
+      "submitPresent": true,
+      "submitDisabled": true
+    },
+    {
+      "channelCount": 1,
+      "suppliedChannel": true,
+      "pickerCount": 0,
+      "submitPresent": true,
+      "submitDisabled": false
+    },
+    {
+      "channelCount": 2,
+      "suppliedChannel": false,
+      "pickerCount": 1,
+      "submitPresent": true,
+      "submitDisabled": true
+    },
+    {
+      "channelCount": 2,
+      "suppliedChannel": true,
+      "pickerCount": 1,
+      "submitPresent": true,
+      "submitDisabled": false
+    }
+  ],
+  "oneChannelSettingDeadEnd": true,
+  "callsiteReconciliation": {
+    "provider": "src/commands/providers/channelHubCommands.js:133-143",
+    "onlyDeclaredWhenActiveChannelIdExists": true,
+    "payloadIncludesChannelId": true,
+    "liveSettingsDefault": "Paper Two current channel preselected; picker usable",
+    "disposition": "hypothetical missing-ID robustness gap; no reachable current Settings defect established; not a required finding"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "classification": "P2 observation; introduction not established; deferred triage",
+  "sequence": "Insights > expand Over time after internal scroll > index > Members",
+  "expected": "first Members heading visible below panel chrome",
+  "observed": "Members heading y95-139 under fixed chrome ending y159; screenshot starts at Search members",
+  "source": "section changes do not explicitly reset body scroll in baseline or new commandPanelBlock",
+  "evidence": "reader-members.png; reader-members-geometry.json",
+  "outerScroll": 0
+}

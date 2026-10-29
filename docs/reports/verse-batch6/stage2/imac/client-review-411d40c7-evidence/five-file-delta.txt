@@ -1,0 +1,142 @@
+diff --git a/rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx b/rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx
+index 461a3cc47..b32f7f643 100644
+--- a/rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx
++++ b/rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx
+@@ -1,4 +1,4 @@
+-import { verseDescription } from '../../commands/commandInformation.js';
++import { aboutCapabilityLabel, verseDescription } from '../../commands/commandInformation.js';
+ import CommandVerseLifecyclePage from '../../commands/pages/CommandVerseLifecyclePage.jsx';
+ import useCommandOperation from '../../commands/pages/useCommandOperation.js';
+ import { commandOutcome } from '../../commands/commandOutcome.js';
+@@ -165,7 +165,7 @@ function MemberIdentity({ actor, userSubAccount }) {
+   );
+ }
+ 
+-function MemberCapabilities({ actor }) {
++function MemberCapabilities({ actor, recipeKey }) {
+   const preferredOrder = [
+     VERSE_CAPABILITY.MEMBERS_VIEW,
+     VERSE_CAPABILITY.RESOURCES_VIEW,
+@@ -193,7 +193,7 @@ function MemberCapabilities({ actor }) {
+           {capabilities.map((key) => (
+             <li key={key}>
+               <BadgeCheck size={16} strokeWidth={1.8} aria-hidden="true" />
+-              <span>{CAPABILITY_DESCRIPTORS[key]?.label || "Additional Verse permission"}</span>
++              <span>{aboutCapabilityLabel(recipeKey, key, CAPABILITY_DESCRIPTORS[key]?.label || "Additional Verse permission")}</span>
+             </li>
+           ))}
+         </ul>
+@@ -351,7 +351,7 @@ export function CommandPanelAboutSection({ actor }) {
+   const facts = verseFacts({ verseName, rawPayload, verseManifest, ownerUserId, memberCount });
+   return <div className="v-command-panel-audience" data-role="command-panel-about">
+     <VerseIdentity facts={facts} />
+-    {actor?.isInsider && <><MemberIdentity actor={actor} userSubAccount={userSubAccount} /><MemberCapabilities actor={actor} /></>}
++    {actor?.isInsider && <><MemberIdentity actor={actor} userSubAccount={userSubAccount} /><MemberCapabilities actor={actor} recipeKey={verseManifest?.recipe?.key} /></>}
+     {!actor?.isInsider && <p className="cp-task-description">You’re visiting. Only public information is shown here.</p>}
+   </div>;
+ }
+diff --git a/rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx b/rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx
+index 39ef1e4d5..4f4c44ead 100644
+--- a/rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx
++++ b/rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx
+@@ -214,6 +214,7 @@ export default function CommandPanelResourcesSection({
+   const origin = useRef(null);
+   const pageRef = useRef(null);
+   const listScroll = useRef(0);
++  const detailReturn = useRef(null);
+   const [formError, setFormError] = useState("");
+   const [operationNotice, setOperationNotice] = useState(null);
+   const recoveryNotice = useRef(null);
+@@ -416,6 +417,7 @@ export default function CommandPanelResourcesSection({
+   const dirty = mode ? !!(form.title || form.url || form.body || form.description || form.file)
+     : editOpen && selected ? editForm.title !== (selected.title || "") || editForm.description !== (selected.description || "") || editForm.visibility !== selected.visibility : false;
+   const closePage = () => {
++    const returnTarget = editOpen ? detailReturn.current : { element: origin.current, scrollTop: listScroll.current };
+     setFormError("");
+     setOperationNotice(null);
+     if (editOpen) { setEditOpen(false); setEditForm({ title: selected?.title || "", description: selected?.description || "", visibility: selected?.visibility || "members" }); }
+@@ -424,9 +426,9 @@ export default function CommandPanelResourcesSection({
+       if (onExit) { onExit(); return; }
+     }
+     requestAnimationFrame(() => {
+-      origin.current?.focus?.({ preventScroll: true });
++      returnTarget?.element?.focus?.({ preventScroll: true });
+       const scroll = pageRef.current?.closest('.v-command-panel-body');
+-      if (scroll) scroll.scrollTop = listScroll.current;
++      if (scroll) scroll.scrollTop = returnTarget?.scrollTop || 0;
+     });
+   };
+   const back = () => { if (!busy) { if (dirty) setLeave(true); else closePage(); } };
+@@ -435,6 +437,12 @@ export default function CommandPanelResourcesSection({
+     origin.current = document.activeElement;
+     listScroll.current = pageRef.current?.closest('.v-command-panel-body')?.scrollTop || 0;
+   };
++  const openEdit = () => {
++    const scroll = pageRef.current?.closest('.v-command-panel-body');
++    detailReturn.current = { element: document.activeElement, scrollTop: scroll?.scrollTop || 0 };
++    setEditOpen(true);
++    requestAnimationFrame(() => { if (scroll) scroll.scrollTop = 0; });
++  };
+   const write = async (action, body, send) => {
+     if (!await operation.begin({ action, resourceId: selectedId, body, ...(action === 'create' ? { keyed: true } : {}) })) throw new Error('A change is already pending. Check its status first.');
+     try {
+@@ -1035,7 +1043,7 @@ export default function CommandPanelResourcesSection({
+                 {scope.label}
+               </button>
+             ))}
+-            <button type="button" className="v-command-panel-resource-btn" onClick={() => { rememberOrigin(); setEditOpen(true); }} disabled={busy || !!operation.pending} data-role="resource-edit-open" aria-label="Edit resource">
++            <button type="button" className="v-command-panel-resource-btn" onClick={openEdit} disabled={busy || !!operation.pending} data-role="resource-edit-open" aria-label="Edit resource">
+               <Pencil size={18} aria-hidden="true" />
+             </button>
+             {selected.status === "archived" && <button type="button" className="v-command-panel-resource-btn" onClick={onRestore} disabled={busy || !!operation.pending} data-role="resource-restore"><RotateCcw size={18} aria-hidden="true" /> Restore</button>}
+diff --git a/rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx b/rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx
+index cb2048c97..7f2b24ffa 100644
+--- a/rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx
++++ b/rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx
+@@ -419,7 +419,15 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
+     setComposer({ mode: 'statement' });
+     resetScroll();
+   }, [canEditWallIdentity, setComposer, resetScroll]);
+-  const onStatementSaved = useCallback(() => {
++  const onStatementSaved = useCallback((tagline) => {
++    // The keyed PATCH confirmed this exact raw value. Keep it separate from
++    // runtime.identity.statement, which may contain the description fallback.
++    // Updating the existing Verse projection also survives a host remount;
++    // durable unsaved editor drafts still take precedence when reopened.
++    verse.applyVerseUpdate?.({ builder_config: {
++      ...(verse.rawPayload?.verse?.builder_config ?? verse.rawPayload?.builder_config ?? {}),
++      tagline,
++    } });
+     setComposer(null);
+     void refresh();
+     void verse.refreshRecipeState?.({ quiet: true });
+diff --git a/rora-frontend/src/blocks/features/showcase/ShowcaseStatementEditor.jsx b/rora-frontend/src/blocks/features/showcase/ShowcaseStatementEditor.jsx
+index a34cc5ec6..d15647b99 100644
+--- a/rora-frontend/src/blocks/features/showcase/ShowcaseStatementEditor.jsx
++++ b/rora-frontend/src/blocks/features/showcase/ShowcaseStatementEditor.jsx
+@@ -39,7 +39,7 @@ export default function ShowcaseStatementEditor({ verseId, initialValue, actions
+       if (!mounted.current) return;
+       recovery.discard();
+       confirmRora('Statement saved');
+-      onSaved?.();
++      onSaved?.(request.builder_config.tagline);
+     } catch (error) {
+       if (!live()) return;
+       if (showcaseDefiniteFailure(error)) setSaved(old => ({ ...old, attempt: null }));
+diff --git a/rora-frontend/src/commands/commandInformation.js b/rora-frontend/src/commands/commandInformation.js
+index 6f70e5cb6..20e624496 100644
+--- a/rora-frontend/src/commands/commandInformation.js
++++ b/rora-frontend/src/commands/commandInformation.js
+@@ -1,5 +1,12 @@
+ import { can, VERSE_CAPABILITY } from './verseAuthority.js';
+ 
++// About-page wording only. Authority and the shared descriptors stay unchanged.
++export function aboutCapabilityLabel(recipeKey, capability, fallback) {
++  return recipeKey === 'reader' && capability === VERSE_CAPABILITY.CHAT_WRITE
++    ? 'Comment on Reader works'
++    : fallback;
++}
++
+ export function setupSummary(state) {
+   const value = state?.setup_summary;
+   if (!value || !Array.isArray(value.steps)) return null;

@@ -1,0 +1,1641 @@
+{
+  "method": "native screenshots plus read-only Web Inspector; full live content retained privately, not committed",
+  "privateDirectory": "/Users/josh/Projects/rora-main-b4/.b6-builds/release-f02d252d-artifacts/private",
+  "captures": [
+    {
+      "name": "smoke-channel-back-diagnostics",
+      "at": "2026-10-27T19:43:03.310Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "fd46dc84cdb53959f1d0a88ba5542d6ee92c7a9d03accc6d5dbb76680e478592",
+      "privateObservationSha256": "564c1a5300147fec921593ff375728d67a184efa7cf2d278ecaf2692712d79b5",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-back-members",
+      "at": "2026-10-27T19:44:08.602Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "a54b7ca50e4227670b8e797b191773149d761f7395f569bd35562b53e015e27b",
+      "privateObservationSha256": "cdfe0bc3bbc479a9f4fabb273d06381315957588542e3ed4c6f6f0e057d71a38",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-back-moderation",
+      "at": "2026-10-27T19:45:28.778Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "eeba4cf1c4780d6387c5f4f1bab634d1b64cf097ca7783e9f13359e37e35219f",
+      "privateObservationSha256": "65ebaab1880e34a37b72f1686a3df768e3c6fbf28ee630e6d26b8f05118bd5a8",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-back-resources",
+      "at": "2026-10-27T19:42:54.357Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "e1d8489870c9da3c53174bb1690e5a8376dce64495ce8f4f892f431c85d28ae3",
+      "privateObservationSha256": "737aa7f4481a80a7016b5eb1892178e42938ab8dea7fd47d54eba545d8b93b53",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-back-resources2",
+      "at": "2026-10-27T19:46:38.112Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "de4fffef35f90ce3953be83813dd30a9cf55a95d32a2c6070e7deedd4f51faa7",
+      "privateObservationSha256": "13a596f31b0fdbbb2fdf97c942ce919ac21ff9dd9dcc7dd8200f48f8ab73d19b",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-back-setup",
+      "at": "2026-10-27T19:46:31.521Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "34dd7a8d4d690e503b1c3f2e24e1a00a8e8ea68f45afeeb786276deda1359ada",
+      "privateObservationSha256": "2e5a2b76312f4011bafec4f53753930f8b000e4d29c05cd712844c1f51624a9a",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-back1",
+      "at": "2026-10-27T19:42:08.816Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "03b30218ca64f6b27fdf2c06f7766dbcad69eb9214b89352b124cc0762e3ee46",
+      "privateObservationSha256": "7e51ac2b36d650a9dd01f20d14dffe7242b70c9aca47963d95c2997df989f8f6",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-back2",
+      "at": "2026-10-27T19:42:17.867Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "c986939a762ac82079402252e450c560f9d39571a7ce3aef438f8284366fd349",
+      "privateObservationSha256": "751541b3a94aae8943e6d702d8a85007edd40701729e8eb9d2b084dca900783f",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-diagnostics",
+      "at": "2026-10-27T19:43:07.759Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "4501629957d91f66100478df9b05b2f0c84d3c9ede61509896eaddcff6428506",
+      "privateObservationSha256": "cf2b3780281d82c71cb39b0ef66c4f69b252c8cf86658139afe787a0a3841d5e",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-exit-index",
+      "at": "2026-10-27T19:47:10.310Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "329a50b5f8eb403029f0b56db1fef8598746d47b0ecbc053f864e96fe71318ba",
+      "privateObservationSha256": "c8e57595425ce3dda1befde03c68e9220dd47157e3dab7ec4dafb204761d89d0",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-exit",
+      "at": "2026-10-27T19:47:13.592Z",
+      "path": "/main/another-lay/preview",
+      "nativeScreenshotSha256": "d4236fa2142db25b0a05a29653650e94f2fe4a2829a86152ad4e10fe6b322366",
+      "privateObservationSha256": "c4525cdd8e331663cf71b4456a2a3e53f059ce3b68b63c951665752b517fa497",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-health-error",
+      "at": "2026-10-27T19:44:05.317Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "e7c815062599ba12de287397c45c020ee9a67d762e6fa01be2032bc2d24ad690",
+      "privateObservationSha256": "e2a2645b706a839dc7c97138aa5c5147a8e09af3a1d90ba7d8c6299785f31a0c",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": true,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-identity",
+      "at": "2026-10-27T19:42:22.312Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "66ac0b64f6448cb6f2a29d4cd291c6072583eb89a719185da256c750a4267ae6",
+      "privateObservationSha256": "3d567fa5b7570973eba6d79fc7c59e0ba3b2c0e8944808f5210d86530e577131",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-index-after-members",
+      "at": "2026-10-27T19:45:59.731Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "f032472da9f47af08997879b4345e0dcc47b9db3c10697695b3f64ce3a29cab2",
+      "privateObservationSha256": "e820a51f7dcc9f4d3047fa8d91cd589e2f678a34998f7e38758c743cf5e4248f",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-insights",
+      "at": "2026-10-27T19:42:13.258Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "f774409c410d46d3782c5d28d135b5f4edb9370b51d0080bda691a407ccb12a8",
+      "privateObservationSha256": "cb67e68685b71b227a3d9d35fc05a1b41d429189a98ad8c4d1f9f226d0db9236",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-members",
+      "at": "2026-10-27T19:44:22.918Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "24d58953f7027ffb8082c205b5899c3b5885922c50c0949c4af1bce06b41bc85",
+      "privateObservationSha256": "274c8eec81df38f288b4b14bf7b955c2a6e8195e22fd6abd55796c3c549c02b3",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": true,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-moderation",
+      "at": "2026-10-27T19:46:03.556Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "c8eb30269ed9bee6b753814c0b5d2ca94ccdc7e6875a617e984ef617c237f61d",
+      "privateObservationSha256": "7e7c810383dad906d5aac7f759d5e3f2de3808784f2f1c17eb6752ecadea1c27",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": true,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-overview",
+      "at": "2026-10-27T19:41:47.751Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "f93dc3c1f18342b61fa5e0e2322de461388ef94af997007922e850415e671cb6",
+      "privateObservationSha256": "f803d36442f351daeb1ede607b67234a988bbfa964c8c4063a0f8ae0b9a9c82d",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-panel",
+      "at": "2026-10-27T19:41:32.626Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "e2350ecd34b7756f1baf1e067311bb39147abec806b611f67d7c0de6686fa9bf",
+      "privateObservationSha256": "07f2f82c9d7746918101decc38b53f43acedd63f5604bff797f80ff1c9fe7068",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-preview",
+      "at": "2026-10-27T19:38:40.590Z",
+      "path": "/main/another-lay/preview",
+      "nativeScreenshotSha256": "53efdc25709ee42c74f60e0780da5b99121871d788bfd5b51e633000d215f933",
+      "privateObservationSha256": "5d618e86d55b0d855f625096e3f9ed7b2dec89eaf39cc3270179a9f4ddb3e76d",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-read-status",
+      "at": "2026-10-27T19:43:30.935Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "f5c16204b4a4bc12503f53a4f87a8aaa7d6aacde9da94afb3cef4ce11564ccb9",
+      "privateObservationSha256": "6946e06fdfa69614ed3621c69ce6a0035203f185c05883bcf2e79dc4a1552bd7",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BUTTON",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": true,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-resources-settled",
+      "at": "2026-10-27T19:46:41.386Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "753196880c6b1c7ae989af5eea0e718cfc23bed92e767441e30b1becbc837706",
+      "privateObservationSha256": "89b8943e6c69ef44efb1a98c4f6f2a69d3181f85744d8e8cb14b893fe04c849a",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": true,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-resources",
+      "at": "2026-10-27T19:42:58.847Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "205c2817cd390476a74fabc1d6435b2df144f9b5cef75c0e7953f69694d5bf61",
+      "privateObservationSha256": "684969ce34df0049ae92f006a2eccb4c8688358320a8e5e97184a789574863e3",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-retry",
+      "at": "2026-10-27T19:41:18.359Z",
+      "path": "/verse/another-lay/messages",
+      "nativeScreenshotSha256": "a2cbcbd28dba8123c027e18e0b7757fa01a10a691f93611a8b17c3f2deb0cf72",
+      "privateObservationSha256": "338e28dc100a5e4525c50b9958ba424e64715f23deeaab080a1595cefb121b6c",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-roles",
+      "at": "2026-10-27T19:44:59.970Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "4bf6b1de759cceabb962c4fd363eb5c4e9dbde69bbb9fd2781b01793a03108ed",
+      "privateObservationSha256": "7f20d2449ff101ac67ff4f86430cbc1b97be5ec458982f0b9777696a4aebced3",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": true
+      }
+    },
+    {
+      "name": "smoke-channel-root",
+      "at": "2026-10-27T19:38:45.011Z",
+      "path": "/verse/another-lay/messages",
+      "nativeScreenshotSha256": "a572d0d26519efa18192628e46b42482dac831b40143f8f4c102dab45b3f2696",
+      "privateObservationSha256": "3e5b8c65cafb8213c0ee8fa37bf9e97713302d5c06915499272a620f25ab25da",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BUTTON",
+      "flags": {
+        "The connection timed out": true,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-setup",
+      "at": "2026-10-27T19:46:34.795Z",
+      "path": "/verse/another-lay/messages?room=62&channel=84",
+      "nativeScreenshotSha256": "0ccdde07a24f81fdc4a8376cd74bd55900b8634964eabe0fdd35d72dd3d910a7",
+      "privateObservationSha256": "80921701080fe92dd514f338d699cc8e7f2c209fbf8e30a783562e56a1b90db7",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-channel-timeout-close",
+      "at": "2026-10-27T19:39:26.459Z",
+      "path": "/verse/another-lay/messages",
+      "nativeScreenshotSha256": "232d98b47feaf3b624bcb55e54fe0823f2ca95eb763e0e6102ab1bd843a1b29c",
+      "privateObservationSha256": "bff9638befef6606af227f77c7e10c201f06ad32801475a24fe8a75b44efcab9",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-feed",
+      "at": "2026-10-27T19:35:11.270Z",
+      "path": "/main/feed",
+      "nativeScreenshotSha256": "fa6ed7740a254ebdabcd9d1f2d38a7aab7963052ae0c8ae49af7f8a58db01875",
+      "privateObservationSha256": "65f7ed7c7d55551541e65fafaebd6c886c2e99818b32670a9012b76a84461c90",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-final-feed",
+      "at": "2026-10-27T19:55:24.547Z",
+      "path": "/main/feed",
+      "nativeScreenshotSha256": "5a18fdcbac6e8e06abeb7aeaa68325d7de3930e9a772a64b6bbe26f727c6f666",
+      "privateObservationSha256": "974087d1d451880e9b6f90d973d1770740b32e3077a7360ae242718cbf23d1a0",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-hub-preview",
+      "at": "2026-10-27T19:36:39.415Z",
+      "path": "/main/grunge-v/preview",
+      "nativeScreenshotSha256": "38c8ba11acb7c33e5d5435e76062ac422f10ef47983e11783bc302b63deb6272",
+      "privateObservationSha256": "22cfa6b644ce13c59c7df0d0e9ad75ca9e4c754b5b0d90def4e9acf66ee13319",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-hub-root",
+      "at": "2026-10-27T19:36:53.160Z",
+      "path": "/verse/grunge-v/feed",
+      "nativeScreenshotSha256": "234b1f0cb259ea008514c2d23e589604dec87a584ab6437de2e2986329d8f1ec",
+      "privateObservationSha256": "925913172985772313cdae69f92980a9c318f61994887578b055f0c53120994d",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-legacy-exit",
+      "at": "2026-10-27T19:38:12.908Z",
+      "path": "/main/grunge-v/preview",
+      "nativeScreenshotSha256": "184d32f617b1d3e8659e217e9a75e40127cb43d6f011f60fba459b91d1fe8d79",
+      "privateObservationSha256": "fd8b4a43bfa73ea853f38b50cb8b7fd8ef7cc855cd29a8e24218a96c6537288e",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-legacy-panel",
+      "at": "2026-10-27T19:37:15.467Z",
+      "path": "/verse/grunge-v/feed",
+      "nativeScreenshotSha256": "e2c9a305b661fb4e334fed8295f23af2326bd409d3f4776df5f5ca06a4b5638d",
+      "privateObservationSha256": "3d5d215f64f77a0ba61f86263ace32442e72a0fe8c0b5e0950135ec63bf0b7b6",
+      "outer": 0,
+      "keyboard": 388,
+      "focus": "INPUT",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": true,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-owned-after-hub",
+      "at": "2026-10-27T19:47:16.843Z",
+      "path": "/main/verses",
+      "nativeScreenshotSha256": "51950e5458a9227713dac8902cb5edaae275f467e50bb49d142cf19e72962093",
+      "privateObservationSha256": "85d6dac1edf9de1192fc0518e00b4aeecdd87d5ce59dd08242d2db1fc62556a6",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-owned-loaded",
+      "at": "2026-10-27T19:36:03.092Z",
+      "path": "/main/verses",
+      "nativeScreenshotSha256": "07b9260a05c1cfcdd3f9705f4a6e50346f2a0a17dd46848d36817ebb07e217ad",
+      "privateObservationSha256": "47059d370e7173884a302ca3725b5de3a2003d29ab61c41ee909300a1f857024",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-owned-return",
+      "at": "2026-10-27T19:38:35.352Z",
+      "path": "/main/verses",
+      "nativeScreenshotSha256": "a6e001887dbbde51abb6c0d49a364291d376457288b097ba598f5906cf6c209f",
+      "privateObservationSha256": "33f46c05122b01ff93a3e2a1f9898f704af95c53eee87509a690e9982ff9e420",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-owned-showcase",
+      "at": "2026-10-27T19:52:46.868Z",
+      "path": "/main/verses",
+      "nativeScreenshotSha256": "7240f9523dd4f9802174c275689b7115d6efd75cc7daf8460c9d2e90295bf42b",
+      "privateObservationSha256": "692399a4b8bf1b4854134dbc7db4dd24e4a37165c35a4e74b4d7512ef7c1b6db",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-owned",
+      "at": "2026-10-27T19:35:52.977Z",
+      "path": "/main/verses",
+      "nativeScreenshotSha256": "a0b63b048ab822546523a89791fb76ad018609c21a8d1c528deb3196db5b57b4",
+      "privateObservationSha256": "ffb199349d323c0334e39942151f060a7ab69ea40c26081251634fb337bf25bb",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-back-diagnostics",
+      "at": "2026-10-27T19:48:43.339Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "25195d8cffd9ae513f073954f51de79ce5ef75c1b5ccf14413a88ed6debfdc6f",
+      "privateObservationSha256": "49290a2eaaeb70c9405b577827e85e77b25d89ac2967d5ef8fc2acb979ff9df1",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-back-insights",
+      "at": "2026-10-27T19:48:13.231Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "bf07fd60c8ad9dd2f22a790a616f46e8b2a6957a823f4350a24d2dc15a8831d9",
+      "privateObservationSha256": "4f7fb70b1160b2466bca53102cd2f06e79abb653b29a8fdecb2c0278118e2ce0",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-back-resources",
+      "at": "2026-10-27T19:48:49.860Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "facee2e6f4692aaaacb5124f0d57686815f585218cc8166a8d9e196707ec872b",
+      "privateObservationSha256": "11507fb6c497f3ec18eb3fb356a5f6efa28f787b1a4b3c39be8eb59c98cae1ff",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-back-setup",
+      "at": "2026-10-27T19:48:56.974Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "279366becbbba2d887400b53031df00de4655f09169e85866b27fe253618e7a6",
+      "privateObservationSha256": "b5f0f339fea3c4a8d86ca34df540eb1ad5cb468c36e361e18b2745ef6e0fd1bf",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-diagnostics",
+      "at": "2026-10-27T19:48:46.585Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "ded5e21b06459dc0b233533fbd7b6e44a4e2f094b589fbec45a08d743b42e901",
+      "privateObservationSha256": "28d58ad38a7d50fda3a081a777a69aeb12ac1f3143588910dce6378be67e5e79",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": true,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-exit-index",
+      "at": "2026-10-27T19:52:25.845Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "9924b264d100af62173bb6aa8a915599b4cd0ca6787917513cf201bb5cb62db1",
+      "privateObservationSha256": "8705257bebabad81af3e768e105bcd4bffd727bcd50b7547d2aee7f452bc8f3a",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-exit",
+      "at": "2026-10-27T19:52:29.119Z",
+      "path": "/main/anotherr-r/preview",
+      "nativeScreenshotSha256": "d9c6974661d763d1d33af1c7f3da08b69a01c73c215f921fc0c37a60f17f4d3f",
+      "privateObservationSha256": "e1fc00ad669d6af597ff8db99f16fc4a2b7fac0779c1d6205bd4f9ccd76461a6",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-index-members",
+      "at": "2026-10-27T19:51:49.719Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "fea315c2c5eacaff5808b24ad9a8bdc99464d16237de5e7cc0b0f4ccf6d2ed7f",
+      "privateObservationSha256": "a0581366be1832f4c66537effb608a0ea81c712299219a09b521d0108c3b1a77",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-index-reports",
+      "at": "2026-10-27T19:52:19.214Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "50cd6d0df443063f41363a26eb121c3b32fca8c96191d864928c7912a0b554e0",
+      "privateObservationSha256": "646034997ac313ae7ef5dc6dcd4829fb250983d7d10033d9c3af5cac52d85007",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-insights",
+      "at": "2026-10-27T19:48:16.510Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "f60d50503952879c254bbfe43964338572b8f9abf7fa79a78973bd2c5e84b309",
+      "privateObservationSha256": "98d4f20dfe042fcf3171f7a9f43a1bd35b8991a801bbc825c949b306760bcab3",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-loaded",
+      "at": "2026-10-27T19:47:51.062Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "91f399c6ca2b9656d13c88a20bba8269c08ef2df9437808eb15356bf3279b2d4",
+      "privateObservationSha256": "23ddf54a07d601e822b1b677830880b22a7433d3b6b7095d5d8ee8841376bbb0",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-members",
+      "at": "2026-10-27T19:51:53.009Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "6ecbb9ff426982b8f8b39dc928152825d8d5da19bcd5044967e6021d6e0e69d8",
+      "privateObservationSha256": "224150a74e597e76d2d78bb41770920bd4cbc445b5cdea68077d1ef1b55f0718",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-overview",
+      "at": "2026-10-27T19:48:09.821Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "d9295d9f7a21d7aac74fbb72c691251b7ccfaaadd368fea84e944c4c334ea921",
+      "privateObservationSha256": "28fde8bc6bd04a761735771b48d886a403b03d522a74b523011907a62d464da9",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-panel",
+      "at": "2026-10-27T19:48:06.558Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "bf07fd60c8ad9dd2f22a790a616f46e8b2a6957a823f4350a24d2dc15a8831d9",
+      "privateObservationSha256": "6e157d2e793b7dfaf796c4162c1135186a9af12069b71dd17ad44c319aa0f02e",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-preview",
+      "at": "2026-10-27T19:47:27.286Z",
+      "path": "/main/anotherr-r/preview",
+      "nativeScreenshotSha256": "4c3058b9a01798874afcd8417bb7643ccbb88380995f6e0a40b09789815299a7",
+      "privateObservationSha256": "5aa3e67b8efd3d5f3aea496cbcf23ee2707728b5bcaaeb2fe46ea9f08a882e0a",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-reports",
+      "at": "2026-10-27T19:52:22.498Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "d6942c6a1161db065e3636046b72b3b711eeb5ac63ce3a2970408e82ea764668",
+      "privateObservationSha256": "043176fc1f2a9f5d02cc5aaec6010fbb79b5a5b269bb9ccc4abf40ae19cd0fef",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": true,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-resources",
+      "at": "2026-10-27T19:48:53.662Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "93197d6aa573423ffdc652412b7dd5a4c1fa101bab7870c419e671e1d6d2c938",
+      "privateObservationSha256": "cda5f92cdae7b8d09b72b713bacc27b8e2abf8d6622428cf22bc68f3b81be7eb",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": true,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-roles-back",
+      "at": "2026-10-27T19:52:15.881Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "bbfd49824589b2ba15cdab5d96bbdf30973806432a2a7f6d61e745eae6b74199",
+      "privateObservationSha256": "737a581b73af84a822eddae54d8d57ec028317423e176da1b5056dd8bd17a46b",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-roles",
+      "at": "2026-10-27T19:52:12.594Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "12f97bf73c783f6e597741ebcd5a0e16fd6e647a8b52bf623e4b77a5f215fb64",
+      "privateObservationSha256": "3663924bd919b0345f71ca786fbef3ac01a47c27432f65b4d09b534d93f6681c",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": true
+      }
+    },
+    {
+      "name": "smoke-reader-root",
+      "at": "2026-10-27T19:47:30.518Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "09d14d3ceb4c036ea8875e5dd330343ea301a05865a969dcdb2738111aba1ee6",
+      "privateObservationSha256": "803204c8fa3beea603f764e09fb2ff35a03e7d4856ea71198f5bf67767705bdc",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-reader-setup",
+      "at": "2026-10-27T19:49:00.251Z",
+      "path": "/verse/anotherr-r/feed",
+      "nativeScreenshotSha256": "ac3996dffad86148ccb6fba23413e1bde84b396aac3e46e3cd5c39e71cd11c28",
+      "privateObservationSha256": "c89b80436ad719cc975d2a9b1d22a5eae583916a9a6cd4190eead5e8266f888f",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-diagnostics",
+      "at": "2026-10-27T19:54:23.355Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "0e5491e580a98ee720bbd4ffe0d972cdff07ae9318f63c01830fbfc49abc0cf6",
+      "privateObservationSha256": "31f51b28cd8d8d10b7711044a1a08066c781cc0fca58b4936b10d02be39be475",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": true,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-exit-index",
+      "at": "2026-10-27T19:55:18.022Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "dbe93536bae3887d74189bf1a8864873d95dc9f3889fbb9f8dcc5243bdc3c4f9",
+      "privateObservationSha256": "e5840e20f5d1d9f244b2803253fffdb4fa5cb5553377afe657a3f234ee7f4ee4",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-exit",
+      "at": "2026-10-27T19:55:21.303Z",
+      "path": "/main/anshow/preview",
+      "nativeScreenshotSha256": "4e4ff83e1ba46157140396b12925fd48a1fb974f4c33bf0fab601e7a76c03a93",
+      "privateObservationSha256": "3567a2f62b8ec931cf6bc41ea4fd715f72d2461ec83b4df0355c8833a445ee9c",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-index-diagnostics",
+      "at": "2026-10-27T19:54:20.098Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "47f3241dc94aadc25bf0a95d2bbc2828b92ba102bea69ae9319abd549e9d2ac7",
+      "privateObservationSha256": "023ef836a8ab9f4e930fef9cabf2061ce21cc9e740d085515e0a3cf3eed82ffa",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-index-insights",
+      "at": "2026-10-27T19:53:25.872Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "647df366586c48b6a2f2c3070867ad54ee6a31c985acb4212d4b8618f88b32a2",
+      "privateObservationSha256": "4d43950bc82ac388fcd897833c0ef9fb9d64d77c50e7d1e93c549cefc3b7fee0",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-index-members",
+      "at": "2026-10-27T19:54:40.268Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "8c011651c2bc2aa0a0925899c3251187c7c77a40bac8cec2f3d64c04bb30119c",
+      "privateObservationSha256": "cd87515df4922a80c3889a923d00c8d5f57f28dc722534409d6ad12ad69ea3b9",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-index-recipe",
+      "at": "2026-10-27T19:53:32.539Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "06cd41eb4358fd45d09e5ed8064a6402ffd7e8bca3a0beddc7ab212ebed45ddb",
+      "privateObservationSha256": "3ee5ebb34ef7ffdb9040ca719d631bfa7d8a4f202de91de358d31e6fb650dc0d",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-index-reports",
+      "at": "2026-10-27T19:55:11.434Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "6b689d226d6946e32b468b03bb87517231b655511c872cdada8c9b3d62e390a4",
+      "privateObservationSha256": "16341f30ea87c0d8e18d927a70ad171d49a6c57b404742f3879684868c4a189c",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-index-resources",
+      "at": "2026-10-27T19:54:26.640Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "31282fc1e94fde15f3dd9e1dc24663dae1bcf09c3217ec8be323b362ce19affc",
+      "privateObservationSha256": "53a62c39dc3d5b5155831090344f7c098b40bd587ff6b8ecf14c9c32399662b6",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-index-setup",
+      "at": "2026-10-27T19:54:33.757Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "876033a1c5b5578d3cc3d0bc846f4a695efa32bda54e3a797ee5585d3895f4c7",
+      "privateObservationSha256": "5c171afde7e1548e48c12fc1d46d81f24be48ca3922aea32db99f40318771e2b",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-insights",
+      "at": "2026-10-27T19:53:29.150Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "4cbaf74301f37eca3f9fd284dfa1410253ef4637538529d289c58eeaaa5e5da3",
+      "privateObservationSha256": "0fb2a3b83fc44347da12efc8cfd66aeea9b61c78bdedcf55433e11df17452563",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-members",
+      "at": "2026-10-27T19:54:44.043Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "b694d32226fdc79088564c8e31221cd261172c6bd8a3dc1d25b1622d1af8110d",
+      "privateObservationSha256": "ef200e2da4739f5b4f4cdc86bb21ba0ad505f9c5d621a73e04c66e04b4ed6577",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-overview",
+      "at": "2026-10-27T19:53:22.492Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "27c13f86ee35078c2611f93bf20e83652b01e5f86ae6bad05ec8df9f9f769c80",
+      "privateObservationSha256": "04c37823a2e84c28c418f11ac4259f7ef73622912ba6a35508be211a7a5e920c",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-panel",
+      "at": "2026-10-27T19:53:19.229Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "647df366586c48b6a2f2c3070867ad54ee6a31c985acb4212d4b8618f88b32a2",
+      "privateObservationSha256": "67905cf30cea2d21657ac431889e9ed5bd873011bcb33cfd48f7f36177a27abc",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-preview",
+      "at": "2026-10-27T19:52:56.092Z",
+      "path": "/main/anshow/preview",
+      "nativeScreenshotSha256": "9199309221967b2deaa01e5259662c1578db3d76dd30dd77ba343563342550cc",
+      "privateObservationSha256": "7910de2da68063ba6a8156883d983aa6d23cb9185da5798ae8b78344fb10946d",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-recipe",
+      "at": "2026-10-27T19:53:35.775Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "9707358784b7d9c07a9a11ee9c3c58f17d9c63a96a60987ac44203bc6f08ac07",
+      "privateObservationSha256": "03279a0794ec0f12eb15280f4aa94d6990dd6c6a8051a6efb8f6d22e39833edb",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-reports",
+      "at": "2026-10-27T19:55:14.687Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "b77305f767517a9d187350964118e133cf146588d0976766d06f7469602287b5",
+      "privateObservationSha256": "acc17523d0fb62bb4ef3b0da3c371f74d767846230aac07c16b721d34110b5fb",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": true,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-resources",
+      "at": "2026-10-27T19:54:30.444Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "484eaa4c12fb053790e28b8d2282c4ae952adaacc717548b7232124de7d7ae92",
+      "privateObservationSha256": "ac5484560c7f5ea69445f899f37839303b3741f27086ea683c89f06232798f75",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": true,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-roles-back",
+      "at": "2026-10-27T19:55:08.104Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "9acd01861f642f7876e50e51e60b493096027bac9e8c87f0ba59ac333baf4c7c",
+      "privateObservationSha256": "e86c7598f0a8e5edc2d34172c1d72ad46bcc49aac252817c0bbe58a437bccdae",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-roles",
+      "at": "2026-10-27T19:55:04.769Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "22681609404d85c6856a1f9ffe49fe8bdb501c4fbd7253d895e3fe4911523416",
+      "privateObservationSha256": "b335dcea3689e4ae1668722ebc89ea980d94a9f57736bb5e3b7a3e5edbb463d6",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": true
+      }
+    },
+    {
+      "name": "smoke-showcase-root",
+      "at": "2026-10-27T19:53:00.517Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "900921537a0c8b0f6181500e9cbd3e26b3c785546120cd5952d9c54c06f664d2",
+      "privateObservationSha256": "db7d1e8acdd7016db7025f31a0c709bf06739bf03ba4d26606931da01d0f57a1",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-setup",
+      "at": "2026-10-27T19:54:37.007Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "141a31b42f725d49aa0aa1c601be6ab317a4fa4564f2039f15036498c5f2ca2a",
+      "privateObservationSha256": "51246b1d3d8b0bc64cfd495a409cdb4e6375cd0e2c44081fc12305c7116c58cf",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "H2",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-statement-closed",
+      "at": "2026-10-27T19:54:05.471Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "baf11e18f964c683e16cb54aa2d6c0f2257c5113d40b90bc54ec75f18c750c3e",
+      "privateObservationSha256": "c3320858ac363ca5a2e842f6bfe56be0303aeb488d641da9d53906eb7ced2764",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "DIV",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-showcase-statement",
+      "at": "2026-10-27T19:54:02.186Z",
+      "path": "/verse/anshow/feed",
+      "nativeScreenshotSha256": "c38268495a8942c041e5dd93687d8af139fb904f2eb330a6020728592e0bc23b",
+      "privateObservationSha256": "8a956db222e6d5ea6685ba781922454e1ba2472e701587f4ff6d5cec3567fcd8",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-verses-loaded",
+      "at": "2026-10-27T19:35:37.351Z",
+      "path": "/main/verses",
+      "nativeScreenshotSha256": "eb05d5ad9d95eb30d5ab453f1472be11e20300129c9e516f42dde01ce58f5a55",
+      "privateObservationSha256": "4f26d2a83d8b6c5f77b7a3be9d51877296074e51bc6d965c3db9ce0021ccfc68",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    },
+    {
+      "name": "smoke-verses",
+      "at": "2026-10-27T19:35:21.803Z",
+      "path": "/main/verses",
+      "nativeScreenshotSha256": "b038b65014824a54ecdcfcb220683aada28ed4a89657ffb5eab038f627605a46",
+      "privateObservationSha256": "fbc2261e54dccdfab2760b5dddcec74b971f852f1b3374460a21c42ad32b8584",
+      "outer": 0,
+      "keyboard": 0,
+      "focus": "BODY",
+      "flags": {
+        "The connection timed out": false,
+        "Members couldn\u2019t be refreshed": false,
+        "No reports with this status.": false,
+        "Nothing here yet.": false,
+        "Rora is checking this Verse.": false,
+        "Couldn't load this": false,
+        "No custom roles yet.": false
+      }
+    }
+  ],
+  "nativeLogSha256": "7a59e584e05fa7eae2b8769bf92ce8ec21d07220c4745944dd8278a82bbeeb96"
+}

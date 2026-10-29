@@ -1,0 +1,16 @@
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/pages/VerseCreatorFlow.jsx:1732:          builder_config: builderConfig,
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/pages/VerseCreatorFlow.jsx:1762:        builder_config: builderConfig,
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/verseNav.jsx:920:        // builder_config. Keep the compiled manifest authoritative.
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/verseNav.jsx:3712:                builder_config: { designProfile: {} },
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/main/verseSettings/hooks/useOwnedVerseLifecycle.js:87:        builder_config: { authorDescription: String(authorDescription || "").trim() },
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/blocks/features/hybridClubLoungeBlock.jsx:1404:  // builder_config.name). `verseName` from context is the route SLUG, so it is
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/commands/commandInformation.js:58:  const config = rawPayload?.verse?.builder_config || {};
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/commands/commandRegistry.js:70:    || rawPayload?.verse?.builder_config?.archetype
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/commands/commandRegistry.js:85:    || rawPayload?.verse?.builder_config?.designProfile?.navigationSkin
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/blocks/features/showcase/ShowcaseStatementEditor.jsx:29:    const request = saved.attempt || { builder_config: { tagline: saved.text.trim() }, idempotencyKey: generateIdempotencyKey() };
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/blocks/features/showcase/ShowcaseStatementEditor.jsx:42:      // builder_config is a frozen legacy column on this response. Only the
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/blocks/features/reader/useReaderRuntime.js:978:        : axios.patch(`/verses/${encodeURIComponent(verseId)}/admin/config`, { builder_config: { reader: config }, idempotencyKey: identityKey.current.key }),
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/blocks/features/actionSheetBlock.jsx:965:// verse's builder_config.designProfile through the existing verse-update
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/blocks/features/actionSheetBlock.jsx:1074:          builder_config: { designProfile: submitProfile },
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/verses/configCore/ownerConfigMutationController.js:7:// instead of the legacy /admin/config builder_config patch. It:
+.b6-builds/client-review-c0d3fcfe/rora-frontend/src/verses/configCore/ownerConfigMutationController.js:15://   - NEVER sends afterConfig / builder_config / compiled payload / hashes — only

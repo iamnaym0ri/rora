@@ -1,0 +1,469 @@
+{
+  "policy": "Native captures private; publish hashes only. UI records stay local.",
+  "captures": [
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/before-build-screen.png",
+      "sha256": "96d8c0f9730b0b039ce97330b54888f6e4baf4cc97bafb67ecb4c9202d6808e9"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/before-build.png",
+      "sha256": "09b68da23312bb659217f6036c5d91d176fe31cc9e857569c6d9929a31c4962c"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter-coordinate-after.png",
+      "sha256": "ce70084de77c1c770665c1fddf8c7fd2640c6991394398d8ab221e70e038bf26"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter-coordinate-before.png",
+      "sha256": "7e7353f6920a9a02ab6a6f36ff7fe2e858bc975f1263e43bd55c0dab21bacb9d"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter-final-dismiss.png",
+      "sha256": "fa9b21cb8ae221e472cc1ceeecc41bdc86ad7a92564146b76fbf699b88b8aefe"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter-final-page.png",
+      "sha256": "7e7353f6920a9a02ab6a6f36ff7fe2e858bc975f1263e43bd55c0dab21bacb9d"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter-halfpoint-dismiss.png",
+      "sha256": "92955cd1bac2c549147b1f639c03eb2d545c1d75000198a27ad16c657f35ccbf"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter-left-before.png",
+      "sha256": "a60bc19f7f6e1233d3ab42d21067192a6119d4f248015eeaad05b57924aa3e9d"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter-left-open.png",
+      "sha256": "c502e8402f63228be4a2728c1a2483e98eea2b952c5ad971b383abe3d917bada"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter-right-before.png",
+      "sha256": "90dc0fb71fbca5810b6ef80d210e9500e559d7b3a3664d33d0ceed3a41ac8ff8"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter-right-open.png",
+      "sha256": "9ffc0ff02573e8f93fd93bd0b39cf28e473e99cce16205714cd2364396386980"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter21-bottom-before.png",
+      "sha256": "4388f05bb8aaa6d14cf7cf746e484fc4788eaf0337dd65261b3c6505d10802a4"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter21-bottom-open.png",
+      "sha256": "3a67a29d880186df5d7fbbb15e9b01e70f719a9d233b17f2acfc0567eec15477"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter21-left-before.png",
+      "sha256": "92955cd1bac2c549147b1f639c03eb2d545c1d75000198a27ad16c657f35ccbf"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter21-left-open.png",
+      "sha256": "3a67a29d880186df5d7fbbb15e9b01e70f719a9d233b17f2acfc0567eec15477"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter21-right-before.png",
+      "sha256": "4388f05bb8aaa6d14cf7cf746e484fc4788eaf0337dd65261b3c6505d10802a4"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter21-right-open.png",
+      "sha256": "3a67a29d880186df5d7fbbb15e9b01e70f719a9d233b17f2acfc0567eec15477"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter21-top-before.png",
+      "sha256": "4388f05bb8aaa6d14cf7cf746e484fc4788eaf0337dd65261b3c6505d10802a4"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/filter21-top-open.png",
+      "sha256": "3a67a29d880186df5d7fbbb15e9b01e70f719a9d233b17f2acfc0567eec15477"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/final-feed.png",
+      "sha256": "bd12588da7a8916041d9dc933d7ea1bb1ad29bcbaa4aa54d0c51bb522f669e65"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/final-member-exit.png",
+      "sha256": "24dc18e384759fc9acb2e5e7c59d35e7c9e19d1ec8541e5e94243b951365a700"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/final-member-index.png",
+      "sha256": "29c8e7e3fb09778e28a3d0301e2f1a2a673ce5e1fd4f7e90df8a35d51af6eb60"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/final-preservation.png",
+      "sha256": "15f3327636e32fed295ee2c74e3dd9b0a8f7675e4fd21f01baeb111a8be3a79d"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/gesture-current.png",
+      "sha256": "c751c154ff66d77e7fad9a804f55666cd456d38eda1fd0255ba3c80c4f401985"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/insights-index.png",
+      "sha256": "523bdcf4be48d7a32c1998d3246deed6812f75cf96458d709846320cfbbe65d6"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/insights-scrolled.png",
+      "sha256": "f33a6fd9eba604dbd3b87dfd74045475f066196c31804631aed9cf5f3c8cda19"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/link-cancel.png",
+      "sha256": "5f72a7679ef15899ea76a7195c6bd621ae0a728b3cd1328ce1fb9d2bdf0f7ccd"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/main-owned.png",
+      "sha256": "69886d067ee66f356bad903a2f4f28c75882168bf0e1c494283f9eee2c13475f"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/main-verses.png",
+      "sha256": "8f86e5fa6599b920d95b8accc81573fe3735918d31dd1ffb3292918f3c3dc989"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/member-final-index.png",
+      "sha256": "d2c29e2f95954f1d8ac72754d9fb6110ac4ab00b7051fe1022d6caf429171fb1"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/member-hub-entry.png",
+      "sha256": "635389a29e39e4d5555d798fe6432624d91e80e8e6669994174022ea8d519b51"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/member-panel.png",
+      "sha256": "5b9eb14f6a373878a76a30b16b18b0c5848ca10657c557d8544a33c9576109f2"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/member-search-page.png",
+      "sha256": "3ab145d7d7795f90342bbc22f13913844e4717f6034950866e15579dd307b80b"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/member-settings.png",
+      "sha256": "161213738e874f4ac99fe37c134a4c25a4dbb4077ed3a23a0ba4cbe18b974b61"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/members-from-insights.png",
+      "sha256": "f4b54c48406bd650854decbe2920f454a6b993f179d90f6dcaae85954e41838a"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/members-index.png",
+      "sha256": "1159b75590e4fb0913c0ae5736e42552f6d600048074654533f5f00693247eff"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/owner-reader-entry.png",
+      "sha256": "e307971668abb20939749bb4126c0861f758981c8f633e0d013e3bdeef8e4589"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/owner-reader-panel.png",
+      "sha256": "74a13d41c2fd20ebb1be11fe652e2ae6e0483efa2a1913f6077d6701fdb1fad5"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/postinstall.png",
+      "sha256": "4b95140ad3abccc4d2d868828709201583b81ffefd1113c732c365db4f50fa22"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174546598517000.png",
+      "sha256": "68da763e4de7ac5961277844b11f3b7646ecfb940f4da91a55171802a8bbd9ba"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174554753522000.png",
+      "sha256": "ffd23557c9bbe1fefb4e23d606c015157fa06445d9bab640a9edddda60a8a202"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174558306693000.png",
+      "sha256": "69886d067ee66f356bad903a2f4f28c75882168bf0e1c494283f9eee2c13475f"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174562018227000.png",
+      "sha256": "80e84d490670dbd9cba11b16b906a021de63a70fea0f0d83bbd6246e57885ce7"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174569637957000.png",
+      "sha256": "37898f130ba453180f16e8df1a95d5b8d5cb9030637909ef20b658cd01865241"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174573388801000.png",
+      "sha256": "74c83b8e941ce3a94fd5ecd4cc38cd2d44f7590e5de5fd51122f15d9672efdf7"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174576628319000.png",
+      "sha256": "74a13d41c2fd20ebb1be11fe652e2ae6e0483efa2a1913f6077d6701fdb1fad5"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174607420476000.png",
+      "sha256": "c502e8402f63228be4a2728c1a2483e98eea2b952c5ad971b383abe3d917bada"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174717686395000.png",
+      "sha256": "3a67a29d880186df5d7fbbb15e9b01e70f719a9d233b17f2acfc0567eec15477"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174722858348000.png",
+      "sha256": "3a67a29d880186df5d7fbbb15e9b01e70f719a9d233b17f2acfc0567eec15477"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174728035299000.png",
+      "sha256": "3a67a29d880186df5d7fbbb15e9b01e70f719a9d233b17f2acfc0567eec15477"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174733342249000.png",
+      "sha256": "3a67a29d880186df5d7fbbb15e9b01e70f719a9d233b17f2acfc0567eec15477"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174762763772000.png",
+      "sha256": "25c97729aebb07431ed4ba79fbdc69e4afe585645d322a8b9aa1e24d1e508bdf"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174770037045000.png",
+      "sha256": "48e4e6e26f3f633e0036c2785ac4d51c7cded8bbefeea3e475f87cdd82967fad"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174773241040000.png",
+      "sha256": "f91552a8fcb578aa666ce911e576fd2c6185759aa315f68bb4ebee693e56cf66"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174789541363000.png",
+      "sha256": "e225c02b874fec75ac7ba4690484597c3fcd7c35172de2f0d08d93b35a644462"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174802530992000.png",
+      "sha256": "39bfee9c05a0fc72512958dffb646d8e574f35410328be20be9ede19389c61c5"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174805235852000.png",
+      "sha256": "c1a68fccfe409e27bc1f3ec260fba011df91abb79af5f708c6018c57316337ea"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174808521250000.png",
+      "sha256": "5f72a7679ef15899ea76a7195c6bd621ae0a728b3cd1328ce1fb9d2bdf0f7ccd"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174811798189000.png",
+      "sha256": "d1bb67e0322a671e406a8a1ffc5bb272bf0241624221226758dee11bc6e3093c"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174840020243000.png",
+      "sha256": "f33a6fd9eba604dbd3b87dfd74045475f066196c31804631aed9cf5f3c8cda19"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174853266366000.png",
+      "sha256": "523bdcf4be48d7a32c1998d3246deed6812f75cf96458d709846320cfbbe65d6"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174862077298000.png",
+      "sha256": "f4b54c48406bd650854decbe2920f454a6b993f179d90f6dcaae85954e41838a"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174875155520000.png",
+      "sha256": "1159b75590e4fb0913c0ae5736e42552f6d600048074654533f5f00693247eff"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174911951795000.png",
+      "sha256": "e8db7ff6293d7f2b52f967c8944c58e74e533ad8aa409180b736a83d67f72ff2"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174951068578000.png",
+      "sha256": "d22e7b11963236f3624718e4913103486dbe908564b6ad58a86c1df3af3babd3"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174972929156000.png",
+      "sha256": "67a21e84ca6976d470c1393e1aac061bfc4cebab8285316c10e8ca3ee91a61ac"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793174979970638000.png",
+      "sha256": "d410eb21dffe7bc0d44a2edbf9237838162ad173e5428835b1a5108dab2ee82b"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175042307577000.png",
+      "sha256": "fa9b21cb8ae221e472cc1ceeecc41bdc86ad7a92564146b76fbf699b88b8aefe"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175045562295000.png",
+      "sha256": "b7e721640c416efe27f175de46594c5267a0a42809d94740d574aa8444810706"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175048924267000.png",
+      "sha256": "3ab145d7d7795f90342bbc22f13913844e4717f6034950866e15579dd307b80b"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175052678710000.png",
+      "sha256": "3ab145d7d7795f90342bbc22f13913844e4717f6034950866e15579dd307b80b"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175055453189000.png",
+      "sha256": "8dff8d2e6a1e01c7e97005e8a5b7b09fda48baa8b7afdfe7e381f242036282b8"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175062998047000.png",
+      "sha256": "32d81c4c83ab5eb17b5c6765668ffa4593497f05f60687cec349453250cd6486"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175067276974000.png",
+      "sha256": "97bbcc9ad2775c653a48bb5e874d2d57c0552673142dee84a865d01172887f55"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175070523967000.png",
+      "sha256": "5b9eb14f6a373878a76a30b16b18b0c5848ca10657c557d8544a33c9576109f2"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175096136474000.png",
+      "sha256": "161213738e874f4ac99fe37c134a4c25a4dbb4077ed3a23a0ba4cbe18b974b61"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175103349653000.png",
+      "sha256": "a97d17c0bcf8e7585aad1c2dbc8dc18cc7002993d404289a5aa5e8a085218ffe"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175114255025000.png",
+      "sha256": "c7d63b8b9804951899a45a80601ebaa23e4ebb5be2b2795f633d430fe9d6fd41"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175153105903000.png",
+      "sha256": "4ad2e42c65e1b4723cd94b1109f60d2ed0a1b378529e9604c9a0c0a124f54b17"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175181423647000.png",
+      "sha256": "e816e784e7a4eea7d788f64ee859defd33f62a5d0bea8ee2d417798ccee03569"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175191494458000.png",
+      "sha256": "d2c29e2f95954f1d8ac72754d9fb6110ac4ab00b7051fe1022d6caf429171fb1"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175284623910000.png",
+      "sha256": "71430d6e6d7f9e764d1f66d04ee038d478ae6231ac763261cfa9a100ac176bb1"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175320416437000.png",
+      "sha256": "84540cfde928c65ed4cd75dbfa35f6f69dfc85717fb66c64a0148c084b6140ac"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175327483749000.png",
+      "sha256": "29c8e7e3fb09778e28a3d0301e2f1a2a673ce5e1fd4f7e90df8a35d51af6eb60"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/pre-tap-1793175330794268000.png",
+      "sha256": "24dc18e384759fc9acb2e5e7c59d35e7c9e19d1ec8541e5e94243b951365a700"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/preinstall.png",
+      "sha256": "9637a5b4b5995e525a7ff9aa091508ad88431d7e4236e4f4ba6e52faf92b2bd2"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/reader-exit.png",
+      "sha256": "3ab145d7d7795f90342bbc22f13913844e4717f6034950866e15579dd307b80b"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/reader-final-index.png",
+      "sha256": "b7e721640c416efe27f175de46594c5267a0a42809d94740d574aa8444810706"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/reader-index.png",
+      "sha256": "d1bb67e0322a671e406a8a1ffc5bb272bf0241624221226758dee11bc6e3093c"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/reader-insights.png",
+      "sha256": "db58ed018cb4cce0b85c7fecc77a2ec8b10ce4924a62fff9cf715bb40ac0613d"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/reader-resources.png",
+      "sha256": "52e4c3673af96ff974f87b34ae0d3691187fd1c2aab8a61a797e661b9c98dd5e"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-flick-edge-after.png",
+      "sha256": "84540cfde928c65ed4cd75dbfa35f6f69dfc85717fb66c64a0148c084b6140ac"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-flick-edge-before.png",
+      "sha256": "745e35993cf798c9ec3253fe8ceb07aea1c5261524603e75edab9b77b565a3c6"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-flick-open.png",
+      "sha256": "745e35993cf798c9ec3253fe8ceb07aea1c5261524603e75edab9b77b565a3c6"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-long-edge-after.png",
+      "sha256": "4ad2e42c65e1b4723cd94b1109f60d2ed0a1b378529e9604c9a0c0a124f54b17"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-long-edge-before.png",
+      "sha256": "2613ca00b194ab37e8bfd221a111c9f08cfff7749e5e9fbbe4d0a39676a09f2f"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-open.png",
+      "sha256": "a97d17c0bcf8e7585aad1c2dbc8dc18cc7002993d404289a5aa5e8a085218ffe"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-picker-cancel.png",
+      "sha256": "2613ca00b194ab37e8bfd221a111c9f08cfff7749e5e9fbbe4d0a39676a09f2f"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-picker-edge-after.png",
+      "sha256": "c7d63b8b9804951899a45a80601ebaa23e4ebb5be2b2795f633d430fe9d6fd41"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-picker-edge-before.png",
+      "sha256": "c7d63b8b9804951899a45a80601ebaa23e4ebb5be2b2795f633d430fe9d6fd41"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-picker-open.png",
+      "sha256": "c7d63b8b9804951899a45a80601ebaa23e4ebb5be2b2795f633d430fe9d6fd41"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-quick-edge-after.png",
+      "sha256": "e816e784e7a4eea7d788f64ee859defd33f62a5d0bea8ee2d417798ccee03569"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-quick-edge-before.png",
+      "sha256": "7b9e111a4ce6f6d3150c65ee12d9eaecbf6fcc6c45c8478dc3b0a4a2e3ea15eb"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-reopen.png",
+      "sha256": "7b9e111a4ce6f6d3150c65ee12d9eaecbf6fcc6c45c8478dc3b0a4a2e3ea15eb"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-short-edge-after.png",
+      "sha256": "7b9e111a4ce6f6d3150c65ee12d9eaecbf6fcc6c45c8478dc3b0a4a2e3ea15eb"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/report-short-edge-before.png",
+      "sha256": "7b9e111a4ce6f6d3150c65ee12d9eaecbf6fcc6c45c8478dc3b0a4a2e3ea15eb"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/resource-add.png",
+      "sha256": "48e4e6e26f3f633e0036c2785ac4d51c7cded8bbefeea3e475f87cdd82967fad"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/resource-link.png",
+      "sha256": "f91552a8fcb578aa666ce911e576fd2c6185759aa315f68bb4ebee693e56cf66"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/setup-back1.png",
+      "sha256": "67a21e84ca6976d470c1393e1aac061bfc4cebab8285316c10e8ca3ee91a61ac"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/setup-index.png",
+      "sha256": "d410eb21dffe7bc0d44a2edbf9237838162ad173e5428835b1a5108dab2ee82b"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/setup-origin.png",
+      "sha256": "e8db7ff6293d7f2b52f967c8944c58e74e533ad8aa409180b736a83d67f72ff2"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/setup-page.png",
+      "sha256": "c751c154ff66d77e7fad9a804f55666cd456d38eda1fd0255ba3c80c4f401985"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/setup-reference.png",
+      "sha256": "b5b0148a34b784d4aea5015ec313ea00591e6cb43cbdaeef3b8f31b4c370c115"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/setup-scrolled.png",
+      "sha256": "e8db7ff6293d7f2b52f967c8944c58e74e533ad8aa409180b736a83d67f72ff2"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/visibility-cancel.png",
+      "sha256": "39bfee9c05a0fc72512958dffb646d8e574f35410328be20be9ede19389c61c5"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-d93fdbea-artifacts/private/visibility-open.png",
+      "sha256": "e225c02b874fec75ac7ba4690484597c3fcd7c35172de2f0d08d93b35a644462"
+    }
+  ]
+}

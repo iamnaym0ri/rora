@@ -1,0 +1,5 @@
+{
+  "sourceIdentityAttempt1": "Reader attempted shared CSS blob on native-only iMac HEAD where it does not exist; corrected to compare CSS on exact two client commits. Native equality checked against iMac. No product failure.",
+  "wda": "First start ready; no prompt",
+  "firstEdgeAssertion": "Actual product failure retained in filter-edges.json; remaining requested trials completed after native Done. Passive once-only observation on right-2 removed afterward; no app-state/value change."
+}

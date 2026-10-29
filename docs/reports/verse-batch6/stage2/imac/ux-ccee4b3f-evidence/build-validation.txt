@@ -1,0 +1,7 @@
+.b6-builds/ux-ccee4b3f-artifacts/ordinary-cap.log:[info] Sync finished in 0.147s
+.b6-builds/ux-ccee4b3f-artifacts/ordinary-mobile.log:Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+.b6-builds/ux-ccee4b3f-artifacts/ordinary-mobile.log:Command Panel operations contract — 18/18 checks passed
+.b6-builds/ux-ccee4b3f-artifacts/ordinary-mobile.log:Command Panel freeze (Phase 0a) — 9813/9813 passed
+.b6-builds/ux-ccee4b3f-artifacts/ordinary-mobile.log:✓ built in 14.00s
+.b6-builds/ux-ccee4b3f-artifacts/ordinary-mobile.log:Private-data-plane bundle assertion passed: 67 text assets, 8456858 bytes, 0 forbidden findings.
+.b6-builds/ux-ccee4b3f-artifacts/ordinary-xcode.log:** BUILD SUCCEEDED **

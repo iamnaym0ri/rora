@@ -1,0 +1,42 @@
+{
+  "source": "7da3332d39e904e9d88e579901241e1e1a670a0f",
+  "base": "76f18436df3feab9fb179ba09204030574534024",
+  "imac": "8a8fd6ee5676b324768b2db16fda449ed0e593cc",
+  "paths": {
+    "rora-frontend/src": {
+      "source": "8033a5d5d49eadc12be1f1a3ea9c0d064135bac4",
+      "base": "512dc5a6a75c982ea96011e0b29b63c8a806f11f",
+      "imac": "cff5e2ae128a0dcec3bb1538960071d335292a50"
+    },
+    "rora-frontend/ios": {
+      "source": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "base": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "imac": "3c19c1672ae73f92c270ef583e5d9100c39490c8"
+    },
+    "rora-frontend/src/main": {
+      "source": "f9904a6aafc6f5f3f1b004412d82d73ee6c70d34",
+      "base": "f9904a6aafc6f5f3f1b004412d82d73ee6c70d34",
+      "imac": "3cb4798b1feedd70f621f5c5dce0c65e96f1b4d9"
+    },
+    "backend-logic": {
+      "source": "71a528701efb1c96c8c55d4724a71739c4d76aeb",
+      "base": "71a528701efb1c96c8c55d4724a71739c4d76aeb",
+      "imac": "0078060d6e9d9c2e7702bfad66586ba0228c7228"
+    },
+    "shared": {
+      "source": "b3dabd6177d29a3a7d3754dbabb3b77f226f9108",
+      "base": "b3dabd6177d29a3a7d3754dbabb3b77f226f9108",
+      "imac": "8c620c0495ded3aa02d45b3fbb3a695c77b8fcef"
+    }
+  },
+  "delta": "docs/reports/verse-batch6/stage2/android/cp-ux-round2.md\nrora-frontend/src/blocks/features/commandPanelResourcesSection.jsx",
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "css": {
+    "7da3332d": "6996b8b2af303ee69a6a6b5254c1d2b59fead59a",
+    "76f18436": "6996b8b2af303ee69a6a6b5254c1d2b59fead59a"
+  }
+}

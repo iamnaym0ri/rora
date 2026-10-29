@@ -1,0 +1,19 @@
+{
+  "startedAt": "2026-10-27T11:50:35Z",
+  "deadline": "2026-10-27T12:05:35Z",
+  "result": "XCTest timed out enabling automation mode; authorization prompt held untouched",
+  "capture": "automation-prompt-start.png",
+  "captureSha256": "9ebbb2213111ecdd25f9e83dd02a9679c9f64ad3c023e1398fdbef8e8def916e",
+  "inputCount": 0,
+  "installCount": 0,
+  "promptClearedObserved": "prompt-cleared-capture.json (native pixels retained privately)",
+  "promptClearedAt": "2026-10-27T12:00Z",
+  "resumedRunnerAt": "2026-10-27T12:01:08Z",
+  "runnerStarts": 2,
+  "resumeReason": "Directive153 continue after prompt clears; original XCTest process had already exited internally. No retry while prompt was visible.",
+  "resumeResult": "XCTest again timed out enabling automation after64.546seconds; no further runner start",
+  "preserveAttempt": "fresh native preservation waiting for WDA lock cancelled before execution; earlier read-only checkpoint complete",
+  "initialRunnerStarts": 1,
+  "windowEndedAt": "2026-10-27T12:05:35Z",
+  "finalStatus": "authorization prompt recurred; stopped without a third startup"
+}

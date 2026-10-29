@@ -1,0 +1,174 @@
+diff --git a/rora-frontend/src/Verse.jsx b/rora-frontend/src/Verse.jsx
+index 78f9e9626..f6ce16336 100644
+--- a/rora-frontend/src/Verse.jsx
++++ b/rora-frontend/src/Verse.jsx
+@@ -11,7 +11,7 @@ import useDismissLayer from "./platform/useDismissLayer.js";
+ // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
+ //      docs/self-verse-rebuild/phase-10/PHASE_10B_CLAUDE_REPAIR_PLAN.md
+ 
+-import { useEffect, useMemo, useRef, useState } from "react";
++import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+ import { readLayoutViewport, toLayoutLength } from "./displayScale/displayScale.js";
+ import blockPayload from "./blocks/blockPayload.js";
+ import BlockShell from "./blocks/blockShell.jsx";
+@@ -454,8 +454,26 @@ export default function Verse({ payload }) {
+   const readerDesign = overlay?.type === 'actionSheet' && !commandPage
+     && (channelPhone || showcasePhone || (inkPhone && overlay?.props?.sheet === 'designCustomize'));
+   const readerOverlay = commandPage || readerStudio || readerDesign;
++  const studioCloseRef = useRef(null);
++  const studioOriginRef = useRef(null);
++  const previousOverlayRef = useRef(null);
++  // Capture the mounted panel's task before its cleanup clears the Back ref.
++  if (overlay?.type === 'designStudioRuntime' && previousOverlayRef.current !== 'designStudioRuntime') {
++    studioOriginRef.current = commandBackRef.current?.returnPayload || null;
++  }
++  previousOverlayRef.current = overlay?.type;
++  const closeStudio = useCallback(() => {
++    const origin = studioOriginRef.current;
++    studioOriginRef.current = null;
++    emitIntent(origin
++      ? { type: 'OPEN_COMMAND_PANEL', from: 'DesignStudioReturn', payload: origin }
++      : { type: 'CLOSE_OVERLAY', from: 'DesignStudioReturn' });
++  }, [emitIntent]);
+   const dismissOverlay = () => {
+-    if (commandPage && commandBackRef.current) {
++    if (overlay?.type === 'designStudioRuntime') {
++      if (studioCloseRef.current) studioCloseRef.current();
++      else closeStudio();
++    } else if (commandPage && commandBackRef.current) {
+       // The phone Command Panel's index is left only by its own button.
+       if (!commandBackRef.current.atIndex) commandBackRef.current();
+     } else emitIntent({ type: 'CLOSE_OVERLAY', from: 'VerseLayerBack' });
+@@ -584,6 +602,8 @@ export default function Verse({ payload }) {
+       const overlayBlockProps = overlay.type === "designStudioRuntime"
+         ? {
+           ...props,
++          closeRequestRef: studioCloseRef,
++          onClose: closeStudio,
+           ...(readerStudio ? { verseName: rawPayload?.verse?.name || manifest?.identity?.name || payload.name || features.find(feature => feature.type === "readerArchive")?.props?.ui?.title || (showcasePhone ? "Showcase" : "Reader") } : {}),
+           verseId: resolveDesignStudioRuntimeVerseId({
+             currentVerseId: canonicalVerseId,
+diff --git a/rora-frontend/src/blocks/features/commandPanelBlock.jsx b/rora-frontend/src/blocks/features/commandPanelBlock.jsx
+index 70d749f8d..945393719 100644
+--- a/rora-frontend/src/blocks/features/commandPanelBlock.jsx
++++ b/rora-frontend/src/blocks/features/commandPanelBlock.jsx
+@@ -619,9 +619,10 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
+     // and only the Command Panel button closes it (owner, 23 Oct).
+     const back = () => goBack();
+     back.atIndex = !phoneSection;
++    back.returnPayload = { initialSection: phoneSection ? activeSection : undefined, initialQuery: query };
+     commandBackRef.current = back;
+     return () => { commandBackRef.current = null; };
+-  }, [phonePage, commandBackRef, goBack, phoneSection]);
++  }, [phonePage, commandBackRef, goBack, phoneSection, activeSection, query]);
+ 
+   const exitVerse = useCallback(() => {
+     guardPage(() => emitIntent({
+diff --git a/rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx b/rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx
+index 89b1f5d0c..942b7a6f6 100644
+--- a/rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx
++++ b/rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx
+@@ -11,9 +11,10 @@ import DesignStudioBootFrame from "./designStudioBootFrame.jsx";
+ const LazyDesignStudioRuntime = lazy(() =>
+   import("../../designStudio/runtime/DesignStudioRuntime.jsx"));
+ 
+-export default function DesignStudioRuntimeHost({ verseId, descriptor, verseName }) {
++export default function DesignStudioRuntimeHost({ verseId, descriptor, verseName, closeRequestRef, onClose }) {
+   const { emitIntent } = useVerse();
+   const closeAndRestoreCommandFocus = useCallback(() => {
++    if (onClose) { onClose(); return; }
+     emitIntent({
+       type: "CLOSE_OVERLAY",
+       from: "DesignStudioRuntime",
+@@ -23,7 +24,7 @@ export default function DesignStudioRuntimeHost({ verseId, descriptor, verseName
+         document.querySelector('[data-role="verse-command-launcher"]')?.focus();
+       });
+     }
+-  }, [emitIntent]);
++  }, [emitIntent, onClose]);
+   // One shared production boundary for every eligible recipe. A successful
+   // Apply closes the transient Studio and reloads this exact URL once, which
+   // makes the Verse re-bootstrap from canonical Config Core truth without
+@@ -43,6 +44,7 @@ export default function DesignStudioRuntimeHost({ verseId, descriptor, verseName
+         descriptor={descriptor}
+         descriptorAuthorized={isExactDesignStudioDescriptor(descriptor, verseId)}
+         onClose={closeAndRestoreCommandFocus}
++        closeRequestRef={closeRequestRef}
+         onAppliedSuccess={applyConvergence.handle}
+       />
+     </Suspense>
+diff --git a/rora-frontend/src/blocks/features/reader/useReaderRuntime.js b/rora-frontend/src/blocks/features/reader/useReaderRuntime.js
+index f7cde276d..c9d8f167c 100644
+--- a/rora-frontend/src/blocks/features/reader/useReaderRuntime.js
++++ b/rora-frontend/src/blocks/features/reader/useReaderRuntime.js
+@@ -1,5 +1,6 @@
+ import { useVerse } from '../../../verseContext.js';
+ import useRecipePanelReturn from '../../../commands/useRecipePanelReturn.js';
++import useDismissLayer from '../../../platform/useDismissLayer.js';
+ import { useContext } from 'react';
+ import { readerCreateFailure } from './readerCreateFailure.js';
+ import { AuthContext } from '../../../authContext.js';
+@@ -481,6 +482,10 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
+     draftCache.delete(String(verseId));
+   }), [draftCache, requestTransition, verseId]);
+ 
++  // Native Back uses the composer's existing draft guard, just like Cancel.
++  // Keep the layer while a save is pending so Back cannot leave the Verse.
++  useDismissLayer(Boolean(compose), () => { if (!pending.save) closeCompose(); });
++
+   useEffect(() => {
+     const onKey = (event) => {
+       if (event.key === "Escape" && compose && !discard && !confirmAction) closeCompose();
+diff --git a/rora-frontend/src/designStudio/DesignStudioOverlay.jsx b/rora-frontend/src/designStudio/DesignStudioOverlay.jsx
+index 4e7c16098..971f5f00b 100644
+--- a/rora-frontend/src/designStudio/DesignStudioOverlay.jsx
++++ b/rora-frontend/src/designStudio/DesignStudioOverlay.jsx
+@@ -100,6 +100,7 @@ export function DesignStudioOverlay({
+   eligibility = "test",
+   onEvent = () => {},
+   onClose = () => {},
++  closeRequestRef,
+   initialScene = {},
+   forcedMode = null,
+   initialOverrideDocument = null,
+@@ -546,6 +547,20 @@ export function DesignStudioOverlay({
+     setDialogOpen(false);
+   }, [emit]);
+ 
++  // The Verse host owns native Back/backdrop dismissal; all of those paths
++  // use the same dirty guard as the Studio's Close control.
++  useEffect(() => {
++    if (!closeRequestRef) return undefined;
++    const dismiss = () => {
++      if (dialogOpen) keepEditing();
++      else if (sheetOpen) setSheetOpen(false);
++      else if (applyState.review) setApplyState(current => ({ ...current, review: null }));
++      else requestClose();
++    };
++    closeRequestRef.current = dismiss;
++    return () => { if (closeRequestRef.current === dismiss) closeRequestRef.current = null; };
++  }, [closeRequestRef, dialogOpen, sheetOpen, applyState.review, keepEditing, requestClose]);
++
+   // ── Focus and keyboard ownership ──────────────────────────────────────────
+ 
+   useEffect(() => {
+diff --git a/rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx b/rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx
+index 190f34333..fac29e254 100644
+--- a/rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx
++++ b/rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx
+@@ -57,6 +57,7 @@ export default function DesignStudioRuntime({
+   descriptor,
+   descriptorAuthorized = false,
+   onClose,
++  closeRequestRef,
+   onAppliedSuccess,
+   client = designStudioClient,
+ }) {
+@@ -285,6 +286,7 @@ export default function DesignStudioRuntime({
+       onSectionDemand={loadTargets}
+       onTargetRetry={retryTargets}
+       onClose={onClose}
++      closeRequestRef={closeRequestRef}
+     />
+   );
+ }

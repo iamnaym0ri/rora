@@ -1,0 +1,17 @@
+{
+  "initial": {
+    "name": "White Cube homeRail V2",
+    "slug": "gallery-homerail-whitecube-owner-v2",
+    "canonical": "Paintings and works on paper from a coastal studio.",
+    "hasRaw": false,
+    "field": "Paintings and works on paper from a coastal studio.",
+    "disabled": true,
+    "patches": 0
+  },
+  "expected": "Paintings and works on paper from a coastal studio. iPhone candidate checked.",
+  "patchCount": 1,
+  "freshRuntimeRead": true,
+  "freshEntry": true,
+  "reopenedValueMatches": true,
+  "staleRawIgnored": true
+}

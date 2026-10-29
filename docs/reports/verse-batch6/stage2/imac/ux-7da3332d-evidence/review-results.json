@@ -1,0 +1,147 @@
+{
+  "source": "7da3332d39e904e9d88e579901241e1e1a670a0f",
+  "verdict": "changes-required",
+  "finding": "CP-UX-IOS-FILTER-01",
+  "severity": "P2",
+  "registerIds": [
+    "LG-ALL-res-01",
+    "UX-ALL-resources-01"
+  ],
+  "state": "residual reproduced",
+  "method": "P2 native WDA; I read-only geometry and passive native event trace",
+  "edges": [
+    {
+      "side": "right-1",
+      "tap": [
+        394.5,
+        373.1875
+      ],
+      "passed": false,
+      "keyboard": 388,
+      "outer": 0
+    },
+    {
+      "side": "right-2",
+      "tap": [
+        394.5,
+        373.1875
+      ],
+      "passed": false,
+      "keyboard": 388,
+      "outer": 0
+    },
+    {
+      "side": "left",
+      "tap": [
+        351.5,
+        373.1875
+      ],
+      "passed": true,
+      "keyboard": 0,
+      "outer": 0
+    },
+    {
+      "side": "top",
+      "tap": [
+        373,
+        351.6875
+      ],
+      "passed": true,
+      "keyboard": 0,
+      "outer": 0
+    },
+    {
+      "side": "bottom",
+      "tap": [
+        373,
+        394.6875
+      ],
+      "passed": true,
+      "keyboard": 0,
+      "outer": 0
+    }
+  ],
+  "sourceFixInstalled": {
+    "searchRowTag": "DIV",
+    "inputAccessibleName": "Search resources",
+    "inputLabelCount": 0,
+    "buttonLabelAncestor": null
+  },
+  "visual": {
+    "actualButton44": true,
+    "circle30": true,
+    "exactSameBoxAndCircleAs76f18436": true
+  },
+  "eventTrace": {
+    "file": "right-native-events.json",
+    "touchAndPointer": {
+      "x": 394.5,
+      "target": "resource-filter-open"
+    },
+    "mouseAndClick": {
+      "x": 395,
+      "target": "resource-search-input"
+    },
+    "buttonRight": 395,
+    "trusted": true,
+    "defaultPrevented": false,
+    "note": "Observed delivered event coordinate and target transition; no synthetic events or preventDefault. Full browser-internal targeting algorithm not inferred."
+  },
+  "litState": "No active filter; no filter changed; previous source-only limit carries",
+  "realMutationActions": 0,
+  "midField": {
+    "before": {
+      "valueLength": 0,
+      "name": "Search resources",
+      "parent": "DIV",
+      "expanded": "false"
+    },
+    "nativeTarget": {
+      "ok": true,
+      "missing": false,
+      "x": 207,
+      "y": 373.1875,
+      "top": 80,
+      "bottom": 872,
+      "width": 414,
+      "disabled": false,
+      "text": "",
+      "label": "Search resources",
+      "origin": "capacitor://app.rorasocial.com",
+      "path": "/verse/anotherr-r/feed",
+      "rect": {
+        "x": 18,
+        "y": 350.1875,
+        "width": 378,
+        "height": 46,
+        "top": 350.1875,
+        "right": 396,
+        "bottom": 396.1875,
+        "left": 18
+      }
+    },
+    "after": {
+      "focused": "resource-search-input",
+      "keyboard": 388,
+      "valueLength": 0,
+      "outer": 0,
+      "expanded": "false"
+    },
+    "nativeDismiss": {
+      "ok": true,
+      "dismissed": true,
+      "control": "keyboard accessory Done",
+      "tap": [
+        369.0,
+        542.0
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    },
+    "final": {
+      "keyboard": 0,
+      "valueLength": 0,
+      "outer": 0,
+      "expanded": "false"
+    }
+  }
+}

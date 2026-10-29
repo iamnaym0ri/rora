@@ -1,0 +1,39 @@
+{
+  "method": "Native WDA tap plus one passive native touchstart observation; no event synthesis or app mutation",
+  "before": {
+    "x": 394.5,
+    "y": 373.1875,
+    "rect": {
+      "x": 358,
+      "y": 358.1875,
+      "width": 30,
+      "height": 30,
+      "top": 358.1875,
+      "right": 388,
+      "bottom": 388.1875,
+      "left": 358
+    },
+    "hit": "resource-filter-open",
+    "keyboard": 0
+  },
+  "native": {
+    "ok": true,
+    "tap": [
+      394.5,
+      373.1875
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  },
+  "after": {
+    "sample": {
+      "x": 394.5,
+      "y": 373,
+      "target": "resource-filter-open",
+      "tag": "BUTTON"
+    },
+    "expanded": "false",
+    "focus": "resource-search-input",
+    "keyboard": 388,
+    "outer": 0
+  }
+}

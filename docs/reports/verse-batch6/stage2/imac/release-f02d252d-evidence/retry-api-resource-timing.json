@@ -1,0 +1,67 @@
+[
+  {
+    "path": "/verses/211/members",
+    "durationMs": 919,
+    "initiator": "fetch"
+  },
+  {
+    "path": "/verses/211/recipeState",
+    "durationMs": 1400,
+    "initiator": "xmlhttprequest"
+  },
+  {
+    "path": "/verses/211/channel-hub/wall-summary",
+    "durationMs": 1300,
+    "initiator": "xmlhttprequest"
+  },
+  {
+    "path": "/verses/211/config-core/invalidation-capability",
+    "durationMs": 660,
+    "initiator": "xmlhttprequest"
+  },
+  {
+    "path": "/verses/211/channels/84/read",
+    "durationMs": 714,
+    "initiator": "xmlhttprequest"
+  },
+  {
+    "path": "/verses/211/operational-telemetry",
+    "durationMs": 1827,
+    "initiator": "xmlhttprequest"
+  },
+  {
+    "path": "/verses/211/channel-hub/wall-summary",
+    "durationMs": 1094,
+    "initiator": "xmlhttprequest"
+  },
+  {
+    "path": "/verses/211/operational-telemetry",
+    "durationMs": 1406,
+    "initiator": "xmlhttprequest"
+  },
+  {
+    "path": "/verses/211/channel-hub/wall-summary",
+    "durationMs": 892,
+    "initiator": "xmlhttprequest"
+  },
+  {
+    "path": "/verses/211/channel-hub/wall-summary",
+    "durationMs": 890,
+    "initiator": "xmlhttprequest"
+  },
+  {
+    "path": "/verses/211/channel-hub/wall-summary",
+    "durationMs": 1087,
+    "initiator": "xmlhttprequest"
+  },
+  {
+    "path": "/verses/211/channel-hub/wall-summary",
+    "durationMs": 1112,
+    "initiator": "xmlhttprequest"
+  },
+  {
+    "path": "/verses/211/channel-hub/wall-summary",
+    "durationMs": 902,
+    "initiator": "xmlhttprequest"
+  }
+]

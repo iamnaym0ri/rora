@@ -1,0 +1,18 @@
+{
+  "privateLogSha256": "483cc2b33567dfa71ccb2574f3c4151d220726cdd4593c50c96e0168568c87cc",
+  "records": 410,
+  "fieldCounts": {
+    "privateFreshScreen": 101,
+    "sha256": 101,
+    "locate": 101,
+    "target": 101,
+    "nativeActiveAppBeforeInput": 100,
+    "nativeTap": 94,
+    "nativeSearchType": 3,
+    "nativeSwipe": 11,
+    "gestureSurface": 5,
+    "direction": 5,
+    "edge": 5
+  },
+  "captureCount": 214
+}

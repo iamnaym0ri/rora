@@ -1,0 +1,33 @@
+{
+  "method": "I: computed pseudo-element border box; offline pixel analysis of native screenshots, no image modified",
+  "priorCircle": {
+    "x": 358.0,
+    "y": 358.1875,
+    "w": 30.0,
+    "h": 30.0,
+    "center": [
+      373.0,
+      373.1875
+    ]
+  },
+  "currentCircle": {
+    "x": 358.0,
+    "y": 358.1875,
+    "w": 30.0,
+    "h": 30.0,
+    "center": [
+      373.0,
+      373.1875
+    ]
+  },
+  "rectangleEqual": true,
+  "screenshotPixelCrop": [
+    716,
+    716,
+    776,
+    777
+  ],
+  "priorPixelSha256": "a727c3a9f031b5b29c4d94abebe04ac9873561d66cc0b080c8fef0d981f62a41",
+  "currentPixelSha256": "a727c3a9f031b5b29c4d94abebe04ac9873561d66cc0b080c8fef0d981f62a41",
+  "pixelsEqual": true
+}
