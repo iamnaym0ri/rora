@@ -2,7 +2,7 @@ import { useDurableDraft } from '../../../platform/useDurableDraft.js';
 import { recoveryOwner, recoveryStore } from '../../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { confirmRora } from '../../../platform/confirmRora.js';
-import { discardShowcaseDraft, showcaseDraftStorageType, showcaseImageUnresolved, stageShowcaseDraftImage } from './showcaseDraftRecovery.js';
+import { discardShowcaseDraft, reconcileShowcaseDraftImage, showcaseDraftStorageType, showcaseImageUnresolved, stageShowcaseDraftImage } from './showcaseDraftRecovery.js';
 import ShowcaseDialog from './presentation/ShowcaseDialog.jsx';
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 // SHOWCASE — Work Composer (gallery_showcase.showcase_wall).
@@ -160,13 +160,25 @@ export default function ShowcaseComposer({
     return latest;
   };
 
-  const checkImage = () => {
-    const latest = syncSavedImage();
-    setError(latest?.discardAttempt
-      ? 'Image removal is unconfirmed. Your draft and receipt are kept; nothing was resent.'
-      : latest?.stagedMedia?.resourceId ? 'Image upload recovered. Review the draft before publishing.'
-        : latest?.uploadState === 'selected' && !latest.missingFile ? 'Image removed. Choose a replacement image.'
-        : 'The image upload is unconfirmed. Your original request is kept; nothing was resent. Close the editor to keep this draft.');
+  const checkImage = async () => {
+    if (flight.current || saved.attempt) return;
+    const owned = recoveryOwner(nativeSessionBoundary.account());
+    flight.current = true; setBusy(true); setError('');
+    try {
+      const latest = syncSavedImage();
+      // A response received after unmount is already durable locally.
+      if (latest?.stagedMedia && !showcaseImageUnresolved(latest) && !latest.discardAttempt) {
+        setError('Image upload recovered. Review the draft before publishing.'); return;
+      }
+      const result = await reconcileShowcaseDraftImage({ store: recoveryStore, account: nativeSessionBoundary.account(), key: draftKey,
+        readUpload: actions.readUpload, live: owned, mayRead: () => owned() && mounted.current });
+      if (!owned() || !mounted.current) return;
+      const checked = syncSavedImage();
+      if (checked?.uploadState === 'selected' && !checked.missingFile) setFile(null);
+      setError(result.notice);
+    } catch (err) {
+      if (owned() && mounted.current) setError(err?.message || 'Image status is unavailable. Your draft is kept.');
+    } finally { flight.current = false; if (owned() && mounted.current) setBusy(false); }
   };
 
   const discard = async () => {
@@ -494,7 +506,7 @@ export default function ShowcaseComposer({
         <button type="button" className="sw-btn danger" onClick={() => setConfirmDiscard(true)}
           disabled={busy || Boolean(saved.attempt) || imageUnresolved || saved.discardAttempt?.state === 'pending'}>Discard draft</button>
         <span className="sp" />
-        {imageLocked ? <button type="button" className="sw-btn" onClick={checkImage} disabled={busy}>Check image</button> : null}
+        {imageLocked ? <button type="button" className="sw-btn" onClick={checkImage} disabled={busy || Boolean(saved.attempt)}>Check image</button> : null}
         <button type="button" className="sw-btn primary" aria-label={saved.attempt ? "Check saved work" : isEdit ? "Save changes" : "Publish work"} onClick={submit} disabled={!canSubmit}>
           {busy ? <Loader2 size={20} className="sw-spin" /> : saved.attempt ? <RotateCcw size={20} /> : <Check size={20} />}
         </button>

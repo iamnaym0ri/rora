@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRecoveryStore, RECOVERY_KEY } from '../src/platform/recoveryStore.js';
-import { discardShowcaseDraft, showcaseDraftStorageType, showcaseImageUnresolved, stageShowcaseDraftImage } from '../src/blocks/features/showcase/showcaseDraftRecovery.js';
+import { discardShowcaseDraft, reconcileShowcaseDraftImage, showcaseDraftStorageType, showcaseImageUnresolved, stageShowcaseDraftImage } from '../src/blocks/features/showcase/showcaseDraftRecovery.js';
 
 const account = 999, key = 'draft:showcase:1:999:new';
 const file = { name: 'shapes.png', size: 100, type: 'image/png', lastModified: 123 };
@@ -99,7 +99,7 @@ test('confirmed staged image removal precedes local discard; upload failure neve
   const f = fixture({ ...initial, stagedMedia: { resourceId: '91' } }); let calls = 0;
   await discardShowcaseDraft({ ...f.args, discardMedia: async id => {
     calls++; assert.equal(id, '91'); assert.equal(f.read().discardAttempt.state, 'pending');
-    return { discarded: true, cleanupStatus: 'queued' };
+    return { discarded: true, cleanupStatus: 'complete' };
   } });
   assert.equal(calls, 1); assert.equal(f.read(), null);
   for (const mode of ['lost', 'malformed']) {
@@ -112,13 +112,13 @@ test('confirmed staged image removal precedes local discard; upload failure neve
 
 test('replacement keeps text and rotates upload key only after acknowledged image removal', async () => {
   const f = fixture({ ...initial, stagedMedia: { resourceId: '91' } });
-  await discardShowcaseDraft({ ...f.args, intent: 'replace', replacementUploadId: 'next-upload', discardMedia: async () => ({ discarded: true }) });
+  await discardShowcaseDraft({ ...f.args, intent: 'replace', replacementUploadId: 'next-upload', discardMedia: async () => ({ discarded: true, cleanupStatus: 'complete' }) });
   assert.deepEqual(f.read().draft, initial.draft); assert.equal(f.read().uploadId, 'next-upload');
   assert.equal(f.read().stagedMedia, null); assert.equal(f.read().uploadState, 'selected');
 });
 
 test('failed removal flush retains the acknowledged receipt and retries local removal without DELETE', async () => {
-  const f = fixture({ ...initial, stagedMedia: { resourceId: '91' }, discardAttempt: { resourceId: '91', state: 'acknowledged', intent: 'discard' } });
+  const f = fixture({ ...initial, stagedMedia: { resourceId: '91' }, discardAttempt: { resourceId: '91', state: 'acknowledged', intent: 'discard', cleanupStatus: 'complete' } });
   f.failFlush(); await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: never }));
   assert.equal(f.read().discardAttempt.state, 'acknowledged');
   f.restoreFlush(); await discardShowcaseDraft({ ...f.args, discardMedia: never });
@@ -136,4 +136,139 @@ test('local discard is marked before delayed storage acknowledgement so a reopen
   const operation = discardShowcaseDraft({ ...f.args, discardMedia: never });
   assert.equal(f.read().discardAttempt.state, 'acknowledged');
   release(); await operation; assert.equal(f.read(), null);
+});
+
+const legacy = { ...initial }; delete legacy.uploadState;
+const reply = (state, fields = {}) => ({ ok: true, uploadId: initial.uploadId, state, ...fields });
+const staged = { review: 'pending', media: { resourceId: '91', renditionKey: 'work.main' } };
+
+test('authoritative absent releases the legacy image but only explicit discard removes the local draft', async () => {
+  const f = fixture(legacy); let reads = 0;
+  const result = await reconcileShowcaseDraftImage({ ...f.args, readUpload: async id => { reads++; assert.equal(id, initial.uploadId); return reply('absent'); } });
+  assert.equal(result.state, 'absent'); assert.equal(reads, 1);
+  assert.equal(f.read().uploadId, initial.uploadId); assert.equal(f.read().missingFile, '');
+  assert.equal(showcaseImageUnresolved(f.read()), false); assert.deepEqual(f.read().draft, initial.draft);
+  await discardShowcaseDraft({ ...f.args, discardMedia: never }); assert.equal(f.read(), null);
+});
+
+test('staged pending/clear recovers only resource identity, retains the newest text and does not publish', async () => {
+  for (const review of ['pending', 'clear']) {
+    const f = fixture(legacy);
+    await reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => {
+      f.store.put(account, key, { ...f.read(), draft: { title: 'newer text' } }, 'mutation');
+      return reply('staged', { ...staged, review, url: 'not-stored', media: { ...staged.media, url: 'not-stored' } });
+    } });
+    assert.equal(f.read().draft.title, 'newer text'); assert.deepEqual(f.read().stagedMedia, { resourceId: '91' });
+    assert.equal(f.read().uploadAttempt, null); assert.equal(JSON.stringify(f.read()).includes('not-stored'), false);
+  }
+});
+
+test('in-flight and bound remain protected from replacement, resending and discard', async () => {
+  for (const state of ['in_flight', 'bound']) {
+    const f = fixture({ ...legacy, stagedMedia: state === 'bound' ? { resourceId: '91' } : undefined });
+    await reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => reply(state) });
+    assert.equal(showcaseImageUnresolved(f.read()), true); assert.equal(showcaseDraftStorageType(f.read()), 'mutation');
+    await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: never }));
+    await assert.rejects(stageShowcaseDraftImage({ ...f.args, file, uploadId: initial.uploadId, stageMedia: never }));
+  }
+});
+
+test('failed status, unknown states, mismatched identity and malformed receipts cannot release recovery', async () => {
+  const invalid = [{}, reply('unknown'), { ...reply('absent'), ok: false }, { ...reply('absent'), uploadId: 'other-upload' },
+    reply('staged'), reply('staged', { ...staged, review: 'rejected' }), reply('staged', { ...staged, media: { resourceId: '91' } }),
+    reply('discarded'), reply('discarded', { cleanupStatus: 'queued' })];
+  for (const response of invalid) {
+    const f = fixture(legacy);
+    await assert.rejects(reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => response }));
+    assert.deepEqual(f.read(), legacy);
+  }
+  for (const status of [403, 404, 503]) {
+    const f = fixture(legacy);
+    await assert.rejects(reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => { throw Object.assign(Error('status unavailable'), { response: { status } }); } }));
+    assert.deepEqual(f.read(), legacy);
+  }
+});
+
+test('status cannot cross account, upload coordinate, save intent or staged-resource identity', async () => {
+  for (const change of ['account', 'coordinate', 'save', 'resource']) {
+    const f = fixture(change === 'resource' ? { ...legacy, stagedMedia: { resourceId: 'different' }, discardAttempt: { state: 'pending' } } : legacy);
+    let live = true;
+    await assert.rejects(reconcileShowcaseDraftImage({ ...f.args, live: () => live, readUpload: async () => {
+      if (change === 'account') live = false;
+      if (change === 'coordinate') f.store.put(account, key, { ...f.read(), uploadId: 'another-upload' }, 'mutation');
+      if (change === 'save') f.store.put(account, key, { ...f.read(), attempt: { request: {} } }, 'mutation');
+      return change === 'resource' ? reply('staged', staged) : reply('absent');
+    } }));
+    assert.notEqual(f.read().uploadState, 'selected');
+  }
+});
+
+test('a running upload from a previous editor blocks status reads until its outcome settles', async () => {
+  const f = fixture(); let release, started;
+  const gate = new Promise(resolve => { release = resolve; }); const begun = new Promise(resolve => { started = resolve; });
+  const pending = stageShowcaseDraftImage({ ...f.args, file, uploadId: initial.uploadId, stageMedia: async () => { started(); await gate; return { resourceId: '91' }; } });
+  await begun;
+  await assert.rejects(reconcileShowcaseDraftImage({ ...f.args, readUpload: never }), /still running/);
+  release(); await pending; assert.equal(f.read().stagedMedia.resourceId, '91');
+});
+
+test('a delayed status cannot erase a later durable upload receipt', async () => {
+  const f = fixture(legacy);
+  await assert.rejects(reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => {
+    f.store.put(account, key, { ...f.read(), uploadState: 'staged', stagedMedia: { resourceId: '91' } }, 'mutation');
+    return reply('absent');
+  } }), /changed/);
+  assert.equal(f.read().stagedMedia.resourceId, '91');
+});
+
+test('lost DELETE then confirmed complete needs no second server mutation', async () => {
+  const f = fixture({ ...initial, stagedMedia: { resourceId: '91' } });
+  await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: async () => { throw Error('lost'); } }));
+  await reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => reply('discarded', { cleanupStatus: 'complete' }) });
+  assert.notEqual(f.read(), null); assert.equal(f.read().discardAttempt.state, 'acknowledged');
+  await discardShowcaseDraft({ ...f.args, discardMedia: never }); assert.equal(f.read(), null);
+});
+
+test('cleanup retry keeps intent, requires a read, and retries exactly the known resource on explicit discard', async () => {
+  const f = fixture({ ...initial, stagedMedia: { resourceId: '91' } }); let deletes = 0;
+  const remove = async id => { deletes++; assert.equal(id, '91'); return { discarded: true, cleanupStatus: deletes === 1 ? 'retry_required' : 'complete' }; };
+  await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: remove }), /cleanup is unfinished/);
+  await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: never }));
+  await reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => reply('discarded', { cleanupStatus: 'retry_required' }) });
+  assert.equal(deletes, 1); assert.equal(f.read().discardAttempt.state, 'retry_ready');
+  await discardShowcaseDraft({ ...f.args, discardMedia: remove });
+  assert.equal(deletes, 2); assert.equal(f.read(), null);
+});
+
+test('cleanup retry without a resource receipt cannot guess a deletion path or forget the draft', async () => {
+  const f = fixture(legacy);
+  await reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => reply('discarded', { cleanupStatus: 'retry_required' }) });
+  assert.equal(showcaseImageUnresolved(f.read()), true);
+  await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: never }));
+  assert.notEqual(f.read(), null);
+});
+
+test('staged after lost DELETE permits one explicit retry; bound-after-check refusal keeps the removal intent', async () => {
+  const f = fixture({ ...initial, stagedMedia: { resourceId: '91' }, discardAttempt: { resourceId: '91', state: 'pending', intent: 'discard' } });
+  await reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => reply('staged', staged) });
+  assert.equal(f.read().discardAttempt.state, 'retry_ready');
+  await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: async () => { throw Object.assign(Error('already bound'), { response: { status: 409 } }); } }));
+  assert.equal(f.read().discardAttempt.state, 'pending');
+  await reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => reply('bound') });
+  await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: never }));
+});
+
+test('confirmed absence after lost replacement preserves original replacement coordinate and text', async () => {
+  const f = fixture({ ...initial, stagedMedia: { resourceId: '91' }, discardAttempt: { resourceId: '91', state: 'pending', intent: 'replace', replacementUploadId: 'replacement-key' } });
+  await reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => reply('absent') });
+  await discardShowcaseDraft({ ...f.args, discardMedia: never });
+  assert.equal(f.read().uploadId, 'replacement-key'); assert.deepEqual(f.read().draft, initial.draft);
+});
+
+test('unknown legacy cleanup receipts and failed status flush are never reported as durable removal', async () => {
+  const f = fixture({ ...initial, stagedMedia: { resourceId: '91' }, discardAttempt: { resourceId: '91', state: 'acknowledged', cleanupStatus: 'queued' } });
+  await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: never }), /Check image cleanup/);
+  const g = fixture(legacy); g.failFlush();
+  await assert.rejects(reconcileShowcaseDraftImage({ ...g.args, readUpload: async () => reply('staged', staged) }), /could not preserve/);
+  assert.notEqual(g.read(), null);
 });

@@ -3,6 +3,8 @@
 const SHOWCASE_PATH = /^\/verses\/(?:[1-9]\d*\/(?:admin\/config|showcase\/(?:runtime|works(?:\/[1-9]\d*(?:\/(?:feature|view))?)?|media(?:\/[^/]+)?|share))|showcase\/public\/[^/]+\/(?:wall|works\/[1-9]\d*))$/;
 export function ownsShowcaseOutcome(config, path) {
   return (config?.roraLocalShowcaseOutcome === true && SHOWCASE_PATH.test(path))
+    || (config?.roraLocalShowcaseOutcome === true && String(config.method || 'get').toLowerCase() === 'get'
+      && /^\/verses\/[1-9]\d*\/showcase\/media\/uploads\/[A-Za-z0-9_-]{8,64}$/.test(path))
     || (config?.roraLocalShowcaseReceipt === true && /^\/rora\/main\/actions\/main_post\/[0-9a-f-]{36}$/i.test(path));
 }
 

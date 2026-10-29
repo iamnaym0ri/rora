@@ -1,5 +1,9 @@
 # PLATFORM-SWEEP Android — Phase 1 findings report
 
+## Phase 3 revision 2 — upload-status recovery checkpoint
+
+See [round2-upload-status.md](round2-upload-status.md) and [verification](evidence/round2-upload-status/verification.json). 717 consumes the published #1224 upload-status shapes as fixtures, without merging server code. Check image reads the exact upload identity and recovers safe outcomes; failed reads, bound work and missing cleanup identities keep the draft. Cleanup retry preserves its receipt. 38 Node tests and 44 new plus 23 prior browser checks pass; focused lint has no errors/warnings. Original iPhone upload is server-reconciled absent by #1224's read-only evidence; iPhone local cleanup is still unperformed. Canonical 717 stays open pending review/release/phone proof and documented contract limits. Own findings/ledger unchanged. Same six legal binding mismatches; no build/install. MAIN UI TOUCHED: none.
+
 ## Phase 3 revision 2 — birthday-lock client checkpoint
 
 See [round2-birthday-lock.md](round2-birthday-lock.md) and [verification](evidence/round2-birthday-lock/verification.json). Canonical 902 client portion implemented: private birthday/support row, signup lock copy, guarded missing-date completion and account-safe delayed responses. 54 actual-component browser checks pass; focused lint has zero errors and one unchanged Settings warning. Canonical 902 stays open for server/review/installed proof; PS-3.14 in_progress. Six server-owned legal bindings now need refresh (four new, two carried). No ordinary build/install/phone/live claim. MAIN UI TOUCHED: approved birthday/support surfaces and new row target. Ledger and own 23 finding states unchanged. Continue against published state/country/min-version contracts; no guessed shapes.

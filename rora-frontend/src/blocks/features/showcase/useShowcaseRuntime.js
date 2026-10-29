@@ -370,6 +370,11 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     return res.data;
   }, [base]);
 
+  const readUpload = useCallback(async uploadId => {
+    const res = await axios.get(`${base}/media/uploads/${encodeURIComponent(String(uploadId))}`, LOCAL_OUTCOME);
+    return res.data;
+  }, [base]);
+
   // Both answer with the work and, when it is held for review, `review`
   // (8B server checkpoint S): the composer tells the person which it was.
   const createWork = useCallback(async ({ showcase, visibility, idempotencyKey }) => {
@@ -503,7 +508,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     loadMore,
     refresh,
     discussion,
-    actions: { checkManagement, readCreateReceipt, readWork, readRuntime, checkWorks, stageMedia, discardMedia, createWork, editWork, deleteWork, featureWork, share },
+    actions: { checkManagement, readCreateReceipt, readWork, readRuntime, checkWorks, stageMedia, discardMedia, readUpload, createWork, editWork, deleteWork, featureWork, share },
     newIdempotencyKey: uuid,
     errorCode,
     pendingManagement: operation.pending,

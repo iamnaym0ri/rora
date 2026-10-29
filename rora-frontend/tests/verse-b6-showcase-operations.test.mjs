@@ -88,6 +88,18 @@ test('receipt-local errors require a separate explicit caller flag; Main default
   assert.equal(ownsShowcaseOutcome({roraLocalShowcaseReceipt:true},'/rora/main/content/create'),false);
 });
 
+test('Showcase upload status owns only an explicitly opted-in exact GET path', async () => {
+  const { ownsShowcaseOutcome } = await import('../src/platform/verseRequestOutcome.js');
+  const path = '/verses/999/showcase/media/uploads/fixture-upload';
+  assert.equal(ownsShowcaseOutcome({ roraLocalShowcaseOutcome: true, method: 'get' }, path), true);
+  for (const config of [{}, { roraLocalShowcaseOutcome: true, method: 'post' }, { roraLocalShowcaseReceipt: true }]) {
+    assert.equal(ownsShowcaseOutcome(config, path), false);
+  }
+  for (const other of [path + '/anything', '/rora/main/content/create', '/verses/999/showcase/media/uploads/short']) {
+    assert.equal(ownsShowcaseOutcome({ roraLocalShowcaseOutcome: true, method: 'get' }, other), false);
+  }
+});
+
 test('legacy Verse image outcomes require opt-in and an exact read/upload path', async () => {
   const {ownsVerseDesignOutcome}=await import('../src/platform/verseRequestOutcome.js');
   for(const method of ['get','post']) {

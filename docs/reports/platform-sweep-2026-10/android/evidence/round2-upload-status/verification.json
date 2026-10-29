@@ -1,0 +1,70 @@
+{
+  "execution": "android-mvu1bu3h-uk2rs",
+  "task": "android-fix-continue",
+  "base": "05eba9b20a464d0effc05c19ce9da98249ede3b1",
+  "input": "client-work #1222; all four input hashes verified",
+  "sourceContract": {
+    "docs/reports/platform-sweep-2026-10/server/contracts/upload-status-contract.json": {
+      "source": "8948152eda85589a371a316badb66cf928d333f0",
+      "sha256": "dfc68891656ee4bd89bd524c7cb30bdc1f5422efad51ed6eb5b37c0d9c8b85f2",
+      "copy": "source-upload-status-contract.json"
+    },
+    "docs/reports/platform-sweep-2026-10/server/evidence/catalog/r717-upload-reconcile-results.json": {
+      "source": "8948152eda85589a371a316badb66cf928d333f0",
+      "sha256": "155c8885335cb9e722f5c4097669c9219b6dd25e4916a934c4bbe20a6f9c812e",
+      "copy": "server-717-readonly-reconciliation.json"
+    }
+  },
+  "sourceIntegration": "Read published #1224 contract and read-only reconciliation as pinned fixture evidence only. No server merge or backend edit. #1217/#1220 review context retained.",
+  "status": "PS-FUNC-IOS-717 client recovery implemented; canonical remains open for independent review, release, phone cleanup/parity, and contract limits below.",
+  "tests": {
+    "node": {
+      "passed": 38,
+      "failed": 0
+    },
+    "browser": {
+      "newChecks": 44,
+      "priorChecks": 23,
+      "externalRequests": 0,
+      "realApiRequests": 0
+    },
+    "eslint": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "limits": [
+    "No auto replay of in-flight image bytes.",
+    "Bound state has no work identity: preserve row and do not republish/delete.",
+    "discarded/retry_required without a retained resource receipt cannot issue DELETE: preserve row.",
+    "No release build/install/native evidence. Six carried legal bindings remain mismatched.",
+    "Server live read reports original iPhone upload absent; iPhone local draft cleanup not performed."
+  ],
+  "preservation": {
+    "ledgerUnchanged": true,
+    "ledgerSha256": "5319d0a8fb0f2f95e101a37d336aa69e7bce4d326fd480e28473e5b2c7fe9a30",
+    "findingsUnchanged": true,
+    "phoneAccess": false,
+    "productionWrites": false,
+    "originalUntrackedEntries": 12
+  },
+  "guards": {
+    "activationAllowed": false,
+    "threeVercelDeploymentGuards": false
+  },
+  "skills": [
+    "playwright"
+  ],
+  "evidenceHashes": {
+    "browser.txt": "5cdb072e7e0fbb73b06d2f4eaf8e5fc282d3dc558deed6d5db1af12810eaba42",
+    "eslint.json": "c0fc184d269d1f53ca0ccd6abf0497f02e679979a2f39831ad245d62770a4f5b",
+    "fixture-server.txt": "3bccb3aa4f5ea444af50b09458d917f347d12d3c3346eefd264af74d78ac7b60",
+    "legal-integrity.json": "fd570d326bab865c4feff989d7c0e062be32f9e5448b3e6faa9354dafb4dcbd2",
+    "prior-browser.txt": "ed3e308a6683a2a665d2a64801003959c25b13f755b30f983be9bf4819972962",
+    "server-717-readonly-reconciliation.json": "155c8885335cb9e722f5c4097669c9219b6dd25e4916a934c4bbe20a6f9c812e",
+    "source-upload-status-contract.json": "dfc68891656ee4bd89bd524c7cb30bdc1f5422efad51ed6eb5b37c0d9c8b85f2",
+    "status-absent.png": "490957945fdd7fdf2d31324ee7c9060342139b0959836d769e128a7963d0074e",
+    "status-bound.png": "88de7e80f0444efde526d0df7d6875dbfe7795a868595a21c7cb13a3b77b0c1e",
+    "unit-tests.txt": "d1c01f9eb1080d5e6395b7a84c54a1934917e4399cf23f72a0005eab0c4acc5e"
+  }
+}
