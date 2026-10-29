@@ -1,0 +1,67 @@
+{
+  "startedAt": "2026-10-29T02:20:24.143Z",
+  "readOnly": "on",
+  "result": {
+    "triggers": {
+      "label": "triggers on moderation_subject_state",
+      "ok": true,
+      "rows": [
+        {
+          "tgname": "media_cache_invalidation",
+          "proname": "media_authority_change_v2",
+          "tgenabled": "O"
+        },
+        {
+          "tgname": "media_safety_release_guard",
+          "proname": "media_safety_release_guard_v1",
+          "tgenabled": "O"
+        }
+      ],
+      "rowCount": 2
+    },
+    "subjects": {
+      "label": "reported DM subjects: state rows (existence, visibility, decision, owner id only)",
+      "ok": true,
+      "rows": [
+        {
+          "subject_type": "main_dm_message",
+          "subject_id": "336",
+          "visibility_state": "visible",
+          "decision_state": "clean",
+          "owner_user_id": "30"
+        },
+        {
+          "subject_type": "main_dm_message",
+          "subject_id": "337",
+          "visibility_state": "visible",
+          "decision_state": "clean",
+          "owner_user_id": "28"
+        }
+      ],
+      "rowCount": 2
+    },
+    "reports": {
+      "label": "the two sweep reports (status, subject, reason, reporter id only)",
+      "ok": true,
+      "rows": [
+        {
+          "id": "6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73",
+          "status": "open",
+          "subject_type": "main_dm_message",
+          "subject_id": "337",
+          "reason_code": "spam",
+          "reporter_user_id": "30"
+        },
+        {
+          "id": "7b819c68-2ede-4e19-b566-132a852236f9",
+          "status": "open",
+          "subject_type": "main_dm_message",
+          "subject_id": "336",
+          "reason_code": "spam",
+          "reporter_user_id": "28"
+        }
+      ],
+      "rowCount": 2
+    }
+  }
+}

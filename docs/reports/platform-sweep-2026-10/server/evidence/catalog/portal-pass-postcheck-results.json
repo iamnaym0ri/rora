@@ -1,0 +1,85 @@
+{
+  "startedAt": "2026-10-29T02:22:01.638Z",
+  "readOnly": "on",
+  "result": {
+    "subjects": {
+      "label": "DM 336/337 state after the pass",
+      "ok": true,
+      "rows": [
+        {
+          "subject_id": "336",
+          "visibility_state": "visible",
+          "decision_state": "clean",
+          "reason_codes": [
+            "spam"
+          ],
+          "owner_user_id": "30"
+        },
+        {
+          "subject_id": "337",
+          "visibility_state": "visible",
+          "decision_state": "clean",
+          "reason_codes": [
+            "spam"
+          ],
+          "owner_user_id": "28"
+        }
+      ],
+      "rowCount": 2
+    },
+    "reports": {
+      "label": "the two sweep reports after the pass",
+      "ok": true,
+      "rows": [
+        {
+          "id": "6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73",
+          "status": "resolved_no_action",
+          "resolved": true
+        },
+        {
+          "id": "7b819c68-2ede-4e19-b566-132a852236f9",
+          "status": "resolved_no_action",
+          "resolved": true
+        }
+      ],
+      "rowCount": 2
+    },
+    "events": {
+      "label": "moderation events on the two subjects since the pass began",
+      "ok": true,
+      "rows": [
+        {
+          "subject_id": "336",
+          "event_type": "restored",
+          "n": 1
+        },
+        {
+          "subject_id": "336",
+          "event_type": "soft_hidden",
+          "n": 1
+        },
+        {
+          "subject_id": "337",
+          "event_type": "restored",
+          "n": 1
+        },
+        {
+          "subject_id": "337",
+          "event_type": "soft_hidden",
+          "n": 1
+        }
+      ],
+      "rowCount": 4
+    },
+    "otherOpenReports": {
+      "label": "open reports remaining (count only; report 040 untouched)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 1
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}
