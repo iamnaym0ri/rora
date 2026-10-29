@@ -5,7 +5,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 1 for the server: `server-findings` revised after the iMac cross-check #1127 (changes-required on `939c6f37`). Phase 2 is owner triage. Release 1 is assembled on R and parked for the final combined release.
-- **Current task:** `server-address-crosscheck` (exec `server-mvt07fuw-grdeg`). The iMac's §3.1–3.3 are addressed in `report.md` §11, and the register now holds 60 findings (5 P0, 13 P1, 26 P2, 16 P3): 011 → P0, 002 → P2, 060 added. Republished as `server-findings`. The iMac re-check is delta-only, against `939c6f37`.
+- **Current task:** `server-address-crosscheck` (exec `server-mvt19crd-ihkh9`). The iMac's #1134 (delta re-check of `144e9fe3`) accepted every §11 revision except 011's description. Corrected: Verse identity text is refused before saving, and only bios, DMs, comments and Verse chat are published flagged (report §11.5; fixture `evidence/d2/identity-hook-boundary.test.mjs`). P0 stands; counts are unchanged (60: 5 P0, 13 P1, 26 P2, 16 P3). The isolated-test label is now "fixture". Republished as `server-findings`.
 - **Last handoffs:**
   - #1058 `server-work` (L1 chunk 1, `5eb1d6a3`);
   - #1064 `server-audit` (chunk 1, `490ff2e1`);
@@ -20,7 +20,8 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - #1113 `changes-required` / `crosscheck-android` on `bdf97cd4`. The owner's CROSS-CHECKS directive later made TalkBack an owner deferral, so only the contrast item stands;
   - #1118 `server-findings` (`939c6f37`): the iMac cross-checks it;
   - #1124 `review-pass` / `crosscheck-android` on android `a8356cc8`;
-  - this dispatch: `server-findings` (revision for the iMac #1127).
+  - #1131 `server-findings` (`144e9fe3`, revision for #1127): the iMac's #1134 changes-required on 011's identity wording only;
+  - this dispatch: `server-findings` (narrow 011 correction for #1134).
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
 - **Branch:** `server/platform-sweep`, from `76f721a6`, which is live `/health` `deployedSha` (28 Oct 22:54Z) and the coordinator's named base. The worktree's previous branch `server/verse-b6-s2-r` is untouched.
 - **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`, and the agent had the key at turn start. The Vercel deploy guard is in place (`git.deploymentEnabled: false` in all three `vercel.json`).
@@ -44,7 +45,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - If instead the owner or coordinator decide to release WITHOUT the dist rebuild: change only the proposal's status line (the portal L1 views stay at the `76f721a6` build), push, and publish.
 2. **After the release-source:** the owner's grant → `server-verify-deploy`. Then the phones' benign-upload proof → `server-verify`.
 3. **After `server-findings`:**
-   - the iMac cross-checks it (`crosscheck-server`). #1127 asked for §3.1–3.3, and they are answered in `report.md` §11. The next iMac verdict is delta-only. On another changes-required, fix only those items;
+   - the iMac cross-checks it (`crosscheck-server`). #1127 asked for §3.1–3.3, answered in `report.md` §11; #1134 asked for one 011 correction, answered in §11.5. The next iMac verdict is delta-only, against `144e9fe3`. On another changes-required, fix only those items;
    - the android re-check is DONE: `review-pass` on `a8356cc8` (both #1113 §4 items addressed; android's 422 is supported). Don't redo it. A later android re-publish is a delta against `a8356cc8` only.
 
    The portal action pass is done. The only open report (6 Oct, spam, a non-test profile) is not to be touched (PS-MOD-ADMIN-040).

@@ -196,22 +196,23 @@
     "id": "PS-SAFE-API-011",
     "workstream": "D",
     "surface": "api",
-    "title": "D2-L2 text filter covers only posts and Showcase works: on DMs, comments, bios, Verse chat and Verse identity text a baseline-term hit is published (flagged, still visible)",
+    "title": "D2-L2 text filter stops publication only on posts, Showcase works and Verse identity text: on DMs, comments, Verse chat and profile bios (Main and Verse persona) a baseline-term hit is published (flagged, still visible)",
     "criterion": "Apple App Review Guidelines 1.2 (28 Oct 2026); PLATFORM-SWEEP Part 2 §6 D2-L2",
     "severity": "P0",
     "evidence": [
       "live read-only 29 Oct (evidence/catalog/d2-text-policy.mjs): active policy 1.1.0 textBlocklist 15 entries, all plain strings; autoQuarantine confidence 0.9, autoFlag 0.6; autoRemovePatterns 0; classifiers.textPatternMatching=true",
-      "Posts, Verse posts, Showcase works (source @ 76f721a6): screenForPublication step 2 (publicationGate.js:304-320) HOLDS a hit before publication (awaiting_human_review)",
-      "DMs (moderateMainDm, moderateVerseDm), comments (moderateComment, moderateSharedContent), Verse chat (moderateVerseChatMessage), profile bios (moderateUserProfile, moderateVerseProfile) and Verse identity fields (moderateVerseIdentityField) (moderationHooks.js @ 76f721a6) are decided AFTER the write by decisionService.evaluate: a string entry scores 0.7 (decisionService.js:316), below quarantine 0.9 and above flag 0.6, so the result is flagged + visible (decisionService.js:84-93); readFilter.js:167-173 hides only removed/quarantined/pending_review/soft_hidden",
-      "isolated proof (evidence/d2/text-filter-boundary.test.mjs, 3/3 pass, baseline policy shape, no database): the same benign baseline phrase is HELD by the publication gate and left VISIBLE (flagged) by the write-time decision",
+      "HELD before publication (source @ 76f721a6): posts, Verse posts (Reader works, Atlas entries) and Showcase works through screenForPublication step 2 (publicationGate.js:304-320, awaiting_human_review)",
+      "REFUSED before persistence (source @ 76f721a6): Verse identity text. moderateVerseIdentityField (moderationHooks.js:329-378) sets blocked when the decision is not clean (:369-374), so a flagged hit is refused; callers refuse before saving: Verse config fields (verseService.js:5698-5718, route :18836-18869), Reader notes (readerRuntimeService.js:934-949), setup-generated names (translationRoutes.js:487-501). Residual: an engine error inside that hook returns blocked:false (:376-379), so this path fails open on error",
+      "PUBLISHED, flagged only (source @ 76f721a6): DMs (moderateMainDm, moderateVerseDm), comments (moderateComment, moderateSharedContent), Verse chat (moderateVerseChatMessage) and profile bios, which are moderated after the save (identityService.js:553 moderateUserProfile, verseModel.js:655 moderateVerseProfile). decisionService.evaluate scores a string entry 0.7 (decisionService.js:316), below quarantine 0.9, so flagged + visible (:84-93); readFilter.js:167-173 hides only removed/quarantined/pending_review/soft_hidden",
+      "fixture (evidence/d2/text-filter-boundary.test.mjs and identity-hook-boundary.test.mjs, 6/6, receipt evidence/d2/d2-fixtures.tap; baseline policy shape, real decision code, no database): the same benign baseline phrase is HELD by the publication gate, REFUSED (blocked:true) by the Verse identity hook, and left flagged + VISIBLE by the decision and by the post-save profile hook",
       "The term set has no slurs (policyBaseline.js: operator terms file RORA_MODERATION_TERMS_FILE; live value UNKNOWN, names only), so 'slurs blocked' (brief L2) is not met on any surface"
     ],
-    "proof": "live (read-only counts) + source + isolated test",
+    "proof": "live (read-only counts) + source + fixture",
     "status": "open",
     "supersedes": [
       "R-015"
     ],
-    "proposed_fix": "Phase 3: screen text before delivery on every text surface (the gate's text step, or hold a write-time blocklist hit as pending_review regardless of score), add the severity rules (slurs/threats block, borderline hold) and an operator term set. P0 under the brief (Part 2 §6 D2-L2, Apple 1.2): the required filter does not stop publication on most text surfaces. R-015 is superseded by this state.",
+    "proposed_fix": "Phase 3: screen text before delivery on DMs, comments, Verse chat and profile bios (the gate's text step, or the identity hook's not-clean = refuse rule before the write), make the identity hook fail closed on error, and add the severity rules (slurs/threats block, borderline hold) and an operator term set. P0 under the brief (Part 2 §6 D2-L2, Apple 1.2): the required filter does not stop publication on the main person-to-person text surfaces. R-015 is superseded by this state.",
     "owner_decision_needed": false
   },
   {

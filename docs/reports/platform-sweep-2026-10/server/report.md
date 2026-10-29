@@ -2,7 +2,7 @@
 
 Role: server (Claude Code, rora-Server). Branch `server/platform-sweep`, base `76f721a63c5261de555501afd6469f12a494b2bb`. That is the live API: `/health` `deployedSha` read at 22:54Z and 23:26Z on 28 Oct, equal to the coordinator's named commit.
 
-The register is `findings.json` (Part 2 §4 format; IDs PS-…-001 to 399). It holds **60 findings: 5 P0, 13 P1, 26 P2, 16 P3** (totals in §9, revised after the iMac cross-check in §11). Every finding names its proof label: source, live read-only, local scan, isolated test, portal, or disposable DB.
+The register is `findings.json` (Part 2 §4 format; IDs PS-…-001 to 399). It holds **60 findings: 5 P0, 13 P1, 26 P2, 16 P3** (totals in §9, revised after the iMac cross-check in §11). Every finding names its proof label: source, live read-only, local scan, fixture, portal, or disposable DB.
 
 CHILD-SAFETY-L1 (Part 3) has its own report, `child-safety-l1.md`.
 
@@ -51,7 +51,7 @@ CHILD-SAFETY-L1 (Part 3) has its own report, `child-safety-l1.md`.
 | Layer | Exists today (live `76f721a6`) | Gap | Finding |
 |---|---|---|---|
 | L1 nudity classifier | Vision SafeSearch, asynchronous via `moderation_media_jobs` and the embed worker; `mediaScanning` on in live policy 1.1.0. **Every image surface is held before publication** (§11.2): posts by the publication gate, DMs and slots by a database hold (`media_admissions`: 31 released, 3 awaiting review) | Quarantined media is visible to moderators through the audited byte route (owner decision); a swallowed API enqueue strands a held post (no bypass) | PS-SAFE-API-010 (P1), PS-SAFE-API-002 (P2) |
-| L2 text filter | 15 baseline terms (traced to the published terms) hold posts and Showcase works before publication; `autoRemovePatterns` 0 | **On DMs, comments, bios, Verse chat and identity text a hit is published (flagged, visible)** (§11.2); no slurs, no severity tiers | PS-SAFE-API-011 (**P0**; supersedes R-015) |
+| L2 text filter | 15 baseline terms (traced to the published terms) hold posts and Showcase works before publication; `autoRemovePatterns` 0 | **On DMs, comments, Verse chat and profile bios a hit is published (flagged, visible)**; Verse identity text is refused before saving (§11.2, §11.5); no slurs, no severity tiers | PS-SAFE-API-011 (**P0**; supersedes R-015) |
 | L3 TAKE IT DOWN | Ordinary reports and blocks only (live: 1 report, reason `spam`) | No form, no 48-hour clock, no hash copy removal, no request record | PS-SAFE-API-012 (P0) |
 | L4 CSAM handling | Cases (2, both `closed_no_escalation`), report-time preservation for posts and comments (0 rows), the manual NCMEC record, byte-removal refusal for preserved objects | NCMEC ESP registration (owner); account-level hold and upload evidence arrive with CHILD-SAFETY-L1 (unreleased) | PS-SAFE-API-013 (P0) |
 | L5 hash matching | Built on the branch (CHILD-SAFETY-L1), not live | Release and owner prerequisites | PS-SAFE-API-001 |
@@ -333,7 +333,7 @@ Nothing runs on the `server/*`, `android/*` or `ios/*` branches that releases ar
 
 ## 9. Phase 1 complete: server findings (29 Oct)
 
-**The register:** `findings.json`, **60 findings** (IDs 001–060), revised after the iMac cross-check #1127 (§11). Every record follows the Part 2 §4 format, pins its criterion version and labels its proof (source, fixture, isolated test, disposable DB, installed or live).
+**The register:** `findings.json`, **60 findings** (IDs 001–060), revised after the iMac cross-check #1127 (§11). Every record follows the Part 2 §4 format, pins its criterion version and labels its proof (source, fixture, disposable DB, installed or live).
 
 | Status | P0 | P1 | P2 | P3 | Total |
 |---|---|---|---|---|---|
@@ -352,7 +352,7 @@ Changes in §11: 011 P1 → **P0**; 002 P1 → P2; 060 added (P2, accepted-risk 
 - **PS-DEL-API-008:** account deletion never completes. Requests 3 and 4 are stopped at the copy-review gate, and no account has ever been purged. Owner action per request (§1).
 - **PS-SAFE-API-012:** D2-L3 TAKE IT DOWN notice-and-removal does not exist (no form, no 48-hour clock, no copy removal, no record).
 - **PS-SAFE-API-013:** D2-L4 CSAM handling exists only in part: NCMEC ESP registration is absent. L1's manual reporter covers known-content matches once live.
-- **PS-SAFE-API-011:** D2-L2 text filter: on DMs, comments, bios, Verse chat and Verse identity text a baseline-term hit is published (flagged, still visible); only posts and Showcase works are held (§11.2).
+- **PS-SAFE-API-011:** D2-L2 text filter: on DMs, comments, Verse chat and profile bios a baseline-term hit is published (flagged, still visible). Only posts and Showcase works are held, and Verse identity text is refused before saving (§11.2, §11.5).
 - **PS-LEGAL-API-041:** D8: 10 of 14 legal-release requirements are false.
 
 **P1 (13):** 001 (L1 built, fixed-unverified; the release is parked for the final combined release), 003, 005, 006, 010, 014, 018, 020, 025, 031, 036, 037, 042. Details are in the register.
@@ -404,19 +404,19 @@ The iMac's whole-set cross-check (`imac/crosscheck-server-939c6f37.md` at `d17bf
 
 **Labels:**
 - **C** source at `76f721a6`, which equals live and is unchanged on this branch;
-- **I** isolated test (no database, no network);
+- **fixture**: an isolated test (no database, no network). It is not installed-app evidence; this section first labelled it "I", relabelled after #1134;
 - **D** a read-only production read (`BEGIN TRANSACTION READ ONLY`, checked, rolled back, counts only).
 
 ### 11.1 §6 A and portal coverage (PS-1.01, PS-1.05)
 
 | Row | Disposition | Evidence |
 |---|---|---|
-| CSRF, ordinary cookie-authenticated API | **pass**, with one aggravation registered | **C:** `csrfDoubleSubmit` is mounted at `server.js:500`, after the session and before every route `attachRoutes` registers. POST, PUT, PATCH and DELETE need the `XSRF-TOKEN` cookie and the `x-csrf-token` header to be equal (timing-safe).<br>**Exemptions:**<ul><li>`/calls/webhook` (provider, own auth);</li><li>the Google and Discord callbacks (GET, plus OAuth `state`);</li><li>the Apple form_post callback, by exact path (`state` plus `nonce`);</li><li>`/rora/main/csrf` (mints the token);</li><li>`/p/` (the portal's own `csrfCheck`, PS-ADMIN-API-039);</li><li>`/waitlist` (public, no session);</li><li>`/verses/internal/` (one bearer-token route, `verseController.js:365`).</li></ul>The routes mounted before it are `/internal/*` (bearer, mounted before the session) and the media routers (GET only).<br>**I:** `evidence/a/csrf-boundary.test.mjs` 11/11 (missing, absent or mismatched → 403; PUT, PATCH and DELETE enforced; the Apple exemption is exact-path only; Main and Verse mutations are not exempt). `tests/authOAuthContract.mjs` 88/88.<br>**Aggravation:** `/rora/main/csrf` returns the token to any origin CORS allows, so the two production dev origins can make authenticated mutations. This is added to **PS-SEC-API-015** (P2 stands: it needs a page on the victim's own `localhost:5173` or that Tailscale IP) |
+| CSRF, ordinary cookie-authenticated API | **pass**, with one aggravation registered | **C:** `csrfDoubleSubmit` is mounted at `server.js:500`, after the session and before every route `attachRoutes` registers. POST, PUT, PATCH and DELETE need the `XSRF-TOKEN` cookie and the `x-csrf-token` header to be equal (timing-safe).<br>**Exemptions:**<ul><li>`/calls/webhook` (provider, own auth);</li><li>the Google and Discord callbacks (GET, plus OAuth `state`);</li><li>the Apple form_post callback, by exact path (`state` plus `nonce`);</li><li>`/rora/main/csrf` (mints the token);</li><li>`/p/` (the portal's own `csrfCheck`, PS-ADMIN-API-039);</li><li>`/waitlist` (public, no session);</li><li>`/verses/internal/` (one bearer-token route, `verseController.js:365`).</li></ul>The routes mounted before it are `/internal/*` (bearer, mounted before the session) and the media routers (GET only).<br>**fixture:** `evidence/a/csrf-boundary.test.mjs` 11/11 (missing, absent or mismatched → 403; PUT, PATCH and DELETE enforced; the Apple exemption is exact-path only; Main and Verse mutations are not exempt). `tests/authOAuthContract.mjs` 88/88.<br>**Aggravation:** `/rora/main/csrf` returns the token to any origin CORS allows, so the two production dev origins can make authenticated mutations. This is added to **PS-SEC-API-015** (P2 stands: it needs a page on the victim's own `localhost:5173` or that Tailscale IP) |
 | Input validation beyond the zod count | **pass, representative**: not a per-route proof | **C:** 212 zod parse sites in 101 files (the brief's 135 is an older count). Global `express.json` limit is 2 MB (`server.js:179`).<br>Sampled caps: post text 5,000 (`createContentSchema`), comment 2,000 (`commentMutationSchema`), DM 4,000 (`sendMessageSchema`), username 3–30, appeal statement 2,000.<br>Registered gaps: 056 (resource link scheme) and 032 (legacy `/upload` without a limit) |
 | Rate limits, IDOR sample | carried | §6.2 |
 | Dependencies | **backend, portal and frontend: done** (025, 026; android 408)<br>**aestheticBuilder: done**<br>**root: done, not a deployed surface**<br>**embed-worker: gap** (027)<br>**landing and waitlist: excluded by the brief**<br>**`docs/**` baseline lockfiles: archived copies, excluded** | `npm audit --omit=dev`, 29 Oct:<ul><li>`aestheticBuilder`, a Railway service per `infra/standby/runtime-failover-manifest.yaml`: 1 moderate (`fast-copy` via `pino-pretty`);</li><li>root: 0.</li></ul>**pip-audit:** `check_go pip-audit-install` → `go=false` ("not in task server-address-crosscheck.allowed_side_effects []"). Its requirements are unpinned anyway, so no audit could name what production runs. Recorded in **PS-SEC-DEP-027** |
 | Portal: triage, soft-hide, restore, close, audit trail | **pass, live** | §6.3 (both SWEEP-SOCIAL reports) |
-| Portal: user actions (restrict, ban) | **isolated pass; unverified live** | **Not run live:** restricting or banning account 30 or 28 would sign out or restrict a phone the other roles use, and logout and account disruption are outside the fence.<br>**I:** `tests/privilegeRouteContracts.test.mjs` 73/73 (a restriction requires a stated reason and blocks at the normal auth boundary; a Main ban waits for session revocation) |
+| Portal: user actions (restrict, ban) | **isolated pass; unverified live** | **Not run live:** restricting or banning account 30 or 28 would sign out or restrict a phone the other roles use, and logout and account disruption are outside the fence.<br>**fixture:** `tests/privilegeRouteContracts.test.mjs` 73/73 (a restriction requires a stated reason and blocks at the normal auth boundary; a Main ban waits for session revocation) |
 | Portal: appeal | **unverified live** | An appeal is filed only by the content owner from the app. No phone filed one, so the portal's uphold/overturn step had nothing to act on (§6.3). The existing isolated proof `tests/reviewedPostDecisions.pgproof.mjs` (an overturn binds the reviewed snapshot and refuses a stale edit) is cited, **not re-run** this turn: it needs a current-schema clone |
 
 ### 11.2 D2: visibility gates per surface, and severity
@@ -430,7 +430,8 @@ The iMac's whole-set cross-check (`imac/crosscheck-server-939c6f37.md` at `d17bf
 | Showcase work (`showcaseRuntimeService.js:1252`) | the same | **held** | stays held, no job |
 | Main and Verse DMs, Look Into, Channel Hub | `media_admissions` written HELD; the job comes from a database trigger in the same transaction | write-time decision: **published, flagged only** | not applicable (database job) |
 | Comments (Main, Verse, Reader, Showcase) | no media | write-time: **published, flagged only** | — |
-| Profile and Verse-profile media, group avatar, anonymous card, board covers, Verse visuals | slot admission held (database job) | bios and identity fields, write-time: **published, flagged only** | not applicable |
+| Profile and Verse-persona media and bios, group avatar, anonymous card, board covers | slot admission held (database job) | bios, moderated after the save (`identityService.js:553`, `verseModel.js:655`): **published, flagged only** | not applicable |
+| Verse identity text: config name, tagline, description, slug, author description, Showcase/Reader identity; Reader notes; setup-generated names | Verse visuals: slot admission held | `moderateVerseIdentityField` before the save; not clean = blocked (`moderationHooks.js:369-374`): **refused** (fails open on an engine error, :376-379) | not applicable |
 | Verse Resources | resource admission; served only while `clean`; on enqueue failure, 503 and it stays pending | — | stays pending |
 
 **Live, read-only (D):** `evidence/catalog/d2-media-gates.mjs` and `d2-text-policy.mjs`.
@@ -444,7 +445,11 @@ The iMac's whole-set cross-check (`imac/crosscheck-server-939c6f37.md` at `d17bf
 - **Holds:** gate-held subjects with media and no job: **0**. All 9 publication-gate blocks are `enforce`/held.
 - **Text policy:** the active policy has 15 blocklist entries, all plain strings. Quarantine is 0.9 and flag is 0.6.
 
-**Isolated (I):** `evidence/d2/text-filter-boundary.test.mjs` 3/3. It uses the baseline policy shape and one benign baseline phrase. The publication gate **holds** the phrase. The write-time decision gives it 0.7 (the default for a string entry), so the result is **flagged and visible**, and `readFilter` shows it.
+**Fixture:** `evidence/d2/text-filter-boundary.test.mjs` and `identity-hook-boundary.test.mjs`, 6/6 (receipt `evidence/d2/d2-fixtures.tap`). They use the baseline policy shape, the real decision code and one benign baseline phrase:
+- the publication gate **holds** the phrase;
+- the write-time decision gives it 0.7 (the default for a string entry), so it is **flagged and visible**, and `readFilter` shows it;
+- the Verse identity hook **refuses** that same flagged decision;
+- the profile hook, which runs after the save, leaves it flagged and visible.
 
 **Severity, reconciled:**
 
@@ -452,7 +457,7 @@ The iMac's whole-set cross-check (`imac/crosscheck-server-939c6f37.md` at `d17bf
 |---|---|---|
 | PS-SAFE-API-002 | P1 → **P2** | The swallowed enqueue never publishes unscreened media: posts are already held, and admission subjects get a database job. Its effect is a **stranded hold**: no job, and recovery never re-creates one. None exists live. The residual lever is `RORA_PUBLICATION_GATE=observe`, which publishes held posts (live value UNKNOWN; all live blocks are `enforce`). It is still recorded against D2/Apple 1.2 as Part 3 §4 asks, for the owner's triage |
 | PS-SAFE-API-010 | **P1** (unchanged) | Every image surface holds until the classifier verdict, so this is not publication without the filter (not P0). The open part is the brief's "never shown to moderators": quarantined nudity is visible to moderators through the audited route. That is an owner decision. The skipped jobs are explained above |
-| PS-SAFE-API-011 | P1 → **P0** | The brief makes D2-L2 a launch P0 (Apple 1.2). The filter stops publication only on posts and Showcase works. On DMs, comments, bios, Verse chat and identity text, a hit is published. The term set also has no slurs |
+| PS-SAFE-API-011 | P1 → **P0** | The brief makes D2-L2 a launch P0 (Apple 1.2). The filter stops publication only on posts, Showcase works and Verse identity text (refused before saving). On DMs, comments, Verse chat and profile bios, a hit is published. The term set also has no slurs |
 
 The prior known-content (L1 Arachnid) review is unchanged. None of this reopens it.
 
@@ -496,3 +501,16 @@ Intended documents (`release.json`): terms `2026-09-08.r5`, privacy `2026-09-09.
 - `d2-text-policy.mjs`: the active policy's blocklist element types and thresholds; decision × visibility counts.
 
 Both ran in one READ ONLY transaction each, with results beside the scripts. Counts and system codes only.
+
+### 11.5 Correction after the iMac delta re-check (#1134 on `144e9fe3`)
+
+The iMac accepted every §11 revision except one description in PS-SAFE-API-011. The first version said Verse identity text was published like bios. It is not.
+- `moderateVerseIdentityField` (`moderationHooks.js:329-378`) runs **before** the save. It sets `blocked` when the decision is not clean (:369-374), so a flagged hit is refused.
+- Its callers refuse before writing: the Verse config fields (`verseService.js:5698-5718`; route :18836-18869), Reader notes (`readerRuntimeService.js:934-949`) and setup-generated names (`translationRoutes.js:487-501`).
+- Main and Verse-persona **bios** are moderated **after** the save (`identityService.js:553`, `verseModel.js:655`), and a flagged result stays visible.
+
+011's title, evidence, §2, §9 and §11.2 now separate the two paths. **P0 stands**, on DMs, comments, Verse chat and bios. One residual is noted in 011's evidence: an engine error inside the identity hook returns `blocked: false` (:376-379), so that path fails open on error.
+
+The fixture `evidence/d2/identity-hook-boundary.test.mjs` proves the contrast with the real decision code (3/3; 6/6 together with the earlier text fixture, `d2-fixtures.tap`). The isolated-test label in §11 is now **fixture**, as the iMac asked, so it isn't read as installed-app evidence.
+
+Register counts are unchanged: 60 findings, 5 P0 / 13 P1 / 26 P2 / 16 P3.
