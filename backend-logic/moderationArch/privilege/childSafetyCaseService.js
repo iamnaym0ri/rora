@@ -92,6 +92,21 @@ function translate(error, fallback = "child_safety_operation_failed") {
   return Object.assign(new Error(fallback), { status: 500 });
 }
 
+/**
+ * CHILD-SAFETY-L1 (iMac review PS-SAFE-API-712): the owner-alert delivery state
+ * of blocked-upload cases (sent, pending with attempts, or failed), so a lost
+ * alert is visible where the operator works. State and attempts only.
+ */
+async function withAlertStates(rows) {
+  const refs = rows.filter((r) => r?.subject_type === "upload_admission").map((r) => r.case_reference);
+  if (!refs.length) return rows;
+  const { data, error } = await supabase.rpc("known_content_alert_states_v1", { p_cases: refs });
+  const byRef = new Map((Array.isArray(data) ? data : []).map((a) => [a.case_reference, { state: a.alert_state, attempts: a.attempts }]));
+  return rows.map((r) => (r?.subject_type === "upload_admission"
+    ? { ...r, ownerAlert: error ? { state: "unknown", attempts: null } : (byRef.get(r.case_reference) || { state: "unknown", attempts: null }) }
+    : r));
+}
+
 export async function listCases({ state = null, externalReportStatus = null, assignedTo = null,
   reportPending = false, limit = 50, offset = 0 } = {}) {
   let query = supabase
@@ -115,7 +130,7 @@ export async function listCases({ state = null, externalReportStatus = null, ass
 
   const { data, error, count } = await query;
   if (error) throw translate(error, "child_safety_list_failed");
-  return { cases: (data || []).map(withCaseClock), total: count ?? (data || []).length };
+  return { cases: await withAlertStates((data || []).map(withCaseClock)), total: count ?? (data || []).length };
 }
 
 export async function getCase(caseReference) {
@@ -132,7 +147,8 @@ export async function getCase(caseReference) {
     .select("bucket, object_key, reported_at, expires_at, review_at")
     .eq("case_reference", caseReference);
 
-  return { ...withCaseClock(data), evidenceHolds: holds || [] };
+  const [withAlert] = await withAlertStates([withCaseClock(data)]);
+  return { ...withAlert, evidenceHolds: holds || [] };
 }
 
 export async function openCase({ actorId, subjectType, subjectId, assessmentRef }) {

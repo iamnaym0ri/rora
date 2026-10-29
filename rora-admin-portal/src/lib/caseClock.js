@@ -33,3 +33,12 @@ export function caseSubjectLabel(row) {
   }
   return `${row?.subject_type}:${row?.subject_id}`;
 }
+
+/** The owner-alert delivery state of a blocked-upload case (iMac review PS-SAFE-API-712). */
+export function ownerAlertLabel(alert) {
+  if (!alert) return "";
+  if (alert.state === "sent") return "Owner alert sent";
+  if (alert.state === "failed") return `Owner alert FAILED after ${alert.attempts ?? "?"} attempts: report from this case`;
+  if (alert.state === "pending") return `Owner alert pending (${alert.attempts ?? 0} attempts so far)`;
+  return "Owner alert state unknown";
+}

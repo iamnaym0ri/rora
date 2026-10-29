@@ -1,4 +1,4 @@
-import {prepareUploadBytes,prepareMessageAttachmentBytes} from './uploadBytes.js';
+import {prepareUploadBytes,prepareMessageAttachmentBytes,inspectUploadBytes,inspectMessageAttachmentBytes} from './uploadBytes.js';
 // Technical inventory only. Copyright clearance never follows from an upload.
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -37,22 +37,42 @@ function registryError(error) {
 }
 
 export async function stageMediaUpload(args, client = supabaseAdmin) {
-  return stageUpload(args, client, prepareUploadBytes);
+  return stageUpload(args, client, prepareUploadBytes, inspectUploadBytes);
 }
 
 // Internal message-upload foundation, not a new HTTP route or storage grant.
 // The future authenticated route must choose the surface and destination; none
 // of these fields may be copied from untrusted multipart metadata.
 export async function stageMessageAttachmentUpload({ surface, ...args }, client = supabaseAdmin) {
-  return stageUpload(args, client, file => prepareMessageAttachmentBytes(file, { surface }));
+  return stageUpload(args, client, file => prepareMessageAttachmentBytes(file, { surface }), file => inspectMessageAttachmentBytes(file, { surface }));
 }
 
-async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned', audience = 'owner', requestKey, intendedUse }, client, prepare) {
+async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned', audience = 'owner', requestKey, intendedUse }, client, prepare, inspect) {
   if (!Buffer.isBuffer(file?.buffer) || !Number.isSafeInteger(Number(ownerId)) || Number(ownerId) <= 0) {
     throw Object.assign(new Error('An authenticated uploader and file are required.'), { code: 'media_owner_required' });
   }
   // The shared media-class table is the only list of stageable types.
   if (!mediaEntry(file.mimetype)) throw mediaError('unsupported_media_type');
+  // CHILD-SAFETY-L1 (pipeline L1 / D2-L5; iMac review PS-SAFE-API-709): the
+  // size, type and signature checks run on the bytes AS UPLOADED, then the
+  // known-content check runs on those same original bytes, and only cleared
+  // bytes reach the safe decoder (which re-encodes images) and, after it, the
+  // bucket. A matched or unscanned upload never reaches a transformer, storage,
+  // the nudity worker, a thumbnail, the gateway or a cache, and match handling
+  // preserves the original bytes and original name. The admission stage throws
+  // the generic refusal or the hold (typed).
+  const original = file.buffer;
+  const originalName = file.originalname || null;
+  try {
+    inspect(file);
+  } catch (error) {
+    throw typedUploadRefusal(error) || error;
+  }
+  await admitKnownContent({
+    bytes: original, mime: normalizeMime(file.mimetype), mediaClass: admissionClassFor({ mime: normalizeMime(file.mimetype), buffer: original }),
+    uploaderUserId: Number(ownerId),
+    context: { folder, intent: typeof intendedUse === 'string' ? intendedUse : null, originalName, uploadContext: file.roraUploadContext || null },
+  });
   try {
     await prepare(file);
   } catch (error) {
@@ -61,15 +81,6 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
   const mime = normalizeMime(file.mimetype);
   const digest = sha256(file.buffer);
   const mediaClass = admissionClassFor({ mime, buffer: file.buffer });
-  // CHILD-SAFETY-L1 (pipeline L1 / D2-L5): the known-content check runs on the
-  // prepared bytes before the bucket is touched or a stage is reserved, so a
-  // matched or unscanned image never reaches storage, the nudity worker, a
-  // thumbnail, the gateway or a cache. It throws the generic refusal or the
-  // hold (typed); only cleared bytes continue.
-  await admitKnownContent({
-    bytes: file.buffer, mime, mediaClass, uploaderUserId: Number(ownerId),
-    context: { folder, intent: typeof intendedUse === 'string' ? intendedUse : null, originalName: file.originalname || null, uploadContext: file.roraUploadContext || null },
-  });
   // Only server callers supply this optional immutable descriptor. Keep the
   // retry key independent of it so changed metadata conflicts with the first
   // reservation instead of allocating a second object under the same slot.

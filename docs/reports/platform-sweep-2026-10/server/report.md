@@ -314,7 +314,7 @@ Nothing runs on the `server/*`, `android/*` or `ios/*` branches that releases ar
 
 ### 8.4 Legal bindings
 
-`checkLegalRelease` on the branch reports the 4 inherited issues plus 8 `source_mismatch`, one for each legally bound file that CHILD-SAFETY-L1 changed (PS-LEGAL-API-044).
+`checkLegalRelease` on the branch reports the 4 inherited issues plus 8 `source_mismatch`, one for each legally bound file that CHILD-SAFETY-L1 changed (PS-LEGAL-API-044). **Update (L1 review round 1):** the 10 bound files L1 now changes are refreshed, and `checkLegalRelease` shows only the 4 inherited issues (PS-LEGAL-API-044 → fixed-unverified; `child-safety-l1.md` §12.7).
 - Runtime is unaffected: only the activation, migration and check scripts verify sources.
 - The bindings are refreshed in the next L1 revision, before assembly.
 
@@ -323,4 +323,4 @@ Nothing runs on the `server/*`, `android/*` or `ios/*` branches that releases ar
 1. The portal action pass on SWEEP-SOCIAL test reports, once android or imac file them.
 2. The android cross-check when android publishes its findings.
 3. Then `server-findings`.
-4. **L1:** on the iMac review, the next revision also refreshes the 8 legal bindings (PS-LEGAL-API-044) and renames the log field (PS-SAFE-API-043).
+4. **L1:** done in review round 1, which also refreshed the legal bindings (PS-LEGAL-API-044) and renamed the log field (PS-SAFE-API-043). `child-safety-l1.md` §12.

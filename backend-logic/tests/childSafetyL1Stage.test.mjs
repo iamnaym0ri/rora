@@ -31,7 +31,7 @@ const BASIC = Buffer.from(`${USERNAME}:${PASSWORD}`).toString("base64");
 const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: "#22aa66" } }).png().toBuffer();
 const { publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 });
 const PUBLIC_PEM = publicKey.export({ type: "spki", format: "pem" });
-const ENV = { ARACHNID_SHIELD_USERNAME: USERNAME, ARACHNID_SHIELD_PASSWORD: PASSWORD, RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: PUBLIC_PEM };
+const ENV = { ARACHNID_SHIELD_USERNAME: USERNAME, ARACHNID_SHIELD_PASSWORD: PASSWORD, RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: PUBLIC_PEM, RORA_CHILD_SAFETY_ALERT_EMAIL: "owner@example.invalid" };
 const captured = [];
 const log = { warn: (...a) => captured.push(a), error: (...a) => captured.push(a), info: (...a) => captured.push(a) };
 
@@ -54,7 +54,8 @@ function fetchSequence(...answers) {
   return { fetchImpl, calls };
 }
 const shield = (fetchImpl, env = ENV, sleeps = []) => createArachnidShieldMatcher({ env, fetchImpl, sleepImpl: async (ms) => { sleeps.push(ms); } });
-const bucketDb = (isPublic = false) => ({ storage: { getBucket: async () => ({ data: { public: isPublic }, error: null }) } });
+const bucketDb = (isPublic = false, probeError = null) => ({ storage: { getBucket: async () => ({ data: { public: isPublic }, error: null }) },
+  rpc: async () => (probeError ? { data: null, error: probeError } : { data: [{ recorded: false }], error: null }) });
 
 test("contract: both matchers and the reporter conform; aggregation is fail-closed", () => {
   assertMatcher(shield(async () => response(200, scanned("no-known-match"))));
@@ -165,6 +166,10 @@ test("stage readiness fails closed: zero matchers, no evidence key, a weak key, 
     [{ ...ENV, RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: crypto.generateKeyPairSync("rsa", { modulusLength: 2048 }).publicKey.export({ type: "spki", format: "pem" }) }, bucketDb()],
     [ENV, bucketDb(true)],
     [ENV, { storage: { getBucket: async () => ({ data: null, error: { message: "Bucket not found" } }) } }],
+    // iMac review PS-SAFE-API-712: no owner alert route holds too.
+    [{ ARACHNID_SHIELD_USERNAME: USERNAME, ARACHNID_SHIELD_PASSWORD: PASSWORD, RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: PUBLIC_PEM }, bucketDb()],
+    // An unapplied migration 01 (the recording functions are missing) holds instead of failing at match time.
+    [ENV, bucketDb(false, { code: "PGRST202", message: "Could not find the function known_content_match_status_v1" })],
   ]) {
     const { stage, calls } = stageWith({ env, db });
     await assert.rejects(stage.admit({ bytes: png, mime: "image/png", mediaClass: "image", uploaderUserId: 7 }), isHeld);
@@ -274,13 +279,15 @@ test("entry points: every storage write of request bytes is behind the stage; th
     if (source.includes("__setKnownContentStageForTests(") && rel !== "mediaArch/knownContent/admissionStage.js") assert.fail(`test seam used by ${rel}`);
   }
   assert.deepEqual(writers.sort(), [
-    "mediaArch/knownContent/matchHandling.js",               // sealed evidence only, after a match
     "scripts/migrate_uploads_to_supabase.js",                // operator script, historical local uploads (backfill scope)
     "scripts/primeSeedEmb.js",                               // operator script, seed embeddings (backfill scope)
     "shared/operatorMediaUpload.js",                          // checked: admitKnownContent before upload
     "shared/stagedMediaUpload.js",                            // checked: admitKnownContent before reserve/upload
     "verseArch/channelHub/attachments/privateAttachmentStorage.js", // called only by attachmentService after the check
   ].sort());
+  // matchHandling writes only to the private evidence bucket, through putExactlyOnce.
+  const handling = readFileSync(path.join(BACKEND, "mediaArch/knownContent/matchHandling.js"), "utf8");
+  assert.deepEqual([...handling.matchAll(/storage\.from\(([^)]*)\)/g)].map((m) => m[1]), ["EVIDENCE_BUCKET", "EVIDENCE_BUCKET"]);
   const order = (rel, before, after) => {
     const s = readFileSync(path.join(BACKEND, rel), "utf8");
     const a = s.indexOf(before), b = s.indexOf(after);
@@ -288,6 +295,10 @@ test("entry points: every storage write of request bytes is behind the stage; th
   };
   order("shared/stagedMediaUpload.js", "await admitKnownContent(", "client.storage.getBucket(bucket)");
   order("shared/stagedMediaUpload.js", "await admitKnownContent(", "reserve_media_upload_v1");
+  order("shared/stagedMediaUpload.js", "inspect(file);", "await admitKnownContent(");
+  order("shared/stagedMediaUpload.js", "await admitKnownContent(", "await prepare(file);");
+  order("shared/operatorMediaUpload.js", "await admitKnownContent(", "await prepareUploadBytes(file);");
+  order("verseArch/channelHub/attachments/attachmentService.js", "await admitKnownContent(", "await prepareMessageAttachmentBytes(");
   order("shared/operatorMediaUpload.js", "await admitKnownContent(", ".upload(objectKey");
   order("verseArch/channelHub/attachments/attachmentService.js", "await admitKnownContent(", "model.allocateStage(");
   order("verseArch/channelHub/attachments/attachmentService.js", "await admitKnownContent(", "await storage.upload(");

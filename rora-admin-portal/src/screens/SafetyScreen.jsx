@@ -4,7 +4,7 @@ import PageHeading from "../components/PageHeading.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
 import { LEGACY_DERIVED_LABEL, isLegacyDerivedCase } from "../lib/mediaSafety.js";
-import { caseAge, caseSubjectLabel, isReportPending } from "../lib/caseClock.js";
+import { caseAge, caseSubjectLabel, isReportPending, ownerAlertLabel } from "../lib/caseClock.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
 /**
@@ -214,7 +214,10 @@ export default function SafetyScreen() {
                   {caseSubjectLabel(row)}
                   {isLegacyDerivedCase(row) ? <div className="muted" data-legacy-derived="true">{LEGACY_DERIVED_LABEL}</div> : null}
                 </td>
-                <td><Axis kind="state" value={row.state} /><PendingClock row={row} now={now} /></td>
+                <td>
+                  <Axis kind="state" value={row.state} /><PendingClock row={row} now={now} />
+                  {row.ownerAlert && row.ownerAlert.state !== "sent" ? <div className="cs-clock cs-clock-attention" data-owner-alert={row.ownerAlert.state}>{ownerAlertLabel(row.ownerAlert)}</div> : null}
+                </td>
                 <td><Axis kind="external" value={row.external_report_status} /></td>
                 <td>{operators.find((o) => o.id === row.assigned_to)?.username || "—"}</td>
                 <td>{formatDateTime(row.opened_at)}</td>
@@ -246,6 +249,12 @@ export default function SafetyScreen() {
               </>
             ) : null}
             <dt>State</dt><dd><Axis kind="state" value={selected.state} /><PendingClock row={selected} now={now} /></dd>
+            {selected.ownerAlert ? (
+              <>
+                <dt>Owner alert</dt>
+                <dd data-owner-alert={selected.ownerAlert.state}>{ownerAlertLabel(selected.ownerAlert)}</dd>
+              </>
+            ) : null}
             <dt>External report</dt><dd><Axis kind="external" value={selected.external_report_status} /></dd>
             <dt>Assessment reference</dt><dd className="mono">{selected.assessment_ref || "—"}</dd>
             {isLegacyDerivedCase(selected) ? (

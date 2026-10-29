@@ -5,23 +5,25 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 1, with CHILD-SAFETY-L1 (owner-marked urgent) running alongside it.
-- **Current task:** `server-audit-continue`: Phase 1 audit chunk 3 done (carried-ID reconciliation, privileged-action audit coverage, CI gates, legal-binding check). `report.md` §8.
+- **Current task:** `server-address-review` (exec `server-mvstjdiw-pepft`): the L1 review round 1 is addressed. The iMac's #1080 was changes-required on `9f0b33fa`; this round fixes PS-SAFE-API-709 to 713, PS-SAFE-API-043 and PS-LEGAL-API-044 (`child-safety-l1.md` §12), and the new server-source asks the iMac for a delta review from `9f0b33fa`.
 - **Last handoffs:**
   - #1058 `server-work` (L1 chunk 1, `5eb1d6a3`);
   - #1064 `server-audit` (chunk 1, `490ff2e1`);
   - #1069 `server-source` (L1 complete, `9f0b33fa`, awaiting the iMac review);
   - #1071 `server-audit` (chunk 2, `2e9831e6`);
   - #1073 `server-audit` (chunk 3, `ae298852`);
-  - this dispatch (exec `server-mvssrdcv-tx96v`): **idle informational**. No new input: no SWEEP-SOCIAL test report exists yet (read-only check `evidence/catalog/portal-test-reports-since.mjs`: 0 by 28/30 since 28 Oct), no iMac L1 review, no android findings.
+  - exec `server-mvssrdcv-tx96v`: idle informational (no SWEEP-SOCIAL test report yet);
+  - this dispatch: `server-source` (L1 review round 1). The commit is in the handoff and in `git log`.
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
 - **Branch:** `server/platform-sweep`, from `76f721a6`, which is live `/health` `deployedSha` (28 Oct 22:54Z) and the coordinator's named base. The worktree's previous branch `server/verse-b6-s2-r` is untouched.
 - **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`, and the agent had the key at turn start. The Vercel deploy guard is in place (`git.deploymentEnabled: false` in all three `vercel.json`).
 
 ## 2. Next step
 
-1. **CHILD-SAFETY-L1:** wait for the iMac `server-review` of the L1 server-source.
-   - On `changes-required`: fix only those findings and publish a new server-source. **Also refresh the 8 legal bindings** (PS-LEGAL-API-044; `checkLegalRelease` must show only the 4 inherited issues) and rename the `code` log field (PS-SAFE-API-043).
+1. **CHILD-SAFETY-L1:** wait for the iMac's delta `server-review` of the round-1 server-source.
+   - On `changes-required`: fix only those findings, run `checkLegalRelease` (only the 4 inherited issues may remain; refresh exactly the changed bound files), and publish a new server-source.
    - On pass: `server-continue-after-source`. L1 is the server's complete L1 backend; Phase 1 audit work continues.
+   - **Owner decision in the release proposal:** whether to mount a Railway volume at `RORA_CHILD_SAFETY_SPOOL_DIR`. Without one, the spool survives a restart but not a redeploy (§12.2).
    - Assembly must rebuild `priv-portal-dist` (`check_go` at `server-assemble`) and apply migrations 01, 02 and 03 under the owner's grant (`child-safety-l1.md` §7).
 2. **Phase 1, what is left:**
    - the portal action pass (triage, action, appeal, user action, then closing each test report and logging it) once android or imac file SWEEP-SOCIAL test reports;
@@ -74,8 +76,9 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-MOD-ADMIN-040 (open report since 6 Oct) | P2, owner |
 | PS-LEGAL-API-041 (10 false requirements) | **P0** |
 | PS-LEGAL-API-042 (served documents differ from the intended ones) | P1 |
-| PS-SAFE-API-043 (L1 log nit) | P3 |
-| PS-LEGAL-API-044 (L1 changed 8 bound files) | P2, next L1 revision |
+| PS-SAFE-API-043 (L1 log nit) | fixed-unverified (round 1) |
+| PS-LEGAL-API-044 (L1 bound files) | fixed-unverified (round 1; 10 refreshed) |
+| iMac register PS-SAFE-API-709 to 713 (L1 review round 1) | fixed-unverified on source (round 1), awaiting the iMac delta review |
 | PS-SEC-INFRA-045 (embed debug routes; supersedes R-012) | P2 |
 | PS-SEC-API-046 (session cap; R-026) | P3 |
 | PS-SEC-INFRA-047 (Railway origin; R-011) | P2, UNKNOWN |
@@ -92,7 +95,12 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - PS-U.01, PS-U.02 and PS-U.03 are `implemented`.
   - PS-1.01, PS-1.02, PS-1.03, PS-1.04 and PS-1.06 are `implemented` (assessed).
   - PS-1.05 is `in_progress` (read-only pass done; the action pass waits on test reports).
-- **Owner prerequisites for the L1 release** (`child-safety-l1.md` §7): the Shield variables, the evidence public key, the alert email, and DNS TXT for `rorasocial.com` (plus `api.rorasocial.com` if the portal asks).
+- **Owner prerequisites for the L1 release** (`child-safety-l1.md` §7):
+  - the Shield variables;
+  - the evidence public key;
+  - the alert email, which is **now required**: without it the stage holds every upload;
+  - DNS TXT for `rorasocial.com` (plus `api.rorasocial.com` if the portal asks);
+  - optionally, a spool volume.
 
 ## 4. Phone and preservation state
 
@@ -122,4 +130,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - The quarantine reuses the live ban layer; `account_content_hidden_v1` drives 3 readers (`evidence/catalog/l1-quarantine-live-results.json`).
   - The portal build is denied in `server-fix-continue`.
   - The Python worker's restricted set is deliberately unchanged (`child-safety-l1.md` §11.4).
-- **Running the proofs:** `node tests/childSafetyL1Evidence.pgproof.mjs` (docker `postgres:17`) (20 checks) and `npx vitest run tests/childSafetyL1*.test.mjs` (29 tests) with `SUPABASE_URL=http://127.0.0.1:9`.
+- **Running the proofs:** `node tests/childSafetyL1Evidence.pgproof.mjs` (docker `postgres:17`) (24 checks) and `npx vitest run tests/childSafetyL1*.test.mjs` (41 tests) with `SUPABASE_URL=http://127.0.0.1:9`.
+- **Round-1 facts:**
+  - Supabase Storage `list` `search` is a name **prefix** filter, so pending match records live in `known-content/pending/`. The fakes model this, with a negative control.
+  - The essential job `essential.known_content_recovery` matches the live claim guard.
+  - `verseB6ReaderUploadRefusals.test.mjs` now takes the pass-through, because L1 precedes the decoder.
+  - `essentialScheduler.test.mjs` and `mobileRetention.proof.mjs` fail at the base too (environment).
+  - Whole suite: 2966/2973, the same 7 inherited failures.

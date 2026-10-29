@@ -10,7 +10,8 @@
       "shared/stagedMediaUpload.js stageUpload @ 76f721a6: prepare → reserve → upload, no known-content check",
       "fix: mediaArch/knownContent/* and the wiring in shared/stagedMediaUpload.js:69, shared/operatorMediaUpload.js:17, verseArch/channelHub/attachments/attachmentService.js:140 @ server/platform-sweep",
       "tests/childSafetyL1Stage.test.mjs 15/15 (mocks); tests/childSafetyL1Evidence.pgproof.mjs 18/18 (disposable Postgres)",
-      "chunk 2: existing-media quarantine, portal clock, heartbeat components (migration 03), restricted code child_safety_match; pgproof 20/20, vitest 29/29, whole suite 2954/2961 with the 7 inherited failures only"
+      "chunk 2: existing-media quarantine, portal clock, heartbeat components (migration 03), restricted code child_safety_match; pgproof 20/20, vitest 29/29, whole suite 2954/2961 with the 7 inherited failures only",
+      "review round 1 (iMac #1080 on 9f0b33fa: PS-SAFE-API-709..713 in the iMac register) addressed: L1 now runs on the original bytes before any decode on all three paths; durable match record + status-first writes + essential recovery job; alert outbox, alert route required for readiness; audited export returns the reporting metadata; DB hold trigger on rora (child-safety-l1.md §12). tests: childSafetyL1Review 12/12, L1+upload vitest 74/74, pgproof 24/24, whole suite 2966/2973 (same 7 inherited)"
     ],
     "proof": "source + fixture + disposable-DB (not live)",
     "status": "fixed-unverified",
@@ -770,10 +771,11 @@
     "criterion": "PLATFORM-SWEEP Part 2 §6 D5",
     "severity": "P3",
     "evidence": [
-      "mediaArch/knownContent/matchHandling.js (code: error?.code || error?.name) on server/platform-sweep 9f0b33fa; shared/logPrivacy.js code filter"
+      "mediaArch/knownContent/matchHandling.js (code: error?.code || error?.name) on server/platform-sweep 9f0b33fa; shared/logPrivacy.js code filter",
+      "review round 1: every matchHandling/recovery log uses `failure` with a fixed allowlisted word; no `code` key, no provider error text (child-safety-l1.md §12.7)"
     ],
     "proof": "source + local run",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Rename the field (e.g. failure) in the next L1 revision; evidence id and case reference already survive",
     "owner_decision_needed": false
@@ -787,10 +789,11 @@
     "severity": "P2",
     "evidence": [
       "node scripts/checkLegalRelease.mjs on server/platform-sweep (9f0b33fa code): source_mismatch for privilegeRouter.js, accountCleanupService.js, server.js, operatorMediaUpload.js, stagedMediaUpload.js, attachmentService.js, messageUploadTransport.js, contracts.js",
-      "shared/legal/releaseGuard.mjs: only activateLegalCatalog, riskPolicyRelease, applyLegalMigration and checkLegalRelease verify sources"
+      "shared/legal/releaseGuard.mjs: only activateLegalCatalog, riskPolicyRelease, applyLegalMigration and checkLegalRelease verify sources",
+      "review round 1: refreshed exactly the 10 bound files L1 changed (the 8 above + shared/uploadBytes.js, roraArch/services/accountLifecycleScheduler.js) in shared/legal/release.json; activationAllowed false; checkLegalRelease shows only the 4 inherited issues"
     ],
     "proof": "source + local run",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Refresh those 8 sha256 bindings in shared/legal/release.json in the next L1 revision (activationAllowed stays false)",
     "owner_decision_needed": false

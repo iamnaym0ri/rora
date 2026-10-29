@@ -12,6 +12,7 @@ const WINDOW = 200;
 const SUSTAINED_MIN_SCANS = 5;
 const SUSTAINED_ERROR_RATE = 0.5;
 const ALERT_THROTTLE_MS = 15 * 60 * 1000;
+const NOT_READY_WINDOW_MS = 10 * 60 * 1000;
 
 function percentile(sorted, p) {
   if (!sorted.length) return null;
@@ -26,12 +27,10 @@ export function createKnownContentHealth({ env = process.env, send = sendTransac
   let lastErrorReason = null;
   let nextAlertAt = 0;
   let readiness = { ready: false, reason: "not_checked" };
+  const notReady = [];
 
-  function maybeAlert() {
-    const recent = scans.slice(-20);
-    if (recent.length < SUSTAINED_MIN_SCANS) return;
-    const errorRate = recent.filter((s) => !s.ok).length / recent.length;
-    if (errorRate < SUSTAINED_ERROR_RATE || now() < nextAlertAt) return;
+  function raiseAlarm(firstLine) {
+    if (now() < nextAlertAt) return;
     nextAlertAt = now() + ALERT_THROTTLE_MS;
     const to = String(env?.[KNOWN_CONTENT_ENV.ALERT_EMAIL] || env?.RORA_MEDIA_ALERT_EMAIL || "").trim();
     if (!to) return;
@@ -40,11 +39,19 @@ export function createKnownContentHealth({ env = process.env, send = sendTransac
       purpose: "known_content_attention",
       subject: "Rora upload safety check is failing — uploads are held",
       text: [
-        "The known-content check (Arachnid Shield) is failing for most recent uploads, so image and video uploads are being held.",
-        `Recent error rate: ${Math.round(errorRate * 100)}% of the last ${recent.length} scans. Last reason: ${lastErrorReason || "unknown"}.`,
+        firstLine,
+        `Last reason: ${lastErrorReason || "unknown"}.`,
         "Check the API's /health knownContent block and the Railway logs (knownContent.*). Nothing is published while this lasts.",
       ].join("\n"),
     })).catch(() => {});
+  }
+
+  function maybeAlert() {
+    const recent = scans.slice(-20);
+    if (recent.length < SUSTAINED_MIN_SCANS) return;
+    const errorRate = recent.filter((s) => !s.ok).length / recent.length;
+    if (errorRate < SUSTAINED_ERROR_RATE) return;
+    raiseAlarm(`The known-content check (Arachnid Shield) is failing for ${Math.round(errorRate * 100)}% of the last ${recent.length} scans, so image and video uploads are being held.`);
   }
 
   return Object.freeze({
@@ -57,10 +64,15 @@ export function createKnownContentHealth({ env = process.env, send = sendTransac
       else { lastErrorAt = at; lastErrorReason = reason; holds.matcher_error += 1; }
       maybeAlert();
     },
+    // iMac review PS-SAFE-API-712: sustained "not ready" holds raise the same
+    // owner alarm as sustained scan failures (reason only; no counts of matches).
     recordNotReady(reason) {
       holds.not_ready += 1;
       lastErrorAt = now();
       lastErrorReason = reason;
+      notReady.push(now());
+      while (notReady.length && now() - notReady[0] > NOT_READY_WINDOW_MS) notReady.shift();
+      if (notReady.length >= SUSTAINED_MIN_SCANS) raiseAlarm(`The known-content check is not ready (${reason || "unknown"}), so image and video uploads are being held.`);
     },
     snapshot(describeMatchers = () => []) {
       const latencies = scans.map((s) => s.latencyMs).sort((a, b) => a - b);

@@ -1,4 +1,4 @@
-import {prepareUploadBytes} from './uploadBytes.js';
+import {prepareUploadBytes,inspectUploadBytes} from './uploadBytes.js';
 // Compatibility for the existing operator source-import tool. Technical
 // registration here never grants delivery or supplies a copyright finding.
 // Independent assets still require their separate reviewed delivery record.
@@ -10,14 +10,16 @@ import { admitKnownContent } from '../mediaArch/knownContent/admissionStage.js';
 import { admissionClassFor, normalizeMime } from './mediaClasses.js';
 
 export async function uploadOperatorMedia({ file, bucket, folder, ownerId = null }, client = supabaseAdmin) {
-  await prepareUploadBytes(file);
-  // CHILD-SAFETY-L1: operator imports pass the same known-content check as
-  // member uploads, before the bucket is touched.
+  // CHILD-SAFETY-L1 (iMac review PS-SAFE-API-709): operator imports pass the
+  // same known-content check as member uploads, on the ORIGINAL bytes after the
+  // non-transforming checks and before the safe decoder or the bucket.
+  inspectUploadBytes(file);
   const mime = normalizeMime(file.mimetype);
   await admitKnownContent({
     bytes: file.buffer, mime, mediaClass: admissionClassFor({ mime, buffer: file.buffer }), uploaderUserId: ownerId,
     context: { folder, surface: 'operator_import', originalName: file.originalname || null },
   });
+  await prepareUploadBytes(file);
   const { data: origin, error: originError } = await client.storage.getBucket(bucket);
   if (originError || origin?.public !== false) throw Object.assign(new Error('Private media origin is required'), { code: 'media_origin_not_private' });
   const mediaId = crypto.randomUUID();

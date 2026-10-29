@@ -28,7 +28,7 @@ import { KNOWN_CONTENT_ENV, MATCH_STATUS, SCANNED_CLASSES, aggregateMatchResults
 import { createMatcherRegistry } from "./matchers/index.js";
 import { activeReporter } from "./reporters/index.js";
 import { loadEvidencePublicKey } from "./evidenceSeal.js";
-import { createMatchHandler, EVIDENCE_BUCKET } from "./matchHandling.js";
+import { alertAddress, createMatchHandler, EVIDENCE_BUCKET } from "./matchHandling.js";
 import { createKnownContentHealth } from "./health.js";
 
 const BUCKET_CHECK_TTL_MS = 60_000;
@@ -55,11 +55,15 @@ export function createKnownContentStage({
   let bucketCheckedAt = 0;
   let bucketReady = false;
 
-  async function evidenceBucketReady() {
+  // The evidence store: the private bucket AND the recording functions (an
+  // unapplied migration 01 holds uploads instead of failing at match time).
+  // Checked together, cached for a minute.
+  async function evidenceStoreReady() {
     if (now() - bucketCheckedAt < BUCKET_CHECK_TTL_MS) return bucketReady;
     try {
       const { data, error } = await db.storage.getBucket(EVIDENCE_BUCKET);
-      bucketReady = !error && data?.public === false;
+      const probe = error ? { error } : await db.rpc("known_content_match_status_v1", { p_evidence_id: "00000000-0000-0000-0000-000000000000" });
+      bucketReady = !error && data?.public === false && !probe?.error;
     } catch {
       bucketReady = false;
     }
@@ -71,7 +75,10 @@ export function createKnownContentStage({
     if (!registry.enabled.length) return { ready: false, reason: "no_enabled_matchers" };
     const key = loadEvidencePublicKey(env);
     if (!key.key) return { ready: false, reason: key.reason };
-    if (!(await evidenceBucketReady())) return { ready: false, reason: "evidence_store_unavailable" };
+    // iMac review PS-SAFE-API-712: a match must reach the owner, so the alert
+    // route is a readiness requirement, not a recommendation.
+    if (!alertAddress(env)) return { ready: false, reason: "alert_route_absent" };
+    if (!(await evidenceStoreReady())) return { ready: false, reason: "evidence_store_unavailable" };
     return { ready: true, reason: null };
   }
 
@@ -118,17 +125,17 @@ export function createKnownContentStage({
 
   function healthSnapshot() {
     const key = loadEvidencePublicKey(env);
-    const configuredReady = registry.enabled.length > 0 && Boolean(key.key);
+    const configuredReady = registry.enabled.length > 0 && Boolean(key.key) && Boolean(alertAddress(env));
     const snapshot = health.snapshot(() => registry.describe());
     if (!configuredReady) {
       snapshot.state = "holding";
-      snapshot.reason = registry.enabled.length ? key.reason : "no_enabled_matchers";
+      snapshot.reason = !registry.enabled.length ? "no_enabled_matchers" : !key.key ? key.reason : "alert_route_absent";
     }
     snapshot.configuration = {
       enabledMatchers: registry.enabled.length,
       evidenceKey: key.key ? "present" : key.reason,
       evidenceStore: bucketCheckedAt ? (bucketReady ? "ready" : "unavailable") : "unchecked",
-      alertRoute: String(env?.[KNOWN_CONTENT_ENV.ALERT_EMAIL] || env?.RORA_MEDIA_ALERT_EMAIL || "").trim() ? "present" : "absent",
+      alertRoute: alertAddress(env) ? "present" : "absent",
     };
     return snapshot;
   }

@@ -1,4 +1,4 @@
-[16:54:07.188] INFO: Supabase client initialized
+[18:06:48.608] INFO: Supabase client initialized
     service: "rora-backend"
     keyType: "service_role"
     host: "127.0.0.1:9"
@@ -16,11 +16,15 @@ PASS one transaction: a refused record leaves nothing behind (no case, no suspen
 PASS a vendor TEST classification is blocked and recorded, never suspends, never preserves bytes, never opens a case
 PASS the single byte-removal gate refuses to remove the sealed evidence object
 PASS the legal hold: in force for the uploader, absent for others and for a vendor test; readable by service_role
-PASS evidence survives the account's deletion: no foreign key to rora (the purge's FK walk never sees it)
+PASS the hold at the database: no code version can delete a held account; once the hold lapses the account deletes and the evidence survives (no FK)
+PASS PS-SAFE-API-713: the root export returns every reporting fact (account snapshot, classification, hashes, context, digest) and never bytes
 PASS export: root with a live session gets the envelope (ciphertext only) and the access is logged; admin and a dead session are refused
+PASS status-first recovery functions: status before and after a record; bytes marked preserved only with the recorded digest; idempotent
+PASS PS-SAFE-API-712: the alert outbox is written in the record transaction, claimed under a lease, retried, and finished sent or failed after 8 attempts
+PASS PS-SAFE-API-710: both record calls fail (as service_role) → the durable record holds the operation; recovery replays it through the real SQL: case, suspension, preserved bytes, outbox alert
 PASS migration 02 guard refuses (changing nothing) while an API-executable invoker function mutates history
 PASS migration 02: history is append-only for anon, authenticated and service_role; INSERT and SELECT unchanged; definer paths still work
 PASS migration 03: the heartbeat gains a nullable object-only components column, idempotently; a tick without it still writes
 PASS rollbacks: 01 refuses while evidence exists (legal hold is never dropped); 02 restores the 28 Oct grants exactly
 PASS 01 rollback on an empty store removes it cleanly, and 01 re-applies
-childSafetyL1Evidence.pgproof: 20 checks passed
+childSafetyL1Evidence.pgproof: 24 checks passed

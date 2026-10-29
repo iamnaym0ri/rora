@@ -6,7 +6,9 @@
 -- 'upload_admission'. The `child-safety-evidence` bucket is kept (it may hold
 -- sealed objects, and storage objects are removed only through the fenced gate).
 -- Before rolling back the CODE, note: the admission stage expects these
--- functions; roll the API back to the previous deployment first.
+-- functions; roll the API back to the previous deployment first. While any
+-- evidence exists this rollback refuses, so the database-level hold guard
+-- (rora_child_safety_hold_guard) stays in force for every code version.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 DO $$
@@ -23,9 +25,17 @@ BEGIN
     RAISE EXCEPTION 'upload_admission_cases_present: refusing to narrow the subject_type check';
   END IF;
 END $$;
+DROP TRIGGER IF EXISTS rora_child_safety_hold_guard ON public.rora;
+DROP FUNCTION IF EXISTS public.child_safety_hold_guard_v1();
+DROP FUNCTION IF EXISTS public.known_content_alert_states_v1(text[]);
+DROP FUNCTION IF EXISTS public.finish_known_content_alert_v1(bigint, boolean, text);
+DROP FUNCTION IF EXISTS public.claim_known_content_alerts_v1(integer);
+DROP FUNCTION IF EXISTS public.mark_known_content_bytes_preserved_v1(uuid, text);
+DROP FUNCTION IF EXISTS public.known_content_match_status_v1(uuid);
 DROP FUNCTION IF EXISTS public.export_known_content_evidence_v1(uuid, uuid, uuid, text);
 DROP FUNCTION IF EXISTS public.account_child_safety_hold_v1(bigint);
 DROP FUNCTION IF EXISTS public.record_known_content_match_v1(uuid, bigint, jsonb, jsonb);
+DROP TABLE IF EXISTS public.child_safety_known_content_alerts;
 DROP TABLE IF EXISTS public.child_safety_evidence_access_log;
 DROP TABLE IF EXISTS public.child_safety_known_content_evidence;
 ALTER TABLE public.child_safety_cases DROP CONSTRAINT IF EXISTS child_safety_cases_subject_type_check;

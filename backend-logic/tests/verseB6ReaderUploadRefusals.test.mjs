@@ -14,6 +14,11 @@
  */
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import sharp from "sharp";
+// CHILD-SAFETY-L1 (PS-SAFE-API-709): the known-content check now runs on the
+// original bytes BEFORE the decoder, so this file, which tests the decoder's
+// refusals, clears that stage (tests/childSafetyL1*.test.mjs prove the stage).
+import { __setKnownContentStageForTests, __passThroughKnownContentStageForTests } from "../mediaArch/knownContent/admissionStage.js";
+__setKnownContentStageForTests(__passThroughKnownContentStageForTests());
 
 const mocks = vi.hoisted(() => {
   process.env.DOTENV_CONFIG_PATH = "/nonexistent/b6-reader-upload-refusals.env";

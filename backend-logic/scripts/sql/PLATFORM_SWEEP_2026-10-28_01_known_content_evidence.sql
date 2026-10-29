@@ -58,7 +58,22 @@
 --      private key). Wired to no route: the owner's direct session uses it
 --      (runbook in the CHILD-SAFETY-L1 report).
 --   6. storage bucket `child-safety-evidence`: private, 64 MiB limit,
---      application/octet-stream only (sealed ciphertext).
+--      application/octet-stream only (sealed ciphertext and the sealed-envelope
+--      match records the API writes BEFORE the database step).
+--   7. (iMac review, 29 Oct) recovery and alerts:
+--      child_safety_known_content_alerts, the owner-alert outbox written in the
+--      record transaction; known_content_match_status_v1 (status-first recovery
+--      and the readiness probe); mark_known_content_bytes_preserved_v1 (bytes
+--      that reached the bucket after the record, digest-checked);
+--      claim_known_content_alerts_v1 / finish_known_content_alert_v1 (lease,
+--      bounded backoff, sent or failed after 8 attempts);
+--      known_content_alert_states_v1 (the portal's per-case delivery state).
+--      The export (5) returns every reporting fact the runbook needs, never bytes.
+--   8. (iMac review, rollback hold condition) child_safety_hold_guard_v1 and the
+--      BEFORE DELETE trigger rora_child_safety_hold_guard on public.rora: no
+--      code version can delete an account whose evidence is under its hold.
+--      The evidence row stores the planned evidence locator even before the
+--      bytes are confirmed (bytes_preserved says whether they are).
 --
 -- No existing row is rewritten. No existing grant or RLS changes.
 -- Rollback: PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.rollback.sql
@@ -134,6 +149,23 @@ CREATE TABLE IF NOT EXISTS public.child_safety_evidence_access_log (
 COMMENT ON TABLE public.child_safety_evidence_access_log IS
   'CHILD-SAFETY-L1: append-only log of every evidence export. Written only by export_known_content_evidence_v1.';
 
+CREATE TABLE IF NOT EXISTS public.child_safety_known_content_alerts (
+  alert_id         bigserial   PRIMARY KEY,
+  evidence_id      uuid        NOT NULL UNIQUE REFERENCES public.child_safety_known_content_evidence(evidence_id),
+  kind             text        NOT NULL CHECK (kind IN ('match', 'vendor_test')),
+  created_at       timestamptz NOT NULL DEFAULT clock_timestamp(),
+  attempts         integer     NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+  next_attempt_at  timestamptz NOT NULL DEFAULT clock_timestamp(),
+  sent_at          timestamptz,
+  failed_at        timestamptz,
+  last_failure     text        CHECK (last_failure IS NULL OR last_failure ~ '^[a-z0-9_]{1,60}$')
+);
+COMMENT ON TABLE public.child_safety_known_content_alerts IS
+  'CHILD-SAFETY-L1: the owner-alert outbox, one row per recorded match, written in the record transaction; claimed, retried with backoff and finished as sent or failed (visible on the case in the portal).';
+ALTER TABLE public.child_safety_known_content_alerts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.child_safety_known_content_alerts FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON SEQUENCE public.child_safety_known_content_alerts_alert_id_seq FROM PUBLIC, anon, authenticated, service_role;
+
 ALTER TABLE public.child_safety_known_content_evidence ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.child_safety_evidence_access_log ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.child_safety_known_content_evidence, public.child_safety_evidence_access_log
@@ -206,10 +238,16 @@ BEGIN
     p_evidence->>'contentSha256', left(p_evidence->>'mime', 120), left(p_evidence->>'mediaClass', 40),
     (p_evidence->>'sizeBytes')::bigint, left(p_evidence->>'coarseAddress', 64), v_account,
     v_preserved,
-    CASE WHEN v_preserved THEN p_evidence->>'bucket' END,
-    CASE WHEN v_preserved THEN p_evidence->>'objectKey' END,
+    p_evidence->>'bucket',
+    p_evidence->>'objectKey',
     CASE WHEN jsonb_typeof(p_evidence->'envelope') = 'object' THEN p_evidence->'envelope' END,
     v_until);
+
+  -- The owner alert is part of the same transaction (iMac review PS-SAFE-API-712):
+  -- the outbox row exists exactly when the match is recorded.
+  INSERT INTO public.child_safety_known_content_alerts (evidence_id, kind)
+  VALUES (p_evidence_id, CASE WHEN v_test THEN 'vendor_test' ELSE 'match' END)
+  ON CONFLICT (evidence_id) DO NOTHING;
 
   IF v_preserved THEN
     INSERT INTO public.child_safety_preserved_media (case_reference, bucket, object_key, preserved_at, preserve_until)
@@ -255,13 +293,22 @@ AS $function$
 $function$;
 
 -- 5 ──────────────────────────────────────────────────────────────────────────
-CREATE OR REPLACE FUNCTION public.export_known_content_evidence_v1(
+-- iMac review PS-SAFE-API-713: the audited export returns every reporting
+-- fact the runbook needs (account snapshot, uploader, provider classification
+-- and hashes, upload context, digest, coarse address), never the bytes: the
+-- material stays sealed in the bucket and opens only offline with the owner's key.
+DROP FUNCTION IF EXISTS public.export_known_content_evidence_v1(uuid, uuid, uuid, text);
+CREATE FUNCTION public.export_known_content_evidence_v1(
   p_evidence_id uuid, p_actor uuid, p_session_ref uuid, p_purpose text
-) RETURNS TABLE (evidence_id uuid, case_reference text, bytes_preserved boolean, evidence_bucket text,
-                 evidence_object_key text, seal jsonb, preserve_until timestamptz)
+) RETURNS TABLE (evidence_id uuid, case_reference text, detected_at timestamptz, uploader_user_id bigint, account_snapshot jsonb,
+                 provider text, providers text[], classification text, match_type text, provider_match jsonb,
+                 surface text, verse_id text, conversation_id text, intent text,
+                 content_sha256 text, mime text, media_class text, size_bytes bigint, coarse_address text,
+                 bytes_preserved boolean, evidence_bucket text, evidence_object_key text, seal jsonb, preserve_until timestamptz)
   LANGUAGE plpgsql SECURITY DEFINER
   SET search_path TO 'pg_catalog', 'public'
 AS $function$
+#variable_conflict use_column
 DECLARE e public.child_safety_known_content_evidence;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.privileged_accounts WHERE id = p_actor AND status = 'active' AND tier = 'root') THEN
@@ -273,15 +320,152 @@ BEGIN
   IF NOT FOUND THEN RAISE EXCEPTION 'evidence_not_found'; END IF;
   INSERT INTO public.child_safety_evidence_access_log (evidence_id, actor, session_ref, purpose)
   VALUES (p_evidence_id, p_actor, p_session_ref, btrim(p_purpose));
-  RETURN QUERY SELECT e.evidence_id, e.case_reference, e.bytes_preserved, e.evidence_bucket, e.evidence_object_key, e.seal, e.preserve_until;
+  RETURN QUERY SELECT e.evidence_id, e.case_reference, e.detected_at, e.uploader_user_id, e.account_snapshot,
+    e.provider, e.providers, e.classification, e.match_type, e.provider_match,
+    e.surface, e.verse_id, e.conversation_id, e.intent,
+    e.content_sha256, e.mime, e.media_class, e.size_bytes, e.coarse_address,
+    e.bytes_preserved, e.evidence_bucket, e.evidence_object_key, e.seal, e.preserve_until;
 END $function$;
+
+-- 4b ─────────────────────────────────────────────────────────────────────────
+-- Recovery and alert functions (iMac review PS-SAFE-API-710/711/712).
+
+-- Status-first recovery: has this evidence id been recorded? Also the
+-- admission stage's readiness probe (an unapplied migration holds uploads).
+CREATE OR REPLACE FUNCTION public.known_content_match_status_v1(p_evidence_id uuid)
+  RETURNS TABLE (recorded boolean, case_reference text, bytes_preserved boolean, vendor_test boolean, suspended boolean)
+  LANGUAGE sql STABLE SECURITY DEFINER
+  SET search_path TO 'pg_catalog', 'public'
+AS $function$
+  SELECT true, e.case_reference, e.bytes_preserved, e.vendor_test, (NOT e.vendor_test AND e.uploader_user_id IS NOT NULL)
+    FROM public.child_safety_known_content_evidence e WHERE e.evidence_id = p_evidence_id
+  UNION ALL
+  SELECT false, NULL::text, false, false, false
+   WHERE NOT EXISTS (SELECT 1 FROM public.child_safety_known_content_evidence e WHERE e.evidence_id = p_evidence_id);
+$function$;
+
+-- Bytes that reached the bucket after the record: mark them preserved and hold
+-- the object, only when the ciphertext digest matches the recorded seal.
+CREATE OR REPLACE FUNCTION public.mark_known_content_bytes_preserved_v1(p_evidence_id uuid, p_ciphertext_sha256 text)
+  RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+  SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE e public.child_safety_known_content_evidence;
+BEGIN
+  SELECT * INTO e FROM public.child_safety_known_content_evidence x WHERE x.evidence_id = p_evidence_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'evidence_not_found'; END IF;
+  IF e.vendor_test THEN RAISE EXCEPTION 'vendor_test_is_not_evidence'; END IF;
+  IF e.bytes_preserved THEN RETURN true; END IF;
+  IF e.seal IS NULL OR e.evidence_bucket IS NULL OR e.evidence_object_key IS NULL THEN RAISE EXCEPTION 'evidence_not_sealed'; END IF;
+  IF p_ciphertext_sha256 IS DISTINCT FROM (e.seal->>'contentCiphertextSha256') THEN RAISE EXCEPTION 'evidence_digest_mismatch'; END IF;
+  UPDATE public.child_safety_known_content_evidence SET bytes_preserved = true WHERE evidence_id = p_evidence_id;
+  INSERT INTO public.child_safety_preserved_media (case_reference, bucket, object_key, preserved_at, preserve_until)
+  VALUES (e.case_reference, e.evidence_bucket, e.evidence_object_key, clock_timestamp(),
+          greatest(e.preserve_until, clock_timestamp() + interval '1 year'))
+  ON CONFLICT DO NOTHING;
+  RETURN true;
+END $function$;
+
+-- The alert outbox: claim due rows under a lease (bounded exponential backoff)...
+CREATE OR REPLACE FUNCTION public.claim_known_content_alerts_v1(p_limit integer)
+  RETURNS TABLE (alert_id bigint, evidence_id uuid, case_reference text, kind text, detected_at timestamptz,
+                 provider text, bytes_preserved boolean, suspended boolean, attempts integer)
+  LANGUAGE plpgsql SECURITY DEFINER
+  SET search_path TO 'pg_catalog', 'public'
+AS $function$
+#variable_conflict use_column
+BEGIN
+  RETURN QUERY
+  WITH due AS (
+    SELECT a.alert_id FROM public.child_safety_known_content_alerts a
+     WHERE a.sent_at IS NULL AND a.failed_at IS NULL AND a.next_attempt_at <= clock_timestamp()
+     ORDER BY a.created_at
+     LIMIT greatest(1, least(coalesce(p_limit, 10), 50))
+     FOR UPDATE SKIP LOCKED
+  ), claimed AS (
+    UPDATE public.child_safety_known_content_alerts a
+       SET attempts = a.attempts + 1,
+           next_attempt_at = clock_timestamp() + make_interval(secs => least(3600, 30 * power(2, a.attempts)::int))
+      FROM due WHERE a.alert_id = due.alert_id
+    RETURNING a.alert_id, a.evidence_id, a.kind, a.attempts
+  )
+  SELECT c.alert_id, c.evidence_id, e.case_reference, c.kind, e.detected_at, e.provider, e.bytes_preserved,
+         (NOT e.vendor_test AND e.uploader_user_id IS NOT NULL), c.attempts
+    FROM claimed c JOIN public.child_safety_known_content_evidence e ON e.evidence_id = c.evidence_id;
+END $function$;
+
+-- ...and finish each as sent, or as failed once 8 attempts are spent.
+CREATE OR REPLACE FUNCTION public.finish_known_content_alert_v1(p_alert_id bigint, p_sent boolean, p_failure text)
+  RETURNS text LANGUAGE plpgsql SECURITY DEFINER
+  SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE v_state text;
+BEGIN
+  IF p_sent THEN
+    UPDATE public.child_safety_known_content_alerts SET sent_at = coalesce(sent_at, clock_timestamp()), last_failure = NULL
+     WHERE alert_id = p_alert_id;
+  ELSE
+    UPDATE public.child_safety_known_content_alerts
+       SET last_failure = CASE WHEN p_failure ~ '^[a-z0-9_]{1,60}$' THEN p_failure ELSE 'send_failed' END,
+           failed_at = CASE WHEN attempts >= 8 THEN clock_timestamp() ELSE failed_at END
+     WHERE alert_id = p_alert_id AND sent_at IS NULL;
+  END IF;
+  SELECT CASE WHEN sent_at IS NOT NULL THEN 'sent' WHEN failed_at IS NOT NULL THEN 'failed' ELSE 'pending' END
+    INTO v_state FROM public.child_safety_known_content_alerts WHERE alert_id = p_alert_id;
+  RETURN v_state;
+END $function$;
+
+-- The portal's view of alert delivery per case (state and attempts only).
+CREATE OR REPLACE FUNCTION public.known_content_alert_states_v1(p_cases text[])
+  RETURNS TABLE (case_reference text, alert_state text, attempts integer)
+  LANGUAGE sql STABLE SECURITY DEFINER
+  SET search_path TO 'pg_catalog', 'public'
+AS $function$
+  SELECT e.case_reference,
+         CASE WHEN a.sent_at IS NOT NULL THEN 'sent' WHEN a.failed_at IS NOT NULL THEN 'failed' ELSE 'pending' END,
+         a.attempts
+    FROM public.child_safety_known_content_evidence e
+    JOIN public.child_safety_known_content_alerts a ON a.evidence_id = e.evidence_id
+   WHERE e.case_reference = ANY (p_cases);
+$function$;
+
+-- The hold at the database (iMac review, rollback hold condition): no code
+-- version, rolled back or not, can delete an account whose known-content
+-- evidence is under its hold. The account purge, the root erase path and any
+-- direct delete all stop here with child_safety_legal_hold.
+CREATE OR REPLACE FUNCTION public.child_safety_hold_guard_v1()
+  RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+  SET search_path TO 'pg_catalog', 'public'
+AS $function$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.child_safety_known_content_evidence e
+              WHERE e.uploader_user_id = OLD.id AND NOT e.vendor_test AND e.preserve_until > clock_timestamp()) THEN
+    RAISE EXCEPTION 'child_safety_legal_hold' USING ERRCODE = 'P0001';
+  END IF;
+  RETURN OLD;
+END $function$;
+DROP TRIGGER IF EXISTS rora_child_safety_hold_guard ON public.rora;
+CREATE TRIGGER rora_child_safety_hold_guard BEFORE DELETE ON public.rora
+  FOR EACH ROW EXECUTE FUNCTION public.child_safety_hold_guard_v1();
 
 REVOKE ALL ON FUNCTION public.record_known_content_match_v1(uuid, bigint, jsonb, jsonb),
                        public.account_child_safety_hold_v1(bigint),
-                       public.export_known_content_evidence_v1(uuid, uuid, uuid, text)
+                       public.export_known_content_evidence_v1(uuid, uuid, uuid, text),
+                       public.known_content_match_status_v1(uuid),
+                       public.mark_known_content_bytes_preserved_v1(uuid, text),
+                       public.claim_known_content_alerts_v1(integer),
+                       public.finish_known_content_alert_v1(bigint, boolean, text),
+                       public.known_content_alert_states_v1(text[]),
+                       public.child_safety_hold_guard_v1()
   FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.export_known_content_evidence_v1(uuid, uuid, uuid, text), public.child_safety_hold_guard_v1() FROM service_role;
 GRANT EXECUTE ON FUNCTION public.record_known_content_match_v1(uuid, bigint, jsonb, jsonb),
-                          public.account_child_safety_hold_v1(bigint)
+                          public.account_child_safety_hold_v1(bigint),
+                          public.known_content_match_status_v1(uuid),
+                          public.mark_known_content_bytes_preserved_v1(uuid, text),
+                          public.claim_known_content_alerts_v1(integer),
+                          public.finish_known_content_alert_v1(bigint, boolean, text),
+                          public.known_content_alert_states_v1(text[])
   TO service_role;
 -- export_known_content_evidence_v1: no API grant; the owner's direct session runs it.
 

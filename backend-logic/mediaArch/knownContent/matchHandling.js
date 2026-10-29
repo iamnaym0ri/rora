@@ -1,32 +1,48 @@
-// KNOWN-CONTENT MATCH HANDLING (CHILD-SAFETY-L1 brief §4)
+// KNOWN-CONTENT MATCH HANDLING (CHILD-SAFETY-L1 brief §4; iMac review
+// PS-SAFE-API-709 to 712)
 // ============================================================================
 // Called by the admission stage only, after a matcher answered `match`, with
-// the bytes still in memory and nothing written to normal media storage. In
-// order:
-//   1. block      — the caller refuses the upload with the generic answer; the
-//                   bytes never reach the media bucket, Vision, a thumbnailer,
-//                   the gateway or any cache (this module never touches them);
-//   2. preserve   — the bytes are sealed to the owner's public key
-//                   (evidenceSeal.js) and the ciphertext is written to the
-//                   private `child-safety-evidence` bucket;
-//   3. record     — ONE database transaction (record_known_content_match_v1):
-//                   the child-safety case (origin specialist_match, state
-//                   awaiting_external_report = report_pending), the evidence
-//                   row under a legal hold of at least one year, the
-//                   preserved-object row that the single byte-removal gate
-//                   (begin_media_storage_removal_v1) already refuses to delete,
-//                   the account suspension (reason child_safety_match) and the
-//                   moderation_events audit rows;
-//   4. sessions   — the uploader's sessions are revoked and streams closed;
-//   5. report     — the active reporter files (manual: report_pending);
-//   6. alert      — the owner gets "Child-safety match — report required",
-//                   IDs only: never the image, never a link that renders it.
-// A vendor `test` classification is blocked and recorded but never suspends,
-// preserves bytes or opens a reportable case.
+// the ORIGINAL uploaded bytes in memory and nothing written to normal media
+// storage. Every step is durable before the next one depends on it:
 //
-// Nothing here throws: a failed step is logged (IDs only), named in the alert,
-// and the upload stays blocked.
+//   1. block    — the caller refuses the upload with the generic answer; the
+//                 bytes never reach the media bucket, a transformer, Vision, a
+//                 thumbnailer, the gateway or a cache.
+//   2. seal     — the original bytes and the request facts are sealed to the
+//                 owner's public key (evidenceSeal.js).
+//   3. durable  — BEFORE any database step, two immutable objects go to the
+//                 private `child-safety-evidence` bucket under keys derived from
+//                 the evidence id: the ciphertext (`<id>.seal`) and the match
+//                 record (`<id>.record.json`: the exact record operation,
+//                 including the seal envelope). Each write is status-first: a
+//                 lost response is resolved by reading the object back and
+//                 comparing digests; nothing is ever overwritten or re-sealed.
+//                 If the bucket is unreachable, both go to the local spool
+//                 (mode 0600) and recovery moves them later.
+//   4. record   — ONE database transaction (record_known_content_match_v1):
+//                 case (report_pending), evidence row (1-year hold), preserved
+//                 object, suspension, audit rows and the owner-alert outbox
+//                 row. Status-first and idempotent on the evidence id, so a
+//                 lost commit response is never a duplicate.
+//   5. sessions — the uploader's sessions are revoked and streams closed.
+//   6. report   — the active reporter files, only once a case exists.
+//   7. alert    — the outbox row is delivered (and retried by recovery until it
+//                 is sent or marked failed, which the portal shows). If the
+//                 record could not be written yet, a truthful "pending" alert
+//                 is sent from memory, and the outbox alert follows once
+//                 recovery records the match.
+// Anything left incomplete is finished by recoverKnownContentMatches(), which
+// the essential scheduler runs (`essential.known_content_recovery`), replaying
+// the SAME stored operation. A vendor `test` classification is blocked and
+// recorded but never suspends, preserves bytes or opens a reportable case.
+//
+// Nothing here throws: a failed step is logged (ids and our own enumerated
+// failure names only) and stated truthfully in the alert; the upload stays
+// blocked whatever happens.
 import crypto from "node:crypto";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { logger as defaultLogger } from "../../shared/logger.js";
 import { supabaseAdmin } from "../../shared/supabaseAdmin.js";
 import { minimizeStoredAddress } from "../../shared/ipMinimization.js";
@@ -35,8 +51,16 @@ import { KNOWN_CONTENT_ENV } from "./contract.js";
 import { loadEvidencePublicKey, sealEvidence } from "./evidenceSeal.js";
 
 export const EVIDENCE_BUCKET = "child-safety-evidence";
+export const EVIDENCE_PREFIX = "known-content";
+export const SEAL_SUFFIX = ".seal";
+export const RECORD_SUFFIX = ".record.json";
+// Pending match records live in their own folder: Storage `list` filters by a
+// name PREFIX (`search`), never a suffix, so recovery lists this folder alone.
+export const PENDING_PREFIX = `${EVIDENCE_PREFIX}/pending`;
+const RECORD_VERSION = 1;
 
 const DIGITS = /\/\d+(?=\/|$)/g;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The upload surface as a pattern (ids replaced), plus the ids it names. */
 export function describeSurface({ folder = "", intent = null, surface = null } = {}) {
@@ -52,12 +76,144 @@ export function describeSurface({ folder = "", intent = null, surface = null } =
   };
 }
 
-function alertAddress(env) {
+export function alertAddress(env) {
   return String(env?.[KNOWN_CONTENT_ENV.ALERT_EMAIL] || env?.RORA_MEDIA_ALERT_EMAIL || "").trim();
 }
 
+export function spoolDirectory(env = process.env) {
+  return String(env?.RORA_CHILD_SAFETY_SPOOL_DIR || "").trim() || path.join(os.tmpdir(), "rora-known-content-spool");
+}
+
+const sealKey = (id) => `${EVIDENCE_PREFIX}/${id}${SEAL_SUFFIX}`;
+const recordKey = (id) => `${PENDING_PREFIX}/${id}${RECORD_SUFFIX}`;
+const sha256 = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
+
 async function settle(promise) {
   try { return await promise; } catch (error) { return { error }; }
+}
+
+async function blobBytes(data) {
+  if (Buffer.isBuffer(data)) return data;
+  if (data && typeof data.arrayBuffer === "function") return Buffer.from(await data.arrayBuffer());
+  if (data instanceof ArrayBuffer || ArrayBuffer.isView(data)) return Buffer.from(data.buffer || data);
+  return null;
+}
+
+/**
+ * Write an immutable object exactly once under a stable key (PS-SAFE-API-711).
+ * A failed or lost response is resolved by reading the key back: the expected
+ * digest means it committed; other bytes mean a conflict (never overwritten);
+ * an unreadable key means the state is unknown (the locator is kept and the
+ * caller spools the same bytes for recovery).
+ */
+export async function putExactlyOnce(bucket, key, bytes, contentType = "application/octet-stream") {
+  const expected = sha256(bytes);
+  const first = await settle(bucket.upload(key, bytes, { contentType, upsert: false, cacheControl: "no-store" }));
+  if (!first.error) return { state: "stored", recovered: false };
+  const read = await settle(bucket.download(key));
+  if (!read.error && read.data) {
+    const existing = await blobBytes(read.data);
+    if (existing) return sha256(existing) === expected ? { state: "stored", recovered: true } : { state: "conflict" };
+  }
+  return { state: "unknown" };
+}
+
+async function readObject(bucket, key) {
+  const read = await settle(bucket.download(key));
+  if (read.error || !read.data) return null;
+  return blobBytes(read.data);
+}
+
+async function spoolWrite(dir, evidenceId, recordBytes, ciphertext) {
+  await fs.mkdir(dir, { recursive: true, mode: 0o700 });
+  if (ciphertext) await fs.writeFile(path.join(dir, `${evidenceId}${SEAL_SUFFIX}`), ciphertext, { mode: 0o600, flag: "wx" }).catch((error) => { if (error?.code !== "EEXIST") throw error; });
+  await fs.writeFile(path.join(dir, `${evidenceId}${RECORD_SUFFIX}`), recordBytes, { mode: 0o600, flag: "wx" }).catch((error) => { if (error?.code !== "EEXIST") throw error; });
+}
+
+/** Record the match, status-first: an ambiguous answer is resolved by asking, never by guessing. */
+async function recordStatusFirst(db, payload) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data, error } = await settle(db.rpc("record_known_content_match_v1", payload));
+    if (!error) {
+      const row = Array.isArray(data) ? data[0] : data;
+      return { recorded: true, caseReference: row?.case_reference ?? null, suspended: row?.suspended === true };
+    }
+    const status = await matchStatus(db, payload.p_evidence_id);
+    if (status?.recorded) return { recorded: true, caseReference: status.case_reference ?? null, suspended: status.suspended === true };
+  }
+  return { recorded: false, caseReference: null, suspended: false };
+}
+
+async function matchStatus(db, evidenceId) {
+  const { data, error } = await settle(db.rpc("known_content_match_status_v1", { p_evidence_id: evidenceId }));
+  if (error) return null;
+  const row = Array.isArray(data) ? data[0] : data;
+  return row || null;
+}
+
+function pendingAlertText({ evidenceId, occurredAt, provider, vendorTest, steps }) {
+  return [
+    vendorTest
+      ? "A known-content matcher returned its vendor TEST classification for an upload. The upload was blocked."
+      : "A known-content matcher reported a match for an upload. The upload was blocked.",
+    "The match could NOT be recorded yet. Recovery retries it automatically; the case and the suspension exist only once it succeeds.",
+    "",
+    `Evidence id: ${evidenceId}`,
+    `Detected at: ${occurredAt}`,
+    `Provider: ${provider || "unknown"}`,
+    `Case recorded: NO (pending recovery)`,
+    `Account suspended: NO (pending recovery; sessions revoked: ${steps.sessionsRevoked === true ? "yes" : "no"})`,
+    `Evidence bytes: ${vendorTest ? "not applicable" : steps.durable === "bucket" ? "sealed, in the evidence store" : steps.durable === "spool" ? "sealed, in the local recovery spool" : "NOT preserved durably"}`,
+    "",
+    "Do not download, forward or open the material outside the evidence runbook. Do not reply with user data.",
+  ].join("\n");
+}
+
+function outboxAlertText(row) {
+  const test = row.kind === "vendor_test";
+  return [
+    test
+      ? "A known-content matcher returned its vendor TEST classification for an upload. The upload was blocked. No account was suspended and no report is required."
+      : "A known-content matcher reported a match for an upload. The upload was blocked.",
+    test ? "" : "A CyberTipline report is required. File it, then record the NCMEC report ID on the case in the portal.",
+    "",
+    `Case: ${row.case_reference || "not applicable"}`,
+    `Evidence id: ${row.evidence_id}`,
+    `Detected at: ${row.detected_at}`,
+    `Provider: ${row.provider || "unknown"}`,
+    `Account suspended: ${test ? "not applicable" : row.suspended ? "yes" : "NO (no uploader account on the upload)"}`,
+    `Evidence bytes preserved: ${test ? "not applicable" : row.bytes_preserved ? "yes (sealed)" : "NOT YET (recovery pending)"}`,
+    "",
+    "Do not download, forward or open the material outside the evidence runbook. Do not reply with user data.",
+  ].filter((line, i, all) => line !== "" || all[i - 1] !== "").join("\n");
+}
+
+/**
+ * Deliver due owner alerts from the database outbox (PS-SAFE-API-712). Each row
+ * is claimed with a lease, sent, and finished as sent, or as failed after its
+ * bounded attempts; the portal shows the state. Never throws.
+ */
+export async function deliverKnownContentAlerts({ db = supabaseAdmin, env = process.env, send = sendTransactionalEmail, log = defaultLogger, limit = 10 } = {}) {
+  const to = alertAddress(env);
+  const { data, error } = await settle(db.rpc("claim_known_content_alerts_v1", { p_limit: limit }));
+  if (error) { log.warn({ context: "knownContent.alerts", failure: "claim_unavailable" }, "Owner alert outbox unavailable"); return { delivered: 0, failed: 0 }; }
+  let delivered = 0, failed = 0;
+  for (const row of Array.isArray(data) ? data : []) {
+    let ok = false, failure = to ? "send_failed" : "alert_route_absent";
+    if (to) {
+      const result = await settle(send({
+        to,
+        purpose: "child_safety_known_content_match",
+        subject: row.kind === "vendor_test" ? "Child-safety TEST match — no report required" : "Child-safety match — report required",
+        text: outboxAlertText(row),
+      }));
+      ok = result?.sent === true;
+    }
+    await settle(db.rpc("finish_known_content_alert_v1", { p_alert_id: row.alert_id, p_sent: ok, p_failure: ok ? null : failure }));
+    if (ok) delivered++; else failed++;
+  }
+  if (failed) log.error({ context: "knownContent.alerts", failure: to ? "send_failed" : "alert_route_absent" }, "Owner alert delivery failed; it is retried and its state is visible on the case");
+  return { delivered, failed };
 }
 
 export function createMatchHandler({
@@ -68,6 +224,7 @@ export function createMatchHandler({
   log = defaultLogger,
   endStreams = null,
   now = () => new Date(),
+  spoolDir = null,
 } = {}) {
   async function closeStreams(userId) {
     try {
@@ -81,22 +238,19 @@ export function createMatchHandler({
     const occurredAt = now().toISOString();
     const primary = matches.find((m) => !m?.matchRef?.test) || matches[0];
     const vendorTest = matches.length > 0 && matches.every((m) => m?.matchRef?.test === true);
-    const steps = { sealed: false, bytesPreserved: false, recorded: false, sessionsRevoked: null, reported: null, alerted: false };
+    const steps = { sealed: false, bytesPreserved: false, durable: "none", recorded: false, suspended: false, sessionsRevoked: null, reported: null, alerted: false };
     const where = describeSurface(context);
-    const contentSha256 = crypto.createHash("sha256").update(bytes).digest("hex");
+    const bucket = db.storage.from(EVIDENCE_BUCKET);
     let caseReference = null;
 
-    // 2. Preserve (not for a vendor test image, which is not evidence of anything).
-    let envelope = null;
-    let objectKey = null;
+    // 2. Seal the ORIGINAL bytes (not for a vendor test image).
+    let sealed = null;
     if (!vendorTest) {
       const { key, keyId, reason } = loadEvidencePublicKey(env);
       if (key) {
         try {
-          const sealed = sealEvidence({
-            content: bytes,
-            publicKey: key,
-            keyId,
+          sealed = sealEvidence({
+            content: bytes, publicKey: key, keyId,
             facts: {
               clientAddress: context.uploadContext?.ip ?? null,
               userAgent: context.uploadContext?.userAgent ?? null,
@@ -105,24 +259,16 @@ export function createMatchHandler({
               receivedAt: context.uploadContext?.receivedAt ?? null,
             },
           });
-          envelope = sealed.envelope;
           steps.sealed = true;
-          objectKey = `known-content/${evidenceId}.seal`;
-          for (let i = 0; i < 2 && !steps.bytesPreserved; i++) {
-            const { error } = await settle(db.storage.from(EVIDENCE_BUCKET).upload(objectKey, sealed.contentCiphertext, {
-              contentType: "application/octet-stream", upsert: false, cacheControl: "no-store",
-            }));
-            if (!error) steps.bytesPreserved = true;
-          }
-        } catch (error) {
-          log.error({ context: "knownContent.match", evidenceId, code: error?.code || error?.name }, "Evidence seal failed");
+        } catch {
+          log.error({ context: "knownContent.match", evidenceId, failure: "seal_failed" }, "Evidence seal failed");
         }
       } else {
-        log.error({ context: "knownContent.match", evidenceId, reason }, "Evidence key unavailable at match time");
+        log.error({ context: "knownContent.match", evidenceId, failure: String(reason || "evidence_key_unavailable") }, "Evidence key unavailable at match time");
       }
     }
 
-    // 3. Record, in one transaction.
+    // The one operation every later step (and recovery) replays unchanged.
     const payload = {
       p_evidence_id: evidenceId,
       p_uploader: Number(uploaderUserId) || null,
@@ -142,37 +288,63 @@ export function createMatchHandler({
         verseId: where.verseId,
         conversationId: where.conversationId,
         intent: where.intent,
-        contentSha256,
+        contentSha256: sha256(bytes),
         mime: String(mime || ""),
         mediaClass: String(mediaClass || ""),
         sizeBytes: bytes.length,
         coarseAddress: minimizeStoredAddress(context.uploadContext?.ip) ?? null,
-        bucket: steps.bytesPreserved ? EVIDENCE_BUCKET : null,
-        objectKey: steps.bytesPreserved ? objectKey : null,
-        bytesPreserved: steps.bytesPreserved,
-        envelope: steps.sealed ? envelope : null,
+        bucket: sealed ? EVIDENCE_BUCKET : null,
+        objectKey: sealed ? sealKey(evidenceId) : null,
+        bytesPreserved: false,
+        envelope: sealed ? sealed.envelope : null,
       },
     };
-    for (let i = 0; i < 2 && !steps.recorded; i++) {
-      const { data, error } = await settle(db.rpc("record_known_content_match_v1", payload));
-      if (!error) {
-        const row = Array.isArray(data) ? data[0] : data;
-        caseReference = row?.case_reference ?? null;
-        steps.recorded = true;
-      } else if (i === 1) {
-        log.error({ context: "knownContent.match", evidenceId, code: error?.code || null }, "Known-content match record failed");
+
+    // 3. Durable before any database step.
+    let sealState = sealed ? (await putExactlyOnce(bucket, sealKey(evidenceId), sealed.contentCiphertext)).state : "none";
+    steps.bytesPreserved = sealState === "stored";
+    payload.p_evidence.bytesPreserved = steps.bytesPreserved;
+    const record = {
+      v: RECORD_VERSION, evidenceId, createdAt: occurredAt, vendorTest,
+      sealSha256: sealed ? sha256(sealed.contentCiphertext) : null,
+      operation: payload,
+    };
+    const recordBytes = Buffer.from(JSON.stringify(record));
+    const recordState = (await putExactlyOnce(bucket, recordKey(evidenceId), recordBytes)).state;
+    if (recordState === "stored" && (sealState === "stored" || sealState === "none")) {
+      steps.durable = "bucket";
+    } else {
+      try {
+        await spoolWrite(spoolDir || spoolDirectory(env), evidenceId, recordBytes, sealState === "stored" ? null : sealed?.contentCiphertext);
+        steps.durable = "spool";
+      } catch {
+        steps.durable = "memory_only";
+        log.error({ context: "knownContent.match", evidenceId, failure: "spool_failed" }, "Match record could not be made durable");
       }
     }
 
-    // 4. Sessions (a suspended account is signed out everywhere now).
+    // 4. Record (status-first, idempotent on the evidence id).
+    const recordedResult = await recordStatusFirst(db, payload);
+    steps.recorded = recordedResult.recorded;
+    steps.suspended = recordedResult.suspended;
+    caseReference = recordedResult.caseReference;
+    if (!steps.recorded) log.error({ context: "knownContent.match", evidenceId, failure: "record_failed" }, "Known-content match record failed; recovery will replay it");
+
+    // The bucket record is complete once the database holds the match and the
+    // bytes; recovery finishes anything else from the same record.
+    if (steps.recorded && steps.durable === "bucket" && (steps.bytesPreserved || !sealed)) {
+      await settle(bucket.remove([recordKey(evidenceId)]));
+    }
+
+    // 5. Sessions.
     if (!vendorTest && payload.p_uploader) {
       const { error } = await settle(db.rpc("revoke_user_sessions", { p_user_id: payload.p_uploader }));
       steps.sessionsRevoked = !error;
       if (!error) await closeStreams(payload.p_uploader);
     }
 
-    // 5. Report.
-    if (!vendorTest && reporter) {
+    // 6. Report: only a recorded case can be reported.
+    if (!vendorTest && reporter && caseReference) {
       try {
         const filed = await reporter.file({ caseReference, evidenceId });
         steps.reported = filed?.state ?? null;
@@ -181,40 +353,101 @@ export function createMatchHandler({
       }
     }
 
-    // 6. Alert the owner: IDs only.
-    const to = alertAddress(env);
-    if (to) {
-      const lines = vendorTest
-        ? [
-          "A known-content matcher returned its vendor TEST classification for an upload.",
-          "The upload was blocked. No account was suspended and no report is required.",
-        ]
-        : [
-          "A known-content matcher reported a match for an upload. The upload was blocked and the account suspended.",
-          "A CyberTipline report is required. File it, then record the NCMEC report ID on the case in the portal.",
-        ];
-      lines.push(
-        "",
-        `Case: ${caseReference || "NOT RECORDED (see the API logs for the evidence id)"}`,
-        `Evidence id: ${evidenceId}`,
-        `Detected at: ${occurredAt}`,
-        `Provider: ${payload.p_match.provider || "unknown"}`,
-        `Evidence bytes preserved: ${vendorTest ? "not applicable" : steps.bytesPreserved ? "yes (sealed)" : "NO"}`,
-        `Case recorded: ${steps.recorded ? "yes" : "NO"}`,
-        "",
-        "Do not download, forward or open the material outside the evidence runbook. Do not reply with user data.",
-      );
-      const result = await settle(send({
-        to,
-        purpose: "child_safety_known_content_match",
-        subject: vendorTest ? "Child-safety TEST match — no report required" : "Child-safety match — report required",
-        text: lines.join("\n"),
-      }));
-      steps.alerted = result?.sent === true;
+    // 7. Alert: the durable outbox when recorded, a truthful pending notice otherwise.
+    if (steps.recorded) {
+      const delivery = await deliverKnownContentAlerts({ db, env, send, log });
+      steps.alerted = delivery.delivered > 0;
+    } else {
+      const to = alertAddress(env);
+      if (to) {
+        const result = await settle(send({
+          to, purpose: "child_safety_known_content_match",
+          subject: vendorTest ? "Child-safety TEST match — recording pending" : "Child-safety match — recording pending",
+          text: pendingAlertText({ evidenceId, occurredAt, provider: payload.p_match.provider, vendorTest, steps }),
+        }));
+        steps.alerted = result?.sent === true;
+      }
     }
 
-    const level = steps.recorded && (vendorTest || steps.bytesPreserved) && (vendorTest || steps.alerted) ? "warn" : "error";
-    log[level]({ context: "knownContent.match", evidenceId, caseReference, vendorTest, ...steps }, "Known-content match handled; upload blocked");
+    const complete = steps.recorded && (vendorTest || steps.bytesPreserved) && steps.alerted;
+    log[complete ? "warn" : "error"]({ context: "knownContent.match", evidenceId, caseReference, vendorTest, ...steps }, "Known-content match handled; upload blocked");
     return { evidenceId, caseReference, vendorTest, steps };
   };
+}
+
+/**
+ * Finish every incomplete match (PS-SAFE-API-710/711): move spooled records and
+ * ciphertext into the evidence bucket (status-first), replay each stored
+ * record operation unchanged (idempotent on the evidence id), mark preserved
+ * bytes, revoke the uploader's sessions, then deliver due owner alerts.
+ * Returns no counts on purpose: the essential scheduler's public summary must
+ * not reveal match activity. Never throws for one bad record.
+ */
+export async function recoverKnownContentMatches({
+  db = supabaseAdmin, env = process.env, send = sendTransactionalEmail, log = defaultLogger, spoolDir = null, limit = 50,
+} = {}) {
+  const bucket = db.storage.from(EVIDENCE_BUCKET);
+  const dir = spoolDir || spoolDirectory(env);
+
+  // a. Spool → bucket.
+  let names = [];
+  try { names = (await fs.readdir(dir)).filter((n) => n.endsWith(RECORD_SUFFIX)); } catch { names = []; }
+  for (const name of names.slice(0, limit)) {
+    const evidenceId = name.slice(0, -RECORD_SUFFIX.length);
+    if (!UUID.test(evidenceId)) continue;
+    try {
+      const recordBytes = await fs.readFile(path.join(dir, name));
+      const record = JSON.parse(recordBytes.toString("utf8"));
+      let sealOk = !record.sealSha256;
+      if (record.sealSha256) {
+        const spooled = await fs.readFile(path.join(dir, `${evidenceId}${SEAL_SUFFIX}`)).catch(() => null);
+        if (spooled && sha256(spooled) === record.sealSha256) sealOk = (await putExactlyOnce(bucket, sealKey(evidenceId), spooled)).state === "stored";
+        else sealOk = sha256((await readObject(bucket, sealKey(evidenceId))) || Buffer.alloc(0)) === record.sealSha256;
+      }
+      const recordOk = (await putExactlyOnce(bucket, recordKey(evidenceId), recordBytes)).state === "stored";
+      if (sealOk && recordOk) {
+        await fs.rm(path.join(dir, `${evidenceId}${SEAL_SUFFIX}`), { force: true });
+        await fs.rm(path.join(dir, name), { force: true });
+      }
+    } catch {
+      log.error({ context: "knownContent.recovery", evidenceId, failure: "spool_move_failed" }, "Spooled match could not be moved yet");
+    }
+  }
+
+  // b. Bucket records → database.
+  const listing = await settle(bucket.list(PENDING_PREFIX, { limit: 100, sortBy: { column: "name", order: "asc" } }));
+  const entries = Array.isArray(listing?.data) ? listing.data.filter((o) => String(o?.name || "").endsWith(RECORD_SUFFIX)) : [];
+  for (const entry of entries.slice(0, limit)) {
+    const evidenceId = String(entry.name).slice(0, -RECORD_SUFFIX.length);
+    if (!UUID.test(evidenceId)) continue;
+    try {
+      const raw = await readObject(bucket, recordKey(evidenceId));
+      if (!raw) continue;
+      const record = JSON.parse(raw.toString("utf8"));
+      const operation = record.operation;
+      if (!operation || operation.p_evidence_id !== evidenceId) continue;
+      const sealStored = record.sealSha256
+        ? sha256((await readObject(bucket, sealKey(evidenceId))) || Buffer.alloc(0)) === record.sealSha256
+        : false;
+      let status = await matchStatus(db, evidenceId);
+      if (!status?.recorded) {
+        // The exact stored operation; preservation is marked separately below.
+        const result = await recordStatusFirst(db, operation);
+        if (!result.recorded) continue;
+        status = await matchStatus(db, evidenceId);
+      }
+      if (sealStored && status && !status.bytes_preserved) {
+        await settle(db.rpc("mark_known_content_bytes_preserved_v1", { p_evidence_id: evidenceId, p_ciphertext_sha256: record.sealSha256 }));
+        status = await matchStatus(db, evidenceId);
+      }
+      if (!record.vendorTest && operation.p_uploader) await settle(db.rpc("revoke_user_sessions", { p_user_id: operation.p_uploader }));
+      if (status?.recorded && (status.bytes_preserved || !record.sealSha256)) await settle(bucket.remove([recordKey(evidenceId)]));
+    } catch {
+      log.error({ context: "knownContent.recovery", evidenceId, failure: "record_replay_failed" }, "Match record replay failed; retried next run");
+    }
+  }
+
+  // c. Owner alerts.
+  await deliverKnownContentAlerts({ db, env, send, log });
+  return {};
 }
