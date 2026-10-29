@@ -1,0 +1,448 @@
+{
+  "at": "2026-10-29T03:04:21.190Z",
+  "source": "bdf97cd4a5df8903d37b65a983d3d501b1e4c605",
+  "proof": "C: pinned CSS/source tokens; I: sRGB alpha compositing and WCAG relative-luminance arithmetic. No runtime rendering or physical measurement.",
+  "criterion": "WCAG 2.2 AA SC 1.4.3 / SC 1.4.11",
+  "method": "Composite each RGBA layer in sRGB over its opaque underlay; linearise channels at 0.04045, luminance weights 0.2126/0.7152/0.0722; (lighter+0.05)/(darker+0.05). Compare full precision, never rounded display. All text conservatively checked at 4.5, non-text at 3.",
+  "arithmeticControls": {
+    "blackWhite": 21,
+    "identical": 1,
+    "halfWhiteOverBlack": [
+      127.5,
+      127.5,
+      127.5
+    ]
+  },
+  "limits": "Bounded source-palette samples, not full cascade/computed-style, all-theme/all-state or WCAG conformance. No photo/video backgrounds, light mode, owner rdz bindings, selected/hover/disabled states, forced colours, contrast settings, glyph rasterisation or physical TalkBack/focus pass.",
+  "sources": [
+    {
+      "path": "rora-frontend/src/theme/theme.css",
+      "sha256": "ab783aed617942c20126db1b1a4a0babfc719110bb35aefb84f4271d4606407f"
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "sha256": "89f2841b68cb968f5ea6411537aa5256b9c46dc458fd6c2eba7115070b9181b4"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "sha256": "86405a983cdf525ea41bc8a801788cd4d9efa758915dff152f989b7adf92cc96"
+    },
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "sha256": "413b69b3f9a09da8c0cd47f93f8bd52d3f9ae25e5fade47e4ba24ab9d239fd1a"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "sha256": "9a92ca885d7c8cd896fe3c453162f57943154d53daeaf76adef5f0b0e51dd0bf"
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsRail.jsx",
+      "sha256": "ab0727a14b1dd6d26074f234fd199ede08cf728bc2904fdec9fb65656760b98b"
+    },
+    {
+      "path": "rora-frontend/src/verse-reader.css",
+      "sha256": "26da92326689974c26c36650a155c7573ae78e16f8ddf41cea4fba1c82e81be6"
+    },
+    {
+      "path": "rora-frontend/src/verse-reader-broadsheet.css",
+      "sha256": "4cee6734ca19c94f6fee458fa3bdad72da027383e34d0843bc7b58efbce42dd9"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx",
+      "sha256": "37ead19c937d705953ba3f38e7cb9b318f76b03dc4b37e7237003d4d497cec15"
+    }
+  ],
+  "samples": [
+    {
+      "id": "feed-text",
+      "surface": "Feed",
+      "target": "Empty-feed paragraph",
+      "foreground": "rgba(232, 238, 250, 0.62)",
+      "backgroundLayers": [
+        "#000000"
+      ],
+      "compositeForeground": [
+        143.84,
+        147.56,
+        155
+      ],
+      "compositeBackground": [
+        0,
+        0,
+        0
+      ],
+      "ratio": 6.864696746099892,
+      "required": 4.5,
+      "passes": true,
+      "criterion": "WCAG 2.2 AA SC 1.4.3",
+      "refs": [
+        "rora-frontend/src/main/main.css:4524",
+        "rora-frontend/src/main/main.css:39",
+        "rora-frontend/src/main/sections/FeedSection.jsx:1578"
+      ],
+      "scope": "Empty-feed state on flat dark page; no media or error state."
+    },
+    {
+      "id": "feed-icon",
+      "surface": "Feed",
+      "target": "Friends Corner UsersRound glyph",
+      "foreground": "rgba(255, 255, 255, 0.86)",
+      "backgroundLayers": [
+        "#000000",
+        "rgba(0, 0, 0, 0.64)",
+        "rgba(255, 255, 255, 0.045)"
+      ],
+      "compositeForeground": [
+        220.9065,
+        220.9065,
+        220.9065
+      ],
+      "compositeBackground": [
+        11.475,
+        11.475,
+        11.475
+      ],
+      "ratio": 14.436453949323727,
+      "required": 3,
+      "passes": true,
+      "criterion": "WCAG 2.2 AA SC 1.4.11",
+      "refs": [
+        "rora-frontend/src/main/main.css:1250",
+        "rora-frontend/src/main/main.css:1321",
+        "rora-frontend/src/main/main.css:1322",
+        "rora-frontend/src/main/sections/FeedSection.jsx:1555"
+      ],
+      "scope": "Default icon on empty dark feed; both black-veil endpoints produce the same background here. Scrolled media/backdrop and badge excluded."
+    },
+    {
+      "id": "dm-text",
+      "surface": "DM thread",
+      "target": "Message text",
+      "foreground": "rgba(255, 255, 255, 0.92)",
+      "backgroundLayers": [
+        "rgba(3, 4, 5, 1)"
+      ],
+      "compositeForeground": [
+        234.84000000000003,
+        234.92000000000002,
+        235.00000000000003
+      ],
+      "compositeBackground": [
+        3,
+        4,
+        5
+      ],
+      "ratio": 17.197849728460408,
+      "required": 4.5,
+      "passes": true,
+      "criterion": "WCAG 2.2 AA SC 1.4.3",
+      "refs": [
+        "rora-frontend/src/main/main.css:28277",
+        "rora-frontend/src/main/main.css:28579",
+        "rora-frontend/src/main/main.css:28580"
+      ],
+      "scope": "Normal, unselected, non-hover message row."
+    },
+    {
+      "id": "dm-time",
+      "surface": "DM thread",
+      "target": "Message timestamp",
+      "foreground": "rgba(255, 255, 255, 0.42)",
+      "backgroundLayers": [
+        "rgba(3, 4, 5, 1)"
+      ],
+      "compositeForeground": [
+        108.83999999999999,
+        109.41999999999999,
+        110
+      ],
+      "compositeBackground": [
+        3,
+        4,
+        5
+      ],
+      "ratio": 3.985415688699328,
+      "required": 4.5,
+      "passes": false,
+      "criterion": "WCAG 2.2 AA SC 1.4.3",
+      "refs": [
+        "rora-frontend/src/main/main.css:28509",
+        "rora-frontend/src/main/main.css:28510",
+        "rora-frontend/src/main/messages/MessagesSection.jsx:4961"
+      ],
+      "scope": "Visible informative small text, normal row; no disabled/incidental-text exception. Source-token failure, not a fresh installed measurement."
+    },
+    {
+      "id": "dm-back-top",
+      "surface": "DM thread",
+      "target": "Back chevron, header top",
+      "foreground": "rgba(255, 255, 255, 0.9)",
+      "backgroundLayers": [
+        "rgba(3, 4, 5, 1)",
+        "rgba(7, 7, 10, 0.96)",
+        "rgba(255, 255, 255, 0.045)"
+      ],
+      "compositeForeground": [
+        231.30072,
+        231.30454,
+        231.5834
+      ],
+      "compositeBackground": [
+        18.007199999999997,
+        18.0454,
+        20.834
+      ],
+      "ratio": 15.16376867493598,
+      "required": 3,
+      "passes": true,
+      "criterion": "WCAG 2.2 AA SC 1.4.11",
+      "refs": [
+        "rora-frontend/src/main/main.css:28290",
+        "rora-frontend/src/main/main.css:28392",
+        "rora-frontend/src/main/main.css:28393",
+        "rora-frontend/src/main/messages/MessagesSection.jsx:4586"
+      ],
+      "scope": "Two gradient-endpoint samples over the flat thread background; no backdrop-content or whole-gradient rendering claim."
+    },
+    {
+      "id": "dm-back-bottom",
+      "surface": "DM thread",
+      "target": "Back chevron, header bottom",
+      "foreground": "rgba(255, 255, 255, 0.9)",
+      "backgroundLayers": [
+        "rgba(3, 4, 5, 1)",
+        "rgba(5, 5, 7, 0.92)",
+        "rgba(255, 255, 255, 0.045)"
+      ],
+      "compositeForeground": [
+        231.10972,
+        231.11736,
+        231.30072
+      ],
+      "compositeBackground": [
+        16.0972,
+        16.1736,
+        18.007199999999997
+      ],
+      "ratio": 15.37146870034058,
+      "required": 3,
+      "passes": true,
+      "criterion": "WCAG 2.2 AA SC 1.4.11",
+      "refs": [
+        "rora-frontend/src/main/main.css:28290",
+        "rora-frontend/src/main/main.css:28392",
+        "rora-frontend/src/main/main.css:28393",
+        "rora-frontend/src/main/messages/MessagesSection.jsx:4586"
+      ],
+      "scope": "Two gradient-endpoint samples over the flat thread background; no backdrop-content or whole-gradient rendering claim."
+    },
+    {
+      "id": "settings-title",
+      "surface": "Settings",
+      "target": "Page title",
+      "foreground": "rgba(245, 240, 235, 1)",
+      "backgroundLayers": [
+        "#000000"
+      ],
+      "compositeForeground": [
+        245,
+        240,
+        235
+      ],
+      "compositeBackground": [
+        0,
+        0,
+        0
+      ],
+      "ratio": 18.546162442507814,
+      "required": 4.5,
+      "passes": true,
+      "criterion": "WCAG 2.2 AA SC 1.4.3",
+      "refs": [
+        "rora-frontend/src/main/main.css:31956",
+        "rora-frontend/src/main/main.css:31984",
+        "rora-frontend/src/main/settings/SettingsPage.jsx:871"
+      ],
+      "scope": "Conservative normal-text threshold also used for the 24px title."
+    },
+    {
+      "id": "settings-label",
+      "surface": "Settings",
+      "target": "Unselected rail label",
+      "foreground": "rgba(255, 255, 255, 0.9)",
+      "backgroundLayers": [
+        "rgba(5, 5, 6, 1)"
+      ],
+      "compositeForeground": [
+        230,
+        230,
+        230.1
+      ],
+      "compositeBackground": [
+        5,
+        5,
+        6
+      ],
+      "ratio": 16.32443730894102,
+      "required": 4.5,
+      "passes": true,
+      "criterion": "WCAG 2.2 AA SC 1.4.3",
+      "refs": [
+        "rora-frontend/src/main/main.css:32038",
+        "rora-frontend/src/main/main.css:32056",
+        "rora-frontend/src/main/main.css:32057",
+        "rora-frontend/src/main/settings/components/SettingsRail.jsx:51"
+      ],
+      "scope": "Default unselected rail item."
+    },
+    {
+      "id": "settings-icon",
+      "surface": "Settings",
+      "target": "Unselected rail section glyph",
+      "foreground": "rgba(255, 166, 193, 0.9)",
+      "backgroundLayers": [
+        "rgba(5, 5, 6, 1)",
+        "rgba(255,79,154,.18)"
+      ],
+      "compositeForeground": [
+        234.5,
+        151.232,
+        176.96400000000003
+      ],
+      "compositeBackground": [
+        50,
+        18.32,
+        32.64
+      ],
+      "ratio": 7.699194026866477,
+      "required": 3,
+      "passes": true,
+      "criterion": "WCAG 2.2 AA SC 1.4.11",
+      "refs": [
+        "rora-frontend/src/main/main.css:32071",
+        "rora-frontend/src/main/main.css:32072",
+        "rora-frontend/src/main/settings/components/SettingsRail.jsx:50"
+      ],
+      "scope": "Glyph against the inside of its coloured bed; inset border, chevron, selection and disabled states not assessed."
+    },
+    {
+      "id": "verse-title",
+      "surface": "Reader Broadsheet",
+      "target": "Ribbon name",
+      "foreground": "#f1ece0",
+      "backgroundLayers": [
+        "#100e0c"
+      ],
+      "compositeForeground": [
+        241,
+        236,
+        224
+      ],
+      "compositeBackground": [
+        16,
+        14,
+        12
+      ],
+      "ratio": 16.341423849116286,
+      "required": 4.5,
+      "passes": true,
+      "criterion": "WCAG 2.2 AA SC 1.4.3",
+      "refs": [
+        "rora-frontend/src/verse-reader-broadsheet.css:35",
+        "rora-frontend/src/verse-reader-broadsheet.css:46",
+        "rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx:616"
+      ],
+      "scope": "Warm fallback palette with rdz bindings unset; not the live custom Verse palette."
+    },
+    {
+      "id": "verse-deck",
+      "surface": "Reader Broadsheet",
+      "target": "Lead excerpt",
+      "foreground": "rgba(241, 236, 224, 0.62)",
+      "backgroundLayers": [
+        "#0a0908"
+      ],
+      "compositeForeground": [
+        153.22,
+        149.73999999999998,
+        141.92
+      ],
+      "compositeBackground": [
+        10,
+        9,
+        8
+      ],
+      "ratio": 6.721849129241582,
+      "required": 4.5,
+      "passes": true,
+      "criterion": "WCAG 2.2 AA SC 1.4.3",
+      "refs": [
+        "rora-frontend/src/verse-reader.css:208",
+        "rora-frontend/src/verse-reader-broadsheet.css:123",
+        "rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx:209"
+      ],
+      "scope": "Warm fallback palette, 17px phone excerpt; no background customisation."
+    },
+    {
+      "id": "verse-byline",
+      "surface": "Reader Broadsheet",
+      "target": "Secondary byline text",
+      "foreground": "rgba(241, 236, 224, 0.55)",
+      "backgroundLayers": [
+        "#0a0908"
+      ],
+      "compositeForeground": [
+        137.05,
+        133.85000000000002,
+        126.80000000000001
+      ],
+      "compositeBackground": [
+        10,
+        9,
+        8
+      ],
+      "ratio": 5.468270246385353,
+      "required": 4.5,
+      "passes": true,
+      "criterion": "WCAG 2.2 AA SC 1.4.3",
+      "refs": [
+        "rora-frontend/src/verse-reader-broadsheet.css:131",
+        "rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx:210"
+      ],
+      "scope": "Warm fallback palette, 13px text."
+    },
+    {
+      "id": "verse-focus",
+      "surface": "Reader Broadsheet",
+      "target": "Focus outline against ribbon panel",
+      "foreground": "#efdcae",
+      "backgroundLayers": [
+        "#100e0c"
+      ],
+      "compositeForeground": [
+        239,
+        220,
+        174
+      ],
+      "compositeBackground": [
+        16,
+        14,
+        12
+      ],
+      "ratio": 14.235232969722562,
+      "required": 3,
+      "passes": true,
+      "criterion": "WCAG 2.2 AA SC 1.4.11",
+      "refs": [
+        "rora-frontend/src/verse-reader.css:114",
+        "rora-frontend/src/verse-reader.css:222",
+        "rora-frontend/src/verse-reader-broadsheet.css:71"
+      ],
+      "scope": "Focus-state colour only on warm fallback panel; no keyboard/touch focus, area or visibility verdict."
+    }
+  ],
+  "count": 13,
+  "passed": 12,
+  "failed": 1,
+  "failureFinding": "PS-UX-ANDROID-422"
+}

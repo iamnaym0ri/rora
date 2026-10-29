@@ -137,13 +137,14 @@
       "Installed A16, density450 and devicePixelRatio2.8125: Settings Back measured44x44 CSSpx/dp; Log out95.74x32.42 at font1.0 and144.11x42.38 at font2.0. Profile Open menu40x40. No target expansion established. evidence/flows/phone-actions.jsonl",
       "rora-frontend/src/main/settings/SettingsPage.jsx:863,887 and main/main.css:31979 @ b6ef9e66f56bad5f187dd1aa1c914194a20024ae; screenshots settings-font-maximum.png and settings-font-restored.png",
       "https://developer.android.com/guide/topics/ui/accessibility/views/apps-views recommends at least48x48dp. This is not by itself a WCAG2.2AA minimum24px failure",
-      "R-024's earlier auth-page sub24px and VerseHub ARIA findings are carried, not reclosed by this sample; legacy-reconcile.md records the remaining exact old-ID closure"
+      "R-024's earlier auth-page sub24px and VerseHub ARIA findings are carried, not reclosed by this sample; legacy-reconcile.md records the remaining exact old-ID closure",
+      "Owner/coordinator directive #188 (CROSS-CHECKS), supplied with execution android-mvsy8tge-yte6x, explicitly reaffirms TalkBack/VoiceOver deferral; OWNER FACTS (29 Oct), item3 says carry and do not re-ask. TalkBack is excluded by owner scope, not passed."
     ],
     "status": "open",
     "supersedes": [
       "R-024"
     ],
-    "proposed_fix": "After triage, increase effective hit areas on affected phone controls without triggering logout in tests; recheck spacing, accessibility names and both font sizes. Complete R-024 auth/ARIA checks before closing that old ID. Main UI would be touched. TalkBack is separately deferred by the owner's direct instruction this turn.",
+    "proposed_fix": "After triage, increase effective hit areas on affected phone controls without triggering logout in tests; recheck spacing, accessibility names and both font sizes. Complete R-024 auth/ARIA checks before closing that old ID. Main UI would be touched. TalkBack is separately owner-deferred under directive #188 (CROSS-CHECKS), reaffirming OWNER FACTS (29 Oct), item3.",
     "owner_decision_needed": false
   },
   {
@@ -418,5 +419,23 @@
     ],
     "proposed_fix": "Carry the narrow independent/installed geometry closure; no new fix or owner-acceptance claim.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-422",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Dark phone DM timestamp colour falls below normal-text contrast",
+    "criterion": "WCAG 2.2 AA SC 1.4.3 Contrast (Minimum), PLATFORM-SWEEP revision1 Part2 section6 B contrast spot checks",
+    "severity": "P2",
+    "evidence": [
+      "C source @ bdf97cd4a5df8903d37b65a983d3d501b1e4c605: rora-frontend/src/main/main.css:28277 gives the phone thread background #030405 through theme.css:793; main.css:28509-28510 uses theme.css:398 white alpha0.42 for .main-chat-row-time at .7rem. These are default dark tokens, not a new installed computed-style read.",
+      "C source: rora-frontend/src/main/messages/MessagesSection.jsx:4961 renders the informational timestamp in a normal DM row; the specific phone rule overrides main.css:9696. Normal unselected/non-hover rows have no opaque underlay beyond the thread background.",
+      "I isolated colour arithmetic: evidence/crosscheck-1113/contrast.mjs and contrast.json composite white alpha0.42 over RGB(3,4,5) to RGB(108.84,109.42,110), contrast3.985415688699328:1, below4.5:1. Black/white, equal-colour and alpha controls pass; comparison uses unrounded values.",
+      "crosscheck-response-1113.md scopes this to the default dark source palette; light/selected/hover/custom backgrounds, full cascade and fresh installed rendering were not assessed. Reading small timestamps is affected; no broader content access or assistive-technology failure is asserted."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "After owner triage and the applicable Main UI freeze decision, raise timestamp foreground contrast to at least4.5:1 on supported row backgrounds and verify source plus installed rendering. P2 is not an automatic V14 exception; defer or obtain an explicit owner exception before changing Main. No fix in this evidence turn.",
+    "owner_decision_needed": true
   }
 ]

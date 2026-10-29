@@ -1,0 +1,122 @@
+{
+  "at": "2026-10-29T03:10:05.929Z",
+  "reviewedAndroidSource": "bdf97cd4a5df8903d37b65a983d3d501b1e4c605",
+  "reviewSource": "951401a7053d4ea7294f4dd26a67fc46092b59e6",
+  "proof": "Input/source/arithmetic/register/receipt consistency only. No new phone or production observation.",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/crosscheck-android-bdf97cd4.md",
+      "sha256": "480aa35bec6a4faa5126b6bfb683d3a94cb591ed46deed0c98d399179f3f2a14"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "cb3a71e802e2bf07e982dc4ba05b343b433bffa9dc541d405e9edc83e944981e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "dbe33983e3da37cda1c3ac0bad8880706ef19e52167c650fe0bdd618907651d3"
+    }
+  ],
+  "priorRecordsCarried": 22,
+  "priorUnchangedRecords": 21,
+  "citationOnlyRecord": "PS-UX-ANDROID-407",
+  "newFinding": "PS-UX-ANDROID-422",
+  "findings": 23,
+  "counts": {
+    "P0": 1,
+    "P1": 5,
+    "P2": 14,
+    "P3": 3
+  },
+  "states": {
+    "open": 17,
+    "fixed-unverified": 5,
+    "verified": 1
+  },
+  "onlyP0": "PS-STORE-ANDROID-410 (seal prerequisite)",
+  "contrast": {
+    "samples": 13,
+    "passes": 12,
+    "failures": 1,
+    "surfaces": 4,
+    "textAndNonTextEach": true,
+    "sha256": "d9757adf5873732a68cafa1cc8deaba7621434f21f4eef2a118e6b854876a30a"
+  },
+  "talkBackDirective": 188,
+  "requestedCitationLocations": 3,
+  "carriedCleanupFiles": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/social-ledger.md",
+      "gitBlobSha256": "5319d0a8fb0f2f95e101a37d336aa69e7bce4d326fd480e28473e5b2c7fe9a30"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/336-confirm.png",
+      "gitBlobSha256": "a5f5d2378ad12323117683128471160236487eec2aefe855ea190d7292c08b1d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/336-reopened-absent.png",
+      "gitBlobSha256": "da8807a6d074b48c4fd847f4222e922219b8e8418a797bdec78970781dca33cf"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/installed-identity.json",
+      "gitBlobSha256": "2a0e720edd9b0c2aaa8da61325fd6c7c0ac72bd9a7bcac97a4d19e7d55e1bd37"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/phone-actions.jsonl",
+      "gitBlobSha256": "9ffe977656c6039fbb6029e501dfb2214f51b32d556f6cd6d22ab9f67460ff3d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/phone-end.json",
+      "gitBlobSha256": "625ee11f1944dbb563826dd2ca24d5bca8ee42a83aaba2fed37f2cf895d36bf2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/phone-run.mjs",
+      "gitBlobSha256": "11bd76175e711b9198e51a7288dee2c83d232248e1032df9082c9ae4b3e54c24"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/portal-closure-receipt.json",
+      "gitBlobSha256": "37c228248b60c51c10b8fd652c0b182db61e39b11f0ddd13c485d4f2a37c8a27"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/preservation-after.json",
+      "gitBlobSha256": "7595fd89c407d67c3b591a740f113c15d2bb5d26a8c25f5faaabbc722b15f4d1"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/preservation-before.json",
+      "gitBlobSha256": "8125e4e4c93c7753014b368be7dafbb87a6259cd5c960bc2e4abfa69f32ea38e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/preservation-read.mjs",
+      "gitBlobSha256": "249ee35f8319bf6e3e0494313e1a8a3dbbeceb6a9e5299282c3dca87a3556985"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/reconcile.mjs",
+      "gitBlobSha256": "c0cf8e3223e4c629bda59a6fbc00b016ad35f34f20b5a4d9986aeeab646a40dc"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/restored-settings-and-file.json",
+      "gitBlobSha256": "ce90cf939e76482e418059bb667a123672797bf4e72e42f2c24ff2a7f496ec78"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/verification.json",
+      "gitBlobSha256": "b4ad6fed3f0cf3128eed2e44a2c420747f995e434d2aa765370edc7e829f2c35"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/cleanup/verify.mjs",
+      "gitBlobSha256": "4d88338406a2c88d39161e374cd4b72dadeeb0b6ec109babea544ecf3cf1c585"
+    }
+  ],
+  "phoneAccess": false,
+  "socialDelta": 0,
+  "productTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+  "guardsFalse": 3,
+  "activationAllowed": false,
+  "boundedTextFiles": 8,
+  "boundedSecretPatternHits": 0,
+  "diffCheck": "pass",
+  "peerMappings": {
+    "R-007": "PS-OPS-API-058",
+    "R-036": "PS-MEDIA-API-059"
+  },
+  "result": "ready for server delta recheck; no independent approval inferred"
+}
