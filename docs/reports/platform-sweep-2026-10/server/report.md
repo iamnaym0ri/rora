@@ -2,7 +2,7 @@
 
 Role: server (Claude Code, rora-Server). Branch `server/platform-sweep`, base `76f721a63c5261de555501afd6469f12a494b2bb`. That is the live API: `/health` `deployedSha` read at 22:54Z and 23:26Z on 28 Oct, equal to the coordinator's named commit.
 
-The register is `findings.json` (Part 2 §4 format; IDs PS-…-001 to 399). It holds 27 findings: 3 P0, 11 P1, 8 P2, 5 P3. Every finding names its proof label: source, live read-only, local scan, or disposable DB.
+The register is `findings.json` (Part 2 §4 format; IDs PS-…-001 to 399). It holds 43 findings: 4 P0, 15 P1, 14 P2, 10 P3. Every finding names its proof label: source, live read-only, local scan, portal (read-only views), or disposable DB.
 
 CHILD-SAFETY-L1 (Part 3) has its own report, `child-safety-l1.md`.
 
@@ -10,13 +10,13 @@ CHILD-SAFETY-L1 (Part 3) has its own report, `child-safety-l1.md`.
 
 | Item | State | This report |
 |---|---|---|
-| PS-1.01 security walk | in progress: catalog, secrets, CORS, dependencies, session and Node facts are done. The ASVS walk of auth/OAuth/IDOR/rate limits/logging, the upload magic-byte table and the portal security controls are next | §3 |
-| PS-1.02 D1 deletion and purge | **traced** (assessment complete; the fix is an owner action) | §1 |
-| PS-1.03 D2 inventory and D3 age facts | in progress: L1, L2, L3, L4, L5 and L7 assessed; L6 published URLs and D3 store signals are next | §2 |
-| PS-1.04 D4–D7 | not started (D7 hosting partly: the data plane is reached over the tailnet; the old managed project's API host is gone) | §3.5 |
-| PS-1.05 portal pass | not started (`portal.env` not read yet) | — |
-| PS-1.06 D8 legal code facts | not started | — |
-| PS-U.01–U.03 CHILD-SAFETY-L1 | in progress (chunk 1) | `child-safety-l1.md` |
+| PS-1.01 security walk | assessed: catalog, secrets, CORS, dependencies, sessions, Node, OAuth state, rate limits, IDOR sample, logging, uploads (GAP 7), portal controls | §3, §6 |
+| PS-1.02 D1 deletion and purge | traced (the fix is an owner action) | §1 |
+| PS-1.03 D2 inventory and D3 age facts | assessed: L1–L7 and D3 | §2, §6.1 |
+| PS-1.04 D4–D7 | assessed (documentation; the restore proof is Phase 3) | §6.4 |
+| PS-1.05 portal pass | in progress: live login with TOTP, read-only views and the audit trail are done. Triage, action and appeal are waiting on SWEEP-SOCIAL test reports from the phone roles, because the only open report is not test content | §6.3 |
+| PS-1.06 D8 legal code facts | assessed: requirement table, served documents, processor list | §7 |
+| PS-U.01–U.03 CHILD-SAFETY-L1 | implemented; server-source #1069 awaits the iMac review | `child-safety-l1.md` |
 
 ## 1. D1: account deletion and purge (PS-DEL-API-008, P0; PS-DEL-API-009)
 
@@ -134,11 +134,100 @@ Each ran in one `BEGIN … READ ONLY` transaction checked with `transaction_read
 - Passive HTTP: `/health` and the CORS responses (`evidence/cors-passive-localhost.txt`, `evidence/health-2026-10-28T2326Z.json`).
 - No scanner, fuzzer or brute force touched production.
 
-## 5. Next chunk (P0 risk first)
+## 5. Chunk 2 at a glance
 
-1. L6 published URLs and D3 store signals.
-2. The ASVS walk: OAuth `state`, Apple sign-in readiness, IDOR sampling (Verse, DM, media), zod and rate-limit coverage (auth, report, upload, invite), A07 session IDs in logs, the logger path that drops error messages.
-3. The upload magic-byte table (GAP 7; the L1 inventory is §1 of `child-safety-l1.md`).
-4. Admin portal controls and the portal pass (`portal.env`, TOTP).
-5. D4–D7.
-6. D8 and the 10 false `release.json` requirements.
+Commit: this revision of the report. The chunk covers:
+- L6 and D3 (§6.1);
+- the rest of §6 A (§6.2);
+- the portal pass (§6.3);
+- D4–D7 (§6.4);
+- D8 (§7).
+
+## 6. Chunk 2
+
+### 6.1 L6 published standards and D3 age facts
+
+**L6** (PS-SAFE-WEB-030), from passive GETs on 28 Oct:
+- `rorasocial.com` and `app.rorasocial.com` return one 1,447-byte SPA shell titled "Rora" for every path. The pages render client-side; a no-JS fetch sees the empty shell.
+- The web app's `/child-safety` names Rora, the operator (individual, Texas), the contact address `rora-contact@rorasocial.com`, how to report in the app and by email, and the public CyberTipline form. The `/contact`, `/delete-account`, `/privacy` and `/terms` routes exist.
+- **There is no community-guidelines URL:** the rules are a section of the Terms. The L2 block message the brief wants needs one.
+- `join.rorasocial.com` serves none of these.
+
+**D3** (PS-AGE-API-031):
+- `MINIMUM_AGE = 16`, server-checked.
+- No store age signal is read (Declared Age Range, Play Age Signals). No consent-revocation notification is handled, and no significant-change notification exists.
+- Texas SB 2420, Utah and Louisiana apply to the US launch.
+
+### 6.2 §6 A (server), remainder
+
+| Area | Result | Finding |
+|---|---|---|
+| OAuth `state` (Google, Discord, Apple) | 32 random bytes, session-bound, single-use, 15-minute expiry, constant-time compare, bound to the initiating account for connect; the Discord denial path consumes state too | pass (source) |
+| Sign in with Apple readiness | Coded, enabled only when `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, the private key and `APPLE_CALLBACK_URL` are all set. Which are set: UNKNOWN (owner supplies; Part 2 §10 item 5) | — |
+| Auth throttling | login per account and per IP; signup per email and per IP; email verification per token; password change; 2FA; deletion; register per IP; signup eligibility | pass (source) |
+| Other rate limits | Reports 10/5 min; invite creation per Verse (internal); Verse and Channel Hub routes per route. **The legacy `POST /upload` has none** | PS-SEC-API-032 |
+| IDOR sample | DM thread read is scoped to the viewer (`getThreadForUser(userId, …)`, 404 otherwise); media bytes go through `authorize_owned_media` (viewer, audience, friendship, privacy, blocks, copyright); the Verse read rule is shared | pass (sample, source) |
+| Messaging runtime fallback | The JSON-file store needs both non-production `NODE_ENV` and `RORA_ALLOW_MAIN_RUNTIME_FALLBACK=1`, so it can't engage in production | pass (source) |
+| A07 session IDs in logs | The logger removes `*sessionid`, token and OAuth-state keys and credential-like text | PS-SEC-API-035 (fixed-unverified, supersedes A07) |
+| Logger drops error messages | `serializeError` keeps type, code and frames only; lowercase `code` fields are dropped too | PS-MON-API-034; L1 nit PS-SAFE-API-043 |
+| Upload bytes (GAP 7) | Every path is signature-checked; images are re-encoded in an isolated, memory-capped decoder with pixel limits; no SVG; video, PDF and audio are not re-encoded | PS-SEC-API-033 (P3, supersedes GAP 7) |
+| Portal controls | password + TOTP; 5 attempts per 15 minutes per IP and per username with lockout; root/admin 8 h (4 h idle), mod 4 h (2 h idle); 5-minute step-up; double-submit CSRF; **IP allowlist unused (0 of 3 root/admin)** | PS-ADMIN-API-039 |
+
+### 6.3 Portal pass (§1.4; PS-1.05)
+
+**What ran:**
+- Login read from `~/.config/rora-sweep/portal.env` at use time, with the TOTP generated locally; nothing was printed.
+- `csrf` 200, `auth/login` 200 (tier `admin`, not refused from rora-Server), `auth/me` 200.
+- Views: `reports` 200, `held-media` 200 (3 items), `safety/cases` 200 (2), `appeals` 200 (0), `audit` 200.
+- `auth/logout` 200.
+- The audit trail holds this pass's own `login` and `logout` (`evidence/catalog/portal-audit-check-results.json`).
+
+**No action was taken:**
+- The **one open report** is a spam report from 6 Oct on a user profile that **isn't** owner-controlled test content (`portal-test-report-results.json`). §1.4 forbids acting on it. It has waited three weeks for triage (PS-MOD-ADMIN-040, owner).
+- The held media is released only on your word.
+
+**Still to run:** triage, action, appeal and user-action steps on SWEEP-SOCIAL test reports, once android or imac file one (`spam`/`other` on `[sweep-test]` content between accounts 30 and 28). After that, close each test report from the portal and log it in `social-ledger.md`.
+
+### 6.4 D4–D7
+
+| Area | Facts | Finding |
+|---|---|---|
+| D4 backups | `infra/vps/recovery-backup.py`: encrypted (OpenSSL CMS AES-256-GCM) daily recovery points (`rora-recovery.timer` 04:15 UTC) to an approved mounted destination, described as single-host staging; bounded retention. Restore: `restore-database.sh` → `scripts/restoreQuarantine.mjs` | PS-OPS-INFRA-036 (P1, supersedes A08, R-004): off-host copy and a restore to another host are unproven; destination and timer state are UNKNOWN (owner supplies) |
+| D5 monitoring | No error tracker or APM; the logger drops messages; email alerts for media cleanup and L1; `/health` and the in-process heartbeat | PS-MON-API-034 |
+| D6 deploy | `rel.mjs` is not in the repo or on rora-Server; `main` is 963 / 965 / 763 commits behind the server / android / iOS bases; the Railway source branch is UNKNOWN (owner) | PS-OPS-INFRA-037 |
+| D7 runbooks | `docs/runbooks/standby/README.md` still names managed Supabase as production; the child-safety escalation runbook's Play contact entry, reporting channel, response time and backup are open. Hosting fact: the data plane is self-hosted over the tailnet | PS-OPS-DOCS-038 |
+
+## 7. D8: legal code facts
+
+**Served today** (live `GET /rora/main/legal/catalog`): terms `2026-03-12` and privacy `2026-09-05` as current, alongside the r5 drafts. `release.json` intends terms `2026-09-08.r5` and privacy `2026-09-09.r6`, with `activationAllowed` false (PS-LEGAL-API-042). Neither discloses the CHILD-SAFETY-L1 checks; the drafts are in `child-safety-l1-disclosures.md`.
+
+**Processors the code actually calls** (hostnames in source):
+- Google: OAuth, Vision, Video Intelligence, FCM;
+- Apple: Sign in with Apple, APNs;
+- Giphy, Resend (email), Cloudflare (cache purge), LiveKit (calls);
+- Project Arachnid (on the branch only);
+- the self-hosted embed worker for AI and embeddings. No LLM provider is called.
+- Hosting: Railway (API), Vercel (web), the self-hosted data plane.
+
+**The 10 false requirements** (PS-LEGAL-API-041, P0 for the seal):
+
+| Requirement | What's missing | Who supplies | Proposed concrete setting or flow (Phase 3) |
+|---|---|---|---|
+| `contact_and_market_scope` | Launch markets and the published contact | Owner (country table, PS-1.16) | Per-country availability in both stores from the §2 exclusion rule; policy text naming the launch markets and `rora-contact@rorasocial.com` |
+| `origin_and_cdn` | Cloudflare cache-rule and purge verification (403 with the available tokens) | Owner (Cloudflare token with cache-rule read) | Verify the purge path against the media gateway; record the zone settings |
+| `retained_copies` | Copy-review attestations (the same gate as PS-DEL-API-008) | Owner / root | The per-request scripts now, or a root-only portal flow (PS-DEL-API-008) |
+| `deployed_scheduling` | The purge executor's credentials, retry and alerts in production | Owner (deploy operator) | Worker alerts routed to email; verified after the first completed purge |
+| `provider_configuration` | Hosting plan, region and DPA facts per provider | Owner (§8 console facts) | One provider table in the privacy policy: the processor list above |
+| `mailbox_delivery` | Proof of the contact-inbox reply loop | Owner | One recorded round trip from the public contact address |
+| `absence_and_removal` | Inbox and register checking, and absence cover; alerts reach only the local journal | Owner | Alerts to email/push; a written cover arrangement |
+| `age_and_regions` | Regional scope plus the D3 build items | Owner + server/android/imac | Store age signals (PS-AGE-API-031) and the country exclusions |
+| `advance_notice` | Publication date and the in-app and email notice for r5/r6 | Owner | The existing notice flow, at least 30 days before activation |
+| `admin_data_handling` | Private intake and audit-writer staging | Owner + server | Activate with the release; verify one intake end to end |
+
+**Data export:** operator-only export is recorded as an owner-accepted P2 for the launch markets (Part 2 §6 D8); a self-service export is the fix.
+
+## 8. Next chunk
+
+1. The portal action pass on SWEEP-SOCIAL test reports, once they exist.
+2. The android cross-check (`crosscheck-android`) when android publishes its findings.
+3. Then `server-findings`: the whole Phase 1 report, with the ledger reversed (it is empty: the server takes no social actions, and any portal closure of a test report will be logged and proven).

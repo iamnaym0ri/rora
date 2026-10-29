@@ -1,0 +1,13 @@
+{
+ "note": "Output of evidence/portal/portal-pass.mjs, its single run on 28 Oct 2026 from rora-Server (counts, statuses, field names only).",
+ "csrf": 200,
+ "login": { "status": 200, "tier": "admin", "error": null },
+ "me": { "status": 200, "tier": "admin" },
+ "reports": { "status": 200, "open": 1, "childSafetySection": 0, "fromTestAccounts": 1, "onTestAccountContent": 0, "reporterFieldSeen": true, "ownerFieldSeen": false,
+   "rowKeys": ["context","created_at","details","id","origin_architecture","reason_code","reporter_subaccount_id","reporter_user_id","resolved_at","resolved_by","status","subject_id","subject_type","verse_type"] },
+ "heldMedia": { "status": 200, "items": 3, "keys": ["appliedFilters","checkingThresholdSeconds","count","facets","items","page"] },
+ "cases": { "status": 200, "count": 2, "reportPendingFlag": false },
+ "appeals": { "status": 200, "count": 0 },
+ "audit": { "status": 200, "rows": 20, "keys": ["events","facets","page","scope"], "ownLoginSeen": false },
+ "logout": 200
+}

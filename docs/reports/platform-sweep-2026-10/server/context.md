@@ -5,11 +5,12 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 1, with CHILD-SAFETY-L1 (owner-marked urgent) running alongside it.
-- **Current task:** `server-fix-continue` (CHILD-SAFETY-L1 chunk 2): done and published as **`server-source`** for the iMac's first review of the whole L1 diff (base `76f721a6` → this commit). Phase 1 audit chunk 1 is also done (`report.md`).
+- **Current task:** `server-audit-continue`: Phase 1 audit chunk 2 done (L6, D3, the ASVS remainder, uploads, portal controls and the read-only portal pass, D4–D7, D8). `report.md` §6–§8.
 - **Last handoffs:**
   - #1058 `server-work` (L1 chunk 1, `5eb1d6a3`);
   - #1064 `server-audit` (Phase 1 chunk 1, `490ff2e1`);
-  - this turn's `server-source` (exec `server-mvsquvg6-mn631`), source = the commit that adds this revision of the file.
+  - #1069 `server-source` (L1 complete, `9f0b33fa`, awaiting the iMac `server-review`);
+  - this turn's `server-audit` (exec `server-mvsrix4k-szwlh`), source = the commit that adds this revision of the file.
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
 - **Branch:** `server/platform-sweep`, from `76f721a6`, which is live `/health` `deployedSha` (28 Oct 22:54Z) and the coordinator's named base. The worktree's previous branch `server/verse-b6-s2-r` is untouched.
 - **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`, and the agent had the key at turn start. The Vercel deploy guard is in place (`git.deploymentEnabled: false` in all three `vercel.json`).
@@ -20,15 +21,12 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - On `changes-required`: fix only those findings and publish a new server-source.
    - On pass: `server-continue-after-source`. L1 is the server's complete L1 backend; Phase 1 audit work continues.
    - Assembly must rebuild `priv-portal-dist` (`check_go` at `server-assemble`) and apply migrations 01, 02 and 03 under the owner's grant (`child-safety-l1.md` §7).
-2. **Phase 1 audit, next chunk** (`report.md` §5):
-   - L6 URLs and D3 store signals;
-   - the ASVS walk: OAuth state, IDOR, rate limits, A07 logs, logger drop;
-   - the upload magic-byte table;
-   - portal controls and the portal pass (`portal.env`, TOTP);
-   - D4–D7;
-   - D8 and `release.json`.
+2. **Phase 1, what is left:**
+   - the portal action pass (triage, action, appeal, user action, then closing each test report and logging it) once android or imac file SWEEP-SOCIAL test reports;
+   - the android cross-check when its findings arrive;
+   - then `server-findings`.
 
-   Then `server-findings`, once the ledger is reversed (empty so far).
+   The only open report (6 Oct, spam, a non-test profile) is not to be touched.
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -59,13 +57,33 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-SEC-DEP-027 (embed-worker unpinned) | P2 |
 | PS-SAFE-WEB-028 (android copy option) | P3, owner decision |
 | PS-SAFE-API-029 (Look Into imports without request facts) | P3 |
+| PS-SAFE-WEB-030 (L6 pages, no guidelines URL) | P2 |
+| PS-AGE-API-031 (D3 store signals) | P1 |
+| PS-SEC-API-032 (legacy /upload without a limit) | P2 |
+| PS-SEC-API-033 (GAP 7 answered) | P3 |
+| PS-MON-API-034 (logger drops messages, no APM) | P2 |
+| PS-SEC-API-035 (A07, fixed-unverified) | P3 |
+| PS-OPS-INFRA-036 (backups; supersedes A08, R-004) | P1 |
+| PS-OPS-INFRA-037 (rel.mjs, stale main) | P1 |
+| PS-OPS-DOCS-038 (stale runbooks) | P2 |
+| PS-ADMIN-API-039 (portal controls; allowlist unused) | P2 |
+| PS-MOD-ADMIN-040 (open report since 6 Oct) | P2, owner |
+| PS-LEGAL-API-041 (10 false requirements) | **P0** |
+| PS-LEGAL-API-042 (served documents differ from the intended ones) | P1 |
+| PS-SAFE-API-043 (L1 log nit) | P3 |
 
-- **Pinboard:** PS-U.01, PS-U.02 and PS-U.03 are `implemented`. PS-1.01, PS-1.02 and PS-1.03 are `in_progress`.
+- **Pinboard:**
+  - PS-U.01, PS-U.02 and PS-U.03 are `implemented`.
+  - PS-1.01, PS-1.02, PS-1.03, PS-1.04 and PS-1.06 are `implemented` (assessed).
+  - PS-1.05 is `in_progress` (read-only pass done; the action pass waits on test reports).
 - **Owner prerequisites for the L1 release** (`child-safety-l1.md` §7): the Shield variables, the evidence public key, the alert email, and DNS TXT for `rorasocial.com` (plus `api.rorasocial.com` if the portal asks).
 
 ## 4. Phone and preservation state
 
-The server role touches no phone. There are no social actions (`social-ledger.md` is empty) and no portal actions yet. `~/.config/rora-sweep/portal.env` has not been read.
+- The server role touches no phone and takes no social actions.
+- **Portal:** one read-only pass on 28 Oct (login, views, logout; audited). No decision, release or report change. Logged in `social-ledger.md`.
+- `portal.env` is present with all 4 keys; the login works from rora-Server (tier `admin`). The script is `evidence/portal/portal-pass.mjs`.
+- **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
 
@@ -73,6 +91,9 @@ The server role touches no phone. There are no social actions (`social-ledger.md
 - **Live catalog reads for migrations 01 and 02:** `evidence/catalog/`. The 02 guard is empty on live; `purge_user_mod_records` is not executable by any API role.
 - **Phase 1 chunk 1 reads:** done (`evidence/catalog/d1-purge.mjs`, `a-*.mjs` with results). The redacting secret scan is done: `evidence/secrets/` (scanner and outputs; parking* excluded by pathspec; 2,431 commits walked).
 - **npm audit:** done (`evidence/npm-audit-*.json`).
+- **Chunk 2:** done.
+  - Evidence: passive L6 checks (in the report), `evidence/catalog/portal-*.mjs` with results, `evidence/portal/`.
+  - The `release.json` requirement table is in `report.md` §7.
 - **Whole-suite base comparison:** done (`whole-suite-comparison.json`; 7 inherited failures at `76f721a6`).
   - Base tree: `git archive` into `/tmp/ps-base`.
   - Runner: `/tmp/ps-run/run.sh`.

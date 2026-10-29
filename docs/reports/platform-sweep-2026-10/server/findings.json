@@ -515,5 +515,248 @@
     "supersedes": [],
     "proposed_fix": "Pass the request facts from the Look Into route into the import (Phase 3, small)",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SAFE-WEB-030",
+    "workstream": "D",
+    "surface": "web",
+    "title": "D2-L6 published standards exist in part: /child-safety (web app) names Rora, the operator, a contact address and how to report; there is no standalone community-guidelines URL (the rules sit inside the Terms), and every page is client-rendered (a no-JS fetch sees an empty 'Rora' shell)",
+    "criterion": "Google Play Child Safety Standards (28 Oct 2026); Apple App Review Guidelines 1.2 (28 Oct 2026); PLATFORM-SWEEP Part 2 §6 D2-L6",
+    "severity": "P2",
+    "evidence": [
+      "passive GET 28 Oct: rorasocial.com and app.rorasocial.com return the same 1447-byte SPA shell for /, /child-safety, /terms, /privacy, /contact, /delete-account, /community-guidelines; join.rorasocial.com 404s them",
+      "rora-frontend/src/pages/ChildSafety.jsx (contact rora-contact@rorasocial.com; NCMEC public form link); routes /child-safety, /contact, /delete-account, /privacy, /terms (no guidelines route)"
+    ],
+    "proof": "live (passive) + source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Android: a /community-guidelines page (or anchor) the L2 block message links to; consider prerendering the legal pages. Owner: Play Console point of contact entry.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-AGE-API-031",
+    "workstream": "D",
+    "surface": "api",
+    "title": "D3: no store age-signal intake (Apple Declared Age Range, Google Play Age Signals), no handling of a parent's consent revocation, and no significant-change notification",
+    "criterion": "Texas SB 2420 (enforceable since 4 Jun 2026), Utah (6 May 2026), Louisiana (1 Jul 2026) app-store age laws; PLATFORM-SWEEP Part 2 §6 D3",
+    "severity": "P1",
+    "evidence": [
+      "source search backend-logic, rora-frontend (incl. native projects) @ 76f721a6: no declared age range, age signals, consent revocation or significant-change code"
+    ],
+    "proof": "source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Phase 3 build (server + android + imac): read the store signal at sign-up, take the lower of signal and birthday, refuse under 16, minor defaults for 16-17, restrict on revocation, notify the stores before significant changes",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-SEC-API-032",
+    "workstream": "A",
+    "surface": "api",
+    "title": "The legacy Main POST /upload route has no rate limit (POST /content/create allows 10/min)",
+    "criterion": "OWASP ASVS 5.0.0 L2 V2.4 (anti-automation)",
+    "severity": "P2",
+    "evidence": [
+      "backend-logic/roraArch/mainController.js:1371 @ 76f721a6 (requireAuth, upload.array, validate, feed.post; no limiter); roraArch/services/feedService.js post() has none"
+    ],
+    "proof": "source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Add rateLimit('create', 60, 10) or retire the legacy route ('Target removal: next major pass')",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-033",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Upload byte validation (GAP 7) covers every upload path: signature checks, images fully re-encoded in an isolated, memory-capped decoder with pixel limits, no SVG; video, PDF and audio are signature-checked but not re-encoded",
+    "criterion": "OWASP ASVS 5.0.0 L2 V5.2 (file upload)",
+    "severity": "P3",
+    "evidence": [
+      "shared/uploadBytes.js @ 76f721a6 (prepareBytes; decode() child process --max-old-space-size=128, 12s kill; imageUploadWorker.mjs sharp failOn warning, limitInputPixels); every staging path calls it (child-safety-l1.md §1 inventory)"
+    ],
+    "proof": "source",
+    "status": "open",
+    "supersedes": [
+      "GAP 7"
+    ],
+    "proposed_fix": "Residual only: serve PDFs as attachments with nosniff (confirm), consider remuxing video. GAP 7 itself is answered.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-MON-API-034",
+    "workstream": "D",
+    "surface": "api",
+    "title": "D5 monitoring: the shared logger drops every error message (type, pattern-checked code and frames only) and drops lowercase code fields; there is no error-tracking or APM SDK; alerting is email for media cleanup and the L1 check, plus the in-process heartbeat",
+    "criterion": "PLATFORM-SWEEP Part 2 §6 D5; OWASP ASVS 5.0.0 L2 V16 (logging)",
+    "severity": "P2",
+    "evidence": [
+      "shared/logPrivacy.js serializeError and minimizeLogFields @ 76f721a6",
+      "package.json (backend, frontend, portal): no Sentry/APM dependency",
+      "mediaArch/mediaOperatorAlert.js; verseArch/platformHeartbeat/*"
+    ],
+    "proof": "source + local run (minimizeLogFields)",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Keep the privacy minimization; add a sanitized message field (sanitizeLogText) to serializeError; add an error tracker that receives the same minimized events; route sustained worker failures to the owner",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-SEC-API-035",
+    "workstream": "A",
+    "surface": "api",
+    "title": "A07 (session ids in logs): mitigated at the logger boundary; keys ending in sessionid/accesstoken/oauthstate and credential-like text are removed from every log line",
+    "criterion": "OWASP ASVS 5.0.0 L2 V16.2 (log content)",
+    "severity": "P3",
+    "evidence": [
+      "shared/logPrivacy.js minimizeLogFields (PRIVATE_KEYS, sessionid pattern) and sanitizeLogText @ 76f721a6"
+    ],
+    "proof": "source",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "A07"
+    ],
+    "proposed_fix": "Close A07 after a log-sample check under the release",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-OPS-INFRA-036",
+    "workstream": "D",
+    "surface": "infra",
+    "title": "D4 backups: encrypted daily recovery points exist (CMS AES-256-GCM, 04:15 UTC timer) to an 'approved mounted destination', described as single-host staging; an off-host copy and a restore to another host are unproven",
+    "criterion": "PLATFORM-SWEEP Part 2 §6 D4",
+    "severity": "P1",
+    "evidence": [
+      "infra/vps/recovery-backup.py, rora-recovery.timer, restore-database.sh -> scripts/restoreQuarantine.mjs @ 76f721a6"
+    ],
+    "proof": "source",
+    "status": "open",
+    "supersedes": [
+      "A08",
+      "R-004"
+    ],
+    "proposed_fix": "Phase 3 under an owner grant: confirm the destination is off-host (UNKNOWN, owner supplies), restore to a different host, record RPO/RTO, write the runbook",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-OPS-INFRA-037",
+    "workstream": "D",
+    "surface": "infra",
+    "title": "D6 deploy and rollback: rel.mjs is not in the repo or on rora-Server; main is 963 (server), 965 (android) and 763 (iOS) commits behind the sweep bases; the Railway source branch is unconfirmed, so the dashboard Deploy can ship stale main",
+    "criterion": "PLATFORM-SWEEP Part 2 §6 D6 and §9.2 (moved to the end of Phase 4 by A7)",
+    "severity": "P1",
+    "evidence": [
+      "git rev-list --count origin/main..<base>: 963 / 965 / 763 (28 Oct)",
+      "find / -maxdepth 4 -name rel.mjs on rora-Server: none"
+    ],
+    "proof": "source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Bring rel.mjs into the repo (Phase 3; owner supplies it); seal fast-forwards main; owner changes the Railway source branch or disconnects the trigger (A7). Railway source branch: UNKNOWN (owner supplies)",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-OPS-DOCS-038",
+    "workstream": "D",
+    "surface": "infra",
+    "title": "D7 runbooks: docs/runbooks/standby/README.md still says managed Supabase is the production authority (the data plane is self-hosted over the tailnet); the child-safety escalation runbook's Play contact entry, reporting channel, response time and backup are open",
+    "criterion": "PLATFORM-SWEEP Part 2 §6 D7",
+    "severity": "P2",
+    "evidence": [
+      "docs/runbooks/standby/README.md:3 @ 76f721a6",
+      "docs/runbooks/child-safety-escalation.md (open items list)",
+      "SUPABASE_URL resolves to a tailnet address; tsghhaohnxlbdsrawsbc.supabase.co does not resolve (report §3.5)"
+    ],
+    "proof": "source + live (DNS)",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Rewrite the standby runbook for the self-hosted data plane; fold the L1 runbook (child-safety-l1.md §8) into the escalation runbook",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-ADMIN-API-039",
+    "workstream": "A",
+    "surface": "admin",
+    "title": "Portal controls: password + TOTP, per-IP and per-username throttling with lockout, 8h/4h-idle sessions for root/admin, 5-minute step-up and double-submit CSRF are in place and login/logout are audited live; but no root/admin account has an IP allowlist (0 of 3)",
+    "criterion": "OWASP ASVS 5.0.0 L2 V6/V7 (authentication, sessions); PLATFORM-SWEEP Part 2 §6 A (admin portal)",
+    "severity": "P2",
+    "evidence": [
+      "moderationArch/privilege/privilegeAuthService.js, shared/contracts.js SESSION_LIMITS/AUTH_RATE_LIMIT, privilegeRouter.js csrfCheck @ 76f721a6",
+      "live portal pass 28 Oct: sweep account (admin) login 200 from rora-Server, views 200, logout 200; privilege_audit_log login 1, logout 1 in the hour (evidence/catalog/portal-audit-check-results.json)",
+      "privileged_accounts: root 1, admin 2, with_allowlist 0"
+    ],
+    "proof": "live (portal, read-only views) + source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Owner: set an allowlist on the root and admin accounts (or accept); the allowlist applies only when set",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-MOD-ADMIN-040",
+    "workstream": "B",
+    "surface": "admin",
+    "title": "One user-profile spam report has been open since 6 Oct with no triage (not test content; the sweep did not act on it)",
+    "criterion": "Apple App Review Guidelines 1.2 'timely responses' (28 Oct 2026); Google Play UGC policy (28 Oct 2026)",
+    "severity": "P2",
+    "evidence": [
+      "live portal /reports?status=open: 1 row; evidence/catalog/portal-test-report-results.json: created 6 Oct, reason spam, subject user_profile not owned by account 28 or 30"
+    ],
+    "proof": "live (portal view + read-only)",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Owner triages it in the portal; set a response-time target for the store forms",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-LEGAL-API-041",
+    "workstream": "D",
+    "surface": "legal",
+    "title": "D8: 10 of 14 legal-release requirements are false (contact_and_market_scope, origin_and_cdn, retained_copies, deployed_scheduling, provider_configuration, mailbox_delivery, absence_and_removal, age_and_regions, advance_notice, admin_data_handling); activationAllowed false",
+    "criterion": "PLATFORM-SWEEP Part 2 §1 (sealed) and §6 D8",
+    "severity": "P0",
+    "evidence": [
+      "shared/legal/release.json @ 76f721a6",
+      "shared/legal/releaseGuard.mjs REQUIRED_CHECKS",
+      "docs/reports/legal-final-repair-2026-09-07/release-actions.md (owners per requirement)"
+    ],
+    "proof": "source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Per requirement, report.md §7 table (concrete setting or flow, who supplies it)",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-LEGAL-API-042",
+    "workstream": "D",
+    "surface": "legal",
+    "title": "The live API serves terms 2026-03-12 and privacy 2026-09-05 as current, while the release intends terms 2026-09-08.r5 and privacy 2026-09-09.r6; neither discloses the CHILD-SAFETY-L1 checks yet",
+    "criterion": "PLATFORM-SWEEP Part 2 §3 ('promise only what the code does') and §6 D8; CHILD-SAFETY-L1 brief §8",
+    "severity": "P1",
+    "evidence": [
+      "live GET /rora/main/legal/catalog 28 Oct: documents terms 2026-03-12, privacy 2026-09-05 (plus the r5 drafts)",
+      "shared/legal/release.json intendedSelection",
+      "child-safety-l1-disclosures.md (drafts)"
+    ],
+    "proof": "live (passive) + source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Fold the L1 disclosures into the next privacy revision; activate r5/r6 (or successors) at the seal",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-SAFE-API-043",
+    "workstream": "D",
+    "surface": "api",
+    "title": "CHILD-SAFETY-L1 log nit: matchHandling logs failure codes under the key `code`, which the logger drops for lowercase values",
+    "criterion": "PLATFORM-SWEEP Part 2 §6 D5",
+    "severity": "P3",
+    "evidence": [
+      "mediaArch/knownContent/matchHandling.js (code: error?.code || error?.name) on server/platform-sweep 9f0b33fa; shared/logPrivacy.js code filter"
+    ],
+    "proof": "source + local run",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Rename the field (e.g. failure) in the next L1 revision; evidence id and case reference already survive",
+    "owner_decision_needed": false
   }
 ]
