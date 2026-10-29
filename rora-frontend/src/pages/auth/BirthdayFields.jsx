@@ -32,7 +32,11 @@ export default function BirthdayFields({ value, onChange, error = "", idPrefix =
           </select>
         </label>
       </div>
-      <p className="auth-entry-helper-copy" id={`${idPrefix}-hint`}>{registration ? 'Used privately for eligibility and signup retry checks.' : 'Stored privately to check eligibility. Corrections may need review.'} <InfoLink to="/privacy">Privacy details</InfoLink>.</p>
+      <p className="auth-entry-helper-copy" id={`${idPrefix}-hint`}>
+        {registration ? 'Used privately for eligibility and signup retry checks. After sign-up, you cannot edit your birthday yourself.' : 'Stored privately to check eligibility. Once saved, you cannot edit your birthday yourself.'}{' '}
+        <InfoLink to="/contact#privacy-requests">Contact support to correct a mistake</InfoLink>.{' '}
+        <InfoLink to="/privacy">Privacy details</InfoLink>.
+      </p>
       {error && <p className="auth-entry-field-error" id={`${idPrefix}-error`} role="alert">{error}</p>}
     </fieldset>
   );

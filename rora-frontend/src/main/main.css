@@ -19230,6 +19230,8 @@ body.main-shell-viewport-lock {
   max-width: 100%;
 }
 
+.main-settings-connected-btn.main-settings-birthday-link { min-height: 48px; }
+
 .main-settings-connected-btn:hover,
 .main-settings-connected-refresh:hover {
   border-color: var(--rora-edge-a36);

@@ -1,5 +1,9 @@
 # PLATFORM-SWEEP Android — Phase 1 findings report
 
+## Phase 3 revision 2 — birthday-lock client checkpoint
+
+See [round2-birthday-lock.md](round2-birthday-lock.md) and [verification](evidence/round2-birthday-lock/verification.json). Canonical 902 client portion implemented: private birthday/support row, signup lock copy, guarded missing-date completion and account-safe delayed responses. 54 actual-component browser checks pass; focused lint has zero errors and one unchanged Settings warning. Canonical 902 stays open for server/review/installed proof; PS-3.14 in_progress. Six server-owned legal bindings now need refresh (four new, two carried). No ordinary build/install/phone/live claim. MAIN UI TOUCHED: approved birthday/support surfaces and new row target. Ledger and own 23 finding states unchanged. Continue against published state/country/min-version contracts; no guessed shapes.
+
 ## Phase 3 revision 2 — store age signals and timezone checkpoint
 
 See [round2-age-signals.md](round2-age-signals.md) and [verification](evidence/round2-age-signals/verification.json). Exact 65d3093d and authorized d188eea6 are merged. Android Play 0.0.4 bridge, shared sign-up/launch reporting and 903 IANA timezone refresh are implemented with 49 Node and 5 native JUnit passes; native compile and focused lint pass. 405 stays open/partial; canonical 031/903 await server #1209 corrections and installed/store proof. Final frontend build passes 9813/9813 freeze, then refuses exactly 2 server-owned legal binding mismatches. Required hashes are in the report; guard intact. No install/phone/live or acceptance claim. MAIN UI TOUCHED: approved native age flow at signup/OAuth completion and authenticated launch reporting/existing gating refresh. Ledger and 23 finding states unchanged. One client-work, not complete client-source.

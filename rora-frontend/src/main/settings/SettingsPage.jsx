@@ -976,6 +976,16 @@ export default function SettingsPage() {
                   </SettingsRow>
                 );
               })}
+              {section.key === "account" ? (
+                <SettingsRow
+                  label="Birthday"
+                  description="Your birthday is private and cannot be edited in Settings. Contact support to correct a mistake."
+                >
+                  <InfoLink className="main-settings-connected-btn main-settings-birthday-link" to="/contact#privacy-requests">
+                    Request a birthday correction
+                  </InfoLink>
+                </SettingsRow>
+              ) : null}
             </SettingsSectionCard>
           ))}
 

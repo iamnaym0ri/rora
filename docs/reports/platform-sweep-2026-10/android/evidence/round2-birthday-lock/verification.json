@@ -1,0 +1,63 @@
+{
+  "task": "android-fix-continue",
+  "execution": "android-mvu0pr42-u3nao",
+  "causation": "43c0ca69-b2c9-42fa-bcc2-7f4498f7eba1",
+  "base": "7088168b3ece5ba4dec5107ec07c386a24bef1f0",
+  "input": "client-work #1215",
+  "proof": "source and local synthetic-browser fixture only",
+  "register": {
+    "PS-AGE-API-902": "client portion implemented; canonical remains open pending server verification, independent review and installed/live proof"
+  },
+  "browser": {
+    "checks": 54,
+    "externalRequests": 0,
+    "realApiRequests": 0,
+    "screens": [
+      "desktop settings 1280x915",
+      "phone-width settings 412x915",
+      "signup",
+      "OAuth completion",
+      "missing birthday completion",
+      "saved and unknown birthday",
+      "support contact and Back",
+      "eligibility review refusal",
+      "late response/account boundary"
+    ]
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 1,
+    "unchangedBaselineWarning": "SettingsPage.jsx:770 react-hooks/exhaustive-deps; same line/rule/message in input source"
+  },
+  "build": {
+    "performed": false,
+    "reason": "Known server-owned legal bindings; direct integrity inspection reports exactly six mismatches (four new and two carried). No bypass. Local Vite source fixture only."
+  },
+  "preservation": {
+    "socialLedgerSha256": "5319d0a8fb0f2f95e101a37d336aa69e7bce4d326fd480e28473e5b2c7fe9a30",
+    "findingsSha256": "085a9314f926f5c7bb15dff4f75da65564ecbb180f4d2637f67b6982af45a656",
+    "ledgerUnchanged": true,
+    "findingsUnchanged": true,
+    "phoneAccess": false,
+    "productionWrites": false,
+    "originalUntrackedEntries": 12
+  },
+  "guards": {
+    "activationAllowed": false,
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "skills": [
+    "playwright"
+  ],
+  "evidenceHashes": {
+    "browser.txt": "2ed2525f3e59d5c21d8d0b2c2f46ad7f286362f4b50f60ed94d6d329e058ad2d",
+    "eslint.json": "58d72a846f14c0cc01392f13b95fd937bdb904a97ef8cb03142d2f49bb8aec2f",
+    "fixture-server.txt": "280afc803438c04891a317ef244d787af09d18a7e0d165a3c609692829ee1616",
+    "legal-binding-request.json": "3bb14f0a0b4fa45a13bee3b61ddc1f2957f22e67753ed42ada0add05b91e2f3b",
+    "legal-integrity.json": "fd570d326bab865c4feff989d7c0e062be32f9e5448b3e6faa9354dafb4dcbd2",
+    "settings-1280.png": "ba39cf3b89ff352bbbb86d16cb56e07dbc6b37b3fee76e8849d7d886037a0ccb",
+    "settings-412.png": "8706b08e419c92c72c44b5d74876bafd7b335bc2490715fefa8bfab64e175d25"
+  }
+}
