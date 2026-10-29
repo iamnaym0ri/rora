@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { supabase } from "../../shared/db.js";
 import { AGE_STATUS_COLUMNS, readAgeStatus } from "../contracts/ageRepresentation.js";
 import { effectiveAgeStatus, PLAY_INSTALL_ID } from "../contracts/storeAgeSignal.js";
@@ -70,6 +71,20 @@ async function holdForAge(db, userId, reason) {
   // The signal is stored, but the account is not yet held: answer 503 so the
   // app re-sends (each launch); never report success for an unapplied hold.
   if (error) throw fail(503, "age_hold_unavailable", "The age signal could not be applied");
+}
+
+/** One submission's ceiling (Play lists a revocation for 90 days). */
+export const MAX_REVOCATIONS_PER_SUBMIT = 5000;
+
+/**
+ * The exact id set an execution intent binds: unique valid ids, sorted, one
+ * per line (rora-admin-portal/src/lib/storeRevocations.js builds the same text).
+ */
+export function installIdsDigestInput(installIds) {
+  return [...new Set((installIds || []).filter((id) => typeof id === "string" && PLAY_INSTALL_ID.test(id)))].sort().join("\n");
+}
+export function installIdsDigest(installIds) {
+  return crypto.createHash("sha256").update(installIdsDigestInput(installIds)).digest("hex");
 }
 
 /**

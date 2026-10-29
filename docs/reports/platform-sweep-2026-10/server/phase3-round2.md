@@ -665,3 +665,32 @@ The server-owned Command Panel freeze: `embedded.resources.http.viaImportedHelpe
 **Next:**
 - the privileged CSV import route and portal screen for Play revocations (root-only, audited, counts only);
 - then 011 (term lists, hold path), 012 (hash index, alert retry), and the rest of §4/§5 in the KEEP MOVING order.
+
+## 14. §9.3, second part (c): the operator's Play revocation import (031)
+
+Published as **server-work**: server-source `65d3093d` (#1201) is still under the iMac's review. This joins the next server-source.
+
+| Part | What |
+|---|---|
+| Capability | `apply_store_age_revocations`: **root** only. It needs step-up and an execution intent (`STEP_UP_REQUIRED`, `EXECUTION_INTENT_REQUIRED`), because every matched account is held. |
+| Route | `POST /priv/age-signals/revocations` `{ installIds, intentToken }` (portal allowlist: that one exact shape).<br>- The capability is checked first.<br>- A malformed submission (empty, more than 5000 ids, any entry that isn't a Play install id) is 400 **before** the intent and before any read.<br>- The intent binds `{ step: "apply", count, installIdsSha256 }`. The digest covers the unique valid ids, sorted and newline-joined; the portal builds the same text.<br>- A required audit row `store_age_revocations_applied` is written with counts and the digest only, **before** the change.<br>- Then `applyPlayRevocations` runs (§13).<br>- The response is `{ ok, submitted, matched, held }`, never ids. A failed hold is 503 `revocation_hold_incomplete` with the counts; re-submitting the same list is safe. |
+| Portal | `rora-admin-portal/src/screens/StoreRevocationsScreen.jsx` at `/store-revocations` (root destination, "people" workspace):<br>- input: upload Play's "Revoked app approvals" CSV, or paste it, or paste a plain list with one id per line;<br>- `lib/storeRevocations.js` reads an `installID` column (BOM, CRLF and quotes handled; other columns ignored), folds duplicates and counts rows that aren't ids;<br>- the screen shows the counts, then asks for step-up and the intent, submits, and shows the counts that come back;<br>- the ids are never displayed after submission or stored by the portal. |
+
+**Proof:**
+- `vitest tests/storeRevocationsRoute.test.mjs` **8/8**, through the REAL privilege router (supertest) over an in-memory double:
+  - one allowlisted shape; the capability is root-only and intent-bound;
+  - an admin is refused before anything is read or written;
+  - six malformed bodies are refused before the intent and any read;
+  - without an intent nothing happens, and the intent scope equals the portal's digest (parity, order-independent);
+  - the audit comes first with counts and digest only (no id anywhere in the audit or the response), then 2 signals are marked revoked and 2 holds go out (the iOS row is untouched);
+  - a partial failure is 503 with counts, and a re-submit completes;
+  - the CSV and plain-list parsing.
+- `privilegeContract` 29/29, `intelligenceMutations` 14/14.
+- The control-plane observability contract exits 1 and the automation contract exits 0, identically on the unchanged HEAD (`git archive`), so there is no change.
+- **Whole suite:** 3128 pass, the same 7 inherited failures.
+- **Bindings:** `privilegePolicyGate.js` and `privilegeRouter.js` refreshed. `checkLegalRelease` shows the 4 inherited issues only; `activationAllowed=false`.
+- The portal files parse (esbuild, no output). There is no rendered-browser proof; the dist rebuild is a release-2 step.
+
+**Limits:** getting the CSV needs the owner's Play Console access (O-15). Apple's equivalent stays UNKNOWN.
+
+**Next:** 011 (the multilingual term lists with tiers, and the hold path), then 012 (the hash index with copy removal, and the alert retry), then §4/§5 in the KEEP MOVING order.
