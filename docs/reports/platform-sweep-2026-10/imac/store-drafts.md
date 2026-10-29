@@ -41,7 +41,7 @@ of what is linked in the app.
 | In-app unrestricted web access | Source opens external links via platform handling; confirm final embedded-browser behaviour before selecting the questionnaire answer. |
 | Advertising, gambling, contests, purchases | Do not infer from absence of a native SDK. Reconcile full product/monetisation inventory and owner listing facts before answering. |
 | Violence, profanity, sexual material and other content-frequency questions | No-NSFW policy is not a measurement of UGC frequency. Reconcile moderation capabilities and launch content inventory; no illegal/sexual test media. |
-| Resulting age rating | UNKNOWN (owner supplies completed App Store Connect questionnaire result). Apply an allowed override if calculated rating is below the product's minimum age. |
+| Resulting age rating | at seal (owner registers and completes App Store Connect questionnaire). Apply an allowed override if calculated rating is below the product's minimum age. |
 
 Apple calculates the rating from the questionnaire; a product minimum is not
 itself the resulting store rating. [Age-rating setup](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/)
@@ -69,23 +69,27 @@ Populate final notes only after release verification:
   that filtering, purge, Apple login or age signals work until evidence closes
   the relevant register items.
 
-Owner29 October supplied: App Store Connect has the `com.rorasocial.app` record
-and the Xcode Apple ID is on that team. These facts are resolved.
+## PS-1.14: current owner seal prerequisite
 
-Historical checkpoint: the existing archive had **not** reached Validate App; macOS reported
-`AXIsProcessTrusted()=false`; System Events process lookup timed out(-1712).
-Direct Xcode name lookup and toolchain26.3/17C529 succeed. This is an automation
-access prerequisite, not an App Store rejection. No distribution certificate or
-profile was used/selected, no export or upload occurred. Historical GUI receipt:
-`evidence/core/archive-validation-limit.json`.
+Owner directive#184 supersedes the earlier statement that an App Store Connect
+record existed. **No App Store Connect record exists by owner choice.** The
+owner registers it at the seal. PS-STORE-IOS-715 is **resolved, not a defect**:
+Xcode's offer to create a record was expected. Removed from the defect register
+and P1 totals; history is retained in evidence/final/store-seal-prerequisite.json.
+This is neither a code fix nor accepted risk nor successful App Store validation.
 
-Owner step: open the existing
-`/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive`
-in Xcode Organizer; choose Validate App, use authorized automatic distribution
-signing if requested, record validation result/certificate/profile, never Upload;
-Historical retry: `admin retry imac imac-mvsurvhg-pmoo3`. That access prerequisite was subsequently resolved; agent validation can resume
-after macOS Accessibility access is available. No access grant attempted here.
-Agreements, listing state and existing age answers remain UNKNOWN(owner supplies).
+Validate App waits for registration and store-build-ios at the seal. Never
+create a record or accept Xcode's offer. No new validation attempt this turn.
+Record the final certificate/profile/result then, with no Distribute App or
+upload absent explicit authorization. Console-dependent listing, agreement,
+App Privacy and age-answer facts: **at seal (owner registers)**.
+
+Current development archive remains
+`/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive`.
+Local development signature/structure checks are distinct from distribution
+signing and App Store validation. AXIsProcessTrusted became true previously;
+no new Accessibility grant is needed. Prior CLI destination rejection and
+Organizer creation prompt do not establish any App Store rejection.
 
 ## iPhone screenshot plan
 
@@ -109,24 +113,25 @@ icon), text-size restoration and owner-deferred VoiceOver coverage. These do
 not certify complete accessibility or account erasure. Server facts above are
 attributed to `490ff2e1be35de2e6a2378bb9e31acd8f14b9576`,
 `docs/reports/platform-sweep-2026-10/server/findings.json`, not an iMac
-production query or crosscheck verdict. ASC validation remains outstanding.
+production query or crosscheck verdict. ASC validation is deferred to the seal by the owner.
 
 Latest Apple1.2 report sample: account28 natively reported30's tagged DM336
 with spam once, accepted201/open, receipt7b819c68-2ede-4e19-b566-132a852236f9.
-This proves submission/receipt only; portal response/action and block coverage
-remain outstanding. See core-flow-audit.md and social-ledger.md.
+Server#1107 now proves attributed triage, soft-hide, restore and resolved_no_action
+closure; receipt evidence/final/portal-closure.json. Own337 cleanup is still due.
+Block remains defective (716 duplicate of Android413). No appeal was exercised.
+See core-flow-audit.md and social-ledger.md.
 
-## Current validation and privacy checkpoint
+## Historical validation/privacy attempts (superseded by owner#184)
 
 The subsequent supported CLI method=validation attempt with destination=export
 stopped at option validation (exit70, destination must be upload). No retry with
 upload occurred; no App Store validation result or distribution signing choice
 was produced. See privacy-storage-audit.md and evidence/privacy/validation-attempt.json.
-The remaining step is the Organizer Validate App action above, never Upload.
-The supplied record/team fact is resolved; submitted App Privacy answers remain
-UNKNOWN (owner supplies). New draft mappings do not assert a listing mismatch.
+Validate App now waits until the seal. Submitted App Privacy answers are
+at seal (owner registers). Draft mappings do not assert a listing mismatch.
 
-## Latest Organizer attempt (supersedes the earlier access blocker)
+## Historical Organizer attempt
 
 Execution imac-mvsv8x7q-f1hkf: AXIsProcessTrusted=true; direct Accessibility
 navigation reaches Organizer. With check_go allowed, opened the same archive,
@@ -134,9 +139,7 @@ pressed Validate App and its recommended Validate method. Xcode proposed
 creating com.rorasocial.app in App Store Connect despite the owner's existing
 record/team fact. Cancelled before Next. No app record created, certificate or
 profile selected, export or upload. This is a discovery/setup prompt, not a
-Store rejection. PS-STORE-IOS-715 P1/open; PS-1.14 in_progress. Receipt:
-evidence/l1-review-8a34c002/organizer-validation.json.
-
-Owner: reconcile the existing bundle/team record and Xcode account access,
-then admin retry imac imac-mvsv8x7q-f1hkf. Resume Validate App only; never
-Distribute App or Upload. Do not repeat the resolved Accessibility question.
+Store rejection. The then-recorded PS-STORE-IOS-715 P1 is now withdrawn as
+not a defect under owner#184; no app record was supposed to exist yet.
+Receipt: evidence/l1-review-8a34c002/organizer-validation.json. No owner
+reconciliation/retry request remains from that earlier contradictory fact.

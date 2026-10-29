@@ -287,23 +287,6 @@
     "owner_decision_needed": false
   },
   {
-    "id": "PS-STORE-IOS-715",
-    "workstream": "C",
-    "surface": "store",
-    "title": "Xcode validation proposes creating the supplied existing App Store app record",
-    "criterion": "Apple App Review/store submission validation criteria pinned 2026-10-28; PLATFORM-SWEEP PS-1.14 and owner Validate App directive 2026-10-29",
-    "severity": "P1",
-    "evidence": [
-      "Local Xcode26.3 Organizer: exact existing Rora-audit-ccee4b3f.xcarchive, bundle com.rorasocial.app, version1.0.0(1); Validate App -> recommended Validate reaches app-registration creation form",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/l1-review-8a34c002/organizer-validation.json: AXIsProcessTrusted=true; cancelled before Next; no record creation, certificate/profile selection or upload",
-      "Owner says app record exists and Xcode account belongs to that team; reason Xcode proposes creation UNKNOWN (owner supplies). No Store validation error/rejection was returned"
-    ],
-    "status": "open",
-    "supersedes": [],
-    "proposed_fix": "Owner reconcile existing app record/bundle/team and signed-in Xcode account access; resume Validate App on the existing archive, record result and certificate/profile. Do not create another record or upload to bypass the prompt.",
-    "owner_decision_needed": true
-  },
-  {
     "id": "PS-UX-IOS-716",
     "workstream": "B",
     "surface": "ios",

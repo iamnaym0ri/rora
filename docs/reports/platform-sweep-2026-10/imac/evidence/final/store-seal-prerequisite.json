@@ -1,0 +1,13 @@
+{
+  "supersedesFinding": "PS-STORE-IOS-715",
+  "disposition": "resolved-not-a-defect",
+  "ownerDirective": "#184 /29 Oct: no App Store Connect record exists by choice; owner registers at seal",
+  "reason": "Xcode correctly offered record creation because no record exists. The earlier contrary owner fact is superseded; no failed criterion or P1 remains.",
+  "kind": "seal prerequisite, excluded from defect severity totals",
+  "state": "at seal (owner registers)",
+  "requiredAction": "Owner creates App Store Connect app record at seal, then store-build-ios permits Validate App. Agent never creates record; no Distribute App/upload without explicit authorization.",
+  "consoleFacts": "at seal (owner registers)",
+  "validation": "not complete; historical creation prompt cancelled without accepting; not a Store rejection",
+  "signing": "no distribution certificate/profile chosen",
+  "historicalEvidence": "evidence/l1-review-8a34c002/organizer-validation.json"
+}

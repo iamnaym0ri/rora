@@ -103,3 +103,22 @@ Combined inputs through#1105 contain no closure for either report. Keep337;
 7b819c68-2ede-4e19-b566-132a852236f9 (28 reporting30/336) and
 6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 (30 reporting28/337) still need the server
 portal pass/closure before iMac reverses its own337. Do not re-report/re-send.
+
+## Consolidation checkpoint imac-mvsy3dwi-r85qs
+
+Server#1107, supported by fetched7e7875fb41911d2672e94d4f5c3798da394a8861,
+proves both reports restored visible/clean and **resolved_no_action**:
+7b819c68-2ede-4e19-b566-132a852236f9 at02:21:37.649Z and
+6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 at02:21:40.448Z on29Oct2026.
+Audit: content_soft_hidden,content_restored,report_resolved. Reason spam and
+audit/moderation history remain intentionally; no appeal existed/exercised.
+See evidence/final/portal-closure.json (attributed, no iMac production query).
+Report closure obligation is satisfied. Android#1109 reports own336 removed.
+
+**Own337 cleanup still OPEN:** no native unsend occurred. XCTest Enable UI
+Automation passcode prompt stops this attempt before fresh preservation/input.
+Zero phone taps/typing/social actions/new ledger mutations. No new content to
+reverse, and no repeated report/send. WDA/owned forwards stopped; lock free.
+Prior#1111 preservation carries historically only. Next fresh authorized phone
+pass inspects337, unsends it once, and proves absence after reopen. Both reports
+must remain closed; never remove audit records to make the ledger look empty.

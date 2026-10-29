@@ -1,6 +1,21 @@
 # PLATFORM-SWEEP — iMac report
 
-Latest audit checkpoint: **imac-audit-continue**, execution
+Latest checkpoint: **imac-audit-continue**, execution imac-mvsy3dwi-r85qs.
+**Phone blocked:** XCTest Enable UI Automation passcode prompt recurred; no
+fresh preservation or native action. WDA/forwards stopped, lock free. Owner
+completes prompt on-device, leaves Feed idle, then
+`admin retry imac imac-mvsy3dwi-r85qs`. No passcode in text.
+[Consolidation checkpoint](consolidation-checkpoint.md).
+
+**PS-STORE-IOS-715 resolved as not a defect:** owner#184 confirms no App Store
+Connect record exists by choice. Removed from defect/P1 totals; registration,
+Console facts and Validate App are at seal(owner registers), never agent-created.
+Server#1107 confirms both test reports restored/closed; own337 cleanup is now
+permitted but not yet done because of the phone stop. Android removed336.
+L1 variables/go-live/benign phone proof move to the final combined release;
+no Release1 backend-live. Owner-deferred coverage is not a missing-row defect.
+
+Prior audit checkpoint: **imac-audit-continue**, execution
 `imac-mvsvinp9-rbenw.a2`, retry after#1101. The XCTest prerequisite is resolved.
 [Retry journey report](journey-audit.md) records native profile edit/cancel,
 owner search, inaccessible Block/Restrict sheet, owned215 preview/member entry,
@@ -94,7 +109,7 @@ cancelled (715); the older CLI attempt stopped at option validation. Details in
 
 ## Register / proposed states
 
-**17 records:10 open (1P0/3P1/6P2),6 fixed-unverified (2P0/4P1),1 duplicate(P1).**
+**16 records:9 open (1P0/2P1/6P2),6 fixed-unverified (2P0/4P1),1 duplicate(P1).**
 No production verification or acceptance. Current PS-U.04 and PS-1.14 remain
 in_progress; prior PS-1.12/.13 audit state carries.
 
@@ -108,8 +123,11 @@ in_progress; prior PS-1.12/.13 audit state carries.
 | PS-UX-IOS-708 / CP10-IOS-HEALTH-STATE-01 | Current215 checking observed; expectation mismatch remains open. |
 | PS-SAFE-API-709–713 | Independent source/fixture delta passes; fixed-unverified pending release. |
 | PS-SAFE-API-714 | Fixed-unverified P1 at656d99b1: SQL NULL bypass refused by source and independent disposable proof; live release due. |
-| PS-STORE-IOS-715 | Open P1: Xcode proposes app-record creation; cancelled, owner reconciliation needed. |
+
 | PS-UX-IOS-716 | Duplicate P1: independent iPhone evidence for canonical Android413 Block/Restrict host failure; no fix. |
+
+PS-STORE-IOS-715 is closed by ID as **not a defect**, excluded from these counts;
+evidence/final/store-seal-prerequisite.json retains the owner#184 disposition.
 
 Server-attributed PS-DEL-API-008P0/SR-PURGE-COPYREVIEW-01 and
 PS-SAFE-API-011P1/R-015 **partial filtering** carry at490ff2e1. These are not
