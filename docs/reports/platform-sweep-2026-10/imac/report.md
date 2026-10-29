@@ -85,3 +85,24 @@ PS-1.15 remains in_progress; skills used:none. MAIN UI TOUCHED:none.
 
 Evidence: [verification.json](evidence/server-crosscheck-939c6f37/verification.json).
 Resume:context.md at the publication commit.
+
+## Cleanup retries a3/a4 — renewed XCTest prerequisite
+
+The coordinator cleared the cleanup fence, including one conditional retry of
+own337 and UI-only discard of the tagged Showcase draft. Neither action was
+attempted in a3 or a4: each existing-runner start reached the on-device XCTest
+Enable UI Automation passcode screen. a3 was interrupted before its handoff;
+a4 recovered its evidence and confirms no cleanup was lost or repeated.
+
+[cleanup-automation-checkpoint.md](cleanup-automation-checkpoint.md) and
+[verification.json](evidence/cleanup-a4/verification.json) record the result.
+Both fresh152/152 asset reads match clientccee4b3f/ZIP527312c1; account28,
+all5 recovery rows, durable journal, entry and push hashes are unchanged.
+2drafts/3pre-existing failedactions/0mutations. Zero native input/social actions.
+Automation/ownedforwards stopped, lockfree; no final foregroundFeed claim over
+the OS prompt. The last337 presence proof and staged-byte UNKNOWN remain a2.
+
+Publish ios-audit progress under the newer owner-step rule, with the physical
+prerequisite for the coordinator to hold; no admin retry command. The cleanup
+clearance persists.18-record register unchanged;717/718open,715not-a-defect.
+PS-1.13in_progress. Skills:rora-iphone/README. MAIN UI TOUCHED:none.

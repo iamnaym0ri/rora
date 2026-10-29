@@ -1,7 +1,9 @@
 # iMac SWEEP-SOCIAL ledger
 
 PLATFORM-SWEEP r1. Only this role's actions. Current state is the latest retry section below. **Cleanup open**, not ready for
-final ios-findings. Account28 is preserved; counterparty only30/thread2.
+final ios-findings. Account28 is preserved; counterparty only30/thread2. The
+coordinator has cleared the cleanup fence; a3/a4 stopped at the renewed physical
+XCTest prerequisite before using that allowance.
 
 | UTC | Actor | Action | Target / receipt | Cleanup and evidence |
 |---|---|---|---|---|
@@ -148,3 +150,28 @@ FinalFeed/BODY/0dialogs; allsettings unchanged, WDA/ownedforwards stopped and
 lockfree. Owner retry fence requires explicit clearance for status-checked
 cleanup; server status-only correlation requested, no productionwrite requested.
 Do not publish ios-findings until337andthisupload/draft are resolved with proof.
+
+## Retries a3/a4 — zero cleanup attempts, clearance retained
+
+The coordinator explicitly authorizes one further conditional337 unsend and
+UI-only discard of the tagged Showcase draft. No server read is required first.
+If337 survives that one retry, it may remain disclosed Phase3 residue under718;
+staged-byte uncertainty forca58256e remains disclosed under717.
+
+a3 (interrupted before handoff) and a4 each took fresh preservation/build reads,
+then the already-signed WDA runner displayed the XCTest passcode prerequisite.
+No native tap/typing, unsend, report, send, discard or upload occurred. The
+additional337 allowance remains unused. No other member/content was touched.
+
+Before/after evidence in cleanup-a3 and cleanup-a4 proves account28 and all5
+recovery rows unchanged versus a2 final. Latest after04:01:56.059Z on29Oct2026:
+2drafts/3oldfailedactions/0mutations; working/durable hash891c6e6ae4a0dedb50db0041d6287f7704d6511e696718090e2d057589aa115f.
+No new UI reopen of337; its presence remains the prior a2 observation. Tagged
+draft:showcase:1:215:new remains present; staged bytes UNKNOWN. Both report
+closures carry. Automation/ownedforwards stopped; lockfree. Native last capture
+is the OS prerequisite, so the WebView's Feed path is not a visibleFeed claim.
+
+Owner completes the on-device step and tells coordinator done; coordinator
+holds the next phone turn. Normal ios-audit progress, no admin retry command.
+Then perform only the cleared cleanup, fresh preservation and final ledger
+reconciliation. No repeated media test or report cycle is requested.

@@ -2,60 +2,52 @@
 
 ## 1. RESUME HERE
 
-Phase 1 is OPEN. Latest task **imac-crosscheck-server**, execution
-**imac-mvsyouj0-t5fhn**, completed with **changes-required** on exact server
-findings **939c6f37bb9becf993fd24c44153d551ec653ddb** (#1118). Read
-crosscheck-server-939c6f37.md and evidence/server-crosscheck-939c6f37/verification.json.
-All59 records read;5 input hashes and18 read-only receipts verified offline.
-Required server revision: compact missing security/portal coverage dispositions;
-D2 filtering visibility/coverage evidence and P0/P1 reconciliation; D8 policy/code
-comparison plus the missing accepted export P2 register row. Server ledger passes;
-unchanged L1 source passes carry. No new product issue/state assigned by iMac.
-PS-1.15 stays in_progress. Server->android passed separately in#1124.
-This handoff's sequence is assigned on publication; context belongs to the
-report's publication commit. Skills this turn:none. MAIN UI TOUCHED:none.
+Phase 1 OPEN. Current task **imac-audit-continue**, execution
+**imac-mvsy3dwi-r85qs.a4**, recovering interrupted a3. Publish **ios-audit**,
+not ios-findings: the renewed on-device XCTest prerequisite prevented cleanup.
+Read cleanup-automation-checkpoint.md and evidence/cleanup-a4/verification.json.
+No native tap, typing, unsend or draft-discard attempt occurred in a3 or a4.
+Both attempts freshly read account28 and all152 installed assets; all7 preservation
+fields are exact against a2 final. WDA/8100/9100 stopped and lock free.
+Last native capture shows the XCTest Enable UI Automation passcode prompt;
+Inspector's /main/feed underneath is not foreground proof. Never enter a passcode.
 
-The separate phone audit remains at handoff **#1125**, commit
-**c05b4fc2aaa312bd038288c846290cfadcf8aa61**. No phone or production action was
-taken in the cross-check. Resume its restrictions below only in its own task.
+Last published audit handoff **#1125**, commit
+**c05b4fc2aaa312bd038288c846290cfadcf8aa61**. Validated audit#1111 remains
+184ad5f773b825c0ded8a509d139bec61e13de48. a3 had no handoff/commit; recovered
+its evidence here. Starting/fetched head was d17bf8a23656ae7d710a9245898db133cca3b227.
+This handoff's sequence is assigned on publication; context is at that commit.
 
-Phone audit task **imac-audit-continue**, execution
-**imac-mvsy3dwi-r85qs.a2**. The XCTest prerequisite is resolved. This retry is
-blocked by the explicit uncertain-mutation retry fence, not by a passcode.
-One native unsend of337 and one native media Publish attempt did not complete.
-Do not replay the live action helpers. Read consolidation-checkpoint.md and
-its evidence/final-retry first; those observations belong to#1125.
-
-Latest prior handoff#1115 was blocked at
-d67e2c6679c05349936c9584a35340938bac09e8; validated audit#1111 is
-184ad5f773b825c0ded8a509d139bec61e13de48. The retry published#1125.
-Check its messages before any phone retry.
+Crosscheck-server **#1127**, report commit **d17bf8a23656ae7d710a9245898db133cca3b227**,
+requires changes on exact server findings939c6f37bb9becf993fd24c44153d551ec653ddb.
+Read crosscheck-server-939c6f37.md. All59 records read;5 hashes/18 read-only
+receipts verified. Three server report revisions: coverage dispositions, D2
+filter evidence/severity, D8 comparison/export row. Server ledger passes and
+unchanged L1 source passes carry. PS-1.15 in_progress; server->android#1124 passed.
 
 ## 2. Next step
 
-Cross-check: await a revised server-findings source addressing report §3.1–3.3;
-re-review only that diff. No owner action is needed for the report revision.
-Do not repeat the full59-record first review. This work did not resolve the
-separate iPhone audit's owner retry fence or alter any recovery data.
+**Cleanup fence already CLEARED by coordinator. Do not ask for it again or
+require a server read first.** The remaining prerequisite is physical:
+owner completes XCTest Enable UI Automation on the iPhone, returns Rora to idle
+Feed, and tells coordinator done. Coordinator holds the next phone turn until
+then. Under the newer owner directive, publish progress for this stop; **no
+admin retry command** and no blocked handoff are needed.
 
-Phone audit (unchanged from#1125):
-Server: correlate own337/thread2 at03:09Z and own215 upload at03:20Z on29Oct2026,
-using existing authorized read-only evidence. Need status/IDs only. Upload
-coordinate **ca58256e-0edb-4d0f-9c3c-009accc9efe6**; no resourceId returned.
-No production cleanup write is requested through the relay.
+After that step, fresh preservation/gate and only the remaining cleanup:
+1. Reopen thread2. If own337 remains, unsend ONCE more and prove on reopen.
+   a3/a4 did not consume this allowance. If still present, leave it as explicit
+   residue under718; server removes it in Phase3. Never repeat again.
+2. Discard only tagged draft:showcase:1:215:new through the UI. Never upload,
+   re-select, erase storage or alter the original recovery rows. Staged bytes
+   from ca58256e-0edb-4d0f-9c3c-009accc9efe6 remain UNKNOWN residue under717.
+3. Fresh preservation, ledger proof/residue disposition, then ios-findings.
+   Do not restart the broader audit or create replacement test content.
 
-Owner: clear the retry fence for status-checked cleanup of337 and resolution of
-this exact upload/draft, then `admin retry imac imac-mvsy3dwi-r85qs`.
-Never re-report336 or send a replacement. On retry, freshly inspect account,
-recovery data, installed build and these two outcomes before any action.
-
-337 still existed in GET200 and native reopen at03:24:07.932Z. Media collection
-GET200 had2 original works and0 tagged works. No work POST was captured; staged
-bytes on the server are UNKNOWN. Keep the original upload coordinate. Finish
-cleanup with proof, then connected publish/edit/delete if available, final
-preservation and ios-findings. The coverage table already disposes resilience,
-contrast and owner exclusions; do not restart the broad audit. Crosscheck-server
-is now completed separately as recorded at the start of this context.
+Both neutral reports are closed/restored. Never report336 or send337 again.
+Last337 presence proof remains a2 GET200/native reopen03:24:07.932Z. There is no
+new thread/read outcome in a3/a4. Cross-check re-review awaits revised
+server-findings and is a separate delta-only task; do not redo all59 records.
 
 ## 3. Open items and IDs
 
@@ -86,19 +78,21 @@ registers) or UNKNOWN(owner supplies), as applicable.
 Account28;152/152 installed assets match
 ccee4b3f49c8df3767257d44e2a45bd81913d373. Ordinary ZIP
 527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a. No install.
-Before03:05:45.975Z; final receipt after-preservation.json. All4 original recovery
+Latest before03:59:53.097Z / after04:01:56.059Z (29Oct), evidence/cleanup-a4.
+Both are exact against a2 and a3 final receipts. All4 original recovery
 rows are exact:3 failed actions2937/1849/1943 and empty draft:message:main:2.
 Entry and push hashes unchanged. Added only **draft:showcase:1:215:new**:
 `[sweep-test] iPhone media audit 20261029`, members visibility,
 missingFile=sweep-test-colours.png, stagedMedia=null, attemptPresent=false.
 Final counts:2 drafts/3 actions/0 mutations. Working/durable hash:
 891c6e6ae4a0dedb50db0041d6287f7704d6511e696718090e2d057589aa115f.
-Do not erase that draft while storage outcome is unknown. The generated403-byte
+Coordinator now permits UI-only discard of that tagged draft; never erase storage. The generated403-byte
 128×128 blue/yellow PNG is retained in evidence/final-retry. Inspector supplied
 it through the existing input boundary; native picker selection was not proven.
 
-Final Feed/BODY/0 dialogs. WDA/8100/9100 stopped; lock free.29 native taps and11
-navigation swipes. No OS/network/account setting change. Native Close editor
+a4 last native screen: XCTest passcode prompt. Underlying WebView Feed/BODY/0
+dialogs; this is not a native Feed-return claim. WDA/8100/9100 stopped; lock free.
+a3/a4 zero native inputs. Historical a2:29 native taps and11 navigation swipes. No OS/network/account setting change. Native Close editor
 retained the draft.337 final confirmation occurred once at03:09:03.735Z; it
 remained on reopen. One Publish emitted media POST at03:20:10.760Z, then transport
 timeout/cancel after12 seconds with no HTTP status. No work POST captured.
@@ -113,8 +107,9 @@ Cleanup is STILL OPEN for337 and the upload/draft.
 
 Action helpers record provenance; they are not a replay plan. Never replay
 0947aa67/20dcb1ce. Preserve Photo312/event1917, Video323/event1928 and the closed
-recovery proof. No repeat report/send, uncertain unsend/upload, or changes to
-old failed actions/drafts. Prior profile/block/CP walks carry.
+recovery proof. No repeat report/send/upload or changes to old failed actions/drafts.
+Only the coordinator-cleared conditional337 retry and tagged draft UI discard
+in section2 are permitted; both remain unattempted in a3/a4. Prior profile/block/CP walks carry.
 
 Three computed contrast spots pass the bounded4.5:1 check, not historical706.
 New lifecycle fixtures4/4 are local only; security35/35 and recovery10/10 carry.
