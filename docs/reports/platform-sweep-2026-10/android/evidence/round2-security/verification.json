@@ -1,0 +1,266 @@
+{
+  "base": "d8ed789917baf41b2a9f95dff574929cc7fda2d3",
+  "inputs": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-main-f.md",
+      "sha256": "9cddbdb6c699f5610daa587eee897dce150e5d9dfb9c226444daac1a602bf315"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "e1f8e018b21f28dd0d0ea8b2b3ede9051bcb03145d8602fb899ed644442dc9ff"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/findings.json",
+      "sha256": "28e783cb238a68a7c7abc09ec4a075df01e3486391c97c70088646abcd4703a2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/round2-main-f/verification.json",
+      "sha256": "4cef8e3d308796ea66f18d59a28231e147a687c1b36c50ce03225360f327e487"
+    }
+  ],
+  "product": [
+    {
+      "path": "rora-frontend/package.json",
+      "sha256": "69118a87ae79a132d1e14db44a4e0e943082e5e6dc5039b69e4ed19f7a0bf026"
+    },
+    {
+      "path": "rora-frontend/package-lock.json",
+      "sha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e"
+    },
+    {
+      "path": "rora-frontend/android/app/src/main/AndroidManifest.xml",
+      "sha256": "9b952fadede98ca5dfbf9bd31d8b5b7727d55f621b8a5e30e53f02cbff07a56b"
+    },
+    {
+      "path": "rora-frontend/android/app/src/main/res/xml/data_extraction_rules.xml",
+      "sha256": "715361f819a1f5d9739a5e32242b4060392b8db67d1a7ccd45ac1827d8e093d2"
+    },
+    {
+      "path": "rora-frontend/src/platform/urlPolicy.js",
+      "sha256": "2ee5ca448f9ff28c7f2ae15c1f4ca173b7e95bcc5f2f1ba99a412f8ce9dd6179"
+    },
+    {
+      "path": "rora-frontend/src/api/channelResourceShelf.js",
+      "sha256": "1aec055b93607d8eb2ae296a33bb845f3462a3806a5d5e457dedeaec7e61f415"
+    },
+    {
+      "path": "rora-frontend/src/api/verseResourcesCore.js",
+      "sha256": "555199cc61b81fa809d8ec1474e5d957f8a40fe99cdc17fe1c1114d0b4c7b3ce"
+    },
+    {
+      "path": "rora-frontend/src/api/resourceNavigation.js",
+      "sha256": "2d055284585dd1652ee4cee8f06ad626f3c63fba60a5e50d730b2cf11dfec474"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/channelResourceShelf.jsx",
+      "sha256": "36d688714df31328d69c23ef5a96ec3592ec9e41d3db6ef22b173c8c9a72add4"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/RecipeResourceMaterials.jsx",
+      "sha256": "744461fa69785042e7d4202510c3ece727df76e3f8e6efb92c82f297c20040bb"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx",
+      "sha256": "76dd27f01775ec5d197c67ab780bcad8e46d9ddb2c34803da54a5adbaced9c18"
+    }
+  ],
+  "changedPackages": [
+    "",
+    "node_modules/axios",
+    "node_modules/follow-redirects"
+  ],
+  "productionVulnerabilities": 0,
+  "unitTests": {
+    "pass": 39,
+    "fail": 0
+  },
+  "browser": {
+    "pass": true,
+    "checks": 15,
+    "version": "1.21.0",
+    "counts": {
+      "/read": 1,
+      "/rora/main/csrf": 3,
+      "/csrf-retry": 2,
+      "/csrf-twice": 2,
+      "/verses/aesthetic/posts/create": 1,
+      "/slow": 1,
+      "/cancel": 1,
+      "/failure": 1
+    },
+    "outbound": 0,
+    "runtime": {
+      "credentials": true,
+      "adapter": "xhr",
+      "nodeAdapterUnavailable": true
+    }
+  },
+  "androidExtraction": {
+    "proof": "XML source parsing only, not artifact or transport",
+    "allowBackup": false,
+    "fullBackupContent": false,
+    "rulesResource": "@xml/data_extraction_rules",
+    "modes": [
+      {
+        "mode": "cloud-backup",
+        "excludes": [
+          {
+            "domain": "root",
+            "path": "."
+          },
+          {
+            "domain": "file",
+            "path": "."
+          },
+          {
+            "domain": "database",
+            "path": "."
+          },
+          {
+            "domain": "sharedpref",
+            "path": "."
+          },
+          {
+            "domain": "external",
+            "path": "."
+          },
+          {
+            "domain": "device_root",
+            "path": "."
+          },
+          {
+            "domain": "device_file",
+            "path": "."
+          },
+          {
+            "domain": "device_database",
+            "path": "."
+          },
+          {
+            "domain": "device_sharedpref",
+            "path": "."
+          }
+        ],
+        "includeCount": 0
+      },
+      {
+        "mode": "device-transfer",
+        "excludes": [
+          {
+            "domain": "root",
+            "path": "."
+          },
+          {
+            "domain": "file",
+            "path": "."
+          },
+          {
+            "domain": "database",
+            "path": "."
+          },
+          {
+            "domain": "sharedpref",
+            "path": "."
+          },
+          {
+            "domain": "external",
+            "path": "."
+          },
+          {
+            "domain": "device_root",
+            "path": "."
+          },
+          {
+            "domain": "device_file",
+            "path": "."
+          },
+          {
+            "domain": "device_database",
+            "path": "."
+          },
+          {
+            "domain": "device_sharedpref",
+            "path": "."
+          }
+        ],
+        "includeCount": 0
+      },
+      {
+        "mode": "cross-platform-transfer",
+        "excludes": [
+          {
+            "domain": "root",
+            "path": "."
+          },
+          {
+            "domain": "file",
+            "path": "."
+          },
+          {
+            "domain": "database",
+            "path": "."
+          },
+          {
+            "domain": "sharedpref",
+            "path": "."
+          },
+          {
+            "domain": "external",
+            "path": "."
+          },
+          {
+            "domain": "device_root",
+            "path": "."
+          },
+          {
+            "domain": "device_file",
+            "path": "."
+          },
+          {
+            "domain": "device_database",
+            "path": "."
+          },
+          {
+            "domain": "device_sharedpref",
+            "path": "."
+          }
+        ],
+        "includeCount": 0
+      }
+    ]
+  },
+  "lint": {
+    "files": 8,
+    "errors": 0,
+    "warnings": 0
+  },
+  "legalBindingMismatches": [
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/pages/Contact.jsx",
+    "rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+    "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+    "rora-frontend/src/pages/legal/infoNavigation.js"
+  ],
+  "requiredBindingHashesUnchanged": true,
+  "newBindingMismatches": 0,
+  "activationAllowed": false,
+  "guardedVercelFiles": [
+    "rora-frontend/vercel.json",
+    "rora-landing/vercel.json",
+    "rora-waitlist/vercel.json"
+  ],
+  "originalUntrackedEntriesPresent": 12,
+  "socialLedgerUnchanged": true,
+  "findings": {
+    "open": 9,
+    "fixed-unverified": 12,
+    "deferred": 1,
+    "verified": 1
+  },
+  "phoneAccess": false,
+  "build": "not attempted: unchanged legal-binding stop",
+  "independentlyReviewed": false,
+  "installed": false,
+  "ownerAccepted": false
+}

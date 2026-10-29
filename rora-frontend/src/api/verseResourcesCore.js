@@ -1,3 +1,6 @@
+import { externalHttp } from '../platform/urlPolicy.js';
+import { RESOURCE_URL_ERROR } from './resourceNavigation.js';
+
 export const RESOURCE_TYPES = Object.freeze(["link", "text", "file", "image", "pdf"]);
 export const RESOURCE_VISIBILITIES = Object.freeze(["owner_only", "members", "public"]);
 export const RESOURCE_STATUSES = Object.freeze(["active", "archived"]);
@@ -125,7 +128,10 @@ export function buildCreateResourcePayload(input = {}) {
   };
 
   if (input.description != null) payload.description = String(input.description).slice(0, 5000);
-  if (resourceType === "link") payload.url = cleanString(input.url);
+  if (resourceType === "link") {
+    payload.url = cleanString(input.url);
+    if (!externalHttp(payload.url)) throw new TypeError(RESOURCE_URL_ERROR);
+  }
   if (resourceType === "text") {
     const body = cleanString(input.body ?? input.description);
     payload.description = body;

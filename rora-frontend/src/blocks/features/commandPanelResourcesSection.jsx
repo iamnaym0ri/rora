@@ -1,4 +1,6 @@
 import { commandOutcome } from "../../commands/commandOutcome.js";
+import { externalHttp } from '../../platform/urlPolicy.js';
+import { openResourceUrl, RESOURCE_URL_ERROR } from '../../api/resourceNavigation.js';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -557,6 +559,7 @@ export default function CommandPanelResourcesSection({
   const validateForm = () => {
     if (!form.title.trim()) return "Title is required.";
     if (mode === "link" && !form.url.trim()) return "URL is required.";
+    if (mode === "link" && !externalHttp(form.url.trim())) return RESOURCE_URL_ERROR;
     if (mode === "text" && !form.body.trim()) return "Body is required.";
     if (mode === "file" && !form.file) return "Choose a file to upload.";
     return "";
@@ -889,12 +892,9 @@ export default function CommandPanelResourcesSection({
     try {
       const data = await verseResourcesClient.getResourceAccess(verseId, id);
       const url = data?.access?.url ? String(data.access.url) : "";
-      if (!url) {
+      if (!openResourceUrl(url)) {
         setFileNotice("This file could not be opened.");
         return;
-      }
-      if (typeof window !== "undefined") {
-        try { window.open(url, "_blank", "noopener,noreferrer"); } catch { /* best effort */ }
       }
     } catch (error) {
       setFileNotice(resourceErrorInfo(error).message);
@@ -963,8 +963,8 @@ export default function CommandPanelResourcesSection({
             {selected.description && (
               <div className="v-command-panel-resource-description">{selected.description}</div>
             )}
-            {type === "link" && selected.url && (
-              <a className="v-command-panel-resource-linkout" href={selected.url} target="_blank" rel="noreferrer">
+            {type === "link" && externalHttp(selected.url) && (
+              <a className="v-command-panel-resource-linkout" href={externalHttp(selected.url)} target="_blank" rel="noopener noreferrer">
                 <ExternalLink size={14} strokeWidth={2} aria-hidden="true" /> {urlHost(selected.url)}
               </a>
             )}

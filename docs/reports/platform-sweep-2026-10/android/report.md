@@ -1,5 +1,9 @@
 # PLATFORM-SWEEP Android — Phase 1 findings report
 
+## Phase 3 revision 2 — client security checkpoint
+
+See [round2-security.md](round2-security.md) and [verification](evidence/round2-security/verification.json).401 extraction exclusions and408 dependency updates move fixed-unverified;402 client validation/navigation is implemented but the row staysopen for server056 and combined proof.39unit tests,15isolated Chromium checks, XML parsing and focused ESLint pass; production dependency audit0vulnerabilities. Totals23:9open/12fixed-unverified/1verified/1deferred. Same six legal-binding mismatches, no new mismatch; no build/install/phone or owner-acceptance claim. MAIN UI TOUCHED:none. Ledger unchanged. Next independent work400/717/703; age/state/country/update contracts await validated server-source.
+
 ## Phase 3 revision 2 — Main F round checkpoint
 
 See [round2-main-f.md](round2-main-f.md) and [verification](evidence/round2-main-f/verification.json).403/412/413/422 move fixed-unverified;704 proposed likewise to iMac and716 remains its duplicate of413.407's Settings overlap is implemented; remainder deferred by owner Part4. Totals23:11open/10fixed-unverified/1verified/1deferred. Actual-component browser checks, CSS negative controls and28tests pass. No build/install: the same six server-owned bindings remain mismatched. MAIN UI TOUCHED: approved Settings scrolling/targets, global Block sheet, shared-Verse return, timestamp contrast, lifecycle Close. Ledger unchanged; physical/review proof pending. #1168's server changes-required is recorded as a release dependency, not fixed here.

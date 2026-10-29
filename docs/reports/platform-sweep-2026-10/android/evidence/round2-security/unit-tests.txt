@@ -1,0 +1,47 @@
+✔ resource policy refuses unsafe URL case 1 at projection and navigation (2.2643ms)
+✔ resource policy refuses unsafe URL case 2 at projection and navigation (0.2092ms)
+✔ resource policy refuses unsafe URL case 3 at projection and navigation (0.157ms)
+✔ resource policy refuses unsafe URL case 4 at projection and navigation (0.1175ms)
+✔ resource policy refuses unsafe URL case 5 at projection and navigation (0.1968ms)
+✔ resource policy refuses unsafe URL case 6 at projection and navigation (0.1788ms)
+✔ resource policy refuses unsafe URL case 7 at projection and navigation (0.1488ms)
+✔ resource policy refuses unsafe URL case 8 at projection and navigation (0.1157ms)
+✔ resource policy refuses unsafe URL case 9 at projection and navigation (0.2177ms)
+✔ resource policy refuses unsafe URL case 10 at projection and navigation (0.3497ms)
+✔ resource policy refuses unsafe URL case 11 at projection and navigation (1.8192ms)
+✔ resource policy refuses unsafe URL case 12 at projection and navigation (0.2396ms)
+✔ resource policy refuses unsafe URL case 13 at projection and navigation (0.6096ms)
+✔ resource policy refuses unsafe URL case 14 at projection and navigation (0.1579ms)
+✔ resource policy refuses unsafe URL case 15 at projection and navigation (0.1305ms)
+✔ resource policy refuses unsafe URL case 16 at projection and navigation (0.2205ms)
+✔ resource policy refuses unsafe URL case 17 at projection and navigation (0.1893ms)
+✔ resource policy refuses unsafe URL case 18 at projection and navigation (0.1671ms)
+✔ new links fail before transport; HTTP(S) retains exact cleaned request identity (2.6807ms)
+✔ private files still require fresh authorized access; unsafe public bytes never become a direct target (0.3995ms)
+✔ signed-response navigation validates again and opens with no opener or referrer (0.4884ms)
+✔ C-8.1b whole-body rejection does not blame a single attachment (3.2002ms)
+✔ C-8.1b error copy matches only the published status/code/reason tuple (0.4485ms)
+✔ a first body refusal releases only its own failed operation and preserves the snapshot (2.7363ms)
+✔ later body refusal keeps unknown journal and truthful label even when a resumed queue starts at zero (3.2725ms)
+✔ capacity and body-timeout answers keep status-first recovery and bounded Retry-After (1.923ms)
+✔ Hub staging classifies new transient answers as ambiguous without sending a message or retrying itself (1.9449ms)
+✔ OS links allow product destinations, strip credentials and never accept external routes (3.1724ms)
+✔ the associated app host routes like the website; no other host, scheme or malformed origin is accepted (0.9043ms)
+✔ OAuth return accepts only the exact callback and unambiguous one-use proof (0.751ms)
+✔ account change invalidates delayed work and clears every registered private resource (0.3484ms)
+✔ leaving an account retires module caches through a fresh trusted document (0.5196ms)
+✔ Android back dismisses nested surfaces before navigation and unregisters safely (1.5572ms)
+✔ the outreach preview link opens in the app, read-only (0.3876ms)
+✔ a preview link is rejected unless the token is exactly the agreed shape (0.3894ms)
+✔ the privilege portal path on the API host is never a deep-link target (0.2967ms)
+✔ a preview link carries no consequential query state (0.5181ms)
+✔ a mail link goes to the phone; nothing else is widened (1.2891ms)
+✔ the native link handler lets a mail link through before refusing anything else (1.7475ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.8796

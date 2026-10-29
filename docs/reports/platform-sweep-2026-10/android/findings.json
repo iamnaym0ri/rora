@@ -29,11 +29,12 @@
       "rora-frontend/android/app/src/main/AndroidManifest.xml:14 @ ca86a9e12a9b201c861f00a720cb6d5dedc5e991 sets allowBackup=false but no dataExtractionRules",
       "Retained APK SHA256 46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b merged manifest likewise lacks dataExtractionRules; evidence/apk-manifest.txt:59",
       "rora-frontend/src/platform/durableRecoveryStorage.js:1 and recoveryStore.js:1 persist private draft/submission metadata in the WebView storage sandbox",
-      "Android official Auto Backup documentation states allowBackup=false may not disable device-to-device transfers on some manufacturers; transfer was not performed"
+      "Android official Auto Backup documentation states allowBackup=false may not disable device-to-device transfers on some manufacturers; transfer was not performed",
+      "SOURCE/XML: Round2 containing commit adds fullBackupContent=false and dataExtractionRules excluding all nine domains for cloud, Android device and cross-platform transfer. XML parse confirms27 exclusions/0includes. round2-security.md; evidence/round2-security/android-extraction.json. No compiled artifact, emulator transfer or A16 claim."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Add explicit cloud-backup/device-transfer exclusions for private app and WebView state in a triaged fix round. Verify on an isolated emulator; preserve owner data. Existing allowBackup=false and Keystore protection remain positive controls.",
+    "proposed_fix": "Implemented source exclusions; verify merged manifest/resource in guarded artifact and isolated emulator. Existing allowBackup=false, account data and Keystore handling preserved. Physical/independent review pending.",
     "owner_decision_needed": false
   },
   {
@@ -47,11 +48,12 @@
       "rora-frontend/src/api/channelResourceShelf.js:160 @ ca86a9e12a9b201c861f00a720cb6d5dedc5e991 returns link URL without a scheme check; RecipeResourceMaterials.jsx:63 and channelResourceShelf.jsx:67 pass it to window.open",
       "backend-logic/verseArch/resources/verseResourceSchemas.js:54 and resourceTypeRegistry.js:145 @ ca86a9e12a9b201c861f00a720cb6d5dedc5e991 accept nonempty javascript:, data:, file: values; both blobs equal origin/server/portal-admin-create-policy at this check",
       "evidence/resource-url-validation.json: pure content-validator/client-target calls accept three unsafe schemes and the HTTPS control; no DB access. Creation schema is source-only; its local import could not run because backend zod is absent",
-      "evidence/resource-url-browser-result.md: local mocked browser window.open with noopener,noreferrer did not execute the harmless javascript payload; exploit and phone behavior remain unproven"
+      "evidence/resource-url-browser-result.md: local mocked browser window.open with noopener,noreferrer did not execute the harmless javascript payload; exploit and phone behavior remain unproven",
+      "SOURCE/FIXTURE: Round2 containing commit rejects unsafe/credentialed URLs before resource creation, when shaping legacy/public links, and again on permission-gated access response navigation. Shared ChannelHub/recipe shelves and CommandPanel consumers covered.21new unit tests plus browser boundary pass; private access route and native HTTPS-only policy preserved. round2-security.md. Backend056 validation/projection remains server-owned/unconsumed, so row staysopen."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Agree an HTTP(S) resource-link contract with the server, validate at creation/projection, and apply the existing client URL policy before navigation. Treat this as a validation gap, not a proven stored-XSS exploit. Server owns backend changes.",
+    "proposed_fix": "Client half implemented under Part4; await server056 HTTP(S) creation/projection source, then combined guarded artifact and web/phone verification. No proven stored-XSS exploitation or server closure is claimed.",
     "owner_decision_needed": false
   },
   {
@@ -163,13 +165,14 @@
       "Axios browser mapping disables Node HTTP; browser defaults prefer XHR. Bounded source/scripts search found no adapter/maxRedirects/fetchOptions override. src/axios.jsx:170-199 preserves own headers;236 retries original config. capacitor.config.ts:27 disables CapacitorHttp",
       "evidence/core/dependency-boundary.json:4/4 isolated checks, zero network. Browser Node-adapter rejection and XHR selection; inherited-method gadget reproduced only after deliberately supplying Object.prototype pollution; explicit GET control unaffected. No Rora pollution primitive or data-exposure path established",
       "evidence/core/observations.md disposes all14 advisories by Node-only, fetch-specific or prerequisite-dependent paths. https://github.com/advisories/GHSA-9fr6-4gfg-395g and stored metadata links",
-      "R-035's2026-09-11 zero-advisory frontend statement is historical and no longer current; its other positive scopes remain separately bounded"
+      "R-035's2026-09-11 zero-advisory frontend statement is historical and no longer current; its other positive scopes remain separately bounded",
+      "SOURCE/FIXTURE: Round2 containing commit pins axios1.21.0 and resolves follow-redirects1.16.2; only these2 package records change. Production npm audit0vulnerabilities. Real browser Axios/Reader path:15checks preserve XHR/credentials, bounded CSRF recovery, same payload/operation/request identity, multipart boundary, timeout/cancel/no503resend.39focused unit tests pass. round2-security.md; evidence/round2-security/verification.json. No current APK/AAB or native installed proof."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-035"
     ],
-    "proposed_fix": "After owner triage, update Axios and resolve follow-redirects to compatible patched releases; recheck current advisories and browser/native CSRF, multipart, timeout and recovery behavior. Receipt recommends axios1.21.0; listed first patches are axios1.20.0/follow-redirects1.16.1. No product or lockfile change in Phase1.",
+    "proposed_fix": "Dependency remediation implemented and locally checked; complete guarded build and browser/native regression on release artifact, with independent review. Current dependency portion of R-035 is source-fixed only; historic scopes are unchanged.",
     "owner_decision_needed": false
   },
   {

@@ -1,0 +1,1 @@
+{"pass":true,"checks":15,"version":"1.21.0","counts":{"/read":1,"/rora/main/csrf":3,"/csrf-retry":2,"/csrf-twice":2,"/verses/aesthetic/posts/create":1,"/slow":1,"/cancel":1,"/failure":1},"outbound":0,"runtime":{"credentials":true,"adapter":"xhr","nodeAdapterUnavailable":true}}

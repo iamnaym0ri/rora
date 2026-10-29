@@ -27,6 +27,8 @@ import {
   X,
 } from "lucide-react";
 import { DESTRUCTIVE_ACTION, confirmDestructive } from "../../commands/commandConfirmation.js";
+import { externalHttp } from '../../platform/urlPolicy.js';
+import { openResourceUrl, RESOURCE_URL_ERROR } from '../../api/resourceNavigation.js';
 import { useVerse } from "../../verseContext.js";
 import verseResourcesClient, {
   PUBLIC_FILE_WARNING,
@@ -60,11 +62,6 @@ function iconForType(type) {
 
 function urlHost(url) {
   try { return new URL(url).host; } catch { return url || ""; }
-}
-
-function openExternal(url) {
-  if (typeof window === "undefined" || !url) return;
-  try { window.open(url, "_blank", "noopener,noreferrer"); } catch { /* best effort */ }
 }
 
 export default function ChannelResourceShelf(props) {
@@ -174,6 +171,10 @@ export default function ChannelResourceShelf(props) {
       setActionError("Title and URL are required.");
       return;
     }
+    if (!externalHttp(newLink.url.trim())) {
+      setActionError(RESOURCE_URL_ERROR);
+      return;
+    }
     setBusyId("create-link");
     setActionError("");
     try {
@@ -224,7 +225,7 @@ export default function ChannelResourceShelf(props) {
     if (!resource) return;
     const target = resourceOpenTarget(resource);
     if (target.kind === "url") {
-      openExternal(target.url);
+      if (!openResourceUrl(target.url)) setNotice("This link could not be opened.");
       return;
     }
     if (target.kind === "text") {
@@ -241,8 +242,7 @@ export default function ChannelResourceShelf(props) {
       try {
         const data = await verseResourcesClient.getResourceAccess(verseId, resource.id);
         const url = data?.access?.url ? String(data.access.url) : "";
-        if (url) openExternal(url);
-        else setNotice("This file could not be opened.");
+        if (!openResourceUrl(url)) setNotice("This file could not be opened.");
       } catch (error) {
         setNotice(resourceErrorInfo(error).message);
       } finally {
