@@ -1,5 +1,13 @@
 # Android SWEEP-SOCIAL ledger
 
+## Checkpoint8: independent audit finished; portal cleanup gate unchanged
+
+2026-10-29 own primary lock01:52:47–01:54:22Z and cleanup lock01:54:43–01:54:46Z. Account30/thread2 already unread0. Native opening produced the ordinary read POST200 then unread-summary GET200/direct0/lookInto0. No new text/message/reaction/report/block/join/media/setting or relationship mutation. Existing336/337 still present. Background OS notification metadata read only; no new push or peer event manufactured. Ordinary read/activity effects are not erased.
+
+Final all5 journal rows, full journal/mirror, recovery/push storage and session/push/CSRF hashes equal before. Four original drafts plus existing empty411 envelope;0actions/mutations. First final read refused due to own helper forward after an offscreen Feed tap; second lock removed only that forward and obtained the final read. Launcher, no keyboard/lock/forwards. No A16 install, network/settings or account change. Separate new16KB emulator had no account, credentials or social content; stopped after startup proof.
+
+**Only final content reversal remains after portal receipts:** own336. Reports6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 (337/28) and7b819c68-2ede-4e19-b566-132a852236f9 (336/30) are submitted already; no closure in consumed inputs through#1096. Retain336 until closure, then unsend once and prove absence after reopen. iMac owns337.411 remains the authorized recorded UI cleanup exception; never mutate storage to remove it. Final findings not yet published.
+
 ## Checkpoint7: no new social mutations; prior cleanup still open
 
 2026-10-29, own lock01:33:31–01:39:41Z: fresh account30 and unchanged installed APK. Read existing shared334 in owner thread2, entered its member Reader Verse, hardware Back returned to list (412). Opened peer28's Block/Restrict entry twice, sheet offscreen (413), dismissed with hardware Back both times. **No final block, restrict, report, share, send, join, edit, text entry or setting change.** Inbox opened/Back closed; unread7 unchanged. Three feed swipes; normal visit/read activity only.

@@ -1,0 +1,727 @@
+{
+  "source": "77b3c22183a1df42cfa355ecf2a66a5f7cb544f3",
+  "serverSource": "8a34c002ff2d2b73d9966b2699209c658143569e",
+  "iosSource": "e0e0fc47f18579757a72ff34a499e7cacd3639ec",
+  "criterion": "PLATFORM-SWEEP r1 explicit old-ID reconciliation; peer states attributed, not independently approved",
+  "rows": [
+    {
+      "oldId": "R-001",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-051",
+          "status": "fixed-unverified",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-002",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-051",
+          "status": "fixed-unverified",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-003",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-DEL-API-008",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-004",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-OPS-INFRA-036",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-005",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-UX-WEB-416",
+          "status": "fixed-unverified",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-006",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-050",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-007",
+      "targets": [],
+      "disposition": "external-mapping-required",
+      "note": "Server-owned auth-gate fan-out/catalog availability risk. No superseding PS row found in current server register; retain old ID for server/coordinator reconciliation, no Android closure."
+    },
+    {
+      "oldId": "R-008",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-050",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-009",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-033",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-010",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-032",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-011",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-INFRA-047",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-012",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-INFRA-045",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-013",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-CI-021",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-014",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-LEGAL-API-042",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-015",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SAFE-API-011",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-016",
+      "targets": [
+        {
+          "role": "imac",
+          "id": "PS-STORE-IOS-703",
+          "status": "open",
+          "source": "e0e0fc47f18579757a72ff34a499e7cacd3639ec"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-017",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SAFE-WEB-030",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-018",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-STORE-STORE-419",
+          "status": "open",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-019",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-LEGAL-API-049",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-020",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-SEC-ANDROID-417",
+          "status": "fixed-unverified",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-021",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-SEC-ANDROID-418",
+          "status": "fixed-unverified",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-022",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-COMPAT-ANDROID-409",
+          "status": "open",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-023",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-MON-ANDROID-420",
+          "status": "open",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-024",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-UX-ANDROID-407",
+          "status": "open",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-025",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-MON-INFRA-052",
+          "status": "verified",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-026",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-046",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-027",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-OPS-INFRA-048",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-028",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-050",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-029",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-MOD-ADMIN-040",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-030",
+      "targets": [],
+      "disposition": "historical-positive-carried-with-original-limits",
+      "note": null
+    },
+    {
+      "oldId": "R-031",
+      "targets": [],
+      "disposition": "historical-positive-carried-with-original-limits",
+      "note": null
+    },
+    {
+      "oldId": "R-032",
+      "targets": [],
+      "disposition": "historical-positive-carried-with-original-limits",
+      "note": null
+    },
+    {
+      "oldId": "R-033",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-SEC-WEB-400",
+          "status": "open",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-034",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-ADMIN-API-039",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-035",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-SEC-WEB-408",
+          "status": "open",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "R-036",
+      "targets": [],
+      "disposition": "external-mapping-required",
+      "note": "Server/operator image-source exception expiry/status. No superseding PS row found in current server register; preserve protected media and retain old ID, no Android closure."
+    },
+    {
+      "oldId": "A01",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-051",
+          "status": "fixed-unverified",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "A02",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-OPS-API-053",
+          "status": "verified",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "A03",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-051",
+          "status": "fixed-unverified",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "A04",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SAFE-API-014",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "A05",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-LEGAL-API-042",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "A06",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-051",
+          "status": "fixed-unverified",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "A07",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-035",
+          "status": "fixed-unverified",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "A08",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-OPS-INFRA-036",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "A09",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-MOD-ADMIN-040",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "A10",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-API-033",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "W-6",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-REPO-020",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "SR-MODHIST-GRANT-01",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-SEC-DB-003",
+          "status": "fixed-unverified",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "SR-PURGE-COPYREVIEW-01",
+      "targets": [
+        {
+          "role": "server",
+          "id": "PS-DEL-API-008",
+          "status": "open",
+          "source": "8a34c002ff2d2b73d9966b2699209c658143569e"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "F-WA7a",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-UX-ANDROID-414",
+          "status": "fixed-unverified",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "F-WA7b",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-UX-ANDROID-412",
+          "status": "open",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "CP09-ABOUT-ACCESS-LABEL-01",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-UX-ANDROID-415",
+          "status": "fixed-unverified",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "CP09-IOS-SEARCH-FOCUS-01",
+      "targets": [
+        {
+          "role": "imac",
+          "id": "PS-UX-IOS-705",
+          "status": "open",
+          "source": "e0e0fc47f18579757a72ff34a499e7cacd3639ec"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "CP09-IOS-LIGHT-ACTION-01",
+      "targets": [
+        {
+          "role": "imac",
+          "id": "PS-UX-IOS-706",
+          "status": "open",
+          "source": "e0e0fc47f18579757a72ff34a499e7cacd3639ec"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "CP10-IOS-READ-FAIL-01",
+      "targets": [
+        {
+          "role": "imac",
+          "id": "PS-UX-IOS-707",
+          "status": "open",
+          "source": "e0e0fc47f18579757a72ff34a499e7cacd3639ec"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "CP10-IOS-HEALTH-STATE-01",
+      "targets": [
+        {
+          "role": "imac",
+          "id": "PS-UX-IOS-708",
+          "status": "open",
+          "source": "e0e0fc47f18579757a72ff34a499e7cacd3639ec"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "FILTER-01",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-UX-ANDROID-421",
+          "status": "verified",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    },
+    {
+      "oldId": "CP-UX-IOS-FILTER-01",
+      "targets": [
+        {
+          "role": "android",
+          "id": "PS-UX-ANDROID-421",
+          "status": "verified",
+          "source": "containing report commit; product 77b3c22183a1df42cfa355ecf2a66a5f7cb544f3"
+        }
+      ],
+      "disposition": "superseded-with-explicit-state",
+      "note": null
+    }
+  ]
+}

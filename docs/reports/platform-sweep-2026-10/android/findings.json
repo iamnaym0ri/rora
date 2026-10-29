@@ -120,7 +120,9 @@
       "Own draft cancelled/discarded; four original drafts/zero actions and exact journal hash restored. No post ID received, no resend; no creation/edit/delete success claimed"
     ],
     "status": "open",
-    "supersedes": ["LG-R-recipe-01"],
+    "supersedes": [
+      "LG-R-recipe-01"
+    ],
     "proposed_fix": "After triage, send one durable operation identity in both header and metadata for initial and recovery requests; inspect other keyed multipart callers and test through the actual interceptor. Keep server mismatch rejection. Reprove create/edit/delete and cleanup on both phones. This moves CP row111's publication remainder from unverified to observed failure; it does not invalidate the carried Back-guard proof.",
     "owner_decision_needed": false
   },
@@ -138,7 +140,9 @@
       "R-024's earlier auth-page sub24px and VerseHub ARIA findings are carried, not reclosed by this sample; legacy-reconcile.md records the remaining exact old-ID closure"
     ],
     "status": "open",
-    "supersedes": ["R-024"],
+    "supersedes": [
+      "R-024"
+    ],
     "proposed_fix": "After triage, increase effective hit areas on affected phone controls without triggering logout in tests; recheck spacing, accessibility names and both font sizes. Complete R-024 auth/ARIA checks before closing that old ID. Main UI would be touched. TalkBack is separately deferred by the owner's direct instruction this turn.",
     "owner_decision_needed": false
   },
@@ -158,7 +162,9 @@
       "R-035's2026-09-11 zero-advisory frontend statement is historical and no longer current; its other positive scopes remain separately bounded"
     ],
     "status": "open",
-    "supersedes": ["R-035"],
+    "supersedes": [
+      "R-035"
+    ],
     "proposed_fix": "After owner triage, update Axios and resolve follow-redirects to compatible patched releases; recheck current advisories and browser/native CSRF, multipart, timeout and recovery behavior. Receipt recommends axios1.21.0; listed first patches are axios1.20.0/follow-redirects1.16.1. No product or lockfile change in Phase1.",
     "owner_decision_needed": false
   },
@@ -177,7 +183,9 @@
       "R-022 requires a below-minimum app to show an update screen. Its former claim that no header exists is obsolete; its minimum-version closure is still unmet. https://mas.owasp.org/MASVS/controls/MASVS-CODE-2/ checked2026-10-29"
     ],
     "status": "open",
-    "supersedes": ["R-022"],
+    "supersedes": [
+      "R-022"
+    ],
     "proposed_fix": "After owner triage, agree the minimum supported installed version/contract policy with server, implement the corresponding client update state and store handoff, and prove below-minimum/refused versus supported behavior on isolated clients. Preserve server authorization and drafts; never revoke owner sessions for this test. No current exploit or broken deployed contract demonstrated.",
     "owner_decision_needed": true
   },
@@ -231,7 +239,9 @@
       "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict"
     ],
     "status": "open",
-    "supersedes": ["F-WA7b"],
+    "supersedes": [
+      "F-WA7b"
+    ],
     "proposed_fix": "After triage, use the existing conversation-return contract for the member shared-post host's Verse entry and prove native Back restores the exact open thread/scroll on both phones. This affects Main navigation and needs an explicit V14 exception if triaged as a P2 fix.",
     "owner_decision_needed": true
   },
@@ -252,5 +262,160 @@
     "supersedes": [],
     "proposed_fix": "After owner triage, give the moderation sheet the correct committed host and viewport/scroll ownership across Main and Verse callers. Verify visible controls, dismissal, keyboard and confirmation on both phones using owner-controlled or isolated targets; preserve moderation authority. Name the necessary Main modal change in the fix handoff.",
     "owner_decision_needed": true
+  },
+  {
+    "id": "PS-UX-ANDROID-414",
+    "workstream": "B",
+    "surface": "android",
+    "title": "F-WA7a own-read refresh fix exists; a new-message badge/push transition remains unverified",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; WCAG2.2 and Material conventions audit pin2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "src/main/messages/useMessagesUnread.js:17,87 and MessagesSection.jsx:1553 @77b3c22183a1df42cfa355ecf2a66a5f7cb544f3: own-read announcement refreshes authoritative unread-summary. Historical C6 fix8ca9fb88 is recorded in docs/reports/phase8b-product-readiness-android-2026-10-05.md:443",
+      "evidence/final-checks/read-badge-sample.json: installed account30/thread2 native open -> POST read200 -> GET unread-summary200/direct0/lookInto0; dock has no badge. Already-read thread; no incoming message or read-mark transition",
+      "44/44 focused badge/push/helper tests pass. push-device-state.json: notification permission granted, app-op default allow, zero active Rora notifications while app backgrounded. No raw notifications/tokens saved",
+      "No fresh background notification was generated; current sample does not prove delivery latency or close the original lag under its trigger"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "F-WA7a"
+    ],
+    "proposed_fix": "Carry the existing implementation. Close only with a coordinated new-message/read/background delivery receipt using30/28 or an isolated end-to-end fixture; no extra sender action during this checkpoint.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-415",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Reader About access-label correction is source-reviewed; full setting inventory is outside the narrowed sweep",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; WCAG2.2 and Material conventions audit pin2026-10-28",
+    "severity": "P3",
+    "evidence": [
+      "src/commands/commandInformation.js:6 @77b3c22183a1df42cfa355ecf2a66a5f7cb544f3 maps the existing Reader capability to Comment on Reader works; shared descriptors/authority unchanged",
+      "docs/reports/verse-batch6/stage2/android/client-candidate.md:23 and client-candidate-proof.md:15 carry role-derived component checks and A16 reader-about-label fixture",
+      "Independent source review docs/reports/verse-batch6/stage2/imac/client-review-411d40c7.md ate0e0fc47f18579757a72ff34a499e7cacd3639ec confirms the label fix and explicitly does not upgrade whole setting110",
+      "No fresh ordinary-phone label observation in this sweep. Old assertion that the generic label is still current is superseded; no new per-setting work required"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "CP09-ABOUT-ACCESS-LABEL-01"
+    ],
+    "proposed_fix": "Carry the narrow label implementation/review. Retain physical ordinary-runtime limit separately; do not reopen the removed142-row/per-setting audit.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-416",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Legacy predefined-cover GIF path was retired; the old network closure is not newly reproduced",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; WCAG2.2 and Material conventions audit pin2026-10-28",
+    "severity": "P3",
+    "evidence": [
+      "src/main/utils/verseVisuals.js:1-58 @77b3c22183a1df42cfa355ecf2a66a5f7cb544f3 no longer imports the four predefined cover GIFs; fallback hero/background/browse URLs are null, using server Verse metadata instead",
+      "Old recon R-005 targeted API-prefixed bundled tech/car/anime/grunge GIF requests. Its exact fallback path no longer exists; current Overview entry evidence does not prove every media request",
+      "Checkpoint6 Overview/Owned/Reader navigation observed; no current four-GIF network replay or blind hostname replacement"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "R-005"
+    ],
+    "proposed_fix": "Treat the old bundled-GIF path as retired in source. Preserve the remaining no-blocked-media observation limit; do not reintroduce stand-in heroes or expand this into a redesign.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-ANDROID-417",
+    "workstream": "A",
+    "surface": "android",
+    "title": "Legacy native deep-link and packaging closure remains partial",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; OWASP MASVS v2.1.0 / ASVS5.0.0 applicability",
+    "severity": "P2",
+    "evidence": [
+      "evidence/asset-links.json, apk-manifest.txt, source-audit.json and security-tests.tap: current association files, exported-link validation and native URL boundaries exist;50 isolated/config checks passed in checkpoint1",
+      "The original blanket claim that no App Links/Universal Links exist is obsolete. This sweep did not prove physical cold app-link opening or the old web main-chunk size condition",
+      "Emulator offline fallback is observed, not an offline web cache. New PWA/offline features remain outside this batch"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "R-020"
+    ],
+    "proposed_fix": "Carry current association/intent implementation and bounded tests. Retain device handoff and legacy bundle-size limits for triage; do not add a PWA as audit work.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-ANDROID-418",
+    "workstream": "A",
+    "surface": "android",
+    "title": "Native system-browser PKCE exists; fresh provider completion is not proven on preserved phones",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; OWASP MASVS v2.1.0 / ASVS5.0.0 applicability",
+    "severity": "P2",
+    "evidence": [
+      "Checkpoint1 source audit and50 native boundary/config tests trace system-browser PKCE and checked native return; current product is ccee4b3f, not the September embedded-web-only flow",
+      "Fresh Google/Discord completion from signed-out cold state was not run on account30/28 because logout/account switching is prohibited. Authenticated web is explicitly skipped by owner directive182",
+      "No credentials held/exported, phone cookies copied or owner sessions revoked"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "R-021"
+    ],
+    "proposed_fix": "Carry implemented native flow. Use an owner-provisioned isolated login session for final provider completion if triaged; preserve current phone accounts.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-STORE-STORE-419",
+    "workstream": "C",
+    "surface": "store",
+    "title": "Dedicated deletion page exists; Play Console deletion-URL acceptance is unknown",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; Google Play policy pin2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "evidence/store/public-pages.txt: live /delete-account renders a dedicated request path; in-app confirmation was reached/cancelled on A16. The old missing-web-page assertion is obsolete",
+      "R-018 exact closure is Play Console Data safety deletion URL accepted. UNKNOWN (owner supplies); no Console access or submission performed",
+      "Actual purge completion is separate server PS-DEL-API-008 at8a34c002ff2d2b73d9966b2699209c658143569e; reaching either UI does not establish account deletion completion"
+    ],
+    "status": "open",
+    "supersedes": [
+      "R-018"
+    ],
+    "proposed_fix": "Owner supplies the Console deletion-URL acceptance receipt. Final Data safety form and D1 purge completion must agree; do not submit destructive phone deletion.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-MON-ANDROID-420",
+    "workstream": "A",
+    "surface": "android",
+    "title": "Native crash-vitals and versioned client-error intake closure is unverified",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; OWASP MASVS v2.1.0 / ASVS5.0.0 applicability",
+    "severity": "P2",
+    "evidence": [
+      "AAB bounded SDK scan found FCM/Installations and no exact Crashlytics markers; no Sentry/Crashlytics source integration was identified. This is bounded source/artifact evidence, not absence of all OS crash telemetry",
+      "R-023 requires a crash visible in Play vitals/Organizer plus a versioned JS error intake receipt. Neither was generated on the preserved accounts; Console outcome UNKNOWN (owner supplies)",
+      "Server PS-MON-API-034 at8a34c002ff2d2b73d9966b2699209c658143569e owns logger/APM/alert routing; this entry retains the distinct native/client closure evidence instead of declaring that server source sufficient"
+    ],
+    "status": "open",
+    "supersedes": [
+      "R-023"
+    ],
+    "proposed_fix": "Reconcile with server034 and the final signed store test. Use a disposable test crash/error and record Console/intake receipts; never crash or reset the owner phones to fabricate closure.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-UX-ANDROID-421",
+    "workstream": "B",
+    "surface": "android",
+    "title": "CP filter edge-target defect closed within its reviewed geometry scope",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; WCAG2.2 and Material conventions audit pin2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "evidence/integrity/cp-filter-edge.png and native phone-actions.jsonl: current A16 right-edge tap on46px filter target opens sheet without keyboard; Back/CP/Exit returns work",
+      "Exact iMac1023f9a1f3dbc62a0d32963a267a15183f731a7f review ux-ccee4b3f-review.md passes ccee4b3f; current commandResources.css unchanged from that reviewed source",
+      "Closure is only the original filter geometry defect; broader resource writes, complete setting rows and owner acceptance are not inferred"
+    ],
+    "status": "verified",
+    "supersedes": [
+      "CP-UX-IOS-FILTER-01",
+      "FILTER-01"
+    ],
+    "proposed_fix": "Carry the narrow independent/installed geometry closure; no new fix or owner-acceptance claim.",
+    "owner_decision_needed": false
   }
 ]

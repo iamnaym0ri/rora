@@ -1,5 +1,7 @@
 # Phase 1 signed AAB and portal-report prerequisite — checkpoint5
 
+Checkpoint8 runtime supplement: `final-audit-readiness.md` and `evidence/final-checks/emulator16k-result.json` now prove successful installation and unauthenticated login startup of this AAB's derived validation APK on API36 x86_64 with PAGE_SIZE16384 and pageSizeCompat0. This supersedes the earlier missing16KB runtime sample only. The signed AAB, fingerprint and all-library alignment evidence below are unchanged; no A16 or release-signed installation, authenticated workflow or arm64 runtime claim.
+
 Task android-audit-continue, execution android-mvssu8kc-kzn0b. Continued fetched #1076, f13b4f1c485aa4ae6fecab0a69c87b8edb6385db, from base ca86a9e12a9b201c861f00a720cb6d5dedc5e991. Product ccee4b3f49c8df3767257d44e2a45bd81913d373, frontend tree d41216028d5c9331694ea911e73a62e1c191ccd7. Product source is unchanged. This is a local Phase1 audit artifact, not combined R, an install receipt, a store submission or owner acceptance. MAIN UI TOUCHED: none.
 
 ## Signed artifact

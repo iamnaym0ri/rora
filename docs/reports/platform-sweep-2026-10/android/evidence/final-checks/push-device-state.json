@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-29T01:54:43.780Z",
+  "proof": "read-only physical Android system metadata",
+  "postNotificationsGranted": true,
+  "appOpsMode": "allow",
+  "activeSectionParsed": true,
+  "roraActiveRecordCount": 0,
+  "rawNotificationDataSaved": false,
+  "limit": "Permission/current OS inventory only; no new push event generated or delivery latency measured"
+}

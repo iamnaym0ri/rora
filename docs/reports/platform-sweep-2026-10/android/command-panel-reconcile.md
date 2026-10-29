@@ -1,5 +1,7 @@
 # Command Panel partial-proof reconciliation — checkpoints 2–3
 
+Checkpoint8 final delta: Reader About label CP09-ABOUT-ACCESS-LABEL-01 is source-fixed/reviewed in the existing candidate, now415 fixed-unverified for ordinary-phone closure; full setting110 is not promoted. FILTER-01 aliases map to421 verified within the exact prior iPhone/current A16 geometry scope. F-WA7a maps414 fixed-unverified; F-WA7b maps412 open/reproduced. iMac705–708 remain attributed open. No per-setting or P-half recheck remains under the owner scope. See final-audit-readiness.md and evidence/final-checks/legacy-map.json; earlier blanket open wording below is superseded.
+
 ## Checkpoint6: owner scope supersedes the row-by-row task
 
 The owner's29October directive removes the per-setting proof table and18-row recheck from the remaining sweep. Existing142-row/18-partial records below stay as historical evidence with their limits. No additional per-setting exercise is required. The current task is basic CP integrity plus already reported defects.

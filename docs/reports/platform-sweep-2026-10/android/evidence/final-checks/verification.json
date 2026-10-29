@@ -1,0 +1,45 @@
+{
+  "at": "2026-10-29T02:15:23.569Z",
+  "proof": "evidence consistency/schema/preservation checks; isolated tests and installed observations carry their stated limits",
+  "findings": 22,
+  "counts": {
+    "P0": 1,
+    "P1": 5,
+    "P2": 13,
+    "P3": 3
+  },
+  "states": {
+    "open": 16,
+    "fixed-unverified": 5,
+    "verified": 1
+  },
+  "legacyIds": 58,
+  "legacyMappingGaps": [
+    "R-007",
+    "R-036"
+  ],
+  "totalDrafts": 5,
+  "originalDraftsPreserved": 4,
+  "allFiveRowsUnchanged": true,
+  "sessionPushCsrfHashesUnchanged": true,
+  "journalAndMirrorUnchanged": true,
+  "pendingActions": 0,
+  "pendingMutations": 0,
+  "phoneLockReleased": true,
+  "phoneForwardsEmpty": true,
+  "ownEmulatorStopped": true,
+  "productTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+  "guardedSites": 3,
+  "activationAllowed": false,
+  "badgePushTests": 44,
+  "backgroundPushDeliveryProven": false,
+  "emulatorPageSize": 16384,
+  "emulatorArtifactSha256": "729151fda458b21d9b59e08a3adb8b612961dfdfbdfc2eb28af851282e27b2b8",
+  "emulatorScope": "x86_64 unauthenticated startup; debug validation APK",
+  "boundedTextFiles": 26,
+  "boundedSecretPatternHits": 0,
+  "screenshots": {
+    "emulator16k-online.png": "49c359d3287d6bcfed8a3ef77b41aad120c89c5b9c4f9b45bdacd6a888518e88",
+    "emulator16k-ready.png": "cceae2f5448254771590b589b5283a86efc39c9a70fe24954c3e7e2676569e51"
+  }
+}
