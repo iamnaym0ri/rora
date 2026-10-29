@@ -5,12 +5,13 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 1, with CHILD-SAFETY-L1 (owner-marked urgent) running alongside it.
-- **Current task:** `server-audit-continue`: Phase 1 audit chunk 2 done (L6, D3, the ASVS remainder, uploads, portal controls and the read-only portal pass, D4–D7, D8). `report.md` §6–§8.
+- **Current task:** `server-audit-continue`: Phase 1 audit chunk 3 done (carried-ID reconciliation, privileged-action audit coverage, CI gates, legal-binding check). `report.md` §8.
 - **Last handoffs:**
   - #1058 `server-work` (L1 chunk 1, `5eb1d6a3`);
-  - #1064 `server-audit` (Phase 1 chunk 1, `490ff2e1`);
-  - #1069 `server-source` (L1 complete, `9f0b33fa`, awaiting the iMac `server-review`);
-  - this turn's `server-audit` (exec `server-mvsrix4k-szwlh`), source = the commit that adds this revision of the file.
+  - #1064 `server-audit` (chunk 1, `490ff2e1`);
+  - #1069 `server-source` (L1 complete, `9f0b33fa`, awaiting the iMac review);
+  - #1071 `server-audit` (chunk 2, `2e9831e6`);
+  - this turn's `server-audit` (exec `server-mvssgsxa-abuag`), source = the commit that adds this revision of the file.
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
 - **Branch:** `server/platform-sweep`, from `76f721a6`, which is live `/health` `deployedSha` (28 Oct 22:54Z) and the coordinator's named base. The worktree's previous branch `server/verse-b6-s2-r` is untouched.
 - **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`, and the agent had the key at turn start. The Vercel deploy guard is in place (`git.deploymentEnabled: false` in all three `vercel.json`).
@@ -18,7 +19,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 2. Next step
 
 1. **CHILD-SAFETY-L1:** wait for the iMac `server-review` of the L1 server-source.
-   - On `changes-required`: fix only those findings and publish a new server-source.
+   - On `changes-required`: fix only those findings and publish a new server-source. **Also refresh the 8 legal bindings** (PS-LEGAL-API-044; `checkLegalRelease` must show only the 4 inherited issues) and rename the `code` log field (PS-SAFE-API-043).
    - On pass: `server-continue-after-source`. L1 is the server's complete L1 backend; Phase 1 audit work continues.
    - Assembly must rebuild `priv-portal-dist` (`check_go` at `server-assemble`) and apply migrations 01, 02 and 03 under the owner's grant (`child-safety-l1.md` §7).
 2. **Phase 1, what is left:**
@@ -71,6 +72,18 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-LEGAL-API-041 (10 false requirements) | **P0** |
 | PS-LEGAL-API-042 (served documents differ from the intended ones) | P1 |
 | PS-SAFE-API-043 (L1 log nit) | P3 |
+| PS-LEGAL-API-044 (L1 changed 8 bound files) | P2, next L1 revision |
+| PS-SEC-INFRA-045 (embed debug routes; supersedes R-012) | P2 |
+| PS-SEC-API-046 (session cap; R-026) | P3 |
+| PS-SEC-INFRA-047 (Railway origin; R-011) | P2, UNKNOWN |
+| PS-OPS-INFRA-048 (production env on rora-Server; R-027) | P2, owner |
+| PS-LEGAL-API-049 (DMCA agent; R-019) | P2, UNKNOWN |
+| PS-SEC-API-050 (R-006, R-008, R-028 not re-verified) | P3 |
+| PS-SEC-API-051 (R-001/A01, R-002/A03, A06 repaired) | fixed-unverified |
+| PS-MON-INFRA-052 (R-025 heartbeat live) | verified |
+| PS-OPS-API-053 (A02 essential jobs run) | verified |
+| PS-ADMIN-API-054 (best-effort audit on account and emergency actions) | P2 |
+| PS-SEC-CI-055 (CI gating; GAP 2, GAP 3) | P2 |
 
 - **Pinboard:**
   - PS-U.01, PS-U.02 and PS-U.03 are `implemented`.
@@ -91,6 +104,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Live catalog reads for migrations 01 and 02:** `evidence/catalog/`. The 02 guard is empty on live; `purge_user_mod_records` is not executable by any API role.
 - **Phase 1 chunk 1 reads:** done (`evidence/catalog/d1-purge.mjs`, `a-*.mjs` with results). The redacting secret scan is done: `evidence/secrets/` (scanner and outputs; parking* excluded by pathspec; 2,431 commits walked).
 - **npm audit:** done (`evidence/npm-audit-*.json`).
+- **Chunk 3:** done.
+  - Carried-ID table: `report.md` §8.1.
+  - Evidence: `evidence/catalog/r025-heartbeat.mjs` with results.
+  - The `checkLegalRelease` run shows 12 issues (4 inherited, plus 8 L1 bindings).
 - **Chunk 2:** done.
   - Evidence: passive L6 checks (in the report), `evidence/catalog/portal-*.mjs` with results, `evidence/portal/`.
   - The `release.json` requirement table is in `report.md` §7.

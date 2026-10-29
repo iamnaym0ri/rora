@@ -2,7 +2,7 @@
 
 Role: server (Claude Code, rora-Server). Branch `server/platform-sweep`, base `76f721a63c5261de555501afd6469f12a494b2bb`. That is the live API: `/health` `deployedSha` read at 22:54Z and 23:26Z on 28 Oct, equal to the coordinator's named commit.
 
-The register is `findings.json` (Part 2 §4 format; IDs PS-…-001 to 399). It holds 43 findings: 4 P0, 15 P1, 14 P2, 10 P3. Every finding names its proof label: source, live read-only, local scan, portal (read-only views), or disposable DB.
+The register is `findings.json` (Part 2 §4 format; IDs PS-…-001 to 399). It holds 55 findings: 4 P0, 15 P1, 21 P2, 15 P3. Every finding names its proof label: source, live read-only, local scan, portal (read-only views), or disposable DB.
 
 CHILD-SAFETY-L1 (Part 3) has its own report, `child-safety-l1.md`.
 
@@ -226,8 +226,101 @@ Commit: this revision of the report. The chunk covers:
 
 **Data export:** operator-only export is recorded as an owner-accepted P2 for the launch markets (Part 2 §6 D8); a self-service export is the fix.
 
-## 8. Next chunk
+## 8. Chunk 3: carried IDs, audit coverage, CI gates
 
-1. The portal action pass on SWEEP-SOCIAL test reports, once they exist.
-2. The android cross-check (`crosscheck-android`) when android publishes its findings.
-3. Then `server-findings`: the whole Phase 1 report, with the ledger reversed (it is empty: the server takes no social actions, and any portal closure of a test report will be logged and proven).
+### 8.1 Carried IDs (Part 2 §4: "close each one by its old ID")
+
+The sources:
+- the 11 Sep recon (`mobile-security-recon-2026-09-11/findings.json`, R-001 to R-036);
+- the 12 Sep avoidable-risk audit (`avoidable-risk-repairs-2026-09-12/report.md`, A01 to A10);
+- the 13 Sep protected-data closure (`protected-data-2026-09-13/CLOSURE.md`; its open items are owner actions already carried in D1 and D8);
+- the VERSE-B6S2 carried SR items (`verse-batch6/stage2/final-report-stage2.md` §6);
+- the brief's GAP list and W-6.
+
+| Old ID | Disposition | PS finding |
+|---|---|---|
+| R-001, A01 (invite-only previews) | repaired after the recon (source), not re-proven live | PS-SEC-API-051 fixed-unverified |
+| R-002, A03 (blocks across feeds, chat, DMs) | repaired (`filterContactContent` on every read path) | PS-SEC-API-051 fixed-unverified |
+| A06 (linked identity exposure) | linked accounts default to `self` | PS-SEC-API-051 fixed-unverified |
+| R-003 (deletion/retention not automatic) | jobs run; deletion stops at the copy review | PS-DEL-API-008 |
+| A02 (future-document gate blocked essential jobs) | jobs run in production | PS-OPS-API-053 **verified (live)** |
+| R-004, A08 (backups and restore) | encrypted daily points; off-host and restore unproven | PS-OPS-INFRA-036 |
+| R-006, R-008, R-028 | not re-verified | PS-SEC-API-050 |
+| R-009, A10, GAP 7 (upload validation, EXIF) | every path checked; images re-encoded (EXIF dropped) | PS-SEC-API-033 |
+| R-010 (rate-limit gaps) | one gap left: legacy `POST /upload` | PS-SEC-API-032 |
+| R-011 (Railway origin bypass) | not re-checked; domain UNKNOWN | PS-SEC-INFRA-047 |
+| R-012 (embed worker debug endpoints) | **still open** | PS-SEC-INFRA-045 |
+| R-013 (CI scanner placeholders) | 32 placeholder matches still in the tree; the scan scope gap matters more | PS-SEC-CI-021 |
+| R-014, A05 (policy vs behaviour) | the served documents still differ | PS-LEGAL-API-042 |
+| R-015 (no objectionable-content filter) | L2 in part | PS-SAFE-API-011 |
+| R-017 (Play child-safety standards) | `/child-safety` exists; no guidelines URL | PS-SAFE-WEB-030 |
+| R-019 (DMCA agent) | unverified | PS-LEGAL-API-049 |
+| R-025 (heartbeat stale) | **live again** | PS-MON-INFRA-052 **verified (live)** |
+| R-026 (sessions unbounded) | still open | PS-SEC-API-046 |
+| R-027 (production env copies) | rora-Server holds one too | PS-OPS-INFRA-048 |
+| R-029, A09 (moderation pipelines unexercised) | one real report waiting; the portal action pass is pending | PS-MOD-ADMIN-040 |
+| R-034 ("IP-allowlisted" positive) | regressed: 0 of 3 allowlists set | PS-ADMIN-API-039 |
+| A04 (teens inherit adult defaults) | protective defaults exist; discovery gap | PS-SAFE-API-014 |
+| A07 | logger strips session IDs | PS-SEC-API-035 fixed-unverified |
+| SR-PURGE-COPYREVIEW-01 | carried | PS-DEL-API-008 |
+| SR-MODHIST-GRANT-01 | fixed on the branch (migration 02) | PS-SEC-DB-003 |
+| W-6 | parking files, due at the seal | PS-SEC-REPO-020 |
+| GAP 2, GAP 3 | CI gating and dependency automation | PS-SEC-CI-055 |
+| GAP 4 | RLS on `verse_recipe_instances` | PS-SEC-DB-017 |
+| GAP 5 | CORS dev origins | PS-SEC-API-015 |
+| GAP 6, GAP 10 | session legacy reads; Node versions | PS-SEC-API-023, PS-SEC-INFRA-024 |
+| R-030, R-031, R-032, R-033, R-035 (positives) | no action; the chunk 1 and 2 evidence agrees (auth, Verse boundary, media gateway, no injection sinks, transport hygiene) | — |
+
+**Client and native recon items (android/imac territory, for their own registers and the cross-checks):**
+- R-005 (Overview covers blocked by response headers);
+- R-016 (Sign in with Apple);
+- R-018 (Play deletion web path: `/delete-account` exists);
+- R-020 (installable web layer and links);
+- R-021 (native OAuth with PKCE);
+- R-022 (client-version contract);
+- R-023 (crash reporting);
+- R-024 (accessibility);
+- CP09-IOS-SEARCH-FOCUS-01, CP09-IOS-LIGHT-ACTION-01;
+- the post-R2 CP-UX items.
+
+**Backlog (outside the four workstreams; Part 2 §1):**
+- R-007 (auth read count);
+- R-036 (operator image exceptions until 10 Sep 2027);
+- SR-ADMINCONFIG-FROZEN-ECHO-01;
+- SR-TEST-WALLCOUNT-01. It is still failing: the "M1 … wall host" test is one of the 7 inherited failures at `76f721a6`.
+- SR-ORPHAN-VIS-01;
+- CP06-ATTN-REVIEWONLY-01;
+- G11, G13–G22 (Stage 2 paths proven by source only).
+
+### 8.2 Audit coverage of privileged actions (portal)
+
+A source scan of `privilegeRouter.js` found 76 mutating routes. 59 audit in the handler; 17 audit in their service or database function, or are read-like previews.
+
+- **Fail-closed (required) audit:** restricted content decisions, held-media decisions (an audit ID is returned), contact lookups.
+- **Best-effort audit:** privileged-account management (create, suspend, revoke, reactivate, reset credentials, IP allowlist) and the emergency controls. A failed audit write is logged and the change stands (PS-ADMIN-API-054).
+
+### 8.3 CI gates (GAP 2, GAP 3)
+
+| Workflow job | Runs | Gates |
+|---|---|---|
+| frontend | `npm ci`, build, lint (rora-frontend) | PRs and pushes to main/master |
+| backend-syntax | `check:syntax` | same |
+| protected-data | `test:protected-data` | same |
+| admin-control-plane | privilege phases 1–4, `test:privilege`, command-panel phase 6, portal build | same |
+| public-schema-exposure | schema exposure check | same |
+| secret-scan | scanner self-test, regression DB config, HEAD-tree scan | same |
+
+Nothing runs on the `server/*`, `android/*` or `ios/*` branches that releases are built from. No check ties a deployed SHA to a green run, and there is no dependency automation or CodeQL. The proposal, not implemented, is in PS-SEC-CI-055.
+
+### 8.4 Legal bindings
+
+`checkLegalRelease` on the branch reports the 4 inherited issues plus 8 `source_mismatch`, one for each legally bound file that CHILD-SAFETY-L1 changed (PS-LEGAL-API-044).
+- Runtime is unaffected: only the activation, migration and check scripts verify sources.
+- The bindings are refreshed in the next L1 revision, before assembly.
+
+## 9. Next
+
+1. The portal action pass on SWEEP-SOCIAL test reports, once android or imac file them.
+2. The android cross-check when android publishes its findings.
+3. Then `server-findings`.
+4. **L1:** on the iMac review, the next revision also refreshes the 8 legal bindings (PS-LEGAL-API-044) and renames the log field (PS-SAFE-API-043).

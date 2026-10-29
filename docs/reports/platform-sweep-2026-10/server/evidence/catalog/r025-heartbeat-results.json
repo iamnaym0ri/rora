@@ -1,0 +1,19 @@
+{
+  "startedAt": "2026-10-29T00:16:37.124Z",
+  "readOnly": "on",
+  "result": {
+    "ticks": {
+      "label": "platform_heartbeats freshness",
+      "ok": true,
+      "rows": [
+        {
+          "last_hour": 11,
+          "newest": "2026-10-29T00:10:00.000Z",
+          "newest_age_s": 397,
+          "writers": 199
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}
