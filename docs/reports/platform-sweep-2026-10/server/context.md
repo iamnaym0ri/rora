@@ -5,9 +5,12 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix` (exec `server-mvtu1hus-g5umx`, fix-plan #1146).
-  - **Round 1:** this turn republished the reviewed L1 source `656d99b1` unchanged as `server-source`, so the iMac carries #1103 and the coordinator approves release 1 (L1 only, base client `ccee4b3f`).
-  - **Round 2:** started on `server/platform-sweep`. **008 is done** (fixed-unverified: source, fixture and disposable-DB). See `phase3-round2.md` §1. It is not yet published in a `server-source`: it goes out with the next coherent set.
+- **Current task:** `server-contract-request` (exec `server-mvtuvjhh-45mzn`) for android #1156 (`5a839678`), folded into ONE Round 2 P0 `server-source` (coordinator).
+  - **Contents:** 008 (`5b22ec0c`) + 011 gate + 012 TAKE IT DOWN + android's 7 client binding refreshes. Commits: `569ac3d4` and the follow-up test fixes.
+  - **Report:** `phase3-round2.md` §1-4. **Contracts:** `contracts/text-screening-fixtures.json` and `takedown-fixtures.json`.
+  - **The iMac reviews it next; android integrates.**
+  - **Round 1:** #1151 republished `656d99b1` (L1).
+  - **ios-review:** #1157, changes-required on 701 (SearchHistory and ProductPersonalization); the iMac is addressing it.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
 - **ios-review of #1150 `107c8d60` (exec `server-mvtugvm0-cz4qk` a2): changes-required, narrow, on PS-PRIV-IOS-701.**
@@ -33,11 +36,11 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - push, then publish `release-source`.
 
    **The L1 dist is built from `656d99b1`'s portal source, NOT from the Round 2 portal** (the Round 2 screen ships in release 2).
-2. **Round 2, continue (P0 first):**
-   - **011, the text filter:** screen DMs, comments, Verse chat and bios before delivery; refuse slurs and threats, hold borderline text; the identity hook fails closed; term lists in EN/ES/FR/DE/JA/KO/zh-Hant (whole-word, or whole-term for JA/ZH); an operator term file; the canary term; the client message is android's.
-   - **012, TAKE IT DOWN:** a table, the 48-hour clock, the portal view, a phone alert to `rora-contact@`, copy removal by media hash, a record. Android builds the public form.
-   - **Then:** 002; B1/010; §4 (031, 902, 014, 903, 901 with a configurable list, 904 only if in force); G-0/047 and 905; 057; the grant migration for 004/016/017; 015, 025, 032, 045, 054, 022, 023, 056; 026 and 027; 034; 036; 048; 055/021 with `rel.mjs` (O-3); 717 (server half); one log correlation for 707.
-3. **Publish:** `server-source` at a coherent reviewable set (008 plus 011 plus 012 is the natural first one). Each set costs an iMac review: few, large ones.
+2. **Round 2, continue.** Next `server-source` after the iMac's review of this set:
+   - **011 remainder:** the curated multilingual term list with tiers (choose an open-source list, check its licence, map the tiers; real slurs only in fixtures and term files); the hold path (`202 content_held`) per surface; the Verse persona bio via `/verses/settings`; the identity hook fails closed.
+   - **012 remainder:** copy removal by media hash from the portal decision; a scheduled re-send of a failed alert.
+   - **Then:** 002; B1/010; §4 (031, with the contract the iMac and android asked for in #1150; 902, 014, 903 with the timezone contract, 901 with a configurable list, 904 only if in force); G-0/047 and 905; 057; the grant migration for 004/016/017; 015, 025, 032, 045, 054, 022, 023, 056; 026 and 027; 034; 036; 048; 055/021 with `rel.mjs` (O-3); the 717 server half; one log correlation for 707.
+3. **Release 2 needs:** migrations 05 and 06 (entries in `phase3-round2.md` §1.4 and §4.3), the `priv-portal-dist` rebuild (two new screens), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -52,7 +55,8 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-SAFE-INFRA-007 (Shield limits, test input) | UNKNOWN, owner supplies |
 | PS-DEL-API-008 (deletion stalls; supersedes SR-PURGE-COPYREVIEW-01) | **P0**, fixed-unverified on source (Round 2: migration 05, root-only portal review; `phase3-round2.md` §1) |
 | PS-DEL-API-009 (`/health` account_deletion flapping) | P3 |
-| PS-SAFE-API-010 to 014 (D2 L1, L2, L3, L4, L7) | L2 (011), L3 and L4 are **P0**; 010 P1 (moderator view) |
+| PS-SAFE-API-011 and 012 | fixed-unverified on source (Round 2; `phase3-round2.md` §3-4; remainders listed there) |
+| PS-SAFE-API-010, 013, 014 (D2 L1, L4, L7) | L2 (011), L3 and L4 are **P0**; 010 P1 (moderator view) |
 | PS-SEC-API-015 (CORS dev origins, GAP 5) | P2 |
 | PS-SEC-DB-016 (anon membership oracle) | P2, UNKNOWN exposure |
 | PS-SEC-DB-017 (grant recount; closes GAP 4) | P2 |
@@ -121,6 +125,12 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **011/012 (29 Oct):** done.
+  - Tests: `tests/textScreeningGate.test.mjs` 40/40 (negative control: 29 failures on the unwired tree); `tests/takedownRequests.test.mjs` 10/10; `node tests/takedownRequests.pgproof.mjs` 7/7.
+  - Live prerequisites: `evidence/catalog/d2-takedown-prereq.mjs` (service_role BYPASSRLS; names free).
+  - `mainBatch4MainMessageAttachments.test.mjs` evals the production route lines, so it now injects `screenTextBeforeWrite`. Any new name added to a route line it evals must be injected there too.
+  - The combined-tree legal check (this branch plus android's 7 files) shows only the 4 inherited issues.
 
 - **008 (29 Oct, Round 2):** done.
   - Live captures: `evidence/catalog/d1-review-defs.mjs`, `d1-review-controls.mjs` and `d1-review-cost.mjs`, with results.

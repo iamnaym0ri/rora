@@ -116,3 +116,150 @@ No new table, so the D-066 table read does not apply. The runtime identity's EXE
 - **The standing policy states UNVERIFIED facts** (backup retention and the restore control, PS-OPS-INFRA-036; processor retention, O-6 and O-11). Signing `copies_cleared` over them is the owner's attestation.
 - **The portal screen is source and parse-checked only.** It is not built or rendered here (the build is the assembly's), and there is no browser proof yet.
 - **Apple revocation** (`revokeAppleForCleanup`) runs during the purge for an account with an Apple token. Requests 3 and 4 predate Sign in with Apple. 703 covers it.
+
+## 2. android's binding request (#1156, `5a839678`)
+
+The 7 entries in `binding-request.json` are refreshed in `shared/legal/release.json`, and nothing else:
+- `Auth.jsx`, `main.jsx`;
+- `pages/legal/InfoPageFrame.jsx`, `InfoRouteHost.jsx`, `LegalDocument.jsx`, `infoNavigation.js`;
+- `vite.config.js`.
+
+Before writing, each `previousSha256` was checked against the current entry and each `requiredSha256` against the blob at `5a839678`; all 14 match. `activationAllowed=false`.
+
+The 4 bound server files this set changes are refreshed too: `privilegePolicyGate.js`, `privilegeRouter.js`, `mainController.js`, `verseController.js`.
+
+**Check.** `node scripts/checkLegalRelease.mjs`:
+- on this branch alone it lists the 4 inherited issues plus the 7 client files. This branch still holds the base client blobs, and android's checkpoint isn't merged here (single writer);
+- on a combined tree (`git archive 569ac3d4` with the 7 files from `5a839678`) it lists **only the 4 inherited issues**.
+
+## 3. PS-SAFE-API-011: text screening before delivery (P0; supersedes R-015)
+
+**State: fixed-unverified (source + fixture) for the refuse tier on every person-to-person surface.** The hold tier and the curated term lists are still to come (§3.4).
+
+### 3.1 What was built
+
+- **Engine:** `moderationArch/textSafety/textScreening.js`.
+  - Tiers: `refuse` (slurs and threats) beats `hold` (borderline).
+  - Matching: **whole words** for languages written with spaces. A term never matches inside a longer word; this is Unicode-aware, so it covers accents, Hangul and Cyrillic. **Whole-term** matching applies when the term is Japanese or Chinese (Han, Hiragana, Katakana), which have no word boundaries.
+  - Normalisation: NFKC, case folding, zero-width removal and whitespace collapsing, so full-width or split spellings still match.
+  - Term ids only are reported, never the text.
+  - Terms: `moderationArch/textSafety/terms/operator.json` (`operator-2026-10-29.1`) holds the **canary** `zqxv-canary-refuse` (refuse tier) and no real term.
+- **Gate:** `middlewares/textScreeningGate.js` `screenTextBeforeWrite(surface, fields)`, mounted after validation and **before the handler**. A refused text is never stored, delivered, pushed or indexed.
+  - **Fails closed:** a term list that can't be loaded or used answers 503, and nothing is written.
+  - The refusal log line carries the surface, term ids and list versions, never the text (tested).
+
+### 3.2 Contract for the client (fixtures: `contracts/text-screening-fixtures.json`, drift-tested against the real gate)
+
+| Outcome | Status | Body | Client |
+|---|---|---|---|
+| refused | 422 | `{ok:false, code:"content_refused", surface, error:"This message can't be sent", guidelinesPath:"/community-guidelines"}` | Show the decided copy with the guidelines link and keep the draft. Nothing was stored; don't retry automatically. |
+| unavailable | 503 | `{ok:false, code:"text_screening_unavailable", surface, error:"This can't be sent right now. Try again."}` | Nothing was stored. Keep the draft; the person may retry (same operation id where the surface has one). |
+| held | 202 | `{ok:true, code:"content_held", surface, held:true}` | **Reserved.** This source never emits it. Until the hold path ships, a hold-tier term is refused, which is stricter. |
+| allowed | unchanged | The surface's existing success response | — |
+
+**Surfaces (`surface` values):**
+- `main_dm`, `verse_dm`, `verse_chat`;
+- `main_comment`, `verse_comment`, `verse_card_comment`, `reader_comment`, `showcase_comment`;
+- `main_profile`, `verse_profile`.
+
+### 3.3 Where it runs (inventory test: every route below carries the gate with that surface and field, before its handler)
+
+| Router | Routes (field) |
+|---|---|
+| `roraArch/mainController.js` | `POST /messages/send`, `/messages/send-staged` (`text`); `POST /messages/forward`, `PATCH /messages/:id` (`body`); `POST /messages/look-into/send` (`text`); `POST /messages/verse-reply` (`content`); 3 comment creates and 3 comment edits (`text`); 4 Verse card comment create and edit routes (`body`); `POST /updateProfile` (`bio`) |
+| `verseArch/verseController.js` | `POST /dm/message`, `PATCH /dm/messages/:id`, `POST /chat/send`, `PATCH /chat/messages/:id` (`content`); `POST /posts/:id/comments`, `PATCH …/comments/:id` (`text`) |
+| `verseArch/recipes/readerRoutes.js` | discussion create and edit (`text`); `PATCH /:id/reader/profiles/me` (`displayName`, `bio`, `links` labels and URLs) |
+| `verseArch/recipes/showcaseRoutes.js` | discussion create and edit (`text`) |
+| `verseArch/channelHub/send/reliableSendRoutes.js` | reliable send (`body`) |
+
+### 3.4 Still to come (next server-source)
+
+- **Term lists.** The owner decided on a maintained open-source list with severity tiers covering EN, ES, FR, DE, JA, KO and zh-Hant, plus the operator file. The list still has to be chosen, with its licence and tier mapping, and imported. Real slurs go only into fixtures and term files, never into production traffic.
+- **The hold path** (`202 content_held`) per surface: save, hide pending review, queue, then release or refuse.
+- **The Verse persona bio** written through `/verses/settings` (profile fields inside a settings patch), and making the Verse identity hook fail closed on error.
+- **The Main post and Showcase work text** keep their existing synchronous publication gate (they are held) and are unchanged here.
+
+### 3.5 Proof
+
+- **Fixture:** `npx vitest run tests/textScreeningGate.test.mjs`, **40/40**. It covers matching, normalisation, the canary, the fail-closed 503, no text in logs, fixture drift and the 29-route inventory over the real routers.
+- **Negative control:** the same test on the pre-set tree (`53088ea5` plus only the engine and gate files) has **29 failures**, every inventory row, while the 11 engine and gate checks pass.
+
+## 4. PS-SAFE-API-012: TAKE IT DOWN notices (P0; D2-L3)
+
+**State: fixed-unverified (source + fixture + disposable-DB) for intake, the clock, the alert and the portal record.** Copy removal by media hash is still to come (§4.4).
+
+### 4.1 What was built
+
+- **Migration 06** `PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql` adds the `takedown_requests` table.
+  - **The database fixes the clock.** A trigger sets `received_at` and `due_at = received_at + 48 hours` at INSERT from its own time, whatever the caller sends. The notice's identity, payload and clock can never change afterwards (`takedown_request_record_immutable`); only the review fields move.
+  - **Bounds** are NULL-safe, including a wrong JSON type for the locations.
+  - **Uniqueness:** one notice per `client_request_id` and per `reference`.
+  - **Grants:** RLS is on with no policy, the live pattern (live: `service_role` BYPASSRLS, `anon` and `authenticated` not, read 29 Oct). `service_role` has SELECT, INSERT and UPDATE and **no DELETE**: the notice is the legal record. `anon` and `authenticated` have nothing.
+  - **No account is involved:** no foreign key to `rora`, so the purge manifest is unaffected.
+- **Public routes** in `mainController.js`, no account needed:
+  - `POST /rora/main/legal/takedown-requests` (strict schema with a honeypot, 5 per hour per address);
+  - `POST …/lookup` (60 per hour);
+  - `GET …/:reference` (status and dates only, 60 per hour).
+
+  CSRF is **unchanged**: the double-submit applies as for every `/rora/main` write, and the form fetches `GET /rora/main/csrf` first. `server.js` isn't touched.
+- **Service** `roraArch/services/takedownRequestService.js`:
+  - receipts are idempotent on `clientRequestId` plus a canonical sha256 of the payload; a concurrent insert race is answered with the winner's receipt;
+  - references are `TD-` plus 10 characters with no I, O, 0 or 1;
+  - **the alert** goes to `RORA_TAKEDOWN_ALERT_EMAIL`, falling back to `RORA_MEDIA_ALERT_EMAIL` (both `rora-contact@rorasocial.com`). It holds the reference and the deadline only, never the requester, locations or description (tested). A failed alert never loses the notice: it is recorded, `alerted_at` stays empty and the portal shows "Alerted: no".
+- **Portal:**
+  - capabilities `view_takedown_requests` and `decide_takedown_request` (admin and up);
+  - routes `GET /takedown-requests` (open notices by deadline, with remaining time and overdue flag; no contact data in the list), `GET /takedown-requests/:ref` (detail, audited **before** it is returned) and `POST /takedown-requests/:ref/decision` (`in_review`, `removed`, `not_found` or `invalid`; audited **before** the change; a closing decision needs a note; a closed notice stays closed);
+  - the screen `TakedownRequestsScreen.jsx` in the Moderation workspace; allowlist entries for those 3 shapes only.
+
+### 4.2 Contract for the client (fixtures: `contracts/takedown-fixtures.json`, drift-tested)
+
+**Fields:**
+- `clientRequestId`: a uuid the client makes **before** the first submit;
+- `requesterRole`: `depicted_person` or `authorized_representative`;
+- `signatureName`: 2–200 characters;
+- `contactEmail`, plus an optional `contactPhone`;
+- `contentLocations`: 1–20 entries, each up to 2048 characters;
+- `description`: 1–4000 characters;
+- `goodFaithStatementVersion = takedown-good-faith-2026-10-29.1`;
+- `goodFaithConfirmed: true`;
+- `website`: the honeypot, always empty.
+
+**Responses:**
+- 201 receipt `{reference, status, receivedAt, dueAt, replayed:false}`;
+- 200 the same receipt (`replayed:true`) for an identical resend;
+- 409 `takedown_request_conflict` for the same id with a different notice;
+- 400 `validation_error`;
+- 429 `takedown_rate_limited`;
+- 503 `takedown_unavailable`.
+
+**Ambiguous submit** (timeout or network error):
+1. Never treat it as a refusal, and never mint a new id.
+2. `POST …/lookup {clientRequestId}`: **200** means received (show the receipt); **404** means not received (resend the **same** body and id).
+
+### 4.3 Release-proposal entry: migration 06
+
+| Item | Value |
+|---|---|
+| File | `PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql`, sha256 `d7babf811f4c4d648bf5c508b6031570eeac9b7fc43b485837c3fd5b77d2d39f` |
+| Rollback | `…06_takedown_requests.rollback.sql`, sha256 `de4fa0d15dfa9e0a1489174c0fd56e06af695a84dcd11181ce22a6b27eba8b87`. **It refuses while any notice exists** (keep the records; roll back code only). On an empty table it drops the table and the trigger function. |
+| Sensitivity | A new table holding requester personal data (names, contact, locations). It is not one of the sensitive classes: no existing table, RLS or grant changes. The table is new, so the D-066 runtime read applies. |
+| Prerequisite reads | Read 29 Oct (`evidence/catalog/d2-takedown-prereq.mjs`): the names are free (table absent, function count 0), `service_role` BYPASSRLS, and the comparable `legal_admin_tasks` has RLS on with 0 policies. Re-check the names at the grant. |
+| Runtime verification | After applying: the catalog has the table, its RLS, its trigger and `service_role` SELECT, INSERT and UPDATE with no DELETE. **D-066:** a read through the backend's runtime identity, i.e. `GET /takedown-requests` in the portal (`service_role`), returns an empty list. No test notice is filed in production; the phone and web proof uses the client form only under the owner's word. |
+| Environment | `RORA_TAKEDOWN_ALERT_EMAIL` (optional). Without it the alert uses `RORA_MEDIA_ALERT_EMAIL`, which release 1 sets. Owner fact: `rora-contact@rorasocial.com`. |
+| Portal dist | The screen needs the `priv-portal-dist` rebuild from this source. |
+
+### 4.4 Still to come (next server-source)
+
+- **Copy removal by media hash.** From the portal decision: remove the named Rora item through the existing moderation removal, find identical copies by the stored media sha256, remove them too, and record the removed subjects on the notice.
+- **Re-sending a failed alert** from a scheduled sweep: today only the portal shows "not alerted".
+
+### 4.5 Proof
+
+| Label | Command | Result |
+|---|---|---|
+| fixture | `npx vitest run tests/takedownRequests.test.mjs` (real routes, benign data) | **10/10** |
+| disposable-DB | `node tests/takedownRequests.pgproof.mjs` (docker `postgres:17`, roles mirroring the live attributes) | **7/7** (`evidence/d2/takedown-requests-pgproof.json`): the clock fixed against a forged time; immutability across 7 columns; 15 NULL, empty and wrong-type bounds; uniqueness; the D-066 read with no DELETE; nothing for anon and authenticated; rollback refusal and drop |
+
+**Whole suite after this set:** 3033/3040, the same 7 inherited failures. `mainBatch4MainMessageAttachments.test.mjs` evals the production `send-staged` line, so it now injects the real gate; the inventory preloads its routers outside test timeouts.
+
+**First proof run, a real catch:** RLS with no policy blocks a role without BYPASSRLS. That made me read the live role attributes and mirror them, instead of assuming them.

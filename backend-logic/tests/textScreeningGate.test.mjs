@@ -153,9 +153,13 @@ const INVENTORY = [
   ["verseArch/recipes/showcaseRoutes.js", "patch", "/:id/showcase/works/:workId/discussion/:commentId", "showcase_comment", ["text"]],
 ];
 
+// Imported once, outside any test timeout: the main router is large.
+const ROUTERS = Object.fromEntries(await Promise.all([...new Set(INVENTORY.map((row) => row[0]))]
+  .map(async (file) => [file, (await import(`../${file}`)).default])));
+
 describe("inventory: every person-to-person writing route carries the gate", () => {
   test.each(INVENTORY)("%s %s %s", async (file, method, path, surface, fields) => {
-    const { default: router } = await import(`../${file}`);
+    const router = ROUTERS[file];
     const layer = router.stack.find((l) => l.route?.path === path && l.route.methods[method]);
     expect(layer, `${method} ${path} not found`).toBeTruthy();
     const handlers = layer.route.stack.map((s) => s.handle);

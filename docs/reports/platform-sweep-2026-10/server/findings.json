@@ -214,15 +214,25 @@
       "REFUSED before persistence (source @ 76f721a6): Verse identity text. moderateVerseIdentityField (moderationHooks.js:329-378) sets blocked when the decision is not clean (:369-374), so a flagged hit is refused; callers refuse before saving: Verse config fields (verseService.js:5698-5718, route :18836-18869), Reader notes (readerRuntimeService.js:934-949), setup-generated names (translationRoutes.js:487-501). Residual: an engine error inside that hook returns blocked:false (:376-379), so this path fails open on error",
       "PUBLISHED, flagged only (source @ 76f721a6): DMs (moderateMainDm, moderateVerseDm), comments (moderateComment, moderateSharedContent), Verse chat (moderateVerseChatMessage) and profile bios, which are moderated after the save (identityService.js:553 moderateUserProfile, verseModel.js:655 moderateVerseProfile). decisionService.evaluate scores a string entry 0.7 (decisionService.js:316), below quarantine 0.9, so flagged + visible (:84-93); readFilter.js:167-173 hides only removed/quarantined/pending_review/soft_hidden",
       "fixture (evidence/d2/text-filter-boundary.test.mjs and identity-hook-boundary.test.mjs, 6/6, receipt evidence/d2/d2-fixtures.tap; baseline policy shape, real decision code, no database): the same benign baseline phrase is HELD by the publication gate, REFUSED (blocked:true) by the Verse identity hook, and left flagged + VISIBLE by the decision and by the post-save profile hook",
-      "The term set has no slurs (policyBaseline.js: operator terms file RORA_MODERATION_TERMS_FILE; live value UNKNOWN, names only), so 'slurs blocked' (brief L2) is not met on any surface"
+      "The term set has no slurs (policyBaseline.js: operator terms file RORA_MODERATION_TERMS_FILE; live value UNKNOWN, names only), so 'slurs blocked' (brief L2) is not met on any surface",
+      "Phase 3 Round 2 (29 Oct): pre-delivery text gate (middlewares/textScreeningGate.js, moderationArch/textSafety/textScreening.js) on 29 person-to-person write routes; 422 content_refused / 503 text_screening_unavailable (fail closed); whole-word and CJK whole-term matching; canary zqxv-canary-refuse in the operator term file; fixture tests/textScreeningGate.test.mjs 40/40 incl. route inventory; negative control on the unwired tree: 29 inventory failures; contracts/text-screening-fixtures.json"
     ],
     "proof": "live (read-only counts) + source + fixture",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-015"
     ],
     "proposed_fix": "Phase 3: screen text before delivery on DMs, comments, Verse chat and profile bios (the gate's text step, or the identity hook's not-clean = refuse rule before the write), make the identity hook fail closed on error, and add the severity rules (slurs/threats block, borderline hold) and an operator term set. P0 under the brief (Part 2 §6 D2-L2, Apple 1.2): the required filter does not stop publication on the main person-to-person text surfaces. R-015 is superseded by this state.",
-    "owner_decision_needed": false
+    "owner_decision_needed": false,
+    "phase3": {
+      "proof": "source + fixture",
+      "remaining": [
+        "curated multilingual term list (EN/ES/FR/DE/JA/KO/zh-Hant) with tiers",
+        "hold path 202 content_held per surface",
+        "Verse persona bio via /verses/settings; identity hook fail-closed",
+        "live canary proof after release"
+      ]
+    }
   },
   {
     "id": "PS-SAFE-API-012",
@@ -232,13 +242,23 @@
     "criterion": "TAKE IT DOWN Act (in force 19 May 2026); PLATFORM-SWEEP Part 2 §6 D2-L3",
     "severity": "P0",
     "evidence": [
-      "backend-logic @ 76f721a6: no route, table or worker for intimate-imagery takedown requests (source search 'take it down|ncii|intimate imag|non-consensual': only moderation reason text)"
+      "backend-logic @ 76f721a6: no route, table or worker for intimate-imagery takedown requests (source search 'take it down|ncii|intimate imag|non-consensual': only moderation reason text)",
+      "Phase 3 Round 2 (29 Oct): migration 06 takedown_requests (database-fixed 48h clock, immutable notice, NULL-safe bounds, no DELETE); public submit/lookup/status without an account (CSRF unchanged, per-address limits, idempotent on clientRequestId); owner alert without requester data; portal list/detail/decision (admin, audited first); fixture tests/takedownRequests.test.mjs 10/10; disposable-DB tests/takedownRequests.pgproof.mjs 7/7; contracts/takedown-fixtures.json"
     ],
     "proof": "source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Phase 3 build item (server: request table, 48h clock, hash-based copy removal, portal view; android: the public form)",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "proof": "source + fixture + disposable-DB",
+      "remaining": [
+        "copy removal by media hash from the portal decision",
+        "scheduled re-send of a failed alert",
+        "android public form",
+        "release: migration 06 + portal dist + D-066 live read"
+      ]
+    }
   },
   {
     "id": "PS-SAFE-API-013",
