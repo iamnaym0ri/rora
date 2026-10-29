@@ -2,30 +2,38 @@
 
 ## 1. RESUME HERE
 
-Phase 1 OPEN. Current task **imac-audit-continue**, execution
-**imac-mvsy3dwi-r85qs.a4**, recovering interrupted a3. Publish **ios-audit**,
-not ios-findings: the renewed on-device XCTest prerequisite prevented cleanup.
-Read cleanup-automation-checkpoint.md and evidence/cleanup-a4/verification.json.
-No native tap, typing, unsend or draft-discard attempt occurred in a3 or a4.
-Both attempts freshly read account28 and all152 installed assets; all7 preservation
-fields are exact against a2 final. WDA/8100/9100 stopped and lock free.
-Last native capture shows the XCTest Enable UI Automation passcode prompt;
-Inspector's /main/feed underneath is not foreground proof. Never enter a passcode.
+Phase 1 OPEN. Current task **imac-crosscheck-server**, execution
+**imac-mvt0o35u-wwowd**. Delta re-check of server#1131 at exact
+**144e9fe3e376e7a6164297aee0cd55a27b37173a** is complete:
+**changes-required**, one narrow correction to011's Verse identity description.
+Read crosscheck-server-144e9fe3.md and evidence/server-crosscheck-144e9fe3.
+All other #1127 requests accepted; four hashes,60 records/totals, two new
+read-only receipts verified.15/15 isolated boundary tests pass, including the
+counterexample: the identity hook blocks a flagged/visible decision before save.
+011 remains P0 for other text paths. Server ledger and prior L1 passes carry.
+PS-1.15 in_progress; server->android#1124 passed. This handoff's sequence is
+assigned on publication; context is at its report commit.
 
-Last published audit handoff **#1125**, commit
-**c05b4fc2aaa312bd038288c846290cfadcf8aa61**. Validated audit#1111 remains
-184ad5f773b825c0ded8a509d139bec61e13de48. a3 had no handoff/commit; recovered
-its evidence here. Starting/fetched head was d17bf8a23656ae7d710a9245898db133cca3b227.
-This handoff's sequence is assigned on publication; context is at that commit.
+Last published audit handoff **#1132**, commit
+**adf593594b56fe3bc520a3b76041a1d8304462c4**. Read
+cleanup-automation-checkpoint.md and evidence/cleanup-a4/verification.json.
+No phone interaction occurred in this review. a3/a4 had zero native inputs;
+both reached the on-device XCTest Enable UI Automation passcode prompt.
+Account28 and152 assets matched; all7 preservation fields exact against a2.
+WDA/8100/9100 stopped and lock free. Inspector /main/feed underneath the OS
+prompt is not native foreground proof. Never enter a passcode.
 
-Crosscheck-server **#1127**, report commit **d17bf8a23656ae7d710a9245898db133cca3b227**,
-requires changes on exact server findings939c6f37bb9becf993fd24c44153d551ec653ddb.
-Read crosscheck-server-939c6f37.md. All59 records read;5 hashes/18 read-only
-receipts verified. Three server report revisions: coverage dispositions, D2
-filter evidence/severity, D8 comparison/export row. Server ledger passes and
-unchanged L1 source passes carry. PS-1.15 in_progress; server->android#1124 passed.
+Prior crosscheck **#1127**, report commit
+**d17bf8a23656ae7d710a9245898db133cca3b227**, covered the whole59-record set at
+939c6f37. Its ledger/unchanged passes carry; do not repeat that whole-set audit.
 
 ## 2. Next step
+
+Server: correct011 and affected report summaries, separating pre-persistence
+Verse identity checks from post-persistence profile bios/DMs/comments/chat.
+Keep P0 and the supported gaps. Next cross-check is only that delta; no product
+fix or new social action is requested. Own audit cleanup remains a separate
+task with the physical prerequisite below, unchanged by this review.
 
 **Cleanup fence already CLEARED by coordinator. Do not ask for it again or
 require a server read first.** The remaining prerequisite is physical:
@@ -46,8 +54,8 @@ After that step, fresh preservation/gate and only the remaining cleanup:
 
 Both neutral reports are closed/restored. Never report336 or send337 again.
 Last337 presence proof remains a2 GET200/native reopen03:24:07.932Z. There is no
-new thread/read outcome in a3/a4. Cross-check re-review awaits revised
-server-findings and is a separate delta-only task; do not redo all59 records.
+new thread/read outcome in a3/a4. Cross-check re-review awaits the one revised
+server finding/report description; do not redo all60 records.
 
 ## 3. Open items and IDs
 
@@ -125,4 +133,5 @@ seal. Branch ios/platform-sweep; base1023f9a1f3dbc62a0d32963a267a15183f731a7f.
 Three Vercel guards and five inherited untracked entries preserved. Only iMac
 reports/evidence changed; no product, parking contents, secrets, main push,
 deploy/environment change or production SQL. MAIN UI TOUCHED:none.
-Skills: rora-iphone and README. Context file at the current handoff commit.
+Skills this review: none. Prior phone work used rora-iphone and README.
+Context file at the current handoff commit.

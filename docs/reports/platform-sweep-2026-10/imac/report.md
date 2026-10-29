@@ -106,3 +106,16 @@ Publish ios-audit progress under the newer owner-step rule, with the physical
 prerequisite for the coordinator to hold; no admin retry command. The cleanup
 clearance persists.18-record register unchanged;717/718open,715not-a-defect.
 PS-1.13in_progress. Skills:rora-iphone/README. MAIN UI TOUCHED:none.
+
+## Server findings delta cross-check — 144e9fe3
+
+**changes-required**, narrowed to one description in PS-SAFE-API-011:
+the Verse identity hook blocks flagged results before saving. The P0 remains
+supported for other text surfaces. [Delta review](crosscheck-server-144e9fe3.md)
+accepts the other coverage, severity and D8 revisions from #1127. Server ledger
+acceptance and unchanged L1 source passes carry.
+
+Four dispatched hashes match;60 findings and totals reconcile; the two new
+saved production receipts are read-only.15/15 isolated boundary checks pass,
+including the identity-hook counterexample. No phone/production action or
+product edit. PS-1.15 remains in_progress. Skills:none. MAIN UI TOUCHED:none.
