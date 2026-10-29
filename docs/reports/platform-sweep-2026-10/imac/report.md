@@ -214,3 +214,22 @@ evidence/l1-carry-r2/verification-1176.json; report:
 server-review-656d99b1-r2-carry.md (last section). Newer Round2 work is not
 included. Native#1160 review-pass#1167 recorded as context; states unchanged.
 No product, phone, ledger or production changes.
+
+
+## Phase 3 Round 2 server review — 65d3093d
+
+Changes required on exact65d3093d641aa268ab91f2d24ea5395cd7b51c93 (#1201),
+delta from bd51af75/#1194 including24dd6cee/15057990. The prior011/010/002
+corrections and pinned Play wire mapping pass their bounded review. Four
+new requests under031/903: preserve age/consent protections across reports,
+retain Play revocation correlation across errors/devices, protect sign-up
+when a known minor signal fails to store, and stop trusting stale zones after
+refresh failure. Source/fixture evidence only; canonical031/903 remain open.
+
+158 candidate checks and16 disposable PostgreSQL18.4 checks pass.11 reviewer
+checks reproduce unsafe behavior, including one already-disclosed restriction
+enforcement gap.8changed legal bindings and3deploy guards verified; legal
+activation remains false. No phone, production or product changes. L1pass#1181
+and Release1 proposal remain independent. Full review:
+[server-review-65d3093d.md](server-review-65d3093d.md), evidence beside it;
+context.md at the publication commit. Skills:none. MAIN UI TOUCHED:none.

@@ -3,68 +3,65 @@
 ## 1. RESUME HERE
 
 **Phase 3, revision 2.** Task `imac-review-server`, execution
-`imac-mvtxmmpn-e67dj`. Completed the exact-source delta review of server
-**bd51af75259bda440e1f469b8e3637b13f1587bf** (#1189/message
-`adc1d018-e039-4916-8fda-646488f87277`) against fa6070fd / #1168.
-**Owed verdict: changes-required/server-review**, bound to bd51af75.
-On retry, check whether this handoff was published; if only publication is
-owed, publish it and stop. Read **server-review-bd51af75.md** and
-**evidence/server-review-bd51af75/verification-results.json**.
+`imac-mvtyx8bg-7oxba`. Completed the exact-source delta review of server
+**65d3093d641aa268ab91f2d24ea5395cd7b51c93** (#1201/message
+`5eeb9d63-a39e-4a2d-b6a0-d16da7fdd79a`) against bd51af75 / #1194,
+including 24dd6cee / 15057990. **Owed verdict: changes-required/server-review**,
+bound to65d3093d. On retry, check whether the handoff was published; if only
+publication is owed, publish it and stop. Read **server-review-65d3093d.md**
+and **evidence/server-review-65d3093d/verification-results.json**.
 
-Last published own handoff at turn start: **#1181**, review-pass on exact
-656d99b1 (L1 identity carry), docs commit
-**7c17734462192be1e6c781cb0b9b0369cfec993e**. That pass remains valid.
-Release1 proposal #1188 is R662e3cf2, server-only; nothing here deploys it.
+Last published own handoff at turn start: **#1194**, changes-required on exact
+bd51af75259bda440e1f469b8e3637b13f1587bf; docs/context commit
+**24642749c30ab0fa6ebc1b85b7a2a6f055684e00**. Its four requests were addressed:
+011 path/canonical profile screening,010 final serving checks/reveal scope,
+002 recovery progression/dispatch,031 pinned Play mapping and wire fields.
+Accepted subsets carry, including008/012 and the L1 pass#1181 on656d99b1.
+Release1 proposal#1188 R662e3cf2 is independent; no deployment here.
 
-Current findings to server, by canonical ID (no duplicate own register rows):
-- **011/R-015 stays open P0:** profile..bio passes the new gate but normalizes
-  to profile.bio in the writer; the canonical Channel Hub profile/me save
-  accepts the canary unscreened. Preserve revision and retained receipt rules.
-- **010 proposed open P1:** blur response skips final authority recheck;
-  original response recheck misses a newly required blur/root reveal. Also
-  reset portal reveal state on subject/admission/revision navigation (source).
-- **002 proposed open P2:** repeated bounded ticks starve later missing jobs;
-  a requeue failure prevents the existing-job worker dispatch.
-- **031 stays open P1:** wire contract lacks Play installId correlation; pin
-  SDK and status mapping (current official 0.0.4 docs, old verified/supervised
-  guidance is unversioned). This is a contract correction before integration.
-- **903 stays open:** policy fixtures pass; implementation and coordinator
-  statutory-window confirmation remain.
+Four current correction requests, all under existing canonical P1 IDs:
+- **031 A, open:** ordinary unavailable/declined/error reports erase known
+  minor status; routine reports clear revoked consent; an older adult report
+  replaces newer minor status. Retain protective state until resolved.
+- **031 B, open:** latest-per-platform installId loses Play correlation after
+  an error or another active device's report. Preserve necessary associations
+  for revocation, with purpose and lifetime limits.
+- **031 C, open:** both completion handlers return authenticated201 when a
+  known16-17 signal fails to store against an adult birthday. Preserve the
+  new account but make protective state durable before unrestricted success.
+- **903 D, open:** zone update failure leaves the previous valid zone trusted;
+  malformed schema values are dropped and skip storage. Fix refresh/freshness.
 
-Accepted #1168 corrections: forwarding source text, staged Look Into gate,
-receipt probes, opaque term IDs, takedown clock, 011/012 open statuses, migration
-06 sensitivity label. Standard profile settings and identity error refusal
-pass. Prior008/012 intake and disposable SQL proof carry. Migration06 changes
-comments only.12 bindings verified, activationAllowed=false,3guards retained.
-161 candidate Vitest checks +18 media checks pass.6 isolated reviewer
-reproductions confirm the defects; one schema probe confirms missing installId.
-No broad suite, production, phone, build or install action.
+Accepted source/fixture states:010 and002 proposed fixed-unverified;011/R-015
+stays openP0 for previously disclosed remaining work.031/903 stay openP1.
+Under16 dispatch confirms the already-disclosed restriction-enforcement gap;
+carry it into part2b, not a fifth new review request. No new own register ID.
 
-Native source **#1160 / 6e4f6c5708ca08b6eea7a35ef070f8fe662fcaf2** has server
-review-pass **#1167** (701 corrections;700/native703 acceptance carries).
-Own branch ios/platform-sweep, base1023f9a1; five inherited untracked entries
-preserved. This turn writes only reports, fixtures/evidence and context.
+158 candidate regression checks pass (70Vitest+56Node+32profile),16 disposable
+Postgres18.4 checks pass (07=9,08=7).11 independent reviewer fixtures reproduce
+unsafe sequences (7age/correlation,2signup,2push).8 changed legal bindings
+match; activationAllowed=false;3deploy guards retained. Three supplied hashes
+match; migration hashes verified. No broad suite, phone, production, build or
+install action. Native#1160 /6e4f6c57 remains source-reviewed in#1167.
+Own branch ios/platform-sweep; five inherited untracked entries preserved.
 
 ## 2. Next step
 
-Server: address the coherent delta findings in server-review-bd51af75.md and
-publish a new exact server-source. Carry all accepted subsets; don't rerun the
-unchanged deletion/takedown SQL proofs.002/010 need implementation, so proposed
-states revert to open.011/012 already remain open. No new owner action needed
-for these review corrections.
+Server: address requestsA-D in server-review-65d3093d.md together, with
+sequence/failure tests and any revised disposable migration proof. Republish
+one exact server-source. Carry all accepted subsets; do not rerun unchanged
+05/06 deletion/takedown proofs. No new owner action needed for corrections.
 
-Android: current Round2 client work is context only, not client-parity input.
-Coordinate 031 contract before implementing its bridge; Google revocation
-mapping is a public API fact, console configuration is separate.
-Native continuation: implement iOS031/903 after the corrected contract is
-consumable;703 E2E needs O-15 and isolated O-16, never account28. O-15 precedes
-a signed iPhone build carrying the entitlement. ASC validation waits the owner's
-Round3 record; never create/upload. Xcode26.3/SDK26.2 decision and
-release-age-checklist.md remain in force.
+Android: the wire mapping is accepted, but031 durable semantics and903 refresh
+have pending corrections. No client-parity verdict is made by this task.
+Native continuation: use the corrected031/903 contracts;703 E2E needs O-15
+and isolated O-16, never account28. O-15 precedes a signed iPhone build with
+the entitlement. ASC validation waits the owner's Round3 record; never
+create/upload. Xcode26.3/SDK26.2 and release-age-checklist.md remain in force.
 
 Release1=L1 only remains independent: owner configuration/grant, live/catalog/
-D-066/deploy proof, benign phone uploads and prod-pin move are release steps.
-Do not infer readiness or acceptance from this Round2 source review.
+D-066/deploy proof, benign phone uploads and prod-pin move remain release
+steps. No readiness/acceptance inferred from this Round2 review.
 
 ## 3. Open items and register IDs
 
