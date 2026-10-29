@@ -87,4 +87,20 @@ Propose social/networking category, user interaction/UGC and private messaging *
 
 Reviewer-account plan: owner creates a dedicated non-personal account and grants populated reviewer fixtures/Verse membership. Record instructions to open feed, Verse, post/report/block/settings and deletion confirmation; exclude real owner drafts and protected evidence. Give credentials through Play Console's app-access field, never git/board. Creation and credentials remain **UNKNOWN (owner supplies)**. Agents create no accounts. Final screenshots/listing must use the release build and permitted content.
 
+## Checkpoint4 L1 disclosure reconciliation (draft only)
+
+Consumed server source9f0b33fa3bdeb645648eb8bb3354293f14487d54 and its `child-safety-l1-disclosures.md` as future code facts; this is not an independent server review or a live-release receipt. Keep present production and proposed processing separate. PhotoDNA remains an inactive slot, not a current processor. No policy, Console form, environment or legal binding changed.
+
+For the release that actually enables Shield: photos/videos, including DM media, add the Canadian Centre for Child Protection's Arachnid Shield processing and security/compliance purpose. Match evidence includes account/upload/IP/user-agent facts and extended legal-hold retention. Reconcile the server's complete upload inventory and Vision coverage before asserting every surface. Owner supplies provider retention/contract facts. NCMEC reporting remains an operator workflow, not automatic confirmed submission. Audio/PDF/text are outside the proposed matcher's scanned classes.
+
+Corrections for the server's draft §3 (send with this handoff):
+
+- **Optional upload versus mandatory check:** photos/videos remain proposed optional collection because users choose whether to upload and can use the app without uploading. A required scan of an optional upload does not make the form's data type required. Reconfirm across all distributed versions and every user path before submission.
+- **IP/user-agent classification:** Play has no standalone IP-address data type. Map by actual use; location inference belongs under location, identifiers under the appropriate ID category. A user-agent string alone is not automatically a device identifier. Do not say these are collected only on a match for the whole app; API/provider logging must also be reconciled.
+- Service-provider/legal-sharing exceptions depend on the actual relationship and use; owner/server evidence still required. Do not infer blanket no-sharing or app-wide encrypted-in-transit from this one HTTPS path.
+
+These interpretations follow [Google's Data safety definitions](https://support.google.com/googleplay/android-developer/answer/10787469), checked2026-10-29. Current phone cookie metadata also includes a Pexels bot-management cookie; this establishes an additional provider surface to reconcile with existing media/external-resource disclosures, not its full data collection/retention policy.
+
+G7 four signing inputs remain absent in User/Process at00:13:09Z (evidence/core/signing-presence.json). Release-signed AAB and fingerprint remain UNKNOWN(owner supplies). No build/install attempted. Existing target36/4-library16KB APK proof carries; it does not prove the final AAB.
+
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/play-readiness.md

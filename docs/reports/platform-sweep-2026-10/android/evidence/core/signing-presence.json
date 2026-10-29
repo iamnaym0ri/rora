@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-10-29T00:13:09.1241956Z",
+  "inputs": [
+    {
+      "name": "RORA_ANDROID_KEYSTORE",
+      "userPresent": false,
+      "processPresent": false
+    },
+    {
+      "name": "RORA_ANDROID_KEYSTORE_PASSWORD",
+      "userPresent": false,
+      "processPresent": false
+    },
+    {
+      "name": "RORA_ANDROID_KEY_ALIAS",
+      "userPresent": false,
+      "processPresent": false
+    },
+    {
+      "name": "RORA_ANDROID_KEY_PASSWORD",
+      "userPresent": false,
+      "processPresent": false
+    }
+  ]
+}

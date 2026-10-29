@@ -141,5 +141,25 @@
     "supersedes": ["R-024"],
     "proposed_fix": "After triage, increase effective hit areas on affected phone controls without triggering logout in tests; recheck spacing, accessibility names and both font sizes. Complete R-024 auth/ARIA checks before closing that old ID. Main UI would be touched. TalkBack is separately deferred by the owner's direct instruction this turn.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-WEB-408",
+    "workstream": "A",
+    "surface": "web",
+    "title": "Frontend Axios and follow-redirects pins have advisories requiring dependency maintenance",
+    "criterion": "OWASP ASVS5.0.0 Level2 dependency/component management; MASVS2.1.0 MASVS-CODE-3; PLATFORM-SWEEP r1 dependency audit",
+    "severity": "P2",
+    "evidence": [
+      "rora-frontend/package.json:45 and package-lock.json @ 3c9fe67482833ed9bffc06b22552e20b7bfd93ea pin axios1.18.0 and resolve follow-redirects1.16.0. Lock blob28b880479212fbea36f9420f21c3dacca65ea59c equals server audit source490ff2e1be35de2e6a2378bb9e31acd8f14b9576",
+      "Server npm-audit-rora-frontend.json reports2 high packages/14 advisories. Copied receipt and official metadata in evidence/core; metadata checked2026-10-29. Package severity is not automatically this app's exploit severity",
+      "Axios browser mapping disables Node HTTP; browser defaults prefer XHR. Bounded source/scripts search found no adapter/maxRedirects/fetchOptions override. src/axios.jsx:170-199 preserves own headers;236 retries original config. capacitor.config.ts:27 disables CapacitorHttp",
+      "evidence/core/dependency-boundary.json:4/4 isolated checks, zero network. Browser Node-adapter rejection and XHR selection; inherited-method gadget reproduced only after deliberately supplying Object.prototype pollution; explicit GET control unaffected. No Rora pollution primitive or data-exposure path established",
+      "evidence/core/observations.md disposes all14 advisories by Node-only, fetch-specific or prerequisite-dependent paths. https://github.com/advisories/GHSA-9fr6-4gfg-395g and stored metadata links",
+      "R-035's2026-09-11 zero-advisory frontend statement is historical and no longer current; its other positive scopes remain separately bounded"
+    ],
+    "status": "open",
+    "supersedes": ["R-035"],
+    "proposed_fix": "After owner triage, update Axios and resolve follow-redirects to compatible patched releases; recheck current advisories and browser/native CSRF, multipart, timeout and recovery behavior. Receipt recommends axios1.21.0; listed first patches are axios1.20.0/follow-redirects1.16.1. No product or lockfile change in Phase1.",
+    "owner_decision_needed": false
   }
 ]

@@ -1,5 +1,16 @@
 # Android SWEEP-SOCIAL ledger
 
+Checkpoint4 completed: account30→28 only, existing direct thread2 verified by read-only counterpart ID, unread0, empty composer. One tagged message335 sent, edited, then unsent for everyone. Reopened thread showed no335/tagged text and returned to40 visible messages. No Main feed post or other counterparty. The four original drafts are unchanged; one **empty** composer envelope remains, disclosed below. No outstanding own test content observed; final ledger reconciliation must retain this bookkeeping exception.
+
+| Time UTC (2026-10-29) | Account | Action | Target / content ID | Reversal and proof |
+|---|---|---|---|---|
+|00:02:10.623Z|30→28|One Send: `[sweep-test] Android DM audit 20261029.`|Existing DM thread2, message335|Reopened and observed nonpending/nonfailed; then unsent below|
+|00:05:31.123Z|30|Edit own message, Save edit|335; `[sweep-test] Android DM  Edited.audit 20261029.`|Edited marker/text retained after reopening; then unsent below|
+|00:06:50.528Z|30|Confirm Unsend for everyone|335 only|Absent immediately and after reopening00:07:45Z; tagged text absent, composer empty, count41→40. Sender UI proof; no production DB or peer receipt claim|
+|00:11:32–00:11:34Z|30/device|Final preservation, Main Feed→HOME, lock release|Four original rows unchanged; zero actions|One new `draft:message:main:2` has empty text/reply/files, selection0, gifHintfalse. Journal and localStorage recovery mirror differ only by this envelope. No UI discard available; no direct storage mutation. Session/CSRF hashes unchanged; only Pexels `__cf_bm` cookie changed|
+
+Checkpoint4 evidence: evidence/core/phone-actions.jsonl, preservation-comparison.json, observations.md. No call/video, follow, report, reaction, media upload or edit to existing content. An owner-device push may have resulted; no push/badge receipt was collected. Normal visit/read/telemetry and delivered notification history are not erased. No residual own test message/draft text or attachment remains; **do not claim exact journal restoration or a four-row final journal**. Final count is five drafts, of which one is the empty envelope; zero pending actions. Launcher and keyboard state restored, forwards empty, lock released. No settings changed; TalkBack's prior owner-approved deferral carries.
+
 Phase 1, account 30 only; counterparties may only be account 28. No actions performed in android-start. The A16 was absent from adb at the fresh status read. No test content, setting changes, reports, follows, messages, reactions or uploads exist from this turn. Cleanup balance: zero; final Phase 1 cleanup remains required after later actions.
 
 | Time UTC | Account | Action | Target / content ID | Reversal and proof |

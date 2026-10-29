@@ -1,4 +1,4 @@
-# Legacy-ID reconciliation — checkpoint3
+# Legacy-ID reconciliation — checkpoint4
 
 Source b6ef9e66f56bad5f187dd1aa1c914194a20024ae; Phase1 progress only. Criterion pins follow findings.json. This table routes old IDs to the responsible audit and preserves their exact closure obligations. It does not close server/iOS IDs or infer current production from September reports. The merged final register must put every remaining old ID into the responsible finding's supersedes field. Android's final reconciliation remains open.
 
@@ -35,13 +35,14 @@ September11 source: docs/reports/mobile-security-recon-2026-09-11/findings.json 
 | R-027 | Owner/server copies outside production | Secret-file names/history only, no env values or copied credentials |
 | R-028 | Server private profile authority | Current actor-matrix proof; no third-party private-row inspection |
 | R-029 | Server portal + phones | Current own-content report/appeal/block flow still open; rejected Reader creation provides no report target |
-| R-030 / R-031 / R-032 / R-034 / R-035 | Positive auth/boundary/media/admin/dependency findings | Carry only their stated historical bounds. Current server audit decides relevant deltas; these are not open bugs to manufacture |
+| R-030 / R-031 / R-032 / R-034 | Positive auth/boundary/media/admin findings | Carry only their stated historical bounds. Current server audit decides relevant deltas; these are not open bugs to manufacture |
+| R-035 | Positive historical dependency/secrets/transport claim | Frontend zero-advisory subclaim superseded by408: identical lock/server receipt now has14 advisory IDs across2 packages. Other old positive scopes remain separately bounded; not globally revoked |
 | R-033 | Android browser defenses | Its positive sink statement carries within source scope; its CSP limitation is superseded by open400. Resource scheme gap402 is separate, not a proven XSS exploit |
 | R-036 | Server/operator image-source exceptions | Current exception expiry/source-status review; no opening or altering preserved media |
 | A04 | Server minor defaults + Android/iMac age bridge |405 records absent Play signal integration. L7 adult/minor defaults require separate server finding, not closed by declared birthday UI |
 | A06 | Server/shared client provider import/privacy | September repair trace distinguishes unlink from remote authorization. Current consent/audience and real provider proof remain open; no linked-account mutation on phone |
 | SR-MODHIST-GRANT-01 / SR-PURGE-COPYREVIEW-01 | Server DB/audit/D1 | Preapproved migration work still requires disposable proof and release receipt; no Android migration or production SQL |
-| F-WA7a / F-WA7b | Android/iMac message badge and shared-Verse Back | Two-account flow still open; no existing thread with another member used as a substitute |
+| F-WA7a / F-WA7b | Android/iMac message badge and shared-Verse Back | Checkpoint4 proves sender send/edit/unsend in direct thread2 only30→28. No peer badge/push or shared-Verse entry/Back proof, so both old IDs remain open |
 | CP09-IOS-SEARCH-FOCUS-01 / CP09-IOS-LIGHT-ACTION-01 / CP10-IOS-READ-FAIL-01 | iMac physical rechecks | Await exact current iMac evidence; no crosscheck claimed |
 | CP09-ABOUT-ACCESS-LABEL-01 | Android CP row110 | CarriedP3 label/applicability issue, no new proof or fix; final register mapping remains |
 

@@ -1,0 +1,28 @@
+{
+  "scope": "checkpoint4 evidence validation; not a full secret absence proof",
+  "findings": 9,
+  "severities": {
+    "P0": 0,
+    "P1": 4,
+    "P2": 5,
+    "P3": 0
+  },
+  "advisoryIds": 14,
+  "boundedSecretPatternHits": 0,
+  "dependencyFixtureChecks": 4,
+  "networkRequestsInFixture": 0,
+  "originalDraftRowsPreserved": 4,
+  "finalDraftRows": 5,
+  "newEmptyEnvelopes": 1,
+  "pendingActions": 0,
+  "phoneExitObservedAt": "2026-10-29T00:20:11.741Z",
+  "phoneExit": {
+    "foreground": "launcher",
+    "keyboardShown": false,
+    "lock": null,
+    "forwards": null
+  },
+  "productChanges": false,
+  "mainUiTouched": "none",
+  "buildInstallDeploy": false
+}
