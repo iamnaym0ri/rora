@@ -10,17 +10,15 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - **Round 2:** started on `server/platform-sweep`. **008 is done** (fixed-unverified: source, fixture and disposable-DB). See `phase3-round2.md` §1. It is not yet published in a `server-source`: it goes out with the next coherent set.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
-- **Pending review:** `server-review-ios` (exec `server-mvtugvm0-cz4qk`) for ios-source #1150 `107c8d607b29116493612012081edf01b024c3ce`, a delta from d093fd9f: 4 native metadata files plus evidence. It was **blocked**: the SSH agent was empty, so the commit couldn't be fetched (it isn't local). On the retry:
-  1. `git fetch origin`;
-  2. `git diff --stat d093fd9f 107c8d60`;
-  3. review the 4 native files against MASVS v2.1: the privacy manifest against actual use, entitlements, device family (iPhone only, 700), the 701 manifest, and the 703 Sign in with Apple capability;
-  4. publish `ios-review` (recipients imac), source = 107c8d60;
-  5. also push `5b22ec0c` (Round 2 008).
-
-  The iMac also asked for the 031 age-signal and 903 quiet-hours contracts. That is `server-fix` work, not part of this review.
+- **ios-review of #1150 `107c8d60` (exec `server-mvtugvm0-cz4qk` a2): changes-required, narrow, on PS-PRIV-IOS-701.**
+  - Add `SearchHistory` (linked, AppFunctionality and ProductPersonalization).
+  - Add ProductPersonalization to `ProductInteraction`.
+  - 700, 703-native and the four new 701 types pass and carry.
+  - Report: `ios-review-107c8d60.md`. The next iMac source is re-checked on those two manifest edits only.
+  - The 5b22ec0c and d7b885a1 commits were pushed on this retry (the agent still lists no key, but fetch and push worked).
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
 - **Branch:** `server/platform-sweep`, from `76f721a6`. The Vercel deploy guard is in place.
-- **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`. **This turn the agent had NO identities**: Round 2 commits are local until the owner reloads the agent. Retry the push first thing next turn (`git push origin server/platform-sweep`).
+- **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`. Pushes worked on 29 Oct (retry a2), even though `ssh-add -l` lists no identities.
 
 ## 2. Next step
 
