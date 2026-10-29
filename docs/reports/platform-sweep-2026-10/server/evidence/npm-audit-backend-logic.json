@@ -1,0 +1,105 @@
+{
+ "metadata": {
+  "info": 0,
+  "low": 0,
+  "moderate": 1,
+  "high": 6,
+  "critical": 1,
+  "total": 8
+ },
+ "advisories": {
+  "axios": {
+   "severity": "high",
+   "direct": true,
+   "ghsa": [
+    "GHSA-vh66-26gq-q6x8",
+    "GHSA-9fr6-4gfg-395g",
+    "GHSA-c29m-xwm3-cm6r",
+    "GHSA-mghh-pgcx-3jjj",
+    "GHSA-x97p-jq2g-jp4f",
+    "GHSA-3pq3-5fj3-cg6v",
+    "GHSA-542g-h47m-68v8",
+    "GHSA-j8rh-479h-cp32",
+    "GHSA-4hqw-qxg8-jxx2",
+    "GHSA-m8m8-qj5v-23w3",
+    "GHSA-44g4-m2mj-wpvx",
+    "GHSA-r4gj-5m52-g5wh"
+   ],
+   "fixAvailable": {
+    "name": "axios",
+    "version": "1.21.0",
+    "isSemVerMajor": false
+   }
+  },
+  "body-parser": {
+   "severity": "high",
+   "direct": true,
+   "ghsa": [
+    "GHSA-27r3-jxmh-p828"
+   ],
+   "fixAvailable": {
+    "name": "body-parser",
+    "version": "2.4.0",
+    "isSemVerMajor": false
+   }
+  },
+  "follow-redirects": {
+   "severity": "high",
+   "direct": false,
+   "ghsa": [
+    "GHSA-q3jh-wrc6-jgq8",
+    "GHSA-8r9p-f939-6h3c"
+   ],
+   "fixAvailable": true
+  },
+  "multer": {
+   "severity": "high",
+   "direct": true,
+   "ghsa": [
+    "GHSA-3pph-fpjx-jg34",
+    "GHSA-q7qp-rjg7-q26m"
+   ],
+   "fixAvailable": {
+    "name": "multer",
+    "version": "2.5.0",
+    "isSemVerMajor": false
+   }
+  },
+  "proxy-addr": {
+   "severity": "critical",
+   "direct": false,
+   "ghsa": [
+    "GHSA-jqcg-44mw-7w3h"
+   ],
+   "fixAvailable": true
+  },
+  "qs": {
+   "severity": "moderate",
+   "direct": false,
+   "ghsa": [
+    "GHSA-6pq8-jhm2-2vcw"
+   ],
+   "fixAvailable": true
+  },
+  "sharp": {
+   "severity": "high",
+   "direct": true,
+   "ghsa": [
+    "GHSA-wq5f-xc86-pv6w"
+   ],
+   "fixAvailable": {
+    "name": "sharp",
+    "version": "0.35.5",
+    "isSemVerMajor": false
+   }
+  },
+  "zod": {
+   "severity": "high",
+   "direct": true,
+   "ghsa": [
+    "GHSA-mrhx-c7xc-m3w5"
+   ],
+   "fixAvailable": true
+  }
+ }
+}

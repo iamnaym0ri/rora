@@ -5,6 +5,7 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 //      docs/self-verse-rebuild/phase-4/PHASE_4_ORCHESTRATION_MODEL.md
 
+import { screenTextBeforeWrite } from "../middlewares/textScreeningGate.js";
 import express from "express";
 import * as verseService from "./verseService.js"
 import requireAuth from "../middlewares/requireAuth.js";
@@ -491,11 +492,11 @@ router.post("/dm/thread", requireAuth, validate(createDmThreadSchema), attachVer
 router.get("/dm/messages", requireAuth, attachVerseRuntimeContext, verseService.getDmMessages);
 
 //POST messages
-router.post("/dm/message", requireAuth, rateLimit("vdm", 60, 30), uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(verseDmSendSchema), attachVerseRuntimeContext, verseService.sendDmMessage);
+router.post("/dm/message", requireAuth, rateLimit("vdm", 60, 30), uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(verseDmSendSchema), screenTextBeforeWrite("verse_dm", ["content"]), attachVerseRuntimeContext, verseService.sendDmMessage);
 
 // Sender-owned message mutations. Text-only rows may be edited; every row may
 // be deleted. The service re-proves thread membership and exact authorship.
-router.patch("/dm/messages/:messageId", requireAuth, rateLimit("vdm-mutate", 60, 30), validate(verseDmMessageEditSchema), attachVerseRuntimeContext, verseService.editDmMessage);
+router.patch("/dm/messages/:messageId", requireAuth, rateLimit("vdm-mutate", 60, 30), validate(verseDmMessageEditSchema), screenTextBeforeWrite("verse_dm", ["content"]), attachVerseRuntimeContext, verseService.editDmMessage);
 router.delete("/dm/messages/:messageId", requireAuth, rateLimit("vdm-mutate", 60, 30), validate(verseDmMessageDeleteSchema), attachVerseRuntimeContext, verseService.deleteDmMessage);
 
 //POST mark DM thread as read
@@ -524,9 +525,9 @@ router.post("/users/follow/request/respond", requireAuth, validate(respondFollow
 router.get("/chat/messages", requireAuth, attachVerseRuntimeContext, verseService.getChatMessages);
 
 //POST chatroom messages
-router.post("/chat/send", requireAuth, rateLimit("vchat", 60, 60), uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(verseChatSendSchema), attachVerseRuntimeContext, verseService.sendChatMessage);
+router.post("/chat/send", requireAuth, rateLimit("vchat", 60, 60), uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(verseChatSendSchema), screenTextBeforeWrite("verse_chat", ["content"]), attachVerseRuntimeContext, verseService.sendChatMessage);
 
-router.patch("/chat/messages/:messageId", requireAuth, rateLimit("vchat-mutate", 60, 30), validate(verseChatMessageEditSchema), attachVerseRuntimeContext, verseService.editChatMessage);
+router.patch("/chat/messages/:messageId", requireAuth, rateLimit("vchat-mutate", 60, 30), validate(verseChatMessageEditSchema), screenTextBeforeWrite("verse_chat", ["content"]), attachVerseRuntimeContext, verseService.editChatMessage);
 router.delete("/chat/messages/:messageId", requireAuth, rateLimit("vchat-mutate", 60, 30), validate(verseChatMessageDeleteSchema), attachVerseRuntimeContext, verseService.deleteChatMessage);
 
 //POST heartbeat for chat presence
@@ -577,8 +578,8 @@ router.get("/aesthetic/posts/get", requireAuth, attachVerseRuntimeContext, verse
 router.get("/posts/:postId/comments", requireAuth, attachVerseRuntimeContext, verseService.getVersePostComments);
 
 //POST comment
-router.post("/posts/:postId/comments", requireAuth, rateLimit("comment", 60, 20), validate(createVerseCommentSchema), attachVerseRuntimeContext, verseService.createVersePostComment);
-router.patch("/posts/:postId/comments/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), attachVerseRuntimeContext, verseService.editVersePostComment);
+router.post("/posts/:postId/comments", requireAuth, rateLimit("comment", 60, 20), validate(createVerseCommentSchema), screenTextBeforeWrite("verse_comment", ["text"]), attachVerseRuntimeContext, verseService.createVersePostComment);
+router.patch("/posts/:postId/comments/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), screenTextBeforeWrite("verse_comment", ["text"]), attachVerseRuntimeContext, verseService.editVersePostComment);
 router.delete("/posts/:postId/comments/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), attachVerseRuntimeContext, verseService.deleteVersePostComment);
 
 //POST unique views

@@ -1,5 +1,6 @@
 import { RecipeCompatibilityError } from "../../shared/recipeCompatibilityGate.js";
-import {prepareMessageAttachmentBytes} from '../../../shared/uploadBytes.js';
+import {prepareMessageAttachmentBytes,inspectMessageAttachmentBytes} from '../../../shared/uploadBytes.js';
+import { admitKnownContent } from '../../../mediaArch/knownContent/admissionStage.js';
 import crypto from "node:crypto";
 import {
   ChannelHubChatAuthorityError,
@@ -131,6 +132,25 @@ export function createChannelHubAttachmentService({
         throw mapError(error);
       }
 
+      // CHILD-SAFETY-L1 (pipeline L1 / D2-L5; iMac review PS-SAFE-API-709): the
+      // non-transforming checks, then the known-content check on the ORIGINAL
+      // bytes, before the safe decoder re-encodes them and before any stage row
+      // or private-bucket object exists. A match answers like any byte refusal;
+      // a hold is the retryable 503.
+      try { inspectMessageAttachmentBytes(file,{surface:'channelHub'}); } catch(error) { throw new ChannelHubAttachmentError(error.code||"INVALID_ATTACHMENT",error.status||400,error.message); }
+      const originalBytes = file.buffer;
+      const originalName = file.originalname || null;
+      try {
+        await admitKnownContent({
+          bytes: originalBytes, mime: inspected.mimeType, mediaClass: inspected.mediaClass, uploaderUserId: Number(actorId),
+          context: { folder: `verse/${verseId}/channel-hub`, originalName, uploadContext: file.roraUploadContext || null },
+        });
+      } catch (error) {
+        if (error?.knownContent === "blocked") {
+          throw new AttachmentInspectionError("CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH", "Attachment content does not match its declared type");
+        }
+        throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_TEMPORARY_FAILURE", 503, "Attachment service temporarily unavailable", { retryable: true });
+      }
       try { await prepareMessageAttachmentBytes(file,{surface:'channelHub'}); inspected=inspectAttachmentBytes({buffer:file.buffer,claimedMimeType:file.mimetype,displayName:file.originalname}); } catch(error) { throw new ChannelHubAttachmentError(error.code||"INVALID_ATTACHMENT",error.status||400,error.message); }
       const stageId = crypto.randomUUID();
       const objectKey = `channel-hub/stages/${stageId}/${crypto.randomBytes(16).toString("hex")}`;

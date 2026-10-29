@@ -1,0 +1,93 @@
+app log lines 1098 19:30:06 19:57:57
+by severity {'info': 1098}
+   771  request completed
+   166  Essential maintenance completed
+   103  Media cleanup heartbeat
+    21  request aborted
+    12  Channel Hub wall summary served
+    10  Media cleanup retry required
+     5  observer sweep completed
+     4  CDN purge request accepted
+     2  Cleanup incomplete; content remains hidden and the claim will retry
+     2  Essential maintenance needs retry; inspect essential_worker_state and cleanup steps
+     2  Variant Layer drift scan clean
+lines 19:38:30-19:39:00 and 19:43:00-19:44:30:
+   19:38:37.426 info Media cleanup retry required
+   19:38:37.426 info request aborted
+   19:38:37.426 info request completed
+   19:38:37.426 info request completed
+   19:38:37.426 info request completed
+   19:38:37.426 info request completed
+   19:38:37.426 info request completed
+   19:38:37.426 info request completed
+   19:38:37.433 info request aborted
+   19:38:37.433 info request completed
+   19:38:37.433 info request completed
+   19:38:37.433 info request completed
+   19:38:37.433 info request completed
+   19:38:37.433 info request completed
+   19:38:37.433 info request completed
+   19:38:37.433 info request completed
+   19:38:37.442 info request completed
+   19:38:37.442 info request completed
+   19:38:37.442 info request completed
+   19:38:38.512 info request completed
+   19:38:38.512 info request completed
+   19:38:38.512 info request completed
+   19:38:38.512 info request aborted
+   19:38:38.512 info request completed
+   19:38:38.512 info request completed
+   19:38:38.512 info request completed
+   19:38:38.512 info request completed
+   19:38:38.516 info request completed
+   19:38:39.246 info request completed
+   19:38:39.246 info request completed
+   19:38:39.246 info request completed
+   19:38:39.246 info request completed
+   19:38:39.246 info request completed
+   19:38:39.246 info request completed
+   19:38:39.246 info request completed
+   19:38:42.444 info request completed
+   19:38:42.444 info Media cleanup retry required
+   19:38:42.526 info request completed
+   19:38:43.220 info request aborted
+   19:38:44.175 info observer sweep completed
+   19:38:46.468 info Variant Layer drift scan clean
+   19:43:16.793 info request completed
+   19:43:16.793 info request completed
+   19:43:16.793 info Media cleanup heartbeat
+   19:43:18.641 info Channel Hub wall summary served
+   19:43:18.641 info request completed
+   19:43:19.533 info request completed
+   19:43:20.625 info request completed
+   19:43:27.514 info Media cleanup heartbeat
+   19:43:32.894 info request completed
+   19:43:40.544 info request completed
+   19:43:42.627 info Essential maintenance completed
+   19:43:42.627 info Essential maintenance completed
+   19:43:42.627 info Essential maintenance completed
+   19:43:42.627 info Essential maintenance completed
+   19:43:42.636 info Media cleanup heartbeat
+   19:43:42.641 info Essential maintenance completed
+   19:43:42.746 info Essential maintenance completed
+   19:43:42.956 info Essential maintenance completed
+   19:43:43.699 info Essential maintenance completed
+   19:43:43.699 info Essential maintenance completed
+   19:43:43.699 info Essential maintenance completed
+   19:43:43.699 info Essential maintenance completed
+   19:43:43.699 info Essential maintenance completed
+   19:43:44.739 info observer sweep completed
+   19:43:48.707 info Channel Hub wall summary served
+   19:43:48.707 info request completed
+   19:43:49.723 info request completed
+   19:43:50.603 info request completed
+   19:43:57.593 info Media cleanup heartbeat
+   19:44:17.114 info request completed
+   19:44:17.114 info request completed
+   19:44:17.114 info Media cleanup heartbeat
+   19:44:17.790 info request completed
+   19:44:18.194 info Channel Hub wall summary served
+   19:44:18.627 info request completed
+   19:44:19.825 info request completed
+   19:44:20.014 info request completed
+   19:44:28.024 info Media cleanup heartbeat

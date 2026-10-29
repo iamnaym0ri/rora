@@ -1,0 +1,244 @@
+// PS-SAFE-API-012: TAKE IT DOWN notices. Fixture proof: the real routes and
+// service over an in-memory table double (the table itself is proved on a
+// disposable Postgres, takedownRequests.pgproof.mjs). Benign text only.
+//
+//   SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=x npx vitest run tests/takedownRequests.test.mjs
+//
+//   - public: no account; strict schema bounds and the honeypot; 201 receipt;
+//     an identical resend is the same receipt (200, replayed); the same id with
+//     a different notice is 409; lookup by id resolves an ambiguous submit
+//     (404 = not received, safe to resend); status by reference shows no
+//     personal data; per-address rate limit (429);
+//   - the owner alert names the reference and deadline only; a failed alert
+//     never loses the notice;
+//   - portal: admin and up; the detail read and each decision are audited
+//     before they happen; closing needs a note; a closed notice stays closed;
+//   - the client fixtures equal the real responses.
+
+import express from "express";
+import cookieParser from "cookie-parser";
+import request from "supertest";
+import { readFileSync } from "node:fs";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+const h = vi.hoisted(() => {
+  const state = { rows: [], sent: [], audits: [], limited: false, sendFails: false, actor: null };
+  class Q {
+    constructor() { this.filters = []; this.op = "select"; this.payload = null; this.wantSingle = false; }
+    select() { return this; }
+    eq(c, v) { this.filters.push((r) => String(r[c]) === String(v)); return this; }
+    in(c, vs) { this.filters.push((r) => vs.map(String).includes(String(r[c]))); return this; }
+    order() { return this; }
+    limit() { return this; }
+    insert(row) { this.op = "insert"; this.payload = row; return this; }
+    update(patch) { this.op = "update"; this.payload = patch; return this; }
+    exec() {
+      if (this.op === "insert") {
+        const r = this.payload;
+        if (state.rows.some((x) => x.client_request_id === r.client_request_id || x.reference === r.reference)) return { data: null, error: { code: "23505" } };
+        const now = new Date();
+        const row = { ...r, status: "received", received_at: now.toISOString(), due_at: new Date(now.getTime() + 48 * 3600e3).toISOString(), alerted_at: null, decided_at: null };
+        state.rows.push(row);
+        return { data: row, error: null };
+      }
+      const rows = state.rows.filter((r) => this.filters.every((f) => f(r)));
+      if (this.op === "update") { rows.forEach((r) => Object.assign(r, this.payload)); return { data: rows, error: null }; }
+      return { data: rows, error: null };
+    }
+    async single() { const { data, error } = this.exec(); return { data: Array.isArray(data) ? data[0] : data, error }; }
+    async maybeSingle() { const { data, error } = this.exec(); return { data: (Array.isArray(data) ? data[0] : data) || null, error }; }
+    then(res, rej) { return Promise.resolve(this.exec()).then(res, rej); }
+  }
+  const supabase = { from: () => new Q(), rpc: async () => ({ data: null, error: null }) };
+  return { state, supabase };
+});
+
+vi.mock("../shared/db.js", () => ({ supabase: h.supabase }));
+vi.mock("../roraArch/services/emailSender.js", () => ({
+  sendTransactionalEmail: vi.fn(async (m) => { if (h.state.sendFails) throw new Error("smtp down"); h.state.sent.push(m); return { sent: true }; }),
+}));
+vi.mock("../shared/rateLimit.js", () => ({
+  rateLimitKeyed: vi.fn(async () => ({ allowed: !h.state.limited, remaining: 1, resetAt: Date.now() + 1000 })),
+  getRateLimitHealth: vi.fn(async () => ({ backend: "memory", configured: true, ready: true, latencyMs: 1 })),
+  resetRateLimitKey: vi.fn(async () => {}),
+}));
+vi.mock("../roraArch/models/lifecycleVisibility.js", () => ({ getAccountLifecycle: vi.fn(async () => null), filterLifecycleContent: async (x) => x }));
+vi.mock("../roraArch/services/legalConsentService.js", async (importOriginal) => ({ ...(await importOriginal()), getLegalStatusForUser: vi.fn(async () => ({ acceptedAll: true })) }));
+vi.mock("../moderationArch/privilege/privilegeAuthService.js", () => ({
+  validateSession: vi.fn(async () => ({ account: h.state.actor, session: { id: "22222222-2222-4222-8222-222222222222" } })),
+  isSafetySystemActor: () => false,
+}));
+vi.mock("../moderationArch/privilege/privilegeAuditService.js", () => ({
+  recordAuditEvent: async () => ({ ok: true }),
+  recordAuditEventRequired: async (p) => { h.state.audits.push({ ...p, rowsAtAudit: JSON.stringify(h.state.rows.map((r) => r.status)) }); return { ok: true }; },
+}));
+vi.mock("../moderationArch/shared/audit.js", () => ({ recordPrivilegedEvent: vi.fn(async () => {}), getSubjectAuditTrail: vi.fn(async () => []) }));
+vi.mock("../moderationArch/moderation/policyService.js", () => ({ getActivePolicy: vi.fn(async () => ({ id: 1, policy_config: {} })), invalidatePolicyCache: vi.fn(() => {}) }));
+vi.mock("../moderationArch/emergencyMiddleware.js", () => ({ invalidateEmergencyCache: vi.fn(() => {}) }));
+
+process.env.RORA_TAKEDOWN_ALERT_EMAIL = "alerts@example.test";
+const { default: mainRouter } = await import("../roraArch/mainController.js");
+const { default: privilegeRouter } = await import("../moderationArch/privilege/privilegeRouter.js");
+const { TAKEDOWN_GOOD_FAITH_STATEMENT_VERSION } = await import("../roraArch/schemas/takedownRequestSchema.js");
+const { isPrivPortalApiPath } = await import("../moderationArch/privilege/privPortalRouteAllowlist.js");
+const FIXTURES = JSON.parse(readFileSync(new URL("../../docs/reports/platform-sweep-2026-10/server/contracts/takedown-fixtures.json", import.meta.url), "utf8"));
+
+// Only the takedown routes of the main router: the CSRF and session layers
+// that precede them in production are server.js's, exercised elsewhere.
+function publicApp() {
+  const a = express();
+  a.use(express.json());
+  const r = express.Router();
+  for (const layer of mainRouter.stack.filter((l) => l.route?.path?.startsWith("/legal/takedown-requests"))) {
+    const method = Object.keys(layer.route.methods)[0];
+    r[method](layer.route.path, ...layer.route.stack.map((s) => s.handle));
+  }
+  a.use("/rora/main", r);
+  return a;
+}
+function portalApp() {
+  const a = express();
+  a.use(cookieParser());
+  a.use(express.json());
+  a.use("/priv", privilegeRouter);
+  return a;
+}
+const notice = (over = {}) => ({
+  clientRequestId: "0b9c1d2e-3f40-4a5b-8c6d-7e8f90a1b2c3", requesterRole: "depicted_person",
+  signatureName: "Sweep Test Person", contactEmail: "sweep-test@example.test",
+  contentLocations: ["https://app.rorasocial.com/s/sweep-test-benign-1"],
+  description: "[sweep-test] benign fixture notice: a generated colour square.",
+  goodFaithStatementVersion: TAKEDOWN_GOOD_FAITH_STATEMENT_VERSION, goodFaithConfirmed: true, ...over,
+});
+
+beforeEach(() => { Object.assign(h.state, { rows: [], sent: [], audits: [], limited: false, sendFails: false, actor: null }); });
+
+describe("public notice", () => {
+  test("files without an account: 201 receipt with a reference and the 48-hour deadline; the alert carries no requester data", async () => {
+    const res = await request(publicApp()).post("/rora/main/legal/takedown-requests").send(notice());
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ ok: true, status: "received", replayed: false });
+    expect(res.body.reference).toMatch(/^TD-[A-HJ-NP-Z2-9]{10}$/);
+    expect(Date.parse(res.body.dueAt) - Date.parse(res.body.receivedAt)).toBe(48 * 3600e3);
+    expect(h.state.sent).toHaveLength(1);
+    const mail = JSON.stringify(h.state.sent[0]);
+    expect(mail).toContain(res.body.reference);
+    for (const secret of ["Sweep Test Person", "sweep-test@example.test", "sweep-test-benign-1", "colour square"]) expect(mail).not.toContain(secret);
+    expect(h.state.rows[0].alerted_at).toBeTruthy();
+  });
+
+  test("an identical resend returns the same receipt (200 replayed); the same id with a different notice is 409", async () => {
+    const app = publicApp();
+    const first = await request(app).post("/rora/main/legal/takedown-requests").send(notice());
+    const again = await request(app).post("/rora/main/legal/takedown-requests").send(notice());
+    expect(again.status).toBe(200);
+    expect(again.body).toMatchObject({ reference: first.body.reference, replayed: true });
+    expect(h.state.rows).toHaveLength(1);
+    expect(h.state.sent).toHaveLength(1);
+    const other = await request(app).post("/rora/main/legal/takedown-requests").send(notice({ description: "different" }));
+    expect(other.status).toBe(409); expect(other.body.code).toBe("takedown_request_conflict");
+  });
+
+  test("an ambiguous submit is resolved by lookup: 404 means not received (resend the same notice), 200 is the receipt", async () => {
+    const app = publicApp();
+    const missing = await request(app).post("/rora/main/legal/takedown-requests/lookup").send({ clientRequestId: notice().clientRequestId });
+    expect(missing.status).toBe(404); expect(missing.body.code).toBe("takedown_request_not_found");
+    const filed = await request(app).post("/rora/main/legal/takedown-requests").send(notice());
+    const found = await request(app).post("/rora/main/legal/takedown-requests/lookup").send({ clientRequestId: notice().clientRequestId });
+    expect(found.status).toBe(200); expect(found.body).toMatchObject({ reference: filed.body.reference, replayed: true });
+  });
+
+  test("status by reference shows status and dates only", async () => {
+    const app = publicApp();
+    const filed = await request(app).post("/rora/main/legal/takedown-requests").send(notice());
+    const status = await request(app).get(`/rora/main/legal/takedown-requests/${filed.body.reference}`);
+    expect(status.status).toBe(200);
+    expect(Object.keys(status.body).sort()).toEqual(["decidedAt", "dueAt", "ok", "receivedAt", "reference", "status"]);
+    expect((await request(app).get("/rora/main/legal/takedown-requests/TD-NOPE")).status).toBe(404);
+  });
+
+  test("schema bounds: honeypot, good-faith, statement version, locations 1-20, email, extra fields", async () => {
+    const app = publicApp();
+    const bad = [
+      notice({ website: "spam" }), notice({ goodFaithConfirmed: false }), notice({ goodFaithStatementVersion: "old" }),
+      notice({ contentLocations: [] }), notice({ contentLocations: Array(21).fill("x") }), notice({ contactEmail: "not-an-email" }),
+      notice({ requesterRole: "other" }), notice({ signatureName: "x" }), notice({ unexpected: 1 }), notice({ clientRequestId: "nope" }),
+    ];
+    for (const body of bad) {
+      const res = await request(app).post("/rora/main/legal/takedown-requests").send(body);
+      expect(res.status, JSON.stringify(body).slice(0, 80)).toBe(400);
+      expect(res.body.code).toBe("validation_error");
+    }
+    expect(h.state.rows).toHaveLength(0);
+  });
+
+  test("a failed alert never loses the notice; the rate limit answers 429 before anything is stored", async () => {
+    h.state.sendFails = true;
+    const res = await request(publicApp()).post("/rora/main/legal/takedown-requests").send(notice());
+    expect(res.status).toBe(201); expect(h.state.rows).toHaveLength(1); expect(h.state.rows[0].alerted_at).toBeNull();
+    h.state.limited = true;
+    const limited = await request(publicApp()).post("/rora/main/legal/takedown-requests").send(notice({ clientRequestId: "1b9c1d2e-3f40-4a5b-8c6d-7e8f90a1b2c3" }));
+    expect(limited.status).toBe(429); expect(limited.body.code).toBe("takedown_rate_limited");
+    expect(h.state.rows).toHaveLength(1);
+  });
+
+  test("the client fixtures equal the real responses (stable fields)", async () => {
+    const app = publicApp();
+    const pick = (body, keys) => Object.fromEntries(keys.map((k) => [k, body[k]]));
+    const created = await request(app).post("/rora/main/legal/takedown-requests").send(FIXTURES.cases.submitted.request.body);
+    expect(created.status).toBe(FIXTURES.cases.submitted.response.status);
+    expect(pick(created.body, ["ok", "status", "replayed"])).toEqual(pick(FIXTURES.cases.submitted.response.body, ["ok", "status", "replayed"]));
+    const replay = await request(app).post("/rora/main/legal/takedown-requests").send(FIXTURES.cases.submitted.request.body);
+    expect(replay.status).toBe(FIXTURES.cases.replayed.response.status);
+    const conflict = await request(app).post("/rora/main/legal/takedown-requests").send(FIXTURES.cases.conflict.request.body);
+    expect({ status: conflict.status, body: conflict.body }).toEqual(FIXTURES.cases.conflict.response);
+    h.state.rows = [];
+    const missing = await request(app).post("/rora/main/legal/takedown-requests/lookup").send(FIXTURES.cases.lookupMissing.request.body);
+    expect({ status: missing.status, body: missing.body }).toEqual(FIXTURES.cases.lookupMissing.response);
+    h.state.limited = true;
+    const limited = await request(app).post("/rora/main/legal/takedown-requests").send(FIXTURES.cases.submitted.request.body);
+    expect({ status: limited.status, body: limited.body }).toEqual(FIXTURES.cases.rateLimited.response);
+  });
+});
+
+describe("portal", () => {
+  const ADMIN = { id: "44444444-4444-4444-8444-444444444444", username: "admin", tier: "admin", status: "active" };
+  const portal = (method, path, body) => {
+    const r = request(portalApp())[method](`/priv${path}`).set("Cookie", "priv_csrf=t; priv_session=s").set("x-priv-csrf-token", "t");
+    return body ? r.send(body) : r;
+  };
+
+  test("the allowlist admits the three takedown shapes only", () => {
+    expect(isPrivPortalApiPath("/takedown-requests")).toBe(true);
+    expect(isPrivPortalApiPath("/takedown-requests/TD-ABCDEFGH23")).toBe(true);
+    expect(isPrivPortalApiPath("/takedown-requests/TD-ABCDEFGH23/decision")).toBe(true);
+    expect(isPrivPortalApiPath("/takedown-requests/TD-ABCDEFGH23/delete")).toBe(false);
+    expect(isPrivPortalApiPath("/takedown-requests/abc")).toBe(false);
+  });
+
+  test("a moderator is refused; an admin sees open notices by deadline with the clock", async () => {
+    await request(publicApp()).post("/rora/main/legal/takedown-requests").send(notice());
+    h.state.actor = { ...ADMIN, tier: "mod" };
+    expect((await portal("get", "/takedown-requests")).status).toBe(403);
+    h.state.actor = ADMIN;
+    const res = await portal("get", "/takedown-requests");
+    expect(res.status).toBe(200);
+    expect(res.body.requests[0]).toMatchObject({ status: "received", locationCount: 1, overdue: false, alerted: true });
+    expect(res.body.requests[0].remainingMs).toBeGreaterThan(47 * 3600e3);
+    expect(JSON.stringify(res.body)).not.toContain("sweep-test@example.test");
+  });
+
+  test("the detail read is audited before it is returned; decisions are audited before the change and need a note to close", async () => {
+    const filed = await request(publicApp()).post("/rora/main/legal/takedown-requests").send(notice());
+    h.state.actor = ADMIN;
+    const detail = await portal("get", `/takedown-requests/${filed.body.reference}`);
+    expect(detail.status).toBe(200); expect(detail.body.request.contact_email).toBe("sweep-test@example.test");
+    expect(h.state.audits[0]).toMatchObject({ actionType: "takedown_request_read", targetType: "platform", targetId: filed.body.reference, payload: { step: "detail" } });
+    expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed" })).status).toBe(400);
+    const decided = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note: "[sweep-test] removed the item and 0 identical copies" });
+    expect(decided.status).toBe(200); expect(decided.body.status).toBe("removed");
+    const decisionAudit = h.state.audits.find((a) => a.actionType === "takedown_request_decided" && a.payload.decision === "removed");
+    expect(decisionAudit.rowsAtAudit).toBe(JSON.stringify(["received"]));
+    expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "invalid", note: "again" })).status).toBe(409);
+  });
+});

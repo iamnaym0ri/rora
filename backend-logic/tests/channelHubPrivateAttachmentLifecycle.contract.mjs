@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// CHILD-SAFETY-L1: this file tests other upload behaviour, so the known-content
+// stage clears every upload here (tests/childSafetyL1*.test.mjs prove the stage).
+import { __setKnownContentStageForTests, __passThroughKnownContentStageForTests } from "../mediaArch/knownContent/admissionStage.js";
+__setKnownContentStageForTests(__passThroughKnownContentStageForTests());
 
 import assert from "node:assert/strict";
 process.env.RORA_PUBLIC_MEDIA_ORIGIN ||= "https://api.fixture.invalid";

@@ -60,6 +60,8 @@ export const SAFETY_OPERATOR_TIER = PRIVILEGE_TIERS.ADMIN;
 /** Codes only a specialist capability (or history) may carry. */
 const NOT_HUMAN_APPLICABLE = Object.freeze(new Set([
   SYSTEM_REASON_CODES.CSAM_MATCH,
+  // CHILD-SAFETY-L1: only the known-content admission stage writes it.
+  SYSTEM_REASON_CODES.CHILD_SAFETY_MATCH,
   SYSTEM_REASON_CODES.CSAM_SUSPECTED_DERIVED,
 ]));
 

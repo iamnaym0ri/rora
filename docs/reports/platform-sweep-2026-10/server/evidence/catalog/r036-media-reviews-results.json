@@ -1,0 +1,18 @@
+{
+  "startedAt": "2026-10-29T02:50:26.959Z",
+  "readOnly": "on",
+  "result": {
+    "reviews": {
+      "label": "media_delivery_reviews: count and review_until range",
+      "ok": true,
+      "rows": [
+        {
+          "n": 8,
+          "first_until": "2027-09-10T17:11:43.305Z",
+          "last_until": "2027-09-10T23:50:40.067Z"
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

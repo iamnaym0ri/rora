@@ -1,0 +1,9 @@
+on
+rollups cols|t|verse_id,recipe_key,recipe_instance_id,metric_family,metric_key,metric_kind,bucket_kind,bucket_start,value_state,reason,aggregate,sample_count,first_event_at,last_event_at,recomputed_at,retain_until,created_at,updated_at,coordinate_kind,coordinate_key
+verse 211 whole-verse health hour rows|t|54 rows; newest bucket 2026-10-27 19:00:00+00; last 24h 2; metric keys 2
+verse 213 whole-verse health hour rows|t|12 rows; newest bucket 2026-10-27 19:00:00+00; last 24h 2; metric keys 2
+verse 215 whole-verse health hour rows|t|31 rows; newest bucket 2026-10-27 19:00:00+00; last 24h 2; metric keys 3
+heartbeat slots covered in the 24h before 19:48:46Z|t|18 of 288 expected; first 2026-10-27 18:20:00+00
+heartbeat slots covered in the 24h before now|t|26 of 288 expected; first 2026-10-27 18:20:00+00; newest 2026-10-27 20:25:00+00
+heartbeat ticks since 18:00Z today: gaps over 5 min|t|none
+newest heartbeat before today|t|2026-09-26 04:45:00+00

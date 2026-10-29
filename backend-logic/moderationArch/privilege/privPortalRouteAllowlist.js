@@ -30,6 +30,10 @@ export const PRIV_PORTAL_API_PATTERNS = [
   /^\/safety\/cases\/RORA-[0-9a-f-]{36}\/(?:assign|record-report|acknowledge|resolve|preserve)$/,
   /^\/safety\/operators$/,
   /^\/audit$/,
+  // PS-DEL-API-008: the root-only deletion review. Request ids are numeric.
+  /^\/deletion-requests(?:\/[0-9]{1,12}\/(?:review|records|copy-review))?$/,
+  // PS-SAFE-API-012: TAKE IT DOWN notices; references are TD- plus 10 characters.
+  /^\/takedown-requests(?:\/TD-[A-HJ-NP-Z2-9]{10}(?:\/decision)?)?$/,
   /^\/users\/(?:search|[^/]+\/(?:detail|restrict|ban|lift-ban|erase|purge-records|case-notes(?:\/[^/]+(?:\/pin)?)?))$/,
   /^\/accounts(?:\/(?:create|performance|[^/]+\/(?:suspend|revoke|reactivate|reset-credentials|ip-allowlist|sessions)))?$/,
   /^\/sessions\/[^/]+\/revoke$/,

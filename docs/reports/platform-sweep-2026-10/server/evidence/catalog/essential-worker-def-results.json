@@ -1,0 +1,31 @@
+{
+  "startedAt": "2026-10-29T00:49:53.143Z",
+  "readOnly": "on",
+  "result": {
+    "def": {
+      "label": "essential_worker_v1 claim behaviour",
+      "ok": true,
+      "rows": [
+        {
+          "prosecdef": true,
+          "args": "p_name text, p_action text, p_token uuid, p_summary jsonb",
+          "inserts": true,
+          "on_conflict": true,
+          "insert_text": "INSERT INTO public.essential_worker_state(name) VALUES(p_name) ON CONFLICT DO NOTHING",
+          "guard_text": "IF p_name !~ '^essential\\.[a-z_]{1,50}$' THEN RAISE EXCEPTION 'invalid_worker"
+        }
+      ],
+      "rowCount": 1
+    },
+    "names": {
+      "label": "registered essential names (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 12
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

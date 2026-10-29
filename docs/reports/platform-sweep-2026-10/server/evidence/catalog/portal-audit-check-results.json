@@ -1,0 +1,50 @@
+{
+  "startedAt": "2026-10-29T00:08:51.098Z",
+  "readOnly": "on",
+  "result": {
+    "recent": {
+      "label": "privilege_audit_log actions in the last hour",
+      "ok": true,
+      "rows": [
+        {
+          "action_type": "login",
+          "n": 1
+        },
+        {
+          "action_type": "logout",
+          "n": 1
+        }
+      ],
+      "rowCount": 2
+    },
+    "accounts": {
+      "label": "privileged accounts by tier/status, allowlist set",
+      "ok": true,
+      "rows": [
+        {
+          "tier": "admin",
+          "status": "active",
+          "n": 2,
+          "with_allowlist": 0
+        },
+        {
+          "tier": "root",
+          "status": "active",
+          "n": 1,
+          "with_allowlist": 0
+        }
+      ],
+      "rowCount": 2
+    },
+    "sessions": {
+      "label": "privileged sessions open now",
+      "ok": true,
+      "rows": [
+        {
+          "open": 1
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

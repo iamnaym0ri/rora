@@ -1,0 +1,53 @@
+TAP version 13
+# (node:311137) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the decision itself is flagged + visible (string entry 0.7 < quarantine 0.9)
+ok 1 - the decision itself is flagged + visible (string entry 0.7 < quarantine 0.9)
+  ---
+  type: 'test'
+  ...
+# Subtest: Verse identity field (pre-persistence): blocked, so the caller refuses before saving
+ok 2 - Verse identity field (pre-persistence): blocked, so the caller refuses before saving
+  ---
+  type: 'test'
+  ...
+# Subtest: Main profile bio hook (called after the save): not blocked, the bio stays visible
+ok 3 - Main profile bio hook (called after the save): not blocked, the bio stays visible
+  ---
+  type: 'test'
+  ...
+# [21:19:23.607] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "gate-tests.invalid"
+#     requestTimeoutMs: 10000
+# (node:311143) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: live blocklist entries are plain strings
+ok 4 - live blocklist entries are plain strings
+  ---
+  type: 'test'
+  ...
+# Subtest: posts and Showcase works: the publication gate HOLDS a baseline hit before publication
+ok 5 - posts and Showcase works: the publication gate HOLDS a baseline hit before publication
+  ---
+  type: 'test'
+  ...
+# Subtest: DMs, comments, bios, Verse chat: the write-time decision leaves the same hit VISIBLE (flagged only)
+ok 6 - DMs, comments, bios, Verse chat: the write-time decision leaves the same hit VISIBLE (flagged only)
+  ---
+  type: 'test'
+  ...
+# [21:19:23.617] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "gate-tests.invalid"
+#     requestTimeoutMs: 10000
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0

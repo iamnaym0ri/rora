@@ -1,0 +1,7 @@
+19:38:42.3 phone requests in flight (>=2 s long, from logged rows): 1 [('GET', '/rora/realtime/v1/stream', 4742)]
+19:38:44.0 phone requests in flight (>=2 s long, from logged rows): 0 []
+19:43:10 phone requests in flight (>=2 s long, from logged rows): 1 [('GET', '/rora/realtime/v1/stream', 355204)]
+19:43:30 phone requests in flight (>=2 s long, from logged rows): 1 [('GET', '/rora/realtime/v1/stream', 355204)]
+19:44:05 phone requests in flight (>=2 s long, from logged rows): 1 [('GET', '/rora/realtime/v1/stream', 355204)]
+19:44:15 phone requests in flight (>=2 s long, from logged rows): 1 [('GET', '/rora/realtime/v1/stream', 355204)]
+note: requests still in flight at 19:58 are not in the log yet; rows are logged at completion.

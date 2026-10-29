@@ -1,0 +1,6 @@
+0 tests/channelHubPrivateAttachmentLifecycle.contract.mjs
+0 tests/mainBatch4MessageStaging.test.mjs
+0 tests/msgMediaSafetyUnits.test.mjs
+0 tests/operatorMediaUpload.test.mjs
+0 tests/stagedMediaUpload.test.mjs
+0 tests/verseB6Q10ProfileMediaRefusal.test.mjs

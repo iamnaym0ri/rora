@@ -1,0 +1,50 @@
+{
+ "startedAt": "2026-10-29T18:23:08.604Z",
+ "readOnly": "on",
+ "result": {
+  "roles": {
+   "label": "API role attributes",
+   "ok": true,
+   "rows": [
+    {
+     "rolname": "anon",
+     "rolbypassrls": false,
+     "rolsuper": false
+    },
+    {
+     "rolname": "authenticated",
+     "rolbypassrls": false,
+     "rolsuper": false
+    },
+    {
+     "rolname": "service_role",
+     "rolbypassrls": true,
+     "rolsuper": false
+    }
+   ],
+   "rowCount": 3
+  },
+  "exists": {
+   "label": "names free",
+   "ok": true,
+   "rows": [
+    {
+     "table_exists": false,
+     "fn_count": "0"
+    }
+   ],
+   "rowCount": 1
+  },
+  "comparable": {
+   "label": "legal_admin_tasks RLS and policy count",
+   "ok": true,
+   "rows": [
+    {
+     "relrowsecurity": true,
+     "policies": "0"
+    }
+   ],
+   "rowCount": 1
+  }
+ }
+}

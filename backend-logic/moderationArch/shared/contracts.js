@@ -114,6 +114,10 @@ export const SYSTEM_REASON_CODES = Object.freeze({
   // Safety API) or a person may produce these; a general classifier never does.
   CHILD_SAFETY_REVIEW_PRIORITY: "child_safety_review_priority",
   CSAM_MATCH: "csam_match",
+  // CHILD-SAFETY-L1: a known-content matcher (Arachnid Shield, PhotoDNA)
+  // matched an upload at admission; written beside csam_match on the
+  // uploader's suspension by record_known_content_match_v1.
+  CHILD_SAFETY_MATCH: "child_safety_match",
   CSAM_UNCERTAIN: "csam_uncertain",
   // LEGACY, NEVER EMITTED AGAIN. It was raised from a general adult-content
   // score, which is not a child-safety finding. Historic holds keep it, so it
@@ -148,6 +152,7 @@ export const EMITTED_REASON_CODES = Object.freeze([
 export const CHILD_SAFETY_RESTRICTED_CODES = Object.freeze(new Set([
   REASON_CODES.CSAM,
   SYSTEM_REASON_CODES.CSAM_MATCH,
+  SYSTEM_REASON_CODES.CHILD_SAFETY_MATCH,
   SYSTEM_REASON_CODES.CSAM_UNCERTAIN,
   SYSTEM_REASON_CODES.CSAM_SUSPECTED_DERIVED,
   SYSTEM_REASON_CODES.CHILD_SAFETY_REVIEW_PRIORITY,

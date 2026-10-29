@@ -1,0 +1,37 @@
+{
+ "proof": "takedownRequests.pgproof",
+ "image": "postgres:17",
+ "at": "2026-10-29T18:23:19.595Z",
+ "passed": 7,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "the database fixes the clock: due = received + 48h, whatever the caller sent",
+   "ok": true
+  },
+  {
+   "name": "identity, payload and clock are immutable; review fields move; closing needs decided_at",
+   "ok": true
+  },
+  {
+   "name": "bounds hold for NULL, empty, over-size and wrong JSON types",
+   "ok": true
+  },
+  {
+   "name": "one notice per client request id and per reference (unique, 23505)",
+   "ok": true
+  },
+  {
+   "name": "D-066 runtime read: the API role reads the table; it cannot DELETE; anon and authenticated have nothing",
+   "ok": true
+  },
+  {
+   "name": "rollback refuses while a notice exists",
+   "ok": true
+  },
+  {
+   "name": "rollback drops the empty table and its trigger function",
+   "ok": true
+  }
+ ]
+}

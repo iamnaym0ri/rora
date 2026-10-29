@@ -1,0 +1,22 @@
+{
+  "startedAt": "2026-10-29T00:08:15.238Z",
+  "readOnly": "on",
+  "result": {
+    "open": {
+      "label": "open reports by reporter in (28,30)",
+      "ok": true,
+      "rows": [
+        {
+          "id": "08449bf8-b614-4ca3-a41c-7857a41a7600",
+          "created_day": "2026-10-06T07:00:00.000Z",
+          "reason_code": "spam",
+          "subject_type": "user_profile",
+          "reporter_is_test_account": true,
+          "subject_owned_by_test_account": false,
+          "subject_is_sweep_test_text": null
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

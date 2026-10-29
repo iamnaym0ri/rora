@@ -426,6 +426,18 @@ a {
   resize: vertical;
 }
 
+/* A field whose hint must stay out of its accessible name puts the <label>
+   around the caption only; flex keeps that label as tall as the caption. */
+.field > label {
+  display: flex;
+}
+
+.field__hint {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--portal-text-dim);
+}
+
 .field-grid {
   display: grid;
   gap: 1rem;
@@ -4703,3 +4715,16 @@ a {
 .child-safety-card__figure { display: grid; gap: 0.4rem; margin: 0; }
 .child-safety-card__blurred { filter: blur(28px) grayscale(1); }
 .child-safety-card__record { display: grid; gap: 0.5rem; max-width: 32rem; }
+
+/* CHILD-SAFETY-L1: the report-pending clock on child-safety cases. It escalates
+   after a day; it is a prompt, not a statutory countdown. */
+.cs-clock {
+  margin-top: 0.25rem;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  color: var(--warning);
+}
+.cs-clock-attention {
+  color: var(--danger);
+  font-weight: 600;
+}

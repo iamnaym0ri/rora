@@ -1,0 +1,84 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+[18:28:37.211] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    context: "rateLimit"
+[18:28:38.730] ERROR: Create aesthetic post failed
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at typedUploadRefusal (mediaErrors.js:108:12)",
+        "at stageUpload (stagedMediaUpload.js:69:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:40:10)",
+        "at uploadToBucket (mediaUpload.js:24:24)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6028:22)",
+        "at Module.createAestheticPost (verseService.js:13908:19)",
+        "at create (verseB6ReaderUploadRefusals.test.mjs:139:3)",
+        "at <anonymous> (verseB6ReaderUploadRefusals.test.mjs:212:22)"
+      ]
+    }
+[18:28:38.822] ERROR: Create aesthetic post failed
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at invalid (uploadBytes.js:6:33)",
+        "at ChildProcess.<anonymous> (uploadBytes.js:21:91)"
+      ]
+    }
+[18:28:38.924] ERROR: Create aesthetic post failed
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at typedUploadRefusal (mediaErrors.js:108:12)",
+        "at stageUpload (stagedMediaUpload.js:69:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:40:10)",
+        "at uploadToBucket (mediaUpload.js:24:24)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6028:22)",
+        "at Module.createAestheticPost (verseService.js:13908:19)",
+        "at create (verseB6ReaderUploadRefusals.test.mjs:139:3)",
+        "at <anonymous> (verseB6ReaderUploadRefusals.test.mjs:243:22)"
+      ]
+    }
+[18:28:38.926] ERROR: Create aesthetic post failed
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at typedUploadRefusal (mediaErrors.js:108:12)",
+        "at stageUpload (stagedMediaUpload.js:69:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:40:10)",
+        "at uploadToBucket (mediaUpload.js:24:24)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6028:22)",
+        "at Module.createAestheticPost (verseService.js:13908:19)",
+        "at create (verseB6ReaderUploadRefusals.test.mjs:139:3)",
+        "at <anonymous> (verseB6ReaderUploadRefusals.test.mjs:250:22)"
+      ]
+    }
+[18:28:38.927] ERROR: Create aesthetic post failed
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at mediaError (mediaErrors.js:56:24)",
+        "at typedUploadRefusal (mediaErrors.js:108:12)",
+        "at stageUpload (stagedMediaUpload.js:69:11)",
+        "at stageMediaUpload (stagedMediaUpload.js:40:10)",
+        "at uploadToBucket (mediaUpload.js:24:24)",
+        "at buildMediaFromMetaAndFiles (verseService.js:6028:22)",
+        "at Module.createAestheticPost (verseService.js:13908:19)",
+        "at create (verseB6ReaderUploadRefusals.test.mjs:139:3)",
+        "at <anonymous> (verseB6ReaderUploadRefusals.test.mjs:256:22)"
+      ]
+    }
+
+ Test Files  8 passed (8)
+      Tests  76 passed (76)
+   Start at  18:28:34
+   Duration  4.65s (transform 4.82s, setup 0ms, import 7.96s, tests 6.63s, environment 1ms)
+

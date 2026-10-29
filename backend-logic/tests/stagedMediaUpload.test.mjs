@@ -1,3 +1,7 @@
+// CHILD-SAFETY-L1: this file tests other upload behaviour, so the known-content
+// stage clears every upload here (tests/childSafetyL1*.test.mjs prove the stage).
+import { __setKnownContentStageForTests, __passThroughKnownContentStageForTests } from "../mediaArch/knownContent/admissionStage.js";
+__setKnownContentStageForTests(__passThroughKnownContentStageForTests());
 import sharp from 'sharp';
 const validPng=await sharp({create:{width:2,height:2,channels:3,background:'red'}}).png().toBuffer();
 const otherPng=await sharp({create:{width:2,height:2,channels:3,background:'blue'}}).png().toBuffer();

@@ -37,6 +37,8 @@ import SettingsScreen from "./screens/SettingsScreen.jsx";
 import SupportServicesScreen from "./screens/SupportServicesScreen.jsx";
 import SystemScreen from "./screens/SystemScreen.jsx";
 import TransparencyScreen from "./screens/TransparencyScreen.jsx";
+import DeletionRequestsScreen from "./screens/DeletionRequestsScreen.jsx";
+import TakedownRequestsScreen from "./screens/TakedownRequestsScreen.jsx";
 import UserDetailScreen from "./screens/UserDetailScreen.jsx";
 import UsersScreen from "./screens/UsersScreen.jsx";
 
@@ -76,10 +78,12 @@ export default function App() {
         <Route path="/queue/item/:subjectType/:subjectId" element={<AccessGate anyOf={["review_queue"]}><ContentDetailScreen /></AccessGate>} />
         <Route path="/reports" element={<AccessGate anyOf={["handle_reports"]}><ReportsScreen /></AccessGate>} />
         <Route path="/safety" element={<AccessGate anyOf={["view_child_safety_cases"]}><SafetyScreen /></AccessGate>} />
+        <Route path="/takedown-requests" element={<AccessGate anyOf={["view_takedown_requests"]}><TakedownRequestsScreen /></AccessGate>} />
         <Route path="/appeals" element={<AccessGate anyOf={["review_appeals"]}><AppealsScreen /></AccessGate>} />
         <Route path="/appeals/:appealId" element={<AccessGate anyOf={["review_appeals"]}><AppealDetailScreen /></AccessGate>} />
         <Route path="/users" element={<AccessGate anyOf={["view_user_history"]}><UsersScreen /></AccessGate>} />
         <Route path="/users/:userId" element={<AccessGate anyOf={["view_user_history"]}><UserDetailScreen /></AccessGate>} />
+        <Route path="/deletion-requests" element={<AccessGate anyOf={["review_account_deletion"]}><DeletionRequestsScreen /></AccessGate>} />
         <Route path="/bug-reports" element={<AccessGate anyOf={["review_bug_reports"]}><BugReportsScreen /></AccessGate>} />
         <Route path="/bug-reports/:reportId" element={<AccessGate anyOf={["review_bug_reports"]}><BugReportDetailScreen /></AccessGate>} />
         <Route path="/feedback" element={<AccessGate anyOf={["review_feedback"]}><FeedbackScreen /></AccessGate>} />

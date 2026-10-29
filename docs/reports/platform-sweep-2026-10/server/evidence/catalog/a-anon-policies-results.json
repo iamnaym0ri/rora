@@ -1,0 +1,472 @@
+{
+  "startedAt": "2026-10-28T23:32:03.573Z",
+  "readOnly": "on",
+  "result": {
+    "policies": {
+      "label": "anon/public policies with predicates and anon grants",
+      "ok": true,
+      "rows": [
+        {
+          "tablename": "backer_claim_codes",
+          "policyname": "Service role full access on backer_claim_codes",
+          "cmd": "ALL",
+          "roles": "{public}",
+          "qual": "(auth.role() = 'service_role'::text)",
+          "with_check": "(auth.role() = 'service_role'::text)",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "username_reservation_requests",
+          "policyname": "Service role full access on username_reservation_requests",
+          "cmd": "ALL",
+          "roles": "{public}",
+          "qual": "(auth.role() = 'service_role'::text)",
+          "with_check": "(auth.role() = 'service_role'::text)",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "username_reservations",
+          "policyname": "Service role full access on username_reservations",
+          "cmd": "ALL",
+          "roles": "{public}",
+          "qual": "(auth.role() = 'service_role'::text)",
+          "with_check": "(auth.role() = 'service_role'::text)",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_channel_access_requests",
+          "policyname": "verse_channel_access_requests_insert_self",
+          "cmd": "INSERT",
+          "roles": "{public}",
+          "qual": "",
+          "with_check": "(user_id = get_app_user_id())",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_channel_access_requests",
+          "policyname": "verse_channel_access_requests_select",
+          "cmd": "SELECT",
+          "roles": "{public}",
+          "qual": "((user_id = get_app_user_id()) OR (EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_channel_access_requests.verse_id) AND (v.owner_user_id = get_app_user_id())))))",
+          "with_check": "",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_channel_access_requests",
+          "policyname": "verse_channel_access_requests_update_owner",
+          "cmd": "UPDATE",
+          "roles": "{public}",
+          "qual": "((user_id = get_app_user_id()) OR (EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_channel_access_requests.verse_id) AND (v.owner_user_id = get_app_user_id())))))",
+          "with_check": "((user_id = get_app_user_id()) OR (EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_channel_access_requests.verse_id) AND (v.owner_user_id = get_app_user_id())))))",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_channel_pins",
+          "policyname": "verse_channel_pins_owner_write",
+          "cmd": "ALL",
+          "roles": "{public}",
+          "qual": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_channel_pins.verse_id) AND (v.owner_user_id = get_app_user_id()))))",
+          "with_check": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_channel_pins.verse_id) AND (v.owner_user_id = get_app_user_id()))))",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_channel_pins",
+          "policyname": "verse_channel_pins_select_member",
+          "cmd": "SELECT",
+          "roles": "{public}",
+          "qual": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_channel_pins.verse_id) AND ((v.owner_user_id = get_app_user_id()) OR (EXISTS ( SELECT 1\n           FROM verse_memberships m\n          W",
+          "with_check": "",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_chat_channel_reads",
+          "policyname": "p_vccr_select_self",
+          "cmd": "SELECT",
+          "roles": "{public}",
+          "qual": "(user_id = (COALESCE(((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::json ->> 'sub'::text), '0'::text))::bigint)",
+          "with_check": "",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_chat_channel_reads",
+          "policyname": "p_vccr_upsert_self",
+          "cmd": "ALL",
+          "roles": "{public}",
+          "qual": "(user_id = (COALESCE(((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::json ->> 'sub'::text), '0'::text))::bigint)",
+          "with_check": "(user_id = (COALESCE(((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::json ->> 'sub'::text), '0'::text))::bigint)",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_chat_channels",
+          "policyname": "verse_chat_channels_owner_write",
+          "cmd": "ALL",
+          "roles": "{public}",
+          "qual": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_chat_channels.verse_id) AND (v.owner_user_id = get_app_user_id()))))",
+          "with_check": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_chat_channels.verse_id) AND (v.owner_user_id = get_app_user_id()))))",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_chat_channels",
+          "policyname": "verse_chat_channels_select_member",
+          "cmd": "SELECT",
+          "roles": "{public}",
+          "qual": "((EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_chat_channels.verse_id) AND (v.owner_user_id = get_app_user_id())))) OR ((read_policy = ANY (ARRAY['members'::text, 'mod'::text])) AND",
+          "with_check": "",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_chat_room_members",
+          "policyname": "room_member_owner_manage",
+          "cmd": "ALL",
+          "roles": "{public}",
+          "qual": "owns_verse_of_chat_room(room_id, get_app_user_id())",
+          "with_check": "owns_verse_of_chat_room(room_id, get_app_user_id())",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_chat_room_members",
+          "policyname": "room_member_select",
+          "cmd": "SELECT",
+          "roles": "{public}",
+          "qual": "((user_id = get_app_user_id()) OR owns_verse_of_chat_room(room_id, get_app_user_id()))",
+          "with_check": "",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_chat_rooms",
+          "policyname": "owner_manage_rooms",
+          "cmd": "ALL",
+          "roles": "{public}",
+          "qual": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_chat_rooms.verse_id) AND (v.owner_user_id = get_app_user_id()))))",
+          "with_check": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_chat_rooms.verse_id) AND (v.owner_user_id = get_app_user_id()))))",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_chat_rooms",
+          "policyname": "verse_members_read_public_rooms",
+          "cmd": "SELECT",
+          "roles": "{public}",
+          "qual": "((is_private = false) AND (EXISTS ( SELECT 1\n   FROM verse_memberships vm\n  WHERE ((vm.verse_id = verse_chat_rooms.verse_id) AND (vm.user_id = get_app_user_id()) AND (vm.status = 'active'::text)))))",
+          "with_check": "",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_chat_rooms",
+          "policyname": "verse_room_members_read_private",
+          "cmd": "SELECT",
+          "roles": "{public}",
+          "qual": "((is_private = true) AND is_active_chat_room_member(id, get_app_user_id()))",
+          "with_check": "",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_dismissed_suggestions",
+          "policyname": "verse_dismissed_suggestions_self",
+          "cmd": "ALL",
+          "roles": "{public}",
+          "qual": "(user_id = get_app_user_id())",
+          "with_check": "(user_id = get_app_user_id())",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_invites",
+          "policyname": "verse_owner_delete_invites",
+          "cmd": "DELETE",
+          "roles": "{public}",
+          "qual": "((EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_invites.verse_id) AND (v.owner_user_id = get_app_user_id())))) OR (EXISTS ( SELECT 1\n   FROM verse_memberships m\n  WHERE ((m.verse_id ",
+          "with_check": "",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_invites",
+          "policyname": "verse_owner_select_invites",
+          "cmd": "SELECT",
+          "roles": "{public}",
+          "qual": "((EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_invites.verse_id) AND (v.owner_user_id = get_app_user_id())))) OR (EXISTS ( SELECT 1\n   FROM verse_memberships m\n  WHERE ((m.verse_id ",
+          "with_check": "",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_recipe_instances",
+          "policyname": "verse_recipe_instances_owner_write",
+          "cmd": "ALL",
+          "roles": "{public}",
+          "qual": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_recipe_instances.verse_id) AND (v.owner_user_id = get_app_user_id()))))",
+          "with_check": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_recipe_instances.verse_id) AND (v.owner_user_id = get_app_user_id()))))",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_recipe_instances",
+          "policyname": "verse_recipe_instances_select_member",
+          "cmd": "SELECT",
+          "roles": "{public}",
+          "qual": "(EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_recipe_instances.verse_id) AND ((v.owner_user_id = get_app_user_id()) OR (EXISTS ( SELECT 1\n           FROM verse_memberships m\n       ",
+          "with_check": "",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_referral_conversions",
+          "policyname": "verse_referral_conversions_select_scoped",
+          "cmd": "SELECT",
+          "roles": "{public}",
+          "qual": "((EXISTS ( SELECT 1\n   FROM verse_referrals r\n  WHERE ((r.id = verse_referral_conversions.referral_id) AND (r.referrer_user_id = get_app_user_id())))) OR (EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((",
+          "with_check": "",
+          "anon_sel": false,
+          "anon_ins": false,
+          "anon_upd": false,
+          "anon_del": false
+        },
+        {
+          "tablename": "verse_referrals",
+          "policyname": "verse_referrals_select_own",
+          "cmd": "SELECT",
+          "roles": "{public}",
+          "qual": "((referrer_user_id = get_app_user_id()) OR (EXISTS ( SELECT 1\n   FROM verses v\n  WHERE ((v.verse_id = verse_referrals.verse_id) AND (v.owner_user_id = get_app_user_id())))))",
+          "with_check": "",
+          "anon_sel": false,
+          "anon_ins": false,
+          "anon_upd": false,
+          "anon_del": false
+        },
+        {
+          "tablename": "verse_setup_tasks",
+          "policyname": "p_vst_select_self",
+          "cmd": "SELECT",
+          "roles": "{public}",
+          "qual": "(user_id = (COALESCE(((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::json ->> 'sub'::text), '0'::text))::bigint)",
+          "with_check": "",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "verse_setup_tasks",
+          "policyname": "p_vst_write_self",
+          "cmd": "ALL",
+          "roles": "{public}",
+          "qual": "(user_id = (COALESCE(((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::json ->> 'sub'::text), '0'::text))::bigint)",
+          "with_check": "(user_id = (COALESCE(((NULLIF(current_setting('request.jwt.claims'::text, true), ''::text))::json ->> 'sub'::text), '0'::text))::bigint)",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        },
+        {
+          "tablename": "waitlist_signups",
+          "policyname": "allow public insert",
+          "cmd": "INSERT",
+          "roles": "{anon}",
+          "qual": "",
+          "with_check": "true",
+          "anon_sel": true,
+          "anon_ins": true,
+          "anon_upd": true,
+          "anon_del": true
+        }
+      ],
+      "rowCount": 27
+    },
+    "definerArgs": {
+      "label": "anon-executable definer helpers: signatures",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "get_app_user_id",
+          "args": "",
+          "result": "bigint"
+        },
+        {
+          "proname": "has_active_subaccount_for_versetype",
+          "args": "p_user_id bigint, p_versetype text",
+          "result": "boolean"
+        },
+        {
+          "proname": "is_active_chat_room_member",
+          "args": "p_room_id bigint, p_user_id bigint",
+          "result": "boolean"
+        },
+        {
+          "proname": "is_active_verse_member",
+          "args": "p_verse_id bigint, p_user_id bigint",
+          "result": "boolean"
+        },
+        {
+          "proname": "owns_verse_of_chat_room",
+          "args": "p_room_id bigint, p_user_id bigint",
+          "result": "boolean"
+        },
+        {
+          "proname": "shares_active_user_created_verse",
+          "args": "p_viewer_user_id bigint, p_target_user_id bigint, p_versetype text",
+          "result": "boolean"
+        }
+      ],
+      "rowCount": 6
+    },
+    "authUid": {
+      "label": "auth.uid / auth.role exist",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "jwt"
+        },
+        {
+          "proname": "role"
+        },
+        {
+          "proname": "uid"
+        }
+      ],
+      "rowCount": 3
+    },
+    "policyCfg": {
+      "label": "active policy: media scanning flags",
+      "ok": true,
+      "rows": [
+        {
+          "version": "1.1.0",
+          "is_active": true,
+          "classifiers": {
+            "mediaScanning": true,
+            "rateLimitChecks": true,
+            "textPatternMatching": true
+          },
+          "reporting": null,
+          "activated_at": "2026-09-26T07:52:50.231Z"
+        }
+      ],
+      "rowCount": 1
+    },
+    "jobCols": {
+      "label": "moderation_media_jobs columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id"
+        },
+        {
+          "column_name": "subject_type"
+        },
+        {
+          "column_name": "subject_id"
+        },
+        {
+          "column_name": "media_url"
+        },
+        {
+          "column_name": "media_type"
+        },
+        {
+          "column_name": "verse_type"
+        },
+        {
+          "column_name": "channel_key"
+        },
+        {
+          "column_name": "user_id"
+        },
+        {
+          "column_name": "subaccount_id"
+        },
+        {
+          "column_name": "status"
+        },
+        {
+          "column_name": "attempts"
+        },
+        {
+          "column_name": "claimed_by"
+        },
+        {
+          "column_name": "claimed_at"
+        },
+        {
+          "column_name": "available_at"
+        },
+        {
+          "column_name": "last_error"
+        },
+        {
+          "column_name": "result"
+        },
+        {
+          "column_name": "created_at"
+        },
+        {
+          "column_name": "updated_at"
+        },
+        {
+          "column_name": "admission_id"
+        }
+      ],
+      "rowCount": 19
+    }
+  }
+}

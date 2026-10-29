@@ -1,0 +1,174 @@
+{
+  "startedAt": "2026-10-29T02:21:33.787Z",
+  "reports": [
+    {
+      "report": "7b819c68-2ede-4e19-b566-132a852236f9",
+      "subject": "main_dm_message:336",
+      "steps": {
+        "triage": {
+          "status": 200,
+          "reportStatus": "open",
+          "subjectType": "main_dm_message",
+          "subjectId": "336",
+          "reason": "spam"
+        },
+        "queueItem": {
+          "status": 200,
+          "state": null
+        },
+        "softHide": {
+          "status": 200,
+          "state": {
+            "visibility": "soft_hidden",
+            "decision": "actioned",
+            "reasons": [
+              "spam"
+            ]
+          },
+          "error": null
+        },
+        "appealPath": {
+          "status": 200,
+          "appealsForSubject": 0,
+          "note": "owner-filed only (POST /moderation/appeal from the app); not filed by the server"
+        },
+        "restore": {
+          "status": 200,
+          "state": {
+            "visibility": "visible",
+            "decision": "clean",
+            "reasons": [
+              "spam"
+            ]
+          },
+          "error": null
+        },
+        "close": {
+          "status": 200,
+          "reportStatus": "resolved_no_action",
+          "resolvedAt": "2026-10-29T02:21:37.649+00:00",
+          "resolvedReportIds": [
+            "7b819c68-2ede-4e19-b566-132a852236f9"
+          ],
+          "error": null
+        },
+        "audit": {
+          "subject": {
+            "status": 200,
+            "events": [
+              {
+                "action": "content_restored",
+                "at": "2026-10-29T02:21:37.342316+00:00"
+              },
+              {
+                "action": "content_soft_hidden",
+                "at": "2026-10-29T02:21:36.567515+00:00"
+              }
+            ]
+          },
+          "report": {
+            "status": 200,
+            "events": [
+              {
+                "action": "report_resolved",
+                "at": "2026-10-29T02:21:37.69313+00:00"
+              }
+            ]
+          }
+        },
+        "afterClose": {
+          "status": 200,
+          "reportStatus": "resolved_no_action"
+        }
+      }
+    },
+    {
+      "report": "6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73",
+      "subject": "main_dm_message:337",
+      "steps": {
+        "triage": {
+          "status": 200,
+          "reportStatus": "open",
+          "subjectType": "main_dm_message",
+          "subjectId": "337",
+          "reason": "spam"
+        },
+        "queueItem": {
+          "status": 200,
+          "state": null
+        },
+        "softHide": {
+          "status": 200,
+          "state": {
+            "visibility": "soft_hidden",
+            "decision": "actioned",
+            "reasons": [
+              "spam"
+            ]
+          },
+          "error": null
+        },
+        "appealPath": {
+          "status": 200,
+          "appealsForSubject": 0,
+          "note": "owner-filed only (POST /moderation/appeal from the app); not filed by the server"
+        },
+        "restore": {
+          "status": 200,
+          "state": {
+            "visibility": "visible",
+            "decision": "clean",
+            "reasons": [
+              "spam"
+            ]
+          },
+          "error": null
+        },
+        "close": {
+          "status": 200,
+          "reportStatus": "resolved_no_action",
+          "resolvedAt": "2026-10-29T02:21:40.448+00:00",
+          "resolvedReportIds": [
+            "6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73"
+          ],
+          "error": null
+        },
+        "audit": {
+          "subject": {
+            "status": 200,
+            "events": [
+              {
+                "action": "content_restored",
+                "at": "2026-10-29T02:21:40.117737+00:00"
+              },
+              {
+                "action": "content_soft_hidden",
+                "at": "2026-10-29T02:21:39.436938+00:00"
+              }
+            ]
+          },
+          "report": {
+            "status": 200,
+            "events": [
+              {
+                "action": "report_resolved",
+                "at": "2026-10-29T02:21:40.490566+00:00"
+              }
+            ]
+          }
+        },
+        "afterClose": {
+          "status": 200,
+          "reportStatus": "resolved_no_action"
+        }
+      }
+    }
+  ],
+  "login": {
+    "status": 200,
+    "tier": "admin",
+    "error": null
+  },
+  "logout": 200,
+  "finishedAt": "2026-10-29T02:21:41.762Z"
+}

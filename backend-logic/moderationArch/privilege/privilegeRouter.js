@@ -1,5 +1,7 @@
 import { getPostReviewSnapshot, decideReviewedPost } from "./reviewedPostService.js";
 import { executeReviewedErasure } from "./reviewedErasureService.js";
+import * as deletionReview from "./accountDeletionReviewService.js";
+import * as takedownRequests from "../../roraArch/services/takedownRequestService.js";
 import { runCaseNoteTask, CASE_NOTES_APPROVED, CASE_NOTES_NOTICE } from "./caseNoteService.js";
 import { lookupTaskContact, CONTACT_LOOKUP_APPROVED } from "./contactAccessService.js";
 import {
@@ -1635,8 +1637,9 @@ router.get("/safety/cases", async (req, res) => {
     const state = parseEnum(req.query.state, childSafety.CASE_STATES);
     const externalReportStatus = parseEnum(req.query.externalReportStatus, childSafety.EXTERNAL_REPORT_STATES);
     const { limit, offset } = parsePage(req.query);
+    const reportPending = req.query.reportPending === "true";
     const listing = await childSafety.listCases({
-      state, externalReportStatus,
+      state, externalReportStatus, reportPending,
       assignedTo: req.query.assignedToMe === "true" ? req.privilegedActor.id : null,
       limit, offset,
     });
@@ -1645,7 +1648,7 @@ router.get("/safety/cases", async (req, res) => {
       count: listing.cases.length,
       page: describePage({ items: listing.cases, total: listing.total, limit, offset }),
       facets: { states: childSafety.CASE_STATES, externalReportStates: childSafety.EXTERNAL_REPORT_STATES },
-      appliedFilters: { state, externalReportStatus },
+      appliedFilters: { state, externalReportStatus, reportPending },
     });
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
@@ -2344,6 +2347,156 @@ router.post("/users/:userId/purge-records", (req,res) => {
     return res.status(409).json({code:"individual_record_review_required",
       error:"Use the restricted legalAdminRecords review task to assess each record, remove or redact it, and respect justified holds. Bulk moderation-record deletion is unavailable."});
   } catch(error){return res.status(error.status||403).json({error:error.message});}
+});
+
+// ─── Root-only: deletion review (PS-DEL-API-008) ─────────────────────
+//
+// The two reviews every purge requires, recorded from the portal by the root
+// account: open the request's privacy_request task, decide each staff record
+// that names the person, and sign the copy-review attestation. Each mutation
+// needs a fresh action-bound intent whose scope binds the exact decisions. The
+// purge itself still runs through the scheduler or /users/:userId/erase.
+
+function deletionReviewError(res, err) {
+  const body = { error: err.message, code: err.code || undefined };
+  if (Number.isInteger(err.applied)) body.applied = err.applied;
+  return res.status(err.status || 500).json(body);
+}
+
+router.get("/deletion-requests", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    return res.json({ requests: await deletionReview.listDeletionRequests() });
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+router.post("/deletion-requests/:requestId/review", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    if (!requestId) return res.status(400).json({ code: "invalid_request_id", error: "Invalid deletion request" });
+    assertCan(actor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "review_account_deletion", targetType: "platform", targetId: `deletion-request:${requestId}`,
+      scope: { requestId, step: "open" },
+    });
+    if (!gate) return;
+    return res.json(await deletionReview.openDeletionReview({ actor, requestId }));
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+router.get("/deletion-requests/:requestId/review", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    const taskId = deletionReview.parseTaskId(req.query.taskId);
+    if (!requestId || !taskId) return res.status(400).json({ code: "invalid_review", error: "A deletion request and its review task are required" });
+    assertCan(actor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const review = await deletionReview.getDeletionReview({ actor, requestId, taskId });
+    // Reading staff records about a person is itself recorded, before they are
+    // returned. Strings only: a numeric value equal to the person's id would
+    // make this row a candidate of the purge it serves.
+    await auditService.recordAuditEventRequired({
+      actorAccountId: actor.id, actorTier: actor.tier, actionType: "account_deletion_review_read",
+      targetType: "platform", targetId: taskId, payload: { step: "status" },
+      ipAddress: req.ip, sessionId: req.privilegedSession.id,
+    });
+    return res.json(review);
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+router.post("/deletion-requests/:requestId/records", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    const taskId = deletionReview.parseTaskId(req.body?.taskId);
+    const reviews = Array.isArray(req.body?.reviews) ? req.body.reviews : null;
+    if (!requestId || !taskId || !reviews) return res.status(400).json({ code: "invalid_review", error: "A request, its review task and record decisions are required" });
+    assertCan(actor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "review_account_deletion", targetType: "platform", targetId: `deletion-request:${requestId}`,
+      scope: { requestId, taskId, step: "records", reviewsSha256: deletionReview.reviewsDigest(reviews) },
+    });
+    if (!gate) return;
+    return res.json(await deletionReview.applyDeletionReviews({ actor, requestId, taskId, reviews }));
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+router.post("/deletion-requests/:requestId/copy-review", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    const taskId = deletionReview.parseTaskId(req.body?.taskId);
+    if (!requestId || !taskId) return res.status(400).json({ code: "invalid_review", error: "A deletion request and its review task are required" });
+    const outcome = String(req.body?.outcome || "");
+    const reason = String(req.body?.reason ?? "");
+    const nextReviewAt = req.body?.nextReviewAt ? String(req.body.nextReviewAt) : null;
+    assertCan(actor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "review_account_deletion", targetType: "platform", targetId: `deletion-request:${requestId}`,
+      scope: { requestId, taskId, step: "copy_review", outcome, nextReviewAt, reasonSha256: deletionReview.reasonDigest(reason) },
+    });
+    if (!gate) return;
+    return res.json(await deletionReview.recordDeletionCopyReview({ actor, requestId, taskId, outcome, reason, nextReviewAt }));
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+// ─── TAKE IT DOWN notices (PS-SAFE-API-012) ──────────────────────────
+//
+// Every open notice with its 48-hour deadline, oldest deadline first. Reading
+// a notice shows the requester's contact and the locations they named, so the
+// read is recorded first (strings only). Removing the content itself uses the
+// ordinary moderation actions; this records the decision on the notice.
+const TAKEDOWN_REFERENCE = /^TD-[A-HJ-NP-Z2-9]{10}$/;
+
+router.get("/takedown-requests", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "view_takedown_requests", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const status = req.query.status === "all" ? "all" : "open";
+    return res.json({ requests: await takedownRequests.listTakedownRequests({ status }) });
+  } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
+});
+
+router.get("/takedown-requests/:reference", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    assertCan(actor, "view_takedown_requests", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    if (!TAKEDOWN_REFERENCE.test(req.params.reference)) return res.status(404).json({ code: "takedown_request_not_found", error: "Takedown request not found" });
+    const request = await takedownRequests.getTakedownRequest(req.params.reference);
+    await auditService.recordAuditEventRequired({
+      actorAccountId: actor.id, actorTier: actor.tier, actionType: "takedown_request_read",
+      targetType: "platform", targetId: req.params.reference, payload: { step: "detail" },
+      ipAddress: req.ip, sessionId: req.privilegedSession.id,
+    });
+    return res.json({ request });
+  } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
+});
+
+router.post("/takedown-requests/:reference/decision", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    assertCan(actor, "decide_takedown_request", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    if (!TAKEDOWN_REFERENCE.test(req.params.reference)) return res.status(404).json({ code: "takedown_request_not_found", error: "Takedown request not found" });
+    const decision = String(req.body?.decision || "");
+    // Recorded before the change, so a decision never exists without its audit row.
+    await auditService.recordAuditEventRequired({
+      actorAccountId: actor.id, actorTier: actor.tier, actionType: "takedown_request_decided",
+      targetType: "platform", targetId: req.params.reference, payload: { decision },
+      ipAddress: req.ip, sessionId: req.privilegedSession.id,
+    });
+    const result = await takedownRequests.decideTakedownRequest({ reference: req.params.reference, decision, note: req.body?.note, actor });
+    return res.json({ ok: true, ...result });
+  } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
 });
 
 // ─── Account Management ─────────────────────────────────────────────

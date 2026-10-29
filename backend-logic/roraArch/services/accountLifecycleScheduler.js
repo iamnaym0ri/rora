@@ -19,7 +19,11 @@ export function essentialJobs(sweep=runDeletionSweep) {
   ['prune_reviewed_admin_records_v1','prune_closed_rights_records_v1'].includes(name)?{p_limit:100}:{})})),
   {name:'account_deletion',run:sweep}, {name:'blocked_calls',run:removeBlockedCallParticipants}, {name:'learning_cleanup',run:()=>runLearningCleanup()},
   {name:'action_receipts',run:()=>cleanupReliableActionReceipts()}, {name:'push_retention',run:()=>cleanupPushRetention()},
-  {name:'moderation_media',run:()=>recoverMediaReview()}];
+  {name:'moderation_media',run:()=>recoverMediaReview()},
+  // CHILD-SAFETY-L1 (iMac review PS-SAFE-API-710/711/712): finish incomplete
+  // known-content matches from their stored records and deliver owner alerts.
+  // Returns no counts, so the public worker summary never reveals match activity.
+  {name:'known_content_recovery',run:async()=>{const {recoverKnownContentMatches}=await import('../../mediaArch/knownContent/matchHandling.js');await recoverKnownContentMatches();return {};}}];
 }
 // Operational readiness is exercised by authenticated RPCs, durable leases and
 // each job's schema/storage/claim gates. Failure of one job never disables the

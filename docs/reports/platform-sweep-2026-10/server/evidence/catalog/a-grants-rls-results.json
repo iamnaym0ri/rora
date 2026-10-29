@@ -1,0 +1,455 @@
+{
+  "startedAt": "2026-10-28T23:31:14.638Z",
+  "readOnly": "on",
+  "result": {
+    "anonTableWrites": {
+      "label": "anon table write grants",
+      "ok": true,
+      "rows": [
+        {
+          "grants": 336,
+          "tables": 84
+        }
+      ],
+      "rowCount": 1
+    },
+    "authTableWrites": {
+      "label": "authenticated table write grants",
+      "ok": true,
+      "rows": [
+        {
+          "grants": 348,
+          "tables": 89
+        }
+      ],
+      "rowCount": 1
+    },
+    "anonSelect": {
+      "label": "anon SELECT grants (tables)",
+      "ok": true,
+      "rows": [
+        {
+          "tables": 83
+        }
+      ],
+      "rowCount": 1
+    },
+    "fnExec": {
+      "label": "public functions executable",
+      "ok": true,
+      "rows": [
+        {
+          "total": 520,
+          "anon_exec": 188,
+          "auth_exec": 188,
+          "public_exec": 183,
+          "anon_exec_definer": 6
+        }
+      ],
+      "rowCount": 1
+    },
+    "anonDefinerNames": {
+      "label": "SECURITY DEFINER functions anon can execute (names)",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "get_app_user_id"
+        },
+        {
+          "proname": "has_active_subaccount_for_versetype"
+        },
+        {
+          "proname": "is_active_chat_room_member"
+        },
+        {
+          "proname": "is_active_verse_member"
+        },
+        {
+          "proname": "owns_verse_of_chat_room"
+        },
+        {
+          "proname": "shares_active_user_created_verse"
+        }
+      ],
+      "rowCount": 6
+    },
+    "rlsOff": {
+      "label": "public tables with RLS disabled",
+      "ok": true,
+      "rows": [
+        {
+          "relname": "platform_audience_daily"
+        }
+      ],
+      "rowCount": 1
+    },
+    "rlsOffAnon": {
+      "label": "RLS-disabled tables anon can read or write",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "vri": {
+      "label": "verse_recipe_instances RLS and grants (GAP 4)",
+      "ok": true,
+      "rows": [
+        {
+          "rls": true,
+          "forced": false,
+          "anon_sel": true,
+          "anon_ins": true,
+          "auth_sel": true,
+          "svc_sel": true,
+          "policies": 2
+        }
+      ],
+      "rowCount": 1
+    },
+    "anonPolicies": {
+      "label": "policies that apply to anon or public",
+      "ok": true,
+      "rows": [
+        {
+          "tablename": "backer_claim_codes",
+          "policyname": "Service role full access on backer_claim_codes",
+          "cmd": "ALL"
+        },
+        {
+          "tablename": "username_reservation_requests",
+          "policyname": "Service role full access on username_reservation_requests",
+          "cmd": "ALL"
+        },
+        {
+          "tablename": "username_reservations",
+          "policyname": "Service role full access on username_reservations",
+          "cmd": "ALL"
+        },
+        {
+          "tablename": "verse_channel_access_requests",
+          "policyname": "verse_channel_access_requests_insert_self",
+          "cmd": "INSERT"
+        },
+        {
+          "tablename": "verse_channel_access_requests",
+          "policyname": "verse_channel_access_requests_select",
+          "cmd": "SELECT"
+        },
+        {
+          "tablename": "verse_channel_access_requests",
+          "policyname": "verse_channel_access_requests_update_owner",
+          "cmd": "UPDATE"
+        },
+        {
+          "tablename": "verse_channel_pins",
+          "policyname": "verse_channel_pins_owner_write",
+          "cmd": "ALL"
+        },
+        {
+          "tablename": "verse_channel_pins",
+          "policyname": "verse_channel_pins_select_member",
+          "cmd": "SELECT"
+        },
+        {
+          "tablename": "verse_chat_channel_reads",
+          "policyname": "p_vccr_select_self",
+          "cmd": "SELECT"
+        },
+        {
+          "tablename": "verse_chat_channel_reads",
+          "policyname": "p_vccr_upsert_self",
+          "cmd": "ALL"
+        },
+        {
+          "tablename": "verse_chat_channels",
+          "policyname": "verse_chat_channels_owner_write",
+          "cmd": "ALL"
+        },
+        {
+          "tablename": "verse_chat_channels",
+          "policyname": "verse_chat_channels_select_member",
+          "cmd": "SELECT"
+        },
+        {
+          "tablename": "verse_chat_room_members",
+          "policyname": "room_member_owner_manage",
+          "cmd": "ALL"
+        },
+        {
+          "tablename": "verse_chat_room_members",
+          "policyname": "room_member_select",
+          "cmd": "SELECT"
+        },
+        {
+          "tablename": "verse_chat_rooms",
+          "policyname": "owner_manage_rooms",
+          "cmd": "ALL"
+        },
+        {
+          "tablename": "verse_chat_rooms",
+          "policyname": "verse_members_read_public_rooms",
+          "cmd": "SELECT"
+        },
+        {
+          "tablename": "verse_chat_rooms",
+          "policyname": "verse_room_members_read_private",
+          "cmd": "SELECT"
+        },
+        {
+          "tablename": "verse_dismissed_suggestions",
+          "policyname": "verse_dismissed_suggestions_self",
+          "cmd": "ALL"
+        },
+        {
+          "tablename": "verse_invites",
+          "policyname": "verse_owner_delete_invites",
+          "cmd": "DELETE"
+        },
+        {
+          "tablename": "verse_invites",
+          "policyname": "verse_owner_select_invites",
+          "cmd": "SELECT"
+        },
+        {
+          "tablename": "verse_recipe_instances",
+          "policyname": "verse_recipe_instances_owner_write",
+          "cmd": "ALL"
+        },
+        {
+          "tablename": "verse_recipe_instances",
+          "policyname": "verse_recipe_instances_select_member",
+          "cmd": "SELECT"
+        },
+        {
+          "tablename": "verse_referral_conversions",
+          "policyname": "verse_referral_conversions_select_scoped",
+          "cmd": "SELECT"
+        },
+        {
+          "tablename": "verse_referrals",
+          "policyname": "verse_referrals_select_own",
+          "cmd": "SELECT"
+        },
+        {
+          "tablename": "verse_setup_tasks",
+          "policyname": "p_vst_select_self",
+          "cmd": "SELECT"
+        },
+        {
+          "tablename": "verse_setup_tasks",
+          "policyname": "p_vst_write_self",
+          "cmd": "ALL"
+        },
+        {
+          "tablename": "waitlist_signups",
+          "policyname": "allow public insert",
+          "cmd": "INSERT"
+        }
+      ],
+      "rowCount": 27
+    },
+    "roles": {
+      "label": "login roles (names, attributes)",
+      "ok": true,
+      "rows": [
+        {
+          "rolname": "authenticator",
+          "rolsuper": false,
+          "rolbypassrls": false,
+          "rolcanlogin": true
+        },
+        {
+          "rolname": "postgres",
+          "rolsuper": false,
+          "rolbypassrls": true,
+          "rolcanlogin": true
+        },
+        {
+          "rolname": "rora_session_store",
+          "rolsuper": false,
+          "rolbypassrls": false,
+          "rolcanlogin": true
+        },
+        {
+          "rolname": "supabase_admin",
+          "rolsuper": true,
+          "rolbypassrls": true,
+          "rolcanlogin": true
+        },
+        {
+          "rolname": "supabase_auth_admin",
+          "rolsuper": false,
+          "rolbypassrls": false,
+          "rolcanlogin": true
+        },
+        {
+          "rolname": "supabase_etl_admin",
+          "rolsuper": false,
+          "rolbypassrls": true,
+          "rolcanlogin": true
+        },
+        {
+          "rolname": "supabase_functions_admin",
+          "rolsuper": false,
+          "rolbypassrls": false,
+          "rolcanlogin": true
+        },
+        {
+          "rolname": "supabase_read_only_user",
+          "rolsuper": false,
+          "rolbypassrls": true,
+          "rolcanlogin": true
+        },
+        {
+          "rolname": "supabase_replication_admin",
+          "rolsuper": false,
+          "rolbypassrls": false,
+          "rolcanlogin": true
+        },
+        {
+          "rolname": "supabase_storage_admin",
+          "rolsuper": false,
+          "rolbypassrls": false,
+          "rolcanlogin": true
+        }
+      ],
+      "rowCount": 10
+    },
+    "policy": {
+      "label": "active moderation policy: media scanning flags",
+      "ok": false,
+      "code": "42703",
+      "message": "column \"config\" does not exist"
+    },
+    "policyCols": {
+      "label": "moderation_policy_versions columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id"
+        },
+        {
+          "column_name": "version"
+        },
+        {
+          "column_name": "policy_config"
+        },
+        {
+          "column_name": "created_by"
+        },
+        {
+          "column_name": "is_active"
+        },
+        {
+          "column_name": "created_at"
+        },
+        {
+          "column_name": "activated_at"
+        }
+      ],
+      "rowCount": 7
+    },
+    "admissions": {
+      "label": "media_admissions by state (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "state": "awaiting_review",
+          "n": 3
+        },
+        {
+          "state": "released",
+          "n": 31
+        }
+      ],
+      "rowCount": 2
+    },
+    "mediaJobs": {
+      "label": "moderation_media_jobs by status (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "status": "done",
+          "n": 48
+        },
+        {
+          "status": "skipped",
+          "n": 35
+        }
+      ],
+      "rowCount": 2
+    },
+    "cases": {
+      "label": "child_safety_cases by state/report status/origin (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "state": "closed_no_escalation",
+          "external_report_status": "not_reported",
+          "origin": null,
+          "n": 2
+        }
+      ],
+      "rowCount": 1
+    },
+    "holds": {
+      "label": "safety_media_holds and preservations (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "holds": 0,
+          "preservations": 0,
+          "preserved_media": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "reports": {
+      "label": "content_reports by reason (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "reason_code": "spam",
+          "n": 1
+        }
+      ],
+      "rowCount": 1
+    },
+    "minors": {
+      "label": "accounts by age band (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "age_band": "16_17",
+          "is_minor": true,
+          "n": 1
+        },
+        {
+          "age_band": "18_24",
+          "is_minor": false,
+          "n": 6
+        },
+        {
+          "age_band": "25_34",
+          "is_minor": false,
+          "n": 2
+        },
+        {
+          "age_band": "35_44",
+          "is_minor": false,
+          "n": 2
+        },
+        {
+          "age_band": "45_54",
+          "is_minor": false,
+          "n": 1
+        },
+        {
+          "age_band": null,
+          "is_minor": null,
+          "n": 31
+        }
+      ],
+      "rowCount": 6
+    }
+  }
+}

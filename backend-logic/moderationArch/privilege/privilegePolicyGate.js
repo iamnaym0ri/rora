@@ -72,6 +72,12 @@ const ACTION_TIERS = {
   lift_own_ban: "mod",
   lift_any_ban: "admin",
   erase_user: "root",
+  // PS-DEL-API-008: the deletion review the purge requires (the privacy_request
+  // task, the staff-record review and the copy-review attestation).
+  review_account_deletion: "root",
+  // PS-SAFE-API-012: TAKE IT DOWN notices (requester contact is personal data).
+  view_takedown_requests: "admin",
+  decide_takedown_request: "admin",
 
   // User detail
   view_user_history: "mod",
@@ -279,6 +285,7 @@ const STEP_UP_REQUIRED = new Set([
   "mass_session_revoke",
   "export_audit",
   "erase_user",
+  "review_account_deletion",
   // Platform-wide runtime mode switches — global blast radius.
   "configure_signup_mode",
   "configure_waitlist_url",

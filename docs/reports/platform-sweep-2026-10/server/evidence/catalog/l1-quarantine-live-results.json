@@ -1,0 +1,63 @@
+{
+  "startedAt": "2026-10-28T23:48:15.463Z",
+  "readOnly": "on",
+  "result": {
+    "predicates": {
+      "label": "ban predicates present",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "account_content_hidden_v1",
+          "prosecdef": true
+        },
+        {
+          "proname": "account_is_banned_v1",
+          "prosecdef": true
+        }
+      ],
+      "rowCount": 2
+    },
+    "readers": {
+      "label": "readers that call account_content_hidden_v1",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "lifecycle_hidden_existing_subjects",
+          "calls": 9
+        },
+        {
+          "proname": "lifecycle_hidden_subjects",
+          "calls": 0
+        },
+        {
+          "proname": "media_account_unavailable_v1",
+          "calls": 1
+        },
+        {
+          "proname": "media_verse_is_available_v1",
+          "calls": 1
+        }
+      ],
+      "rowCount": 4
+    },
+    "heartbeat": {
+      "label": "platform heartbeat tables",
+      "ok": true,
+      "rows": [
+        {
+          "relname": "platform_heartbeats"
+        },
+        {
+          "relname": "platform_heartbeats_pkey"
+        },
+        {
+          "relname": "platform_heartbeats_retention_idx"
+        },
+        {
+          "relname": "platform_heartbeats_tick_idx"
+        }
+      ],
+      "rowCount": 4
+    }
+  }
+}

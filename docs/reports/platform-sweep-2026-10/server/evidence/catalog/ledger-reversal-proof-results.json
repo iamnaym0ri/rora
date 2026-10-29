@@ -1,0 +1,150 @@
+{
+  "startedAt": "2026-10-29T03:03:45.219Z",
+  "readOnly": "on",
+  "result": {
+    "sessionColumns": {
+      "label": "privileged_sessions columns (names only)",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id"
+        },
+        {
+          "column_name": "account_id"
+        },
+        {
+          "column_name": "session_token_hash"
+        },
+        {
+          "column_name": "tier_at_creation"
+        },
+        {
+          "column_name": "ip_address"
+        },
+        {
+          "column_name": "user_agent"
+        },
+        {
+          "column_name": "created_at"
+        },
+        {
+          "column_name": "last_activity_at"
+        },
+        {
+          "column_name": "expires_at"
+        },
+        {
+          "column_name": "invalidated_at"
+        },
+        {
+          "column_name": "step_up_token_hash"
+        },
+        {
+          "column_name": "step_up_expires_at"
+        }
+      ],
+      "rowCount": 12
+    },
+    "account": {
+      "label": "the sweep account: tier and status only",
+      "ok": true,
+      "rows": [
+        {
+          "tier": "admin",
+          "status": "active"
+        }
+      ],
+      "rowCount": 1
+    },
+    "sessions": {
+      "label": "the sweep account's portal sessions since 28 Oct: total, still open now",
+      "ok": true,
+      "rows": [
+        {
+          "total": 2,
+          "open_now": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "audit": {
+      "label": "the sweep account's own audit actions since 28 Oct (types and counts)",
+      "ok": true,
+      "rows": [
+        {
+          "action_type": "content_restored",
+          "n": 2
+        },
+        {
+          "action_type": "content_soft_hidden",
+          "n": 2
+        },
+        {
+          "action_type": "login",
+          "n": 2
+        },
+        {
+          "action_type": "logout",
+          "n": 2
+        },
+        {
+          "action_type": "report_resolved",
+          "n": 2
+        }
+      ],
+      "rowCount": 5
+    },
+    "subjects": {
+      "label": "DM 336/337 moderation state now",
+      "ok": true,
+      "rows": [
+        {
+          "subject_id": "336",
+          "visibility_state": "visible",
+          "decision_state": "clean"
+        },
+        {
+          "subject_id": "337",
+          "visibility_state": "visible",
+          "decision_state": "clean"
+        }
+      ],
+      "rowCount": 2
+    },
+    "reports": {
+      "label": "the two sweep reports now",
+      "ok": true,
+      "rows": [
+        {
+          "id": "6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73",
+          "status": "resolved_no_action"
+        },
+        {
+          "id": "7b819c68-2ede-4e19-b566-132a852236f9",
+          "status": "resolved_no_action"
+        }
+      ],
+      "rowCount": 2
+    },
+    "openReports": {
+      "label": "open reports (count only; the 6 Oct report is untouched)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 1
+        }
+      ],
+      "rowCount": 1
+    },
+    "heldBySweep": {
+      "label": "subjects the sweep account left hidden (actioned_by = sweep account and not visible)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

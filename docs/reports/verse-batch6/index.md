@@ -211,11 +211,15 @@ History: [previous candidate](android/unit-f-candidate-2026-10-22.md), [integrat
   - Vitest 2924/2931: 6 inherited failures plus SR-TEST-WALLCOUNT-01 (P3, an obsolete test pin, not a pass).
   - Release proposal bound to R2: `stage2/release-proposal-stage2.md`. Evidence: `stage2/evidence/s2-r2-turn43-assembly.txt`.
   - Nothing deployed or applied.
+- **Revision 2, turn 44** (2026-10-27, `server-verify-deploy`): **DEPLOY VERIFIED for R2** (Railway `b2e87990`).
+  - `/health` = R2; the essential workers are ok.
+  - Migrations #1–#5 receipted (owner receipt `stage2/evidence/release-application-stage2.md`, `359d85bd`); item 14 changed 44 = plan, stamp mismatches 0.
+  - E1 done; E2 clear in the logs.
+  - Named notes: the `b4642c05` window; SR-MODHIST-GRANT-01 (owner); SR-PURGE-COPYREVIEW-01 (purges held at the copy-review gate, operator); the drift tick.
+  - Report `stage2/server/deploy-verified-stage2.md`; evidence `stage2/evidence/s2-r2-turn44-deploy-verify.txt`.
 - **Next:**
-  1. The owner's grant in a direct server session (migrations #1–#5, E1, the API deploy, item 14), then Backend live.
-  2. `server-verify-deploy` (read-only).
-  3. Both phones' in-place installs.
-  4. STANDBY: no batch-verified (#135).
+  1. Both phones' in-place installs of R2 and their receipts.
+  2. The server's outcome report, WITHOUT batch-verified: STANDBY (#135).
 
 **Stage 1 state (2026-10-22, ASSEMBLED, then deployed and installed):**
 - **Combined R** on `server/verse-b6-r` (base `dec33f21`): client `1557ccdd` (#740), server `0381fde8` (#726/#737), iOS `79221d41` (#736/#742).
