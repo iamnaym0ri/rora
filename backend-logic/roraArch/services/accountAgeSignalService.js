@@ -51,8 +51,48 @@ export async function recordAgeSignal({ userId, signal }, { db = supabase, now =
   }, { onConflict: "user_id,platform" });
   if (error) throw fail(503, "age_signal_unavailable", "The age signal could not be recorded");
   const status = await readEffectiveAgeStatus(userId, { db, now });
+  // PS-AGE-API-031 part 2b: a restricted status binds through the legal
+  // eligibility hold (requireAuth, the session guard and push already enforce
+  // it). Only an operator's review lifts it; a later signal never does.
+  if (status.restricted) await holdForAge(db, userId, holdReason(status));
   return { ok: true, ageStatus: { band: status.band, minorMode: status.minorMode, restricted: status.restricted, refused: status.refused,
     consentRevoked: status.consentRevoked, verificationRequired: status.verificationRequired } };
+}
+
+/** The hold reason for a restricted status (migration 09 adds the two store reasons). */
+export function holdReason(status) {
+  if (status.refused) return status.decidedBy === "birthday" ? "self_declared_under_16" : "store_signal_under_16";
+  return "store_consent_revoked";
+}
+
+async function holdForAge(db, userId, reason) {
+  const { error } = await db.rpc("hold_account_eligibility_v1", { p_user_id: userId, p_reason: reason });
+  // The signal is stored, but the account is not yet held: answer 503 so the
+  // app re-sends (each launch); never report success for an unapplied hold.
+  if (error) throw fail(503, "age_hold_unavailable", "The age signal could not be applied");
+}
+
+/**
+ * Play's revoked-app-approval list (installIds; Play Console CSV, O-15 for the
+ * console access): mark the matching Android signals' consent revoked and hold
+ * each account. Counts out, never ids. Every account is attempted; any failed
+ * hold fails the run with the counts, so the operator re-runs it (idempotent).
+ */
+export async function applyPlayRevocations(installIds, { db = supabase } = {}) {
+  const ids = [...new Set((installIds || []).filter((id) => typeof id === "string" && PLAY_INSTALL_ID.test(id)))];
+  const accounts = await installAccountsForRevocation(ids, { db });
+  if (!accounts.length) return { submitted: ids.length, matched: 0, held: 0 };
+  const { error } = await db.from("account_age_signals").update({ consent_status: "revoked" })
+    .eq("platform", "android").in("provider_install_id", ids);
+  if (error) throw fail(503, "age_signal_unavailable", "Revocations could not be recorded");
+  let held = 0;
+  for (const userId of accounts) {
+    try { await holdForAge(db, userId, "store_consent_revoked"); held += 1; } catch { /* counted below */ }
+  }
+  if (held < accounts.length) {
+    throw Object.assign(fail(503, "revocation_hold_incomplete", "Some revoked accounts could not be held"), { submitted: ids.length, matched: accounts.length, held });
+  }
+  return { submitted: ids.length, matched: accounts.length, held };
 }
 
 /**

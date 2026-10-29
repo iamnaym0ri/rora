@@ -5,16 +5,22 @@
 //   SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=x npx vitest run tests/ageSignalService.test.mjs
 
 import { describe, expect, test } from "vitest";
-import { recordAgeSignal, readEffectiveAgeStatus, installAccountsForRevocation } from "../roraArch/services/accountAgeSignalService.js";
+import { recordAgeSignal, readEffectiveAgeStatus, installAccountsForRevocation, applyPlayRevocations, holdReason } from "../roraArch/services/accountAgeSignalService.js";
 import { recordInstallationTimeZone } from "../pushArch/pushInstallationModel.js";
 import { storeAgeSignalSchema, playAgeSignalsToWire, effectiveAgeStatus } from "../roraArch/contracts/storeAgeSignal.js";
 import { pushRegisterSchema } from "../roraArch/schemas/pushSchemas.js";
 import { flattenManifest } from "../roraArch/contracts/accountDeletion.js";
 
-function fakeDb({ account = { birth_date: "1990-01-01" }, failUpsert = false, signalReadError = null } = {}) {
-  const state = { signals: [], updates: [], selects: [] };
+function fakeDb({ account = { birth_date: "1990-01-01" }, failUpsert = false, signalReadError = null, failHold = null } = {}) {
+  const state = { signals: [], updates: [], selects: [], holds: [] };
   return {
     state,
+    async rpc(name, args) {
+      if (name !== "hold_account_eligibility_v1") throw new Error(`unexpected rpc ${name}`);
+      if (failHold && failHold(args)) return { data: null, error: { message: "invalid_eligibility_reason" } };
+      state.holds.push([args.p_user_id, args.p_reason]);
+      return { data: "ref", error: null };
+    },
     from(table) {
       const filters = [];
       const q = {
@@ -148,5 +154,53 @@ describe("031: Play Age Signals 0.0.4 wire mapping and the revocation correlatio
     expect(await installAccountsForRevocation(["inst-synthetic-1"], { db })).toEqual([]);
     expect(await installAccountsForRevocation(["inst-synthetic-2"], { db })).toEqual([40]);
     expect(await installAccountsForRevocation([], { db })).toEqual([]);
+  });
+});
+
+// PS-AGE-API-031 part 2b: a restricted status binds through the legal
+// eligibility hold (migration 09's reasons). Mock signals only.
+describe("031: the restricted state holds the account", () => {
+  const ios = (over) => sig(over);
+  test("a store under-16 holds as store_signal_under_16; a revoked consent as store_consent_revoked; nothing else holds", async () => {
+    let db = fakeDb();
+    await recordAgeSignal({ userId: 50, signal: ios({ lowerBound: null, upperBound: 15 }) }, { db, now: NOW });
+    expect(db.state.holds).toEqual([[50, "store_signal_under_16"]]);
+    db = fakeDb({ account: { birth_date: "2009-06-01" } });
+    await recordAgeSignal({ userId: 51, signal: ios({ consentStatus: "revoked" }) }, { db, now: NOW });
+    expect(db.state.holds).toEqual([[51, "store_consent_revoked"]]);
+    db = fakeDb();
+    for (const over of [{}, { status: "declined", lowerBound: null, upperBound: null }, { lowerBound: 18, upperBound: null }]) {
+      await recordAgeSignal({ userId: 52, signal: ios(over) }, { db, now: NOW });
+    }
+    expect(db.state.holds).toEqual([]);
+  });
+  test("an under-16 birthday that decides is held under its own birthday reason", () => {
+    expect(holdReason({ refused: true, decidedBy: "birthday" })).toBe("self_declared_under_16");
+    expect(holdReason({ refused: true, decidedBy: "google_play_age_signals" })).toBe("store_signal_under_16");
+    expect(holdReason({ refused: false, consentRevoked: true })).toBe("store_consent_revoked");
+  });
+  test("a hold that fails is 503 age_hold_unavailable (the signal is stored; never a false success)", async () => {
+    const db = fakeDb({ failHold: () => true });
+    await expect(recordAgeSignal({ userId: 53, signal: ios({ lowerBound: null, upperBound: 15 }) }, { db, now: NOW }))
+      .rejects.toMatchObject({ status: 503, code: "age_hold_unavailable" });
+    expect(db.state.signals).toHaveLength(1);
+  });
+  test("Play revocations: matched Android signals marked revoked and each account held; counts only; a failed hold fails the run with counts", async () => {
+    const db = fakeDb();
+    const android = (installId) => storeAgeSignalSchema.parse(playAgeSignalsToWire({ observedAt: "2026-10-29T11:00:00Z", accessStatus: "SHARED", result: { ageLower: 16, ageUpper: 17, ageRangeSource: "TIER_B", installId } }));
+    await recordAgeSignal({ userId: 60, signal: android("inst-synthetic-60") }, { db, now: NOW });
+    await recordAgeSignal({ userId: 61, signal: android("inst-synthetic-61") }, { db, now: NOW });
+    const result = await applyPlayRevocations(["inst-synthetic-60", "inst-synthetic-61", "inst-unknown", "bad id", "inst-synthetic-60"], { db });
+    expect(result).toEqual({ submitted: 3, matched: 2, held: 2 });
+    expect(JSON.stringify(result)).not.toContain("inst-synthetic");
+    expect(db.state.holds).toEqual([[60, "store_consent_revoked"], [61, "store_consent_revoked"]]);
+    const update = db.state.updates.find((u) => u.table === "account_age_signals");
+    expect(update.patch).toEqual({ consent_status: "revoked" });
+    expect(await applyPlayRevocations(["inst-unknown"], { db })).toEqual({ submitted: 1, matched: 0, held: 0 });
+    const failing = fakeDb({ failHold: (a) => a.p_user_id === 71 });
+    await recordAgeSignal({ userId: 70, signal: android("inst-synthetic-70") }, { db: failing, now: NOW });
+    await recordAgeSignal({ userId: 71, signal: android("inst-synthetic-71") }, { db: failing, now: NOW });
+    await expect(applyPlayRevocations(["inst-synthetic-70", "inst-synthetic-71"], { db: failing }))
+      .rejects.toMatchObject({ code: "revocation_hold_incomplete", matched: 2, held: 1 });
   });
 });

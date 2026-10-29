@@ -1,0 +1,41 @@
+{
+ "proof": "storeAgeHoldReasons.pgproof",
+ "image": "postgres:17",
+ "at": "2026-10-29T20:06:16.908Z",
+ "passed": 8,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "before 09 the store reasons are refused (invalid_eligibility_reason)",
+   "ok": true
+  },
+  {
+   "name": "09 applied: the API role holds for each store reason (flag, reason, reference); no other row changes",
+   "ok": true
+  },
+  {
+   "name": "the five birthday reasons still work; an unknown reason is still refused",
+   "ok": true
+  },
+  {
+   "name": "a confirmed_under_16 finding stays sticky over a later store hold; confirmed_under_13 still overrides",
+   "ok": true
+  },
+  {
+   "name": "anon and authenticated cannot execute; still SECURITY DEFINER with the same search_path",
+   "ok": true
+  },
+  {
+   "name": "re-running 09 is a no-op; a drifted definition is refused",
+   "ok": true
+  },
+  {
+   "name": "rollback refuses while a store-reason hold exists",
+   "ok": true
+  },
+  {
+   "name": "rollback restores the exact original definition once store holds are resolved (rows untouched)",
+   "ok": true
+  }
+ ]
+}

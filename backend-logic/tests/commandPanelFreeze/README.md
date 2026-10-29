@@ -229,3 +229,11 @@ Android's B6-E-FREEZE-02 (D corrections plus Unit E): six comparisons, read from
 No permission is relaxed and no stored data or lock changes (V4).
 
 Combined result: freeze **9603/9603** (the new command adds comparisons), operations 18/18, isolation pass (`npm run test:command-panel-phase2`, exit 0). A client older than `dbd2bca8` now fails by exactly these comparisons. That is intended.
+
+## PLATFORM-SWEEP reconciliation 1 (android `51f07743`, 2026-10-29)
+
+Android's #1199: the approved resource-URL guard (PS-SEC-WEB-402, `0dd24a76` "guard resource URLs"). One comparison, read from a throwaway regeneration of this backend-logic + `51f07743` and applied structurally (every other value and every informational line number is kept; the regeneration also moved 127 `line` and 207 `verseNavLine` numbers only, not applied):
+
+* **`embedded.resources.http.viaImportedHelper` += `externalHttp`, `openResourceUrl`.** `CommandPanelResourcesSection` now validates a link at creation (`externalHttp`, `RESOURCE_URL_ERROR`) and again at navigation (`openResourceUrl` → `externalHttp`: http/https only, no credentials; `window.open` with `noopener,noreferrer`). It is a client-side check before navigation; it adds no request. The direct calls and `viaClient` are unchanged.
+
+No permission is relaxed and no stored data or lock changes.

@@ -5,10 +5,11 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-address-review` (exec `server-mvty3a95-tt7ps`) on the iMac's #1194 (changes-required on `bd51af75`).
-  - **This turn:** `phase3-round2.md` §12: 011 (shared settings-path parser, Channel Hub profile save screened), 010 (final recheck of authority/mode/object before bytes; item-scoped portal reveal), 002 (migration 08 anti-join + rotating cursor; isolated dispatch), 031 (Play 0.0.4 mapping, installId correlation; migration 07 amended before application). Published as `server-source` (carries §10-§11).
-  - **Next:** the iMac's delta review of this source. Then §9.3 part 2b (restricted state; the Play revoked-approvals CSV import via `installAccountsForRevocation`, O-15).
-  - **Earlier:** #1197 `15057990` (§11), `24dd6cee` (§10), #1188/#1189 (assembly turn).
+- **Current task:** `server-fix-continue` (exec `server-mvty8ezn-yxcqh`).
+  - **This turn:** `phase3-round2.md` §13: 031 part 2b (restricted state held through `hold_account_eligibility_v1`; migration 09 store reasons, SENSITIVE; `applyPlayRevocations`), plus android's #1199 freeze refresh (`embedded.resources.http.viaImportedHelper`). Published as `server-work`.
+  - **Pending:** server-source `65d3093d` (#1201) is under the iMac's review, so new work goes out as `server-work` until that verdict. Release-source 1 (#1188, R `662e3cf2`) awaits the owner's grant.
+  - **Next:** the privileged CSV import route and portal screen for Play revocations; then 011 term lists/hold path, 012 hash index/alert retry, then §4/§5 in order.
+  - **Earlier:** #1201 `65d3093d` (§12, iMac #1194 fixes), #1197 `15057990` (§11), `24dd6cee` (§10).
 - **Release 1 direct session (when granted):** follow `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -40,7 +41,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - **012:** copy removal by media hash needs a hash column on `owned_media_objects` (set at admission) and a backfill (owner grant). Design read in §7.3. Then the scheduled re-send of a failed alert.
    - **Next:** §9.3 part 2b (make the `restricted` state bind in the product: refused/revoked accounts held like an under-16 birthday; the store revocation endpoints, console facts UNKNOWN, O-15), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
    - **Each `server-source`:** fold in android's latest `binding-request.json` (LEGAL BINDINGS directive) and name the android commit applied.
-3. **Release 2 needs:** migrations 05, 06, 07 (amended, sha `d3e5abe0…`) and 08 (entries in `phase3-round2.md` §1.4, §4.3, §10, §12; apply 07 and 08 before the backend deploy, although the code tolerates their absence, §11-§12), the `priv-portal-dist` rebuild (two new screens), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
+3. **Release 2 needs:** migrations 05, 06, 07 (amended, sha `d3e5abe0…`), 08 and 09 (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §10, §12, §13; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (two new screens), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
 
 ## 3. Open items and register IDs (`findings.json`)
 
