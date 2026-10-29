@@ -69,10 +69,23 @@ Populate final notes only after release verification:
   that filtering, purge, Apple login or age signals work until evidence closes
   the relevant register items.
 
-The next console fact needed is whether the Mac's signing account can access
-an App Store Connect app record for `com.rorasocial.app`, so validation can be
-completed without upload. Account/app-record access: **UNKNOWN (owner supplies)**.
-Agreements, listing state and existing age answers remain unknown, not guessed.
+Owner29 October supplied: App Store Connect has the `com.rorasocial.app` record
+and the Xcode Apple ID is on that team. These facts are resolved.
+
+The existing archive has **not** run Validate App: macOS reports
+`AXIsProcessTrusted()=false`; System Events process lookup timed out(-1712).
+Direct Xcode name lookup and toolchain26.3/17C529 succeed. This is an automation
+access prerequisite, not an App Store rejection. No distribution certificate or
+profile was used/selected, no export or upload occurred. Receipt:
+`evidence/core/archive-validation-limit.json`.
+
+Owner step: open the existing
+`/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive`
+in Xcode Organizer; choose Validate App, use authorized automatic distribution
+signing if requested, record validation result/certificate/profile, never Upload;
+then `admin retry imac imac-mvssxn36-us1b0`. Agent validation can also resume
+after macOS Accessibility access is available. No access grant attempted here.
+Agreements, listing state and existing age answers remain UNKNOWN(owner supplies).
 
 ## iPhone screenshot plan
 
@@ -97,3 +110,8 @@ not certify complete accessibility or account erasure. Server facts above are
 attributed to `490ff2e1be35de2e6a2378bb9e31acd8f14b9576`,
 `docs/reports/platform-sweep-2026-10/server/findings.json`, not an iMac
 production query or crosscheck verdict. ASC validation remains outstanding.
+
+Latest Apple1.2 report sample: account28 natively reported30's tagged DM336
+with spam once, accepted201/open, receipt7b819c68-2ede-4e19-b566-132a852236f9.
+This proves submission/receipt only; portal response/action and block coverage
+remain outstanding. See core-flow-audit.md and social-ledger.md.

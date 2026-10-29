@@ -1,5 +1,9 @@
 # iPhone flow evidence — continuation retry a2
 
+Historical checkpoint. Current continuation: `core-flow-audit.md`. Owner29 Oct
+scope removes per-setting/P-half work; App Store Connect record/team facts are
+now supplied. Later successful215 entry does not erase these earlier failures.
+
 PLATFORM-SWEEP r1, Phase 1. Task `imac-audit-continue`, execution
 `imac-mvsqpuu2-uyj39`. Observations 28–29 October 2026 UTC. Progress only.
 Criteria: WCAG 2.2 AA where applicable, Apple HIG and App Review Guidelines pinned

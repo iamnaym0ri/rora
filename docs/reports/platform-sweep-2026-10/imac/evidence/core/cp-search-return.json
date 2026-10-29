@@ -1,0 +1,44 @@
+{
+  "at": "2026-10-29T01:04:27.139Z",
+  "path": "/verse/anshow/feed",
+  "focus": "DIV",
+  "searchChars": 9,
+  "headings": [
+    "anShow",
+    "Catalogue"
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back to Command Panel",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close Command Panel",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": null,
+      "placeholder": "Search commands",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "RAdd a new workownerOpen the work composer to hang a new piece \u2014 image, title, and statement.",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "REdit wall statementownerIntroduce this gallery without changing its official Verse name.",
+      "disabled": false
+    }
+  ],
+  "healthTerms": []
+}

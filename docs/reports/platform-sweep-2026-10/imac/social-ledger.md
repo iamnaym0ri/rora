@@ -1,38 +1,48 @@
 # iMac SWEEP-SOCIAL ledger
 
-Batch PLATFORM-SWEEP revision1. Only this role's actions belong here.
+PLATFORM-SWEEP r1. Only this role's actions. **Cleanup open**, not ready for
+final ios-findings. Account28 is preserved; counterparty only30/thread2.
 
-| UTC checkpoint | Account | Social action | Target / content ID | Reversal and proof |
+| UTC | Actor | Action | Target / receipt | Cleanup and evidence |
 |---|---|---|---|---|
-| 2026-10-28T22:57Z | Expected28; locked | None | None | Initial blocker in evidence/start; no action to reverse |
-| 2026-10-28T23:20Z | Fresh28 | None | None | evidence/security/preservation-receipt.json |
-| 2026-10-28T23:28Z | Not re-read; automation prompt | None | None | evidence/flows/automation-blocker.json; zero input |
-| 2026-10-29T00:11:57Z | Fresh28 | None | None | evidence/flows-retry/preservation-receipt.json; no social cleanup owed |
+| Through2026-10-29T00:11:57Z | 28 | No social actions in prior checkpoints | None | Historical evidence/start, security, flows, flows-retry; cleanup0 then |
+| 2026-10-29T00:53:27Z | 28 | One report, reason spam, tagged details | Account30 message336 in thread2; report `7b819c68-2ede-4e19-b566-132a852236f9` | POST201/status open/autoActioned=false; UI Report sent. **Server portal pass and closure pending.** Do not repeat. `evidence/core/network.jsonl`, report-outcome.json |
+| 2026-10-29T00:55:19.456Z | 28 | One tagged text DM | Message337, thread2, counterparty30,0 attachments | GET200 confirms exact text. **Retained for Android's neutral report, then portal pass; iMac unsend and absence proof still due.** send-persisted.json |
 
-Owner #1061 approved UI Automation, resolving the previous stop. This retry
-navigated Settings/password/deletion confirmations, cancelled without submission,
-checked largest standard text, then own Verse Hub/preview and returned to Feed.
-Only local joined-search text was typed; no post, message, reaction, report,
-follow, join, invite, CP setting or profile change. No counterparties contacted.
-Normal navigation/background lifecycle activity is not an absence-of-telemetry claim.
+Message337 text: `[sweep-test] iPhone portal report target 20261029. Account 30 may report spam or other; retain until portal pass.`
 
-## Device-setting changes and restoration
+Android's message336 belongs to Android's ledger; iMac never edits/deletes it.
+Message338 from30 later appeared as unread in the normal thread-list projection;
+iMac did not create or open it. Android's corresponding report on337 is not yet
+an iMac-observed receipt. Server may act/appeal/close only these owner-controlled
+test reports/content. No other report reasons or counterparties were touched.
 
-- Text-size slider50→100 (largest standard)→50; extra accessibility sizes off.
-  Native snapshots and app16px restoration in evidence/flows-retry/.
-- VoiceOver first-use setup attempted, no successful traversal; owner explicitly
-  deferred further effort. Final VoiceOver off verified in
-  voiceover-deferred-after.json/png. This is deferred coverage, not a pass.
-- Optional **VoiceOver system notifications** prompt declined with Don't Allow.
-  Initial prompt consumed; no notification permission granted. No Rora
-  notification preference changed. Do not claim all OS preferences unchanged.
-- No phone network change, uninstall, data clear, account switch/logout or install.
+Opening thread2 normally acknowledged the loaded account30 message336; Back
+showed unread0, then the new338 gave unread1. Read acknowledgements cannot be
+reversed as content cleanup; no artificial unread write was made. Existing
+shared-card reads also occurred, including a dismissed connection-timeout dialog.
+Normal navigation/background activity is not an absence-of-telemetry claim.
 
-Final account28,0 drafts/3 failed actions/0 mutations; all rows, whole journal,
-durable copy, push metadata and entry unchanged. Final Feed,0 dialogs/no keyboard;
-WDA/forwards stopped, lock free. Password/delete fields remained empty. No
-password/2FA/account lifecycle mutation or protected recovery replay.
+Native member Enter into existing owner215 used normal app entry/refetch POSTs;
+no Join/request/membership control, role/invite action or CP setting was changed.
+Own Verse search and CP search text were cleared on close/return. Statement
+editor opened empty and closed unchanged; no statement Save or theme change.
+No post, reaction, follow, block, media upload, call or video control activation.
 
-Cleanup obligations: **zero social entries**. Text/VoiceOver states restored as
-above; no content or CP setting to reverse. This is not final Phase1 ledger
-closure; later social tests must be reversed before ios-findings.
+## Preservation and device settings
+
+Current final receipt: `evidence/core/preservation-receipt.json`. Account28,
+3 pre-existing failed actions exact,0 pending mutations. One new **empty** draft
+envelope `draft:message:main:2` remains after ordinary send:0 text/0 files,
+durable copy matches. Owner data was not edited to make the whole-journal hash
+match. Push hashes/entry asset exact. Final Feed/BODY/0 dialogs, WDA stopped,
+lock free. No install/uninstall, data clear, account switch/logout or network change.
+
+Earlier text slider50→100→50, extra accessibility sizes off; VoiceOver off,
+coverage explicitly owner-deferred. First-use VoiceOver system-notification prompt
+was declined in that earlier turn, not a Rora notification preference change.
+No OS/accessibility setting was changed this turn.
+
+Before ios-findings: obtain report closure/portal evidence; reverse own337 once
+its peer report and portal pass are complete; prove the resulting read state.
+Do not remove other accounts' content or any pre-existing recovery row.

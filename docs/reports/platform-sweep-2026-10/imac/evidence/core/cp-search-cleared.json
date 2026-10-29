@@ -1,0 +1,76 @@
+{
+  "at": "2026-10-29T01:04:56.538Z",
+  "path": "/verse/anshow/feed",
+  "focus": "H2",
+  "searchChars": 0,
+  "headings": [
+    "anShow Members",
+    "0 members",
+    "Roles",
+    "Settings",
+    "Access controls",
+    "anShow",
+    "Catalogue"
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back to Command Panel",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close Command Panel",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": null,
+      "placeholder": "Search commands",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Refresh members",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Try again",
+      "disabled": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": null,
+      "placeholder": "Name or role\u2026",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Manage rolesChoose what each role can do",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Create invite linkCreate a link to share with someone you want to invite.",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": null,
+      "text": "Active invite linksSee every invite link this Verse has created, when it expires, and revoke any of them.",
+      "disabled": false
+    }
+  ],
+  "healthTerms": [],
+  "searchFocused": false,
+  "privateScreenshotSha256": "b7f65d1f5f12a53b009e50df40a8ac5e39dde452edeea537e61c49bc545e0f08"
+}

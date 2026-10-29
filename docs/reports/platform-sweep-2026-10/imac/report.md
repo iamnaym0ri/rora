@@ -1,140 +1,82 @@
 # PLATFORM-SWEEP — iMac report
 
-Latest turn: **imac-review-server**, execution `imac-mvss00jx-qqddh`, first full
-pipeline-L1 / D2-L5 review of `9f0b33fa3bdeb645648eb8bb3354293f14487d54` from
-`76f721a63c5261de555501afd6469f12a494b2bb`. **Changes required.** Detailed findings,
-acceptance matrix and migration review: [server-review-9f0b33fa.md](server-review-9f0b33fa.md).
+Latest checkpoint: **imac-audit-continue**, execution `imac-mvssxn36-us1b0`,
+29 October2026 UTC. Phase1 progress; **not final findings or release verification**.
+Detailed current evidence: [core-flow-audit.md](core-flow-audit.md).
 
-New server-owned implementation findings in this role's register:709/710 P0
-(original bytes; durable match recovery),711/712/713 P1 (ambiguous storage result;
-alerts; audited reporting metadata). Server043/044 carried by reference, not
-duplicated. Local29/29 focused tests and11/11 plain-node contracts pass. Additional
-mocked reproductions prove709–712. Docker unavailable: author's20/20 disposable
-receipt reviewed, not independently rerun. PS-U.04 remains in_progress. No phone,
-product code, build/install/deploy, migration or production action. MAIN UI
-TOUCHED:none. Skills used:none. SWEEP-SOCIAL ledger delta0, cleanup0.
+Native iPhone DM send337 persisted in thread2 between28/30. One neutral report
+on30's tagged336 was accepted201: `7b819c68-2ede-4e19-b566-132a852236f9`, open.
+Android can now report337; server can perform its portal pass. Cleanup remains
+open in [social-ledger.md](social-ledger.md). No repeat report/send is needed.
 
-Current register: **14 open =3 P0,5 P1,6 P2**. No issue marked fixed/accepted.
-Prior iPhone audit outcome and evidence below carry unchanged. The App Store
-Connect app-record/team fact is now supplied in the dispatch; validation is the
-next relevant store audit task, not part of this server review.
+CP search focus loss reproduced; Showcase215 preview/runtime/member reads
+recovered; Health still says checking. The old White Cube enabled Save contrast
+case was not established by the current empty/disabled editor sample. Foreground
+DM badge cleared after read and returned for new338; no full F-WA7a or push closure.
+App Store Connect app-record/team facts are supplied. Xcode Validate App remains
+unrun because macOS automation access is unavailable; exact owner step in
+[store-drafts.md](store-drafts.md). No distribution signing or upload attempted.
 
-## Prior iPhone audit checkpoint
+## Register / proposed states
 
-28–29 October 2026 UTC. Task `imac-audit-continue`, execution
-`imac-mvsqpuu2-uyj39`, retry a2; input ios-audit #1056. **Progress, not final
-findings.** No product fixes, installs, uploads, production changes or acceptance.
+**14 open =3P0,5P1,6P2**, unchanged count. No fixed/accepted issue. PS-1.13/.14
+progressed but remain in_progress; PS-1.12 andPS-U.04 carry in_progress.
 
-## Current outcome
+| IDs | Current disposition |
+|---|---|
+| PS-STORE-IOS-700, PS-PRIV-IOS-701, PS-SEC-IOS-702, PS-STORE-IOS-703 | iPad, message manifest category, platform trust/pinning and Apple4.8 findings carry. |
+| PS-UX-IOS-704 | Deletion dialog Close SVG width0 carries. |
+| PS-UX-IOS-705 / CP09-IOS-SEARCH-FOCUS-01 | Native restored-query clear → H2 focus reproduced, open. |
+| PS-UX-IOS-706 / CP09-IOS-LIGHT-ACTION-01 | Open; current disabled dark-on-light button does not close historical enabled White Cube case. |
+| PS-UX-IOS-707 / CP10-IOS-READ-FAIL-01 | Open; current215 recovered, earlier preview/Hub failures remain unexplained. |
+| PS-UX-IOS-708 / CP10-IOS-HEALTH-STATE-01 | Current215 checking observed; expectation mismatch remains open. |
+| PS-SAFE-API-709–713 | Prior L1 changes-required verdict carries; not changed or rereviewed in this task. |
 
-Owner #1061 resolved the UI Automation prerequisite from blocked #1060. Fresh
-preservation succeeded. Native Settings/password/deletion walks and a scoped
-largest-standard-text check completed. Text size restored; VoiceOver off and
-**coverage deferred by the owner's direct instruction**. Current owner Showcase
-preview failed, including one explicit Retry; Command Panel rechecks remain
-incomplete. Details, safe screenshots, limitations: `flow-audit.md`.
+Server-attributed PS-DEL-API-008P0/SR-PURGE-COPYREVIEW-01 and
+PS-SAFE-API-011P1/R-015 **partial filtering** carry at490ff2e1. These are not
+new iMac database reads or duplicate findings. Prior L1 server043/044 included
+in that verdict by attribution. No old ID closed this turn.
 
-| Finding | Proposed state | Evidence/result |
-|---|---|---|
-| PS-STORE-IOS-700 P1 | open, carried | iPad targeted contrary to launch scope. |
-| PS-PRIV-IOS-701 P1 | open, carried | Built manifests lack dedicated messages category. |
-| PS-SEC-IOS-702 P2 | open, carried | Platform TLS without identity pinning; no demonstrated interception. |
-| PS-STORE-IOS-703 P0 | open, carried; R-016 open | Apple unavailable, Google/Discord available; owner chooses compliant path. |
-| PS-UX-IOS-704 P2 | open, new | Deletion Close SVG width0 at default/largest standard text; Cancel still works. |
-| PS-UX-IOS-705 P2 | open, carried CP09-IOS-SEARCH-FOCUS-01 | Historical focus loss; source delta reviewed, current phone recheck not reached. |
-| PS-UX-IOS-706 P2 | open, carried CP09-IOS-LIGHT-ACTION-01 | Historical White Cube action polarity; stylesheet unchanged, current enabled editor not reached. |
-| PS-UX-IOS-707 P2 | open, carried CP10-IOS-READ-FAIL-01 | Historical Hub failures plus current Showcase preview timeout/retry failure; root cause unknown. |
-| PS-UX-IOS-708 P2 | open, carried CP10-IOS-HEALTH-STATE-01 | Historical Health state mismatch; commissioning explanation/current state unresolved. |
+## Evidence and preservation
 
-At that checkpoint: **9 open =1 P0,2 P1,6 P2**. PS-1.12/.13/.14 remain in_progress.
-No old ID is closed here. CP10-IOS-RESOURCE-SMOKE-01 is a coverage gap, not a
-product finding. All18 CP partial rows remain partial. Other older IDs still
-need final reconciliation. This is not a completed whole-platform flow pass.
+Sweep base1023f9a1f3dbc62a0d32963a267a15183f731a7f; validated prior ios-audit
+ded0da40522cda2e727c16699b5e4fe142a4b308; start HEAD4a569933bdc5d715ea7d8a6a82cf19210e5f41ab.
+I/installed: fresh152/152 web assets equalccee4b3f49c8df3767257d44e2a45bd81913d373 /
+ZIP527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a.
+29 native taps, fresh screens and live targets; read-only Inspector supplements
+native input. C/source:12 exact file matches. No product changes or rebuild.
+Verification receipts: `evidence/core/`; no raw owner screenshots published.
 
-## Source and artifact identity
+Account28, all3 prior failed rows exact;0 pending mutations. Send created one
+empty draft envelope (0 text/0 files); push/entry hashes exact, durable matches.
+Final Feed/BODY/0 dialogs, WDA stopped/lock free. No phone network/OS/account
+change, install, call/video control or other-member interaction. No CP setting
+changed. Largest-text restoration and owner-deferred VoiceOver carry.
 
-Sweep base `1023f9a1f3dbc62a0d32963a267a15183f731a7f`.
-Prior checkpoint `b2b50ca31a74b148a667616c24a8218257e277fe` (#1060);
-prior completed ios-audit `5c51eb559247547c6df98b14211b9925c562cdde` (#1056).
-Installed client `ccee4b3f49c8df3767257d44e2a45bd81913d373` freshly matched
-**152/152** web assets to ordinary ZIP
-`527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a`.
-Native tree equals sweep base; shared tree is newer. Native executable identity
-carries the prior install receipt; no new extraction/build/install this turn.
+## Prior evidence that remains valid
 
-Existing audit archive evidence carries: Xcode26.3/iOS26.2 Release compile,
-local app/extension validation and strict/deep signature checks passed. Main
-SHA256 `4dc547540a7f64609ef3ed9680e7c83a1362148f869084d8ee4dc201dd7561e9`;
-archive manifest `b014e16cb9b03fb2cb0f5ef35c097591ee08e6640bc9ad024782334c6e62b86e`.
-**Development-signed**, not distribution exported, App Store Connect validated,
-uploaded, installed, combined R or seal-ready. No debug/preview dylibs.
+- [security-audit.md](security-audit.md): native storage/network/link/WebView,
+  manifests and SDK/package inventory,35/35 fixtures, bounded secret scan,
+  development-signed Xcode26.3/SDK26.2 archive/local validation. ASC validation
+  is separate and still outstanding.
+- [flow-audit.md](flow-audit.md): Settings/password/deletion cancellation,
+  largest-standard-text sample/restoration, blank close glyph and earlier
+  preview failures. Its old granular scope and unknown ASC record are superseded.
+- [server-review-9f0b33fa.md](server-review-9f0b33fa.md): full9f0b33fa L1 review
+  from76f721a6, **changes required**, handoff#1080/report4a569933.
+  Local29/29 focused tests+11/11 contracts; mocks prove709–712; Docker absent,
+  author20/20 disposable proof read only. No migration applied.
 
-## Verification and evidence boundaries
+## Remaining scope
 
-- **C/source and artifacts, carried:** Keychain, ATS, links, OAuth boundaries,
-  WKWebView, SDK graph, actual privacy manifests, imports and signing inventoried
-  in security-audit.md. Three bundled manifests; direct/transitive packages checked.
-- **Fixture, carried:** 35/35 native-boundary/link/protected-media tests;153 audited
-  snapshot files matched. Seven bounded secret-pattern families found0 matches
-  in186 Debug/182 Release files. Not a universal absence-of-secrets claim.
-- **C/source, this chunk:** ten cited files match ccee4b3f; exact c0d3fcfe→ccee4b3f
-  CP delta inspected. No fixed state inferred solely from source.
-- **I/installed, this chunk:** native Settings and empty password/deletion form
-  entry/cancellation; internal scrolling at largest standard text; zero-width
-  close glyph; failed owner preview and one read retry. Fresh screen before
-  input. Inspector geometry is labelled separately from native gesture evidence.
-- **Owner disposition:** VoiceOver deferred, not certified. Off confirmed.
-  No P2/both-phone claim, independent server review or full accessibility pass.
+The owner's29 October direction removes per-setting/P-half reconciliation.
+Finish broad core-system flow evidence, remaining known defects, security/privacy
+and simulator resilience, store validation, old-ID reconcile, ledger reversal
+and crosschecks. VoiceOver stays owner-deferred. Ordinary fixes await fix-plan;
+no full Phase1 completion, P2/both-phone proof or owner acceptance is claimed.
 
-Before the existing WDA test-without-building startup, check_go(ios-build)
-returned true with the retry state receipt. No Rora build/install occurred.
-Validation of JSON, source-match receipts, final preservation and staged diff
-is recorded in evidence/flows-retry/verification.json.
-
-## Store dependencies
-
-Deletion now has installed reachability/cancel evidence. Completion still fails
-per **server PS-DEL-API-008 P0 / SR-PURGE-COPYREVIEW-01**, source
-`490ff2e1be35de2e6a2378bb9e31acd8f14b9576`: requests3/4 purging at copy-review
-gate, no completed purges. **Server PS-SAFE-API-011 P1 / R-015** supersedes
-“no text filter” with partial filtering and unverified per-surface coverage.
-These are attributed server findings, not iMac database reads or crosscheck verdicts.
-Store drafts were reconciled accordingly. No duplicate server findings created.
-
-App Store Connect record access for com.rorasocial.app: **UNKNOWN (owner
-supplies)**. Coordinator obtains that fact when scheduling validation. Existing
-Xcode sessions were not changed. Export, age-rating, reviewer-account and
-screenshot worksheets remain in store-drafts.md; they are not submitted forms.
-
-## Preservation and scope
-
-I before23:49:04Z / after00:11:57Z: account28, **0 drafts /3 failed actions /
-0 mutations**; every row, journal, durable copy, push hashes and entry unchanged.
-Final `/main/feed`, BODY,0 dialogs, full896 viewport. Journal
-`2d1bd4a73f3e24b840f18dd4a73b6adcc507e5f94bfca283e086c244b20541f8`.
-WDA/forwards stopped; exclusive lock free. Receipts in evidence/flows-retry/.
-
-SWEEP-SOCIAL delta0, cleanup owed0. No CP/account mutation or test content.
-Text slider50→100→50; Larger Accessibility Sizes off; VoiceOver off confirmed.
-Optional VoiceOver system notification first-use prompt was declined (initial
-prompt consumed); no permission granted or Rora notification setting changed.
-Do not describe every OS preference as unchanged. No phone network change.
-
-MAIN UI TOUCHED:**none**. Only this role's report directory changed. Product,
-legal bindings and activation flag untouched; Vercel guards retained. Five
-inherited untracked entries preserved. Private raw UI stays under .b6-builds/.
-No parking contents or secret values opened/published. No production writes.
-
-## Next work
-
-Fresh preservation before continuing remaining flows and CP entry/read diagnosis.
-Whole-platform social tests still need the strict account/Verse/ledger fence.
-Complete remaining security/runtime/privacy-label mapping, simulator resilience,
-store evidence, old-ID reconciliation, final cleanup and crosschecks. VoiceOver
-stays owner-deferred. No fix work before fix-plan. Urgent server work #1058 was
-progress only; review requires a validated server-source task.
-
-Skill used: [rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md), README
-read; batch SWEEP-SOCIAL overrides older social restrictions. Fresh-session
-entry is context.md at this commit. Earlier lock/automation blocker captures
-remain historical evidence and do not describe the current phone state.
+MAIN UI TOUCHED:none. Only iMac reports/evidence changed; guards/legal/product
+untouched; five inherited untracked entries preserved. Skill:
+[rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md) and README, with
+batch SWEEP-SOCIAL override. No subagents. Fresh-session entry:
+[context.md](context.md) at this report commit.

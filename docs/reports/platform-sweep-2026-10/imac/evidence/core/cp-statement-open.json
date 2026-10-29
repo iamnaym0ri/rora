@@ -1,0 +1,73 @@
+{
+  "at": "2026-10-29T01:03:25.702Z",
+  "path": "/verse/anshow/feed",
+  "focus": "BODY",
+  "headings": [
+    "anShow",
+    "Wall statement"
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Open Verse menu",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Wall",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Works",
+      "text": "2",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Series",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Press Kit",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Artist",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "TEXTAREA",
+      "label": null,
+      "text": null,
+      "placeholder": "",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close statement and keep draft",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Save statement",
+      "text": "",
+      "disabled": true
+    }
+  ],
+  "healthTerms": []
+}

@@ -1,0 +1,31 @@
+{
+  "path": "/verse/anshow/feed",
+  "loading": false,
+  "controls": [
+    {
+      "label": "Open Verse menu",
+      "text": ""
+    },
+    {
+      "label": "Wall",
+      "text": ""
+    },
+    {
+      "label": "Works",
+      "text": "2"
+    },
+    {
+      "label": "Series",
+      "text": ""
+    },
+    {
+      "label": "Press Kit",
+      "text": ""
+    },
+    {
+      "label": "Artist",
+      "text": ""
+    }
+  ],
+  "existingWorkButtons": 2
+}

@@ -93,19 +93,20 @@
     "id": "PS-UX-IOS-705",
     "workstream": "B",
     "surface": "ios",
-    "title": "Carried Command Panel clear-search focus loss has no current-build closure",
+    "title": "Command Panel clearing a restored search moves focus to the page heading",
     "criterion": "WCAG 2.2 AA focus/keyboard review; PLATFORM-SWEEP r1 Part 2 \u00a76 B CP recheck; Apple HIG pinned 2026-10-28",
     "severity": "P2",
     "evidence": [
       "docs/reports/verse-batch6/stage2/imac/client-review-c0d3fcfe-physical.md:49 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: historical installed-fixture native clearing of restored statement search focused Overview heading; following typing empty until re-tap",
       "rora-frontend/src/commands/pages/CommandTaskPage.jsx:21 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: heading focus effect retained with shown-title dependency; exact c0d3fcfe..ccee4b3f delta also changes panel navigation; source alone is not a current reproduction",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/20-preview-retry.json: current owner sample entry failed before Command Panel; recheck not completed"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/20-preview-retry.json: current owner sample entry failed before Command Panel; recheck not completed",
+      "I/installed: evidence/core/cp-search-cleared.json, ccee4b3f/ZIP527312c1, 2026-10-29T01:04:56Z: native statement search, editor close/return, nine native Backspaces; query empty, focus H2, searchFocused=false. No DOM input."
     ],
     "status": "open",
     "supersedes": [
       "CP09-IOS-SEARCH-FOCUS-01"
     ],
-    "proposed_fix": "Retest native search-clear/type after entry is available; android owns a focus-ownership correction if still reproduced. Keep old ID open until exact installed delta passes; do not treat source presence as proof of failure.",
+    "proposed_fix": "Android: preserve search-field focus while search results/page content switches, then verify the exact native query/editor/return/clear sequence. CP09-IOS-SEARCH-FOCUS-01 stays open until the corrected installed delta passes; no implementation in this audit.",
     "owner_decision_needed": false
   },
   {
@@ -118,7 +119,8 @@
     "evidence": [
       "docs/reports/verse-batch6/stage2/imac/client-review-c0d3fcfe-physical.md:50 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: historical enabled statement Save dark glyph on White Cube dark button; accessible action still worked",
       "rora-frontend/src/verse-showcase.css:913,1008 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: stylesheet byte-equal to c0d3fcfe; source-delta-receipt.json",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/20-preview-retry.json: no current statement editor observation"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/20-preview-retry.json: no current statement editor observation",
+      "I/installed: evidence/core/cp-statement-affordance.json: current empty editor disabled Save glyph rgb22,22,22 on rgb227,224,214, SVG20x20. Historical White Cube enabled/dark-button case not established by this sample; no theme/statement change."
     ],
     "status": "open",
     "supersedes": [
@@ -131,14 +133,15 @@
     "id": "PS-UX-IOS-707",
     "workstream": "B",
     "surface": "ios",
-    "title": "Verse read failures remain unresolved; owner Showcase preview still fails after one explicit retry",
+    "title": "Intermittent Verse read failures remain unresolved despite recovered Showcase entry and members reads",
     "criterion": "PLATFORM-SWEEP r1 Part 2 \u00a76 B whole-platform flow and CP10 recheck; Apple HIG error/recovery review pinned 2026-10-28; WCAG 2.2 AA review scope",
     "severity": "P2",
     "evidence": [
       "docs/reports/verse-batch6/stage2/imac/release-f02d252d-installed.md:68 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: historical ordinary-release Hub211 entry/Health/member read failures; partial recovery, no established root cause",
       "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/19-preview-settled.png: current ordinary iPhone client ccee4b3f49c8df3767257d44e2a45bd81913d373 owner Showcase215 preview shows connection timed out and page load error",
       "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/20-preview-retry.json/png at 2026-10-29T00:10:42.871Z: same preview failure after one native GET-only page Retry; completed-resource list cannot establish HTTP status or root cause",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/owner-projection-structure.json: normal own-account GET200, owned215 active/invite_only; no phone network changes"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/owner-projection-structure.json: normal own-account GET200, owned215 active/invite_only; no phone network changes",
+      "I/installed/passive HTTP: evidence/core/network.jsonl and preview-outcome.json: /verses/preview/anshow 200 at2026-10-29T00:59:21Z; native Enter reaches215. cp-members-settled.json:2 members, no Retry; normal members/roles GET200. Earlier timeouts and historical Hub211 failures not closed."
     ],
     "status": "open",
     "supersedes": [
@@ -156,7 +159,8 @@
     "severity": "P2",
     "evidence": [
       "docs/reports/verse-batch6/stage2/imac/release-f02d252d-installed.md:70 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: Reader213 and Showcase215 checking despite expected current; UI distinguished check-in from feature check",
-      "docs/reports/platform-sweep-2026-10/imac/flow-audit.md: current CP Health not reached; historical verification mismatch only, not a newly established defect or false healthy state"
+      "docs/reports/platform-sweep-2026-10/imac/flow-audit.md: current CP Health not reached; historical verification mismatch only, not a newly established defect or false healthy state",
+      "I/installed: evidence/core/cp-health.json at2026-10-29T01:02:42Z: Showcase215 Health still displays checking. Historical expectation mismatch observed again; no commissioning/configuration change or false-health inference."
     ],
     "status": "open",
     "supersedes": [

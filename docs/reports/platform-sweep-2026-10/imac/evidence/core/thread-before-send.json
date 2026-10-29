@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-29T00:55:16.208563+00:00",
+  "thread": {
+    "id": 2,
+    "kind": "dm",
+    "counterpartId": 30
+  },
+  "tagged": [
+    {
+      "id": 336,
+      "senderId": 30,
+      "body": "[sweep-test] Android portal report target 20261029. Other/spam only; retain until portal pass."
+    }
+  ]
+}
