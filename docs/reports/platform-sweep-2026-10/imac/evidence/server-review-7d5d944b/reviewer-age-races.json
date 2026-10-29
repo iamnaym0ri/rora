@@ -1,0 +1,24 @@
+{
+  "proof": "reviewerAgeRaces.pgproof",
+  "image": "postgres:17",
+  "at": "2026-10-29T20:55:18.512Z",
+  "passed": 2,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "reviewer: a routine report overwrites a concurrent successful Play revocation (revision is unchanged by the importer)",
+      "ok": true
+    },
+    {
+      "name": "reviewer: if the import's hold fails, the same race erases revoked consent and leaves unrestricted access",
+      "ok": true
+    }
+  ],
+  "reviewedSource": "7d5d944b3b9b56ff5f13778de2a03ded25214138",
+  "independentEnvironment": {
+    "postgres": "18.4",
+    "startup": "pgproof-local.mjs",
+    "transport": "pgRestSubset",
+    "originalImageLabel": "postgres:17 (candidate proof label; local startup substituted)"
+  }
+}

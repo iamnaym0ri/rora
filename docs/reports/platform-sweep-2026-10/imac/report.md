@@ -233,3 +233,18 @@ activation remains false. No phone, production or product changes. L1pass#1181
 and Release1 proposal remain independent. Full review:
 [server-review-65d3093d.md](server-review-65d3093d.md), evidence beside it;
 context.md at the publication commit. Skills:none. MAIN UI TOUCHED:none.
+
+
+## Phase 3 Round 2 server review — 7d5d944b
+
+Changes required on exact7d5d944b3b9b56ff5f13778de2a03ded25214138 (#1217),
+delta from65d3093d/#1209 including§13–§16. Three remaining P1 corrections:
+031 concurrent importer revocation loss;031 double-failure sign-up legal recovery;
+903 delayed old zone write after newer registration failure.031 B is addressed.
+Accepted subsets carry, including012 alert retry, sequential age/hold/zone fixes,
+and importer authorization.187candidate tests+30disposable PostgreSQL18.4 checks
+pass;5reviewer checks reproduce the defects.6changed legal bindings and3deploy
+guards verified;activationAllowed=false. No product, phone or production changes.
+
+Full review:[server-review-7d5d944b.md](server-review-7d5d944b.md), evidence beside
+it;context.md at the publication commit. Skills:none. MAIN UI TOUCHED:none.

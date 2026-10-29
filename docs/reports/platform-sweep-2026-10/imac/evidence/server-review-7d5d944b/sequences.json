@@ -1,0 +1,52 @@
+{
+  "proof": "ageSignalSequences.pgproof",
+  "image": "postgres:17",
+  "at": "2026-10-29T20:54:59.851Z",
+  "passed": 9,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A: a known minor stays a minor after declined, unavailable and error (real merge, real record)",
+      "ok": true
+    },
+    {
+      "name": "A: revocation is sticky (and the account held) through a later routine minor report; only the operator's reset clears the record",
+      "ok": true
+    },
+    {
+      "name": "A: an older adult report never replaces a newer minor one; strictly newer 18+ evidence is the permitted transition",
+      "ok": true
+    },
+    {
+      "name": "A: an under-16 record is never lifted by a report, however new",
+      "ok": true
+    },
+    {
+      "name": "A: concurrent reports on two connections both apply; the revision check makes the late one re-merge (real SQL)",
+      "ok": true
+    },
+    {
+      "name": "B: a transient Play error keeps the correlation; device B keeps device A correlated; a revocation for A holds the account",
+      "ok": true
+    },
+    {
+      "name": "B: retirement keeps the 20 most recently seen installations; deletion removes every association",
+      "ok": true
+    },
+    {
+      "name": "C: the unrecorded sign-up hold holds through no-evidence reports and is released by the stored store answer",
+      "ok": true
+    },
+    {
+      "name": "C: a lost revoked signal holds under store_consent_revoked, which a later report never releases",
+      "ok": true
+    }
+  ],
+  "reviewedSource": "7d5d944b3b9b56ff5f13778de2a03ded25214138",
+  "independentEnvironment": {
+    "postgres": "18.4",
+    "startup": "pgproof-local.mjs",
+    "transport": "pgRestSubset",
+    "originalImageLabel": "postgres:17 (candidate proof label; local startup substituted)"
+  }
+}
