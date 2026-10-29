@@ -5,9 +5,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-assemble` (exec `server-mvtx4ps1-9rcbr`), done.
-  - **#1188 `release-source` 1:** R = `662e3cf2` on `server/platform-sweep-r` (L1 `656d99b1` + base client `ca86a9e1` + base iOS `1023f9a1` + rebuilt portal dist). The proposal is at `1af691b0`: `release-proposal-1.md` FINAL. Next: the owner sets the L1 variables and grants a direct session → `backend-live` → `server-verify-deploy` (read-only) → the phones' benign uploads → `server-verify-release`.
-  - **RELEASE ORDER step 4:** the Round 2 head (this commit) is published as `server-source` for the iMac's delta review against `fa6070fd`. It carries android's latest binding request (`1a9266d5`, applied at `439277bd`; no newer request exists).
+- **Current task:** `server-fix-continue` (exec `server-mvtxh93o-96iwk`).
+  - **This turn:** §9.3 part 1 (`phase3-round2.md` §10): migration 07 (age signals, push time zone), `POST /account/age-signal`, push `timeZone` storage. Published as `server-work`.
+  - **Pending:** server-source `bd51af75` (#1189) is under the iMac's review, so nothing new goes out as `server-source` until that verdict. Release-source 1 (#1188, R `662e3cf2`) awaits the owner's grant.
+  - **Earlier:** #1188/#1189 (assembly turn), #1184 `5449f213` (031/903 contracts).
 - **Release 1 direct session (when granted):** follow `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -37,7 +38,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 2. **Round 2, continue** (coordinator KEEP MOVING; publish `server-work` every turn until release 1's release-source exists):
    - **011:** choose the maintained open-source term list with tiers (licence, tier mapping, EN/ES/FR/DE/JA/KO/zh-Hant) and import it with fixtures (real slurs only in term files and fixtures), then the hold path (`202 content_held`) per surface.
    - **012:** copy removal by media hash needs a hash column on `owned_media_objects` (set at admission) and a backfill (owner grant). Design read in §7.3. Then the scheduled re-send of a failed alert.
-   - **Next:** §9.3 (migration 07, the age-signal endpoint and sign-up, push `timeZone` and quiet-hours enforcement), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
+   - **Next:** §9.3 part 2 (quiet-hours dispatch enforcement, `ageSignal` at sign-up, the restricted state, revocation endpoints), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
    - **Each `server-source`:** fold in android's latest `binding-request.json` (LEGAL BINDINGS directive) and name the android commit applied.
 3. **Release 2 needs:** migrations 05 and 06 (entries in `phase3-round2.md` §1.4 and §4.3), the `priv-portal-dist` rebuild (two new screens), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
 

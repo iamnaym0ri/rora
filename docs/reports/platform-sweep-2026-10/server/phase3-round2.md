@@ -425,3 +425,46 @@ The iMac (#1150) and android asked for these before their next native increments
 - that the published version equals the policy object's.
 
 No existing code changed, so the whole-suite result at `e30445d2` stands. No bound file changed.
+
+## 10. §9.3, first part: storage, the age-signal endpoint and the push time zone (031, 903)
+
+Published as **server-work**: server-source `bd51af75` is under the iMac's review, and a newer server-source would supersede it. This set joins the next one.
+
+| Part | What |
+|---|---|
+| Migration 07 | `PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.sql` (sha256 `64574250e5e47413aa9125b5d0bb6385ba25d7444c476c9b3c0db0e112d4cd87`). **SENSITIVE**: age data about possible minors.<br>- `account_age_signals`: the latest signal per account and platform. The table's CHECKs mirror the contract: platform/source pairing, bounds only when shared, bounds order and range, enums. RLS on; service_role SELECT, INSERT, UPDATE and DELETE; nothing for anon or authenticated. Its foreign key to `rora` is ON DELETE CASCADE **and** classified PURGE in the deletion manifest in the same change, so the purge's `unclassified_account_reference` guard stays satisfied.<br>- `push_installations.time_zone`: nullable, 1–64 characters. |
+| Rollback | `…07_age_signals_time_zone.rollback.sql` (sha256 `c5593a40f89aca25649250351ba100070596d6a284c27fb4457a46ba136f713c`). It **refuses while any signal exists**; on an empty table it drops it. It **keeps** `time_zone` (the old code ignores it). |
+| Endpoint | `POST /rora/main/account/age-signal` (signed in; 30 per hour; strict `storeAgeSignalSchema`). It upserts the latest signal for the platform, reads the birthday's status (`AGE_STATUS_COLUMNS`, never the date on the request path) and every stored signal, and answers `{ ok, ageStatus: { band, minorMode, restricted, refused, consentRevoked } }` by the lowest-age rule. A failed write is 503 and claims nothing. |
+| Push | `pushRegisterSchema` accepts `timeZone` forgivingly: a malformed value is dropped, never a failed registration. After a successful registration, `recordInstallationTimeZone` stores the zone on **that account's own** installation; an invalid zone is stored as unknown (NULL). It is best effort: a failed write leaves the zone unknown, which only ever suppresses a minor's push. |
+
+**Proof:**
+- `node tests/ageSignalsTimeZone.pgproof.mjs`: **7/7** on postgres:17, through `service_role` with BYPASSRLS as live. It covers:
+  - the D-066 store, upsert per platform and read;
+  - 11 constraint refusals;
+  - nothing for anon or authenticated;
+  - the delete cascade;
+  - the `time_zone` bounds;
+  - the rollback refusing while a signal exists and dropping the empty table while keeping `time_zone`.
+- `npx vitest run tests/ageSignalService.test.mjs`: **7/7**. It covers:
+  - the lowest-age rule through the service;
+  - declined never adult;
+  - revoked restricts; store under-16 refuses;
+  - 503 and 404;
+  - the manifest classification;
+  - the forgiving `timeZone` schema;
+  - the own-installation write, with an invalid zone stored as unknown.
+- `minorSignalsContracts` 18/18.
+- **Whole suite:** 3090/3097, the same 7 inherited failures.
+- **Bindings:** `accountDeletion.js` and `mainController.js` are refreshed.
+
+**Next (§9.3, second part):**
+- the quiet-hours check in push dispatch eligibility for minor accounts (`effectiveAgeStatus` × `quietHoursActive` per installation);
+- `ageSignal` on the two sign-up completion routes (under 16 refused);
+- making the `restricted` state bind in the product;
+- the store revocation endpoints (console facts UNKNOWN, O-15).
+
+**Release 2 entry for migration 07:**
+- **Prerequisite reads:** `to_regclass('public.account_age_signals')` is NULL; `push_installations` has no `time_zone`.
+- **After applying:** the catalog shows RLS, the grants, the 3 named CHECKs and the column.
+- **D-066:** read `SELECT count(*) FROM account_age_signals` as `service_role`.
+- **Live purge guard:** `purge_account_database_v2`'s manifest guard reports 0 unclassified foreign keys (the `tests/verseB6S2AccountPurgePgProof.mjs` pattern).

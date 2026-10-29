@@ -23,6 +23,7 @@
  * which is precisely the defence against a late callback from account A
  * landing on account B's binding.
  */
+import { isValidTimeZone } from "../roraArch/contracts/minorQuietHours.js";
 import { randomUUID } from "node:crypto";
 import { supabase } from "../shared/db.js";
 import { decryptField, encryptField, lookupHash } from "../shared/protectedData.js";
@@ -641,4 +642,17 @@ export async function deleteRetiredBefore(cutoffIso, db = supabase) {
     .select("id");
   if (error) throw error;
   return (data || []).length;
+}
+
+/**
+ * PS-AGE-API-903: record the device's IANA time zone on the account's own
+ * installation. An invalid zone is stored as unknown (NULL), which suppresses
+ * a minor's push during quiet-hours checks. Only this account's row moves.
+ */
+export async function recordInstallationTimeZone({ installationId, userId, timeZone }, db = supabase) {
+  const zone = isValidTimeZone(timeZone) ? timeZone : null;
+  const { error } = await db.from("push_installations").update({ time_zone: zone })
+    .eq("installation_id", installationId).eq("user_id", userId);
+  if (error) throw error;
+  return zone;
 }

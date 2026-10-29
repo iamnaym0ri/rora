@@ -28,6 +28,10 @@ export const pushRegisterSchema = z.object({
   capabilities: z.object({
     notifications: z.number().int().min(1).max(99).optional(),
   }).optional().catch(undefined),
+  // PS-AGE-API-903: the device's IANA time zone for minor quiet hours. Forgiving
+  // like capabilities: a malformed value is stored as unknown, never a failed
+  // registration (an unknown zone suppresses a minor's push: the safe side).
+  timeZone: z.string().max(64).optional().catch(undefined),
 });
 
 export const pushDetachSchema = z.object({
