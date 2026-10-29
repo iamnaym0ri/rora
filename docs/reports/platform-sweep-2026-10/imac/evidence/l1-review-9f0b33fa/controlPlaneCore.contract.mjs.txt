@@ -1,0 +1,81 @@
+
+=== Control-Plane Core Contract Tests (Phase 2) ===
+
+  [+] scope canonical serialization round-trips
+  [+] scope construction refuses malformed input
+  [+] platform contains every platform-plane scope
+  [+] THE MOAT — verse-envelope does not imply verse-internal
+  [+] THE MOAT — platform does not contain verse-internal
+  [+] different ids of one type are disjoint, not cross-plane
+  [+] verse-internal declares the additional authority it needs
+  [+] system ids are unique and stable
+  [+] the dependency graph is acyclic
+  [+] dependency queries resolve in both directions
+  [+] CORE P — a shared dependency is computable, not scraped
+  [+] an unknown system throws rather than reading as an empty one
+  [+] the major real systems are registered
+  [+] observation sources distinguish built from declared
+  [+] tier inheritance works through the capability model
+  [+] an unknown capability denies, and names why
+  [+] actor kind is checked before tier
+  [+] scope type is enforced per capability
+  [+] SCENARIO F — no human tier reaches verse-internal, for ANY capability
+  [+] the envelope/internal split is visible for one real capability
+  [+] SCENARIO G — the owner grant is implemented and STILL unsatisfiable by any tier
+  [+] ANTI-DRIFT — every capability action exists in the Phase 1 policy gate
+  [+] ANTI-DRIFT — capability minTier equals the strictest tier of its actions
+  [+] risk actually changes the required lifecycle
+  [+] a sensitive read costs a purpose but not an intent
+  [+] automation eligibility is capped by risk, not by hope
+  [+] PHASE 1 COMPATIBILITY — every intent-bound action stays intent-bound
+  [+] operation ids are unique and every field resolves
+  [+] availability is truthful about what the engine does not run
+  [+] the NOT_IMPLEMENTED availability branch is still live code
+  [+] nothing above a routine mutation is generically invokable
+  [+] REGISTRY AS TRUTH (§22) — every declared route is admitted by the edge allowlist
+  [+] EMERGENCY — control-plane routes are blocked by full lockdown, not treated as shell reads
+  [+] REGISTRY AS TRUTH — the control-plane routes themselves are admitted
+  [+] the state machine permits only the transitions it declares
+  [+] THE RULE — 'failed' cannot erase whether the effect occurred
+  [+] a completed run may not be uncertain about what it did
+  [+] failed_before_effect and cancelled must claim nothing happened
+  [+] only a human may carry a tier
+  [+] an unauthenticated actor has no identity at all
+  [+] non-human actors project onto the durable audit shape without lying
+  [+] an observation may only name a registered system and a declared source
+  [+] a missing timestamp is not the epoch
+  [+] UNKNOWN is not healthy, and never_observed is not unknown
+  [+] staleness is applied before value, so an old green cannot outvote a fresh red
+  [+] health carries source, freshness and confidence
+  [+] correlation is set arithmetic, not a model call
+  [+] SCENARIO D/E — the observer can execute nothing, proven by exhaustion
+  [+] the observer identity is not a human root
+  [+] the observer cannot authenticate on an unconfigured deployment
+  [+] tiers are logical, and resolution is configuration-driven
+  [+] no model name appears in the control-plane source of truth
+  [+] deterministic questions never reach a model, whatever the severity
+  [+] escalation climbs with severity and refuses an unknown one
+  [+] model output cannot carry an execution directive
+  [+] parsed intelligence output declares itself non-executable
+  [+] SCENARIO E — a recommendation authorizes nothing
+  [+] an approved recommendation STILL authorizes nothing
+  [+] a recommender cannot approve its own recommendation
+  [+] a recommendation must name a real operation and carry a reason
+  [+] only a human may approve, and dismissal needs a reason
+  [+] availability always carries a machine-readable reason
+  [+] dependency failure never becomes an ordinary false
+
+  Phase 1 / Phase 2 vocabulary notes (not failures):
+    - platform.emergency.inspect: reads the state gated by intent-bound action "platform_kill_switch". A read is not a relaxation of the mutation's binding.
+    - observation coverage: 33 systems, 0 with no implemented source.
+
+  63 passed, 0 failed, 63 total
+
+[19:30:11.439] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[19:30:11.490] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"

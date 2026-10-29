@@ -1,0 +1,66 @@
+TAP version 13
+# Subtest: the four fact-only measures reconstruct from named whole-Verse hourly rows
+ok 1 - the four fact-only measures reconstruct from named whole-Verse hourly rows
+  ---
+  duration_ms: 5.423236
+  type: 'test'
+  ...
+# Subtest: the latest dependency transition controls current state
+ok 2 - the latest dependency transition controls current state
+  ---
+  duration_ms: 1.824752
+  type: 'test'
+  ...
+# Subtest: a dependency that never reported is unavailable, never a healthy zero
+ok 3 - a dependency that never reported is unavailable, never a healthy zero
+  ---
+  duration_ms: 0.524466
+  type: 'test'
+  ...
+# Subtest: a missing signal inside the selected window is unknown rather than a quiet zero
+ok 4 - a missing signal inside the selected window is unknown rather than a quiet zero
+  ---
+  duration_ms: 0.532088
+  type: 'test'
+  ...
+# Subtest: an unavailable bucket makes a window aggregate unavailable instead of smaller
+ok 5 - an unavailable bucket makes a window aggregate unavailable instead of smaller
+  ---
+  duration_ms: 0.548596
+  type: 'test'
+  ...
+# Subtest: a malformed aggregate field is unavailable rather than a fabricated zero
+ok 6 - a malformed aggregate field is unavailable rather than a fabricated zero
+  ---
+  duration_ms: 0.504853
+  type: 'test'
+  ...
+# Subtest: the diagnostics endpoint projection is additive and survives PostgREST timestamp spelling
+ok 7 - the diagnostics endpoint projection is additive and survives PostgREST timestamp spelling
+  ---
+  duration_ms: 13.481526
+  type: 'test'
+  ...
+# Subtest: a forced rollup read failure reaches every health value as unavailable without zero
+ok 8 - a forced rollup read failure reaches every health value as unavailable without zero
+  ---
+  duration_ms: 0.96459
+  type: 'test'
+  ...
+[19:30:10.290] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+[19:30:10.325] ERROR: Operational rollup read failed
+    service: "rora-backend"
+    verseId: 41
+# todo 0
+# duration_ms 35.94845

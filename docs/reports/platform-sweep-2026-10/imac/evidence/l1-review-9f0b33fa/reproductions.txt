@@ -1,0 +1,58 @@
+[19:31:40.497] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+{
+  "original_bytes": {
+    "originalBytes": 289,
+    "scannedBytes": 426,
+    "originalSha256": "1666dcff911f41a159011a9027dfb0c98bf45e0b0ba21d7b91efa7a61d998ddb",
+    "scannedSha256": "57f743f23c7ba9b58f043c054fcee742dfc561af0ddb23bcc8b3da875cc0c0cd",
+    "preservedOriginal": false,
+    "preservedReencodedCopy": true,
+    "normalStorageTouched": false
+  },
+  "storage_response_lost": {
+    "uploads": 2,
+    "actualObjects": 1,
+    "recordedPreserved": false,
+    "recordedObjectKey": null,
+    "ciphertextReferenceLost": true
+  },
+  "record_failure": {
+    "actualObjects": 1,
+    "durableRecords": 0,
+    "recordAttempts": 2,
+    "returnedSteps": {
+      "sealed": true,
+      "bytesPreserved": true,
+      "recorded": false,
+      "sessionsRevoked": true,
+      "reported": "report_pending",
+      "alerted": true
+    },
+    "alertClaimsSuspended": true,
+    "alertHasEnvelope": false,
+    "logHasEnvelope": false
+  },
+  "missing_alert_route": {
+    "scanAllowed": true,
+    "healthState": "ready",
+    "alertRoute": "absent",
+    "matchRecorded": true,
+    "mailAttempts": 0
+  },
+  "alert_send_failure": {
+    "attempted": 1,
+    "alerted": false,
+    "databaseCalls": [
+      "record_known_content_match_v1",
+      "revoke_user_sessions"
+    ]
+  },
+  "readiness_failure_alert": {
+    "failures": 20,
+    "alerts": 0
+  }
+}

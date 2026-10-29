@@ -1,0 +1,261 @@
+{
+  "base": "76f721a63c5261de555501afd6469f12a494b2bb",
+  "reviewedSource": "9f0b33fa3bdeb645648eb8bb3354293f14487d54",
+  "sourceRef": "server/platform-sweep",
+  "task": "imac-review-server",
+  "execution": "imac-mvss00jx-qqddh",
+  "changedFiles": [
+    {
+      "file": "backend-logic/mediaArch/knownContent/admissionStage.js",
+      "sha256": "9d43e08b683d91f2a0c8ab71c1a22c3f22de1a3cf8b1a6230df496dec5501add",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/mediaArch/knownContent/contract.js",
+      "sha256": "098f0cd08bbaa5b73d29df2531101f548cfd48e05a1ef2c93692a35772038963",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/mediaArch/knownContent/evidenceSeal.js",
+      "sha256": "558e25e56ba0adebc090bd15f9ea651275bf6f3bb5de91b44198f8d5d2125993",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/mediaArch/knownContent/health.js",
+      "sha256": "3547914101b76c28aff56f011a9ff58bc4698a202dca3e74508b930cc7d75189",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/mediaArch/knownContent/matchHandling.js",
+      "sha256": "db0b2c06577bf2e28cce37849a4266d917d80f77df477752151a55be5da50953",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/mediaArch/knownContent/matchers/arachnidShield.js",
+      "sha256": "8fa8cf1ab26eba2053ed0710ec2799a83e9cbbdbf18d263fc8d72872cc7d2199",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/mediaArch/knownContent/matchers/index.js",
+      "sha256": "8ba633cd3d106f6af81f113594a5d9431eb3974bf3bff5df4bf2a81795c2372e",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/mediaArch/knownContent/matchers/photoDna.js",
+      "sha256": "1b43226833dfb74c9ec845ff224b827d25af484141c44931f727ff5f187cd9a2",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/mediaArch/knownContent/reporters/index.js",
+      "sha256": "99c64c44fe14882571dbbf8209a25d6936ae162c9f5cd64253a9856a35fd9ebc",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/mediaArch/knownContent/reporters/manualCyberTipline.js",
+      "sha256": "8ede4fcf35c16943f32b021b5494029c2cea71d1ada40c6427e97ae65d95b12e",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/middlewares/messageUploadTransport.js",
+      "sha256": "0e6f235aed2fe08abb8213cbdf62b435630b0e8c2a31b076a2389c9327fc8f72",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/middlewares/multer.js",
+      "sha256": "81210b42c19e302914ed2f3196ffe7cbe1e3e7cce723ca6c2e72d883078a1c62",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/moderationArch/privilege/childSafetyCaseService.js",
+      "sha256": "f6bef6455f3b707dd9a852726aff3c66c84b0aa73e8413734b05dec5065d228b",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/moderationArch/privilege/moderationDecisionGuard.js",
+      "sha256": "679deb11e193727f3bc75b96ee85b7afe7c10e1c8038795979f27e51072573f4",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "sha256": "8f704ec04141e623d71f7284de0aad65102fa7a9601cb626da03c7016547956a",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/moderationArch/shared/contracts.js",
+      "sha256": "8c520dd5d087f776dad62ed17d19da94848b4579c5de56d75d8a18fd4e5e51fb",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/roraArch/services/accountCleanupService.js",
+      "sha256": "927884f35e41db6f2fe5b6ba9711687a9bd997bfb9d7e0b7ffa1f394707c4f5f",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.rollback.sql",
+      "sha256": "c810abf19ddc643a27c55951912c686d52a1d9b96fabb38970a80503b8ac35ae",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql",
+      "sha256": "94ca0897a86888f6866e3af6e7a9d8deb44f35da6f7632249fe5a81e759f375c",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history_append_only.rollback.sql",
+      "sha256": "f09b51c58ff61524979b942b46a945e3a14f688a012c8e5ef6685cabab2171bb",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history_append_only.sql",
+      "sha256": "36b0915f72d299a38b88cbcc751359469cd4029d8a40ded481fa85b4487d54fa",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_03_heartbeat_components.rollback.sql",
+      "sha256": "15c474224d15be71732cd87fe64493333cad44cce68ef4aeb108d4da0ee66aa7",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_03_heartbeat_components.sql",
+      "sha256": "50d0863b55907880080d04973083fed55e78e28e756f8f5af26b50a8c5b23a58",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/server.js",
+      "sha256": "26a68b060d215a165967be7e134c05db467de129634ea03e3f6e813cba585f38",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/shared/operatorMediaUpload.js",
+      "sha256": "d4e20061db601eaa8389374d830d1a95dd292878a3ae1511c6d1076d8aa4c101",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/shared/stagedMediaUpload.js",
+      "sha256": "011a32ff6d406aaae6187b2527adf4092a621bc4323b23fca73196c636b4e1e5",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/tests/channelHubPrivateAttachmentLifecycle.contract.mjs",
+      "sha256": "000a48aeed9bb5b666258fa21e5c95639124d5f722c44ca50f55312eb68b8a85",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/tests/childSafetyL1Chunk2.test.mjs",
+      "sha256": "9c59014539eec878acba266827a5a404c803e3e964c2968ac8b13867423438b8",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/tests/childSafetyL1Evidence.pgproof.mjs",
+      "sha256": "9d556b16dad65afca0148e358e20c35ecc9d28c37e4d265e400aed2eee52c4b4",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/tests/childSafetyL1LegalHoldGate.test.mjs",
+      "sha256": "e6f150040836abfadae0442392d7e069846c36051a4a60ac79417dc24e5e5fb0",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/tests/childSafetyL1Stage.test.mjs",
+      "sha256": "8973dcb097e014bc4fe341e482650cbe2903e65f70515efe9fe474925c34605b",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/tests/mainBatch4LookIntoMessageAttachments.test.mjs",
+      "sha256": "e773c69a384ef6ffea365e1fe14f06893755630c483f1d07d2bb8e22dcc8ec37",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/tests/mainBatch4MainMessageAttachments.test.mjs",
+      "sha256": "5e39631596055484d7497708b6c3c97c36386ec87f44ae03efaac361ce1d0eff",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/tests/mainBatch4MessageStaging.test.mjs",
+      "sha256": "daef8adbdc2ddcfd32d5b6f2ee90daad41c6994322fd83e705bd8826cbc827eb",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/tests/msgMediaSafetyUnits.test.mjs",
+      "sha256": "5d42398f3a3ad3192fa29bca057c1c12bb44f9a138b1186ca0880f0725a01d00",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/tests/operatorMediaUpload.test.mjs",
+      "sha256": "56ba6ac986b75caf2b9a4b8be74c8560cb9e9b3d44567db6480f38d1e4fab69e",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/tests/stagedMediaUpload.test.mjs",
+      "sha256": "6895542d26e34b3a4b3cdedc25ab06172fe1918446d69eca00cae29ef62256c7",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/tests/verseB6Q10ProfileMediaRefusal.test.mjs",
+      "sha256": "35acd3f79eec0100a5f3b833ac10ffa615a2e9f9fd1352030495c373c3b3da68",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+      "sha256": "5a69e96e8f9be4db40f113f23ceec23d8bccc27cb345baf5a9ba14244b815d43",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/verseArch/platformHeartbeat/platformHeartbeatModel.js",
+      "sha256": "953f022394b22b21c04ff67aad85fa0e3042d15b59500487c992ff30ebdea9fb",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "backend-logic/verseArch/platformHeartbeat/platformHeartbeatWriter.js",
+      "sha256": "9059f87ad7c1e7d64707fb29f0dfecc53613121f37cdec222304d7f293d29726",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "rora-admin-portal/src/index.css",
+      "sha256": "1cb883eb11b4094fb6ada40bf16931f522972a745b1f0a928e78aac4acb78614",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "rora-admin-portal/src/lib/caseClock.js",
+      "sha256": "48a37608bc4eedea8793220b89ea5d43abd4adc75a2b612a0f5166a54fe4b7cd",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "rora-admin-portal/src/lib/mediaSafety.js",
+      "sha256": "7f92dd01778bd00ce7e0c876f735f6b7fcdb9314d0ec9243d0f6bba004bcd029",
+      "exactCommitBytes": true
+    },
+    {
+      "file": "rora-admin-portal/src/screens/SafetyScreen.jsx",
+      "sha256": "d8f2a4fa25b876db7f6dbb381161754a8a3845a268bfac275984fbd014d064da",
+      "exactCommitBytes": true
+    }
+  ],
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/server/child-safety-l1.md": "0da59303247526f4ca70c7fd99d7814f54a4a1baa496cb8a8405066d707f100e",
+    "docs/reports/platform-sweep-2026-10/server/child-safety-l1-disclosures.md": "fbb7b2845f8dc4513abd2d6052c050643ab34809986d8206a7d12031caa6cbad",
+    "docs/reports/platform-sweep-2026-10/server/findings.json": "5c0c51a2b92d6b931fb80b8234c2935b139283751d1f3504be7af9fdbf238d77",
+    "docs/reports/platform-sweep-2026-10/server/context.md": "87942a2bed4a3e06055eaa80ad1c01239298d8e59273ff208678cbd0da012bd2",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.rollback.sql": "c810abf19ddc643a27c55951912c686d52a1d9b96fabb38970a80503b8ac35ae",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql": "94ca0897a86888f6866e3af6e7a9d8deb44f35da6f7632249fe5a81e759f375c",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history_append_only.rollback.sql": "f09b51c58ff61524979b942b46a945e3a14f688a012c8e5ef6685cabab2171bb",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history_append_only.sql": "36b0915f72d299a38b88cbcc751359469cd4029d8a40ded481fa85b4487d54fa",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_03_heartbeat_components.rollback.sql": "15c474224d15be71732cd87fe64493333cad44cce68ef4aeb108d4da0ee66aa7",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_03_heartbeat_components.sql": "50d0863b55907880080d04973083fed55e78e28e756f8f5af26b50a8c5b23a58"
+  },
+  "node": "22.23.3",
+  "testDependencyReuse": "existing local dependency tree; vitest4.1.11 sharp0.35.4 pg8.17.2 pino10.3.1 supabase-js2.91.1 dotenv16.5.0 match lock; no install",
+  "testEnvironment": "empty inherited env, local fixture URL, no production credentials; reviewer fetch throws",
+  "pgproof": "attempt ended spawnSync docker ENOENT; zero SQL applied; author 20/20 receipt inspected, not independently rerun",
+  "guards": {
+    "rora-frontend/vercel.json": {
+      "deploymentEnabled": false
+    },
+    "rora-landing/vercel.json": {
+      "deploymentEnabled": false
+    },
+    "rora-waitlist/vercel.json": {
+      "deploymentEnabled": false
+    }
+  }
+}

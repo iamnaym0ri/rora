@@ -2,24 +2,30 @@
 
 ## 1. RESUME HERE
 
-Phase1 progress. Completed chunk: `imac-audit-continue`, execution
-`imac-mvsqpuu2-uyj39`, retry a2, input ios-audit #1056. Owner #1061 approved
-UI Automation; previous owner-step stop resolved. This commit records
-Settings/lifecycle/largest-text observations, owner-deferred VoiceOver and
-unresolved Verse entry reads. Not final ios-findings; no product fixes.
+Phase1 remains open. Latest completed task: **imac-review-server**, execution
+`imac-mvss00jx-qqddh`, first full CHILD-SAFETY-L1 review from
+`76f721a63c5261de555501afd6469f12a494b2bb` to server-source
+`9f0b33fa3bdeb645648eb8bb3354293f14487d54` (#1069,
+causation `42ddece4-500e-4070-802d-88cfeb5a4ccd`). Verdict **changes-required**.
+Read `server-review-9f0b33fa.md` and `evidence/l1-review-9f0b33fa/` first.
+29 focused tests and 11 contracts passed locally; new mocked reproductions show
+original-byte and match-recovery gaps. Docker absent; server 20/20 pgproof receipt
+read, not independently rerun. No code fixes/phone/build/install/production work.
 
 Branch `ios/platform-sweep`; base `1023f9a1f3dbc62a0d32963a267a15183f731a7f`.
-Last published handoff before this commit: **blocked #1060** at
-`b2b50ca31a74b148a667616c24a8218257e277fe`. Previous completed ios-audit:
-#1056 at `5c51eb559247547c6df98b14211b9925c562cdde`.
-New ios-audit handoff cites this commit; its board sequence is allocated after
-commit/push. On retry inspect this execution's messages before repeating work
-or publication. Read report.md, flow-audit.md, findings.json, security-audit.md,
-store-drafts.md and social-ledger.md.
+Last published handoff before this review commit: **ios-audit #1078** at
+`ded0da40522cda2e727c16699b5e4fe142a4b308`. This review's board sequence and report
+commit are assigned after commit/push. Structured review source MUST remain the
+server SHA 9f0b33fa; report artifacts use this new iMac docs commit. On retry inspect
+this execution's handoff before repeating work. No final ios-findings yet.
 
 ## 2. Next step
 
-Continue Phase1 with a **fresh** account/draft/failed/pending/build preservation
+Server next addresses 709–713 plus its 043/044 and publishes one new server-source.
+Carry this full review; re-review only that delta and touched failure boundaries.
+PS-U.04 is in_progress, not verified. Do not assemble the rejected source.
+
+For the next separately scheduled iMac audit, continue Phase1 with a **fresh** account/draft/failed/pending/build preservation
 read. Owner Showcase215 preview and one native Retry failed, so target the
 entry/read path with read-only evidence before repeating CP checks. Other flow
 coverage remains open. Only28/30 may be social counterparties; existing member
@@ -37,16 +43,25 @@ at b6ef9e66; no aggregate promotion. Complete remaining App Privacy/runtime/
 backup/log/DispatchTime evidence and older ID reconciliation. Use server authority
 for filtering/purge facts. Remaining whole-flow scope is listed in flow-audit.md.
 
-ASC app-record access for `com.rorasocial.app`: **UNKNOWN (owner supplies)**.
-Coordinator obtains that fact when scheduling validation; no secret values.
-Local development-signed validation is not App Store Connect validation.
-No reviewable server-source assigned here; server-work #1058 is only progress.
-Do not start urgent pipeline-L1 / D2-L5 review from context alone.
-Fixes remain gated by fix-plan; no production/environment changes.
+ASC fact now supplied by coordinator: App Store Connect has the
+`com.rorasocial.app` record; Xcode account is on that team. Validate App only,
+no upload. Automatic distribution signing authorized if needed; record profile
+and certificate. This turn did not open Xcode or validate again. Other console
+facts remain UNKNOWN(owner supplies).
+Ordinary fixes remain gated by fix-plan; urgent L1 has its explicit authorization; no production/environment changes.
 
 ## 3. Open IDs and states
 
-PS-1.12/.13/.14 remain in_progress. Nine open findings:1 P0,2 P1,6 P2.
+PS-1.12/.13/.14 remain in_progress; PS-U.04 in_progress. Fourteen open findings:
+3 P0,5 P1,6 P2. New server implementation findings, not iOS product edits:
+
+- PS-SAFE-API-709 P0 original bytes overwritten before scan/preservation.
+- PS-SAFE-API-710 P0 failed match record loses durable envelope/hold/suspension.
+- PS-SAFE-API-711 P1 ambiguous storage write loses object locator.
+- PS-SAFE-API-712 P1 required alerts missing/lost; readiness failures never alert.
+- PS-SAFE-API-713 P1 audited export lacks needed reporting metadata.
+Known server PS-SAFE-API-043 P3/log field and PS-LEGAL-API-044 P2/eight stale
+bindings included in verdict, attributed rather than duplicated. Original IDs:
 
 - PS-STORE-IOS-700 P1 iPad; PS-PRIV-IOS-701 P1 message category;
   PS-SEC-IOS-702 P2 TLS pinning; PS-STORE-IOS-703 P0 Apple login (R-016).
@@ -63,12 +78,12 @@ PS-1.12/.13/.14 remain in_progress. Nine open findings:1 P0,2 P1,6 P2.
 
 Server-attributed, not duplicated: PS-DEL-API-008 P0 / SR-PURGE-COPYREVIEW-01;
 PS-SAFE-API-011 P1 / R-015 **partial text filter**, at490ff2e1. Do not keep saying
-“no text filter”. No issue closed, fixed, independently reviewed or accepted.
+“no text filter”. No issue closed, fixed or accepted. L1 source independently reviewed with changes required; audit crosschecks remain separate.
 VoiceOver coverage alone is owner-deferred. Phase1/crosschecks remain open.
 
 ## 4. Phone/preservation
 
-Final I receipt evidence/flows-retry/preservation-receipt.json:
+No phone work in the L1 review. Historical final I receipt evidence/flows-retry/preservation-receipt.json:
 2026-10-29T00:11:57Z, account28 authenticated,0 drafts/3 failed actions/0 mutations.
 Every row, whole journal, durable copy, push hashes and entry asset unchanged
 since23:49:04Z. Journal hash
@@ -94,6 +109,11 @@ base shared code over current client. No new native executable extraction.
 
 ## 5. What not to redo
 
+Do not redo the full 9f0b33fa L1 review. Evidence paths and commands are in
+server-review-9f0b33fa.md; ignored snapshot under .b6-builds/platform-sweep-l1-review.
+29/29+11/11 and original/failed-record/ambiguous-write/alert mock reproductions
+carry. No migrations applied; no other live environment touched.
+
 35/35 boundary/link/protected-media fixture tests and153 snapshot matches at
 #1056 carry. This turn added10 exact source matches and CP delta inspection.
 No product change warrants rerunning historical suites/archive.
@@ -109,7 +129,7 @@ DispatchTime reason coverage remains a question, not a fabricated rejection.
 MAIN UI TOUCHED:none. Product/legal unchanged; Vercel guards retained. Five
 inherited untracked entries preserved. Private originals remain under
 .b6-builds/platform-sweep-flows/private; never commit raw owner data.
-Skill rora-iphone/README read; no subagents. Stop WDA at turn end.
+Skills this review:none; historical rora-iphone/README read; no subagents. Stop WDA at turn end.
 Future owner-only prerequisite requested_action must say
 `owner: <step>, then admin retry imac <execution-id>`; repeat imac-input does not
 schedule again. No passcode in messages, parking contents, production changes

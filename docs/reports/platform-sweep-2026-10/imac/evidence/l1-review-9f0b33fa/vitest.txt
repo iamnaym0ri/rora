@@ -1,0 +1,42 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-l1-review/source/backend-logic
+
+ ✓ tests/childSafetyL1LegalHoldGate.test.mjs > a hold in force stops the purge before any other step and records child_safety_legal_hold 5ms
+ ✓ tests/childSafetyL1LegalHoldGate.test.mjs > an unreadable hold is a hold (fail closed): legal_hold_unverified 0ms
+ ✓ tests/childSafetyL1LegalHoldGate.test.mjs > no hold: the existing gates run unchanged (the copy-review gate is next) 1ms
+ ✓ tests/childSafetyL1Chunk2.test.mjs > report-pending case clock (§4.6) > withCaseClock marks only awaiting-and-unreported cases, and names a blocked upload 3ms
+ ✓ tests/childSafetyL1Chunk2.test.mjs > report-pending case clock (§4.6) > the report-pending queue filters both axes and lists the oldest first; rows carry the clock 1ms
+ ✓ tests/childSafetyL1Chunk2.test.mjs > report-pending case clock (§4.6) > the default listing keeps its order (open work first, then most recently touched) 0ms
+ ✓ tests/childSafetyL1Chunk2.test.mjs > report-pending case clock (§4.6) > the route passes reportPending through and reports it in appliedFilters 1ms
+ ✓ tests/childSafetyL1Chunk2.test.mjs > report-pending case clock (§4.6) > portal clock: age labels, the one-day attention mark, and the blocked-upload subject label 1ms
+ ✓ tests/childSafetyL1Chunk2.test.mjs > report-pending case clock (§4.6) > the Safety screen wires the clock, the queue filter and the no-media note for a blocked upload 1ms
+ ✓ tests/childSafetyL1Chunk2.test.mjs > the restricted known-content code > child_safety_match is a restricted system code the owner never sees, and the portal mirror matches the server set 0ms
+ ✓ tests/childSafetyL1Chunk2.test.mjs > the restricted known-content code > a person cannot attach it, and only a safety operator can lift the suspension it rides on 3ms
+ ✓ tests/childSafetyL1Chunk2.test.mjs > Shield in the platform heartbeat (§5) > each tick carries the components summary; a throwing provider never costs the tick 3ms
+ ✓ tests/childSafetyL1Chunk2.test.mjs > Shield in the platform heartbeat (§5) > a database without the components column still records the tick (retried without it) 1ms
+ ✓ tests/childSafetyL1Chunk2.test.mjs > Shield in the platform heartbeat (§5) > the heartbeat summary is public-safe (no match count) and server.js wires it 2ms
+[19:27:49.472] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ✓ tests/childSafetyL1Stage.test.mjs > contract: both matchers and the reporter conform; aggregation is fail-closed 2ms
+ ✓ tests/childSafetyL1Stage.test.mjs > PhotoDNA slot: never enabled, no endpoint code, reports configuration presence only 1ms
+ ✓ tests/childSafetyL1Stage.test.mjs > Shield request: POST raw bytes to https://shield.projectarachnid.com/v1/media/, Basic auth, the media MIME 1ms
+ ✓ tests/childSafetyL1Stage.test.mjs > Shield answers: every documented classification, a future one, and malformed bodies 1ms
+ ✓ tests/childSafetyL1Stage.test.mjs > Shield fail-closed: 4xx is final, 5xx/timeout/network retry boundedly, 429 honours a short Retry-After and holds on a long one 1ms
+ ✓ tests/childSafetyL1Stage.test.mjs > Shield configuration: credentials required, https only, no credentials in the URL 0ms
+ ✓ tests/childSafetyL1Stage.test.mjs > stage readiness fails closed: zero matchers, no evidence key, a weak key, a public or missing evidence bucket all HOLD without scanning 37ms
+ ✓ tests/childSafetyL1Stage.test.mjs > stage outcomes: no_match continues, error holds, match runs match handling once then refuses generically 2ms
+ ✓ tests/childSafetyL1Stage.test.mjs > stage scope: images, animated images and videos are scanned; audio, PDF and text are not sent 2ms
+ ✓ tests/childSafetyL1Stage.test.mjs > user-facing answers leak no layer: a block is the ordinary byte refusal, a hold the ordinary retryable 503 0ms
+ ✓ tests/childSafetyL1Stage.test.mjs > L1 runs before storage: on a match or a hold the staging path makes NO storage or registry call (so nothing reaches Vision, thumbnails or the gateway) 709ms
+ ✓ tests/childSafetyL1Stage.test.mjs > health: success rate and latency, no match counts; sustained failure alerts the owner once per throttle window 1ms
+ ✓ tests/childSafetyL1Stage.test.mjs > /health wiring: the server includes the knownContent block next to workers 0ms
+ ✓ tests/childSafetyL1Stage.test.mjs > entry points: every storage write of request bytes is behind the stage; the test seam is unused outside tests 212ms
+ ✓ tests/childSafetyL1Stage.test.mjs > credentials never appear in results, errors or logs 8ms
+
+ Test Files  3 passed (3)
+      Tests  29 passed (29)
+   Start at  19:27:47
+   Duration  2.79s (transform 766ms, setup 0ms, import 2.98s, tests 1.01s, environment 0ms)

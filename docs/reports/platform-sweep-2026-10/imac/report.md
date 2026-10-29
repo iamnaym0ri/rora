@@ -1,4 +1,25 @@
-# PLATFORM-SWEEP — iMac Phase 1 report
+# PLATFORM-SWEEP — iMac report
+
+Latest turn: **imac-review-server**, execution `imac-mvss00jx-qqddh`, first full
+pipeline-L1 / D2-L5 review of `9f0b33fa3bdeb645648eb8bb3354293f14487d54` from
+`76f721a63c5261de555501afd6469f12a494b2bb`. **Changes required.** Detailed findings,
+acceptance matrix and migration review: [server-review-9f0b33fa.md](server-review-9f0b33fa.md).
+
+New server-owned implementation findings in this role's register:709/710 P0
+(original bytes; durable match recovery),711/712/713 P1 (ambiguous storage result;
+alerts; audited reporting metadata). Server043/044 carried by reference, not
+duplicated. Local29/29 focused tests and11/11 plain-node contracts pass. Additional
+mocked reproductions prove709–712. Docker unavailable: author's20/20 disposable
+receipt reviewed, not independently rerun. PS-U.04 remains in_progress. No phone,
+product code, build/install/deploy, migration or production action. MAIN UI
+TOUCHED:none. Skills used:none. SWEEP-SOCIAL ledger delta0, cleanup0.
+
+Current register: **14 open =3 P0,5 P1,6 P2**. No issue marked fixed/accepted.
+Prior iPhone audit outcome and evidence below carry unchanged. The App Store
+Connect app-record/team fact is now supplied in the dispatch; validation is the
+next relevant store audit task, not part of this server review.
+
+## Prior iPhone audit checkpoint
 
 28–29 October 2026 UTC. Task `imac-audit-continue`, execution
 `imac-mvsqpuu2-uyj39`, retry a2; input ios-audit #1056. **Progress, not final
@@ -25,7 +46,7 @@ incomplete. Details, safe screenshots, limitations: `flow-audit.md`.
 | PS-UX-IOS-707 P2 | open, carried CP10-IOS-READ-FAIL-01 | Historical Hub failures plus current Showcase preview timeout/retry failure; root cause unknown. |
 | PS-UX-IOS-708 P2 | open, carried CP10-IOS-HEALTH-STATE-01 | Historical Health state mismatch; commissioning explanation/current state unresolved. |
 
-Register: **9 open =1 P0,2 P1,6 P2**. PS-1.12/.13/.14 remain in_progress.
+At that checkpoint: **9 open =1 P0,2 P1,6 P2**. PS-1.12/.13/.14 remain in_progress.
 No old ID is closed here. CP10-IOS-RESOURCE-SMOKE-01 is a coverage gap, not a
 product finding. All18 CP partial rows remain partial. Other older IDs still
 need final reconciliation. This is not a completed whole-platform flow pass.
