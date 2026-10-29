@@ -482,7 +482,8 @@ import { recordInstallationTimeZone, currentInstallationTimeZone } from "../push
 test("903 review D: a failed zone refresh never leaves the older zone trusted; the next recorded zone restores dispatch", async () => {
   const failure = { code: "57014", message: "fixture cancelled update" };
   const q = { update: () => q, eq: () => q, then: (resolve, reject) => Promise.resolve({ error: failure }).then(resolve, reject) };
-  await assert.rejects(() => recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone: "America/Los_Angeles" }, { from: () => q }));
+  q.select = () => q;
+  await assert.rejects(() => recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone: "America/Los_Angeles", generation: "2026-09-23T11:00:00Z" }, { from: () => q }));
   // Registered with Tokyo at 09:00; the 11:00 registration refreshed the row but its zone write failed.
   const stale = zoned("Asia/Tokyo", { reportedAt: "2026-09-23T09:00:01Z", lastSeenAt: "2026-09-23T11:00:00Z" });
   assert.equal(currentInstallationTimeZone(stale), null);
@@ -508,4 +509,56 @@ test("903: a restricted or held account gets no push at all (age_restricted), wh
     assert.deepEqual(await sendOne(delivery(), h.deps), { outcome: "suppressed", reason: "age_restricted" });
     assert.equal(h.calls.sent.length, 0);
   }
+});
+
+// The iMac's review of 7d5d944b (D), reviewerPushRace: registration A carries
+// Tokyo; the newer B refreshes the row and carries Los Angeles but its zone
+// write fails; A's delayed write arrives last. It must change nothing.
+test("903 review D (2): a delayed write from an older registration matches nothing; the newer registration's missing zone stays unknown", async () => {
+  const A = "2026-09-23T11:00:00.000Z", B = "2026-09-23T11:30:00.000Z";
+  const row = { ...installation(), time_zone: null, time_zone_reported_at: null, last_seen_at: B };
+  const writes = [];
+  const db = { from: () => { const filters = {}; let patch = null; const q = {
+    update: (p) => { patch = p; return q; }, eq: (c, v) => { filters[c] = v; return q; }, select: () => q,
+    then: (resolve, reject) => {
+      const matches = filters.installation_id === row.installation_id && Number(filters.user_id) === row.user_id && filters.last_seen_at === row.last_seen_at;
+      if (matches) Object.assign(row, patch);
+      writes.push({ matched: matches });
+      return Promise.resolve({ data: matches ? [{ installation_id: row.installation_id }] : [], error: null }).then(resolve, reject);
+    } }; return q; } };
+  assert.deepEqual(await recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone: "Asia/Tokyo", generation: A }, db), { zone: "Asia/Tokyo", recorded: false });
+  assert.deepEqual(writes, [{ matched: false }]);
+  assert.equal(row.time_zone, null);
+  const h = harness({ ageStatus: { minorMode: true }, installationRow: row });
+  assert.deepEqual(await sendOne(delivery(), h.deps), { outcome: "suppressed", reason: "minor_quiet_hours" });
+  assert.equal(h.calls.sent.length, 0);
+  // The next registration (generation C) records Tokyo for itself: current again, sent at 21:00 Tokyo.
+  const C = "2026-09-23T11:45:00.000Z";
+  row.last_seen_at = C;
+  assert.deepEqual(await recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone: "Asia/Tokyo", generation: C }, db), { zone: "Asia/Tokyo", recorded: true });
+  assert.equal(currentInstallationTimeZone(row), "Asia/Tokyo");
+  assert.equal((await sendOne(delivery(), harness({ ageStatus: { minorMode: true }, installationRow: row }).deps)).outcome, "accepted");
+});
+
+// The iMac's own reproduction of 7d5d944b (D) (reviewerPushRace.mjs), adapted
+// only to the corrected signature: each zone write names its registration's
+// generation. Real zone writer over memoryTables, real dispatcher; the provider
+// is a recorder. A refreshed at 11:59:00, B refreshed at 11:59:01 and its zone
+// write failed, then A's delayed write arrives.
+import { createMemoryTables } from "./helpers/memoryTables.mjs";
+import { quietHoursActive } from "../roraArch/contracts/minorQuietHours.js";
+test("903 review D (reviewer sequence): the older registration's delayed write matches nothing; the LA quiet hours hold", async () => {
+  const A = "2026-09-23T11:59:00.000000Z", B = "2026-09-23T11:59:01.000000Z";
+  const mem = createMemoryTables({ push_installations: [installation({ last_seen_at: A, time_zone: null, time_zone_reported_at: null })] });
+  await mem.client.from("push_installations").update({ last_seen_at: B }).eq("installation_id", INSTALLATION);
+  const q = { update: () => q, eq: () => q, select: () => q, then: (resolve, reject) => Promise.resolve({ error: { code: "57014" } }).then(resolve, reject) };
+  await assert.rejects(() => recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone: "America/Los_Angeles", generation: B }, { from: () => q }));
+  assert.deepEqual(await recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone: "Asia/Tokyo", generation: A }, mem.client), { zone: "Asia/Tokyo", recorded: false });
+  const stored = mem.tables.push_installations[0];
+  assert.equal(stored.time_zone, null, "A's zone was not written");
+  assert.equal(currentInstallationTimeZone(stored), null);
+  const h = harness({ ageStatus: { minorMode: true }, installationRow: stored });
+  assert.equal(quietHoursActive({ now: new Date(h.deps.now()), timeZone: "America/Los_Angeles" }).quiet, true);
+  assert.deepEqual(await sendOne(delivery(), h.deps), { outcome: "suppressed", reason: "minor_quiet_hours" });
+  assert.equal(h.calls.sent.length, 0);
 });

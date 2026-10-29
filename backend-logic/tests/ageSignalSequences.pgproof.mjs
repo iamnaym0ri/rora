@@ -141,20 +141,59 @@ try {
     await admin.query(`DELETE FROM rora WHERE id=950011`);
     assert.equal((await admin.query(`SELECT count(*)::int n FROM account_age_install_ids WHERE user_id=950011`)).rows[0].n, 0);
   });
-  await step("C: the unrecorded sign-up hold holds through no-evidence reports and is released by the stored store answer", async () => {
-    await service.holdForUnrecordedSignal({ userId: 950020, signal: ios() }, { db });
-    assert.deepEqual(await holdOf(950020), { r: true, reason: "store_signal_unrecorded" });
+  // The hold a sign-up account is CREATED with (authOnboardingModel.insertUser,
+  // ageHoldReason): the same four columns, written by the account's insert.
+  const createdHeld = (id, reason = "store_signal_unrecorded") => admin.query(`UPDATE rora SET eligibility_review_required=true, eligibility_review_reason=$2,
+    eligibility_review_started_at=clock_timestamp(), eligibility_review_reference=gen_random_uuid() WHERE id=$1`, [id, reason]);
+  await step("C: the creation hold holds through no-evidence and ADULT reports; a stored 16-17 answer releases it", async () => {
+    await createdHeld(950020);
     assert.equal((await record(950020, ios({ status: "unavailable", lowerBound: null, upperBound: null }))).ageStatus.restricted, true);
+    assert.equal((await record(950020, ios({ lowerBound: 18, upperBound: null, observedAt: T(11, 10) }))).ageStatus.restricted, true);
     assert.deepEqual(await holdOf(950020), { r: true, reason: "store_signal_unrecorded" });
     const answered = await record(950020, ios({ observedAt: T(11, 30) }));
     assert.equal(answered.ageStatus.restricted, false);
     assert.equal(answered.ageStatus.minorMode, true);
     assert.deepEqual(await holdOf(950020), { r: false, reason: null });
   });
-  await step("C: a lost revoked signal holds under store_consent_revoked, which a later report never releases", async () => {
-    await service.holdForUnrecordedSignal({ userId: 950021, signal: ios({ consentStatus: "revoked" }) }, { db });
+  await step("C: an account created held for a revoked consent is never released by a report", async () => {
+    await createdHeld(950021, "store_consent_revoked");
     await record(950021, ios());
     assert.deepEqual(await holdOf(950021), { r: true, reason: "store_consent_revoked" });
+  });
+  // The iMac's review of 7d5d944b (A): the importer and a report that read
+  // the record before it, on two connections, real SQL.
+  function pausedAfterRead(client, during) {
+    let fired = false;
+    return { ...client, rpc: client.rpc, from(table) {
+      const b = client.from(table); if (table !== "account_age_signals") return b;
+      const update = b.update; b.update = (patch) => { const q = update(patch); const then = q.then;
+        q.then = async (res, rej) => { if (!fired) { fired = true; await during(); } return then.call(q, res, rej); }; return q; };
+      return b;
+    } };
+  }
+  await step("A: importer vs a report that read first: the report re-merges; revocation and hold stay (real revision check)", async () => {
+    await record(950025, play("synthetic-install-R1"));
+    const racing = pausedAfterRead(db, async () => {
+      assert.deepEqual(await service.applyPlayRevocations(["synthetic-install-R1"], { db: db2 }), { submitted: 1, matched: 1, held: 1 });
+    });
+    const r = await record(950025, play("synthetic-install-R1", { observedAt: T(11, 30) }), NOW, racing);
+    assert.equal(r.ageStatus.consentRevoked, true);
+    assert.equal(r.ageStatus.restricted, true);
+    assert.deepEqual(await row(950025, "android").then((x) => ({ consent: x.consent_status, revision: x.revision })), { consent: "revoked", revision: 3 });
+    assert.deepEqual(await holdOf(950025), { r: true, reason: "store_consent_revoked" });
+  });
+  await step("A: the same race with the import's hold FAILING: revocation survives and the racing report re-establishes the hold", async () => {
+    await record(950026, play("synthetic-install-R2"));
+    const failingHold = { ...db2, from: db2.from, rpc: async (name, args) => (name === "hold_account_eligibility_v1" ? { data: null, error: { code: "P0001", message: "fixture hold failure" } } : db2.rpc(name, args)) };
+    const racing = pausedAfterRead(db, async () => {
+      await assert.rejects(service.applyPlayRevocations(["synthetic-install-R2"], { db: failingHold }), (e) => e.code === "revocation_hold_incomplete" && e.held === 0);
+      assert.deepEqual(await holdOf(950026), { r: false, reason: null });
+    });
+    const r = await record(950026, play("synthetic-install-R2", { observedAt: T(11, 30) }), NOW, racing);
+    assert.equal(r.ageStatus.consentRevoked, true);
+    assert.equal(r.ageStatus.restricted, true);
+    assert.equal((await row(950026, "android")).consent_status, "revoked");
+    assert.deepEqual(await holdOf(950026), { r: true, reason: "store_consent_revoked" });
   });
 } finally {
   for (const c of [admin, one, two]) await c.end().catch(() => {});

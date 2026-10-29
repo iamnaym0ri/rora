@@ -107,10 +107,10 @@ beforeEach(() => {
     // The record per account and platform, and the installIds per account
     // and installation (migration 07, amended after the iMac's review of 65d3093d).
     account_age_signals: [
-      { user_id: 81001, platform: "android", consent_status: null },
-      { user_id: 81001, platform: "ios", consent_status: null },
-      { user_id: 81002, platform: "android", consent_status: null },
-      { user_id: 81003, platform: "ios", consent_status: null },
+      { user_id: 81001, platform: "android", consent_status: null, revision: 1 },
+      { user_id: 81001, platform: "ios", consent_status: null, revision: 1 },
+      { user_id: 81002, platform: "android", consent_status: null, revision: 4 },
+      { user_id: 81003, platform: "ios", consent_status: null, revision: 1 },
     ],
     account_age_install_ids: [
       { user_id: 81001, provider_install_id: "inst-synthetic-a" },
@@ -168,7 +168,12 @@ describe("applying the list", () => {
     expect(mocks.state.audits).toEqual([expect.objectContaining({ actionType: "store_age_revocations_applied", actorAccountId: mocks.ROOT.id,
       targetType: "platform", targetId: "store-age-revocations", payload: { submitted: 3, installIdsSha256: service.installIdsDigest(IDS) } })]);
     expect(JSON.stringify(mocks.state.audits)).not.toMatch(/inst-/);
-    expect(mocks.state.updates).toEqual([{ table: "account_age_signals", patch: { consent_status: "revoked" }, n: 2 }]);
+    // Each matched Android record is revised under the revision it was read at
+    // (the iMac's review of 7d5d944b, A), all before any hold.
+    expect(mocks.state.updates).toEqual([
+      { table: "account_age_signals", patch: { consent_status: "revoked", revision: 2 }, n: 1 },
+      { table: "account_age_signals", patch: { consent_status: "revoked", revision: 5 }, n: 1 },
+    ]);
     expect(mocks.state.rpc).toEqual([
       { name: "hold_account_eligibility_v1", params: { p_user_id: 81001, p_reason: "store_consent_revoked" } },
       { name: "hold_account_eligibility_v1", params: { p_user_id: 81002, p_reason: "store_consent_revoked" } },
@@ -182,7 +187,9 @@ describe("applying the list", () => {
     expect(res.status).toBe(503);
     expect(res.body).toMatchObject({ code: "revocation_hold_incomplete", submitted: 3, matched: 2, held: 1 });
     mocks.state.rpcResult = {};
+    const updatesBefore = mocks.state.updates.length;
     expect((await post({ installIds: IDS, intentToken: "intent-ok" })).body).toEqual({ ok: true, submitted: 3, matched: 2, held: 2 });
+    expect(mocks.state.updates.length, "already revoked: no second revision").toBe(updatesBefore);
   });
 });
 

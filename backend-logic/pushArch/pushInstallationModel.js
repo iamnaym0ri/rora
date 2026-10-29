@@ -49,6 +49,32 @@ export function sealToken({ installationId, token }) {
   return encryptField({ purpose: TOKEN_PURPOSE, context: String(installationId), plaintext: token });
 }
 
+/**
+ * PS-AGE-API-903 (the iMac's review of 7d5d944b, D): the `last_seen_at` a
+ * registration writes is that registration's generation, so no two writes may
+ * share one. Microsecond precision (timestamptz keeps it), strictly
+ * increasing within this process, so two registrations inside one
+ * millisecond still get distinct generations.
+ */
+let lastRegistrationStampMicros = 0n;
+export function registrationStamp(nowMs = Date.now()) {
+  let micros = BigInt(nowMs) * 1000n;
+  if (micros <= lastRegistrationStampMicros) micros = lastRegistrationStampMicros + 1n;
+  lastRegistrationStampMicros = micros;
+  const seconds = new Date(Number(micros / 1000000n) * 1000).toISOString().slice(0, 19);
+  return `${seconds}.${String(micros % 1000000n).padStart(6, "0")}Z`;
+}
+
+/** A timestamptz as written or as read back (any offset, 0-6 fraction digits) in whole microseconds; NaN if unreadable. */
+export function stampMicros(value) {
+  if (value == null) return NaN;
+  const text = String(value);
+  const ms = Date.parse(text);
+  if (!Number.isFinite(ms)) return NaN;
+  const fraction = /^\.(\d+)/.exec(text.slice(19));
+  return Math.floor(ms / 1000) * 1e6 + Number(((fraction ? fraction[1] : "") + "000000").slice(0, 6));
+}
+
 export function attachmentExpiry(from = Date.now()) {
   return new Date(from + ATTACHMENT_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString();
 }
@@ -100,7 +126,7 @@ export async function createAttachedInstallation({
   platform, provider, appNamespace, environment, token, userId, sessionRef = null, unconfirmed = false,
 }, db = supabase) {
   const installationId = randomUUID();
-  const now = new Date().toISOString();
+  const now = registrationStamp();
   const { data, error } = await withSessionRef({
     installation_id: installationId,
     platform, provider,
@@ -135,7 +161,7 @@ export async function createAttachedInstallation({
  * the binding it decided about is the one it moves.
  */
 export async function attachAccount({ installation, userId, token = null, sessionRef = null, from = null, unconfirmed = false }, db = supabase) {
-  const now = new Date().toISOString();
+  const now = registrationStamp();
   const patch = {
     user_id: userId,
     attached_at: now,
@@ -183,7 +209,7 @@ export async function attachAccount({ installation, userId, token = null, sessio
  * The revision is untouched, so queued work for this installation survives.
  */
 export async function replaceToken({ installation, token, sessionRef = null, unconfirmed = false }, db = supabase) {
-  const now = new Date().toISOString();
+  const now = registrationStamp();
   const { data, error } = await withSessionRef({
     token_hash: hashToken(token),
     token_sealed: sealToken({ installationId: installation.installation_id, token }),
@@ -324,7 +350,7 @@ export async function touchAttachment({
   installationId, userId, sessionRef = null, unconfirmed = false, expectedRevision = undefined, expectedLabel = undefined,
 }, db = supabase) {
   const { data, error } = await withSessionRef({
-    last_seen_at: new Date().toISOString(),
+    last_seen_at: registrationStamp(),
     expires_at: attachmentExpiry(),
     ...(unconfirmed ? { binding_confirmed_at: null } : {}),
   }, sessionRef, (values) => scopedToRead(db
@@ -654,28 +680,33 @@ export async function deleteRetiredBefore(cutoffIso, db = supabase) {
 
 /**
  * PS-AGE-API-903: record the device's IANA time zone on the account's own
- * installation, stamped with when it was recorded. An invalid or absent zone
- * is stored as unknown (NULL), which suppresses a minor's push during
- * quiet-hours checks. Only this account's row moves.
+ * installation, for ONE registration: stamped with that registration's
+ * generation (the `last_seen_at` its write set) and written only while the
+ * row still carries it, so an older registration's delayed write changes
+ * nothing. An invalid or absent zone is stored as unknown (NULL), which
+ * suppresses a minor's push. Returns { zone, recorded }.
  */
-export async function recordInstallationTimeZone({ installationId, userId, timeZone, now = new Date() }, db = supabase) {
+export async function recordInstallationTimeZone({ installationId, userId, timeZone, generation }, db = supabase) {
   const zone = isValidTimeZone(timeZone) ? timeZone : null;
-  const { error } = await db.from("push_installations").update({ time_zone: zone, time_zone_reported_at: now.toISOString() })
-    .eq("installation_id", installationId).eq("user_id", userId);
+  if (!generation) return { zone, recorded: false };
+  const { data, error } = await db.from("push_installations").update({ time_zone: zone, time_zone_reported_at: generation })
+    .eq("installation_id", installationId).eq("user_id", userId).eq("last_seen_at", generation).select("installation_id");
   if (error) throw error;
-  return zone;
+  return { zone, recorded: (data || []).length > 0 };
 }
 
 /**
- * The zone dispatch may use, or null (unknown). Every registration refreshes
- * `last_seen_at` and then records its zone; a zone recorded BEFORE the latest
- * refresh belongs to an earlier registration whose successor did not record
- * one (a failed write), so it is not current.
+ * The zone dispatch may use, or null (unknown). A zone is stamped with the
+ * generation of the registration that carried it; it is current only while
+ * that registration is still the latest refresh (stamp >= last_seen_at). A
+ * later registration that did not record a zone (a failed or superseded
+ * write) makes the older zone unknown.
  */
 export function currentInstallationTimeZone(installation) {
   if (!installation?.time_zone || !installation.time_zone_reported_at) return null;
-  const reported = new Date(installation.time_zone_reported_at).getTime();
-  const seen = installation.last_seen_at == null ? NaN : new Date(installation.last_seen_at).getTime();
+  // Microseconds: two generations inside one millisecond still compare apart.
+  const reported = stampMicros(installation.time_zone_reported_at);
+  const seen = stampMicros(installation.last_seen_at);
   if (!Number.isFinite(reported)) return null;
   if (Number.isFinite(seen) && reported < seen) return null;
   return installation.time_zone;

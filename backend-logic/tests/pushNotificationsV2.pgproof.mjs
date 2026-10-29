@@ -564,7 +564,7 @@ test("token rotation keeps the credential; logout and account deletion revoke it
 // Registration to dispatch over real rows (PostgREST, the real models): a
 // registration whose zone write fails can never leave the older zone trusted.
 // The zone write failure is a fixture trigger at the database boundary.
-test("903 review D: a failed zone refresh reads as unknown at dispatch; the next recorded zone restores it", async () => {
+test("903 review D: a failed or superseded zone write reads as unknown at dispatch; the next registration's zone restores it", async () => {
   psql(SQL("PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.sql"));
   await q("notify pgrst, 'reload schema'");
   await waitFor(async () => {
@@ -575,10 +575,18 @@ test("903 review D: a failed zone refresh reads as unknown at dispatch; the next
   }, "PostgREST schema reload (07)");
   m.installations.resetSessionRefState(); // the model's optional-column caches (time_zone read as absent before 07)
   const user = SECOND_SENDER, token = "e".repeat(152);
-  const first = await m.registration.attachInstallation({ userId: user, platform: "android", token }, registrationDeps());
-  assert.equal(first.status, 201);
+  // Each real registration's result carries its generation (the last_seen_at its write set).
+  const register = async (installationId) => {
+    const result = await m.registration.attachInstallation({ userId: user, platform: "android", token, ...(installationId ? { installationId } : {}) }, registrationDeps());
+    assert.ok(result.status < 300, `registration ${result.status}`);
+    assert.ok(result.registrationGeneration, "the result carries its generation");
+    assert.equal("registrationGeneration" in result.body, false, "never in the response body");
+    return result;
+  };
+  const zone = (installationId, generation, timeZone) => m.installations.recordInstallationTimeZone({ installationId, userId: user, timeZone, generation });
+  const first = await register();
   const installationId = first.body.registration.installationId;
-  await m.installations.recordInstallationTimeZone({ installationId, userId: user, timeZone: "Asia/Tokyo" });
+  assert.deepEqual(await zone(installationId, first.registrationGeneration, "Asia/Tokyo"), { zone: "Asia/Tokyo", recorded: true });
   let row = await m.installations.findByInstallationId(installationId);
   assert.equal(m.installations.currentInstallationTimeZone(row), "Asia/Tokyo");
 
@@ -586,9 +594,8 @@ test("903 review D: a failed zone refresh reads as unknown at dispatch; the next
     begin if new.time_zone = 'America/Los_Angeles' then raise exception 'fixture zone write failure'; end if; return new; end $f$;
     create trigger fixture_fail_zone before update on push_installations for each row execute function fixture_fail_zone();`);
   await new Promise((resolve) => setTimeout(resolve, 20));
-  const again = await m.registration.attachInstallation({ userId: user, platform: "android", token, installationId }, registrationDeps());
-  assert.ok(again.status < 300, `re-registration ${again.status}`);
-  await assert.rejects(m.installations.recordInstallationTimeZone({ installationId, userId: user, timeZone: "America/Los_Angeles" }));
+  const again = await register(installationId);
+  await assert.rejects(zone(installationId, again.registrationGeneration, "America/Los_Angeles"));
   row = await m.installations.findByInstallationId(installationId);
   assert.equal(row.time_zone, "Asia/Tokyo", "the older value is still in the row ...");
   assert.equal(m.installations.currentInstallationTimeZone(row), null, "... but the refresh after it means it is not current");
@@ -601,14 +608,22 @@ test("903 review D: a failed zone refresh reads as unknown at dispatch; the next
   assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { suppress: true, reason: "minor_quiet_hours" });
   assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor({ minorMode: false })), { ok: true }, "an adult is unaffected");
 
-  // Recovery: the next registration records a zone again.
+  // The iMac's review of 7d5d944b (D): registration A's delayed zone write
+  // arrives AFTER the newer B refreshed the row (and B's own write failed).
+  const delayedA = await zone(installationId, first.registrationGeneration, "Asia/Tokyo");
+  assert.deepEqual(delayedA, { zone: "Asia/Tokyo", recorded: false }, "the older registration's write matches nothing");
+  row = await m.installations.findByInstallationId(installationId);
+  assert.equal(m.installations.currentInstallationTimeZone(row), null, "and does not revalidate the zone");
+  assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { suppress: true, reason: "minor_quiet_hours" });
+
+  // Recovery: the next registration records a zone again, for itself.
   await q(`drop trigger fixture_fail_zone on push_installations; drop function fixture_fail_zone();`);
-  await m.registration.attachInstallation({ userId: user, platform: "android", token, installationId }, registrationDeps());
-  await m.installations.recordInstallationTimeZone({ installationId, userId: user, timeZone: "Asia/Tokyo" });
+  const third = await register(installationId);
+  assert.deepEqual(await zone(installationId, third.registrationGeneration, "Asia/Tokyo"), { zone: "Asia/Tokyo", recorded: true });
   row = await m.installations.findByInstallationId(installationId);
   assert.equal(m.installations.currentInstallationTimeZone(row), "Asia/Tokyo");
   assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { ok: true });
-  await m.installations.recordInstallationTimeZone({ installationId, userId: user, timeZone: "America/Los_Angeles" });
+  assert.deepEqual(await zone(installationId, third.registrationGeneration, "America/Los_Angeles"), { zone: "America/Los_Angeles", recorded: true });
   row = await m.installations.findByInstallationId(installationId);
   assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { suppress: true, reason: "minor_quiet_hours" });
   await m.installations.purgeForUser(user);

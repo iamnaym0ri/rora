@@ -23,7 +23,7 @@ const INSTALLS = "account_age_install_ids";
 export const MERGE_ATTEMPTS = 4;
 /** Retirement: the most recently seen installations kept per account. */
 export const MAX_INSTALLS_PER_ACCOUNT = 20;
-/** The hold placed when a protective sign-up signal could not be stored (migration 09). */
+/** The hold a sign-up is CREATED with when its store signal adds protection (migration 09 reason). */
 export const UNRECORDED_SIGNAL_REASON = "store_signal_unrecorded";
 
 function fail(status, code, message) { return Object.assign(new Error(message), { status, code }); }
@@ -114,9 +114,11 @@ export async function recordAgeSignal({ userId, signal }, { db = supabase, now =
   if (status.restricted) {
     await holdForAge(db, userId, holdReason(status));
     held = true;
-  } else if (held && status.heldReason === UNRECORDED_SIGNAL_REASON && storeHasAnswered(status)) {
-    // The one hold a report may lift: the one sign-up placed because its
-    // signal could not be stored, once the store's answer IS stored.
+  } else if (held && status.heldReason === UNRECORDED_SIGNAL_REASON && storeHasAnswered(status) && status.minorMode === true) {
+    // The one hold a report may lift: the one a sign-up was CREATED with
+    // because its store signal added protection, once a stored store answer
+    // keeps the account protected (16-17 or verification required). An adult
+    // answer leaves it for the operator's review (the iMac's review of 7d5d944b, C).
     held = !(await releaseUnrecordedSignalHold(db, userId));
   }
   return { ok: true, ageStatus: { band: status.band, minorMode: status.minorMode, restricted: status.restricted || held, refused: status.refused,
@@ -143,16 +145,6 @@ async function releaseUnrecordedSignalHold(db, userId) {
   return data === true;
 }
 
-/**
- * Sign-up (C): the account exists but its protective signal could not be
- * stored. Hold it until the signal is: a revoked consent under the store
- * reason (an operator resolves it), anything else under
- * UNRECORDED_SIGNAL_REASON, which the next stored store answer releases.
- */
-export async function holdForUnrecordedSignal({ userId, signal }, { db = supabase } = {}) {
-  await holdForAge(db, userId, signal?.consentStatus === "revoked" ? "store_consent_revoked" : UNRECORDED_SIGNAL_REASON);
-}
-
 /** One submission's ceiling (Play lists a revocation for 90 days). */
 export const MAX_REVOCATIONS_PER_SUBMIT = 5000;
 
@@ -177,10 +169,11 @@ export async function applyPlayRevocations(installIds, { db = supabase } = {}) {
   const ids = [...new Set((installIds || []).filter((id) => typeof id === "string" && PLAY_INSTALL_ID.test(id)))];
   const accounts = await installAccountsForRevocation(ids, { db });
   if (!accounts.length) return { submitted: ids.length, matched: 0, held: 0 };
-  // Sticky: no later report clears it (mergeAgeSignal); an operator does.
-  const { error } = await db.from(SIGNALS).update({ consent_status: "revoked" })
-    .eq("platform", "android").in("user_id", accounts.map(String));
-  if (error) throw fail(503, "age_signal_unavailable", "Revocations could not be recorded");
+  // Sticky: no later report clears it (mergeAgeSignal); an operator does. Each
+  // record is revised under the same revision check every report uses, so a
+  // report that read the record before the revocation re-merges against it
+  // (the iMac's review of 7d5d944b, A). All are recorded before any hold.
+  for (const userId of accounts) await revokeOnRecord(db, userId);
   let held = 0;
   for (const userId of accounts) {
     try { await holdForAge(db, userId, "store_consent_revoked"); held += 1; } catch { /* counted below */ }
@@ -189,6 +182,33 @@ export async function applyPlayRevocations(installIds, { db = supabase } = {}) {
     throw Object.assign(fail(503, "revocation_hold_incomplete", "Some revoked accounts could not be held"), { submitted: ids.length, matched: accounts.length, held });
   }
   return { submitted: ids.length, matched: accounts.length, held };
+}
+
+/**
+ * Mark one account's Android record revoked: the same read, revise and
+ * write-under-revision loop as mergeIntoRecord. An account with a kept
+ * installation but no record yet gets one holding only the revocation.
+ */
+async function revokeOnRecord(db, userId) {
+  for (let attempt = 0; attempt < MERGE_ATTEMPTS; attempt += 1) {
+    const { data: existing, error } = await db.from(SIGNALS).select("consent_status,revision")
+      .eq("user_id", userId).eq("platform", "android").maybeSingle();
+    if (error) throw fail(503, "age_signal_unavailable", "Revocations could not be recorded");
+    if (!existing) {
+      const now = new Date().toISOString();
+      const { error: insertError } = await db.from(SIGNALS).insert({ user_id: userId, platform: "android", source: "google_play_age_signals",
+        status: "unavailable", observed_at: now, received_at: now, last_report_status: "unavailable", consent_status: "revoked", revision: 1 });
+      if (!insertError) return;
+      if (String(insertError.code) === "23505") continue;
+      throw fail(503, "age_signal_unavailable", "Revocations could not be recorded");
+    }
+    if (existing.consent_status === "revoked") return;
+    const { data: moved, error: updateError } = await db.from(SIGNALS).update({ consent_status: "revoked", revision: Number(existing.revision) + 1 })
+      .eq("user_id", userId).eq("platform", "android").eq("revision", existing.revision).select("revision");
+    if (updateError) throw fail(503, "age_signal_unavailable", "Revocations could not be recorded");
+    if ((moved || []).length) return;
+  }
+  throw fail(503, "age_signal_unavailable", "Revocations could not be recorded");
 }
 
 /**

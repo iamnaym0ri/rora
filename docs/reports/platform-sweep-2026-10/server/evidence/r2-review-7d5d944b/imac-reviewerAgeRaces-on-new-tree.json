@@ -1,0 +1,19 @@
+{
+ "proof": "reviewerAgeRaces.pgproof",
+ "image": "postgres:17",
+ "at": "2026-10-29T23:52:26.591Z",
+ "passed": 0,
+ "failed": 2,
+ "checks": [
+  {
+   "name": "reviewer: a routine report overwrites a concurrent successful Play revocation (revision is unchanged by the importer)",
+   "ok": false,
+   "message": "BUG: successfully imported revoked consent was erased\n\n'revoked' !== null\n"
+  },
+  {
+   "name": "reviewer: if the import's hold fails, the same race erases revoked consent and leaves unrestricted access",
+   "ok": false,
+   "message": "BUG: restriction lost after routine report\n\ntrue !== false\n"
+  }
+ ]
+}

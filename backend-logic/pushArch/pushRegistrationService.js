@@ -268,9 +268,9 @@ export async function attachInstallation({
           return refused(verdict);
         }
         await confirmOwnWrite(outcome.written, userId, sessionRef, deps);
-        return await negotiateProtocol({ status: outcome.status, installation: outcome.written, userId, capabilities }, deps);
+        return withGeneration(await negotiateProtocol({ status: outcome.status, installation: outcome.written, userId, capabilities }, deps), outcome.written);
       }
-      if (outcome.renewed) return await negotiateProtocol({ status: 200, installation: outcome.renewed, userId, capabilities }, deps);
+      if (outcome.renewed) return withGeneration(await negotiateProtocol({ status: 200, installation: outcome.renewed, userId, capabilities }, deps), outcome.renewed);
       if (outcome.conflict && attempt < 2) continue;
       return { status: 409, body: { code: "registration_conflict", message: "Registration changed while updating; register again." } };
     }
@@ -281,6 +281,20 @@ export async function attachInstallation({
     logger.error({ err: error, code: error?.code || error?.name || null, context: "push.register", userId }, "Push registration failed");
     return { status: 500, body: { code: "push_registration_failed" } };
   }
+}
+
+/**
+ * PS-AGE-API-903 (the iMac's review of 7d5d944b, D): every successful
+ * registration is a write that set `last_seen_at`; that value is this
+ * registration's generation. It rides on the result (never in the response
+ * body) so the zone this registration carried is written ONLY while the row
+ * still carries the same generation (recordInstallationTimeZone).
+ */
+function withGeneration(result, row) {
+  if (result && result.status < 300 && row?.last_seen_at) {
+    Object.defineProperty(result, "registrationGeneration", { value: row.last_seen_at, enumerable: false });
+  }
+  return result;
 }
 
 /**
@@ -912,18 +926,22 @@ export const registerInstallation = withUser(async (req, userId, res) => {
   });
   rememberSessionInstallation(req.session, result, { res, sessionId: req.sessionID });
   // PS-AGE-API-903: every successful registration records the zone it carried
-  // (absent or malformed: unknown). A zone counts only while no later
-  // registration refreshed the installation without recording one
-  // (currentInstallationTimeZone), so a failed write here can never leave an
-  // older zone trusted: the installation reads as unknown, which suppresses a
-  // minor's push, until the next registration records one. The registration
-  // itself stands (a phone that cannot register gets no notifications at all)
-  // and says so truthfully: `timeZoneRecorded`.
+  // (absent or malformed: unknown), stamped with THIS registration's
+  // generation and written only while the row still carries it. A delayed
+  // write from an older registration therefore matches nothing, and a zone
+  // stamped before the latest refresh reads as unknown
+  // (currentInstallationTimeZone), which suppresses a minor's push until a
+  // registration records one. The registration itself stands (a phone that
+  // cannot register gets no notifications at all) and says so truthfully:
+  // `timeZoneRecorded` is false on a failed or superseded write.
   const installationId = result?.body?.registration?.installationId;
   if (result?.status < 300 && typeof installationId === "string") {
-    let recorded = true;
-    await installationModelDefault.recordInstallationTimeZone({ installationId, userId, timeZone: req.body.timeZone ?? null })
-      .catch((error) => { recorded = false; logger.warn({ code: error?.code, context: "push.timeZone" }, "Installation time zone not recorded; it reads as unknown"); });
+    let recorded = false;
+    if (result.registrationGeneration) {
+      recorded = await installationModelDefault.recordInstallationTimeZone({ installationId, userId, timeZone: req.body.timeZone ?? null, generation: result.registrationGeneration })
+        .then((outcome) => outcome.recorded)
+        .catch((error) => { logger.warn({ code: error?.code, context: "push.timeZone" }, "Installation time zone not recorded; it reads as unknown"); return false; });
+    }
     result.body.registration.timeZoneRecorded = recorded;
   }
   return result;
