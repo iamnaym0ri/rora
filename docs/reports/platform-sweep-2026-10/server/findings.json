@@ -254,7 +254,8 @@
       ],
       "proof": "source + fixture",
       "note": "open P0 until the remaining implementation lands (iMac #1168 register correction)",
-      "review_bd51af75": "iMac #1194 bypasses fixed in source (§12): one settings-path parser shared by writer and gate, noncanonical paths refused 400; username screened on the three settings routes; the canonical Channel Hub profile save screens display name, bio and music text for new mutations (retained receipts replay unscreened). Stays open P0 for the term lists and hold path."
+      "review_bd51af75": "iMac #1194 bypasses fixed in source (§12): one settings-path parser shared by writer and gate, noncanonical paths refused 400; username screened on the three settings routes; the canonical Channel Hub profile save screens display name, bio and music text for new mutations (retained receipts replay unscreened). Stays open P0 for the term lists and hold path.",
+      "decision_requested": "§15.2: no maintained list is tiered AND covers the 7 languages; options A (dsojevic EN tiers + curated per-language slur files seeded from LDNOOBW, OpenCC for zh-Hant; refuse-only, hold tier empty) or B (hosted classifier); hold path needs a pre-delivery per-surface held state. Coordinator/owner decision."
     }
   },
   {
@@ -281,7 +282,8 @@
         "android public form"
       ],
       "proof": "source + fixture + disposable-DB",
-      "note": "open P0 until the remaining implementation lands (iMac #1168 register correction)"
+      "note": "open P0 until the remaining implementation lands (iMac #1168 register correction)",
+      "alert_retry": "§15.1: failed alerts re-sent by essential.takedown_alerts until accepted (fixture 15/15). Remaining: hash column + backfill for copy removal (owner grant)."
     }
   },
   {

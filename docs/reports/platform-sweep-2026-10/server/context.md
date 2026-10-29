@@ -5,11 +5,11 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvtz5rjh-klrkj`).
-  - **This turn:** `phase3-round2.md` §14: the root-only Play revocation import (`POST /priv/age-signals/revocations`, capability `apply_store_age_revocations`, portal `/store-revocations`). Published as `server-work`.
-  - **Pending:** server-source `65d3093d` (#1201) is under the iMac's review, so new work goes out as `server-work` until that verdict. Release-source 1 (#1188, R `662e3cf2`) awaits the owner's grant.
-  - **Next:** 011 (multilingual term lists with tiers; the 202 `content_held` hold path), then 012 (hash index + copy removal; alert retry), then §4/§5 in the KEEP MOVING order.
-  - **Earlier:** #1204 `d188eea6` (§13), #1201 `65d3093d` (§12), #1197 `15057990` (§11).
+- **Current task:** `server-fix-continue` (exec `server-mvtzc6mp-r6pqt`).
+  - **This turn:** `phase3-round2.md` §15: 012 failed-alert re-send (`essential.takedown_alerts`); 011 list/hold decision request (§15.2). Published as `server-work` with `coordinator:` requested_action.
+  - **Pending:** server-source `65d3093d` (#1201) is under the iMac's review. Release-source 1 (#1188, R `662e3cf2`) awaits the owner's grant. The 011 decision (§15.2) is with the coordinator.
+  - **Next:** while 011 waits: §4/§5 in order (902 birthday lock, 014 minor mode, 901 state gates, G-0/047, 905), then 057, grants 004/016/017, etc.
+  - **Earlier:** #1206 `b2ef22de` (§14), #1204 `d188eea6` (§13), #1201 `65d3093d` (§12).
 - **Release 1 direct session (when granted):** follow `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).

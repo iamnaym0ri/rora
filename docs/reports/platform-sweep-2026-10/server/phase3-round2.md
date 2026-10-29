@@ -694,3 +694,49 @@ Published as **server-work**: server-source `65d3093d` (#1201) is still under th
 **Limits:** getting the CSV needs the owner's Play Console access (O-15). Apple's equivalent stays UNKNOWN.
 
 **Next:** 011 (the multilingual term lists with tiers, and the hold path), then 012 (the hash index with copy removal, and the alert retry), then §4/§5 in the KEEP MOVING order.
+
+## 15. 012: failed alerts re-sent; 011: the term-list and hold decisions needed
+
+Published as **server-work**: server-source `65d3093d` (#1201) is still under the iMac's review.
+
+### 15.1 PS-SAFE-API-012: a failed TAKE IT DOWN alert is re-sent until accepted
+
+| Part | What |
+|---|---|
+| Behaviour | `retryTakedownAlerts()` (`roraArch/services/takedownRequestService.js`):<br>- picks every OPEN notice (`received` or `in_review`) whose `alerted_at` is NULL, oldest first, 20 per tick;<br>- re-sends with `alertTakedownReceived`, the same mail: reference and deadline only, no requester or content details;<br>- `alerted_at` is set only after the provider accepts;<br>- delivery is at least once: a send whose `alerted_at` write fails is sent again;<br>- any refusal fails the run (`takedown_alerts_pending`, after trying the rest), and an unreadable table is `takedown_alerts_unreadable`;<br>- the outcome carries no counts, so the public worker summary never reveals notice activity. |
+| Schedule | The essential job `essential.takedown_alerts`, under the existing lease. The live lease function accepts any `^essential\.[a-z_]{1,50}$` name and creates its state row on first claim (catalog evidence `essential-worker-def`). |
+| Proof | `vitest tests/takedownRequests.test.mjs` **15/15**, 4 new:<br>- only open never-alerted notices, oldest first, bounded;<br>- a refusal fails the run after trying the rest, and an unreadable table fails;<br>- the real alert marks `alerted_at` only on acceptance;<br>- the scheduler registers the job.<br>Whole suite: 3132 pass, the same 7 inherited failures. `accountLifecycleScheduler.js` binding refreshed; `checkLegalRelease` shows the 4 inherited issues only. |
+| Remaining 012 | Copy removal by media hash needs a hash column on `owned_media_objects`, set at admission, and a **backfill** of existing objects. That is a sensitive rewrite of media history, so it is an owner-grant item (design in §7.3). |
+
+### 15.2 PS-SAFE-API-011: the list choice and the hold path need a coordinator decision
+
+**The owner's requirement (Part 4):** a maintained open-source list WITH severity tiers, plus the operator file, covering at least EN, ES, FR, DE, JA, KO and zh-Hant.
+
+**What exists** (repositories read 29 Oct 2026):
+
+| List | Licence | Languages | Tiers | Notes |
+|---|---|---|---|---|
+| `dsojevic/profanity-list` | MIT | English (+ emoji) | severity 1-4, tags `racial`, `lgbtq`, `religious`, `sexual`, `shock`, `general` | The only tiered one found. Maintenance unclear (one commit shown). |
+| LDNOOBW (`List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words`) | CC BY 4.0 | 28 languages, including en, es, fr, de, ja, ko, zh | **none** | Built for autocomplete suppression ("what wouldn't we want to suggest"). Mostly sexual and profane vocabulary, not slur-specific. The zh file appears to be Simplified, not Traditional. |
+| `surge-ai/profanity` | — | — | — | The repository page returned 404 on 29 Oct; not assessed. |
+
+**No single list meets "tiered + seven languages".**
+
+**Recommendation (option A):**
+- **refuse tier:**
+  - English: `dsojevic` entries tagged `racial` or `lgbtq` with severity ≥ 3;
+  - ES/FR/DE/JA/KO/zh-Hant: a per-language operator slur file, seeded from LDNOOBW (attribution kept in the file) but containing only the entries a fluent reviewer marks as slurs or threats;
+  - zh-Hant: Traditional forms derived with OpenCC tables (Apache-2.0) at import.
+- **Not filtered:** mild and medium profanity and sexual vocabulary. Refusing LDNOOBW wholesale would refuse ordinary adult speech.
+- **hold tier:** empty at launch. Hold-tier terms are currently REFUSED (422), which is stricter.
+- **Needs from the owner:** who does the per-language curation (a reviewer per language), and whether an unreviewed list may ship.
+- **Option B:** a hosted classifier for the borderline tier. That makes user text go to a new processor, with privacy-manifest, processor-list and terms consequences.
+
+**The hold path (202 `content_held`):** a real hold must be decided BEFORE delivery side effects (realtime fanout, push, notification). Today's post-write moderation hooks run after the write, and some are fire-and-forget, so they cannot carry a hold without a race. Doing it right means each of the eleven gated routes stores the item in a held state, invisible to others, before fanout, plus a moderator release. **Recommendation:** ship refuse-only, keep the hold tier empty (stricter), and schedule the per-surface hold path as its own reviewed chunk if the owner wants borderline holding at launch.
+
+**Decision requested (coordinator/owner):**
+1. option A, B or another source;
+2. who curates the non-English slur files;
+3. refuse-only at launch, or the per-surface hold path now.
+
+Until then 011 stays open P0 on the list/hold items; the gate, receipts, canary and fail-closed behaviour carry.

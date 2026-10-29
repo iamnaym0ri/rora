@@ -258,3 +258,76 @@ describe("012-A: the portal clock is computed from the fixed deadline, not a sna
     expect(clock.LIST_REFRESH_MS).toBeLessThanOrEqual(120_000);
   });
 });
+
+// PS-SAFE-API-012: an alert that failed at intake is re-sent by the essential
+// scheduler until accepted. Benign synthetic references only.
+describe("failed alerts are re-sent until accepted", () => {
+  function alertDb(rows) {
+    const calls = [];
+    const db = {
+      calls,
+      from(table) {
+        const q = { table, filters: [] };
+        const chain = {
+          select: (cols) => { q.cols = cols; return chain; },
+          in: (c, v) => { q.filters.push(["in", c, v]); return chain; },
+          is: (c, v) => { q.filters.push(["is", c, v]); return chain; },
+          order: (c, o) => { q.order = [c, o]; return chain; },
+          limit: (n) => { q.limit = n; return chain; },
+          then: (resolve, reject) => {
+            calls.push(q);
+            if (rows instanceof Error) return Promise.resolve({ data: null, error: { message: "down" } }).then(resolve, reject);
+            const open = rows.filter((r) => ["received", "in_review"].includes(r.status) && r.alerted_at == null)
+              .sort((a, b) => (a.received_at < b.received_at ? -1 : 1)).slice(0, q.limit);
+            return Promise.resolve({ data: open.map(({ reference, received_at, due_at }) => ({ reference, received_at, due_at })), error: null }).then(resolve, reject);
+          },
+        };
+        return chain;
+      },
+    };
+    return db;
+  }
+  const row = (n, extra = {}) => ({ reference: `TD-AAAAAAAAA${n}`, status: "received", alerted_at: null, received_at: `2026-10-29T0${n}:00:00Z`, due_at: `2026-10-31T0${n}:00:00Z`, ...extra });
+
+  test("only open, never-alerted notices, oldest first, bounded; no counts in the outcome", async () => {
+    const { retryTakedownAlerts } = await import("../roraArch/services/takedownRequestService.js");
+    const db = alertDb([row(3), row(1), row(2, { alerted_at: "2026-10-29T02:01:00Z" }), row(4, { status: "removed" }), row(5, { status: "in_review" })]);
+    const sent = [];
+    const result = await retryTakedownAlerts({ db, alert: async (r) => { sent.push(r.reference); }, limit: 2 });
+    expect(result).toEqual({});
+    expect(sent).toEqual(["TD-AAAAAAAAA1", "TD-AAAAAAAAA3"]);
+    expect(db.calls[0]).toMatchObject({ table: "takedown_requests", cols: "reference,received_at,due_at", order: ["received_at", { ascending: true }], limit: 2,
+      filters: [["in", "status", ["received", "in_review"]], ["is", "alerted_at", null]] });
+  });
+
+  test("any alert still refused fails the run (the worker state shows it), after trying the rest; an unreadable table fails too", async () => {
+    const { retryTakedownAlerts } = await import("../roraArch/services/takedownRequestService.js");
+    const tried = [];
+    await expect(retryTakedownAlerts({ db: alertDb([row(1), row(2)]), alert: async (r) => { tried.push(r.reference); if (r.reference.endsWith("1")) throw new Error("route not configured"); } }))
+      .rejects.toMatchObject({ code: "takedown_alerts_pending" });
+    expect(tried).toEqual(["TD-AAAAAAAAA1", "TD-AAAAAAAAA2"]);
+    await expect(retryTakedownAlerts({ db: alertDb(new Error("x")), alert: async () => {} })).rejects.toMatchObject({ code: "takedown_alerts_unreadable" });
+  });
+
+  test("the real alert marks alerted_at only after the provider accepts it, carrying no requester or content details", async () => {
+    const { alertTakedownReceived } = await import("../roraArch/services/takedownRequestService.js");
+    const updates = [];
+    const db = { from: () => ({ update: (patch) => ({ eq: async (c, v) => { updates.push([patch, c, v]); return { error: null }; } }) }) };
+    const r = row(1);
+    await expect(alertTakedownReceived(r, { env: { RORA_TAKEDOWN_ALERT_EMAIL: "" }, send: async () => ({ sent: true }), db })).rejects.toThrow(/not configured/);
+    await expect(alertTakedownReceived(r, { env: { RORA_TAKEDOWN_ALERT_EMAIL: "ops@example.test" }, send: async () => ({ sent: false }), db })).rejects.toThrow(/not accepted/);
+    expect(updates).toEqual([]);
+    let mail;
+    await alertTakedownReceived(r, { env: { RORA_TAKEDOWN_ALERT_EMAIL: "ops@example.test" }, send: async (m) => { mail = m; return { sent: true }; }, db });
+    expect(updates).toHaveLength(1);
+    expect(updates[0][1]).toBe("reference");
+    expect(mail.text).toContain(r.reference);
+    expect(mail.text).toContain(r.due_at);
+  });
+
+  test("the essential scheduler runs it as essential.takedown_alerts", async () => {
+    const { essentialJobs } = await import("../roraArch/services/accountLifecycleScheduler.js");
+    expect(essentialJobs().map((j) => j.name)).toContain("takedown_alerts");
+    expect(/^essential\.[a-z_]{1,50}$/.test("essential.takedown_alerts")).toBe(true);
+  });
+});
