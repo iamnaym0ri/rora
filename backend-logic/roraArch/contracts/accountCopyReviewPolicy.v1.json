@@ -1,0 +1,24 @@
+{
+  "_readme": [
+    "The standing copy-review position the root reviewer signs in the portal's deletion review (PS-DEL-API-008).",
+    "Its sha256 (of these exact bytes) is stored with every attestation, so editing this text cannot rewrite what a past one meant.",
+    "Only what is true on EVERY deletion belongs here. The outcome is never here: the reviewer chooses it per request.",
+    "Nothing here may name a person. UNVERIFIED marks what nobody has checked; never replace it with a guess."
+  ],
+  "storesCovered": [
+    "Postgres on the self-hosted data VPS: every table in the purge manifest (roraArch/contracts/accountDeletion.js)",
+    "Storage objects on the data VPS (owned_media_objects, Verse resources, Channel Hub attachment stages), removed by the cleanup through the media fence",
+    "Staff notes, privileged audit rows and audience aggregates naming the account (the staff-record review in this flow)",
+    "Encrypted daily recovery points of the data VPS (not rewritten; see backupRestoreControl)",
+    "Cloudflare edge cache of public media (expires on its own; not purged per account)",
+    "Railway service logs (not edited; the provider's retention applies)"
+  ],
+  "ownershipBasis": "owned_media_objects.owner_user_id, verse_resources.created_by_user_id or created_by_subaccount_id, channel_hub_attachment_stages.actor_user_id, and the purge manifest; an identical hash or a shared reference is never treated as ownership",
+  "backupRestoreControl": {
+    "control": "UNVERIFIED: recovery points taken before the purge still contain the account; no restore procedure re-applies erasures today (PS-OPS-INFRA-036 is open). A restore must re-apply the deletion and media-erasure ledgers before the restored copy serves traffic.",
+    "verifiedRetentionWindowDays": null,
+    "verifiedBy": "UNVERIFIED: the live retention setting was last read on 2026-09-14 (keepDaily 7 in the example configuration); the reviewer names the next review date on each attestation"
+  },
+  "thirdPartyCopies": "Processors named in the privacy text receive content only while it is processed (moderation classifiers, known-content matching, email delivery). Their retention follows each provider's terms, UNVERIFIED per provider (owner facts O-6 and O-11). No processor is asked to delete on account deletion.",
+  "evidenceReference": "portal:account-deletion-review (the automated copy-inventory assessment; its version and sha256 are recorded per attestation)"
+}

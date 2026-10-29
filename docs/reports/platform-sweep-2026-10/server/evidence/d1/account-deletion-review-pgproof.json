@@ -1,0 +1,53 @@
+{
+ "proof": "accountDeletionReview.pgproof",
+ "image": "postgres:17",
+ "at": "2026-10-29T17:54:28.277Z",
+ "passed": 11,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "defect: without 05 the API role cannot open a privacy_request task",
+   "ok": true
+  },
+  {
+   "name": "open: refused for admin, suspended root, missing, cancelled and subjectless requests",
+   "ok": true
+  },
+  {
+   "name": "open: root opens a 72h privacy_request task bound to the request's own subject; reused on repeat",
+   "ok": true
+  },
+  {
+   "name": "status: refused for another actor, another request's subject and an expired task",
+   "ok": true
+  },
+  {
+   "name": "status: before any review, 4 candidates pending, no copy review, not ready; legacy media counted",
+   "ok": true
+  },
+  {
+   "name": "agreement: gate and status agree on review_required, cleared, stale hash, lapsed review and erasure_or_hold_required",
+   "ok": true
+  },
+  {
+   "name": "agreement: an audience day held as an exception passes only when the copy review lists it",
+   "ok": true
+  },
+  {
+   "name": "apply: batch bounds, unsupported actions and a record outside the request are refused",
+   "ok": true
+  },
+  {
+   "name": "chain: remove the note, clear the audit row and aggregates, record the copy review → the purge gate passes",
+   "ok": true
+  },
+  {
+   "name": "grants: anon and authenticated cannot execute the three functions; service_role can",
+   "ok": true
+  },
+  {
+   "name": "rollback: drops exactly the three functions",
+   "ok": true
+  }
+ ]
+}

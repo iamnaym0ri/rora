@@ -1,5 +1,6 @@
 import { getPostReviewSnapshot, decideReviewedPost } from "./reviewedPostService.js";
 import { executeReviewedErasure } from "./reviewedErasureService.js";
+import * as deletionReview from "./accountDeletionReviewService.js";
 import { runCaseNoteTask, CASE_NOTES_APPROVED, CASE_NOTES_NOTICE } from "./caseNoteService.js";
 import { lookupTaskContact, CONTACT_LOOKUP_APPROVED } from "./contactAccessService.js";
 import {
@@ -2345,6 +2346,108 @@ router.post("/users/:userId/purge-records", (req,res) => {
     return res.status(409).json({code:"individual_record_review_required",
       error:"Use the restricted legalAdminRecords review task to assess each record, remove or redact it, and respect justified holds. Bulk moderation-record deletion is unavailable."});
   } catch(error){return res.status(error.status||403).json({error:error.message});}
+});
+
+// ─── Root-only: deletion review (PS-DEL-API-008) ─────────────────────
+//
+// The two reviews every purge requires, recorded from the portal by the root
+// account: open the request's privacy_request task, decide each staff record
+// that names the person, and sign the copy-review attestation. Each mutation
+// needs a fresh action-bound intent whose scope binds the exact decisions. The
+// purge itself still runs through the scheduler or /users/:userId/erase.
+
+function deletionReviewError(res, err) {
+  const body = { error: err.message, code: err.code || undefined };
+  if (Number.isInteger(err.applied)) body.applied = err.applied;
+  return res.status(err.status || 500).json(body);
+}
+
+router.get("/deletion-requests", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    return res.json({ requests: await deletionReview.listDeletionRequests() });
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+router.post("/deletion-requests/:requestId/review", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    if (!requestId) return res.status(400).json({ code: "invalid_request_id", error: "Invalid deletion request" });
+    assertCan(actor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "review_account_deletion", targetType: "platform", targetId: `deletion-request:${requestId}`,
+      scope: { requestId, step: "open" },
+    });
+    if (!gate) return;
+    return res.json(await deletionReview.openDeletionReview({ actor, requestId }));
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+router.get("/deletion-requests/:requestId/review", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    const taskId = deletionReview.parseTaskId(req.query.taskId);
+    if (!requestId || !taskId) return res.status(400).json({ code: "invalid_review", error: "A deletion request and its review task are required" });
+    assertCan(actor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const review = await deletionReview.getDeletionReview({ actor, requestId, taskId });
+    // Reading staff records about a person is itself recorded, before they are
+    // returned. Strings only: a numeric value equal to the person's id would
+    // make this row a candidate of the purge it serves.
+    await auditService.recordAuditEventRequired({
+      actorAccountId: actor.id, actorTier: actor.tier, actionType: "account_deletion_review_read",
+      targetType: "platform", targetId: taskId, payload: { step: "status" },
+      ipAddress: req.ip, sessionId: req.privilegedSession.id,
+    });
+    return res.json(review);
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+router.post("/deletion-requests/:requestId/records", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    const taskId = deletionReview.parseTaskId(req.body?.taskId);
+    const reviews = Array.isArray(req.body?.reviews) ? req.body.reviews : null;
+    if (!requestId || !taskId || !reviews) return res.status(400).json({ code: "invalid_review", error: "A request, its review task and record decisions are required" });
+    assertCan(actor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "review_account_deletion", targetType: "platform", targetId: `deletion-request:${requestId}`,
+      scope: { requestId, taskId, step: "records", reviewsSha256: deletionReview.reviewsDigest(reviews) },
+    });
+    if (!gate) return;
+    return res.json(await deletionReview.applyDeletionReviews({ actor, requestId, taskId, reviews }));
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+router.post("/deletion-requests/:requestId/copy-review", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    const taskId = deletionReview.parseTaskId(req.body?.taskId);
+    if (!requestId || !taskId) return res.status(400).json({ code: "invalid_review", error: "A deletion request and its review task are required" });
+    const outcome = String(req.body?.outcome || "");
+    const reason = String(req.body?.reason ?? "");
+    const nextReviewAt = req.body?.nextReviewAt ? String(req.body.nextReviewAt) : null;
+    assertCan(actor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "review_account_deletion", targetType: "platform", targetId: `deletion-request:${requestId}`,
+      scope: { requestId, taskId, step: "copy_review", outcome, nextReviewAt, reasonSha256: deletionReview.reasonDigest(reason) },
+    });
+    if (!gate) return;
+    return res.json(await deletionReview.recordDeletionCopyReview({ actor, requestId, taskId, outcome, reason, nextReviewAt }));
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
 });
 
 // ─── Account Management ─────────────────────────────────────────────

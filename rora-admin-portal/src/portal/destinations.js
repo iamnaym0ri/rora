@@ -128,6 +128,15 @@ export const DESTINATIONS = [
     detailPaths: ["/users/"],
   },
   {
+    id: "deletion-requests",
+    workspace: "people",
+    label: "Deletion requests",
+    path: "/deletion-requests",
+    title: "Deletion requests",
+    description: "Open account deletion requests and the reviews their purge waits for. Root only.",
+    actions: ["review_account_deletion"],
+  },
+  {
     id: "verses",
     workspace: "people",
     label: "Verses",

@@ -160,6 +160,8 @@ export const EXECUTION_INTENT_REQUIRED = new Set([
   "platform_kill_switch",
   "mass_session_revoke",
   "erase_user",
+  // PS-DEL-API-008: opening the review, record decisions and the attestation.
+  "review_account_deletion",
   // Bulk fulfillment with external email side-effects.
   "execute_username_confirmation_blast",
   "execute_username_reopen_blast",

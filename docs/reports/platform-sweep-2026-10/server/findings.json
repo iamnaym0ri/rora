@@ -143,16 +143,25 @@
       "backend-logic/roraArch/services/accountCleanupService.js runCleanupPrerequisites @ 76f721a6: copy-review gate before every other step",
       "backend-logic/roraArch/services/accountDeletionService.js:264-295 @ 76f721a6 (claim → prerequisites → purge)",
       "evidence/catalog/d1-purge-results.json manifestGuard: 48 live FKs to rora, 0 unclassified (the purge's manifest guard would pass)",
-      "next gate not yet reached, unverified: assert_admin_erasure_ready_v1 (admin_privacy_candidates_internal_v, admin_record_controls)"
+      "next gate not yet reached, unverified: assert_admin_erasure_ready_v1 (admin_privacy_candidates_internal_v, admin_record_controls)",
+      "Phase 3 Round 2 (29 Oct): root-only portal deletion review - migration 05 (PLATFORM_SWEEP_2026-10-29_05_account_deletion_review.sql, sha256 1bb4d4bb...593f; open/status/apply functions), accountDeletionReviewService.js, privilegeRouter /deletion-requests routes, portal DeletionRequestsScreen.jsx; disposable-DB tests/accountDeletionReview.pgproof.mjs 11/11 over the LIVE function text (negative control: without 05 service_role cannot open a task); fixture tests/accountDeletionReview.test.mjs 15/15; report phase3-round2.md section 1"
     ],
     "proof": "live (read-only catalog and rows by id/status) + source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "SR-PURGE-COPYREVIEW-01",
       "R-003"
     ],
     "proposed_fix": "Owner (root) per request: create the privacy_request task (scripts/legalAdminRecords.mjs), record the copy review (scripts/recordAccountCopyReview.mjs) and the staff-record review, under a granted direct session. For the stores at scale, Phase 3 option: a root-only portal flow that records the same attestations from the automated inventory (accountCopyInventoryService) instead of CLI scripts. Owner decision.",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "decision": "owner 29 Oct: root-only portal flow; agents prove it on fixtures + disposable DB, then O-16 end to end; requests 3 and 4 complete through it at the release under the grant",
+      "proof": "source + fixture + disposable-DB",
+      "remaining": [
+        "release: migration 05 + portal dist + owner completes requests 3 and 4 in the portal",
+        "O-16 end-to-end after the final release"
+      ]
+    }
   },
   {
     "id": "PS-DEL-API-009",

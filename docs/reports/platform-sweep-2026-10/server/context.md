@@ -4,51 +4,34 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 
 ## 1. RESUME HERE
 
-- **Phase:** Phase 1 for the server: `server-findings` revised after the iMac cross-check #1127 (changes-required on `939c6f37`). Phase 2 is owner triage. Release 1 is assembled on R and parked for the final combined release.
-- **Current task:** `server-address-crosscheck` (exec `server-mvt19crd-ihkh9`). The iMac's #1134 (delta re-check of `144e9fe3`) accepted every §11 revision except 011's description. Corrected: Verse identity text is refused before saving, and only bios, DMs, comments and Verse chat are published flagged (report §11.5; fixture `evidence/d2/identity-hook-boundary.test.mjs`). P0 stands; counts are unchanged (60: 5 P0, 13 P1, 26 P2, 16 P3). The isolated-test label is now "fixture". Republished as `server-findings`.
-- **Last handoffs:**
-  - #1058 `server-work` (L1 chunk 1, `5eb1d6a3`);
-  - #1064 `server-audit` (chunk 1, `490ff2e1`);
-  - #1069 `server-source` (L1 complete, `9f0b33fa`, awaiting the iMac review);
-  - #1071 `server-audit` (chunk 2, `2e9831e6`);
-  - #1073 `server-audit` (chunk 3, `ae298852`);
-  - exec `server-mvssrdcv-tx96v`: idle informational (no SWEEP-SOCIAL test report yet);
-  - #1085 `server-source` (L1 review round 1, `01e3457f`);
-  - #1090 `server-source` (owner decision #1087, migration 04, `8a34c002`);
-  - #1100 `server-source` (714 fix, `656d99b1`): iMac review-pass #1103;
-  - #1107 `blocked` (portal-dist build gate; R draft `2d8a0aaf`; both closure receipts);
-  - #1113 `changes-required` / `crosscheck-android` on `bdf97cd4`. The owner's CROSS-CHECKS directive later made TalkBack an owner deferral, so only the contrast item stands;
-  - #1118 `server-findings` (`939c6f37`): the iMac cross-checks it;
-  - #1124 `review-pass` / `crosscheck-android` on android `a8356cc8`;
-  - #1131 `server-findings` (`144e9fe3`, revision for #1127): the iMac's #1134 changes-required on 011's identity wording only;
-  - this dispatch: `server-findings` (narrow 011 correction for #1134).
+- **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
+- **Current task:** `server-fix` (exec `server-mvtu1hus-g5umx`, fix-plan #1146).
+  - **Round 1:** this turn republished the reviewed L1 source `656d99b1` unchanged as `server-source`, so the iMac carries #1103 and the coordinator approves release 1 (L1 only, base client `ccee4b3f`).
+  - **Round 2:** started on `server/platform-sweep`. **008 is done** (fixed-unverified: source, fixture and disposable-DB). See `phase3-round2.md` §1. It is not yet published in a `server-source`: it goes out with the next coherent set.
+- **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
+- **Revision 2:** this turn's `server-source` (`656d99b1`, Round 1).
 - **Worktree:** `/home/iamnaym0ri/projects/rora-main-b4`.
-- **Branch:** `server/platform-sweep`, from `76f721a6`, which is live `/health` `deployedSha` (28 Oct 22:54Z) and the coordinator's named base. The worktree's previous branch `server/verse-b6-s2-r` is untouched.
-- **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`, and the agent had the key at turn start. The Vercel deploy guard is in place (`git.deploymentEnabled: false` in all three `vercel.json`).
+- **Branch:** `server/platform-sweep`, from `76f721a6`. The Vercel deploy guard is in place.
+- **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`. **This turn the agent had NO identities**: Round 2 commits are local until the owner reloads the agent. Retry the push first thing next turn (`git push origin server/platform-sweep`).
 
 ## 2. Next step
 
-0. **Owner decisions of 29 Oct:**
-   - **No relay task allows `admin-portal-build`.** List the `priv-portal-dist` rebuild (with `npm ci`) as an explicit owner-direct-session step in the release proposal, run from reviewed source before the deploy.
-   - **Release 1 is NOT applied now:** L1 joins the final combined release on `server/platform-sweep-r`, and all variables are set then.
-   - **At the seal:** merge the final android/ios heads into the release commit, tag `archive/<branch>` for every non-ancestor branch, then delete the branches (owner session).
+1. **Release 1 (L1 only), when `server-assemble` is approved:**
+   - work from the existing draft R on `server/platform-sweep-r` (head `2d8a0aaf`);
+   - `check_go admin-portal-build`, which the coordinator now allows at assembly;
+   - in `rora-admin-portal`, run `npm ci && npm run build`. There are no node_modules on rora-Server; the outDir is `../backend-logic/priv-portal-dist`;
+   - commit only the dist;
+   - verify that `backend-logic` differs from `656d99b1` only under `priv-portal-dist`;
+   - run `checkLegalRelease` (4 inherited issues);
+   - update `release-proposal-1.md`, which names the 5 L1 variables. The owner sets them before the grant and moves `prod-pin` after deploy-verified;
+   - push, then publish `release-source`.
 
-   Update `release-proposal-1.md` (on R) to match at the next assembly turn.
-1. **Retry of `server-assemble` (superseded for Release 1 by the owner decision above; the steps remain the recipe for the final release):**
-   1. `git switch server/platform-sweep-r` (fast-forward to `origin`; draft head `2d8a0aaf`).
-   2. `check_go admin-portal-build`.
-   3. `cd rora-admin-portal && npm ci && npm run build`. **`rora-admin-portal` has NO node_modules on rora-Server**, so `npm ci` from `package-lock.json` is part of this build. If `check_go` names the install separately, ask for it as well. The outDir is `../backend-logic/priv-portal-dist`, and vite empties it first. Keep `git status` clean apart from the dist (`node_modules` is ignored).
-   4. Commit ONLY `backend-logic/priv-portal-dist`. Verify that `R:backend-logic` differs from `656d99b1` only under `priv-portal-dist`, and that `shared`, `rora-admin-portal` and `rora-frontend` (= `ca86a9e1`) are unchanged.
-   5. Run `checkLegalRelease` (only the 4 inherited issues; the dist isn't bound).
-   6. In `release-proposal-1.md`, change the status line from DRAFT, and name the release commit in §1.
-   7. Push, then publish `source-ready`/`release-source` (task `server-assemble`) with the proposal in the body. Draft at about 3,300 characters.
-   - If instead the owner or coordinator decide to release WITHOUT the dist rebuild: change only the proposal's status line (the portal L1 views stay at the `76f721a6` build), push, and publish.
-2. **After the release-source:** the owner's grant → `server-verify-deploy`. Then the phones' benign-upload proof → `server-verify`.
-3. **After `server-findings`:**
-   - the iMac cross-checks it (`crosscheck-server`). #1127 asked for §3.1–3.3, answered in `report.md` §11; #1134 asked for one 011 correction, answered in §11.5. The next iMac verdict is delta-only, against `144e9fe3`. On another changes-required, fix only those items;
-   - the android re-check is DONE: `review-pass` on `a8356cc8` (both #1113 §4 items addressed; android's 422 is supported). Don't redo it. A later android re-publish is a delta against `a8356cc8` only.
-
-   The portal action pass is done. The only open report (6 Oct, spam, a non-test profile) is not to be touched (PS-MOD-ADMIN-040).
+   **The L1 dist is built from `656d99b1`'s portal source, NOT from the Round 2 portal** (the Round 2 screen ships in release 2).
+2. **Round 2, continue (P0 first):**
+   - **011, the text filter:** screen DMs, comments, Verse chat and bios before delivery; refuse slurs and threats, hold borderline text; the identity hook fails closed; term lists in EN/ES/FR/DE/JA/KO/zh-Hant (whole-word, or whole-term for JA/ZH); an operator term file; the canary term; the client message is android's.
+   - **012, TAKE IT DOWN:** a table, the 48-hour clock, the portal view, a phone alert to `rora-contact@`, copy removal by media hash, a record. Android builds the public form.
+   - **Then:** 002; B1/010; §4 (031, 902, 014, 903, 901 with a configurable list, 904 only if in force); G-0/047 and 905; 057; the grant migration for 004/016/017; 015, 025, 032, 045, 054, 022, 023, 056; 026 and 027; 034; 036; 048; 055/021 with `rel.mjs` (O-3); 717 (server half); one log correlation for 707.
+3. **Publish:** `server-source` at a coherent reviewable set (008 plus 011 plus 012 is the natural first one). Each set costs an iMac review: few, large ones.
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -61,7 +44,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-SAFE-API-005 (existing media quarantine) | fixed-unverified (live ban layer + pgproof) |
 | PS-SAFE-ADMIN-006 (portal timer) | fixed-unverified (dist rebuild at assembly) |
 | PS-SAFE-INFRA-007 (Shield limits, test input) | UNKNOWN, owner supplies |
-| PS-DEL-API-008 (deletion stalls; supersedes SR-PURGE-COPYREVIEW-01) | **P0**, owner action |
+| PS-DEL-API-008 (deletion stalls; supersedes SR-PURGE-COPYREVIEW-01) | **P0**, fixed-unverified on source (Round 2: migration 05, root-only portal review; `phase3-round2.md` §1) |
 | PS-DEL-API-009 (`/health` account_deletion flapping) | P3 |
 | PS-SAFE-API-010 to 014 (D2 L1, L2, L3, L4, L7) | L2 (011), L3 and L4 are **P0**; 010 P1 (moderator view) |
 | PS-SEC-API-015 (CORS dev origins, GAP 5) | P2 |
@@ -132,6 +115,13 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **008 (29 Oct, Round 2):** done.
+  - Live captures: `evidence/catalog/d1-review-defs.mjs`, `d1-review-controls.mjs` and `d1-review-cost.mjs`, with results.
+  - The fixture generator `d1-review-fixture.py` writes `tests/fixtures/accountDeletionReviewLive-2026-10-29.sql`.
+  - Proofs: `node tests/accountDeletionReview.pgproof.mjs` (11/11, docker `postgres:17`) and `npx vitest run tests/accountDeletionReview.test.mjs` (15/15).
+  - Whole suite: 2983/2990, the same 7 inherited failures.
+  - The legal bindings for `privilegePolicyGate.js` and `privilegeRouter.js` are refreshed.
 
 - **Shield facts:** OpenAPI 1.1.0 (copy in `evidence/child-safety-l1/`) and the SDKs at TS `37c633fb` and Python `3dc3b198`. There is no published rate limit or match test input.
 - **Live catalog reads for migrations 01 and 02:** `evidence/catalog/`. The 02 guard is empty on live; `purge_user_mod_records` is not executable by any API role.
