@@ -740,3 +740,107 @@ Published as **server-work**: server-source `65d3093d` (#1201) is still under th
 3. refuse-only at launch, or the per-surface hold path now.
 
 Until then 011 stays open P0 on the list/hold items; the gate, receipts, canary and fail-closed behaviour carry.
+
+## 16. Review fixes for the iMac's #1209 (changes-required on `65d3093d`): 031 requests A-C, 903 request D
+
+Published as **server-source** (task `server-address-review`). It carries every commit since `65d3093d`: §13 (`d188eea6`), §14 (`b2ef22de`) and §15 (`0b43d911`), which the iMac has not reviewed yet. The accepted 011, 010 and 002 subsets are unchanged. **Migrations 07 and 09 were amended before any application:** they are in no database.
+
+### 16.1 A: protection is retained across reports (PS-AGE-API-031, P1)
+
+| Part | What |
+|---|---|
+| Rule | `storeAgeSignal.js` `mergeAgeSignal(existing, report, receivedAt)`. A report is merged into the stored record, never written over it.<br>- Order: `observedAt`, capped at receipt time (a future-dated report cannot make itself the newest).<br>- No evidence (declined, unavailable, error, shared without bounds): the established evidence stays.<br>- More protective evidence (under 16 < 16-17 = verification_required < adult): always taken, whatever its age (the restrict-only direction).<br>- Equally protective: taken when not older.<br>- **The transition to adulthood** (defined separately): the ONLY weakening a report can make. Strictly newer 18+ evidence replaces a 16-17 or verification_required record. An under-16 record is never lifted by a report. The lowest-age rule still runs across the birthday and both platforms, so a 16-17 birthday stays in minor mode.<br>- Consent `revoked` is sticky. No report clears it; the Play import marks the Android record.<br>- `received_at`, `last_report_status` and `app_version` describe the latest report. |
+| Concurrency | `accountAgeSignalService.mergeIntoRecord`: read, merge, then write under `revision`. A writer that loses the race re-reads and merges again; a concurrent first insert hits the key (23505) and merges. The service makes 4 attempts, then answers 503 (the app re-sends). Each round at least one writer wins, so up to 4 simultaneous reports always all apply. |
+| Authorized resolution | `reset_account_age_signal_v1(user, platform)` (migration 07; SECURITY INVOKER, `search_path=public`, EXECUTE for service_role only). It clears one record's retained evidence and revocation and moves the revision. It runs in the owner-granted direct session until a root portal action wraps it (not built this turn). Lifting the hold itself stays the operator's eligibility review. |
+| Privacy | Unchanged purposes. The rule reads only age columns; no installId on the record; no ids in responses or logs. |
+
+### 16.2 B: every active installation stays correlated (031)
+
+| Part | What |
+|---|---|
+| Storage | New table `account_age_install_ids (user_id, provider_install_id, first_seen_at, last_seen_at)`, primary key per account and installation, index on `provider_install_id`, RLS on, service_role only. FK to `rora` ON DELETE CASCADE **and** classified PURGE in the deletion manifest. `account_age_signals.provider_install_id` and its index are removed. |
+| Rules | - A report without an installId (an error, another device's report) never removes an association.<br>- A repeat report refreshes `last_seen_at`.<br>- Retirement: beyond the 20 most recently seen per account, the oldest are deleted.<br>- Account deletion removes them all.<br>- One installation used by two accounts correlates to both (Play's id is per Google user and device).<br>- `installAccountsForRevocation` reads only this table. `applyPlayRevocations` marks every matched account's Android record revoked (sticky) and holds the account. |
+| Failure | A failed association write answers 503 (re-send; idempotent). |
+
+### 16.3 C: a protective sign-up signal is never simply lost (031)
+
+| Outcome | Behaviour (both password and social completion) |
+|---|---|
+| stored | Up to 3 attempts (`SIGNUP_SIGNAL_ATTEMPTS`); 201 as before. |
+| not stored, adds no protection | The signal changes nothing over the birthday (`signalAddsProtection`): 201 as before, logged by code. |
+| not stored, protective | The account is **held** through `hold_account_eligibility_v1`: reason `store_signal_unrecorded`, or `store_consent_revoked` for a revoked consent. The answer is 201 with `ageSignalPending: true`, and the session and response user carry `eligibilityReviewRequired: true`. `requireAuth` refuses every route except the legal/logout routes and exactly `POST /account/age-signal` for exactly that reason. The next stored store answer (a band or verification_required, not restricted) calls `release_store_signal_unrecorded_hold_v1`, which lifts only that reason. A no-evidence report keeps the hold. A later restriction replaces the reason, and no release lifts it. |
+| hold fails too | 503 `age_signal_unavailable` with `accountCreated: true`. No session is granted, and the legal acceptance is **not** recorded, so every sign-in stays gated (`legal_acceptance_required`). The social path links the OAuth identity first, so the account can be signed into again. |
+
+**Migration 09 amended:**
+- an eighth reason, `store_signal_unrecorded`;
+- the new function `release_store_signal_unrecorded_hold_v1(bigint)` (SECURITY DEFINER, `search_path=public`, service_role only);
+- the rollback refuses while any account is held for one of the three store reasons, drops the function and restores the exact original definition.
+
+### 16.4 D: a failed zone refresh never leaves an older zone trusted (PS-AGE-API-903, P1)
+
+| Part | What |
+|---|---|
+| Freshness | Migration 07 adds `push_installations.time_zone_reported_at`. `recordInstallationTimeZone` stamps every write. `currentInstallationTimeZone(row)` returns the zone only if it was recorded at or after the installation's `last_seen_at`. Every registration path (create, attach, replace token, renew) refreshes `last_seen_at` before the zone write, so a registration whose zone write failed leaves the older zone **not current**: unknown, which is quiet for a minor. |
+| Registration | Every successful registration records the zone it carried: absent or malformed is unknown (the schema now catches a malformed value to `null`, not `undefined`). The answer says so truthfully: `registration.timeZoneRecorded` (false on a failed write). The registration itself stands. |
+| Dispatch | `evaluateEligibility` uses only `currentInstallationTimeZone`. A restricted or held account (under 16, revoked consent, an unstored sign-up signal) gets no push at all: `age_restricted`. This also closes the reviewer's second push fixture, which they had carried to part 2b. |
+| Audit mismatch (corrected) | §10's claim "a failed write leaves the zone unknown" was **false** at `65d3093d`: the old value survived. It is true only now, through the freshness rule. |
+
+### 16.5 Proof
+
+| Evidence | Result |
+|---|---|
+| `npx vitest run tests/ageSignalService.test.mjs` (in-memory tables with the record key as a 23505 trigger and both hold functions modelled) | **40/40**, 23 new. The reviewer's 7 reproductions are inverted into required outcomes, plus verification_required retention, the transition (and a stale minor restricting again), never out of under 16, future dating, two interleaved races (newer and older), the concurrent first insert, the bounded-attempt 503, B (transient, second device, revocation through device A, a shared installation, retirement of the 21st, association failure 503) and C (release only by the stored store answer, revoked never released, a restriction replaces the reason, a failed release keeps the hold, 503). |
+| `npx vitest run tests/signupBirthday.test.mjs` | **21/21**, 6 new: both handlers, a failing store (fixture). Held: 3 attempts, 201 `ageSignalPending`, review flags, legal saved. Hold failing: 503, no session user, no legal, identity linked (social). A retry that succeeds is normal; a lost revoked signal holds. |
+| `node --test tests/pushDispatch.test.mjs` | **34/34**, 2 new. The reviewer's D scenario (Tokyo recorded, a later refresh without a zone, 05:00 LA / 21:00 Tokyo): suppressed `minor_quiet_hours`; recovery through a recorded LA (quiet) or Tokyo (sent); adults unaffected. Restricted, held and under-16: `age_restricted`. |
+| `node --test tests/pushNotificationsV2.pgproof.mjs` (postgres:17 + PostgREST v14, the real models) | **17/17**, 1 new: real registration, a zone write refused by a fixture trigger, a real re-read reads unknown, the real dispatcher suppresses the minor and not the adult, and the next recorded zone restores dispatch. |
+| `node tests/ageSignalsTimeZone.pgproof.mjs` (07) | **11/11**: the D-066 store and revision check through service_role; 13 constraint refusals; Play fields; several installIds per account and one installation for two accounts; nothing for anon or authenticated (tables and reset); RLS on both; the reset; cascade on both; the zone columns; the rollback refusing for either table, then dropping both tables and the reset and keeping both zone columns. |
+| `node tests/storeAgeHoldReasons.pgproof.mjs` (09) | **10/10**, 2 new: the unrecorded hold, and a release that lifts only that reason (store, birthday and `confirmed_*` untouched; a later store hold replaces it); SECURITY DEFINER and `search_path`; anon/authenticated denied; the rollback refusing for an unrecorded hold, then restoring the exact original definition and dropping the function. |
+| `node tests/ageSignalSequences.pgproof.mjs` (new; the REAL service through `pgRestSubset` on 07+09 and the repo's original hold function, service_role, two connections) | **9/9**: A (three no-evidence reports, revision 4; sticky revocation and the operator reset; older adult vs the transition; the 16-17 birthday; never out of under 16; a real two-connection race and 4 concurrent first reports all applied, revision 4), B (transient, second device, revocation via A, retirement, deletion), C (the release, revoked never released). The run first exposed a fixture difference: the pg driver returns `date`/`timestamptz` as Date objects where PostgREST returns text. The proof now parses them as text, and `mergeAgeSignal`/`currentInstallationTimeZone` use `getTime()`, so a Date keeps its milliseconds. `pgRestSubset` is not PostgREST. |
+| The reviewer's own fixtures on the new tree (`evidence/r2-review-65d3093d/reviewer-fixtures-on-new-tree.txt`) | - **Push, 2 of 2:** no longer reproduce. The behavioural assertions now fail: the push is not accepted.<br>- **Age, 7 of 7:** fail inside their double, which models the old upsert path (`insert is not a function`). That is not a behavioural result; the same seven sequences are the protective cases above, on both the double and real Postgres.<br>- **Sign-up, 2 of 2:** fail at their "called once" assertion (now 3 attempts); the outcomes are proven above. |
+| `legalAuthBoundary` (the real `requireAuth`) | **9/9**, 1 new: the unrecorded-signal hold lets exactly `POST /account/age-signal` through. Every other route or method, and every other hold reason (both other store reasons, birthday, `confirmed_*`, none), stays `eligibility_review_required`; the route keeps the legal gate. |
+| `minorSignalsContracts` (contract drift) and `storeRevocationsRoute` (fixture moved to the install table, plus an iOS row that must stay untouched) | 22/22 and 8/8 |
+| Other push suites | `pushNotificationsV2.test` 38/38, `pushAccountReplacement.pgproof` 20/20, `pushLogoutRegistrationRace.pgproof` 19/19 |
+| **Whole vitest suite** | **3162 pass**, the same 7 inherited failures (essentialScheduler 1, privacyResponse 1, privilegeStress 2, runtimeControlsRealtime 2, verseB6CommandPanelOps 1). The `legalAuthBoundary` case above was added after that run and run on its own. |
+| Bindings | Refreshed `requireAuth.js`, `accountDeletion.js` and `authOnboardingService.js`. android's latest head `c3ef9c96`: all 69 bound client files already equal it, so nothing new to fold. On the combined view (this backend + android's client) all 349 bindings match; `checkLegalRelease` on the server branch alone shows the 4 inherited issues plus the 8 client files only android's tree carries. `activationAllowed=false`. |
+| Receipts | `evidence/r2-review-65d3093d/*.pgproof.json` (the logs are gitignored) and `reviewer-fixtures-on-new-tree.txt` |
+
+**Negative control:** the reviewer's evidence at `65d3093d` (`reviewer-age-signup.log`, `reviewer-push.log`) is the before state. Copying the new tests into that tree fails at import: the new exports don't exist there.
+
+### 16.6 Release 2 entries (replace §10/§12/§13 for 07 and 09)
+
+| Migration | sha256 | Rollback sha256 | Sensitivity |
+|---|---|---|---|
+| 07 `PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.sql` | `7088adc0424d65a5c070af712b8513e4e5daf289a7b7256f8094ca227912a1de` | `5722d1fa5f9924d44f942ed7b2f61d384e0ef771af0eb842626d892252f35c5e` | **SENSITIVE**: age data about possible minors, two new tables, a new function |
+| 09 `PLATFORM_SWEEP_2026-10-29_09_store_age_hold_reasons.sql` | `7a31cf6a00d5a378788ac9c45bb220cd713904998ac870a2f498f79a4f629442` | `6d36d199a510aa45380725d319647328d8b3942509816382a3f8f938e7e33f16` | **SENSITIVE (listed separately)**: three new hold reasons, plus one function that lifts one of them |
+
+- **Before 07:**
+  - `to_regclass` is NULL for both tables;
+  - `push_installations` has neither zone column.
+- **After 07:**
+  - RLS on both tables; the grants; the named CHECKs;
+  - `reset_account_age_signal_v1`: EXECUTE for service_role only;
+  - both zone columns exist.
+- **D-066 for 07:** run `SELECT count(*)` on both tables as service_role.
+- **Live purge guard:** 0 unclassified foreign keys (two new keys, both PURGE).
+- **Before 09:** re-read the live definition. Its five-reason list must occur exactly once.
+- **After 09:**
+  - the definition carries the eight-reason list;
+  - `release_store_signal_unrecorded_hold_v1` exists, with `prosecdef` true and EXECUTE for service_role only.
+- **Runtime check for 09:** none on a real account (holding one is a write).
+- **Order:** apply 07, 08 and 09 before the backend deploy. Without 07 a signal answers 503 and the birthday decides. Without 09 a store hold answers 503, and a protective sign-up signal that cannot be stored ends in the "hold fails" outcome.
+
+### 16.7 For the clients (android, iMac)
+
+- **Sign-up:** handle 201 with `ageSignalPending: true`. The account is held; send the same signal again on `POST /account/age-signal` straight away, and the answer releases the hold once the store's answer is stored.
+- **Sign-up 503:** `age_signal_unavailable` with `accountCreated: true` means "sign in again later". Show nothing about age.
+- **Age-signal answer:** `ageStatus.restricted` is now also true while the account is held.
+- **Push registration:** send `timeZone` on every registration. The answer carries `registration.timeZoneRecorded`; when it is false, re-registering at the next launch is enough.
+
+### 16.8 Limits (do not block the source)
+
+- The operator reset has no portal action yet (it runs in the direct session). Apple revocation facts are still UNKNOWN (O-15). The SB 976 school window is still UNVERIFIED.
+- More than 4 simultaneous reports for one account and platform can answer 503, and the app re-sends. One app sends one report per launch.
+- Two different store identities on one platform for one account can flip between minor and adult on alternate launches. The flip always errs protective, never adult on stale data.
+- Minor-mode consumers other than push (014: DMs, feed, discovery) are not built yet; they read the same effective status.
+- The sign-up "hold fails" outcome leaves the account gated by legal acceptance only. Once the user accepts, it is unprotected until the app's next launch report. That needs the database to accept the account, then refuse 3 signal writes and the hold write in a row.
+- §12.4 said 45 tests across its three suites; the actual count was 49 (the reviewer's correction, accepted).

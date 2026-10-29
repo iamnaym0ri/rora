@@ -104,10 +104,18 @@ const IDS = ["inst-synthetic-a", "inst-synthetic-b", "inst-unknown"];
 beforeEach(() => {
   Object.assign(mocks.state, { actor: { ...mocks.ROOT }, rpc: [], audits: [], intents: [], rpcResult: {}, updates: [] });
   mocks.state.tables = {
+    // The record per account and platform, and the installIds per account
+    // and installation (migration 07, amended after the iMac's review of 65d3093d).
     account_age_signals: [
-      { user_id: 81001, platform: "android", provider_install_id: "inst-synthetic-a", consent_status: null },
-      { user_id: 81002, platform: "android", provider_install_id: "inst-synthetic-b", consent_status: null },
-      { user_id: 81003, platform: "ios", provider_install_id: null, consent_status: null },
+      { user_id: 81001, platform: "android", consent_status: null },
+      { user_id: 81001, platform: "ios", consent_status: null },
+      { user_id: 81002, platform: "android", consent_status: null },
+      { user_id: 81003, platform: "ios", consent_status: null },
+    ],
+    account_age_install_ids: [
+      { user_id: 81001, provider_install_id: "inst-synthetic-a" },
+      { user_id: 81001, provider_install_id: "inst-synthetic-older" },
+      { user_id: 81002, provider_install_id: "inst-synthetic-b" },
     ],
   };
 });
@@ -165,7 +173,7 @@ describe("applying the list", () => {
       { name: "hold_account_eligibility_v1", params: { p_user_id: 81001, p_reason: "store_consent_revoked" } },
       { name: "hold_account_eligibility_v1", params: { p_user_id: 81002, p_reason: "store_consent_revoked" } },
     ]);
-    expect(mocks.state.tables.account_age_signals.find((r) => r.platform === "ios").consent_status).toBe(null);
+    expect(mocks.state.tables.account_age_signals.filter((r) => r.platform === "ios").map((r) => r.consent_status)).toEqual([null, null]);
   });
 
   test("a failed hold answers 503 with the counts; re-submitting the same list is safe", async () => {

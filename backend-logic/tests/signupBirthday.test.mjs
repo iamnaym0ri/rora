@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   pending: { email: "demo@example.test", name: "Demo", email_verified: true, password_hash: "hash", expires_at: "2099-01-01", flow: "oauth", provider: "google", provider_user_id: "demo-provider" },
-  saveUser: vi.fn(), insertUser: vi.fn(), removePending: vi.fn(), createIdentity: vi.fn(), saveLegal: vi.fn(), recordSignal: vi.fn(),
+  saveUser: vi.fn(), insertUser: vi.fn(), removePending: vi.fn(), createIdentity: vi.fn(), saveLegal: vi.fn(), recordSignal: vi.fn(), holdUnrecorded: vi.fn(),
 }));
 vi.mock("../roraArch/models/signupEligibilityModel.js", () => ({
   readDecision: vi.fn(async () => ({ state: "eligible", pending_token: "verified-token", birth_hash: crypto.createHmac("sha256", "fixture-session").update("2000-02-29").digest("hex") })),
@@ -30,7 +30,7 @@ vi.mock("../roraArch/contracts/usernameReservation.js", () => ({
 vi.mock("../roraArch/contracts/connectorContract.js", () => ({ linkDiscordConnector: vi.fn(), refreshDiscordConnectorOnSignIn: vi.fn(), unlinkConnector: vi.fn() }));
 vi.mock("../roraArch/services/starterVerseService.js", () => ({ ensureStarterVerseMemberships: vi.fn() }));
 vi.mock("../roraArch/services/legalConsentService.js", () => ({ persistLegalAcceptanceForUser: mocks.saveLegal }));
-vi.mock("../roraArch/services/accountAgeSignalService.js", () => ({ recordAgeSignal: mocks.recordSignal }));
+vi.mock("../roraArch/services/accountAgeSignalService.js", () => ({ recordAgeSignal: mocks.recordSignal, holdForUnrecordedSignal: mocks.holdUnrecorded }));
 vi.mock("../roraArch/services/emailSender.js", () => ({ sendVerificationEmail: vi.fn() }));
 vi.mock("bcrypt", () => ({ default: { hash: vi.fn(async () => "test-hash") } }));
 
@@ -141,7 +141,7 @@ describe("store age signal at sign-up", () => {
     expect(eligibilityModel.recordDecision).not.toHaveBeenCalled();
   });
 
-  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: no signal stores nothing; a failed store does not undo the account", async (_name, handler) => {
+  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: no signal stores nothing; a failed store of a signal that adds no protection keeps a normal sign-up", async (_name, handler) => {
     let { req, res } = fixture();
     await handler(req, res);
     expect(res.status).toHaveBeenCalledWith(201);
@@ -152,6 +152,54 @@ describe("store age signal at sign-up", () => {
     await handler(req, res);
     expect(res.status).toHaveBeenCalledWith(201);
     expect(logger.warn).toHaveBeenCalledWith(expect.objectContaining({ code: "age_signal_unavailable" }), expect.any(String));
+  });
+
+  // The iMac's review of 65d3093d (C): both real completion handlers, the
+  // signal store failing (fixture). An adult birthday with a 16-17 signal.
+  const failingStore = () => mocks.recordSignal.mockRejectedValue(Object.assign(new Error("fixture storage unavailable"), { code: "age_signal_unavailable" }));
+  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: a 16-17 signal that cannot be stored HOLDS the new account; the answer says so and never claims an unrestricted account", async (_name, handler) => {
+    failingStore();
+    mocks.holdUnrecorded.mockResolvedValue(undefined);
+    const { req, res } = fixture();
+    req.body.ageSignal = signal({ status: "shared", lowerBound: 16, upperBound: 17 });
+    await handler(req, res);
+    expect(mocks.recordSignal).toHaveBeenCalledTimes(3);
+    expect(mocks.holdUnrecorded).toHaveBeenCalledWith({ userId: 123, signal: req.body.ageSignal });
+    expect(res.status).toHaveBeenCalledWith(201);
+    const body = res.json.mock.calls.at(-1)[0];
+    expect(body).toMatchObject({ ageSignalPending: true, user: { id: 123, eligibilityReviewRequired: true, birthdayRequired: true } });
+    expect(req.session.user).toMatchObject({ id: 123, eligibilityReviewRequired: true });
+    expect(mocks.saveLegal).toHaveBeenCalledOnce();
+    expect(logger.warn).toHaveBeenCalledWith(expect.objectContaining({ code: "age_signal_unavailable" }), expect.stringMatching(/held/));
+  });
+  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: when the hold cannot be written either, no session is granted and the legal acceptance is not recorded (the account stays gated)", async (_name, handler) => {
+    failingStore();
+    mocks.holdUnrecorded.mockRejectedValue(Object.assign(new Error("down"), { code: "age_hold_unavailable" }));
+    const { req, res } = fixture();
+    req.body.ageSignal = signal({ status: "shared", lowerBound: 16, upperBound: 17 });
+    await handler(req, res);
+    expect(res.status).toHaveBeenCalledWith(503);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: "age_signal_unavailable", accountCreated: true }));
+    expect(req.session.user).toBeUndefined();
+    expect(mocks.saveLegal).not.toHaveBeenCalled();
+    expect(logger.error).toHaveBeenCalledWith(expect.objectContaining({ code: "age_signal_unavailable", holdCode: "age_hold_unavailable" }), expect.any(String));
+    if (_name === "social") expect(mocks.createIdentity).toHaveBeenCalledOnce(); // the account can be signed into again
+  });
+  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: a transient failure stored on a later attempt is a normal sign-up; a lost revoked signal holds under the store reason", async (_name, handler) => {
+    mocks.recordSignal.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "age_signal_unavailable" })).mockResolvedValue({ ok: true });
+    let { req, res } = fixture();
+    req.body.ageSignal = signal({ status: "shared", lowerBound: 16, upperBound: 17 });
+    await handler(req, res);
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(res.json.mock.calls.at(-1)[0].ageSignalPending).toBeUndefined();
+    expect(mocks.holdUnrecorded).not.toHaveBeenCalled();
+    failingStore();
+    mocks.holdUnrecorded.mockResolvedValue(undefined);
+    ({ req, res } = fixture());
+    req.body.ageSignal = signal({ status: "shared", lowerBound: 18, upperBound: null, consentStatus: "revoked" });
+    await handler(req, res);
+    expect(mocks.holdUnrecorded).toHaveBeenCalledWith({ userId: 123, signal: req.body.ageSignal });
+    expect(res.json.mock.calls.at(-1)[0].ageSignalPending).toBe(true);
   });
 
   test("the schema accepts the contract's signal and rejects a malformed one", () => {

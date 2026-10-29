@@ -80,8 +80,12 @@ export default async function requireAuth(req, res, next) {
     || (['/legal/accept', '/logout'].includes(route) && req.method === 'POST');
   const recoveryRoute = (route === "/account/deletion" && ["GET", "DELETE"].includes(req.method))
     || legalOrExit || (route === '/auth/complete-birthday' && req.method === 'POST');
+  // PS-AGE-API-031 (C): an account held only because sign-up could not store
+  // its store age signal may still report that signal; storing it is what
+  // releases the hold. Exact route and exact reason; nothing else passes.
+  const ageSignalReport = route === "/account/age-signal" && req.method === "POST";
   try {
-    const { data: eligibility, error: eligibilityError } = await supabase.from("rora").select(AGE_STATUS_COLUMNS).eq("id", userId).maybeSingle();
+    const { data: eligibility, error: eligibilityError } = await supabase.from("rora").select(`${AGE_STATUS_COLUMNS}, eligibility_review_reason`).eq("id", userId).maybeSingle();
     if (eligibilityError) throw eligibilityError;
     if (!eligibility) return res.status(401).json({ code: "session_user_missing", message: "Please sign in again." });
     // What this account may be SHOWN, decided from the row already in hand.
@@ -90,7 +94,8 @@ export default async function requireAuth(req, res, next) {
     // a corrected birthday restricts on the very next request and a stale
     // `age_band` column cannot grant anything. Read paths take this off `req`.
     req.viewerEligibility = deriveViewerEligibility(eligibility);
-    if (eligibility.eligibility_review_required && !legalOrExit) {
+    if (eligibility.eligibility_review_required && !legalOrExit
+      && !(ageSignalReport && eligibility.eligibility_review_reason === "store_signal_unrecorded")) {
       return res.status(403).json({ code: "eligibility_review_required", message: "Contact rora-contact@rorasocial.com to review your account eligibility." });
     }
     const lifecycle = await getAccountLifecycle(userId);

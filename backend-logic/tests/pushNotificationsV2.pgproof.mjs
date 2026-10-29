@@ -559,3 +559,57 @@ test("token rotation keeps the credential; logout and account deletion revoke it
   assert.deepEqual([afterDeletion.statusCode, afterDeletion.body.code], [401, "credential_revoked"]);
   assert.equal((await q("select count(*)::int n from push_deliveries where user_id = $1", [RECIPIENT])).rows[0].n, 0, "queued work went with it");
 });
+
+// ─── PS-AGE-API-903, the iMac's review of 65d3093d (D) ──────────────────────
+// Registration to dispatch over real rows (PostgREST, the real models): a
+// registration whose zone write fails can never leave the older zone trusted.
+// The zone write failure is a fixture trigger at the database boundary.
+test("903 review D: a failed zone refresh reads as unknown at dispatch; the next recorded zone restores it", async () => {
+  psql(SQL("PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.sql"));
+  await q("notify pgrst, 'reload schema'");
+  await waitFor(async () => {
+    await q("notify pgrst, 'reload schema'");
+    const read = await m.db.from("push_installations").select("time_zone, time_zone_reported_at").limit(1);
+    const write = await m.db.from("push_installations").update({ time_zone: null, time_zone_reported_at: null }).eq("installation_id", "00000000-0000-4000-8000-000000000000");
+    return !read.error && !write.error;
+  }, "PostgREST schema reload (07)");
+  m.installations.resetSessionRefState(); // the model's optional-column caches (time_zone read as absent before 07)
+  const user = SECOND_SENDER, token = "e".repeat(152);
+  const first = await m.registration.attachInstallation({ userId: user, platform: "android", token }, registrationDeps());
+  assert.equal(first.status, 201);
+  const installationId = first.body.registration.installationId;
+  await m.installations.recordInstallationTimeZone({ installationId, userId: user, timeZone: "Asia/Tokyo" });
+  let row = await m.installations.findByInstallationId(installationId);
+  assert.equal(m.installations.currentInstallationTimeZone(row), "Asia/Tokyo");
+
+  await q(`create function fixture_fail_zone() returns trigger language plpgsql as $f$
+    begin if new.time_zone = 'America/Los_Angeles' then raise exception 'fixture zone write failure'; end if; return new; end $f$;
+    create trigger fixture_fail_zone before update on push_installations for each row execute function fixture_fail_zone();`);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const again = await m.registration.attachInstallation({ userId: user, platform: "android", token, installationId }, registrationDeps());
+  assert.ok(again.status < 300, `re-registration ${again.status}`);
+  await assert.rejects(m.installations.recordInstallationTimeZone({ installationId, userId: user, timeZone: "America/Los_Angeles" }));
+  row = await m.installations.findByInstallationId(installationId);
+  assert.equal(row.time_zone, "Asia/Tokyo", "the older value is still in the row ...");
+  assert.equal(m.installations.currentInstallationTimeZone(row), null, "... but the refresh after it means it is not current");
+
+  // 12:00Z on a Wednesday: 05:00 in Los Angeles (quiet), 21:00 in Tokyo (awake).
+  const minor = (ageStatus = { minorMode: true }) => ({ ...dispatchDeps(), now: () => Date.parse("2026-09-23T12:00:00Z"),
+    authority: { ...dispatchDeps().authority, ageStatus: async () => ageStatus } });
+  const delivery = { id: 1, event_id: 1, user_id: user, installation_id: installationId, attachment_revision: row.attachment_revision, category: "verseMembership", attempts: 1 };
+  const event = { id: 1, user_id: user, event_type: "verse_member_joined", status: "unread", created_at: "2026-09-23T11:00:00Z" };
+  assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { suppress: true, reason: "minor_quiet_hours" });
+  assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor({ minorMode: false })), { ok: true }, "an adult is unaffected");
+
+  // Recovery: the next registration records a zone again.
+  await q(`drop trigger fixture_fail_zone on push_installations; drop function fixture_fail_zone();`);
+  await m.registration.attachInstallation({ userId: user, platform: "android", token, installationId }, registrationDeps());
+  await m.installations.recordInstallationTimeZone({ installationId, userId: user, timeZone: "Asia/Tokyo" });
+  row = await m.installations.findByInstallationId(installationId);
+  assert.equal(m.installations.currentInstallationTimeZone(row), "Asia/Tokyo");
+  assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { ok: true });
+  await m.installations.recordInstallationTimeZone({ installationId, userId: user, timeZone: "America/Los_Angeles" });
+  row = await m.installations.findByInstallationId(installationId);
+  assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { suppress: true, reason: "minor_quiet_hours" });
+  await m.installations.purgeForUser(user);
+});

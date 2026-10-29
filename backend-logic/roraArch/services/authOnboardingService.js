@@ -44,7 +44,9 @@ import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 import { validateBirthDate } from "../contracts/birthdayPolicy.js";
-import { recordAgeSignal } from "./accountAgeSignalService.js";
+import { holdForUnrecordedSignal, recordAgeSignal } from "./accountAgeSignalService.js";
+import { signalAddsProtection } from "../contracts/storeAgeSignal.js";
+import { readAgeStatus } from "../contracts/ageRepresentation.js";
 import { VERIFICATION_CODE_TTL_MS, generateVerificationCode, verificationCodeDigest, verificationCodeMatches } from "../contracts/verificationCode.js";
 import { notifyPrivilegedChange } from "../../moderationArch/privilege/privStreamNotify.js";
 import { PRIV_TOPIC } from "../../moderationArch/privilege/privStreamContract.js";
@@ -597,16 +599,63 @@ export async function signupVerifyEmail(req, res) {
   }
 }
 
+/** Attempts to store a sign-up's store age signal before falling back to a hold. */
+export const SIGNUP_SIGNAL_ATTEMPTS = 3;
+
 /**
  * PS-AGE-API-031: a store age signal shared at sign-up is stored once the
  * account exists (an under-16 signal never gets here: assertSignupEligibility
- * rejects it like an under-16 birthday). A failed store is not fatal: the app
- * re-sends its signal at launch (POST /account/age-signal).
+ * rejects it like an under-16 birthday). The iMac's review of 65d3093d (C): a
+ * signal that adds protection over the birthday is never simply dropped.
+ *   "stored"      — stored (within SIGNUP_SIGNAL_ATTEMPTS);
+ *   "not_stored"  — not stored, but it added no protection (the birthday
+ *                   alone decides the same; the app re-sends at launch);
+ *   "held"        — not stored, so the account is HELD until it is (the
+ *                   app's next report, POST /account/age-signal, releases it);
+ *   "unprotected" — neither the signal nor the hold could be written: the
+ *                   caller grants no session and skips the legal acceptance,
+ *                   so the account stays gated.
  */
-async function storeSignupAgeSignal(userId, ageSignal, context) {
-  if (!ageSignal) return;
-  try { await recordAgeSignal({ userId, signal: ageSignal }); }
-  catch (err) { logger.warn({ code: err?.code, context }, "Sign-up age signal not stored; the app re-sends it at launch"); }
+async function storeSignupAgeSignal(userId, ageSignal, birthDate, context) {
+  if (!ageSignal) return "none";
+  let lastError = null;
+  for (let attempt = 0; attempt < SIGNUP_SIGNAL_ATTEMPTS; attempt += 1) {
+    try { await recordAgeSignal({ userId, signal: ageSignal }); return "stored"; }
+    catch (err) { lastError = err; }
+  }
+  if (!signalAddsProtection({ birthdayStatus: readAgeStatus({ birth_date: birthDate }), signal: ageSignal })) {
+    logger.warn({ code: lastError?.code, context }, "Sign-up age signal not stored; it adds no protection and the app re-sends it at launch");
+    return "not_stored";
+  }
+  try {
+    await holdForUnrecordedSignal({ userId, signal: ageSignal });
+    logger.warn({ code: lastError?.code, context }, "Sign-up age signal not stored; the account is held until it is");
+    return "held";
+  } catch (err) {
+    logger.error({ code: lastError?.code, holdCode: err?.code, context }, "Sign-up age signal and its hold not stored; no session granted");
+    return "unprotected";
+  }
+}
+
+/** The completion's answer for each outcome other than "stored"/"none"/"not_stored". */
+async function finishSignupAfterAgeSignal(req, res, outcome, body) {
+  if (outcome === "unprotected") {
+    // The account exists but nothing protects it yet: no session, and the
+    // legal acceptance was not recorded, so every sign-in stays gated.
+    delete req.session.user;
+    delete req.user;
+    await persistSession(req);
+    return res.status(503).json({ code: "age_signal_unavailable", accountCreated: true,
+      message: "Your account was created, but we couldn't finish setting it up. Sign in again shortly." });
+  }
+  if (outcome === "held") {
+    for (const target of [req.session.user, body.user]) {
+      if (target) { target.birthdayRequired = true; target.eligibilityReviewRequired = true; }
+    }
+    await persistSession(req);
+    return res.status(201).json({ ...body, ageSignalPending: true });
+  }
+  return res.status(201).json(body);
 }
 
 /**
@@ -749,20 +798,24 @@ export async function signupCompleteProfile(req, res) {
       }
     }
 
-    await storeSignupAgeSignal(sessionUser.id, req.body.ageSignal, "authOnboarding.signupCompleteProfile.ageSignal");
+    const ageSignalOutcome = await storeSignupAgeSignal(sessionUser.id, req.body.ageSignal, birthDate, "authOnboarding.signupCompleteProfile.ageSignal");
 
     let legalPending = false;
-    try {
-      await persistLegalAcceptanceForUser(sessionUser.id, sessionUser, req.body, "signup_password");
-    } catch (err) {
+    if (ageSignalOutcome === "unprotected") {
       legalPending = true;
-      logger.error({ err, context: "authOnboarding.signupCompleteProfile" }, "Legal acceptance persistence failed; account stays gated");
+    } else {
+      try {
+        await persistLegalAcceptanceForUser(sessionUser.id, sessionUser, req.body, "signup_password");
+      } catch (err) {
+        legalPending = true;
+        logger.error({ err, context: "authOnboarding.signupCompleteProfile" }, "Legal acceptance persistence failed; account stays gated");
+      }
     }
 
     // Clean up pending signup
     await authModel.deletePendingSignup(signupToken);
 
-    return res.status(201).json({
+    return await finishSignupAfterAgeSignal(req, res, ageSignalOutcome, {
       message: legalPending ? "Account created. Review and confirm the legal documents to finish." : "Account created",
       legalPending,
       user: sessionUser,
@@ -1246,14 +1299,18 @@ export async function oauthCompleteProfile(req, res) {
       }
     }
 
-    await storeSignupAgeSignal(sessionUser.id, req.body.ageSignal, "authOnboarding.oauthCompleteProfile.ageSignal");
+    const ageSignalOutcome = await storeSignupAgeSignal(sessionUser.id, req.body.ageSignal, birthDate, "authOnboarding.oauthCompleteProfile.ageSignal");
 
     let legalPending = false;
-    try {
-      await persistLegalAcceptanceForUser(sessionUser.id, sessionUser, req.body, "signup_oauth");
-    } catch (err) {
+    if (ageSignalOutcome === "unprotected") {
       legalPending = true;
-      logger.error({ err, context: "authOnboarding.oauthCompleteProfile" }, "Legal acceptance persistence failed; account stays gated");
+    } else {
+      try {
+        await persistLegalAcceptanceForUser(sessionUser.id, sessionUser, req.body, "signup_oauth");
+      } catch (err) {
+        legalPending = true;
+        logger.error({ err, context: "authOnboarding.oauthCompleteProfile" }, "Legal acceptance persistence failed; account stays gated");
+      }
     }
 
     // Link OAuth identity
@@ -1273,7 +1330,9 @@ export async function oauthCompleteProfile(req, res) {
       ? resolveFrontendRedirectTarget(normalizeNextPath(next), "/app")
       : null;
 
-    return res.status(201).json({
+    // The identity is linked above in every outcome, so the account can
+    // always be signed into again.
+    return await finishSignupAfterAgeSignal(req, res, ageSignalOutcome, {
       message: legalPending ? "Account created. Review and confirm the legal documents to finish." : "Account created",
       legalPending,
       user: sessionUser,

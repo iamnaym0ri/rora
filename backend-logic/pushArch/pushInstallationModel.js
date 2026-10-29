@@ -450,7 +450,7 @@ async function withBindingColumns(read, now = Date.now()) {
   if (confirmationMissingUntil <= now) optional.push("binding_confirmed_at");
   // PS-AGE-API-903 (migration 07). Before 07 is applied the column is absent:
   // the zone reads as unknown, which only ever suppresses a minor's push.
-  if (timeZoneMissingUntil <= now) optional.push("time_zone");
+  if (timeZoneMissingUntil <= now) optional.push("time_zone", "time_zone_reported_at");
   for (;;) {
     const result = await read([SAFE_COLUMNS, ...optional].join(", "));
     if (!result.error) return result;
@@ -460,9 +460,9 @@ async function withBindingColumns(read, now = Date.now()) {
     } else if (optional.includes("session_ref") && isSessionRefMissing(result.error)) {
       sessionRefMissingUntil = now + 60_000;
       optional.splice(optional.indexOf("session_ref"), 1);
-    } else if (optional.includes("time_zone") && isColumnMissing(result.error, "time_zone")) {
+    } else if (optional.includes("time_zone") && (isColumnMissing(result.error, "time_zone") || isColumnMissing(result.error, "time_zone_reported_at"))) {
       timeZoneMissingUntil = now + 60_000;
-      optional.splice(optional.indexOf("time_zone"), 1);
+      optional.splice(optional.indexOf("time_zone"), 2);
     } else {
       return result;
     }
@@ -634,6 +634,7 @@ export async function revokeSignedOutBindings(client, { userId, sessionRefs = []
 export function resetSessionRefState() {
   sessionRefMissingUntil = 0;
   confirmationMissingUntil = 0;
+  timeZoneMissingUntil = 0;
 }
 
 /** Account deletion and the retention sweep. */
@@ -653,13 +654,29 @@ export async function deleteRetiredBefore(cutoffIso, db = supabase) {
 
 /**
  * PS-AGE-API-903: record the device's IANA time zone on the account's own
- * installation. An invalid zone is stored as unknown (NULL), which suppresses
- * a minor's push during quiet-hours checks. Only this account's row moves.
+ * installation, stamped with when it was recorded. An invalid or absent zone
+ * is stored as unknown (NULL), which suppresses a minor's push during
+ * quiet-hours checks. Only this account's row moves.
  */
-export async function recordInstallationTimeZone({ installationId, userId, timeZone }, db = supabase) {
+export async function recordInstallationTimeZone({ installationId, userId, timeZone, now = new Date() }, db = supabase) {
   const zone = isValidTimeZone(timeZone) ? timeZone : null;
-  const { error } = await db.from("push_installations").update({ time_zone: zone })
+  const { error } = await db.from("push_installations").update({ time_zone: zone, time_zone_reported_at: now.toISOString() })
     .eq("installation_id", installationId).eq("user_id", userId);
   if (error) throw error;
   return zone;
+}
+
+/**
+ * The zone dispatch may use, or null (unknown). Every registration refreshes
+ * `last_seen_at` and then records its zone; a zone recorded BEFORE the latest
+ * refresh belongs to an earlier registration whose successor did not record
+ * one (a failed write), so it is not current.
+ */
+export function currentInstallationTimeZone(installation) {
+  if (!installation?.time_zone || !installation.time_zone_reported_at) return null;
+  const reported = new Date(installation.time_zone_reported_at).getTime();
+  const seen = installation.last_seen_at == null ? NaN : new Date(installation.last_seen_at).getTime();
+  if (!Number.isFinite(reported)) return null;
+  if (Number.isFinite(seen) && reported < seen) return null;
+  return installation.time_zone;
 }

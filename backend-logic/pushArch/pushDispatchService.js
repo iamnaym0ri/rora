@@ -52,6 +52,7 @@ import {
   isRetryableFailure, retiresRegistration, ttlSecondsFor, withBadge,
 } from "./pushContract.js";
 import * as installationModel from "./pushInstallationModel.js";
+import { currentInstallationTimeZone } from "./pushInstallationModel.js";
 import * as deliveryModel from "./pushDeliveryModel.js";
 import { attachmentTag } from "./pushIdentity.js";
 import { effectiveProtocol, PROTOCOL_V1, PROTOCOL_V2 } from "./pushProtocol.js";
@@ -225,8 +226,12 @@ export async function evaluateEligibility({ delivery, installation, event }, dep
     logger.warn({ code: error?.code, context: "push.eligibility" }, "Age status unavailable; retrying rather than sending");
     return { retry: true, reason: "age_status_unavailable" };
   }
+  // A restricted or held account (under 16, revoked consent, an unstored
+  // sign-up signal) gets no push at all.
+  if (age?.restricted === true || age?.held === true) return { suppress: true, reason: "age_restricted" };
   if (age?.minorMode !== false) {
-    const quiet = quietHoursActive({ now: new Date(deps.now()), timeZone: installation.time_zone ?? null });
+    // Only a zone recorded by the latest registration counts (a stale one is unknown: quiet).
+    const quiet = quietHoursActive({ now: new Date(deps.now()), timeZone: currentInstallationTimeZone(installation) });
     if (quiet.quiet) return { suppress: true, reason: "minor_quiet_hours" };
   }
 

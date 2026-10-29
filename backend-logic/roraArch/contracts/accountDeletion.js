@@ -32,6 +32,7 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "moderation_media_jobs", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   // PLATFORM-SWEEP 07 (PS-AGE-API-031): store age signals are the person's own data.
   { table: "account_age_signals", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  { table: "account_age_install_ids", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "verse_config_revisions", columns: ["actor_id"], disposition: DISPOSITION.PURGE },
   { table: "verse_events", columns: ["actor_id"], disposition: DISPOSITION.PURGE },
   { table: "backer_claim_codes", columns: ["claimed_by_user_id"], disposition: DISPOSITION.ANONYMISE },

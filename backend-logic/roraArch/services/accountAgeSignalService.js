@@ -1,18 +1,33 @@
 import crypto from "node:crypto";
 import { supabase } from "../../shared/db.js";
 import { AGE_STATUS_COLUMNS, readAgeStatus } from "../contracts/ageRepresentation.js";
-import { effectiveAgeStatus, PLAY_INSTALL_ID } from "../contracts/storeAgeSignal.js";
+import { effectiveAgeStatus, mergeAgeSignal, PLAY_INSTALL_ID } from "../contracts/storeAgeSignal.js";
 
 /**
- * PS-AGE-API-031: store the device's latest store age signal (one row per
- * account and platform) and answer the account's effective age status under
- * the lowest-age rule. Contract: contracts/age-signal-contract.json.
+ * PS-AGE-API-031: keep the store age signals per account and platform and
+ * answer the account's effective age status under the lowest-age rule.
+ * Contract: contracts/age-signal-contract.json.
+ *
+ * Each report is MERGED into the stored record (mergeAgeSignal: protection is
+ * retained, revocation is sticky, stale reports cannot weaken), under a
+ * revision check so two concurrent reports both apply. Play's installIds live
+ * in account_age_install_ids, one association per account and installation.
  */
-// The rule's inputs. provider_install_id is deliberately NOT here: it is read
+// The rule's inputs. The installIds are deliberately NOT here: they are read
 // only by installAccountsForRevocation(), never on a request path.
 const SIGNAL_COLUMNS = "platform,source,status,lower_bound,upper_bound,provenance,consent_status,observed_at,age_range_source,significant_change_status,significant_change_approved_on";
+const RECORD_COLUMNS = `${SIGNAL_COLUMNS},app_version,revision`;
+const SIGNALS = "account_age_signals";
+const INSTALLS = "account_age_install_ids";
+/** Merge attempts against concurrent reports before answering 503 (the app re-sends). */
+export const MERGE_ATTEMPTS = 4;
+/** Retirement: the most recently seen installations kept per account. */
+export const MAX_INSTALLS_PER_ACCOUNT = 20;
+/** The hold placed when a protective sign-up signal could not be stored (migration 09). */
+export const UNRECORDED_SIGNAL_REASON = "store_signal_unrecorded";
 
 function fail(status, code, message) { return Object.assign(new Error(message), { status, code }); }
+const unavailable = () => fail(503, "age_signal_unavailable", "The age signal could not be recorded");
 
 // Before migration 07 the table is absent, so no signal can have been stored:
 // the birthday alone decides. Any other read failure stays a 503.
@@ -29,38 +44,86 @@ export function signalFromRow(row) {
 
 export async function readEffectiveAgeStatus(userId, { db = supabase, now = new Date() } = {}) {
   const [{ data: account, error: accountError }, { data: rows, error: signalError }] = await Promise.all([
-    db.from("rora").select(AGE_STATUS_COLUMNS).eq("id", userId).maybeSingle(),
-    db.from("account_age_signals").select(SIGNAL_COLUMNS).eq("user_id", userId),
+    db.from("rora").select(`${AGE_STATUS_COLUMNS}, eligibility_review_reason`).eq("id", userId).maybeSingle(),
+    db.from(SIGNALS).select(SIGNAL_COLUMNS).eq("user_id", userId),
   ]);
   if (accountError || (signalError && !signalTableMissing(signalError))) throw fail(503, "age_status_unavailable", "Age status is unavailable");
   if (!account) throw fail(404, "account_not_found", "Account not found");
-  return effectiveAgeStatus({ birthdayStatus: readAgeStatus(account, now), signals: (rows || []).map(signalFromRow) });
+  const status = effectiveAgeStatus({ birthdayStatus: readAgeStatus(account, now), signals: (rows || []).map(signalFromRow) });
+  // The account's eligibility hold, whatever placed it (requireAuth enforces it).
+  return { ...status, held: account.eligibility_review_required === true, heldReason: account.eligibility_review_required === true ? account.eligibility_review_reason ?? null : null };
+}
+
+/** Merge one report into the stored record for its account and platform. */
+async function mergeIntoRecord(db, userId, signal, receivedAt) {
+  for (let attempt = 0; attempt < MERGE_ATTEMPTS; attempt += 1) {
+    const { data: existing, error } = await db.from(SIGNALS).select(RECORD_COLUMNS)
+      .eq("user_id", userId).eq("platform", signal.platform).maybeSingle();
+    if (error) throw unavailable();
+    const values = mergeAgeSignal(existing, signal, receivedAt);
+    if (!existing) {
+      const { error: insertError } = await db.from(SIGNALS).insert({ user_id: userId, platform: signal.platform, ...values, revision: 1 });
+      if (!insertError) return;
+      // A concurrent first report created the record: merge into it.
+      if (String(insertError.code) === "23505") continue;
+      throw unavailable();
+    }
+    const { data: moved, error: updateError } = await db.from(SIGNALS).update({ ...values, revision: Number(existing.revision) + 1 })
+      .eq("user_id", userId).eq("platform", signal.platform).eq("revision", existing.revision).select("revision");
+    if (updateError) throw unavailable();
+    if ((moved || []).length) return;
+    // A concurrent report moved the record first: merge again against it.
+  }
+  throw unavailable();
+}
+
+/**
+ * Play's installId: one association per account and installation, kept while
+ * the account exists (deletion cascades and purges it), retired beyond the
+ * MAX_INSTALLS_PER_ACCOUNT most recently seen. A report without an installId
+ * (an error, another device's report) never removes one.
+ */
+async function rememberInstall(db, userId, installId, receivedAt) {
+  const { error } = await db.from(INSTALLS).upsert({ user_id: userId, provider_install_id: installId, last_seen_at: receivedAt },
+    { onConflict: "user_id,provider_install_id" });
+  if (error) throw unavailable();
+  const { data: older, error: readError } = await db.from(INSTALLS).select("provider_install_id").eq("user_id", userId)
+    .order("last_seen_at", { ascending: false }).order("provider_install_id", { ascending: true })
+    .range(MAX_INSTALLS_PER_ACCOUNT, MAX_INSTALLS_PER_ACCOUNT + 99);
+  if (readError) throw unavailable();
+  if ((older || []).length) {
+    const { error: retireError } = await db.from(INSTALLS).delete().eq("user_id", userId).in("provider_install_id", older.map((row) => row.provider_install_id));
+    if (retireError) throw unavailable();
+  }
+}
+
+/** Whether a store has answered with age evidence (a band, or "verification required"). */
+function storeHasAnswered(status) {
+  return (status.signals || []).some((s) => s.band !== null || s.status === "verification_required");
 }
 
 export async function recordAgeSignal({ userId, signal }, { db = supabase, now = new Date() } = {}) {
-  const { error } = await db.from("account_age_signals").upsert({
-    user_id: userId, platform: signal.platform, source: signal.source, status: signal.status,
-    lower_bound: signal.lowerBound ?? null, upper_bound: signal.upperBound ?? null,
-    provenance: signal.provenance ?? null, consent_status: signal.consentStatus ?? null,
-    observed_at: signal.observedAt, received_at: now.toISOString(), app_version: signal.appVersion ?? null,
-    // Google Play Age Signals 0.0.4 (android only; the schema and the table refuse them elsewhere).
-    age_range_source: signal.ageRangeSource ?? null,
-    significant_change_status: signal.significantChangeStatus ?? null,
-    significant_change_approved_on: signal.significantChangeApprovalDate ?? null,
-    // Replaced by every new signal: the latest install for this account only.
-    provider_install_id: signal.installId ?? null,
-  }, { onConflict: "user_id,platform" });
-  if (error) throw fail(503, "age_signal_unavailable", "The age signal could not be recorded");
+  const receivedAt = now.toISOString();
+  await mergeIntoRecord(db, userId, signal, receivedAt);
+  if (signal.platform === "android" && signal.installId) await rememberInstall(db, userId, signal.installId, receivedAt);
   const status = await readEffectiveAgeStatus(userId, { db, now });
+  let held = status.held;
   // PS-AGE-API-031 part 2b: a restricted status binds through the legal
   // eligibility hold (requireAuth, the session guard and push already enforce
   // it). Only an operator's review lifts it; a later signal never does.
-  if (status.restricted) await holdForAge(db, userId, holdReason(status));
-  return { ok: true, ageStatus: { band: status.band, minorMode: status.minorMode, restricted: status.restricted, refused: status.refused,
+  if (status.restricted) {
+    await holdForAge(db, userId, holdReason(status));
+    held = true;
+  } else if (held && status.heldReason === UNRECORDED_SIGNAL_REASON && storeHasAnswered(status)) {
+    // The one hold a report may lift: the one sign-up placed because its
+    // signal could not be stored, once the store's answer IS stored.
+    held = !(await releaseUnrecordedSignalHold(db, userId));
+  }
+  return { ok: true, ageStatus: { band: status.band, minorMode: status.minorMode, restricted: status.restricted || held, refused: status.refused,
     consentRevoked: status.consentRevoked, verificationRequired: status.verificationRequired } };
 }
 
-/** The hold reason for a restricted status (migration 09 adds the two store reasons). */
+/** The hold reason for a restricted status (migration 09 adds the store reasons). */
 export function holdReason(status) {
   if (status.refused) return status.decidedBy === "birthday" ? "self_declared_under_16" : "store_signal_under_16";
   return "store_consent_revoked";
@@ -71,6 +134,23 @@ async function holdForAge(db, userId, reason) {
   // The signal is stored, but the account is not yet held: answer 503 so the
   // app re-sends (each launch); never report success for an unapplied hold.
   if (error) throw fail(503, "age_hold_unavailable", "The age signal could not be applied");
+}
+
+async function releaseUnrecordedSignalHold(db, userId) {
+  const { data, error } = await db.rpc("release_store_signal_unrecorded_hold_v1", { p_user_id: userId });
+  // The signal is stored; the account stays held until a re-send releases it.
+  if (error) throw fail(503, "age_hold_unavailable", "The age signal could not be applied");
+  return data === true;
+}
+
+/**
+ * Sign-up (C): the account exists but its protective signal could not be
+ * stored. Hold it until the signal is: a revoked consent under the store
+ * reason (an operator resolves it), anything else under
+ * UNRECORDED_SIGNAL_REASON, which the next stored store answer releases.
+ */
+export async function holdForUnrecordedSignal({ userId, signal }, { db = supabase } = {}) {
+  await holdForAge(db, userId, signal?.consentStatus === "revoked" ? "store_consent_revoked" : UNRECORDED_SIGNAL_REASON);
 }
 
 /** One submission's ceiling (Play lists a revocation for 90 days). */
@@ -97,8 +177,9 @@ export async function applyPlayRevocations(installIds, { db = supabase } = {}) {
   const ids = [...new Set((installIds || []).filter((id) => typeof id === "string" && PLAY_INSTALL_ID.test(id)))];
   const accounts = await installAccountsForRevocation(ids, { db });
   if (!accounts.length) return { submitted: ids.length, matched: 0, held: 0 };
-  const { error } = await db.from("account_age_signals").update({ consent_status: "revoked" })
-    .eq("platform", "android").in("provider_install_id", ids);
+  // Sticky: no later report clears it (mergeAgeSignal); an operator does.
+  const { error } = await db.from(SIGNALS).update({ consent_status: "revoked" })
+    .eq("platform", "android").in("user_id", accounts.map(String));
   if (error) throw fail(503, "age_signal_unavailable", "Revocations could not be recorded");
   let held = 0;
   for (const userId of accounts) {
@@ -112,15 +193,14 @@ export async function applyPlayRevocations(installIds, { db = supabase } = {}) {
 
 /**
  * Revocation correlation (Play's "Revoked app approvals" list names installIds,
- * never accounts): the accounts whose latest Android signal carries one of
- * these ids. Ids in, account ids out; the ids are never logged or returned.
- * The revocation flow that uses it (marking consent revoked) follows with O-15.
+ * never accounts): every account with a kept association to one of these
+ * installations, whichever device reported last. Ids in, account ids out; the
+ * ids are never logged or returned.
  */
 export async function installAccountsForRevocation(installIds, { db = supabase } = {}) {
   const ids = [...new Set((installIds || []).filter((id) => typeof id === "string" && PLAY_INSTALL_ID.test(id)))];
   if (!ids.length) return [];
-  const { data, error } = await db.from("account_age_signals").select("user_id")
-    .eq("platform", "android").in("provider_install_id", ids);
+  const { data, error } = await db.from(INSTALLS).select("user_id").in("provider_install_id", ids);
   if (error) throw fail(503, "age_signal_unavailable", "Revocation correlation is unavailable");
   return [...new Set((data || []).map((row) => Number(row.user_id)))];
 }

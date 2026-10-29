@@ -5,11 +5,11 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvtzc6mp-r6pqt`).
-  - **This turn:** `phase3-round2.md` §15: 012 failed-alert re-send (`essential.takedown_alerts`); 011 list/hold decision request (§15.2). Published as `server-work` with `coordinator:` requested_action.
-  - **Pending:** server-source `65d3093d` (#1201) is under the iMac's review. Release-source 1 (#1188, R `662e3cf2`) awaits the owner's grant. The 011 decision (§15.2) is with the coordinator.
-  - **Next:** while 011 waits: §4/§5 in order (902 birthday lock, 014 minor mode, 901 state gates, G-0/047, 905), then 057, grants 004/016/017, etc.
-  - **Earlier:** #1206 `b2ef22de` (§14), #1204 `d188eea6` (§13), #1201 `65d3093d` (§12).
+- **Current task:** `server-address-review` (exec `server-mvtzflff-n8ebo`), addressing iMac #1209 (changes-required on `65d3093d`).
+  - **This turn:** `phase3-round2.md` §16: 031 A (merged retained record, revision check, sticky revocation, the transition to adulthood, operator reset), B (`account_age_install_ids`), C (sign-up hold `store_signal_unrecorded` and release; 503 with no session if the hold fails), D (903 zone freshness `time_zone_reported_at`, `timeZoneRecorded`, `age_restricted`). Migrations 07 and 09 amended (still unapplied). Published as **server-source** (carries §13-§15 too).
+  - **Pending:** the iMac's delta review of this server-source against `65d3093d`. Release-source 1 (#1188, R `662e3cf2`) awaits the owner's grant. The 011 list/hold decision (§15.2) is with the coordinator.
+  - **Next:** the KEEP MOVING order: 902 birthday lock, 014 minor mode (DMs, feed, discovery; they read `readEffectiveAgeStatus`), 901 state gates, G-0/047, 905, then 057, grants 004/016/017, etc. Optional: a root portal action wrapping `reset_account_age_signal_v1`.
+  - **Earlier:** `0b43d911` (§15, server-work), #1206 `b2ef22de` (§14), #1204 `d188eea6` (§13), #1201 `65d3093d` (§12).
 - **Release 1 direct session (when granted):** follow `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -41,7 +41,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - **012:** copy removal by media hash needs a hash column on `owned_media_objects` (set at admission) and a backfill (owner grant). Design read in §7.3. Then the scheduled re-send of a failed alert.
    - **Next:** §9.3 part 2b (make the `restricted` state bind in the product: refused/revoked accounts held like an under-16 birthday; the store revocation endpoints, console facts UNKNOWN, O-15), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
    - **Each `server-source`:** fold in android's latest `binding-request.json` (LEGAL BINDINGS directive) and name the android commit applied.
-3. **Release 2 needs:** migrations 05, 06, 07 (amended, sha `d3e5abe0…`), 08 and 09 (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §10, §12, §13; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
+3. **Release 2 needs:** migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -126,6 +126,11 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **#1209 fixes (29 Oct, §16):** done.
+  - Tests: `ageSignalService` 40/40 (memoryTables, 23505 trigger, hold/release modelled), `signupBirthday` 21/21, `pushDispatch` 34/34 (node, needs `SUPABASE_URL`), `pushNotificationsV2.pgproof` 17/17 (real PostgREST; resets the model's optional-column cache after 07), pgproofs 07 11/11, 09 10/10, `ageSignalSequences.pgproof` 9/9 (real service via `pgRestSubset`; parse `date`/`timestamptz` as text like PostgREST: `pg.types.setTypeParser(1082/1184)`).
+  - Whole suite 3162 pass, the same 7 inherited failures. Receipts: `evidence/r2-review-65d3093d/`.
+  - All 69 bound client files equal android `c3ef9c96`: no binding request to fold. Refreshed requireAuth, accountDeletion, authOnboardingService.
 
 - **#1168 fixes (29 Oct):** done.
   - Tests: `tests/textScreeningReplay.test.mjs` 15/15 (real forward service; 11 reliable routes' real gates and probes); gate 45/45; takedown 11/11; pgproof 06 7/7.

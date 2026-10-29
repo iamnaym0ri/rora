@@ -911,13 +911,20 @@ export const registerInstallation = withUser(async (req, userId, res) => {
     sessionKeyLive: (key) => sessionKeyStillLive(req.sessionStore, key),
   });
   rememberSessionInstallation(req.session, result, { res, sessionId: req.sessionID });
-  // PS-AGE-API-903: the zone rides on every registration. Best effort: a
-  // failed write leaves the zone unknown, which only ever suppresses a minor's
-  // push; it never fails the registration.
+  // PS-AGE-API-903: every successful registration records the zone it carried
+  // (absent or malformed: unknown). A zone counts only while no later
+  // registration refreshed the installation without recording one
+  // (currentInstallationTimeZone), so a failed write here can never leave an
+  // older zone trusted: the installation reads as unknown, which suppresses a
+  // minor's push, until the next registration records one. The registration
+  // itself stands (a phone that cannot register gets no notifications at all)
+  // and says so truthfully: `timeZoneRecorded`.
   const installationId = result?.body?.registration?.installationId;
-  if (req.body.timeZone !== undefined && result?.status < 300 && typeof installationId === "string") {
-    await installationModelDefault.recordInstallationTimeZone({ installationId, userId, timeZone: req.body.timeZone })
-      .catch((error) => logger.warn({ err: error, context: "push.timeZone" }, "Installation time zone not recorded"));
+  if (result?.status < 300 && typeof installationId === "string") {
+    let recorded = true;
+    await installationModelDefault.recordInstallationTimeZone({ installationId, userId, timeZone: req.body.timeZone ?? null })
+      .catch((error) => { recorded = false; logger.warn({ code: error?.code, context: "push.timeZone" }, "Installation time zone not recorded; it reads as unknown"); });
+    result.body.registration.timeZoneRecorded = recorded;
   }
   return result;
 });

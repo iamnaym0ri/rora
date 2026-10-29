@@ -5,57 +5,80 @@
 //   SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=x npx vitest run tests/ageSignalService.test.mjs
 
 import { describe, expect, test } from "vitest";
-import { recordAgeSignal, readEffectiveAgeStatus, installAccountsForRevocation, applyPlayRevocations, holdReason } from "../roraArch/services/accountAgeSignalService.js";
-import { recordInstallationTimeZone } from "../pushArch/pushInstallationModel.js";
-import { storeAgeSignalSchema, playAgeSignalsToWire, effectiveAgeStatus } from "../roraArch/contracts/storeAgeSignal.js";
+import { recordAgeSignal, readEffectiveAgeStatus, installAccountsForRevocation, applyPlayRevocations, holdReason, holdForUnrecordedSignal, MAX_INSTALLS_PER_ACCOUNT } from "../roraArch/services/accountAgeSignalService.js";
+import { recordInstallationTimeZone, currentInstallationTimeZone } from "../pushArch/pushInstallationModel.js";
+import { storeAgeSignalSchema, playAgeSignalsToWire, effectiveAgeStatus, mergeAgeSignal, signalAddsProtection } from "../roraArch/contracts/storeAgeSignal.js";
 import { pushRegisterSchema } from "../roraArch/schemas/pushSchemas.js";
 import { flattenManifest } from "../roraArch/contracts/accountDeletion.js";
+import { createMemoryTables } from "./helpers/memoryTables.mjs";
 
-function fakeDb({ account = { birth_date: "1990-01-01" }, failUpsert = false, signalReadError = null, failHold = null } = {}) {
-  const state = { signals: [], updates: [], selects: [], holds: [] };
-  return {
-    state,
-    async rpc(name, args) {
-      if (name !== "hold_account_eligibility_v1") throw new Error(`unexpected rpc ${name}`);
-      if (failHold && failHold(args)) return { data: null, error: { message: "invalid_eligibility_reason" } };
-      state.holds.push([args.p_user_id, args.p_reason]);
-      return { data: "ref", error: null };
+// The in-memory double: the account row (eligibility columns included), the
+// retained record with its (user_id, platform) key, the installIds, and the
+// two hold functions as migration 09 defines them.
+const PROTECTED_REASONS = ["confirmed_under_13", "confirmed_under_16"];
+function fakeDb({ account = { birth_date: "1990-01-01" }, accounts = null, failures = {}, failHold = null, failRelease = false } = {}) {
+  const rora = accounts || [{ id: "*", ...account }];
+  const state = { holds: [], releases: [] };
+  const mem = createMemoryTables({ rora: account === null ? [] : rora, account_age_signals: [], account_age_install_ids: [] }, {
+    failures,
+    triggers: {
+      account_age_signals: (row, tables) => (tables.account_age_signals.filter((r) => String(r.user_id) === String(row.user_id) && r.platform === row.platform).length > 1
+        ? { code: "23505", message: "duplicate key value violates unique constraint \"account_age_signals_pkey\"" } : null),
     },
+    rpc: {
+      hold_account_eligibility_v1: (args, tables) => {
+        if (failHold && failHold(args)) throw { message: "invalid_eligibility_reason" };
+        state.holds.push([args.p_user_id, args.p_reason]);
+        const row = accountRow(tables, args.p_user_id);
+        row.eligibility_review_reason = row.eligibility_review_required && PROTECTED_REASONS.includes(row.eligibility_review_reason) && args.p_reason !== "confirmed_under_13"
+          ? row.eligibility_review_reason : args.p_reason;
+        row.eligibility_review_required = true;
+        return "ref";
+      },
+      release_store_signal_unrecorded_hold_v1: (args, tables) => {
+        if (failRelease) throw { message: "down" };
+        state.releases.push(args.p_user_id);
+        const row = accountRow(tables, args.p_user_id);
+        if (!(row.eligibility_review_required && row.eligibility_review_reason === "store_signal_unrecorded")) return false;
+        Object.assign(row, { eligibility_review_required: false, eligibility_review_reason: null });
+        return true;
+      },
+    },
+  });
+  // One account row answers every id unless the test seeds several.
+  function accountRow(tables, id) {
+    let row = tables.rora.find((r) => String(r.id) === String(id));
+    if (!row) { const template = tables.rora.find((r) => r.id === "*"); row = { ...template, id }; tables.rora.push(row); }
+    return row;
+  }
+  const client = {
+    ...mem.client,
     from(table) {
-      const filters = [];
-      const q = {
-        select: (cols) => { state.selects.push({ table, cols }); return q; },
-        eq: (c, v) => { filters.push([c, v]); return q; },
-        in: (c, vs) => { filters.push([c, (row) => vs.includes(row[c])]); return q; },
-        maybeSingle: async () => ({ data: table === "rora" ? account : null, error: null }),
-        upsert: async (row, opts) => {
-          if (failUpsert) return { error: { message: "down" } };
-          expect(opts).toEqual({ onConflict: "user_id,platform" });
-          state.signals = state.signals.filter((s) => !(s.user_id === row.user_id && s.platform === row.platform)).concat(row);
-          return { error: null };
-        },
-        update: (patch) => { state.updates.push({ table, patch, filters }); return q; },
-        then: (resolve, reject) => {
-          if (table === "account_age_signals" && signalReadError) return Promise.resolve({ data: null, error: signalReadError }).then(resolve, reject);
-          if (table === "account_age_signals") return Promise.resolve({ data: state.signals.filter((s) => filters.every(([c, v]) => (typeof v === "function" ? v(s) : s[c] === v))), error: null }).then(resolve, reject);
-          return Promise.resolve({ data: null, error: null }).then(resolve, reject);
-        },
-      };
-      return q;
+      if (table === "rora" && mem.tables.rora.some((r) => r.id === "*")) {
+        const builder = mem.client.from(table);
+        const eq = builder.eq;
+        builder.eq = (column, value) => { if (column === "id") accountRow(mem.tables, value); return eq(column, value); };
+        return builder;
+      }
+      return mem.client.from(table);
     },
   };
+  return { ...client, state, tables: mem.tables, writes: mem.writes };
 }
 const NOW = new Date("2026-10-29T12:00:00Z");
+const at = (iso) => new Date(iso);
 const sig = (over = {}) => storeAgeSignalSchema.parse({ platform: "ios", source: "apple_declared_age_range", status: "shared", lowerBound: 16, upperBound: 17, observedAt: "2026-10-29T11:00:00Z", ...over });
+const noEvidence = (status, over = {}) => sig({ status, lowerBound: null, upperBound: null, ...over });
+const record = (db, userId) => db.tables.account_age_signals.filter((r) => String(r.user_id) === String(userId));
 
 describe("POST /account/age-signal service", () => {
-  test("an adult birthday with a store 16-17 signal answers minor mode (lowest age wins); the row is upserted per platform", async () => {
+  test("an adult birthday with a store 16-17 signal answers minor mode (lowest age wins); one record per platform, revised by each report", async () => {
     const db = fakeDb();
     const result = await recordAgeSignal({ userId: 30, signal: sig() }, { db, now: NOW });
     expect(result.ageStatus).toEqual({ band: "16_17", minorMode: true, restricted: false, refused: false, consentRevoked: false, verificationRequired: false });
-    await recordAgeSignal({ userId: 30, signal: sig({ status: "declined", lowerBound: null, upperBound: null }) }, { db, now: NOW });
-    expect(db.state.signals).toHaveLength(1);
-    expect(db.state.signals[0]).toMatchObject({ user_id: 30, platform: "ios", status: "declined", lower_bound: null });
+    await recordAgeSignal({ userId: 30, signal: noEvidence("declined") }, { db, now: NOW });
+    expect(record(db, 30)).toHaveLength(1);
+    expect(record(db, 30)[0]).toMatchObject({ platform: "ios", status: "shared", lower_bound: 16, last_report_status: "declined", revision: 2 });
   });
   test("a declined signal never makes the account adult: the birthday decides", async () => {
     const db = fakeDb({ account: { birth_date: "2009-06-01" } }); // 17 on 29 Oct 2026
@@ -68,37 +91,54 @@ describe("POST /account/age-signal service", () => {
     expect((await recordAgeSignal({ userId: 33, signal: sig({ lowerBound: null, upperBound: 15 }) }, { db, now: NOW })).ageStatus).toMatchObject({ band: "under_16", refused: true, restricted: true });
   });
   test("a failed write is 503 and nothing is claimed; an unknown account is 404", async () => {
-    await expect(recordAgeSignal({ userId: 34, signal: sig() }, { db: fakeDb({ failUpsert: true }), now: NOW })).rejects.toMatchObject({ status: 503, code: "age_signal_unavailable" });
+    for (const failures of [{ "account_age_signals:insert": { message: "down" } }, { "account_age_signals:select": { message: "down" } }]) {
+      await expect(recordAgeSignal({ userId: 34, signal: sig() }, { db: fakeDb({ failures }), now: NOW })).rejects.toMatchObject({ status: 503, code: "age_signal_unavailable" });
+    }
     await expect(readEffectiveAgeStatus(35, { db: fakeDb({ account: null }), now: NOW })).rejects.toMatchObject({ status: 404 });
   });
   test("before migration 07 (no signal table) the birthday alone decides; any other signal read failure is 503", async () => {
     const missing = { code: "PGRST205", message: "Could not find the table 'public.account_age_signals' in the schema cache" };
-    expect(await readEffectiveAgeStatus(36, { db: fakeDb({ signalReadError: missing }), now: NOW })).toMatchObject({ band: "adult", minorMode: false });
-    expect(await readEffectiveAgeStatus(36, { db: fakeDb({ account: { birth_date: "2009-06-01" }, signalReadError: { code: "42P01", message: 'relation "account_age_signals" does not exist' } }), now: NOW })).toMatchObject({ band: "16_17", minorMode: true });
+    const readFailing = (error, account) => fakeDb({ account, failures: { "account_age_signals:select": error } });
+    expect(await readEffectiveAgeStatus(36, { db: readFailing(missing), now: NOW })).toMatchObject({ band: "adult", minorMode: false });
+    expect(await readEffectiveAgeStatus(36, { db: readFailing({ code: "42P01", message: 'relation "account_age_signals" does not exist' }, { birth_date: "2009-06-01" }), now: NOW })).toMatchObject({ band: "16_17", minorMode: true });
     for (const error of [{ code: "57014", message: "canceling statement due to statement timeout" }, { code: "PGRST205", message: "Could not find the table 'public.other_table'" }]) {
-      await expect(readEffectiveAgeStatus(36, { db: fakeDb({ signalReadError: error }), now: NOW })).rejects.toMatchObject({ status: 503, code: "age_status_unavailable" });
+      await expect(readEffectiveAgeStatus(36, { db: readFailing(error), now: NOW })).rejects.toMatchObject({ status: 503, code: "age_status_unavailable" });
     }
   });
-  test("the purge manifest classifies the new foreign key (purge guard: unclassified_account_reference otherwise)", () => {
-    expect(flattenManifest().some((e) => e.table === "account_age_signals" && e.column === "user_id" && e.disposition === "purge")).toBe(true);
+  test("the purge manifest classifies both new foreign keys (purge guard: unclassified_account_reference otherwise)", () => {
+    for (const table of ["account_age_signals", "account_age_install_ids"]) {
+      expect(flattenManifest().some((e) => e.table === table && e.column === "user_id" && e.disposition === "purge"), table).toBe(true);
+    }
   });
 });
 
 describe("push time zone (903)", () => {
-  test("registration accepts timeZone forgivingly: a malformed value is dropped, never a failed registration", () => {
+  test("registration accepts timeZone forgivingly: a malformed value is an explicit unknown (null), never a failed registration", () => {
     const base = { platform: "ios", token: "a".repeat(64) };
     expect(pushRegisterSchema.parse({ ...base, timeZone: "America/Los_Angeles" }).timeZone).toBe("America/Los_Angeles");
-    expect(pushRegisterSchema.safeParse({ ...base, timeZone: 42 }).success).toBe(true);
-    expect(pushRegisterSchema.parse({ ...base, timeZone: "x".repeat(65) }).timeZone).toBeUndefined();
+    expect(pushRegisterSchema.parse({ ...base, timeZone: 42 }).timeZone).toBeNull();
+    expect(pushRegisterSchema.parse({ ...base, timeZone: "x".repeat(65) }).timeZone).toBeNull();
+    expect(pushRegisterSchema.parse(base).timeZone).toBeUndefined();
   });
-  test("a valid zone is stored on the account's own installation; an invalid one is stored as unknown", async () => {
+  test("a valid zone is stored on the account's own installation with its stamp; an invalid one as unknown", async () => {
     const db = fakeDb();
-    expect(await recordInstallationTimeZone({ installationId: "i-1", userId: 30, timeZone: "Europe/Berlin" }, db)).toBe("Europe/Berlin");
-    expect(await recordInstallationTimeZone({ installationId: "i-1", userId: 30, timeZone: "Mars/Olympus" }, db)).toBeNull();
-    expect(db.state.updates.map((u) => [u.table, u.patch.time_zone, u.filters])).toEqual([
-      ["push_installations", "Europe/Berlin", [["installation_id", "i-1"], ["user_id", 30]]],
-      ["push_installations", null, [["installation_id", "i-1"], ["user_id", 30]]],
-    ]);
+    db.tables.push_installations = [{ installation_id: "i-1", user_id: 30, time_zone: "Asia/Tokyo" }, { installation_id: "i-1", user_id: 31, time_zone: "Asia/Tokyo" }];
+    expect(await recordInstallationTimeZone({ installationId: "i-1", userId: 30, timeZone: "Europe/Berlin", now: at("2026-10-29T12:00:00Z") }, db)).toBe("Europe/Berlin");
+    expect(db.tables.push_installations[0]).toMatchObject({ time_zone: "Europe/Berlin", time_zone_reported_at: "2026-10-29T12:00:00.000Z" });
+    expect(await recordInstallationTimeZone({ installationId: "i-1", userId: 30, timeZone: "Mars/Olympus", now: at("2026-10-29T12:01:00Z") }, db)).toBeNull();
+    expect(db.tables.push_installations[0]).toMatchObject({ time_zone: null, time_zone_reported_at: "2026-10-29T12:01:00.000Z" });
+    expect(db.tables.push_installations[1].time_zone).toBe("Asia/Tokyo");
+  });
+  // The iMac's review of 65d3093d (D).
+  test("a zone counts only while no later registration refreshed the installation without recording one", () => {
+    const row = { time_zone: "Asia/Tokyo", time_zone_reported_at: "2026-10-29T12:00:00.500Z", last_seen_at: "2026-10-29T12:00:00.100Z" };
+    expect(currentInstallationTimeZone(row)).toBe("Asia/Tokyo");
+    expect(currentInstallationTimeZone({ ...row, last_seen_at: "2026-10-29T12:00:00.500Z" })).toBe("Asia/Tokyo");
+    expect(currentInstallationTimeZone({ ...row, last_seen_at: "2026-10-30T08:00:00.000Z" })).toBeNull();
+    expect(currentInstallationTimeZone({ ...row, time_zone_reported_at: null })).toBeNull();
+    expect(currentInstallationTimeZone({ ...row, time_zone: null })).toBeNull();
+    expect(currentInstallationTimeZone({ ...row, time_zone_reported_at: "garbage" })).toBeNull();
+    expect(currentInstallationTimeZone(null)).toBeNull();
   });
 });
 
@@ -142,17 +182,15 @@ describe("031: Play Age Signals 0.0.4 wire mapping and the revocation correlatio
     expect(change).toMatchObject({ band: "adult", minorMode: false, significantChangeBlocked: true });
   });
 
-  test("the installId is stored on the account's Android row, replaced by the next signal, never on the rule's read path; ids correlate back to accounts", async () => {
+  test("the installId is kept per account and installation, never on the record or in a response; ids correlate back to accounts", async () => {
     const db = fakeDb();
     const first = play({ accessStatus: "SHARED", result: { ageLower: 16, ageUpper: 17, ageRangeSource: "TIER_B", installId: "inst-synthetic-1" } });
     const result = await recordAgeSignal({ userId: 40, signal: first }, { db, now: NOW });
     expect(JSON.stringify(result)).not.toContain("inst-synthetic-1");
-    expect(db.state.signals[0]).toMatchObject({ user_id: 40, platform: "android", provider_install_id: "inst-synthetic-1", age_range_source: "TIER_B" });
-    expect(db.state.selects.filter((x) => x.table === "account_age_signals").every((x) => !String(x.cols).includes("provider_install_id"))).toBe(true);
+    expect(record(db, 40)[0]).toMatchObject({ platform: "android", age_range_source: "TIER_B" });
+    expect(JSON.stringify(record(db, 40))).not.toContain("inst-synthetic-1");
+    expect(db.tables.account_age_install_ids).toEqual([expect.objectContaining({ user_id: 40, provider_install_id: "inst-synthetic-1", last_seen_at: NOW.toISOString() })]);
     expect(await installAccountsForRevocation(["inst-synthetic-1", "unknown-id", "bad id"], { db })).toEqual([40]);
-    await recordAgeSignal({ userId: 40, signal: play({ accessStatus: "SHARED", result: { ageLower: 16, ageUpper: 17, installId: "inst-synthetic-2" } }) }, { db, now: NOW });
-    expect(await installAccountsForRevocation(["inst-synthetic-1"], { db })).toEqual([]);
-    expect(await installAccountsForRevocation(["inst-synthetic-2"], { db })).toEqual([40]);
     expect(await installAccountsForRevocation([], { db })).toEqual([]);
   });
 });
@@ -169,7 +207,7 @@ describe("031: the restricted state holds the account", () => {
     await recordAgeSignal({ userId: 51, signal: ios({ consentStatus: "revoked" }) }, { db, now: NOW });
     expect(db.state.holds).toEqual([[51, "store_consent_revoked"]]);
     db = fakeDb();
-    for (const over of [{}, { status: "declined", lowerBound: null, upperBound: null }, { lowerBound: 18, upperBound: null }]) {
+    for (const over of [{}, { status: "declined", lowerBound: null, upperBound: null }, { lowerBound: 18, upperBound: null, observedAt: "2026-10-29T11:30:00Z" }]) {
       await recordAgeSignal({ userId: 52, signal: ios(over) }, { db, now: NOW });
     }
     expect(db.state.holds).toEqual([]);
@@ -183,7 +221,7 @@ describe("031: the restricted state holds the account", () => {
     const db = fakeDb({ failHold: () => true });
     await expect(recordAgeSignal({ userId: 53, signal: ios({ lowerBound: null, upperBound: 15 }) }, { db, now: NOW }))
       .rejects.toMatchObject({ status: 503, code: "age_hold_unavailable" });
-    expect(db.state.signals).toHaveLength(1);
+    expect(record(db, 53)).toHaveLength(1);
   });
   test("Play revocations: matched Android signals marked revoked and each account held; counts only; a failed hold fails the run with counts", async () => {
     const db = fakeDb();
@@ -194,13 +232,226 @@ describe("031: the restricted state holds the account", () => {
     expect(result).toEqual({ submitted: 3, matched: 2, held: 2 });
     expect(JSON.stringify(result)).not.toContain("inst-synthetic");
     expect(db.state.holds).toEqual([[60, "store_consent_revoked"], [61, "store_consent_revoked"]]);
-    const update = db.state.updates.find((u) => u.table === "account_age_signals");
-    expect(update.patch).toEqual({ consent_status: "revoked" });
+    expect(db.tables.account_age_signals.map((r) => [Number(r.user_id), r.consent_status])).toEqual([[60, "revoked"], [61, "revoked"]]);
     expect(await applyPlayRevocations(["inst-unknown"], { db })).toEqual({ submitted: 1, matched: 0, held: 0 });
     const failing = fakeDb({ failHold: (a) => a.p_user_id === 71 });
     await recordAgeSignal({ userId: 70, signal: android("inst-synthetic-70") }, { db: failing, now: NOW });
     await recordAgeSignal({ userId: 71, signal: android("inst-synthetic-71") }, { db: failing, now: NOW });
     await expect(applyPlayRevocations(["inst-synthetic-70", "inst-synthetic-71"], { db: failing }))
       .rejects.toMatchObject({ code: "revocation_hold_incomplete", matched: 2, held: 1 });
+  });
+});
+
+// The iMac's review of 65d3093d: sequences, not single signals. Each case
+// below is one of the reviewer's reproductions (reviewerAgePersistence) with
+// the protective outcome now required. Synthetic ids; mock signals only.
+describe("031 review A: protection is retained across repeated reports", () => {
+  const T = (h) => `2026-10-29T${String(h).padStart(2, "0")}:00:00Z`;
+  for (const status of ["declined", "unavailable", "error"]) {
+    test(`a known minor stays a minor after a later ${status}`, async () => {
+      const db = fakeDb();
+      expect((await recordAgeSignal({ userId: 930001, signal: sig() }, { db, now: NOW })).ageStatus.minorMode).toBe(true);
+      const after = await recordAgeSignal({ userId: 930001, signal: noEvidence(status, { observedAt: T(12) }) }, { db, now: NOW });
+      expect(after.ageStatus).toMatchObject({ band: "16_17", minorMode: true, restricted: false });
+      expect(await readEffectiveAgeStatus(930001, { db, now: NOW })).toMatchObject({ band: "16_17", minorMode: true });
+    });
+  }
+  test("verification_required stays in force after a later no-evidence report", async () => {
+    const db = fakeDb();
+    await recordAgeSignal({ userId: 930002, signal: storeAgeSignalSchema.parse(playAgeSignalsToWire({ observedAt: T(10), accessStatus: "VERIFICATION_REQUIRED" })) }, { db, now: NOW });
+    const after = await recordAgeSignal({ userId: 930002, signal: storeAgeSignalSchema.parse(playAgeSignalsToWire({ observedAt: T(11), error: new Error("x") })) }, { db, now: NOW });
+    expect(after.ageStatus).toMatchObject({ band: "adult", minorMode: true, verificationRequired: true });
+  });
+  test("a revoked consent stays revoked (and held) through a later routine minor report", async () => {
+    const db = fakeDb();
+    expect((await recordAgeSignal({ userId: 930003, signal: sig({ consentStatus: "revoked" }) }, { db, now: NOW })).ageStatus).toMatchObject({ restricted: true, consentRevoked: true });
+    const after = await recordAgeSignal({ userId: 930003, signal: sig({ observedAt: T(12) }) }, { db, now: NOW });
+    expect(after.ageStatus).toMatchObject({ restricted: true, consentRevoked: true });
+    expect(record(db, 930003)[0].consent_status).toBe("revoked");
+    for (const consent of ["granted", "not_required"]) {
+      expect((await recordAgeSignal({ userId: 930003, signal: sig({ consentStatus: consent, observedAt: T(12) }) }, { db, now: NOW })).ageStatus.consentRevoked).toBe(true);
+    }
+  });
+  test("an older adult report never replaces a newer minor one; an equally old one neither", async () => {
+    const db = fakeDb();
+    await recordAgeSignal({ userId: 930004, signal: sig({ observedAt: T(11) }) }, { db, now: NOW });
+    for (const observedAt of [T(9), T(11)]) {
+      expect((await recordAgeSignal({ userId: 930004, signal: sig({ lowerBound: 18, upperBound: null, observedAt }) }, { db, now: NOW })).ageStatus.minorMode).toBe(true);
+    }
+  });
+  test("the permitted transition to adulthood: strictly newer store evidence of 18+ replaces a 16-17 record", async () => {
+    const db = fakeDb();
+    await recordAgeSignal({ userId: 930005, signal: sig({ observedAt: T(9) }) }, { db, now: NOW });
+    const adult = await recordAgeSignal({ userId: 930005, signal: sig({ lowerBound: 18, upperBound: null, observedAt: T(11) }) }, { db, now: NOW });
+    expect(adult.ageStatus).toMatchObject({ band: "adult", minorMode: false });
+    // ...and a stale minor report afterwards still restricts again (restrict-only direction).
+    expect((await recordAgeSignal({ userId: 930005, signal: sig({ observedAt: T(8) }) }, { db, now: NOW })).ageStatus.minorMode).toBe(true);
+    // A 16-17 BIRTHDAY keeps minor mode whatever the store says (lowest-age rule).
+    const minorBirthday = fakeDb({ account: { birth_date: "2009-06-01" } });
+    await recordAgeSignal({ userId: 930006, signal: sig({ observedAt: T(9) }) }, { db: minorBirthday, now: NOW });
+    expect((await recordAgeSignal({ userId: 930006, signal: sig({ lowerBound: 18, upperBound: null, observedAt: T(11) }) }, { db: minorBirthday, now: NOW })).ageStatus.minorMode).toBe(true);
+  });
+  test("an under-16 record is never lifted by a report, however new", async () => {
+    const db = fakeDb();
+    await recordAgeSignal({ userId: 930007, signal: sig({ lowerBound: 13, upperBound: 15, observedAt: T(9) }) }, { db, now: NOW });
+    for (const over of [{ lowerBound: 16, upperBound: 17 }, { lowerBound: 18, upperBound: null }]) {
+      expect((await recordAgeSignal({ userId: 930007, signal: sig({ ...over, observedAt: T(11) }) }, { db, now: NOW })).ageStatus).toMatchObject({ band: "under_16", refused: true, restricted: true });
+    }
+  });
+  test("a future-dated report is ordered at its receipt: it cannot block later refinements or the transition", async () => {
+    const db = fakeDb();
+    await recordAgeSignal({ userId: 930008, signal: sig({ observedAt: "2027-01-01T00:00:00Z" }) }, { db, now: NOW });
+    expect(record(db, 930008)[0].observed_at).toBe(NOW.toISOString());
+    const later = new Date("2026-10-29T13:00:00Z");
+    expect((await recordAgeSignal({ userId: 930008, signal: sig({ lowerBound: 18, upperBound: null, observedAt: "2026-10-29T12:30:00Z" }) }, { db, now: later })).ageStatus.minorMode).toBe(false);
+  });
+  test("mergeAgeSignal: received_at, last_report_status and app_version describe the latest report; evidence the retained one", () => {
+    const first = mergeAgeSignal(null, sig({ appVersion: "1.0" }), NOW.toISOString());
+    const next = mergeAgeSignal({ ...first, revision: 1 }, noEvidence("error", { observedAt: T(12), appVersion: "1.1" }), "2026-10-29T12:05:00Z");
+    expect(next).toMatchObject({ status: "shared", lower_bound: 16, upper_bound: 17, observed_at: "2026-10-29T11:00:00.000Z", last_report_status: "error", received_at: "2026-10-29T12:05:00.000Z", app_version: "1.1" });
+  });
+  test("two concurrent reports both apply: the one that loses the revision race re-merges and cannot weaken the winner", async () => {
+    const db = fakeDb();
+    await recordAgeSignal({ userId: 930009, signal: sig({ lowerBound: 18, upperBound: null, observedAt: T(8) }) }, { db, now: NOW });
+    // Report X (adult, newer) reads the adult record; before X writes, report Y (minor) lands.
+    let interleaved = false;
+    const racing = {
+      ...db,
+      from(table) {
+        const builder = db.from(table);
+        if (table !== "account_age_signals") return builder;
+        const update = builder.update;
+        builder.update = (patch) => {
+          const q = update(patch);
+          const then = q.then;
+          q.then = async (resolve, reject) => {
+            if (!interleaved) { interleaved = true; await recordAgeSignal({ userId: 930009, signal: sig({ observedAt: T(9) }) }, { db, now: NOW }); }
+            return then.call(q, resolve, reject);
+          };
+          return q;
+        };
+        return builder;
+      },
+    };
+    const x = await recordAgeSignal({ userId: 930009, signal: sig({ lowerBound: 18, upperBound: null, observedAt: T(10) }) }, { db: racing, now: NOW });
+    // X re-merged against Y's minor record (rev 2) and, being strictly newer
+    // adult evidence, is the permitted transition; Y was NOT silently lost:
+    expect(record(db, 930009)[0].revision).toBe(3);
+    expect(x.ageStatus.minorMode).toBe(false);
+    // The same race with X OLDER than Y keeps Y's minor record.
+    const db2 = fakeDb();
+    await recordAgeSignal({ userId: 930010, signal: sig({ lowerBound: 18, upperBound: null, observedAt: T(8) }) }, { db: db2, now: NOW });
+    let fired = false;
+    const racing2 = { ...db2, from(table) {
+      const b = db2.from(table); if (table !== "account_age_signals") return b;
+      const update = b.update; b.update = (patch) => { const q = update(patch); const then = q.then; q.then = async (res, rej) => { if (!fired) { fired = true; await recordAgeSignal({ userId: 930010, signal: sig({ observedAt: T(11) }) }, { db: db2, now: NOW }); } return then.call(q, res, rej); }; return q; };
+      return b;
+    } };
+    expect((await recordAgeSignal({ userId: 930010, signal: sig({ lowerBound: 18, upperBound: null, observedAt: T(10) }) }, { db: racing2, now: NOW })).ageStatus.minorMode).toBe(true);
+    expect(record(db2, 930010)[0]).toMatchObject({ lower_bound: 16, revision: 3 });
+  });
+  test("two concurrent FIRST reports: the second insert hits the key and merges into the first", async () => {
+    const db = fakeDb();
+    let fired = false;
+    const racing = { ...db, from(table) {
+      const b = db.from(table); if (table !== "account_age_signals") return b;
+      const insert = b.insert; b.insert = (rows) => { const q = insert(rows); const then = q.then; q.then = async (res, rej) => { if (!fired) { fired = true; await recordAgeSignal({ userId: 930011, signal: sig() }, { db, now: NOW }); } return then.call(q, res, rej); }; return q; };
+      return b;
+    } };
+    const result = await recordAgeSignal({ userId: 930011, signal: sig({ lowerBound: 18, upperBound: null, observedAt: "2026-10-29T10:00:00Z" }) }, { db: racing, now: NOW });
+    expect(record(db, 930011)).toHaveLength(1);
+    expect(result.ageStatus.minorMode).toBe(true);
+  });
+  test("a record that keeps moving answers 503 after the bounded attempts (never a write that skipped the merge)", async () => {
+    const db = fakeDb();
+    await recordAgeSignal({ userId: 930012, signal: sig() }, { db, now: NOW });
+    const moving = { ...db, from(table) {
+      const b = db.from(table); if (table !== "account_age_signals") return b;
+      const update = b.update; b.update = (patch) => { const q = update(patch); const then = q.then; q.then = async (res, rej) => { record(db, 930012)[0].revision += 1; return then.call(q, res, rej); }; return q; };
+      return b;
+    } };
+    await expect(recordAgeSignal({ userId: 930012, signal: noEvidence("error") }, { db: moving, now: NOW })).rejects.toMatchObject({ status: 503, code: "age_signal_unavailable" });
+  });
+});
+
+describe("031 review B: every active installation stays correlated for revocation", () => {
+  const play = (installId, over = {}) => storeAgeSignalSchema.parse(playAgeSignalsToWire({ observedAt: "2026-10-29T11:00:00Z", accessStatus: "SHARED", result: { ageLower: 16, ageUpper: 17, ageRangeSource: "TIER_B", installId }, ...over }));
+  test("a transient Play error without an installId keeps the known installation's correlation", async () => {
+    const db = fakeDb();
+    await recordAgeSignal({ userId: 930101, signal: play("synthetic-install-A") }, { db, now: NOW });
+    await recordAgeSignal({ userId: 930101, signal: storeAgeSignalSchema.parse(playAgeSignalsToWire({ observedAt: "2026-10-29T11:30:00Z", error: new Error("x") })) }, { db, now: NOW });
+    expect(await installAccountsForRevocation(["synthetic-install-A"], { db })).toEqual([930101]);
+  });
+  test("device B reporting keeps device A correlated; a revocation for A holds the account", async () => {
+    const db = fakeDb();
+    for (const id of ["synthetic-install-A", "synthetic-install-B"]) await recordAgeSignal({ userId: 930102, signal: play(id) }, { db, now: NOW });
+    expect(await installAccountsForRevocation(["synthetic-install-A"], { db })).toEqual([930102]);
+    expect(await installAccountsForRevocation(["synthetic-install-B"], { db })).toEqual([930102]);
+    expect(await applyPlayRevocations(["synthetic-install-A"], { db })).toEqual({ submitted: 1, matched: 1, held: 1 });
+    // A later ordinary report from device B cannot clear it.
+    expect((await recordAgeSignal({ userId: 930102, signal: play("synthetic-install-B", { observedAt: "2026-10-29T11:45:00Z" }) }, { db, now: NOW })).ageStatus).toMatchObject({ consentRevoked: true, restricted: true });
+  });
+  test("one installation used by two accounts correlates to both", async () => {
+    const db = fakeDb();
+    for (const userId of [930103, 930104]) await recordAgeSignal({ userId, signal: play("synthetic-install-shared") }, { db, now: NOW });
+    expect((await installAccountsForRevocation(["synthetic-install-shared"], { db })).sort()).toEqual([930103, 930104]);
+  });
+  test(`retirement: beyond the ${MAX_INSTALLS_PER_ACCOUNT} most recently seen installations, the oldest is retired; a repeat report refreshes`, async () => {
+    const db = fakeDb();
+    for (let i = 0; i <= MAX_INSTALLS_PER_ACCOUNT; i += 1) {
+      await recordAgeSignal({ userId: 930105, signal: play(`synthetic-install-${i}`) }, { db, now: new Date(Date.parse("2026-10-29T12:00:00Z") + i * 1000) });
+    }
+    expect(db.tables.account_age_install_ids.filter((r) => r.user_id === 930105)).toHaveLength(MAX_INSTALLS_PER_ACCOUNT);
+    expect(await installAccountsForRevocation(["synthetic-install-0"], { db })).toEqual([]);
+    expect(await installAccountsForRevocation([`synthetic-install-${MAX_INSTALLS_PER_ACCOUNT}`, "synthetic-install-1"], { db })).toEqual([930105]);
+  });
+  test("a failed association write is 503 (the app re-sends; the merge is idempotent)", async () => {
+    const db = fakeDb({ failures: { "account_age_install_ids:upsert": { message: "down" } } });
+    await expect(recordAgeSignal({ userId: 930106, signal: play("synthetic-install-A") }, { db, now: NOW })).rejects.toMatchObject({ status: 503, code: "age_signal_unavailable" });
+  });
+});
+
+describe("031 review C: a protective sign-up signal that could not be stored", () => {
+  const adultBirthday = { known: true, valid: true, isMinor: false };
+  test("signalAddsProtection: minor, verification-required and revoked signals add protection over an adult birthday; adult and no-evidence ones do not", () => {
+    for (const s of [sig(), sig({ consentStatus: "revoked", lowerBound: 18, upperBound: null }), storeAgeSignalSchema.parse(playAgeSignalsToWire({ observedAt: "2026-10-29T11:00:00Z", accessStatus: "VERIFICATION_REQUIRED" }))]) {
+      expect(signalAddsProtection({ birthdayStatus: adultBirthday, signal: s }), JSON.stringify(s)).toBe(true);
+    }
+    for (const s of [sig({ lowerBound: 18, upperBound: null }), noEvidence("declined"), noEvidence("error")]) {
+      expect(signalAddsProtection({ birthdayStatus: adultBirthday, signal: s }), JSON.stringify(s)).toBe(false);
+    }
+    expect(signalAddsProtection({ birthdayStatus: { known: true, valid: true, isMinor: true }, signal: sig() })).toBe(false);
+  });
+  test("the unrecorded hold: no-evidence reports keep it; the stored store answer releases it into minor mode", async () => {
+    const db = fakeDb();
+    await holdForUnrecordedSignal({ userId: 930201, signal: sig() }, { db });
+    expect(db.state.holds).toEqual([[930201, "store_signal_unrecorded"]]);
+    const unanswered = await recordAgeSignal({ userId: 930201, signal: noEvidence("unavailable") }, { db, now: NOW });
+    expect(unanswered.ageStatus.restricted).toBe(true);
+    expect(db.state.releases).toEqual([]);
+    const answered = await recordAgeSignal({ userId: 930201, signal: sig({ observedAt: "2026-10-29T11:30:00Z" }) }, { db, now: NOW });
+    expect(answered.ageStatus).toMatchObject({ band: "16_17", minorMode: true, restricted: false });
+    expect(db.state.releases).toEqual([930201]);
+    expect((await readEffectiveAgeStatus(930201, { db, now: NOW })).held).toBe(false);
+  });
+  test("a lost REVOKED signal holds under store_consent_revoked, which no later report releases", async () => {
+    const db = fakeDb();
+    await holdForUnrecordedSignal({ userId: 930202, signal: sig({ consentStatus: "revoked" }) }, { db });
+    expect(db.state.holds).toEqual([[930202, "store_consent_revoked"]]);
+    expect((await recordAgeSignal({ userId: 930202, signal: sig() }, { db, now: NOW })).ageStatus.restricted).toBe(true);
+    expect(db.state.releases).toEqual([]);
+  });
+  test("a later restriction replaces the unrecorded reason instead of releasing it", async () => {
+    const db = fakeDb();
+    await holdForUnrecordedSignal({ userId: 930203, signal: sig() }, { db });
+    expect((await recordAgeSignal({ userId: 930203, signal: sig({ lowerBound: 13, upperBound: 15 }) }, { db, now: NOW })).ageStatus.restricted).toBe(true);
+    expect(db.state.holds.at(-1)).toEqual([930203, "store_signal_under_16"]);
+    expect(db.state.releases).toEqual([]);
+  });
+  test("a failed release keeps the hold and answers 503 (the signal is stored; the next report releases it)", async () => {
+    const db = fakeDb({ failRelease: true });
+    await holdForUnrecordedSignal({ userId: 930204, signal: sig() }, { db });
+    await expect(recordAgeSignal({ userId: 930204, signal: sig() }, { db, now: NOW })).rejects.toMatchObject({ status: 503, code: "age_hold_unavailable" });
+    expect(record(db, 930204)).toHaveLength(1);
   });
 });
