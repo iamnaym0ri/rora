@@ -1,6 +1,7 @@
 import { createSessionRefresh } from "./platform/lifecycleRecovery.js";
 import DeletionRecovery from "./components/DeletionRecovery.jsx";
 import { shownLegalSubmission } from "./pages/legal/currentLegal.js";
+import { isInfoPath } from "./pages/legal/infoNavigation.js";
 import { createIdempotencyKey } from "./main/utils/createIdempotencyKey.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "./axios.jsx";
@@ -423,8 +424,7 @@ export default function AuthProvider({ children }) {
     // the others are on it: both stores require them to be reachable, and the
     // people most likely to need them are exactly the ones a gate would stop —
     // someone mid-deletion, or someone who has not accepted a policy update.
-    const onLegalDocRoute = /^\/(?:terms|privacy|contact|delete-account|child-safety)(?:\/|$)/i.test(String(location.pathname || ""))
-        || /^\/legal\/history\/?$/i.test(String(location.pathname || ""));
+    const onLegalDocRoute = isInfoPath(String(location.pathname || ""));
     const legalStatusKnown = Boolean(legalStatus && typeof legalStatus === "object");
     const shouldShowBirthdayGate = Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading && !onLegalDocRoute;
     const shouldShowRecovery = Boolean(user && legalStatus?.pendingDeletion) && !loading && !onLegalDocRoute;

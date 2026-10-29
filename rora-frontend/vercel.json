@@ -42,6 +42,60 @@
   ],
   "rewrites": [
     {
+      "source": "/legal/:page(history|upcoming)",
+      "has": [
+        {
+          "type": "query",
+          "key": "document",
+          "value": "(?:terms|privacy):[^:]+:(?<document>[a-f0-9]{16})"
+        }
+      ],
+      "destination": "/public-legal/legal/:page/:document.html"
+    },
+    {
+      "source": "/legal/history",
+      "has": [
+        {
+          "type": "query",
+          "key": "document",
+          "value": "(?<document>[a-z0-9-]+)"
+        }
+      ],
+      "destination": "/public-legal/legal/history/:document.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/public-legal/terms.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/public-legal/privacy.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/public-legal/contact.html"
+    },
+    {
+      "source": "/child-safety",
+      "destination": "/public-legal/child-safety.html"
+    },
+    {
+      "source": "/delete-account",
+      "destination": "/public-legal/delete-account.html"
+    },
+    {
+      "source": "/community-guidelines",
+      "destination": "/public-legal/community-guidelines.html"
+    },
+    {
+      "source": "/legal/history",
+      "destination": "/public-legal/legal/history.html"
+    },
+    {
+      "source": "/legal/upcoming",
+      "destination": "/public-legal/legal/upcoming.html"
+    },
+    {
       "source": "/s/:path*",
       "has": [
         {

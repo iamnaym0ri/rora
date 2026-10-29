@@ -1,0 +1,89 @@
+{
+  "proof": "isolated source and Chromium fixtures, not release build/physical/live",
+  "unitTests": {
+    "command": "node --test scripts/publicDocuments.test.mjs",
+    "passed": 3,
+    "failed": 0,
+    "documentsRendered": 21
+  },
+  "lint": {
+    "productFiles": "pass",
+    "viteConfig": "pass with Node process global; repository default browser globals otherwise reports five inherited process no-undef errors"
+  },
+  "build": {
+    "checkGo": "android-build allowed",
+    "command": "node node_modules/vite/bin/vite.js build --outDir ../output/platform-sweep-public-build",
+    "result": "refused by coordinated-legal-release-check before module transformation",
+    "missingBindings": [
+      "rora-frontend/src/Auth.jsx",
+      "rora-frontend/src/main.jsx",
+      "rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+      "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+      "rora-frontend/src/pages/legal/LegalDocument.jsx",
+      "rora-frontend/src/pages/legal/infoNavigation.js",
+      "rora-frontend/vite.config.js"
+    ]
+  },
+  "noJavaScript": {
+    "routes": [
+      "/terms",
+      "/privacy",
+      "/contact",
+      "/delete-account",
+      "/child-safety",
+      "/community-guidelines",
+      "/legal/history",
+      "/legal/upcoming"
+    ],
+    "sectionCounts": [
+      14,
+      12,
+      5,
+      4,
+      4,
+      4,
+      2,
+      3
+    ],
+    "httpStatus": 200,
+    "hiddenSections": 0,
+    "horizontalOverflowAt320": false,
+    "javascriptReaderMounted": false,
+    "selectedUpcomingTermsSections": 21,
+    "allGuidelinesSectionsVisibleAt1280": true
+  },
+  "javascript": {
+    "routes": [
+      "/community-guidelines",
+      "/child-safety",
+      "/delete-account"
+    ],
+    "sectionCounts": [
+      4,
+      4,
+      4
+    ],
+    "staticDuplicateRemaining": false,
+    "horizontalOverflowAt390": false
+  },
+  "signupReturn": {
+    "route": "/register?next=/app",
+    "fixtureEmailPreserved": true,
+    "journey": [
+      "Privacy Policy",
+      "Community guidelines",
+      "Back"
+    ],
+    "submitted": false
+  },
+  "gates": {
+    "birthday": "public reader accessible, settings refused",
+    "consent": "public reader accessible, settings refused",
+    "deletion": "public reader accessible, settings refused"
+  },
+  "externalRequests": 0,
+  "phoneAccess": false,
+  "socialDelta": 0,
+  "sharedLegalEdited": false,
+  "activationAllowed": false
+}

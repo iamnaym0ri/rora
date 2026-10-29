@@ -1,0 +1,43 @@
+{
+  "base": "2ed922978f730e2a21afb7b4d538741e5212e2e7",
+  "owner": "server (PLATFORM-SWEEP revision 2)",
+  "activationAllowed": false,
+  "sourceBindings": [
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "previousSha256": "8e5404bbd6c9fbafe0e7cb9d405c8a9e37343ddf0fadaa773abcac3b5ef30542",
+      "requiredSha256": "da2e25b65852ca72b2168d2862b20040a3b59c5826596fc9bb3b6e2fcaa0435e"
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "previousSha256": "78b831962cac50f942cef7eab776941224888adcbea7e6b21c5cfaae48c40918",
+      "requiredSha256": "69e695f33af48ac21b28df8e1bf4f1a7daed3f7eddf49ac2267efa799b392b2b"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+      "previousSha256": "ab110954d0083e89edcd8a5fc83395b55424439860aa66ef102b0bdbd9e64a88",
+      "requiredSha256": "d96b5b67f509d8e34eefa77847591d51df0be2987430d7003d53f6afdc9a4ff8"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+      "previousSha256": "5f72b56d578d13ce13d8893e4f0ba6d124dca0d29db6df1d285b607ecb21621b",
+      "requiredSha256": "84431c9a3e36033c01cf51c53c55bdc9e346a6a88371a202d9e54f357a4b0c3d"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/LegalDocument.jsx",
+      "previousSha256": "69dd832a0de0ebfb782473dc10cec5d0cfdc6ae1c551d84ec02a28090fc11f47",
+      "requiredSha256": "f71422a79f20de021bc46e2d9ab5bdb5733f9df42d9bd179d11c31261fcbab75"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/infoNavigation.js",
+      "previousSha256": "086a2cc153da900261eb7a0f0b3e29c8e86c25847efd7d240b7c1ad66bb90c36",
+      "requiredSha256": "fe7162f4c3da0340fed89b0b71c0c3a719352c9a07b5b17f2a57a76b94ce978a"
+    },
+    {
+      "path": "rora-frontend/vite.config.js",
+      "previousSha256": "13b1685ab6e3862a8ceb85952d095efdedbe259abdceee6c193db422b3953e5b",
+      "requiredSha256": "7573ade0d9a8a8f75dd9c762a4a73c7b4e2b540b82fa6ce5c5c20c3804538a0c"
+    }
+  ],
+  "note": "No shared/legal file was edited. Ordinary build refused these seven changed bindings. Refresh only these entries after consuming this client checkpoint; preserve all unrelated bindings, selected documents and activationAllowed=false."
+}
