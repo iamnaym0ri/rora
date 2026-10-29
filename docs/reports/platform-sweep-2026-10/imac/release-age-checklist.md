@@ -5,7 +5,29 @@ PS-AGE-API-031, with 405/901/902/903. Prepared by iMac for server release
 assembly, Android and the coordinator. This is a required release record, not
 a completed store notice, legal conclusion or implementation receipt.
 
-## Before a release changes terms, privacy, age rating or core behavior
+## Toolchain and first-release decision — 29 October 2026
+
+The coordinator's standing directive records the owner's host constraint:
+macOS Sequoia **15.7.9**, which the owner cannot update. The local read agrees.
+Rora stays on **Xcode 26.3 / iOS SDK 26.2**. Xcode 26.4 requires a newer host
+and is not a permitted implementation dependency here. Do not install a new
+toolchain or write calls requiring SDK 26.4 on this Mac.
+
+For this batch, the coordinator's decision is that the **first store release
+needs no significant-change notice because no existing app version exists**.
+Record the first-version disposition in the final proposal; do not hold that
+initial submission for a significant-update API or invent a notice receipt.
+This does not waive age-signal, minor-mode, revocation, legal advance-notice,
+store-form or other release requirements.
+
+For later releases affecting age rating, terms/privacy or core behavior,
+route significant-change notice work to a **newer supported toolchain**, through
+Xcode Cloud or a Tahoe Mac. The owner/coordinator chooses and records that
+route before the change ships. The older PermissionKit API is not an alternate
+implementation task on this Mac under this decision. Remaining notice and
+consent checklist rows below apply when such a later update is in scope.
+
+## Before a later release changes terms, privacy, age rating or core behavior
 
 - [ ] Coordinator identifies the exact release commit, affected behavior,
   noticed text/version and effective date. Owner records whether each change
@@ -35,20 +57,23 @@ The current online guidance describes those as 26.4 additions. Therefore do
 not copy newer sample calls into this SDK or claim they were tested here.
 [Apple age assurance Q&A](https://developer.apple.com/support/age-assurance/).
 
-- [ ] iMac records the selected supported API, entitlement and signed profile;
-  coordinator records whether the release needs a supported toolchain update
-  or the available PermissionKit route. No toolchain was installed this turn.
+- [ ] For a later significant update, coordinator routes the implementation
+  to a newer supported toolchain, Xcode Cloud or a Tahoe Mac. Its executor
+  records the supported API, entitlement, signed profile and receipt. This
+  iMac does not implement SDK 26.4 calls. No toolchain was installed.
 - [ ] Verify the availability path for iOS 15–25, 26.0/26.1 and 26.2+ using
   mocks/sandbox. Request the necessary age gates for the 16/18 policy, preserve
   declined and unavailable separately, and submit at sign-up and each launch.
-- [ ] Implement and test the applicable significant-update request and its
+- [ ] On that later-update route, implement and test the significant-update request and its
   pending/declined/approved behavior. A checklist entry or generic push does
   not substitute for the system permission/acknowledgement flow.
 - [ ] Server records the App Store server-notification configuration and
   verifies `RESCIND_CONSENT` handling with authorized sandbox/fixtures. Apple
   sign-in token revocation and parental consent revocation are separate paths.
 - [ ] Owner/coordinator records the actual platform receipt and affected
-  release/version; until then 16-3/16-4 remain unverified.
+  later release/version; until then that later notice is unverified. The
+  first release uses the decision above. Consent-revocation proof (16-3)
+  remains required for the initial age-signal implementation.
 
 ## Google coordination
 
@@ -80,4 +105,5 @@ specific release. [Google's significant-change workflow](https://developer.andro
   owner's activation gate are met. No source review implies owner acceptance.
 
 Read alongside [native-r2-metadata.md](native-r2-metadata.md) and the server's
-final release proposal. Every unchecked row is outstanding, not silently waived.
+final release proposal. Unchecked rows remain outstanding when applicable;
+the first-release notice disposition above is explicit, not a claimed execution.

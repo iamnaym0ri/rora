@@ -1,0 +1,56 @@
+{
+  "at": "2026-10-29T18:05:43.524939+00:00",
+  "execution": "imac-mvturzwg-a0cv5",
+  "inputSeq": 1151,
+  "inputMessage": "afbd1ae5-40c7-429f-9408-0dd870bc40c9",
+  "reviewedSource": "656d99b1b9b923d75588c5225a64440763dd5fe0",
+  "previousPassedSource": "656d99b1b9b923d75588c5225a64440763dd5fe0",
+  "previousPassSeq": 1103,
+  "delta": "none; same full commit",
+  "verdict": "review-pass carried by identity",
+  "imacBase": "107c8d607b29116493612012081edf01b024c3ce",
+  "previousReviewReportCommit": "f63ed7b391ef97da4efe4b0629227e2cd67fddb3",
+  "previousReviewReport": "docs/reports/platform-sweep-2026-10/imac/server-review-656d99b1.md",
+  "previousReviewReportSha256": "17ec763d9619ac0e61462745d16aa76cba7ab676cd9d05c4524a07a631fb691b",
+  "previousReportUnchanged": true,
+  "suppliedArtifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/child-safety-l1.md",
+      "expected": "e260b416d992f45950a39129cbdd423a8a21f941a8dc7e2941f126083bb7cf38",
+      "actual": "e260b416d992f45950a39129cbdd423a8a21f941a8dc7e2941f126083bb7cf38",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "expected": "b9b9c37d6e1e57d1e0185be1c2698a78ac93e235ead5dda2bf562c95a4e4992b",
+      "actual": "b9b9c37d6e1e57d1e0185be1c2698a78ac93e235ead5dda2bf562c95a4e4992b",
+      "matches": true
+    }
+  ],
+  "fetchedRefs": {
+    "origin/server/platform-sweep": {
+      "head": "240c52d2cf85d59462956ccfa03bd1d5293dc70a",
+      "containsReviewedSource": true
+    },
+    "origin/server/platform-sweep-r": {
+      "head": "2d8a0aaf154c1864386d9383d0b5aadff4e73883",
+      "containsReviewedSource": true
+    }
+  },
+  "docsOnlySuccessor": "240c52d2cf85d59462956ccfa03bd1d5293dc70a",
+  "productPathsCompared": [
+    "backend-logic",
+    "shared",
+    "infra",
+    "rora-admin-portal",
+    "rora-frontend"
+  ],
+  "productDiffPaths": [],
+  "rerunTests": false,
+  "buildInstallDeploy": false,
+  "liveProductionOrDeviceAction": false,
+  "macOS": "15.7.9",
+  "toolchainDecisionSource": "2026-10-29 coordinator standing directive; owner cannot update host, remain Xcode26.3/SDK26.2; first store version no significant-change notice; later notices require newer toolchain/Cloud/Tahoe Mac",
+  "guards": 3,
+  "activationAllowed": false
+}

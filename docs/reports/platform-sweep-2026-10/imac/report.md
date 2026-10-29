@@ -23,6 +23,17 @@ The exact #1103 source pass carries. Phase 1 findings cross-check #1142 carries.
 The historical sections below retain provenance; their pending actions and
 states are superseded by this section and context.md.
 
+## Revision 2 L1 review carry
+
+Server-source #1151 is the same full656d99b1 passed in#1103. Both artifact
+hashes and remote ancestry match; no re-review or test rerun. Verdict
+**review-pass / server-review**, bound only to656d99b1. See
+[server-review-656d99b1-r2-carry.md](server-review-656d99b1-r2-carry.md).
+No finding state changed or live release claimed. The new toolchain directive
+is recorded in release-age-checklist.md: stay Xcode26.3/SDK26.2; first version
+needs no significant-change notice; later notices use a newer build route.
+No phone, build, install, production or social action in this review turn.
+
 ## Historical Phase 1 consolidation
 
 **Phase 1 evidence finalized for Android cross-check.** Own DM 337 is removed
