@@ -1,0 +1,202 @@
+{
+  "at": "2026-10-29T17:49:50.633838+00:00",
+  "sourceBase": "d093fd9f8a28faf7b696fd75aeba4947238a5a80",
+  "sourceBinding": "build-inputs.json native file hashes match committed files",
+  "buildCommand": "/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild archive -project App.xcodeproj -scheme App -configuration Release -destination generic/platform=iOS -archivePath /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-native-r2/Rora-native-r2.xcarchive -derivedDataPath /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-native-r2/DerivedData -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO RORA_APP_ID=com.rorasocial.app RORA_APP_NAME=Rora RORA_APP_VERSION=1.0.0 RORA_APP_BUILD=1 RORA_LINK_HOST=app.rorasocial.com",
+  "exitCode": 0,
+  "archiveSucceeded": true,
+  "warnings": [],
+  "configuration": "Release; CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO",
+  "xcode": "26.3 (17C529)",
+  "sdk": "iPhoneOS26.2",
+  "archivePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-native-r2/Rora-native-r2.xcarchive",
+  "archiveInfoSha256": "05553502af94cee8e550a9002ec01a6f8ee6c34b35edb8f922a06ea675a267a4",
+  "executableSha256": "46a6ebefc7506416cd5cb6fb3832c8d2da6b8fbdfb1c2a3d5000ef1337286cfa",
+  "extensionExecutableSha256": "08dedd6d852d21632ef6c751cffda2513f8357f33a524135e0319a3d0f5e7ef8",
+  "appDeviceFamily": [
+    1
+  ],
+  "extensionDeviceFamily": [
+    1
+  ],
+  "sourceConfigurations": {
+    "B5A1000000000000000000C1": {
+      "name": "Debug",
+      "family": "1"
+    },
+    "B5A1000000000000000000C2": {
+      "name": "Release",
+      "family": "1"
+    },
+    "504EC3171FED79650016851F": {
+      "name": "Debug",
+      "family": "1"
+    },
+    "504EC3181FED79650016851F": {
+      "name": "Release",
+      "family": "1"
+    }
+  },
+  "appPhoneOrientations": [
+    "UIInterfaceOrientationPortrait"
+  ],
+  "appIpadOrientationKeyAbsent": true,
+  "archivePrivacyMatchesSource": true,
+  "aggregateCollectedTypes": [
+    "NSPrivacyCollectedDataTypeAudioData",
+    "NSPrivacyCollectedDataTypeContacts",
+    "NSPrivacyCollectedDataTypeCustomerSupport",
+    "NSPrivacyCollectedDataTypeDeviceID",
+    "NSPrivacyCollectedDataTypeEmailAddress",
+    "NSPrivacyCollectedDataTypeEmailsOrTextMessages",
+    "NSPrivacyCollectedDataTypeName",
+    "NSPrivacyCollectedDataTypeOtherDataTypes",
+    "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+    "NSPrivacyCollectedDataTypeOtherUserContent",
+    "NSPrivacyCollectedDataTypePhotosorVideos",
+    "NSPrivacyCollectedDataTypeProductInteraction",
+    "NSPrivacyCollectedDataTypeUserID"
+  ],
+  "manifestCount": 3,
+  "manifests": [
+    {
+      "path": "PrivacyInfo.xcprivacy",
+      "sha256": "d2122bbf17b8ac8e6cedfe37e034adb3ed868c6a7f8d9e646f665dd8753b495e",
+      "collectionTypes": [
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeEmailAddress",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        },
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeName",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        },
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeUserID",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        },
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeDeviceID",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        },
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherUserContent",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        },
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePhotosorVideos",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        },
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeAudioData",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        },
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeEmailsOrTextMessages",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        },
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeContacts",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        },
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCustomerSupport",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        },
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        },
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeProductInteraction",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAnalytics",
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        },
+        {
+          "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDataTypes",
+          "NSPrivacyCollectedDataTypeLinked": true,
+          "NSPrivacyCollectedDataTypeTracking": false,
+          "NSPrivacyCollectedDataTypePurposes": [
+            "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+          ]
+        }
+      ],
+      "accessedAPIs": [
+        {
+          "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+          "NSPrivacyAccessedAPITypeReasons": [
+            "C617.1"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "Frameworks/Capacitor.framework/PrivacyInfo.xcprivacy",
+      "sha256": "1bac827f49b2b8a5358491b9698203bf191791a6f1ba3a3ace3b1285d52d2d17",
+      "collectionTypes": [],
+      "accessedAPIs": []
+    },
+    {
+      "path": "Frameworks/Cordova.framework/PrivacyInfo.xcprivacy",
+      "sha256": "5a9b8fc0cddb10201bb47cc2804b3f004c7251476622d25bfc4eb54ed46e1084",
+      "collectionTypes": [],
+      "accessedAPIs": []
+    }
+  ],
+  "publicAssets": 152,
+  "publicAssetsMatchPriorArchive": true,
+  "siteHost": "app.rorasocial.com",
+  "signing": "unsigned, entitlement is source configuration only; O-15 profile proof pending",
+  "appStoreValidation": "NOT PERFORMED; owner creates app record in Round 3",
+  "installed": false,
+  "uploaded": false,
+  "deviceTouched": false
+}

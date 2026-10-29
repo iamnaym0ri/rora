@@ -1,5 +1,30 @@
 # PLATFORM-SWEEP — iMac report
 
+**Phase 3 revision 2: native metadata fix set ready for independent review.**
+Owner fix-plan #1146 supersedes the earlier audit-only instructions. See
+[native-r2-metadata.md](native-r2-metadata.md) and
+[release-age-checklist.md](release-age-checklist.md).
+
+700 and 701 are **fixed-unverified** with source and local unsigned archive
+proof. 703 has the native capability configured but stays **open P0** pending
+provider setup, shared-client integration and end-to-end proof. The archive
+build succeeded; neither distribution signing nor ASC validation is claimed.
+No phone access/install/social action. MAIN UI TOUCHED: none.
+
+Owner triage is reflected in findings.json: 702 accepted-risk;
+705/706/707/708/718 deferred subject to final-smoke reproduction. 704 is allowed
+in Android's Main round; 717 remains open with its preserved draft/upload
+residue. 18 findings: **3 P0 / 8 P1 / 7 P2**; **3 open, 8 fixed-unverified,
+5 deferred, 1 accepted-risk, 1 duplicate**. 16-1/903 native integration remains
+outstanding; the 16-4 release checklist is prepared, not executed.
+
+Part 4 now releases L1 first, superseding historical final-release-only timing.
+The exact #1103 source pass carries. Phase 1 findings cross-check #1142 carries.
+The historical sections below retain provenance; their pending actions and
+states are superseded by this section and context.md.
+
+## Historical Phase 1 consolidation
+
 **Phase 1 evidence finalized for Android cross-check.** Own DM 337 is removed
 with DELETE 200 and native reopen/GET proof. The tagged Showcase draft has no
 UI discard control and remains with upload ca58256e as explicitly disclosed

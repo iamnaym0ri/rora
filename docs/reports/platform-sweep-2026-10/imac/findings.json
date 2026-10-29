@@ -8,11 +8,12 @@
     "severity": "P1",
     "evidence": [
       "rora-frontend/ios/App/App.xcodeproj/project.pbxproj:472,495,520,545 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: all four target/configuration settings declare TARGETED_DEVICE_FAMILY=1,2",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/start/source-and-artifact.json: local ordinary.app UIDeviceFamily=[1,2], ZIP sha256 527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a; historical install identity only"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/start/source-and-artifact.json: local ordinary.app UIDeviceFamily=[1,2], ZIP sha256 527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a; historical install identity only",
+      "C/source + local unsigned Release archive: native-r2-metadata.md and evidence/native-r2/{build-inputs,source-verification,archive-verification}.json in this Phase 3 source. 700: App/extension UIDeviceFamily=[1], all four configurations. 701: four missing categories added; 3 bundled manifests aggregate 13. No install, signed capability or ASC validation claim."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "In the Phase 3 iOS fix track, restrict both targets to iPhone, reconcile iPad-specific declarations, then inspect and validate the resulting App Store archive. No product change in Phase 1.",
+    "proposed_fix": "Implemented iPhone-only app and extension targeting; independent review, final signed combined archive and ASC validation remain.",
     "owner_decision_needed": false
   },
   {
@@ -31,11 +32,12 @@
       "C/source: rora-frontend/src/main/settings/components/SettingsSupportSection.jsx:64,89 @ ccee4b3f49c8df3767257d44e2a45bd81913d373 sends support content and client_context; supportConfig.js:340 captures technical context; forms do not show account name",
       "C/source: backend-logic/moderationArch/moderationController.js:110 and bugReport/bugReportService.js:73 @ 76f721a63c5261de555501afd6469f12a494b2bb bind account and retain client context; CustomerSupport/OtherDiagnosticData absent",
       "docs/reports/platform-sweep-2026-10/imac/evidence/privacy/archive-privacy.json: unchanged executable, 3 manifests, 9 aggregate collection categories; App Store Connect labels UNKNOWN (owner supplies)",
-      "https://developer.apple.com/app-store/app-privacy-details/: social graph, support and diagnostic mapping; optional-support exemption requires all conditions; source mapping in privacy-storage-audit.md"
+      "https://developer.apple.com/app-store/app-privacy-details/: social graph, support and diagnostic mapping; optional-support exemption requires all conditions; source mapping in privacy-storage-audit.md",
+      "C/source + local unsigned Release archive: native-r2-metadata.md and evidence/native-r2/{build-inputs,source-verification,archive-verification}.json in this Phase 3 source. 700: App/extension UIDeviceFamily=[1], all four configurations. 701: four missing categories added; 3 bundled manifests aggregate 13. No install, signed capability or ASC validation claim."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "In Phase 3, reconcile EmailsOrTextMessages, Contacts, CustomerSupport and OtherDiagnosticData against actual retained data; add linked/app-functionality declarations where demonstrated, verify all purposes and rebuild/archive aggregate. Refresh affected legal bindings and final App Privacy forms. Keep provider/search retention conditional until evidenced; do not infer submitted ASC labels from the bundle.",
+    "proposed_fix": "Implemented the four demonstrated privacy category omissions. Independent review and final combined provider/purpose/store-form reconciliation remain; rerun aggregate on final signed archive.",
     "owner_decision_needed": false
   },
   {
@@ -50,12 +52,13 @@
       "rora-frontend/ios/App/App/RoraNotifications.swift:145 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: binding session config; no pin evaluator",
       "docs/reports/platform-sweep-2026-10/imac/evidence/security/native-api-source-inventory.json: no app trust override/pinning implementation in 12 production Swift files",
       "docs/reports/platform-sweep-2026-10/imac/evidence/security/archive-audit.json: linked-library and package inventory; platform TLS used, no ATS exceptions in archive receipt",
-      "https://mas.owasp.org/MASVS/08-MASVS-NETWORK/"
+      "https://mas.owasp.org/MASVS/08-MASVS-NETWORK/",
+      "O/owner triage Part 4, 29 Oct 2026, fix-plan#1146: accept platform trust for launch. No pinning implementation or new TLS test; source evidence unchanged."
     ],
-    "status": "open",
+    "status": "accepted-risk",
     "supersedes": [],
-    "proposed_fix": "Owner triage: document acceptance of platform PKI trust for launch, or schedule first-party pinning with backup pins/rotation covering WKWebView and extension traffic. Do not install a trust bypass or weaken ATS. No interception or invalid-certificate test was performed on the phone.",
-    "owner_decision_needed": true
+    "proposed_fix": "Owner accepted platform trust for launch; retain platform TLS validation. No pinning work in this fix round.",
+    "owner_decision_needed": false
   },
   {
     "id": "PS-STORE-IOS-703",
@@ -68,14 +71,15 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/security/installed-storage-provider-metadata.json: normal installed-app GET at 2026-10-28T23:11:23.799Z, HTTP 200; google=true, discord=true, apple=false",
       "rora-frontend/src/main/utils/authProviders.js:29 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: Apple defaults off",
       "rora-frontend/src/main/contracts/authProviderVisibility.js:20 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: Apple requires availability; Google/Discord live defaults",
-      "https://developer.apple.com/app-store/review/guidelines/#login-services"
+      "https://developer.apple.com/app-store/review/guidelines/#login-services",
+      "C/source: Part 4 owner decision enables Apple sign-in. Native app entitlement [Default] and Xcode capability added in native-r2-metadata.md; unsigned archive build passes. Existing ASWebAuthenticationSession Apple path unchanged. O-15 provider setup, signed profile, client visibility, O-16 isolated deletion/revocation and iPhone parity remain unverified; P0 remains open."
     ],
     "status": "open",
     "supersedes": [
       "R-016"
     ],
-    "proposed_fix": "Owner chooses the compliant path: enable the already coded Apple flow with operator provider setup and end-to-end revocation/deletion proof, or remove third-party logins from iOS. Shared client remains android territory; provider configuration remains the operator's.",
-    "owner_decision_needed": true
+    "proposed_fix": "Complete the owner-decided Apple flow: O-15 provider/App ID setup, Android shared-client integration, signed capability and preserved-session iPhone parity. Prove deletion/token revocation on O-16 isolated owner-signed-in account only; never accounts28/30.",
+    "owner_decision_needed": false
   },
   {
     "id": "PS-UX-IOS-704",
@@ -91,8 +95,8 @@
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Owner triage: explicitly allow this P2 Main Settings change (the current Main freeze exception covers only triaged P0/P1) or defer. If authorized, android should isolate close-button padding/icon shrink rules and verify default/largest-text rendering and cancellation on both phones. No product change in Phase 1.",
-    "owner_decision_needed": true
+    "proposed_fix": "Owner Part4 F round authorizes Android to fix close-button padding/icon shrink rules and verify cancellation/affordance at default and largest text on both phones. Shared-client work remains Android territory.",
+    "owner_decision_needed": false
   },
   {
     "id": "PS-UX-IOS-705",
@@ -105,9 +109,10 @@
       "docs/reports/verse-batch6/stage2/imac/client-review-c0d3fcfe-physical.md:49 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: historical installed-fixture native clearing of restored statement search focused Overview heading; following typing empty until re-tap",
       "rora-frontend/src/commands/pages/CommandTaskPage.jsx:21 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: heading focus effect retained with shown-title dependency; exact c0d3fcfe..ccee4b3f delta also changes panel navigation; source alone is not a current reproduction",
       "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/20-preview-retry.json: current owner sample entry failed before Command Panel; recheck not completed",
-      "I/installed: evidence/core/cp-search-cleared.json, ccee4b3f/ZIP527312c1, 2026-10-29T01:04:56Z: native statement search, editor close/return, nine native Backspaces; query empty, focus H2, searchFocused=false. No DOM input."
+      "I/installed: evidence/core/cp-search-cleared.json, ccee4b3f/ZIP527312c1, 2026-10-29T01:04:56Z: native statement search, editor close/return, nine native Backspaces; query empty, focus H2, searchFocused=false. No DOM input.",
+      "O/owner triage Part 4, 29 Oct 2026, fix-plan#1146: defer post-launch unless final-release smoke reproduces this finding. 707 additionally receives one server read-only log correlation. No new technical closure."
     ],
-    "status": "open",
+    "status": "deferred",
     "supersedes": [
       "CP09-IOS-SEARCH-FOCUS-01"
     ],
@@ -125,9 +130,10 @@
       "docs/reports/verse-batch6/stage2/imac/client-review-c0d3fcfe-physical.md:50 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: historical enabled statement Save dark glyph on White Cube dark button; accessible action still worked",
       "rora-frontend/src/verse-showcase.css:913,1008 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: stylesheet byte-equal to c0d3fcfe; source-delta-receipt.json",
       "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/20-preview-retry.json: no current statement editor observation",
-      "I/installed: evidence/core/cp-statement-affordance.json: current empty editor disabled Save glyph rgb22,22,22 on rgb227,224,214, SVG20x20. Historical White Cube enabled/dark-button case not established by this sample; no theme/statement change."
+      "I/installed: evidence/core/cp-statement-affordance.json: current empty editor disabled Save glyph rgb22,22,22 on rgb227,224,214, SVG20x20. Historical White Cube enabled/dark-button case not established by this sample; no theme/statement change.",
+      "O/owner triage Part 4, 29 Oct 2026, fix-plan#1146: defer post-launch unless final-release smoke reproduces this finding. 707 additionally receives one server read-only log correlation. No new technical closure."
     ],
-    "status": "open",
+    "status": "deferred",
     "supersedes": [
       "CP09-IOS-LIGHT-ACTION-01"
     ],
@@ -146,9 +152,10 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/19-preview-settled.png: current ordinary iPhone client ccee4b3f49c8df3767257d44e2a45bd81913d373 owner Showcase215 preview shows connection timed out and page load error",
       "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/20-preview-retry.json/png at 2026-10-29T00:10:42.871Z: same preview failure after one native GET-only page Retry; completed-resource list cannot establish HTTP status or root cause",
       "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/owner-projection-structure.json: normal own-account GET200, owned215 active/invite_only; no phone network changes",
-      "I/installed/passive HTTP: evidence/core/network.jsonl and preview-outcome.json: /verses/preview/anshow 200 at2026-10-29T00:59:21Z; native Enter reaches215. cp-members-settled.json:2 members, no Retry; normal members/roles GET200. Earlier timeouts and historical Hub211 failures not closed."
+      "I/installed/passive HTTP: evidence/core/network.jsonl and preview-outcome.json: /verses/preview/anshow 200 at2026-10-29T00:59:21Z; native Enter reaches215. cp-members-settled.json:2 members, no Retry; normal members/roles GET200. Earlier timeouts and historical Hub211 failures not closed.",
+      "O/owner triage Part 4, 29 Oct 2026, fix-plan#1146: defer post-launch unless final-release smoke reproduces this finding. 707 additionally receives one server read-only log correlation. No new technical closure."
     ],
-    "status": "open",
+    "status": "deferred",
     "supersedes": [
       "CP10-IOS-READ-FAIL-01"
     ],
@@ -165,9 +172,10 @@
     "evidence": [
       "docs/reports/verse-batch6/stage2/imac/release-f02d252d-installed.md:70 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: Reader213 and Showcase215 checking despite expected current; UI distinguished check-in from feature check",
       "docs/reports/platform-sweep-2026-10/imac/flow-audit.md: current CP Health not reached; historical verification mismatch only, not a newly established defect or false healthy state",
-      "I/installed: evidence/core/cp-health.json at2026-10-29T01:02:42Z: Showcase215 Health still displays checking. Historical expectation mismatch observed again; no commissioning/configuration change or false-health inference."
+      "I/installed: evidence/core/cp-health.json at2026-10-29T01:02:42Z: Showcase215 Health still displays checking. Historical expectation mismatch observed again; no commissioning/configuration change or false-health inference.",
+      "O/owner triage Part 4, 29 Oct 2026, fix-plan#1146: defer post-launch unless final-release smoke reproduces this finding. 707 additionally receives one server read-only log correlation. No new technical closure."
     ],
-    "status": "open",
+    "status": "deferred",
     "supersedes": [
       "CP10-IOS-HEALTH-STATE-01"
     ],
@@ -337,11 +345,12 @@
       "I + app read: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/unsend-outcome-read.json and unsend-reopened-status.json: GET200 and native Back/reopen at03:24:07.932Z still show337 by28 with exact tagged text. At that earlier checkpoint, no second unsend or direct API mutation had occurred.",
       "C/source: rora-frontend/src/main/messages/MessagesSection.jsx:2826 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: ordinary unsend awaits DELETE before filtering/refetch; ThreadMessageActions.jsx:204,328 invokes the handler. The bounded Inspector capture did not capture a DELETE receipt; attribution of the timeout to that DELETE is UNKNOWN.",
       "Limit on the initial observation: it did not prove a particular backend defect or successful deletion. The later successful cleanup is recorded separately below. Both neutral reports remain closed by attributed server evidence; no other content was touched.",
-      "I/installed final cleanup: after fresh GET200 proved337 still present by28, one coordinator-cleared additional native confirmation sent DELETE /rora/main/messages/337 at2026-10-29T04:33:31.265Z; HTTP200 at04:33:32.115Z. Native Back/reopen and GET200 at04:33:50.544Z show no337 and zero tagged own messages. evidence/cleanup-final/unsend-before.json, unsend-attempt.json, network.jsonl and unsend-reopened.json. Cleanup obligation is satisfied; original failure cause remains UNKNOWN. No product fix occurred."
+      "I/installed final cleanup: after fresh GET200 proved337 still present by28, one coordinator-cleared additional native confirmation sent DELETE /rora/main/messages/337 at2026-10-29T04:33:31.265Z; HTTP200 at04:33:32.115Z. Native Back/reopen and GET200 at04:33:50.544Z show no337 and zero tagged own messages. evidence/cleanup-final/unsend-before.json, unsend-attempt.json, network.jsonl and unsend-reopened.json. Cleanup obligation is satisfied; original failure cause remains UNKNOWN. No product fix occurred.",
+      "O/owner triage Part 4, 29 Oct 2026, fix-plan#1146: defer post-launch unless final-release smoke reproduces this finding. 707 additionally receives one server read-only log correlation. No new technical closure."
     ],
-    "status": "open",
+    "status": "deferred",
     "supersedes": [],
     "proposed_fix": "No further cleanup retry or server removal of337 is needed. Investigate or triage the first failed confirmation and its unknown request attribution; preserve the later successful DELETE/reopen as recovery evidence, not a permanent fix. Never repeat reports or send a replacement message.",
-    "owner_decision_needed": true
+    "owner_decision_needed": false
   }
 ]

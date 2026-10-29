@@ -2,119 +2,117 @@
 
 ## 1. RESUME HERE
 
-Phase1 evidence finalized for cross-check. Current task **imac-audit-continue**,
-execution **imac-mvt0ugoe-mh3ol**. Publish **ios-findings** from this commit.
-Read final-findings.md, report.md and the final section of social-ledger.md.
-Own337 cleanup succeeded; Showcase draft/upload remain named Phase3 residue
-under717 because the installed UI has no discard control. This is reconciled
-cleanup with residue, not a false claim of full reversal. The coordinator's
-current dispatch requires final findings rather than another owner-step stop.
+**Phase 3, revision 2.** Task `imac-fix`, execution `imac-mvtu1hxr-0edvm`.
+Owner fix-plan #1146 (`c712203f-6675-49eb-982e-263a3f04224d`) authorizes the
+Part 4 fix plan. Native metadata set completed; publish **ios-source** from
+this commit. Read **native-r2-metadata.md**, **release-age-checklist.md**, and
+evidence/native-r2/{build-inputs,source-verification,archive-verification}.json.
+If retrying after this source was published, do not rebuild or repeat edits.
 
-Last published handoff **#1138**, review report commit
-**8a341fb18c99d37b9f480839eb1427aa381cc0f1**, passed server findings
-**240c52d2cf85d59462956ccfa03bd1d5293dc70a**. Last audit handoff **#1132**,
-**adf593594b56fe3bc520a3b76041a1d8304462c4**; its four supplied hashes matched.
-This findings handoff's sequence is assigned on publication; context is at its
-source commit. Do not rerun completed cleanup if a retry only owes publication.
+Last completed own handoff **#1140**, source
+`d093fd9f8a28faf7b696fd75aeba4947238a5a80`, is this turn's base. Android
+crosscheck-ios **#1142** passed it; Phase 1 is closed. Current handoff sequence
+is assigned on publication; its context and artifacts are at its source commit.
+Branch `ios/platform-sweep`; original sweep base
+`1023f9a1f3dbc62a0d32963a267a15183f731a7f`. Five inherited untracked entries
+remain untouched except a new self-contained directory beneath .b6-builds.
 
 ## 2. Next step
 
-Android: first cross-check of this complete ios-findings set, per Phase1.
-Coordinator: reconcile register/ledger and prepare owner triage; other review
-edges carry (iMac->server#1138; server->android#1124). No ordinary product fixes
-before fix-plan. PS-1.12/.13 are implemented as bounded assessments, not product
-readiness; PS-1.14 remains in_progress through seal validation; PS-1.15 remains
-in_progress pending Android's cross-check.
+Server: independent **ios-review** of this exact source. Four native files:
+iPhone-only App/extension in both configurations, remove iPad orientations,
+four evidenced privacy collection types, app Apple sign-in entitlement/capability.
+No Swift/shared-client/backend/dependency change. SceneDelegate outer-scroll
+hold, signing settings and original entitlements remain intact.
 
-**No further337 action.** The one additional cleared attempt was consumed and
-succeeded. Do not repeat reports, send replacement content, unsend again or ask
-server to remove337. Both reports are closed. No additional phone gesture or
-passcode prerequisite is pending for this finished evidence turn.
+Continue native 16-1/031 and 903 once server/Android's consumable common age
+signal and device-timezone contracts are supplied. Current SDK supports age
+bounds/provenance/declined and 26.2 eligibility; it lacks newer 26.4 significant
+update methods. Checklist records the supported-API decision and required proof.
+No age bridge, quiet-hours suppression or significant-update API shipped yet.
+Do not treat declined/unavailable as an adult or client data as attestation.
 
-Phase3 must reconcile only the remaining717 residue: Android supplies a safe
-UI cleanup/recovery path for draft:showcase:1:215:new; server/Android resolve the
-original upload coordinate ca58256e-0edb-4d0f-9c3c-009accc9efe6. No relay
-production cleanup write or new image upload is authorized by this report.
+O-15 enables Apple provider/App ID setup; then prove signed profile/capability,
+shared-client visibility and iPhone parity with preserved session. O-16
+deletion/token revocation only on owner-created account in authorized isolated
+browser/emulator signed in by OWNER; never owner phones/accounts28/30.
+Round 3 owner creates ASC record, then Validate App. Never create, accept
+automatic record creation or upload. No provider values requested in messages.
+
+**Part 4 supersedes old timing:** Round 1 releases L1 first, then benign phone
+upload proofs; final Round 3 combines reviewed server/client/native sources.
+Prior review **#1103**, exact `656d99b1`, carries by identity without retesting.
+No revision-2 server-source was in this fix task's validated input. A separate
+review task may carry it with structured server-review. Do not republish an
+ios-source as a server-review or review an unpinned later commit.
 
 ## 3. Open items and register IDs
 
-18 records:11open(1P0/3P1/7P2),6fixed-unverified(2P0/4P1),1duplicate(P1).
-Total3P0/8P1/7P2. OpenP0:703Apple4.8. Source-fixedP0s709/710 need release proof.
-700iPad;701privacy omissions;702trust/pinning;704Close glyph;705CP search focus;
-706historical light action unverified;707intermittent reads;708Health checking.
-709–713 source passes at8a34c002;714pass at656d99b1;716duplicates Android413.
+18 findings: 3P0/8P1/7P2. States: **3open,8fixed-unverified,5deferred,
+1accepted-risk,1duplicate**. 700/701 moved to fixed-unverified using source
+and unsigned archive proof; neither is installed/ASC-validated or independently
+reviewed yet. 703/R-016 remains open P0, native capability only. 704 is open
+and authorized for Android's Main round; 717 is open with cleanup residue.
 
-717P1 stays open: timeout without staging receipt/status recovery, now also
-installed/source proof of absent draft discard.718P2 stays open for first failed
-Unsend, with later successful cleanup; no root-cause/product-fix claim. Only
-717/718 evidence and718title/fix scope changed. No newID/severity/status change.
-715is NOT A DEFECT and excluded: owner#184 says no ASC/Play record exists by
-choice. Registration/ValidateApp/distribution signing atseal(owner registers).
-Never create a record. VoiceOver owner-deferred; no per-settingCP/P-half expansion.
+Owner Part4 decisions now recorded: 702 platform trust accepted for launch;
+705/706/707/708/718 deferred unless final smoke reproduces them. 707 gets one
+server read-only log correlation. 716 duplicates Android413. 715 is not a
+defect: no ASC record by owner choice. 709–714 remain fixed-unverified for
+live/release proof; original source passes carry. No new finding ID.
 
-L1 server review#1103 passed656d99b1;709–714/043/044 are source passes, not live.
-Owner#183 keeps variables/L1 go-live/benign phone proof with final combined R;
-server/platform-sweep-r remains release base. No interim backend-live.
-Server008/deletion and011/R-015 both remain P0 canonical peer findings.
-F-WA7a/APNs full closure and F-WA7b iPhone proof remain unverified; Android412/
-421(FILTER-01) are peer evidence only. Provider facts UNKNOWN(owner supplies),
-console-dependent facts atseal(owner registers).
+PS-3.01/.08/.09 in_progress; native metadata/checklist only. PS-2.02 remains
+in_progress globally; this role consumed the decided plan. No PS-4 store
+completion inferred from the local unsigned compile. 031/903 native work,
+703 provider/E2E and final forms/signed validation remain outstanding.
 
-## 4. Phone, preservation and ledger
+Server008 deletion and011/R-015 remain canonical peer P0s. Historical APNs/
+full F-WA7a/b proof, simulator UI resilience, cold-start/long-feed memory remain
+bounded. Owner-deferred VO/granular CP audit is not reopened. All Phase1
+cross-check and unrelated source/fixture passes carry.
 
-Account28;152/152 installed assets equal client
-ccee4b3f49c8df3767257d44e2a45bd81913d373, ordinary ZIP
-527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a.
-No Rora build/install. Fresh before04:31:16.451Z, after04:35:59.815Z on29Oct2026.
-The existing signed WDA runner became ready with check_go(ios-build)=true;
-no agent passcode input or OS/network/account change. Owner was present for
-startup per coordinator.23native taps,2navigation swipes,1native anShow search
-and keyboard dismissal; fresh screens/targets before taps. No settings change.
+## 4. Phone, preservation, build and ledger
 
-**337removed:** fresh thread2 GET200 confirmed exact own337; ONE additional
-native confirm sent DELETE at04:33:31.265Z, HTTP200 at04:33:32.115Z. Native
-Back/reopen + GET200 at04:33:50.544Z:337absent,0tagged own messages in loaded
-results. First failure remains historical evidence, not unresolved residue.
+**No phone access this turn.** No WDA startup, gesture, install, fresh device
+read, OS/network/account change or social action. Last physical receipt remains
+2026-10-29 04:35:59.815Z: account28;152assets=ccee4b3f; ordinary ZIP
+`527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a`.
+Phone left on Feed shell/BODY/0dialogs, captured while loading; WDA/forwards
+stopped and lockfree then. A future flow/install needs its own fresh read.
 
-**717residue:** native editor restored exact tagged title in215, no Discard
-control, Publishdisabled, stagedMedia=null, attemptPresent=false. Closed using
-Close editor and keep draft. The draft row is exact; no file reselect/upload,
-work publish or direct storage erase. Original title:
-[sweep-test] iPhone media audit 20261029. Original upload ca58256e remains UNKNOWN.
-Benign403-byte128x128blue/yellowPNG retained in evidence/final-retry.
+337 removed with one final cleared DELETE200 and native Back/reopen GET200;
+no further removal. Both neutral reports remain resolved_no_action/restored:
+7b819c68-2ede-4e19-b566-132a852236f9 and
+6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73. Android336 already removed; never act on it.
 
-All5 recovery values unchanged. Three pre-existing failed actions2937/1849/1943
-and Showcase draft rows exact. Existing empty draft:message:main:2 changed only
-at/rowHash (valuehashunchanged,0text/0files).2drafts/3oldfailedactions/0mutations.
-Entry/push hashes unchanged. Journal/durable both:
-a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b.
-Final native Rora foreground Feed shell, BODY,0dialogs; screenshot captured
-Feed loading, not a new content-load pass. WDA/8100/9100 stopped, lockfree.
+**717 residue:** draft:showcase:1:215:new titled
+`[sweep-test] iPhone media audit 20261029`; no Discard in installed client;
+stagedMedia=null, no attempt, Publishdisabled. Kept, never reselected/uploaded.
+Original upload `ca58256e-0edb-4d0f-9c3c-009accc9efe6` outcome UNKNOWN.
+Preserve both until Android/server's decided recovery/cleanup path. All five
+recovery values unchanged in prior final receipt; three old failed rows
+2937/1849/1943 and Showcase row exact. Empty thread2 draft timestamp refreshed
+only;0text/0files.2drafts/3oldfailedactions/0mutations. Working/durable journal
+hash `a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b`.
 
-Reports7b819c68-2ede-4e19-b566-132a852236f9 and
-6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 stay resolved_no_action/restored per
-server#1107/fetched7e7875fb. Audit history stays. Android removed336 per#1109;
-never act on it. Normal member-entry/read/presence traffic is not claimed absent.
+This turn's check_go(ios-build) allowed a local unsigned **Release archive**,
+Xcode26.3/SDK26.2, exit0. Isolated source snapshot with hash receipt, prior152
+web assets byte-identical, same dependencies. No frontend build/sync. Both built
+families=[1];3privacy manifests/13aggregate categories. App executable
+`46a6ebefc7506416cd5cb6fb3832c8d2da6b8fbdfb1c2a3d5000ef1337286cfa`.
+Archive `.b6-builds/platform-sweep-native-r2/Rora-native-r2.xcarchive`;
+not an installable/release artifact, no signing/provisioning/ASC pass. Source
+has no legal binding intersection; activationAllowed=false;3deploy guards intact.
 
 ## 5. What not to redo
 
-Do not replay any helpers: they are action provenance. Never replay0947aa67/
-20dcb1ce. PreservePhoto312/event1917,Video323/event1928 and closed recovery.
-No repeat report/send/upload/unsend, no changes to old failed actions or drafts.
-Do not ask for cleanup fence or phone approval again for this completed turn.
-No broad audit/menu expansion. Prior whole-server review#1127 and delta#1134
-acceptances all carry through#1138; do not rerun unchanged suites.
+No audit restart, historical suite reruns,337 send/report/unsend, old failed-action
+retry, direct draft erase,717 reupload, production SQL/env/deploy or Main changes.
+Never replay0947aa67/20dcb1ce; preserve Photo312/event1917,Video323/event1928
+and the closed recovery proof. Never open parking files or print secret values.
+No main push. Do not retry the historical exportArchive validation command that
+requires destination=upload. Owner creates records in Round3; no upload.
 
-Offline cleanup assertions,JSON/JSONL/AST/schema/diff checks pass. Prior35/35
-security,10/10recovery,4/4lifecyclefixtures and three computed contrast spots
-carry (not whole accessibility/706closure). Simulator UIoffline/poor-network,
-cold-start and long-feed memory unmeasured. iOS26.3simulators remain shutdown.
-L1SQL28/28localPostgreSQL18.4 plus39invalidseals carry; no migration applied.
-
-Xcode26.3/SDK26.2development archive and executable SHA
-4dc547540a7f64609ef3ed9680e7c83a1362148f869084d8ee4dc201dd7561e9 carry.
-Distribution certificate/profile unselected; validation atseal. iMac branch
-base1023f9a1f3dbc62a0d32963a267a15183f731a7f. Three Vercel guards,false legal
-activation and five inherited untracked entries preserved. Only iMac reports/
-evidence changed. No parking contents/secrets/main push/deploy/env/productionSQL.
-MAIN UI TOUCHED:none. Skills:rora-iphone andREADME under explicit cleanup scope.
+Earlier evidence remains in final-findings.md, social-ledger.md and review
+reports. Prior server findings pass#1138 at240c52d2; old L1 source/disposable
+proofs carry. This turn changes no runtime auth/filter/notification code.
+MAIN UI TOUCHED:none. Skills used:none. Only own iOS source and reports written.

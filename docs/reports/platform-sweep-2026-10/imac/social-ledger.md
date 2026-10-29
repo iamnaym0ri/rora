@@ -219,3 +219,14 @@ entry/read/presence/subscription activity is not claimed absent. WDA and owned
 forwards stopped; lockfree. Final native Feed shell/BODY/0dialogs; capture was
 a loading frame, not a new feed-content proof. Agent OS/network/account settings
 unchanged. The initial718 failure remains open for triage despite cleanup success.
+
+
+## Phase 3 native metadata increment — 2026-10-29
+
+Execution `imac-mvtu1hxr-0edvm`, fix-plan #1146. **Zero social actions** and
+no device access, flow pass, WDA, install or fresh preservation claim. The
+unsigned local Xcode archive does not touch the phone. Previous account28,
+152/152 ccee4b3f assets, ZIP527312c1 and preservation receipts carry unchanged.
+337 stays removed and both reports stay resolved; no replay. 717's exact
+Showcase draft and upload ca58256e remain outstanding for the decided
+Android/server recovery/discard fix. No direct storage/database cleanup.
