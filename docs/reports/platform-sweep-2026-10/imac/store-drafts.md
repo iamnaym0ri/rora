@@ -8,9 +8,9 @@ final app and server register before submission; they do not claim a ready listi
 
 | Item | Current evidence | State |
 |---|---|---|
-| Apple 1.2 filtering / report / block / contact | In-app Settings → Support and Legal reached on the iPhone with native taps. Support exposes bug/feedback forms; Legal exposes Terms/Privacy links. No form submitted. | Full filter/report/block/contact/reply-time proof pending, including server R-015 assessment. A Support screen alone is not complete 1.2 evidence. |
+| Apple 1.2 filtering / report / block / contact | In-app Settings → Support and Legal reached on the iPhone with native taps. Support exposes bug/feedback forms; Legal exposes Terms/Privacy links. No form submitted. | Server PS-SAFE-API-011 P1 at 490ff2e1 supersedes R-015 with a partial filter, not no filter. Full per-surface/report/block/contact/reply-time proof pending. A Support screen alone is not complete 1.2 evidence. |
 | Apple 4.8 login | Installed-app readiness GET returned Google/Discord true, Apple false; source visibility gates agree. | PS-STORE-IOS-703 P0, carries R-016 open. Owner chooses enable Apple or remove third-party login on iOS. |
-| Apple 5.1.1(v) deletion | Real account28 is preserved. | App walk to final confirmation and server end-to-end purge evidence pending. Never submit deletion of 28. |
+| Apple 5.1.1(v) deletion | Native iPhone walk reached final empty confirmation and cancelled at default/largest standard text; account28 preserved. | End-to-end completion remains P0 PS-DEL-API-008 / SR-PURGE-COPYREVIEW-01, server 490ff2e1. Never submit deletion of28. |
 | iPhone-only launch | Both target device families and local archive still include iPad. | PS-STORE-IOS-700 P1. Phase 3 change under the addendum. |
 | Privacy manifest | Archive manifests parsed; messages category absent. | PS-PRIV-IOS-701 P1, forms mapping still incomplete. |
 | Toolchain/archive | Xcode 26.3, iOS26.2, successful Release archive, app/extension local validation and signature check. | App Store Connect validation outstanding. Development signing is not final distribution signing. |
@@ -88,3 +88,12 @@ The current iPhone11 WDA captures are 828×1792 and are evidence, not ready-made
 store screenshots. Capture an actual correctly sized device/simulator render;
 do not simply stretch those captures. No iPad screenshot set is planned for the
 iPhone-only release. [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/).
+
+## Latest installed scope and attribution
+
+See `flow-audit.md` for the lifecycle walk, P2 PS-UX-IOS-704 (blank Close
+icon), text-size restoration and owner-deferred VoiceOver coverage. These do
+not certify complete accessibility or account erasure. Server facts above are
+attributed to `490ff2e1be35de2e6a2378bb9e31acd8f14b9576`,
+`docs/reports/platform-sweep-2026-10/server/findings.json`, not an iMac
+production query or crosscheck verdict. ASC validation remains outstanding.

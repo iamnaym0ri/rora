@@ -4,7 +4,7 @@
     "workstream": "C",
     "surface": "ios",
     "title": "App and notification extension still target iPad despite the iPhone-only launch scope",
-    "criterion": "PLATFORM-SWEEP revision 1 Part 2 \u00a72 iPhone-only scope; App Store audit pinned 2026-10-28 (scope mismatch, not an Apple ban on iPad)",
+    "criterion": "PLATFORM-SWEEP revision 1 Part 2 §2 iPhone-only scope; App Store audit pinned 2026-10-28 (scope mismatch, not an Apple ban on iPad)",
     "severity": "P1",
     "evidence": [
       "rora-frontend/ios/App/App.xcodeproj/project.pbxproj:472,495,520,545 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: all four target/configuration settings declare TARGETED_DEVICE_FAMILY=1,2",
@@ -71,5 +71,98 @@
     ],
     "proposed_fix": "Owner chooses the compliant path: enable the already coded Apple flow with operator provider setup and end-to-end revocation/deletion proof, or remove third-party logins from iOS. Shared client remains android territory; provider configuration remains the operator's.",
     "owner_decision_needed": true
+  },
+  {
+    "id": "PS-UX-IOS-704",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Account-deletion dialog close icon collapses to zero width at default and largest standard text",
+    "criterion": "Apple HIG button affordances, pinned 2026-10-28; PLATFORM-SWEEP r1 Part 2 §6 B accessibility review against WCAG 2.2 AA (visible affordance defect; no contrast-ratio conformance claim)",
+    "severity": "P2",
+    "evidence": [
+      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/14-deletion-default.json/png: installed iPhone11, account28, close SVG width0 height17, button40.375x34, padding9.6px19.2px; Cancel reachable",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/11-deletion-largest.json and 12-deletion-largest-scrolled.json/png: largest standard text, SVG width0; native internal scroll and Cancel succeeded",
+      "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx:220; src/main/main.css:36066; src/index.css:111 @ ccee4b3f49c8df3767257d44e2a45bd81913d373 (latter paths under rora-frontend/): 17px icon, fixed close dimensions/flex, generic padding; exact snapshot match receipt"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Owner triage: explicitly allow this P2 Main Settings change (the current Main freeze exception covers only triaged P0/P1) or defer. If authorized, android should isolate close-button padding/icon shrink rules and verify default/largest-text rendering and cancellation on both phones. No product change in Phase 1.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-UX-IOS-705",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Carried Command Panel clear-search focus loss has no current-build closure",
+    "criterion": "WCAG 2.2 AA focus/keyboard review; PLATFORM-SWEEP r1 Part 2 §6 B CP recheck; Apple HIG pinned 2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "docs/reports/verse-batch6/stage2/imac/client-review-c0d3fcfe-physical.md:49 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: historical installed-fixture native clearing of restored statement search focused Overview heading; following typing empty until re-tap",
+      "rora-frontend/src/commands/pages/CommandTaskPage.jsx:21 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: heading focus effect retained with shown-title dependency; exact c0d3fcfe..ccee4b3f delta also changes panel navigation; source alone is not a current reproduction",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/20-preview-retry.json: current owner sample entry failed before Command Panel; recheck not completed"
+    ],
+    "status": "open",
+    "supersedes": [
+      "CP09-IOS-SEARCH-FOCUS-01"
+    ],
+    "proposed_fix": "Retest native search-clear/type after entry is available; android owns a focus-ownership correction if still reproduced. Keep old ID open until exact installed delta passes; do not treat source presence as proof of failure.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-IOS-706",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Carried White Cube statement Save glyph polarity lacks a current installed closure",
+    "criterion": "WCAG 2.2 AA non-text control visibility review; Apple HIG pinned 2026-10-28; PLATFORM-SWEEP r1 Part 2 §6 B",
+    "severity": "P2",
+    "evidence": [
+      "docs/reports/verse-batch6/stage2/imac/client-review-c0d3fcfe-physical.md:50 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: historical enabled statement Save dark glyph on White Cube dark button; accessible action still worked",
+      "rora-frontend/src/verse-showcase.css:913,1008 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: stylesheet byte-equal to c0d3fcfe; source-delta-receipt.json",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/20-preview-retry.json: no current statement editor observation"
+    ],
+    "status": "open",
+    "supersedes": [
+      "CP09-IOS-LIGHT-ACTION-01"
+    ],
+    "proposed_fix": "After triage, android should correct recipe-owned action token polarity if current reproduction confirms it, then check enabled/disabled states in the light preset without changing other Verse identities. Old ID remains open; no ratio measurement claimed.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-IOS-707",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Verse read failures remain unresolved; owner Showcase preview still fails after one explicit retry",
+    "criterion": "PLATFORM-SWEEP r1 Part 2 §6 B whole-platform flow and CP10 recheck; Apple HIG error/recovery review pinned 2026-10-28; WCAG 2.2 AA review scope",
+    "severity": "P2",
+    "evidence": [
+      "docs/reports/verse-batch6/stage2/imac/release-f02d252d-installed.md:68 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: historical ordinary-release Hub211 entry/Health/member read failures; partial recovery, no established root cause",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/19-preview-settled.png: current ordinary iPhone client ccee4b3f49c8df3767257d44e2a45bd81913d373 owner Showcase215 preview shows connection timed out and page load error",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/20-preview-retry.json/png at 2026-10-29T00:10:42.871Z: same preview failure after one native GET-only page Retry; completed-resource list cannot establish HTTP status or root cause",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/owner-projection-structure.json: normal own-account GET200, owned215 active/invite_only; no phone network changes"
+    ],
+    "status": "open",
+    "supersedes": [
+      "CP10-IOS-READ-FAIL-01"
+    ],
+    "proposed_fix": "Correlate the observed read timestamps/route using server read-only logs and client request handling; do not assume a common cause with historical Hub Health failures. Recheck owner entry, Health/member reads and retry recovery. Any fix follows triage in its writer territory.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-IOS-708",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Carried recipe Health checking-versus-current release mismatch remains unreconciled",
+    "criterion": "PLATFORM-SWEEP r1 Part 2 §6 B Command Panel register reconcile and §6 D5 monitoring; Apple HIG status clarity pinned 2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "docs/reports/verse-batch6/stage2/imac/release-f02d252d-installed.md:70 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: Reader213 and Showcase215 checking despite expected current; UI distinguished check-in from feature check",
+      "docs/reports/platform-sweep-2026-10/imac/flow-audit.md: current CP Health not reached; historical verification mismatch only, not a newly established defect or false healthy state"
+    ],
+    "status": "open",
+    "supersedes": [
+      "CP10-IOS-HEALTH-STATE-01"
+    ],
+    "proposed_fix": "Server/operator reconcile commissioning and feature-check expectations against the release proposal, then iMac rechecks the displayed state. Close by the old ID only with that evidence; do not change production monitoring configuration through the relay.",
+    "owner_decision_needed": false
   }
 ]

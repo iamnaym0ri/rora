@@ -1,0 +1,52 @@
+{
+  "at": "2026-10-29T00:08:47.448489+00:00",
+  "method": "native capture; DOM read-only localization",
+  "screenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-flows/private/18-showcase-preview.png",
+  "sha256": "4f0f1da108c6a2b1999023866d01fd151b41aa1c6a318d52c761bb45ee60ef29",
+  "view": {
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/main/anshow/preview",
+    "focus": "BODY",
+    "dialogs": 0,
+    "outer": 0,
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "vv": 896
+    },
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Open menu",
+        "text": "",
+        "type": "button",
+        "rect": {
+          "x": 364,
+          "y": 56,
+          "width": 40,
+          "height": 40,
+          "top": 56,
+          "right": 404,
+          "bottom": 96,
+          "left": 364
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Feed",
+        "text": "",
+        "type": "button",
+        "rect": {
+          "x": 45,
+          "y": 806,
+          "width": 42,
+          "height": 42,
+          "top": 806,
+          "right": 87,
+          "bottom": 848,
+          "left": 45
+        }
+      }
+    ]
+  }
+}

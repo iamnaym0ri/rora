@@ -1,29 +1,38 @@
 # iMac SWEEP-SOCIAL ledger
 
-Batch PLATFORM-SWEEP revision 1. Only this role's actions belong here.
+Batch PLATFORM-SWEEP revision1. Only this role's actions belong here.
 
 | UTC checkpoint | Account | Social action | Target / content ID | Reversal and proof |
 |---|---|---|---|---|
-| 2026-10-28T22:57Z | Expected28; locked | None | None | No action to reverse; first-turn blocker retained in evidence/start |
-| 2026-10-28T23:20Z | Freshly verified28 | None | None | No sweep content or setting to reverse; preservation-receipt.json |
-| 2026-10-28T23:28Z | Not re-read; automation prompt | None | None | Zero native input; evidence/flows/automation-blocker.json; no action to reverse |
+| 2026-10-28T22:57Z | Expected28; locked | None | None | Initial blocker in evidence/start; no action to reverse |
+| 2026-10-28T23:20Z | Fresh28 | None | None | evidence/security/preservation-receipt.json |
+| 2026-10-28T23:28Z | Not re-read; automation prompt | None | None | evidence/flows/automation-blocker.json; zero input |
+| 2026-10-29T00:11:57Z | Fresh28 | None | None | evidence/flows-retry/preservation-receipt.json; no social cleanup owed |
 
-Latest continuation `imac-mvsqpuu2-uyj39`: XCTest requires an on-device passcode
-to enable UI Automation. No Rora flow, fresh preservation read, tap or text input
-occurred. WDA/forwards stopped. Phone remains at the OS prompt; current Feed or
-account state is not claimed. Prior counts below are historical, not refreshed.
+Owner #1061 approved UI Automation, resolving the previous stop. This retry
+navigated Settings/password/deletion confirmations, cancelled without submission,
+checked largest standard text, then own Verse Hub/preview and returned to Feed.
+Only local joined-search text was typed; no post, message, reaction, report,
+follow, join, invite, CP setting or profile change. No counterparties contacted.
+Normal navigation/background lifecycle activity is not an absence-of-telemetry claim.
 
-Read-only native navigation at #1056: foreground Rora after WDA startup; own
-profile menu → Settings → Support → back → Legal → back → Main/profile → Feed.
-No text entered, form submitted, social control used, or account action started.
-No contact with another member or their content; no report or test content.
-Normal application lifecycle/navigation activity is not a claimed absence of
-background app telemetry.
+## Device-setting changes and restoration
 
-No VoiceOver/text-size/network setting changed. No build installed. No logout,
-account switch, deletion, password, 2FA, call or video action. Final account28,
-0 drafts / 3 failed actions / 0 mutation rows; every row, whole journal, durable
-copy and push hashes unchanged. Final Feed, no dialog/keyboard; WDA stopped.
+- Text-size slider50→100 (largest standard)→50; extra accessibility sizes off.
+  Native snapshots and app16px restoration in evidence/flows-retry/.
+- VoiceOver first-use setup attempted, no successful traversal; owner explicitly
+  deferred further effort. Final VoiceOver off verified in
+  voiceover-deferred-after.json/png. This is deferred coverage, not a pass.
+- Optional **VoiceOver system notifications** prompt declined with Don't Allow.
+  Initial prompt consumed; no notification permission granted. No Rora
+  notification preference changed. Do not claim all OS preferences unchanged.
+- No phone network change, uninstall, data clear, account switch/logout or install.
 
-Cleanup obligations at this checkpoint: **zero**. This is not the final Phase 1
-ledger closure; later SWEEP-SOCIAL entries must be reversed before ios-findings.
+Final account28,0 drafts/3 failed actions/0 mutations; all rows, whole journal,
+durable copy, push metadata and entry unchanged. Final Feed,0 dialogs/no keyboard;
+WDA/forwards stopped, lock free. Password/delete fields remained empty. No
+password/2FA/account lifecycle mutation or protected recovery replay.
+
+Cleanup obligations: **zero social entries**. Text/VoiceOver states restored as
+above; no content or CP setting to reverse. This is not final Phase1 ledger
+closure; later social tests must be reversed before ios-findings.

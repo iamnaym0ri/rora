@@ -1,0 +1,66 @@
+{
+  "path": "/settings",
+  "modalTitle": "Schedule account deletion?",
+  "dialog": true,
+  "focus": "BUTTON",
+  "fields": [
+    {
+      "type": "textarea",
+      "valueLength": 0
+    },
+    {
+      "type": "password",
+      "valueLength": 0
+    }
+  ],
+  "buttons": [
+    {
+      "label": "Close",
+      "disabled": false,
+      "rect": {
+        "x": 336.625,
+        "y": 169.234375,
+        "width": 40.375,
+        "height": 34,
+        "top": 169.234375,
+        "right": 377,
+        "bottom": 203.234375,
+        "left": 336.625
+      }
+    },
+    {
+      "label": "Cancel",
+      "disabled": false,
+      "rect": {
+        "x": 37,
+        "y": 686.703125,
+        "width": 228.9375,
+        "height": 46,
+        "top": 686.703125,
+        "right": 265.9375,
+        "bottom": 732.703125,
+        "left": 37
+      }
+    },
+    {
+      "label": "Schedule deletion",
+      "disabled": true,
+      "rect": {
+        "x": 279.9375,
+        "y": 685.703125,
+        "width": 97.0625,
+        "height": 48,
+        "top": 685.703125,
+        "right": 377,
+        "bottom": 733.703125,
+        "left": 279.9375
+      }
+    }
+  ],
+  "inertCount": 4,
+  "outer": 0,
+  "viewport": {
+    "height": 896,
+    "visual": 896
+  }
+}

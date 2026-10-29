@@ -1,0 +1,36 @@
+{
+  "at": "2026-10-29T00:05:08.974060+00:00",
+  "method": "native capture; DOM read-only localization",
+  "screenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-flows/private/16-joined-search.png",
+  "sha256": "342d8f99b0747ff1715422734d25ec8e4e14998aa9a41a1bcdd4e176a646a49d",
+  "view": {
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/main/verses",
+    "focus": "BODY",
+    "dialogs": 1,
+    "outer": 0,
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "vv": 896
+    },
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "text": "",
+        "type": "button",
+        "rect": {
+          "x": 359,
+          "y": 56.5,
+          "width": 40,
+          "height": 40,
+          "top": 56.5,
+          "right": 399,
+          "bottom": 96.5,
+          "left": 359
+        }
+      }
+    ]
+  }
+}

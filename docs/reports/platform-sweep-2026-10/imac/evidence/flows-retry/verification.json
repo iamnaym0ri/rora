@@ -1,0 +1,41 @@
+{
+  "findingsSchema": "9 unique valid objects",
+  "severityCounts": {
+    "P1": 2,
+    "P2": 6,
+    "P0": 1
+  },
+  "jsonFilesParsed": 40,
+  "pythonHelpers": "AST parse only; no device replay",
+  "preservation": "7 fields match; account28; final Feed/0dialogs",
+  "closeGlyph": "width0 recorded at both text sizes",
+  "accessibility": "standard slider50→100→50; extra sizes off; VoiceOver final off, owner-deferred",
+  "sourceMatches": 10,
+  "boundedPublicationScan": {
+    "files": 49,
+    "counts": {
+      "private-key": 0,
+      "jwt": 0,
+      "github-token": 0,
+      "aws-access-id": 0,
+      "credential-header": 0,
+      "email-value": 0
+    },
+    "limits": "pattern/metadata check only; screenshots visually inspected; not a universal secrets proof"
+  },
+  "productTests": "35/35 unchanged #1056 carried; no product edits",
+  "vercelGuards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ]
+}

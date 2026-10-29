@@ -2,116 +2,115 @@
 
 ## 1. RESUME HERE
 
-Phase 1 evidence. Current task `imac-audit-continue`, execution
-`imac-mvsqpuu2-uyj39`; input ios-audit #1056. **Blocked on the owner's on-device
-UI Automation approval**. Device unlock remains resolved, but this is a separate
-XCTest passcode prompt. No phone input or fresh preservation completed this turn.
+Phase1 progress. Completed chunk: `imac-audit-continue`, execution
+`imac-mvsqpuu2-uyj39`, retry a2, input ios-audit #1056. Owner #1061 approved
+UI Automation; previous owner-step stop resolved. This commit records
+Settings/lifecycle/largest-text observations, owner-deferred VoiceOver and
+unresolved Verse entry reads. Not final ios-findings; no product fixes.
 
-Branch `ios/platform-sweep`, base `1023f9a1f3dbc62a0d32963a267a15183f731a7f`.
-Last published handoff: ios-audit #1056, `5c51eb559247547c6df98b14211b9925c562cdde`.
-This context update is part of the next **blocked** checkpoint; read its handoff
-for the exact commit/sequence. No source finding advanced; not final ios-findings.
-
-Read `report.md`, `security-audit.md`, `store-drafts.md`, `findings.json` before
-continuing. Phase 1 still forbids product fixes. The current report replaces the
-old locked-device status; initial blocker evidence is retained in evidence/start.
+Branch `ios/platform-sweep`; base `1023f9a1f3dbc62a0d32963a267a15183f731a7f`.
+Last published handoff before this commit: **blocked #1060** at
+`b2b50ca31a74b148a667616c24a8218257e277fe`. Previous completed ios-audit:
+#1056 at `5c51eb559247547c6df98b14211b9925c562cdde`.
+New ios-audit handoff cites this commit; its board sequence is allocated after
+commit/push. On retry inspect this execution's messages before repeating work
+or publication. Read report.md, flow-audit.md, findings.json, security-audit.md,
+store-drafts.md and social-ledger.md.
 
 ## 2. Next step
 
-Owner: approve the visible “Enter iPhone Passcode for ‘XCTest’ — Enable UI
-Automation” prompt directly on the iPhone, leave Rora idle at Main Feed, and send
-`imac-input`. Never ask for a passcode in chat. Native read-only screenshot and
-Xcode failure are in `evidence/flows/automation-blocker.json` and
-`ui-automation-prompt.png`. WDA/forwards stopped; device lock free. Do not restart
-automation before the owner input. Follow the batch's explicit passcode stop.
+Continue Phase1 with a **fresh** account/draft/failed/pending/build preservation
+read. Owner Showcase215 preview and one native Retry failed, so target the
+entry/read path with read-only evidence before repeating CP checks. Other flow
+coverage remains open. Only28/30 may be social counterparties; existing member
+Verses only, never Main. Inspect handlers before opening screens that could
+mark other members' content read. Reverse social ledger entries before findings.
 
-Continue PS-1.13 whole-phone flows under SWEEP-SOCIAL, VoiceOver and largest
-standard text (restore), CP P-half/per-setting proof and CP09-IOS-SEARCH-FOCUS-01,
-CP09-IOS-LIGHT-ACTION-01, CP10-IOS-READ-FAIL-01. A **new preservation read** is
-required before flows/install; historical counts are not a future boundary.
-Inspect action handlers before opening screens that might mutate or mark other
-members' content read. Only 28 and 30 are social counterparties.
-Source-only Settings preflight this turn: deletion/password controls open local
-forms, but Logout submits immediately and enabling inactive 2FA immediately sends
-a code. Do not tap those latter controls seeking a later confirmation. The three
-preflight files match ccee4b3f; receipt in evidence/flows.
+**VoiceOver deferred by direct owner instruction in this retry:** “if voiceover
+causes too much effort then defer, its not a concern”. It is off, not certified.
+Do not retry without new direction. Largest standard text was checked on
+Settings/lifecycle and restored; other core-flow coverage is not implied.
 
-Finish remaining security/runtime/backup/log and privacy-label collection mapping;
-finish 1.2, deletion, historical IDs and App Store Connect validation. Coordinate
-server purge/filter evidence. Store worksheets exist; don't recreate them.
-No new server-source is assigned by this turn; urgent pipeline-L1 / D2-L5 review
-must wait for a validated review task. Fixes remain gated by fix-plan.
+CP09 search/light-action and CP10 Health/member read rechecks remain incomplete.
+Full18 P-half rows/per-setting evidence carry Android's command-panel-reconcile.md
+at b6ef9e66; no aggregate promotion. Complete remaining App Privacy/runtime/
+backup/log/DispatchTime evidence and older ID reconciliation. Use server authority
+for filtering/purge facts. Remaining whole-flow scope is listed in flow-audit.md.
 
-## 3. Open IDs and limits
+ASC app-record access for `com.rorasocial.app`: **UNKNOWN (owner supplies)**.
+Coordinator obtains that fact when scheduling validation; no secret values.
+Local development-signed validation is not App Store Connect validation.
+No reviewable server-source assigned here; server-work #1058 is only progress.
+Do not start urgent pipeline-L1 / D2-L5 review from context alone.
+Fixes remain gated by fix-plan; no production/environment changes.
 
-PS-1.12, PS-1.13, PS-1.14 remain in_progress. Register has 4 open findings:
+## 3. Open IDs and states
 
-- PS-STORE-IOS-700 P1: iPad still targeted. Phase 3 removal.
-- PS-PRIV-IOS-701 P1: messages collection category absent in actual manifests.
-- PS-SEC-IOS-702 P2: platform TLS without identity pinning; owner triage required.
-- PS-STORE-IOS-703 P0: Apple login unavailable, Google/Discord available; carries
-  R-016 open. Owner chooses enable Apple or remove third-party logins on iOS.
+PS-1.12/.13/.14 remain in_progress. Nine open findings:1 P0,2 P1,6 P2.
 
-No fix, independent review or owner acceptance claimed. No other old ID closed.
-Full Phase 1 and findings cleanup/cross-check gates are still open.
-App Store Connect app-record access for `com.rorasocial.app`: UNKNOWN (owner
-supplies). Coordinator should ask this when scheduling validation; other audit
-work can continue. An existing Xcode process/window was not modified.
+- PS-STORE-IOS-700 P1 iPad; PS-PRIV-IOS-701 P1 message category;
+  PS-SEC-IOS-702 P2 TLS pinning; PS-STORE-IOS-703 P0 Apple login (R-016).
+- PS-UX-IOS-704 P2 deletion Close SVG width0 at default/largest standard text.
+  Android-owned shared-client finding; no fix. Main freeze still applies.
+- PS-UX-IOS-705 P2 CP09-IOS-SEARCH-FOCUS-01; PS-UX-IOS-706 P2
+  CP09-IOS-LIGHT-ACTION-01: historical defects carried, exact source delta
+  inspected, current installed recheck pending.
+- PS-UX-IOS-707 P2 CP10-IOS-READ-FAIL-01: old Hub failures unresolved;
+  current Showcase215 preview timeout/retry failure is additional evidence,
+  not proven common cause.
+- PS-UX-IOS-708 P2 CP10-IOS-HEALTH-STATE-01: historical verification mismatch,
+  not currently reproduced. CP10-IOS-RESOURCE-SMOKE-01 is a coverage gap.
 
-## 4. Phone, artifact and preservation state
+Server-attributed, not duplicated: PS-DEL-API-008 P0 / SR-PURGE-COPYREVIEW-01;
+PS-SAFE-API-011 P1 / R-015 **partial text filter**, at490ff2e1. Do not keep saying
+“no text filter”. No issue closed, fixed, independently reviewed or accepted.
+VoiceOver coverage alone is owner-deferred. Phase1/crosschecks remain open.
 
-Current checkpoint: iPhone shows the OS XCTest UI Automation prompt. Zero taps
-or text entered. Fresh account/drafts/pending/assets inspection did not run.
-No install, accessibility setting change, network change or social action. No
-new cleanup owed. A temporary userspace DVT screenshot connection ended; it did
-not change network settings. WDA runner and forwards stopped, lock free.
+## 4. Phone/preservation
 
-**Historical #1056 preservation, not a new boundary:** iPhone on `/main/feed`,
-focus BODY, no dialog/keyboard. Account28 current
-session authenticated. **0 drafts, 3 failed recovery actions, 0 mutations**;
-whole journal, every row, durable copy and push hashes unchanged before/after.
-Journal SHA256 `2d1bd4a73f3e24b840f18dd4a73b6adcc507e5f94bfca283e086c244b20541f8`.
-Evidence/security/preservation-receipt.json is the exact receipt.
-At #1056 WDA, runner and forwards stopped; device lock free. No phone setting, network,
-account change, install or social action. No cleanup obligations in social-ledger.
-Native taps only: menu → Settings → Support → back → Legal → back → Main/profile
-→ Feed. No form was submitted; no input field edited.
+Final I receipt evidence/flows-retry/preservation-receipt.json:
+2026-10-29T00:11:57Z, account28 authenticated,0 drafts/3 failed actions/0 mutations.
+Every row, whole journal, durable copy, push hashes and entry asset unchanged
+since23:49:04Z. Journal hash
+`2d1bd4a73f3e24b840f18dd4a73b6adcc507e5f94bfca283e086c244b20541f8`.
+Final `/main/feed`, BODY,0 dialogs, full896 viewport. WDA/forwards stopped,
+lock free (device-stop.json). Historical counts are not a future boundary.
 
-Installed web assets: 152/152 match client
+Text slider50→100→50, Larger Accessibility Sizes off throughout. VoiceOver off
+confirmed. First-use **VoiceOver system notifications** prompt declined;
+initial prompt consumed, no permission granted. No Rora notification setting
+changed. Do not claim all OS preferences unchanged.
+
+Zero social actions/test content/CP settings; cleanup balance0. No account
+mutation/recovery replay. Password/deletion forms opened empty and cancelled;
+never tap logout or inactive2FA merely to seek confirmation (immediate actions).
+No installs, network changes, calls/video or production writes.
+
+Fresh152/152 installed web assets match client
 `ccee4b3f49c8df3767257d44e2a45bd81913d373`, ordinary ZIP
 `527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a`.
-The native tree equals the branch base, but shared trees differ; preserve that
-source distinction. Native install receipt is carried, not a newly extracted
-installed executable.
-
-Local audit archive exists at
-`/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive`.
-Native source extracted from ccee4b3f, exact verified old bundle/config copied.
-Release compile, Xcode local app/extension validation, codesign deep/strict pass.
-Main SHA256 `4dc547540a7f64609ef3ed9680e7c83a1362148f869084d8ee4dc201dd7561e9`.
-Archive manifest SHA256 `b014e16cb9b03fb2cb0f5ef35c097591ee08e6640bc9ad024782334c6e62b86e`.
-Development-signed; **not distribution exported, not App Store Connect validated,
-not uploaded, not installed, not combined R**. iPad still present. Don't use it
-as a seal artifact. Existing local and archive secret-pattern scans found zero
-matches; limits and full metadata are in the receipts.
+Native tree matches sweep base; shared source is newer than base. Do not rebuild
+base shared code over current client. No new native executable extraction.
 
 ## 5. What not to redo
 
-35/35 boundary/link/protected-media fixture tests passed at ccee4b3f. 153 audited
-snapshot files matched git source. Archive has three parsed privacy manifests;
-seven direct native packages plus transitive ion-ios-filesystem inventoried.
-Carry these proofs, checking only changed sources/artifacts. Xcode 26.3 (17C529),
-iOS SDK26.2; toolchain already recorded. DispatchTime's required-reason coverage
-is a documented open question, not a confirmed rejection finding.
+35/35 boundary/link/protected-media fixture tests and153 snapshot matches at
+#1056 carry. This turn added10 exact source matches and CP delta inspection.
+No product change warrants rerunning historical suites/archive.
+Xcode26.3(17C529), iOS SDK26.2. Development-signed audit archive:
+`.b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive`.
+Local app/extension validation and codesign deep/strict passed; three bundled
+privacy manifests, package graph, bounded secret scan already inventoried.
+Main SHA256 `4dc547540a7f64609ef3ed9680e7c83a1362148f869084d8ee4dc201dd7561e9`;
+manifest `b014e16cb9b03fb2cb0f5ef35c097591ee08e6640bc9ad024782334c6e62b86e`.
+Not distribution exported, ASC validated, uploaded, installed or a combined R.
+DispatchTime reason coverage remains a question, not a fabricated rejection.
 
-All product/legal files unchanged; MAIN UI TOUCHED: none. Vercel guards false.
-Five inherited untracked entries preserved (.b6-builds/, one B5 readiness report,
-three B6 reconnect reports). New isolated build/private output stays within
-.b6-builds; never commit raw device captures/storage. Two safe Support/Legal
-native captures are already in the report evidence. Never reset/clean old files.
-
-Skill: rora-iphone, README already read. The current SWEEP-SOCIAL grant supersedes
-its older no-social wording. No subagents, no production changes, no parking
-contents, no activationAllowed=true. check_go before any build/install; stop WDA
-at each turn end. Fresh lock/passcode prompt requires owner input, not a passcode
-in chat.
+MAIN UI TOUCHED:none. Product/legal unchanged; Vercel guards retained. Five
+inherited untracked entries preserved. Private originals remain under
+.b6-builds/platform-sweep-flows/private; never commit raw owner data.
+Skill rora-iphone/README read; no subagents. Stop WDA at turn end.
+Future owner-only prerequisite requested_action must say
+`owner: <step>, then admin retry imac <execution-id>`; repeat imac-input does not
+schedule again. No passcode in messages, parking contents, production changes
+or legal activation. check_go before build/install.
