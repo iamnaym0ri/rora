@@ -3,6 +3,11 @@
 -- portal (alerts to the owner's phone), copy removal by media hash, request
 -- record"; the public form needs no account. Pre-approved (A3).
 --
+-- SENSITIVE (repo rule: legal semantics). It defines how a legal notice is kept:
+-- the record has no DELETE grant and its notice fields are frozen at receipt,
+-- so the legal retention of these records is an owner decision to state in the
+-- privacy text (PS-LEGAL-API-041). The owner's A3 approval covers this class.
+--
 -- WHAT THIS ADDS: one new table. No existing table, function, RLS or grant changes.
 --   - Anyone may file (no account, no foreign key to `rora`, so the account
 --     purge manifest is unaffected). The API writes it with its own role.

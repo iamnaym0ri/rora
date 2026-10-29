@@ -12,6 +12,8 @@ vi.mock('../shared/mediaWorkerDispatch.js',()=>({requestMediaWorkerDispatch:vi.f
 vi.mock('../roraArch/services/mediaReleaseDrainer.js',()=>({noteMediaAdmissionPending:vi.fn()}));
 vi.mock('../roraArch/services/gifProxyService.js',()=>({parseAndValidateGif:value=>({gif:value})}));
 import { createStagedLookIntoMessageService } from '../roraArch/services/stagedLookIntoMessage.js';
+// PS-SAFE-API-011: the send line carries the real pre-commit text gate; its receipt probe reads this test's own receipt double.
+import { screenTextBeforeWrite, lookIntoOperationReceipt } from '../middlewares/textScreeningGate.js';
 import { lookIntoStageBinding } from '../roraArch/services/lookIntoMessageAttachments.js';
 import { resetKeyringCache } from '../shared/protectedData.js';
 import { openMessage } from '../roraArch/contracts/protectedConversations.js';
@@ -45,7 +47,7 @@ beforeEach(()=>{
 });
 function app(){const router=express();router.use(express.json());const auth=(req,res,next)=>{if(req.get('x-auth')==='no')return res.sendStatus(401);req.user={id:user};next();};
  const lines=readFileSync(new URL('../roraArch/mainController.js',import.meta.url),'utf8').split('\n').filter(x=>x.startsWith("router.post('/messages/look-into/operations/"));expect(lines).toHaveLength(2);
- new Function('router','requireAuth','rateLimit','sendStagedLookIntoMessage','getStagedLookIntoMessageStatus',lines.join('\n'))(router,auth,()=> (_req,_res,next)=>next(),svc.send,svc.status);return router;}
+ new Function('router','requireAuth','rateLimit','sendStagedLookIntoMessage','getStagedLookIntoMessageStatus','screenTextBeforeWrite','lookIntoOperationReceipt',lines.join('\n'))(router,auth,()=> (_req,_res,next)=>next(),svc.send,svc.status,screenTextBeforeWrite,()=>lookIntoOperationReceipt({db:()=>db}));return router;}
 const run=(action='send',body=original(),id=op)=>request(app()).post(`/messages/look-into/operations/${id}/${action}`).send(body);
 
 test('registered authenticated route seals one canonical message and returns a receipt, without delivery claims',async()=>{

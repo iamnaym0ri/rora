@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 /**
@@ -46,7 +47,10 @@ export function compileTerm(entry) {
   const pattern = wholeTerm
     ? new RegExp(escapeRegExp(term), "u")
     : new RegExp(`(?<![\\p{L}\\p{N}\\p{M}])${escapeRegExp(term)}(?![\\p{L}\\p{N}\\p{M}])`, "u");
-  return Object.freeze({ id: String(entry.id || term), tier, lang: entry.lang || "any", wholeTerm, pattern });
+  // A term without an id gets an opaque one: logs and audits carry ids only,
+  // so an id must never be the term itself (011-C).
+  const id = entry.id ? String(entry.id) : `term:${createHash("sha256").update(term).digest("hex").slice(0, 16)}`;
+  return Object.freeze({ id, tier, lang: entry.lang || "any", wholeTerm, pattern });
 }
 
 export function compileTermList(lists) {

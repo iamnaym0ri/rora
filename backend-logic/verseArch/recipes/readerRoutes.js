@@ -1,5 +1,5 @@
 import { sendRecipeCompatibilityFailure } from "../shared/recipeCompatibilityGate.js";
-import { screenTextBeforeWrite } from "../../middlewares/textScreeningGate.js";
+import { screenTextBeforeWrite, clientOperationReceipt } from "../../middlewares/textScreeningGate.js";
 import { operationError } from "../../roraArch/reliability/operationIdentity.js";
 import { DiscussionOperationError, nativeDiscussionOperation } from "./discussionOperation.js";
 import express from "express";
@@ -149,7 +149,7 @@ router.get("/:id/reader/works/:workId/discussion/:commentId/replies", requireAut
   } catch (err) { return sendFailure(res, err, "reader.discussion.replies"); }
 });
 
-router.post("/:id/reader/works/:workId/discussion", requireAuth, rateLimit("reader-comment", 60, 20), screenTextBeforeWrite("reader_comment", ["text"]), async (req, res) => {
+router.post("/:id/reader/works/:workId/discussion", requireAuth, rateLimit("reader-comment", 60, 20), screenTextBeforeWrite("reader_comment", ["text"], { existingOperation: clientOperationReceipt("main_comment") }), async (req, res) => {
   try {
     const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
     if (keys.some((key) => !new Set(["text", "parentId", "operationId"]).has(key))) {

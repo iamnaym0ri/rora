@@ -5,13 +5,11 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-contract-request` (exec `server-mvtuvjhh-45mzn`) for android #1156 (`5a839678`), folded into ONE Round 2 P0 `server-source` (coordinator).
-  - **Contents:** 008 (`5b22ec0c`) + 011 gate + 012 TAKE IT DOWN + android's 7 client binding refreshes. Commits: `569ac3d4` and the follow-up test fixes.
-  - **Report:** `phase3-round2.md` §1-4. **Contracts:** `contracts/text-screening-fixtures.json` and `takedown-fixtures.json`.
-  - **The iMac reviews it next; android integrates.**
-  - **Round 1:** #1151 republished `656d99b1` (L1).
-  - **ios-review:** #1157 was changes-required on 701. The correction `6e4f6c57` (#1160) is **review-pass** (exec `server-mvtv9hwx-0jpcu`, `ios-review-107c8d60.md` §5). The next ios-review is a delta from `6e4f6c57`.
-  - **The iMac carried L1 `656d99b1` for Round 1:** #1162 review-pass.
+- **Current task:** `server-address-review` (exec `server-mvtwbkhq-0w6he`) for the iMac's #1168 on `fa6070fd`.
+  - **Fixed:** 011-A (forward source text; staged Look Into gate), 011-B (receipt-first gates), 011-C (opaque term ids), 012-A (portal clock), the register (011/012 open P0 with partial accepted) and migration 06 SENSITIVE. See `phase3-round2.md` §5.
+  - **Published as `server-work`, NOT `server-source`:** coordinator directive RELEASE ORDER. Release 1 (L1 `656d99b1`) awaits assembly, and a newer `server-source` would supersede it.
+  - **Next `server-source`:** after release 1's `release-source`. It carries this fix set for the iMac's delta review against `fa6070fd`.
+  - **Earlier this revision:** #1163 `server-source` `fa6070fd` (iMac changes-required #1168); #1167 ios-review pass on `6e4f6c57`; the iMac's L1 carry #1162.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
 - **ios-review of #1150 `107c8d60` (exec `server-mvtugvm0-cz4qk` a2): changes-required, narrow, on PS-PRIV-IOS-701.**
@@ -126,6 +124,11 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **#1168 fixes (29 Oct):** done.
+  - Tests: `tests/textScreeningReplay.test.mjs` 15/15 (real forward service; 11 reliable routes' real gates and probes); gate 45/45; takedown 11/11; pgproof 06 7/7.
+  - The tests that eval route lines now inject `clientOperationReceipt` and `lookIntoOperationReceipt`.
+  - Live read: `evidence/catalog/a011-receipt-grants.mjs`.
 
 - **011/012 (29 Oct):** done.
   - Tests: `tests/textScreeningGate.test.mjs` 40/40 (negative control: 29 failures on the unwired tree); `tests/takedownRequests.test.mjs` 10/10; `node tests/takedownRequests.pgproof.mjs` 7/7.

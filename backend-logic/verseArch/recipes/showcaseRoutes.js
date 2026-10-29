@@ -1,5 +1,5 @@
 import { sendRecipeCompatibilityFailure } from "../shared/recipeCompatibilityGate.js";
-import { screenTextBeforeWrite } from "../../middlewares/textScreeningGate.js";
+import { screenTextBeforeWrite, clientOperationReceipt } from "../../middlewares/textScreeningGate.js";
 import { operationError } from "../../roraArch/reliability/operationIdentity.js";
 import { DiscussionOperationError, nativeDiscussionOperation } from "./discussionOperation.js";
 import express from "express";
@@ -411,7 +411,7 @@ router.post(
   "/:id/showcase/works/:workId/discussion",
   requireAuth,
   rateLimit("showcase-comment", 60, 20),
-  screenTextBeforeWrite("showcase_comment", ["text"]),
+  screenTextBeforeWrite("showcase_comment", ["text"], { existingOperation: clientOperationReceipt("main_comment") }),
   async (req, res) => {
     try {
       const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];

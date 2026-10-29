@@ -1,4 +1,5 @@
 import { logger } from "../shared/logger.js";
+import { supabase } from "../shared/db.js";
 import { screenText, TEXT_SCREENING_CODES } from "../moderationArch/textSafety/textScreening.js";
 
 /**
@@ -10,6 +11,10 @@ import { screenText, TEXT_SCREENING_CODES } from "../moderationArch/textSafety/t
  *   422 { ok:false, code:"content_refused", surface, error:"This message can't be sent", guidelinesPath:"/community-guidelines" }
  *   503 { ok:false, code:"text_screening_unavailable", surface, error:"This can't be sent right now. Try again." }
  * The hold tier (202 content_held) is reserved: no term is in it in this source.
+ *
+ * On a reliable route the gate first asks whether the request's operation
+ * already has a receipt; if so the handler answers from it, unscreened, as
+ * before (see screenTextBeforeWrite).
  */
 export const COMMUNITY_GUIDELINES_PATH = "/community-guidelines";
 export const REFUSED_MESSAGE = "This message can't be sent";
@@ -34,26 +39,108 @@ export function collectTexts(body, fields) {
   return out;
 }
 
-export function screenTextBeforeWrite(surface, fields, { screen = screenText } = {}) {
+const UNAVAILABLE_BODY = (surface) => ({ ok: false, code: TEXT_SCREENING_CODES.UNAVAILABLE, surface, error: "This can't be sent right now. Try again." });
+const REFUSED_BODY = (surface) => ({ ok: false, code: TEXT_SCREENING_CODES.REFUSED, surface, error: REFUSED_MESSAGE, guidelinesPath: COMMUNITY_GUIDELINES_PATH });
+
+/**
+ * The verdict for texts about to be written: null to proceed, otherwise the
+ * exact response to send. Used by the gate and by services whose text is not
+ * in the request (a forward copies the SOURCE message's text).
+ */
+export function textVerdict(texts, surface, { screen = screenText, userId = null } = {}) {
+  const values = (texts || []).filter((t) => typeof t === "string" && t.trim());
+  if (!values.length) return null;
+  let result;
+  try {
+    result = screen(values);
+  } catch (err) {
+    logger.error({ err, surface, context: "textScreeningGate" }, "Text screening unavailable; write refused (fail closed)");
+    return { status: 503, body: UNAVAILABLE_BODY(surface) };
+  }
+  if (result.decision === "allow") return null;
+  // Term ids and list versions only; never the text.
+  logger.info({ surface, decision: result.decision, terms: result.matched, versions: result.versions, userId,
+    context: "textScreeningGate" }, "Text refused before delivery");
+  return { status: 422, body: REFUSED_BODY(surface) };
+}
+
+/**
+ * `existingOperation(req)` (reliable routes only) answers whether this request's
+ * operation already has a receipt. If it does, the handler answers from that
+ * receipt (committed, conflict or expired) exactly as before the filter
+ * existed, so a retry of a message committed earlier is never told it was
+ * refused (011-B). A receipt that can't be read fails closed (503); nothing new
+ * is written either way.
+ */
+export function screenTextBeforeWrite(surface, fields, { screen = screenText, existingOperation = null } = {}) {
   if (!surface || !Array.isArray(fields) || !fields.length) throw new Error("text gate needs a surface and fields");
-  const gate = function textScreeningGate(req, res, next) {
+  const gate = async function textScreeningGate(req, res, next) {
     const texts = collectTexts(req.body, fields);
     if (!texts.length) return next();
-    let result;
-    try {
-      result = screen(texts);
-    } catch (err) {
-      logger.error({ err, surface, context: "textScreeningGate" }, "Text screening unavailable; write refused (fail closed)");
-      return res.status(503).json({ ok: false, code: TEXT_SCREENING_CODES.UNAVAILABLE, surface, error: "This can't be sent right now. Try again." });
+    if (existingOperation) {
+      let exists;
+      try {
+        exists = await existingOperation(req);
+      } catch (err) {
+        logger.error({ err, surface, context: "textScreeningGate.receipt" }, "Operation receipt unreadable; write refused (fail closed)");
+        return res.status(503).json(UNAVAILABLE_BODY(surface));
+      }
+      if (exists) return next();
     }
-    if (result.decision === "allow") return next();
-    // Term ids and list versions only; never the text.
-    logger.info({ surface, decision: result.decision, terms: result.matched, versions: result.versions, userId: req.user?.id ?? null,
-      context: "textScreeningGate" }, "Text refused before delivery");
-    return res.status(422).json({ ok: false, code: TEXT_SCREENING_CODES.REFUSED, surface, error: REFUSED_MESSAGE,
-      guidelinesPath: COMMUNITY_GUIDELINES_PATH });
+    const verdict = textVerdict(texts, surface, { screen, userId: req.user?.id ?? null });
+    if (!verdict) return next();
+    return res.status(verdict.status).json(verdict.body);
   };
   gate.textScreeningSurface = surface;
   gate.textScreeningFields = Object.freeze([...fields]);
+  gate.textScreeningReceipt = existingOperation?.receiptName || null;
   return gate;
+}
+
+// ── Receipt probes: existence only, never the receipt's content ─────────────
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function probe(name, fn) { fn.receiptName = name; return fn; }
+async function exists(query) {
+  const { data, error } = await query;
+  if (error) throw Object.assign(new Error("operation_receipt_unavailable"), { cause: error });
+  return Boolean(data);
+}
+
+/** client_operation_receipts (Idempotency-Key header): Main messages, comments, comment edits, Verse card comments, native discussions. */
+export function clientOperationReceipt(kind, { db = () => supabase } = {}) {
+  return probe(`client_operation_receipts:${kind}`, async (req) => {
+    const key = String(req.get?.("Idempotency-Key") || req.headers?.["idempotency-key"] || "");
+    const userId = Number(req.user?.id ?? req.session?.user?.id);
+    if (!UUID.test(key) || !Number.isFinite(userId)) return false;
+    return exists(db().from("client_operation_receipts").select("operation_id")
+      .eq("user_id", userId).eq("kind", kind).eq("operation_id", key.toLowerCase()).maybeSingle());
+  });
+}
+
+/** verse_dm_operation_receipts (route :operationId): the staged Look Into send. */
+export function lookIntoOperationReceipt({ db = () => supabase } = {}) {
+  return probe("verse_dm_operation_receipts", async (req) => {
+    const key = String(req.params?.operationId || "");
+    const userId = Number(req.user?.id);
+    if (!UUID.test(key) || !Number.isFinite(userId)) return false;
+    return exists(db().from("verse_dm_operation_receipts").select("operation_id")
+      .eq("user_id", userId).eq("operation_id", key.toLowerCase()).maybeSingle());
+  });
+}
+
+/**
+ * channel_hub_send_receipts (actor, Verse, actionKey): the Channel Hub reliable
+ * send. Bound to the Verse the database receipt is keyed on (the service refuses
+ * a target Verse that differs from the route's), so an action id reused in
+ * another Verse is screened as the new write it is.
+ */
+export function channelHubActionReceipt({ db = () => supabase } = {}) {
+  return probe("channel_hub_send_receipts", async (req) => {
+    const key = String(req.body?.actionKey || "");
+    const userId = Number(req.user?.id);
+    const verseId = Number(req.body?.target?.verseId);
+    if (!UUID.test(key) || !Number.isFinite(userId) || !Number.isSafeInteger(verseId)) return false;
+    return exists(db().from("channel_hub_send_receipts").select("action_id")
+      .eq("actor_user_id", userId).eq("verse_id", verseId).eq("action_id", key.toLowerCase()).maybeSingle());
+  });
 }

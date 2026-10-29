@@ -134,7 +134,7 @@ The 4 bound server files this set changes are refreshed too: `privilegePolicyGat
 
 ## 3. PS-SAFE-API-011: text screening before delivery (P0; supersedes R-015)
 
-**State: fixed-unverified (source + fixture) for the refuse tier on every person-to-person surface.** The hold tier and the curated term lists are still to come (§3.4).
+**State: OPEN P0, with an accepted partial implementation** (iMac #1168 register correction). The refuse tier is in place before delivery on every person-to-person write path (source + fixture). The term lists, the hold path and the Verse persona bio are still to implement (§3.4). Review fixes: §5.
 
 ### 3.1 What was built
 
@@ -186,7 +186,7 @@ The 4 bound server files this set changes are refreshed too: `privilegePolicyGat
 
 ## 4. PS-SAFE-API-012: TAKE IT DOWN notices (P0; D2-L3)
 
-**State: fixed-unverified (source + fixture + disposable-DB) for intake, the clock, the alert and the portal record.** Copy removal by media hash is still to come (§4.4).
+**State: OPEN P0, with an accepted partial implementation** (iMac #1168): intake, the database clock, the alert and the portal record (source + fixture + disposable-DB). Copy removal by hash and the alert re-send are still to implement (§4.4).
 
 ### 4.1 What was built
 
@@ -240,9 +240,9 @@ The 4 bound server files this set changes are refreshed too: `privilegePolicyGat
 
 | Item | Value |
 |---|---|
-| File | `PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql`, sha256 `d7babf811f4c4d648bf5c508b6031570eeac9b7fc43b485837c3fd5b77d2d39f` |
+| File | `PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql`, sha256 `f3695e9049d7f181a650222775fb2d7e87224ada9e1f01a728861819c577c93c` (only the header changed from `d7babf81…`: the sensitivity label) |
 | Rollback | `…06_takedown_requests.rollback.sql`, sha256 `de4fa0d15dfa9e0a1489174c0fd56e06af695a84dcd11181ce22a6b27eba8b87`. **It refuses while any notice exists** (keep the records; roll back code only). On an empty table it drops the table and the trigger function. |
-| Sensitivity | A new table holding requester personal data (names, contact, locations). It is not one of the sensitive classes: no existing table, RLS or grant changes. The table is new, so the D-066 runtime read applies. |
+| Sensitivity | **SENSITIVE (legal semantics)**, labelled in the header per the iMac's #1168 observation. It defines how a legal notice is kept (no DELETE grant; notice fields frozen at receipt), and it holds requester personal data. Covered by the owner's A3 approval. No existing table, RLS or grant changes. The table is new, so the D-066 runtime read applies. |
 | Prerequisite reads | Read 29 Oct (`evidence/catalog/d2-takedown-prereq.mjs`): the names are free (table absent, function count 0), `service_role` BYPASSRLS, and the comparable `legal_admin_tasks` has RLS on with 0 policies. Re-check the names at the grant. |
 | Runtime verification | After applying: the catalog has the table, its RLS, its trigger and `service_role` SELECT, INSERT and UPDATE with no DELETE. **D-066:** a read through the backend's runtime identity, i.e. `GET /takedown-requests` in the portal (`service_role`), returns an empty list. No test notice is filed in production; the phone and web proof uses the client form only under the owner's word. |
 | Environment | `RORA_TAKEDOWN_ALERT_EMAIL` (optional). Without it the alert uses `RORA_MEDIA_ALERT_EMAIL`, which release 1 sets. Owner fact: `rora-contact@rorasocial.com`. |
@@ -263,3 +263,22 @@ The 4 bound server files this set changes are refreshed too: `privilegePolicyGat
 **Whole suite after this set:** 3033/3040, the same 7 inherited failures. `mainBatch4MainMessageAttachments.test.mjs` evals the production `send-staged` line, so it now injects the real gate; the inventory preloads its routers outside test timeouts.
 
 **First proof run, a real catch:** RLS with no policy blocks a role without BYPASSRLS. That made me read the live role attributes and mirror them, instead of assuming them.
+
+
+## 5. Review fixes for the iMac's #1168 (changes-required on `fa6070fd`)
+
+Exactly the review's findings; the accepted 008, 012 and 011 subsets carry.
+
+| Finding | Fix | Proof |
+|---|---|---|
+| **011-A (P0): forward.** The gate screened `body`, which the forward schema never accepts, and the service copies `source.body`. | The gate is removed from the forward route. `messagingService.forwardMessage` screens the **source** text with the same verdict (`textVerdict`), right after the source is authorized and **before** the destination is resolved (a DM thread may be created there), any attachment is staged or any row is written. | `tests/textScreeningReplay.test.mjs`, the real forward service: a canary source gets 422 with the contract for both a friend and a group destination, and **nothing** is resolved, created, staged or inserted; an ordinary source passes the screen. |
+| **011-A (P0): staged Look Into.** `POST /messages/look-into/operations/:id/send` had no gate. | Gated on `text`, with the Look Into receipt probe, before `commit_staged_verse_dm_v1`. | Inventory row, plus the replay test below. `mainBatch4StagedLookIntoMessage` (20 tests) runs the real line with the real gate. |
+| **011-B (P1): receipt first.** A retry of a committed operation could get 422 or 503. | `screenTextBeforeWrite(…, { existingOperation })`: on reliable routes the gate first asks whether this operation already has a receipt. If so, the handler answers committed, conflict or expired exactly as before; if not, the text is screened; an unreadable receipt store fails closed (503, nothing written). The probes read **existence only**, each keyed exactly as the handler keys its receipt:<br>- `client_operation_receipts` (user, kind, Idempotency-Key): Main send and send-staged, comment creates and edits, Verse card comments, Reader and Showcase discussion creates;<br>- `verse_dm_operation_receipts` (user, route operation id): staged Look Into;<br>- `channel_hub_send_receipts` (actor, **Verse**, action id): Channel Hub. Bound to the Verse, so an action id reused in another Verse is still screened as a new write.<br>Live read-only check (`evidence/catalog/a011-receipt-grants.mjs`): `service_role` can SELECT all three, and the key columns exist. | `tests/textScreeningReplay.test.mjs` runs **11 reliable routes**, each through its **real registered gate and real probe**:<br>- receipt present: the handler is reached;<br>- no receipt: 422;<br>- unreadable store: 503, also for ordinary text.<br>It also checks the exact receipt keys, that a receipt of another user, kind or Verse is not this operation's, and that a malformed id reads nothing. `mainBatch4MainMessageAttachments` (41) runs the real send-staged line with the real gate and probe. |
+| **011-C (P2): term ids.** A term with no `id` was logged as its text. | A missing id becomes `term:<16 hex of sha256(term)>`. | Fixture: a no-id term gets the opaque id, and the refusal log never contains the term. |
+| **012-A (P2): portal clock.** The clock was a snapshot. | `rora-admin-portal/src/lib/takedownClock.js` computes the remaining time from the fixed `dueAt` and the current time. The screen ticks every 30 s, reloads the list every 60 s, and has a Refresh control with the last-loaded time. | `tests/takedownRequests.test.mjs` (11): the clock advances, turns OVERDUE, and is absent once closed. The screen is parse-checked; the dist is rebuilt at the release. |
+| **Register.** | PS-SAFE-API-011 and 012 are back to **open P0**, with the accepted partial implementation and the remaining implementation listed separately (`findings.json` `phase3`). | — |
+| **Migration 06 sensitivity.** | The header and §4.3 now label it SENSITIVE (legal notice retention). The sha256 is now `f3695e90…`. | `takedownRequests.pgproof.mjs` 7/7 on the relabelled file. |
+
+**Whole suite after these fixes:** 3054/3061, the same 7 inherited failures.
+
+**Bindings:** `mainController.js` and `messagingService.js` are refreshed. The server-file mismatches are 0; the 7 client entries are unchanged (they match android's `5a839678`).
