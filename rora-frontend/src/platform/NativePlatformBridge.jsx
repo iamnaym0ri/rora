@@ -1,5 +1,6 @@
 import { createLifecycleRecovery } from "./lifecycleRecovery.js";
 import { syncStoreAgeSignal } from './storeAgeSignals.js';
+import { appVersionPolicy } from './installedBuild.js';
 import { withNextQuery } from '../main/utils/authNext.js';
 import { dispatchProductDestination } from './linkDelivery.js';
 import { createNativeLinkOwner } from './nativeLinkOwner.js';
@@ -218,7 +219,7 @@ export default function NativePlatformBridge() {
 
     const recovery = createLifecycleRecovery({
       boundary: nativeSessionBoundary,
-      refresh: () => current.current.auth.refreshUser({ clearOnError: false }),
+      refresh: () => appVersionPolicy.isRequired() ? null : current.current.auth.refreshUser({ clearOnError: false }),
       reconcilePush: async () => { const result = await syncPush(); rememberPushBinding(); return result; },
       resumeRealtime, suspendRealtime, setMediaActive,
       cancelTransfers: finishDeviceTransfer,
@@ -326,7 +327,7 @@ export default function NativePlatformBridge() {
       // Shown conversation notifications and the iPhone's icon badge follow
       // what was read elsewhere (notification contract v2); signed out after a
       // session end, the phone asks whether its enrollment still holds (r5).
-      if (isActive) {
+      if (isActive && !appVersionPolicy.isRequired()) {
         void syncNotificationState(); void recheckNotificationBinding();
         void syncStoreAgeSignal(() => current.current.auth.refreshUser({ clearOnError: false }));
       }
@@ -336,6 +337,7 @@ export default function NativePlatformBridge() {
     });
     const verseKeyboard = createVerseKeyboardBack(document, window, Capacitor.getPlatform() === 'android');
     void add(App.addListener('backButton', () => {
+      if (appVersionPolicy.isRequired()) { void App.minimizeApp(); return; }
       if (verseKeyboard.dismiss()) return;
       if (dismissFullscreen()) return;
       // One back press closes exactly one layer: the most recently opened

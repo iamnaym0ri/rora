@@ -2,12 +2,13 @@ import { ownsShowcaseOutcome, ownsVerseDesignOutcome } from './platform/verseReq
 import { ownsTakedownOutcome } from './pages/legal/takedownSubmission.js';
 import { textScreeningOutcome } from './platform/textScreeningOutcome.js';
 import { showTextScreeningNotice } from './platform/textScreeningNotice.jsx';
-import { Capacitor } from '@capacitor/core';
 import axios from "axios";
 import toast from 'react-hot-toast';
 import { changesVerseHub, notifyVerseHubChanged } from "./api/verseHubInvalidation.js";
 import { createMediaDeliveryTracker } from './api/mediaDeliveryProgress.js';
-import { CLIENT_HEADER, buildInstalledClientHeader } from './main/contracts/installedClient.js';
+import { CLIENT_HEADER } from './main/contracts/installedClient.js';
+import { appVersionPolicy, installedClientHeader } from './platform/installedBuild.js';
+import { UPDATE_COPY, appApiRequest, versionGateExempt } from './platform/appVersionPolicy.js';
 import {
     classifyServiceError,
 } from "./api/serviceError.js";
@@ -16,16 +17,6 @@ import { serviceNotices } from './api/serviceNoticeStore.js';
 import { readNetworkEvidence } from './platform/networkEvidence.js';
 import { nativeSessionBoundary } from './platform/sessionBoundary.js';
 import { captureServiceReturnFocus } from './platform/serviceNoticeFocus.js';
-
-// Resolved once. A bundled build declares itself; the web build sends nothing,
-// so its requests are byte-identical to before this existed.
-const installedClientHeader = (import.meta.env?.VITE_MOBILE_BUNDLED === '1' || import.meta.env?.VITE_MOBILE_TRIAL === '1')
-  ? buildInstalledClientHeader({
-      platform: import.meta.env?.VITE_MOBILE_PLATFORM || (Capacitor.isNativePlatform() ? Capacitor.getPlatform() : null),
-      appVersion: import.meta.env?.VITE_MOBILE_APP_VERSION,
-      build: import.meta.env?.VITE_MOBILE_APP_BUILD,
-    })
-  : null;
 
 axios.defaults.baseURL = import.meta.env?.VITE_BACKEND_URL;
 axios.defaults.withCredentials = true;
@@ -151,6 +142,16 @@ async function reportServiceFailure(error) {
 axios.interceptors.request.use(async (config) => {
     config.roraStartedAt = Date.now();
     const path = new URL(config.url || '/', config.baseURL || window.location.origin).pathname;
+    // No replay after an authoritative version refusal, including background
+    // controllers. Keep their exact payload/operation identity with the caller.
+    if (appVersionPolicy.isRequired() && appApiRequest(config, axios.defaults.baseURL, window.location.origin)
+      && !versionGateExempt(path, String(config.method || 'get').toLowerCase())) {
+        const err = new axios.AxiosError(UPDATE_COPY, 'ERR_APP_UPDATE_REQUIRED', config, null, {
+            status: 426, data: { ok: false, code: 'update_required', ...appVersionPolicy.getSnapshot().required, message: UPDATE_COPY },
+        });
+        err.roraAppUpdate = true;
+        throw err;
+    }
     // This ancillary Verse log is never the user's operation. Its failure
     // must not cover a successful command/editor with the connection dialog.
     // Restrict opt-out to that exact endpoint; foreground and Main requests
@@ -224,6 +225,13 @@ axios.interceptors.response.use(
         const status = Number(err?.response?.status || 0);
         const code = String(err?.response?.data?.code || "").trim().toLowerCase();
         const originalConfig = err?.config;
+
+        if (err.roraAppUpdate || (appApiRequest(originalConfig, axios.defaults.baseURL, window.location.origin) && appVersionPolicy.receive(err))) {
+            err.roraAppUpdate = true;
+            err.message = UPDATE_COPY;
+            // Neither auth recovery, connection Retry nor CSRF replay owns 426.
+            return Promise.reject(err);
+        }
 
         if (
             status === 403

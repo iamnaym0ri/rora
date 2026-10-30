@@ -218,6 +218,9 @@ export default function AuthProvider({ children }) {
             if (authed) break;
           } catch (error) {
             if (cancelled || !nativeSessionBoundary.current(initialGeneration)) return;
+            // The app update host owns this reply, above Auth. It says nothing
+            // about the session and must not trigger OAuth retries or logout.
+            if (error?.roraAppUpdate) return;
             lastFailure = error;
             if (shouldRetryOAuthSession && import.meta.env.DEV) {
               console.warn("[oauth-session-retry] /me attempt failed", {
@@ -328,6 +331,7 @@ export default function AuthProvider({ children }) {
         signal => axios.get("/rora/main/me", { withCredentials: true, signal }),
         res => { setAuthedUser(res.data.user, source); return res.data.user; },
         err => {
+            if (err?.roraAppUpdate) return null;
             if (shouldInvalidateAuthedSession(err)) { setAuthedUser(null, source, { reason: sessionLossReason(err) }); return null; }
             const status = classifyAuthFailure(err).status;
             if (status === ACCOUNT_STATUS.BACKEND_UNAVAILABLE) {
@@ -368,6 +372,7 @@ export default function AuthProvider({ children }) {
             return normalized;
         } catch (err) {
             if (!current()) return null;
+            if (err?.roraAppUpdate) return null;
             if (shouldInvalidateAuthedSession(err)) {
                 setAuthedUser(null, "session", { reason: sessionLossReason(err) });
                 return null;

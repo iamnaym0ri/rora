@@ -1,0 +1,48 @@
+{
+  "contract": "PS-OPS-API-057 minimum supported app version (owner C4: the minimum per platform = the final release's version; the server answers a stable update_required, both apps show the update screen, android PS-STORE-ANDROID-409). Server: phase3-round2.md section 17.4.",
+  "version": "app-version-2026-10-29.2",
+  "status": "IMPLEMENTED on source (server-work; phase3-round2.md section 21): roraArch/contracts/appVersion.js gate mounted in server.js right after installedClientMiddleware; probe GET /rora/main/app/version-policy. The shipped policy has no floor (both minimumVersion null) until the final release sets them.",
+  "header": {
+    "name": "X-Rora-Client (EXISTING; backend-logic/roraArch/contracts/installedClient.js, parsed on every request by installedClientMiddleware into req.installedClient)",
+    "value": "platform=<ios|android>; app=<major>.<minor>.<patch>+<build>; contract=1; caps=... (the shared client's buildInstalledClientHeader, axios.jsx: bundled builds only, from VITE_MOBILE_PLATFORM / VITE_MOBILE_APP_VERSION / VITE_MOBILE_APP_BUILD)",
+    "sender": "already sent by every bundled (store or trial) build; the web app sends nothing. Release builds must set VITE_MOBILE_APP_VERSION to the store version (and VITE_MOBILE_APP_BUILD to the build number).",
+    "note": "No new header. A request without it is the web app and is never gated. The capability rule of that file is unchanged: the version decides compatibility only, never authorization."
+  },
+  "policy": {
+    "source": "backend-logic/roraArch/contracts/appVersionPolicy.json (reviewed source, no environment variable): { ios: { minimumVersion, storeUrl }, android: { minimumVersion, storeUrl } }. minimumVersion null = no floor. The final release sets both to its version; storeUrl stays null until the store records exist (Round 3).",
+    "compare": "numeric major, then minor, then patch (installedClient appVersion); the build (+suffix) is compared only when the minimum names one (minimumVersion \"1.2.0+40\"); a client build that is not a number then counts as below."
+  },
+  "gate": {
+    "where": "every /rora/main and /verses API request whose X-Rora-Client declares platform ios or android, before authentication",
+    "exempt": [
+      "GET /rora/main/app/version-policy",
+      "GET /health",
+      "GET /rora/main/legal/catalog",
+      "POST /rora/main/logout"
+    ],
+    "below": {
+      "status": 426,
+      "body": {
+        "ok": false,
+        "code": "update_required",
+        "platform": "ios | android",
+        "minimumVersion": "1.0.0",
+        "storeUrl": "string | null",
+        "message": "Update Rora to keep using it."
+      }
+    },
+    "malformed": "a declared ios or android client whose app= is missing or unparseable (appVersion null) counts as below the minimum once a minimum is set (fail closed); a declaration without a known platform is treated like the web.",
+    "retry": "never retry a 426; show the update screen. Nothing was processed."
+  },
+  "probe": {
+    "request": "GET /rora/main/app/version-policy?platform=ios|android (public; Cache-Control private, max-age=300; Vary: X-Rora-Client). Without ?platform the declared header platform is used; neither: 400 invalid_platform.",
+    "response": {
+      "ok": true,
+      "platform": "ios",
+      "minimumVersion": "string | null",
+      "storeUrl": "string | null",
+      "updateRequired": "boolean, from the request's X-Rora-Client when present"
+    },
+    "client": "check at launch and on resume; show the update screen when updateRequired is true. The 426 on any request is the authoritative signal."
+  }
+}

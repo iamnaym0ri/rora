@@ -1,0 +1,23 @@
+✔ the keys Reader, Showcase and Channel Hub Verses are stored with are supported by the app (2.7814ms)
+✔ creation-retired recipes stay unsupported in the app (0.2287ms)
+✔ the header this build sends is read by the server's own parser to the same verdicts (1.0696ms)
+✔ the web build declares nothing and supports everything (0.1993ms)
+✔ a bundled build supports exactly the families it shipped, by family or exact key (0.1932ms)
+✔ a Verse with no recipe key (predefined, legacy) is always supported (0.1322ms)
+✔ a server verdict wins over the build's own reading, and never widens mutations (0.1637ms)
+✔ only exact full-app refusal and current native platform trigger the gate (1.7785ms)
+✔ store links are constrained to the platform store, without credentials or active schemes (1.4434ms)
+✔ web never probes or applies a native update (0.5234ms)
+✔ failed or malformed probes do not manufacture a requirement (1.0459ms)
+✔ coalesces probes; late allowed/older-required response cannot lift or downgrade a 426 (3.2446ms)
+✔ a required probe can refresh a missing store link without any action replay (1.1073ms)
+✔ local refusal exemptions match the server and are method-specific (0.5853ms)
+✔ an unrelated HTTP caller cannot activate or receive the API compatibility gate (0.6964ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.7849

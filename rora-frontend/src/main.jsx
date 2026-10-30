@@ -45,6 +45,7 @@ import AppNoticeHost from './platform/AppNoticeHost.jsx';
 import NativeAccountScope from './platform/NativeAccountScope.jsx';
 import { isNativeTrial } from './platform/native.js';
 import RecoveryStorageGate from './platform/RecoveryStorageGate.jsx';
+import AppUpdateGate from './platform/AppUpdateGate.jsx';
 
 const removeMediaFallback = installMediaFallback({ document, backendUrl: import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_BASE_URL });
 if (import.meta.hot) import.meta.hot.dispose(removeMediaFallback);
@@ -72,6 +73,7 @@ createRoot(document.getElementById('root')).render(
     </main>
   :
   <StrictMode>
+    <AppUpdateGate />
     <RecoveryStorageGate>
     <BrowserRouter>
        <AuthProvider>

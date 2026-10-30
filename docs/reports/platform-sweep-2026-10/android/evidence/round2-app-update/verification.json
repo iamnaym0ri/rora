@@ -1,0 +1,85 @@
+{
+  "at": "2026-10-30T00:29:43.122Z",
+  "execution": "android-mvu81q08-cj919.a1",
+  "base": "d43b904f8ce7149fb5b0860b2c37629d41ebfd13",
+  "server": "454708c580a11997e367e5252ae15768ba9b5dcd",
+  "inputArtifactsVerified": 4,
+  "contractSha256": "4d8907cc8f3f90531da35535379f384bb21edca2b13f1e79dcde828cb5846a63",
+  "ids": [
+    "PS-COMPAT-ANDROID-409",
+    "R-022"
+  ],
+  "proposedStatus": "fixed-unverified",
+  "nodeTests": {
+    "passed": 15,
+    "failed": 0
+  },
+  "browser": {
+    "checks": 38,
+    "external": 0,
+    "unexpectedNetwork": 0,
+    "surface": "actual AppUpdateGate/AuthProvider/Axios; synthetic account 999; Chromium only"
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "sourceHashes": {
+    "rora-frontend/src/Auth.jsx": "6e8b5e24b83b34c043ed856c4346a37e8e57f0d9c4d2490a8c204d9e281b503f",
+    "rora-frontend/src/axios.jsx": "312fc983464e1ccb23195055d0e886092b6c2f444e448e66f8f3a364d3b369df",
+    "rora-frontend/src/main.jsx": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3",
+    "rora-frontend/src/platform/NativePlatformBridge.jsx": "349160bf028976ae64816d67cbbafb3fdf6431b3c90fdaeed2b8b1ef50444598",
+    "rora-frontend/src/platform/appVersionPolicy.js": "0f7f764ae8143a9380fdb9aad012d44874699470449d727123011ed66b4f4444",
+    "rora-frontend/src/platform/installedBuild.js": "8ef884dbcc69bceab3a47f55b3340990269ce7fac6d071edb5f8b3f49c12c151",
+    "rora-frontend/src/platform/AppUpdateGate.jsx": "20309ed0f7e7e06ccfefd0f8ccc428bd936f9bfd8a24a065ab535677c18b8fa4",
+    "rora-frontend/src/platform/appUpdate.css": "91de1a6516e5057bfce9582a4d119621ca94c4af9a871c9a9529c851a629b7ca",
+    "rora-frontend/tests/appVersionPolicy.test.mjs": "17cb1a0694cdbb944d585d8abca4ff147d9a74a33bb78e367831b47fed4c9438",
+    "rora-frontend/tests/fixtures/platform-sweep-update.jsx": "8f657a79d489a8e4ae4d03813545f75da1dd4c8a8b85b0a1f09c1dfe15011d17",
+    "rora-frontend/tests/fixtures/platform-sweep-update.html": "6a831b6357a9e159754265024ba9587096743991c21294a7ba3dcea443533231",
+    "rora-frontend/tests/fixtures/platform-sweep-update.browser.mjs": "66125f898eecdab52c258ac7d4b68d635fd2110aa7aec8bba33b3e5b7ebb6c01"
+  },
+  "screenshots": {
+    "update-android-412.png": "f1e45adc7ca2578ca84642e5276febf894214ab7a8b10dd30b18d77828454bc5",
+    "update-large-text.png": "53914c0745fc6cde9df744b5a8bf34ec326fa0db50884bdd432d4f267fc6b64f",
+    "update-missing-store.png": "f8965cf3f14c7522881592ed68b49a2118a24b801240b9c3d8ced70462e35837",
+    "update-cold.png": "dbc9655d6a182c6f4e2cc1a5815039faabfa924cb4499e9e5c7e7118dff0d578"
+  },
+  "guards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "disabled": true
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "disabled": true
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "disabled": true
+    }
+  ],
+  "activationAllowed": false,
+  "socialLedgerUnchanged": true,
+  "localBindingMismatches": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/settings/SettingsPage.jsx",
+    "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "rora-frontend/src/pages/Contact.jsx",
+    "rora-frontend/src/pages/Login.jsx",
+    "rora-frontend/src/pages/Register.jsx",
+    "rora-frontend/src/pages/RegisterComplete.jsx",
+    "rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+    "rora-frontend/src/pages/auth/BirthdayFields.jsx",
+    "rora-frontend/src/pages/auth/signup-layout.css"
+  ],
+  "bindingRefreshAgainstLatestServer": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/main.jsx"
+  ],
+  "ordinaryBuild": "not attempted; source bindings require server refresh",
+  "phone": "untouched; installed/physical proof pending",
+  "verdict": "Source and synthetic browser fixture evidence only; no native/installed/live/independent review or owner acceptance"
+}

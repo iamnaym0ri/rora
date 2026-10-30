@@ -182,7 +182,7 @@
     "id": "PS-COMPAT-ANDROID-409",
     "workstream": "A",
     "surface": "android",
-    "title": "Recipe compatibility is implemented but minimum-version update enforcement remains absent",
+    "title": "Full-app minimum-version update gate implemented; installed release proof pending",
     "criterion": "OWASP MASVS v2.1.0 MASVS-CODE-2; PLATFORM-SWEEP r1 legacy R-022 closure",
     "severity": "P2",
     "evidence": [
@@ -190,14 +190,15 @@
       "backend-logic/roraArch/contracts/installedClient.js:96,120,148 parses appVersion but recipeCompatibility decides by capabilities only. Exact blob ea132ceda38d2578f9673becad2b640848047e5e equals fetched server31fbf8c41362a87ef545b81643f10788c0821d5a; Android did not edit backend",
       "evidence/social/installed-client-tests.txt:7/7 existing contract tests pass. evidence/social/version-boundary.json:versions0.0.1 and1.0.0 both allow known Reader; both refuse unknown recipe. Pure local source contracts, zero network",
       "Bounded source search for client-policy/minVersion/minimumVersion in frontend src and backend roraArch found no matches. Current response interceptor has no minimum-build update state. This source finding is not a production enforcement probe",
-      "R-022 requires a below-minimum app to show an update screen. Its former claim that no header exists is obsolete; its minimum-version closure is still unmet. https://mas.owasp.org/MASVS/controls/MASVS-CODE-2/ checked2026-10-29"
+      "R-022 requires a below-minimum app to show an update screen. Its former claim that no header exists is obsolete; its minimum-version closure is still unmet. https://mas.owasp.org/MASVS/controls/MASVS-CODE-2/ checked2026-10-29",
+      "Round2 source on base d43b904f8: AppUpdateGate, appVersionPolicy, installedBuild and Axios/Auth/Back integration against server454708c5 app-version-2026-10-29.2. evidence/round2-app-update/verification.json:15 Node tests,38 actual-component browser assertions,0 external/real API requests,focused lint clean. No ordinary build or physical proof; three bindings still need server refresh."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-022"
     ],
-    "proposed_fix": "After owner triage, agree the minimum supported installed version/contract policy with server, implement the corresponding client update state and store handoff, and prove below-minimum/refused versus supported behavior on isolated clients. Preserve server authorization and drafts; never revoke owner sessions for this test. No current exploit or broken deployed contract demonstrated.",
-    "owner_decision_needed": true
+    "proposed_fix": "Source implementation complete under owner C4. Close R-022 only after server bindings/source incorporation, independent contract/iPhone review, ordinary A16/iPhone mock-signal proof and the final combined release with actual minimum/store version/build/URLs. No live floor change for testing.",
+    "owner_decision_needed": false
   },
   {
     "id": "PS-STORE-ANDROID-410",
