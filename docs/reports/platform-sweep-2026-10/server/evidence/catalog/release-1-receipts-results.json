@@ -1,0 +1,144 @@
+{
+ "startedAt": "2026-10-30T00:19:08.198Z",
+ "readOnly": "on",
+ "result": {
+  "message339": {
+   "label": "message 339: exists, sender/thread match, deletion markers",
+   "rowCount": 0,
+   "rows": []
+  },
+  "stage733": {
+   "label": "upload 733c1dce: its media_upload_stages row (status only)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "status": "published",
+     "expired": false,
+     "has_object": true
+    }
+   ]
+  },
+  "object733": {
+   "label": "upload 733c1dce: its owned media object (state enums only)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "has_deleted_at": true
+    }
+   ]
+  },
+  "storage733": {
+   "label": "upload 733c1dce: storage objects under its staged folder (count)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "n": 0
+    }
+   ]
+  },
+  "stage5d6": {
+   "label": "cancelled 5d6d1532: media_upload_stages rows (count)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "n": 0
+    }
+   ]
+  },
+  "storage5d6": {
+   "label": "cancelled 5d6d1532: storage objects under its staged folder, any bucket (count)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "n": 0
+    }
+   ]
+  },
+  "receipt5d6": {
+   "label": "cancelled 5d6d1532: client operation receipts (count)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "n": 0
+    }
+   ]
+  },
+  "tombstone5d6": {
+   "label": "cancelled 5d6d1532: client operation tombstones (count)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "n": 1
+    }
+   ]
+  },
+  "kcPending": {
+   "label": "child_safety_known_content_pending rows (count)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "n": 0
+    }
+   ]
+  },
+  "kcEvidence": {
+   "label": "child_safety_known_content_evidence rows (count)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "n": 0
+    }
+   ]
+  },
+  "kcAlerts": {
+   "label": "child_safety_known_content_alerts rows (count)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "n": 0
+    }
+   ]
+  },
+  "kcBucket": {
+   "label": "child-safety-evidence bucket objects, pending prefix and all (counts)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "pending": 0,
+     "total": 0
+    }
+   ]
+  },
+  "post3488": {
+   "label": "post 3488: exists, owner match, deletion markers",
+   "rowCount": 0,
+   "rows": []
+  },
+  "media8b2": {
+   "label": "media 8b2ec316: owned media object (state enums only)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "owner_is_28": true,
+     "has_deleted_at": true
+    }
+   ]
+  },
+  "storage8b2": {
+   "label": "media 8b2ec316: its storage object still present (count)",
+   "rowCount": 1,
+   "rows": [
+    {
+     "n": 0
+    }
+   ]
+  },
+  "ownedCols": {
+   "label": "owned_media_objects state columns present",
+   "rows": [
+    "created_at",
+    "deleted_at"
+   ]
+  }
+ }
+}

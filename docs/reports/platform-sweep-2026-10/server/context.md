@@ -5,18 +5,17 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvu7x1qu-co3cd`). Published **server-work** (this commit; `phase3-round2.md` §21):
-  - 057, the minimum app version: gate plus probe, policy file with no floor;
-  - android's `d43b904f` binding request applied.
+- **Current task:** `server-verify-release` (exec `server-mvu7x7g6-smxot`). **Release 1 is release-verified** (`release-receipt-1.md`; this commit):
+  - both receipts bound to R;
+  - `724afc3a` serves R; `prod-pin` = R;
+  - `knownContent` ready, 2 scans, successRate 1, holds 0;
+  - the test content is gone, and `5d6d1532` left no temporary storage (tombstone only);
+  - verified: 001, 003, 005, 006, 043, 044; 709-714 proposed verified.
   - **Pending:**
     - the iMac's delta review of server-source `35a36bb9` (#1240);
-    - server-work #1242, #1246 and this one join the next server-source;
-    - release 1: both phones installed and verified (android #1243, iOS #1247), so `server-verify-release` is owed when the relay dispatches it.
-  - **Next:**
-    - 904: contract shape first; needs an owner decision on parent verification, plus a migration;
-    - then grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 and 036;
-    - the 011 lists/hold path.
-  - **Earlier:** #1246 `1b9ad148` (§20), #1242 `c68a7c29` (§19), #1240 `35a36bb9` (§18). Release 1 R `662e3cf2` deploy-verified (`4b36f01d`).
+    - server-work #1242, #1246 and #1251 join the next server-source.
+  - **Next (server-fix-continue):** 904 contract shape (owner decision on parent verification), then grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 and 036; the 011 lists and hold path.
+  - **Earlier:** #1251 `454708c5` (§21), #1246 `1b9ad148` (§20), #1242 `c68a7c29` (§19).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -133,6 +132,11 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **Release 1 verification (30 Oct):** done.
+  - Script: `evidence/catalog/release-1-receipts.mjs` (re-runnable, read-only).
+  - Message unsend and post deletion remove the rows; owned media gets `deleted_at` and its storage object is removed; a published stage row remains as history.
+  - A cancelled reliable operation leaves a `client_operation_tombstones` row (anti-replay), not storage.
 
 - **§21 (29 Oct):** done.
   - Tests: `appVersionGate` 8/8. Whole suite 3229, the same 7 inherited failures.

@@ -13,10 +13,11 @@
       "chunk 2: existing-media quarantine, portal clock, heartbeat components (migration 03), restricted code child_safety_match; pgproof 20/20, vitest 29/29, whole suite 2954/2961 with the 7 inherited failures only",
       "review round 1 (iMac #1080 on 9f0b33fa: PS-SAFE-API-709..713 in the iMac register) addressed: L1 now runs on the original bytes before any decode on all three paths; durable match record + status-first writes + essential recovery job; alert outbox, alert route required for readiness; audited export returns the reporting metadata; DB hold trigger on rora (child-safety-l1.md §12). tests: childSafetyL1Review 12/12, L1+upload vitest 74/74, pgproof 24/24, whole suite 2966/2973 (same 7 inherited)",
       "owner decision #1087 (no Railway volume): migration 04 database evidence fallback (restricted write-once table, ciphertext digest-tied to the seal, counts toward the legal hold, cleared only after a read-back digest-checked store); spool only as last resort (child-safety-l1.md §13). pgproof 27/27, L1+upload vitest 76/76, whole suite 2968/2975 (same 7 inherited)",
-      "iMac review #1097 on 8a34c002 (PS-SAFE-API-714, iMac register): NULL-safe seal gates - one strict never-NULL envelope validator in 01 used by the evidence CHECK, record, mark (NULL/malformed digest refused, also when already marked), 04's CHECKs (metadata-only vs sealed) and delete guard (IS NOT TRUE); pgproof 28/28 on postgres:17 incl. 11 refused hold shapes; negative control fails on the 8a34c002 SQL (child-safety-l1.md §14)"
+      "iMac review #1097 on 8a34c002 (PS-SAFE-API-714, iMac register): NULL-safe seal gates - one strict never-NULL envelope validator in 01 used by the evidence CHECK, record, mark (NULL/malformed digest refused, also when already marked), 04's CHECKs (metadata-only vs sealed) and delete guard (IS NOT TRUE); pgproof 28/28 on postgres:17 incl. 11 refused hold shapes; negative control fails on the 8a34c002 SQL (child-safety-l1.md §14)",
+      "live + installed @ R 662e3cf2 (release-receipt-1.md): deployment 724afc3a serves R; /health knownContent ready, arachnid_shield enabled, 2 real benign scans (Android DM attachment #1243, iPhone post #1247) successRate 1, holds 0, no error; both uploads published then removed. Match path proven on fixtures/disposable DB only (absolute testing rule)"
     ],
     "proof": "source + fixture + disposable-DB (not live)",
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "Release CHILD-SAFETY-L1 after the iMac review, with the Shield variables, the evidence key and DNS TXT set first (child-safety-l1.md §7)",
     "owner_decision_needed": true
@@ -62,10 +63,11 @@
     "evidence": [
       "live catalog read-only 28 Oct: evidence/catalog/l1-catalog-results.json (grants: moderation_events anon/authenticated/service_role full DML+TRUNCATE; privilege_audit_log and verse_moderation_actions service_role full DML+TRUNCATE)",
       "guard pre-check: evidence/catalog/l1-modhist-guard-results.json (no API-executable invoker function mutates history)",
-      "fix: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history_append_only.sql; proof tests/childSafetyL1Evidence.pgproof.mjs checks 15-17"
+      "fix: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history_append_only.sql; proof tests/childSafetyL1Evidence.pgproof.mjs checks 15-17",
+      "live catalog @ R 662e3cf2 (release-1-deploy-verification.md): migration 02 applied and verified by the owner-granted session; catalog 36/36, D-066 as service_role"
     ],
     "proof": "live catalog (read-only) + disposable-DB",
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [
       "SR-MODHIST-GRANT-01"
     ],
@@ -98,10 +100,11 @@
     "evidence": [
       "moderationArch/moderation/readFilter.js reads per-subject state only; no account-level child-safety hold read (server/platform-sweep chunk 1)",
       "chunk 2: the L1 suspension (removed, no suspended_until, codes csam_match + child_safety_match) is a ban in force for the LIVE ban layer: account_content_hidden_v1 is called by lifecycle_hidden_existing_subjects (9), media_account_unavailable_v1, media_verse_is_available_v1 (evidence/catalog/l1-quarantine-live-results.json)",
-      "tests/childSafetyL1Evidence.pgproof.mjs check 'existing content is quarantined' (live predicates loaded verbatim); lift is restricted to a safety operator (tests/childSafetyL1Chunk2.test.mjs)"
+      "tests/childSafetyL1Evidence.pgproof.mjs check 'existing content is quarantined' (live predicates loaded verbatim); lift is restricted to a safety operator (tests/childSafetyL1Chunk2.test.mjs)",
+      "live @ R 662e3cf2: the quarantine/hold functions exist and answer as service_role (D-066: account_child_safety_hold_v1); behaviour on a match proven on fixtures/disposable DB only (a live match is forbidden)"
     ],
     "proof": "live catalog (read-only) + disposable-DB",
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "Done on the branch by reusing the live ban layer; ships with the L1 release",
     "owner_decision_needed": false
@@ -116,10 +119,11 @@
     "evidence": [
       "record_known_content_match_v1 opens upload_admission cases (child-safety-l1.md §4); rora-admin-portal has no timer for them",
       "chunk 2: childSafetyCaseService.withCaseClock (reportPending, reportPendingSince, subjectKind) and GET /safety/cases?reportPending=true (oldest first)",
-      "rora-admin-portal/src/lib/caseClock.js, src/screens/SafetyScreen.jsx (ticking clock, queue filter, blocked-upload view with no media); tests/childSafetyL1Chunk2.test.mjs"
+      "rora-admin-portal/src/lib/caseClock.js, src/screens/SafetyScreen.jsx (ticking clock, queue filter, blocked-upload view with no media); tests/childSafetyL1Chunk2.test.mjs",
+      "installed @ R 662e3cf2: the rebuilt priv-portal-dist is part of R and deployedSha = R; no case exists, so no rendered case view (behaviour by tests; a live case needs a match, forbidden)"
     ],
     "proof": "source + fixture",
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "Rebuild backend-logic/priv-portal-dist at assembly (check_go denied the build in server-fix-continue); ships with the L1 release",
     "owner_decision_needed": false
@@ -297,7 +301,8 @@
     "evidence": [
       "live counts: child_safety_cases 2 (closed_no_escalation), preservations 0, safety_media_holds 0 (evidence/catalog/a-grants-rls-results.json)",
       "scripts/sql/TRACK_B_2026-09-23_child_safety_cases.sql; MAIN_B5_2026-10-18_child_safety_preservation.sql; record_child_safety_report_v1",
-      "CHILD-SAFETY-L1 migration 01 + cleanup hold gate (server/platform-sweep, not released)"
+      "CHILD-SAFETY-L1 migration 01 + cleanup hold gate (server/platform-sweep, not released)",
+      "release 1 @ R 662e3cf2 is live (pipeline-L1 match handling, report_pending case, 1-year hold); the L4 duty still needs the owner's NCMEC ESP registration (O-1) and the portal flow: stays open"
     ],
     "proof": "live (counts) + source",
     "status": "open",
@@ -847,10 +852,11 @@
     "severity": "P3",
     "evidence": [
       "mediaArch/knownContent/matchHandling.js (code: error?.code || error?.name) on server/platform-sweep 9f0b33fa; shared/logPrivacy.js code filter",
-      "review round 1: every matchHandling/recovery log uses `failure` with a fixed allowlisted word; no `code` key, no provider error text (child-safety-l1.md §12.7)"
+      "review round 1: every matchHandling/recovery log uses `failure` with a fixed allowlisted word; no `code` key, no provider error text (child-safety-l1.md §12.7)",
+      "installed @ R 662e3cf2 (deployedSha = R); deployment 724afc3a logs: no http_401 or matcher_error lines"
     ],
     "proof": "source + local run",
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "Rename the field (e.g. failure) in the next L1 revision; evidence id and case reference already survive",
     "owner_decision_needed": false
@@ -865,10 +871,11 @@
     "evidence": [
       "node scripts/checkLegalRelease.mjs on server/platform-sweep (9f0b33fa code): source_mismatch for privilegeRouter.js, accountCleanupService.js, server.js, operatorMediaUpload.js, stagedMediaUpload.js, attachmentService.js, messageUploadTransport.js, contracts.js",
       "shared/legal/releaseGuard.mjs: only activateLegalCatalog, riskPolicyRelease, applyLegalMigration and checkLegalRelease verify sources",
-      "review round 1: refreshed exactly the 10 bound files L1 changed (the 8 above + shared/uploadBytes.js, roraArch/services/accountLifecycleScheduler.js) in shared/legal/release.json; activationAllowed false; checkLegalRelease shows only the 4 inherited issues"
+      "review round 1: refreshed exactly the 10 bound files L1 changed (the 8 above + shared/uploadBytes.js, roraArch/services/accountLifecycleScheduler.js) in shared/legal/release.json; activationAllowed false; checkLegalRelease shows only the 4 inherited issues",
+      "R 662e3cf2 carries the refreshed L1 bindings (checkLegalRelease at assembly: only the 4 inherited issues); activationAllowed=false"
     ],
     "proof": "source + local run",
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "Refresh those 8 sha256 bindings in shared/legal/release.json in the next L1 revision (activationAllowed stays false)",
     "owner_decision_needed": false
