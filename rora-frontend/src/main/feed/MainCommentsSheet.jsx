@@ -14,6 +14,7 @@ import ReplyContinuation from '../../components/discussion/ReplyContinuation.jsx
 import { nativeReplyCursor } from './nativeReplyPage.js';
 import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import CommentDelivery from '../../components/discussion/CommentDelivery.jsx';
+import HeldComments from '../../components/discussion/HeldComments.jsx';
 import useCommentScrollAnchor from '../../components/discussion/useCommentScrollAnchor.js';
 import { useUserModeration } from '../moderation/userModerationContext.js';
 import { commentReportSubject } from '../moderation/reportSubmission.js';
@@ -150,11 +151,12 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
     {loading && !rows.length && !pendingRow ? <div className="main-comments-loading" role="status"><Loader2 className="main-action-spin" aria-hidden="true" /><span className="rora-sr-only">{resource.recipeKey === 'reader' ? 'Loading discussion' : 'Loading comments'}</span></div> : null}
     {error ? <div className={`main-comments-error${!rows.length && !pendingRow ? ' is-empty' : ''}`} role="alert"><p>{error}</p>{!readRetryBlocked ? <button type="button" disabled={loading} onClick={() => load(failedPage.current)}>Try again</button> : null}</div> : null}
     {mutationError ? <p role="alert">{mutationError}</p> : null}
-    {loaded && !loading && !error && !rows.length && !pendingRow ? <div className="main-comments-empty"><p>{resource.readLimitNotice ? 'No comments available in this view.' : resource.recipeKey === 'reader' ? 'No discussion yet.' : 'No comments yet.'}</p></div> : null}
+    {loaded && !loading && !error && !rows.length && !pendingRow && !model.heldText?.items.length ? <div className="main-comments-empty"><p>{resource.readLimitNotice ? 'No comments available in this view.' : resource.recipeKey === 'reader' ? 'No discussion yet.' : 'No comments yet.'}</p></div> : null}
     <div ref={list} className={`main-comments-threads ${resource.recipeKey === 'reader' ? 'rd-threads' : resource.recipeKey === 'showcase_wall' ? 'sw-threads' : ''}`}>
       {threads.map(thread => renderThread(thread))}
       {unavailableParentRows.length ? <div className="main-comments-unavailable-parent"><small>Replies whose original message is unavailable in this view</small>{unavailableParentRows.map(row => <div key={row._key || row.id}>{renderRow(row)}</div>)}</div> : null}
     </div>
+    <HeldComments model={model.heldText} />
     {orphanPending ? <div className="main-comments-pending-reply"><small>Saved reply</small>{renderRow(orphanPending)}</div> : null}
     {cursor ? <button type="button" disabled={loading} onClick={() => load(cursor)}>{loading ? <><Loader2 size={16} className="main-action-spin" aria-hidden="true" /><span className="rora-sr-only">Loading earlier entries</span></> : resource.recipeKey === 'reader' ? 'Load earlier discussion' : 'Load earlier comments'}</button> : null}
     {draftState.notice ? <p role="status">{draftState.notice}</p> : null}

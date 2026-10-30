@@ -1,0 +1,95 @@
+{
+  "base": "ec57baee858e54716a8f3036e63999edaaa4d91d",
+  "contract": {
+    "source": "35a36bb9b3fb7e21618c02456b04a4e56d2aa4c5",
+    "version": "held-text-2026-10-29.1",
+    "sha256": "eee51de153406c45babb49f326c671c157f73dc58dc5c2d2c170d770fe34fc93"
+  },
+  "id": "PS-SAFE-API-011",
+  "status": "open; shared comment client facet source-implemented; other clients, server, reviews and installed proof remain",
+  "sourceHashes": {
+    "rora-frontend/src/platform/heldText.js": "ca56ef5c3c550e0733825f19a03562c2db153927134893dec379078d18c59740",
+    "rora-frontend/src/platform/useHeldText.js": "1158649fcf79cb50ffd32308aff637fae1319e5280271e1e316a66eab0485959",
+    "rora-frontend/src/components/discussion/HeldComments.jsx": "8d1b229ba1e642520b7311e8ce7ad41a5d724022e7fcfc723a550142ed87cc5b",
+    "rora-frontend/src/components/discussion/heldComments.css": "64ca6931f0794d725231d185c8afee59896b5302892adea0725916ece8a8a66b",
+    "rora-frontend/src/components/discussion/useCommentController.js": "590963faef6d83c2bb0d7e6b53d4054de50b9de10ec13df37f1b2a02a0862465",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "4ed64aba790a329419c3d5bf02e27cee281053f160ff981daeec556c83226c0f",
+    "rora-frontend/src/main/feed/commentDelivery.js": "60ef2333d4c3358221d76d473204f6789c3dc746bec8d8aec01936db101e52d6",
+    "rora-frontend/src/main/feed/commentDelivery.test.mjs": "409e2fee2be91a02b4cf63a18f573ed584407d66daa22c61aa90d2605b4b710a",
+    "rora-frontend/src/platform/heldText.test.mjs": "5c22895ddd3cecfb547be8cdc6784627facc0113c6445c36345ac845c78b986a",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.html": "58b8e4c74953c171c87157d5dd452d18fb1c0bad58a936bd0a780f024228d465",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.jsx": "6ef720c58d139965f5624aeec166669ff872b5910702608c800bf37b458d7278",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.vite.mjs": "50197eea9e7569b88fc249882c4eb8443f469ad38c65439d487aadae333869cc",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.browser.mjs": "25e1eccec8c140e1ef1bc3cd0e5fea16221ebab9ac7f31a74a1fe9b848b5b93a"
+  },
+  "node": {
+    "passed": 21,
+    "failed": 0
+  },
+  "browser": {
+    "checks": 116,
+    "external": 0,
+    "realApi": 0,
+    "surfaces": [
+      "main",
+      "profile",
+      "card",
+      "reader",
+      "showcase_wall"
+    ]
+  },
+  "lint": {
+    "files": 10,
+    "errors": 0,
+    "warnings": 0
+  },
+  "screenshot": {
+    "path": "held-comments.png",
+    "sha256": "bef64b30fa83120e70c5056b095f33f72e7bfab6ca7dbd93a8e7924ba099b2ab"
+  },
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "guardFailure": {
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/Auth.jsx",
+      "source_mismatch:rora-frontend/src/axios.jsx",
+      "source_mismatch:rora-frontend/src/main.jsx",
+      "source_mismatch:rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "source_mismatch:rora-frontend/src/pages/Login.jsx",
+      "source_mismatch:rora-frontend/src/pages/Register.jsx",
+      "source_mismatch:rora-frontend/src/pages/RegisterComplete.jsx",
+      "source_mismatch:rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+      "source_mismatch:rora-frontend/src/pages/auth/signup-layout.css"
+    ]
+  },
+  "bindingRequest": "unchanged from #1267; nine local mismatches, no new bound file changed",
+  "protectedTerritory": "unchanged from base; no merge, migration or production operation",
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "socialLedgerUnchanged": true,
+  "findingsUnchanged": true,
+  "phone": "untouched; no fresh preservation claim",
+  "limits": [
+    "fixtures only, Chromium",
+    "native unkeyed edit lost-response correlation remains unresolved; no resend introduced",
+    "DM/chat/bio and other comment controllers remain",
+    "guarded ordinary build/install and independent review remain"
+  ]
+}

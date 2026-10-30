@@ -7,6 +7,8 @@ import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { submissionHandle, useReliableAction } from '../../platform/useReliableAction.js';
 import useUnreceiptedCommentAction from './useUnreceiptedCommentAction.js';
 import useBackgroundRefresh from './useBackgroundRefresh.js';
+import useHeldText from '../../platform/useHeldText.js';
+import { commentHeldTarget, heldTextReceipt } from '../../platform/heldText.js';
 import { readCommentWindow } from './readCommentWindow.js';
 import { commentDeliveryState } from '../../main/feed/commentDelivery.js';
 import { commentReadFailure } from '../../main/feed/commentReadFailure.js';
@@ -254,11 +256,26 @@ export default function useCommentController({ resource, open, onClose, onCountC
     } finally { refreshFlight.current = false; }
   };
   useBackgroundRefresh(refresh, open && mainSurface);
+  const heldTarget = commentHeldTarget(resource);
+  const heldText = useHeldText(accountId, heldTarget, open && loaded && !readRetryBlocked && capabilities.commentAccess !== 'counts_only', refresh);
 
-  const acknowledge = (data, recovered = false) => {
+  const acknowledge = (data, recovered = false, status) => {
     if (!mounted.current || !recoveryOwner(user?.id)()) return;
     const pending = action.saved();
     const fields = pending?.snapshot?.fields || {};
+    const held = heldTextReceipt({ data, status }, heldTarget, { recovered, text: fields.body || fields.text || '' });
+    if (held) {
+      heldText.accept(held);
+      if (!action.clear()) throw new Error('Could not save the review receipt locally. Your text is kept.');
+      if (!composer.current.edit && String(composer.current.draft || '').trim() === held.text.trim()
+        && String(composer.current.reply?.id || '') === String(fields.parentId || fields.parentCommentId || '')) {
+        if (!composer.current.reply) setDraft('');
+        setReply(false);
+      }
+      if (!resource.native && fields.text && recoveryStore.get(user?.id, `draft:${legacyScope}`) === fields.text) recoveryStore.put(user?.id, `draft:${legacyScope}`, '');
+      setOptimistic(null); setDeliveryError(''); setAnnouncement('Your comment is waiting for review.');
+      return;
+    }
     const created = resource.acknowledge ? resource.acknowledge(data, fields, { accountId: user?.id }) : acknowledgedComment(data, resource, fields, recovered);
     const row = { ...created, _key: pendingRenderKey.current };
     mutations.current.set(row.id, { revision: ++revision.current, row });
@@ -313,7 +330,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
           if (!live() || savedRef.current()?.id !== pending.id) return;
           try {
             const result = await checkRef.current();
-            if (result?.data && live() && savedRef.current()?.id === pending.id) { acknowledgeRef.current(result.data, true); return; }
+            if (result?.data && live() && savedRef.current()?.id === pending.id) { acknowledgeRef.current(result.data, true, result.status); return; }
           } catch (failure) {
             if (!live()) return;
             if (!commentDeliveryState(savedRef.current())?.recover) return;
@@ -334,9 +351,10 @@ export default function useCommentController({ resource, open, onClose, onCountC
         || !edit.text.trim() || edit.text.trim().length > 2000 || !currentOwner()()) return;
       const submitted = edit;
       if (mainSurface) setEdit(null);
-      if (await mutate(submitted.id, submitted.text)) {
+      const outcome = await mutate(submitted.id, submitted.text);
+      if (outcome) {
         if (composer.current.edit?.visit === submitted.visit && composer.current.edit.text.trim() === submitted.text.trim()) setEdit(null);
-        setAnnouncement('Comment updated.');
+        setAnnouncement(outcome === 'held' ? 'Your edit is waiting for review. The current comment is unchanged.' : 'Comment updated.');
       }
       return;
     }
@@ -350,7 +368,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
     if (reply?.id) setRevealedReplies(previous => ({ ...previous, ...Object.fromEntries([...commentAncestors(rows, reply.id)].map(id => [id, pendingRenderKey.current])) }));
     try {
       const response = await action.submit(resource.createBody && action === reliableAction ? resource.createBody(text, reply?.id) : { text, ...(reply?.id ? { [resource.native ? 'parentId' : 'parentCommentId']: reply.id } : {}) });
-      if (current()) acknowledge(response.data, response.reconciled === true);
+      if (current()) acknowledge(response.data, response.reconciled === true, response.status);
     } catch (failure) {
       if (current()) {
         const muted = commentMuteFailure(failure);
@@ -386,6 +404,14 @@ export default function useCommentController({ resource, open, onClose, onCountC
       attempted = true;
       const response = keyed ? await editAction.send() : text == null ? await axios.delete(endpoint) : await axios.patch(endpoint, resource.editBody ? resource.editBody(text.trim()) : { text: text.trim() });
       if (!current()) return false;
+      const held = text == null ? null : heldTextReceipt(response, heldTarget, { recovered: response.reconciled === true, text: intent.text, kind: 'edit' });
+      if (held) {
+        heldText.accept(held);
+        if (keyed && !editAction.clear()) throw new Error('Could not save the review receipt locally');
+        setLocalMutations(previous => { const next = { ...previous }; delete next[id]; return next; });
+        setAnnouncement('Your edit is waiting for review. The current comment is unchanged.');
+        return 'held';
+      }
       if (text == null) {
         if (response.data?.deleted !== true || String(response.data?.commentId) !== String(id)) throw new Error('The deletion could not be confirmed. Refresh to check it.');
         const removed = commentSubtree(rows, id);
@@ -473,7 +499,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
     checked.current = null;
     try {
       const result = await action.retry();
-      if (result?.data && current()) acknowledge(result.data, result.reconciled === true);
+      if (result?.data && current()) acknowledge(result.data, result.reconciled === true, result.status);
     } catch (failure) {
       const muted = commentMuteFailure(failure);
       if (current() && muted) setCapabilities(muted);
@@ -507,7 +533,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
 
   return {
     retryMutation: id => { const intent = localMutationsRef.current[id]; return intent?.keyed ? mutate(id, intent.text, intent) : refresh(); },
-    action, draftState, replyState, localMutations, edit, setEdit, reply, setReply, draft, setDraft,
+    action, heldText, draftState, replyState, localMutations, edit, setEdit, reply, setReply, draft, setDraft,
     composerText, input, busy, loading, loaded, error, readRetryBlocked, mutationError, setMutationError,
     announcement, capabilities, revealedReplies, editBlocked, canEdit, replyTarget,
     pendingRow, deliveryPending, disposition, deliveryError, orphanPending, unavailableParentRows,
