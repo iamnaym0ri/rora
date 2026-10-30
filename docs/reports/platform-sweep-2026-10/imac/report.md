@@ -358,3 +358,18 @@ Full report:server-review-cdfc2419.md; receipts:evidence/server-review-cdfc2419/
 
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-cdfc2419.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-cdfc2419/
+
+
+## Phase3 delta review — f8835044 (#1288)
+
+Changes required on exact f8835044db98f8925e3aa102fede24ea601a6e4e, delta from
+cdfc2419/#1289. PS-SAFE-API-011 remains openP0. Main held-operation GET accepted;
+new cancellation ignores committed fence results, native operation lookup loses
+final decisions when initial heldId is lost, retry field metadata disappears,
+and deliberate clears are omitted. Prior R1/R2/R4 and accepted subsets carry
+by source identity.76candidate tests,14disposableSQL checks pass;5independent
+defect assertions reproduce.3895blobs/349bindings match;activationAllowed=false.
+No phone/live/build/install/social action. Skills:none;MAIN UI TOUCHED:none.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-f8835044.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-f8835044/

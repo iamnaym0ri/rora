@@ -1,0 +1,24 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-f8835044/source/backend-logic
+
+ ❯ tests/feedBatch2CommentRecovery.test.mjs (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/feedBatch2CommentRecovery.test.mjs [ tests/feedBatch2CommentRecovery.test.mjs ]
+Error: Cannot find module '/rora-frontend/src/main/feed/commentModel.js' imported from /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-f8835044/source/backend-logic/tests/feedBatch2CommentRecovery.test.mjs
+ ❯ tests/feedBatch2CommentRecovery.test.mjs:29:1
+     27| import { getOperationResult, cancelOperationRequest } from '../roraArc…
+     28| import { cancelOperation } from '../roraArch/reliability/operationIden…
+     29| import { acknowledgedComment, mergeComments } from '../../rora-fronten…
+       | ^
+     30|
+     31| beforeEach(() => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  72 passed (72)
+   Start at  21:28:47
+   Duration  4.47s (transform 2.26s, setup 0ms, import 4.13s, tests 5.86s, environment 1ms)

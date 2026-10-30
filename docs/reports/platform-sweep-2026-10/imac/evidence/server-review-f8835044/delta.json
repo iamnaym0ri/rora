@@ -1,0 +1,20 @@
+{
+  "source": "f8835044db98f8925e3aa102fede24ea601a6e4e",
+  "baseline": "cdfc2419ab393505a918ea17f179452c9b986179",
+  "files": [
+    "backend-logic/middlewares/textScreeningGate.js",
+    "backend-logic/moderationArch/textSafety/heldTextService.js",
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/roraArch/reliability/operationService.js",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_11_held_texts.sql",
+    "backend-logic/tests/feedBatch2CommentRecovery.test.mjs",
+    "backend-logic/tests/heldTextOperations.test.mjs",
+    "backend-logic/tests/heldTexts.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/contracts/held-text-contract.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-011-hold/heldTexts.pgproof.json",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/phase3-round2.md",
+    "shared/legal/release.json"
+  ]
+}
