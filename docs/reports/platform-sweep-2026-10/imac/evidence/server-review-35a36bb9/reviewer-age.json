@@ -1,0 +1,17 @@
+{
+ "proof": "reviewerAgeRaces.pgproof",
+ "engine": "PostgreSQL 18.4 via reviewer loopback adapter",
+ "at": "2026-10-30T00:20:04.371Z",
+ "passed": 2,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "reviewer: routine report preserves concurrent successful Play revocation",
+   "ok": true
+  },
+  {
+   "name": "reviewer: failed importer hold is recovered by racing routine report",
+   "ok": true
+  }
+ ]
+}

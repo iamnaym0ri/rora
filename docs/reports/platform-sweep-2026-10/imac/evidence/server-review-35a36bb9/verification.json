@@ -1,0 +1,39 @@
+{
+  "at": "2026-10-30T00:24:54.462116+00:00",
+  "source": "35a36bb9b3fb7e21618c02456b04a4e56d2aa4c5",
+  "baseline": "7d5d944b3b9b56ff5f13778de2a03ded25214138",
+  "verdict": "changes-required",
+  "addressedOnSource": [
+    "PS-AGE-API-031: previous A importer CAS",
+    "PS-AGE-API-031: previous C account-creation hold"
+  ],
+  "remaining": [
+    "PS-AGE-API-903: delayed renewal regresses generation",
+    "PS-FUNC-IOS-717: false absent/pending cleanup; missing retry handle"
+  ],
+  "candidateVitest": {
+    "files": 10,
+    "pass": 135
+  },
+  "candidateNode": {
+    "uniquePass": 135,
+    "firstRunPass": 134,
+    "firstRunCancelled": 1,
+    "registrationKeepalivePass": 49
+  },
+  "disposable": {
+    "engine": "PostgreSQL 18.4",
+    "transport": "pgRestSubset, two service_role connections",
+    "candidatePass": 11,
+    "reviewerAcceptancePass": 2
+  },
+  "reviewerDefects": {
+    "renewalDispatch": 1,
+    "uploadStatus": 2
+  },
+  "phoneTouched": false,
+  "productionAccess": false,
+  "newMigration": false,
+  "productEdits": false,
+  "skills": []
+}

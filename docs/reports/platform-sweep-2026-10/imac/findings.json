@@ -334,19 +334,21 @@
     "workstream": "B",
     "surface": "ios",
     "title": "Showcase image upload timeout leaves an unresolved staged-image outcome without a receipt check",
-    "criterion": "PLATFORM-SWEEP r1 Part2 \u00a76 B media upload/publish and resilience, pinned 2026-10-28; owner integrity-sweep scope 2026-10-29",
+    "criterion": "PLATFORM-SWEEP r1 Part2 \u00a76 B media upload/publish and resilience, pinned 2026-10-28; owner integrity-sweep scope 2026-10-29; owner Part4 decided fix 2026-10-29",
     "severity": "P1",
     "evidence": [
       "I/installed: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/publish-attempt.json, publish-outcome.json, network.jsonl: one native Publish work on account28, existing owner Verse215, members visibility, generated403-byte PNG. POST /verses/215/showcase/media sent2026-10-29T03:20:10.760Z; transport cancelled after12 seconds with no HTTP response recorded. No work POST followed in the continuously attached attempt capture.",
       "I + C: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/media-outcome-read.json at03:21:14.920Z: normal works GET200 returns2 original works,0 tagged works; own draft retains uploadId ca58256e-0edb-4d0f-9c3c-009accc9efe6, stagedMedia=null, attemptPresent=false. Stored-image outcome UNKNOWN; this is not proof that the server stored nothing.",
       "C/source: rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx:121,165-197 and useShowcaseRuntime.js:359-375 @ ccee4b3f49c8df3767257d44e2a45bd81913d373: staging waits for POST receipt before persisting resourceId; original-work receipt reconciliation requires saved.attempt. Failed staging has no read-only upload status path here; picking a file assigns a fresh uploadId.",
       "Limit: one ordinary installed attempt, not an induced outage or a proven server root cause; no L1 live claim. File placement was explicit Inspector fixture setup through existing file-input boundary, not native picker proof. Native publish was not retried; local draft and generated fixture retained.",
-      "I/C final cleanup 2026-10-29T04:34:48.782Z: evidence/cleanup-final/draft-controls.json confirms the exact tagged draft restored, stagedMedia=null, no saved attempt, no Discard control anywhere in the installed screen; Publish disabled. Native Close editor and keep draft retains the exact row. ShowcaseComposer.jsx:242-245,443-450 @ ccee4b3f exposes Close/Publish, not explicit discard. No reselect, upload or storage erase. Draft and upload ca58256e remain disclosed Phase3 residue."
+      "I/C final cleanup 2026-10-29T04:34:48.782Z: evidence/cleanup-final/draft-controls.json confirms the exact tagged draft restored, stagedMedia=null, no saved attempt, no Discard control anywhere in the installed screen; Publish disabled. Native Close editor and keep draft retains the exact row. ShowcaseComposer.jsx:242-245,443-450 @ ccee4b3f exposes Close/Publish, not explicit discard. No reselect, upload or storage erase. Draft and upload ca58256e remain disclosed Phase3 residue.",
+      "Server-provided live READ ONLY reconciliation 2026-10-29T20:56:43.757Z @ 35a36bb9: evidence/catalog/r717-upload-reconcile-results.json has registry0, Resource0, Work references0, stagedByAccount0 for the exact old upload. Server residue resolved by evidence; local draft cleanup still pending. No new iMac phone/production action.",
+      "C/I source review @ 35a36bb9, server-review-35a36bb9.md section U and evidence/server-review-35a36bb9/reviewerUploadStatus.test.mjs: 2/2 reproduce false absent after failed storage cleanup and discarded/retry_required without Resource cleanup handle. New status-first recovery is not yet accepted. State remains open P1."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Android/server reconcile this exact upload coordinate before cleanup. Preserve and query the same upload identity after ambiguous staging, including reselection/restart; expose a status-first recovery and explicit safe draft/staged-resource cleanup. Recheck benign publish/edit/delete after the transport cause and outcome are known. P1 proposed because this prevents completion of the core publishing/cleanup path.",
-    "owner_decision_needed": true
+    "proposed_fix": "Android supplies explicit draft discard and receipt-first recovery. Server must distinguish verified absence from expired/pending-cleanup stages, align retries with the 410 contract, and return a cleanup handle when discarded/retry_required is recovered by uploadId alone. Exact old upload is proven absent by server; preserve its local draft until the authorized client flow removes it.",
+    "owner_decision_needed": false
   },
   {
     "id": "PS-FUNC-IOS-718",

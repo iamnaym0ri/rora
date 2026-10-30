@@ -294,3 +294,17 @@ reconciliation. No product/Main UI change, store action or owner acceptance.
 Read [release1-iphone-receipt.md](release1-iphone-receipt.md),
 evidence/release1-attempt3/receipt.json, social-ledger.md and context.md.
 Skills:rora-iphone/README. MAIN UI TOUCHED:none.
+
+## Phase 3 Round 2 server review — 35a36bb9
+
+Changes-required on exact #1240/source35a36bb9, delta from #1220/7d5d944b.
+031 A (revocation importer revision) and C (durable signup protection) are
+addressed on source; accepted B and prior subsets carry. Remaining P1s:903
+older renewal can restore an older generation, and717 status can claim absence
+while cleanup failed, with no handle for receipt-less retry_required recovery.
+No duplicate register IDs. See server-review-35a36bb9.md and its evidence folder.
+270 unique candidate fixture tests pass across runs,13 disposable SQL checks
+pass;3 reviewer defect reproductions pass. Local engine18.4,SQL subset adapter.
+717 exact old server residue is absent per server read-only receipt; local draft
+remains untouched. No phone,production,build/install or social action.
+Skills:none;MAIN UI TOUCHED:none. Prior ios-installed #1247 is complete.
