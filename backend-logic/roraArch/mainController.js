@@ -13,6 +13,7 @@ import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import { COUNTRY_NOT_AVAILABLE, countryGateDecision } from "./contracts/signupRegions.js";
 import { versionPolicyProbe } from "./contracts/appVersion.js";
+import { heldTextReadHandler } from "../moderationArch/textSafety/heldTextService.js";
 import express from "express";
 import { upload, uploadProfileImages, uploadGroupAvatar } from "../middlewares/multer.js";
 import { messageUploadTransport } from "../middlewares/messageUploadTransport.js";
@@ -1482,6 +1483,9 @@ router.get("/settings", requireAuth, settings.getSettings);
 router.patch("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.post("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.get("/legal/catalog", legalConsent.getPublicLegalCatalog);
+
+// PS-SAFE-API-011 hold tier: the caller's OWN held texts (contract held-text-contract.json, "read").
+router.get("/held-text", requireAuth, rateLimit("held-text-read", 60, 60), heldTextReadHandler);
 router.get("/legal/consent-status", requireAuth, legalConsent.getConsentStatus);
 router.post("/legal/accept", requireAuth, legalConsent.acceptLegalDocuments);
 

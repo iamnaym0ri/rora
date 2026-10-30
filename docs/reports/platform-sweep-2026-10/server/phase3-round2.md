@@ -1302,3 +1302,56 @@ Published as **server-work** (task `server-fix-continue`, exec `server-mvu8ofof-
 - the per-surface **hold path**: the held queue (a migration), 202 `content_held` on the 11 gated routes, the sender's read, the portal decision, release via the original write, the 14-day expiry and the inbox events;
 - a native-speaker review of the six non-English files;
 - OpenCC for zh-Hant if more Chinese terms are added.
+
+## 26. Round 2: PS-SAFE-API-011 hold path, part 1 (holding and the sender's read)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu9h6ah-1sbxd`). Base `7da87e96` (§25). Contract: `contracts/held-text-contract.json` (status updated: part 1 implemented).
+
+| Part | What |
+|---|---|
+| Migration 11 | `PLATFORM_SWEEP_2026-10-30_11_held_texts.sql`: the table `public.held_texts`.<br>- One row per held write: surface, route method and path, kind (create/edit), target, the operation key, the request (params, body, the screened text), the text digest, term ids and list versions, state, and created/expires (14 days)/decided/retain_until.<br>- **The text exists only while held** (`CHECK ((state='held') = (request IS NOT NULL))`, both sides never NULL), and a decided row carries its decision time and retention end.<br>- Receipt-first unique index on (user, surface, operation key).<br>- RLS on, no policy, service_role only.<br>- `user_id → rora` ON DELETE CASCADE, **and classified PURGE in the deletion manifest** (`accountDeletion.js`), so the purge guard keeps passing.<br>- Rollback (data-preserving): refuses while any row exists, then drops. |
+| The gate | `screenTextBeforeWrite`, the one middleware on every gated route (no handler changed): when a text's strictest match is **hold** and the request carries no uploaded file, the request is stored (`heldTextService.holdRequest`) and the answer is **202** `{ok, code:"content_held", surface, held:true, heldId, target, message:"This message can't be sent until it's reviewed.", guidelinesPath}`. The handler never runs, so nothing is delivered, pushed or indexed.<br>- A refuse-tier term still wins (422).<br>- A request with an uploaded file stays refused (422, stricter): attachments are not kept for review.<br>- A storage failure fails closed (503 `text_screening_unavailable`).<br>- The receipt check still runs first, as before. |
+| Receipt-first | The operation key is the `Idempotency-Key` header, the route's `:operationId`, or the body's `actionKey`. A retry with the same key returns the **same** `heldId`, one row. |
+| Read | `GET /rora/main/held-text?surface=&targetType=&targetId=` (requireAuth, rate-limited, no-store): the caller's **own** items still held, newest first, at most 50, with their text. Decided items and other accounts' items are never listed. A malformed query gets 400; an unavailable store gets 503. |
+| Targets | Per surface, as in the contract: `main_thread` / `main_message` (edit), `verse_dm_thread` / `verse_dm_message`, `verse_channel`, `post`, `verse_card`, `verse_post`, `reader_work`, `showcase_work`, `profile`, `verse_profile`. |
+
+**Release-2 entry:**
+
+| Migration | sha256 | Rollback sha256 | Sensitivity |
+|---|---|---|---|
+| 11 `PLATFORM_SWEEP_2026-10-30_11_held_texts.sql` | `1bd65dfd21e86c449a63a1e3fe07a0b11d2ff18026022e0a4674b58d52a0077e` | `24cf33f1c2aac9e3cd2c0d1e99b0fd9b0ac0345db284209f758cd8b93240ed2c` | **SENSITIVE (listed separately):** a new table holding users' undelivered text for moderator review |
+
+- **Before:** `to_regclass('public.held_texts')` is NULL.
+- **After:** RLS on, 0 policies, the grants above, the named CHECKs and indexes, and the FK with CASCADE. The live purge guard reports 0 unclassified foreign keys.
+- **D-066:** `SELECT count(*) FROM held_texts` as service_role.
+- **Order:** apply before the backend deploy. Without the table, a hold-tier text answers 503 (fail closed).
+
+**Proof:**
+- `tests/heldTextHold.test.mjs` **7/7**: the REAL gate and term lists in Express, with the REAL store over in-memory tables. Only the canaries are used.
+  - 202 with the held id and target; the handler never runs; the text is kept only in the row.
+  - Receipt-first: the same id, one row.
+  - Refuse wins (422); ordinary text passes; an edit is recorded as kind edit with its target.
+  - A request with a file gets 422 and nothing is stored; a store failure gets 503.
+  - The read returns the caller's own held items only, with filters; decided rows and the other account's are excluded; a bad query gets 400.
+  - The target mapping for every surface.
+- `node tests/heldTexts.pgproof.mjs` **8/8** (docker postgres:17; receipt `evidence/r2-011-hold/heldTexts.pgproof.json`):
+  - applies twice (idempotent);
+  - catalog: RLS, no policy, exact grants;
+  - **D-066: the REAL store holds and reads back through service_role** (`pgRestSubset`, not PostgREST), with the 14-day expiry;
+  - receipt-first in real SQL;
+  - anon and authenticated refused 42501;
+  - every CHECK (no text once decided, held always has text, decision shape, surface, method, size);
+  - account deletion cascades;
+  - the rollback refuses with rows, then drops.
+- **Whole vitest suite:** 3296 pass, the same 7 inherited failures.
+
+**Bindings:**
+- Refreshed `mainController.js` and `accountDeletion.js`.
+- **Applied android's request at `ec57baee`** (`round2-server-age-recovery/legal-binding-request.json`): `Auth.jsx`, `Register.jsx`, `RegisterComplete.jsx` and `BirthdayCompletion.jsx`. Its five other files already matched.
+- Combined view (this backend + android `ec57baee`): **349/349**. `activationAllowed=false`.
+
+**Part 2 (next):**
+- the portal decision: root, or admin with the review capability; required audit; the held text visible to the moderator;
+- **release as the original write:** the stored request replayed through the route's own middleware stack as the sender, after re-checking the sender's current account state, with requireAuth replaced by that check;
+- the inbox events `held_text_released` and `held_text_refused` (the `event_type` CHECK needs a migration);
+- the 14-day expiry job and the 1-year retention purge.

@@ -1,0 +1,41 @@
+{
+ "proof": "heldTexts.pgproof",
+ "image": "postgres:17",
+ "at": "2026-10-30T01:01:56.762Z",
+ "passed": 8,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "migration 11 applies, and applies again (idempotent)",
+   "ok": true
+  },
+  {
+   "name": "catalog: RLS on, no policy; service_role SELECT/INSERT/UPDATE/DELETE only; anon and authenticated have nothing",
+   "ok": true
+  },
+  {
+   "name": "D-066: the REAL store holds a request and reads it back through service_role",
+   "ok": true
+  },
+  {
+   "name": "receipt-first in real SQL: the same operation key returns the same held id (unique index), one row",
+   "ok": true
+  },
+  {
+   "name": "anon and authenticated cannot read or write held text (42501)",
+   "ok": true
+  },
+  {
+   "name": "CHECKs: no text once decided; held always has text; decided rows carry decision time and retention; bad shapes refused",
+   "ok": true
+  },
+  {
+   "name": "account deletion cascades: deleting the person removes their held text and decision records",
+   "ok": true
+  },
+  {
+   "name": "rollback refuses while any row exists, then drops the table when empty",
+   "ok": true
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 import { logger } from "../shared/logger.js";
 import { supabase } from "../shared/db.js";
 import { screenText, TEXT_SCREENING_CODES } from "../moderationArch/textSafety/textScreening.js";
+import { holdable, holdRequest, heldResponse } from "../moderationArch/textSafety/heldTextService.js";
 import { settingPathParts } from "../verseArch/shared/settingsPath.js";
 
 /**
@@ -11,7 +12,8 @@ import { settingPathParts } from "../verseArch/shared/settingsPath.js";
  * Responses (stable contract; docs/reports/platform-sweep-2026-10/server/phase3-round2.md §3):
  *   422 { ok:false, code:"content_refused", surface, error:"This message can't be sent", guidelinesPath:"/community-guidelines" }
  *   503 { ok:false, code:"text_screening_unavailable", surface, error:"This can't be sent right now. Try again." }
- * The hold tier (202 content_held) is reserved: no term is in it in this source.
+ *   202 { ok:true, code:"content_held", surface, held:true, heldId, target, message, guidelinesPath }
+ *       (hold tier: the write is kept for review instead; heldTextService.js)
  *
  * On a reliable route the gate first asks whether the request's operation
  * already has a receipt; if so the handler answers from it, unscreened, as
@@ -64,7 +66,7 @@ export function textVerdict(texts, surface, { screen = screenText, userId = null
   // Term ids and list versions only; never the text.
   logger.info({ surface, decision: result.decision, terms: result.matched, versions: result.versions, userId,
     context: "textScreeningGate" }, "Text refused before delivery");
-  return { status: 422, body: REFUSED_BODY(surface) };
+  return { status: 422, body: REFUSED_BODY(surface), decision: result.decision, matched: result.matched, versions: result.versions };
 }
 
 /**
@@ -75,7 +77,7 @@ export function textVerdict(texts, surface, { screen = screenText, userId = null
  * refused (011-B). A receipt that can't be read fails closed (503); nothing new
  * is written either way.
  */
-export function screenTextBeforeWrite(surface, fields, { screen = screenText, existingOperation = null } = {}) {
+export function screenTextBeforeWrite(surface, fields, { screen = screenText, existingOperation = null, hold = holdRequest } = {}) {
   if (!surface || !Array.isArray(fields) || !fields.length) throw new Error("text gate needs a surface and fields");
   const gate = async function textScreeningGate(req, res, next) {
     const texts = collectTexts(req.body, fields);
@@ -92,6 +94,18 @@ export function screenTextBeforeWrite(surface, fields, { screen = screenText, ex
     }
     const verdict = textVerdict(texts, surface, { screen, userId: req.user?.id ?? null });
     if (!verdict) return next();
+    // PS-SAFE-API-011 hold tier: borderline text (and no refuse-tier term) is
+    // kept for review instead of written. A request with an uploaded file is
+    // not holdable and stays refused (stricter). A store failure fails closed.
+    if (verdict.decision === "hold" && hold && holdable(req)) {
+      try {
+        const held = await hold({ req, surface, texts: texts.filter((t) => typeof t === "string" && t.trim()), matched: verdict.matched, versions: verdict.versions });
+        return res.status(202).json(heldResponse(surface, held));
+      } catch (err) {
+        logger.error({ code: err?.code, surface, context: "textScreeningGate.hold" }, "Held text could not be stored; write refused (fail closed)");
+        return res.status(503).json(UNAVAILABLE_BODY(surface));
+      }
+    }
     return res.status(verdict.status).json(verdict.body);
   };
   gate.textScreeningSurface = surface;
