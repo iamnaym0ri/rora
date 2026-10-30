@@ -453,3 +453,21 @@ Server's first r3 turn fixes the R3 read boundary;carry acceptedfacets.
 
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-69f930c6.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-69f930c6/
+
+
+## Phase 3 revision 3 — native age bridge and 911 readiness
+
+Execution imac-mvvkwtic-sy2bb, base04c83c9f.031 native bridge implemented as
+RoraAgeSignals.read() into unchanged age-signal-2026-10-29.2;910 receives the
+same source contribution.64Swift fixture checks and14/14 exact Android adapter
+interop pass. Unsigned Xcode26.3/SDK26.2 Release archive succeeds;42nativefiles,
+152ordinaryassets,3privacy manifests andiPhone-onlyfamily verified. No install,
+providerresponse ordistributionvalidation claim;canonical031/910stayopen.
+911 WKWebView/Safari results UNKNOWN because iPhone locked;feature-only probe
+prepared,notexecuted.704/717physical follow-up open;703stillO15. Owner unlock
+and safeFeed needed through coordinator; automation stopped. No production,
+socialorMainchange. Skills:rora-iphone;ledgerdelta0. Reviewof#1394separate.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/native-r3-age-and-capabilities.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/native-r3-age/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md

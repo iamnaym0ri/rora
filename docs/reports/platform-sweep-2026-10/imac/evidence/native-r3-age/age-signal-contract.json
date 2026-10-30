@@ -1,0 +1,69 @@
+{
+  "contract": "PS-AGE-API-031 store age signal (owner 16-1, 16-2, 16-3; 29 Oct). Server rules: backend-logic/roraArch/contracts/storeAgeSignal.js. Mock or sandbox signals only; never a real minor account.",
+  "version": "age-signal-2026-10-29.2",
+  "status": "CONTRACT published. In source: the storing endpoint (migration 07), the sign-up integration (an under-16 signal is rejected by the eligibility gate like an under-16 birthday, 403 eligibility_review_required; other signals are stored once the account exists), the restricted-state hold (migration 09) and the Play revocation import. The iMac's review of 65d3093d (A-C): reports are MERGED into a retained record (see retention), installIds are kept per installation, and a protective sign-up signal that cannot be stored holds the account. Apple revocation facts remain UNKNOWN (O-15).",
+  "signal": {
+    "platform": "ios | android",
+    "source": "apple_declared_age_range (ios) | google_play_age_signals (android)",
+    "status": "shared | declined | verification_required | unavailable | error",
+    "lowerBound": "integer or null: the store's lower age bound (shared only)",
+    "upperBound": "integer or null: the store's upper age bound (shared only)",
+    "provenance": "self_declared | guardian_declared | verified | unknown | null",
+    "consentStatus": "not_required | granted | pending | revoked | unknown | null",
+    "observedAt": "ISO 8601 with offset: when the device read the signal",
+    "appVersion": "optional, at most 40 characters",
+    "ageRangeSource": "android only: Play ageRangeSource TIER_A | TIER_B | TIER_C | TIER_D | null (provenance, when sent, must match: A self_declared, B guardian_declared, C and D verified)",
+    "significantChangeStatus": "android only: approved | pending | declined | null (Play significantChangeStatus, lower-cased)",
+    "significantChangeApprovalDate": "android only: YYYY-MM-DD or null (Play significantChangeApprovalDate)",
+    "installId": "android only: Play installId or null; 1-128 of [A-Za-z0-9._:-]. The provider correlation: see providerCorrelation"
+  },
+  "nativeGuidance": {
+    "ios": "Ask DeclaredAgeRange with thresholds 16 and 18, so the ranges map exactly to under 16, 16-17 and 18+. Map the user's choice not to share to status declined; an unsupported OS, ineligible region or missing entitlement to unavailable; a thrown error to error.",
+    "android": "Google Play Age Signals 0.0.4 (com.google.android.play:age-signals:0.0.4, read 29 Oct 2026). requestAgeSignalsAccess(Activity).ageSignalsStatus(): SHARED -> checkAgeSignals(): status shared, lowerBound = ageLower(), upperBound = ageUpper() (both null: shared, no band), ageRangeSource(), significantChangeStatus (lower-cased), significantChangeApprovalDate(), installId(); NOT_SHARED -> declined (declined, parent rejected, 'Never share' or ineligible); VERIFICATION_REQUIRED -> verification_required; AgeSignalsException -> error; no Play Store or unsupported -> unavailable. Reference: storeAgeSignal.js playAgeSignalsToWire()."
+  },
+  "rules": [
+    "A shared signal maps to a band from its LOWEST possible age: under 16, 16-17 or adult. An upper-only range (the store's bottom range) counts as under 16.",
+    "declined, unavailable and error add NO band and never count as adult: the self-declared birthday decides, and an unknown birthday stays protected.",
+    "The effective band is the LOWEST of the birthday and every shared signal (16-2). under_16: sign-up refused, an existing account restricted. 16_17: minor mode. unknown: protected like a minor.",
+    "consentStatus revoked restricts the account until resolved (16-3). A client report can only restrict, never lift a restriction.",
+    "verification_required (Play VERIFICATION_REQUIRED) is never an age value: no band, and minor protections stay on even over an adult birthday until the store shares an age.",
+    "A significant change pending or declined by the parent is carried as significantChangeBlocked for the significant-change notification flow; it is never an age."
+  ],
+  "retention": {
+    "record": "account_age_signals keeps ONE retained record per account and platform; each report is merged into it (storeAgeSignal.js mergeAgeSignal), never written over it, under a revision check so concurrent reports all apply (a report that loses the race re-merges; more than 4 simultaneous reports for one account and platform can answer 503, and the app re-sends).",
+    "ordering": "a report is ordered by its observedAt, never later than its receipt (a future-dated report cannot make itself the newest).",
+    "noEvidence": "declined, unavailable, error (and shared without bounds) keep the established evidence; they replace only a record that holds no evidence and is not newer.",
+    "moreProtective": "lower band evidence (under 16 < 16-17 = verification_required < adult) is always taken, whatever its age: the restrict-only direction.",
+    "equal": "equally protective evidence is taken when not older (it refines the bounds).",
+    "transitionToAdulthood": "the ONLY weakening a report can make: strictly newer store evidence of 18+ replaces a 16-17 or verification_required record. A record under 16 is never lifted by a report. The lowest-age rule still applies across the birthday and every platform, so a 16-17 birthday keeps minor mode whatever a store says.",
+    "consent": "consentStatus revoked is sticky: no report clears it. The Play revocation import marks each matched account's Android record revoked under the SAME revision check as a report (a report that read the record earlier re-merges against the revocation), before any hold; a failed hold is re-established by that account's next report, because the stored revocation still restricts.",
+    "resolution": "the operator's reset_account_age_signal_v1(user, platform) (migration 07, service_role only; the owner-granted direct session until a root portal action wraps it) clears one record's retained evidence and revocation. Lifting a hold stays the operator's eligibility review.",
+    "latestReport": "received_at, last_report_status and app_version describe the latest report received, whatever was retained."
+  },
+  "endpoints": {
+    "launch": "POST /rora/main/account/age-signal (signed in; on every launch where the bridge returns a result). Body: one signal.",
+    "signUp": "the same signal object as optional ageSignal in POST /rora/main/auth/signup/complete-profile and /auth/oauth/complete-profile. Under 16 by the signal: 403 eligibility_review_required (the same response and sticky rejection as an under-16 birthday). A signal that adds protection over the birthday (a minor band, verification_required, a revoked consent) makes the account be CREATED HELD in the same insert (reason store_signal_unrecorded; store_consent_revoked for a revoked consent), so no later failure can leave it unprotected. Then the signal is stored (up to 3 attempts): stored and protective, the hold is released (a revoked consent stays held) and the answer is an ordinary 201; not stored, 201 with ageSignalPending: true and user.eligibilityReviewRequired true, and the account stays held. A held account may still reach POST /account/age-signal (that reason only); the hold is released only by a stored store answer that keeps the account protected (16-17 or verification_required). An adult answer, legal acceptance, sign-in and birthday completion never release it; the operator's review does. A signal that adds no protection: ordinary creation, 201 as today, whether or not it was stored.",
+    "revocation": "Google Play: no server notification. Play lists revoked installIDs on Play Console > Age signals > 'Revoked app approvals' (CSV, kept 90 days); the server correlates them through providerCorrelation (the import flow follows with O-15 console access). Apple: App Store revocation facts UNKNOWN (O-15)."
+  },
+  "response": { "ageStatus": { "band": "under_16 | 16_17 | adult | unknown", "minorMode": "boolean", "restricted": "boolean", "refused": "boolean", "consentRevoked": "boolean", "verificationRequired": "boolean" } },
+  "providerCorrelation": {
+    "field": "installId (android only), stored in account_age_install_ids: one association per account and installation",
+    "purpose": "ONLY to correlate Google Play's revoked-app-approval list to an account (Google: not permitted for other purposes)",
+    "accountBinding": "the signed-in account that sent the signal (POST /account/age-signal or the sign-up completion); several installations per account, and one installation may be associated with several accounts",
+    "lifetime": "kept while the account exists: a report without an installId (an error, another device) never removes one; a repeat report refreshes last_seen_at; retired beyond the 20 most recently seen per account; removed with the account (cascade + purge manifest). Play: per user per device, lost on a device reset, the same id after re-approval; revoked ids listed 90 days, once per revocation",
+    "privacy": "never logged, never returned by an endpoint, never read on a request path; looked up only by installAccountsForRevocation(ids) -> account ids",
+    "ios": "no installation correlation field in this contract"
+  },
+  "cases": [
+    { "name": "adult birthday, store 16-17: minor mode (lowest wins)", "birthday": "adult", "signals": [{ "platform": "ios", "source": "apple_declared_age_range", "status": "shared", "lowerBound": 16, "upperBound": 17, "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "16_17", "minorMode": true, "restricted": false, "refused": false } },
+    { "name": "store under 16: refused", "birthday": "adult", "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "shared", "lowerBound": null, "upperBound": 15, "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "under_16", "minorMode": false, "restricted": true, "refused": true } },
+    { "name": "minor birthday, store 18+: still minor (lowest wins)", "birthday": "minor", "signals": [{ "platform": "ios", "source": "apple_declared_age_range", "status": "shared", "lowerBound": 18, "upperBound": null, "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "16_17", "minorMode": true, "restricted": false, "refused": false } },
+    { "name": "declined never becomes adult: the birthday decides", "birthday": "adult", "signals": [{ "platform": "ios", "source": "apple_declared_age_range", "status": "declined", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "adult", "minorMode": false, "restricted": false, "refused": false } },
+    { "name": "unavailable and no birthday: unknown, protected", "birthday": null, "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "unavailable", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "unknown", "minorMode": true, "restricted": false, "refused": false } },
+    { "name": "consent revoked: restricted", "birthday": "minor", "signals": [{ "platform": "ios", "source": "apple_declared_age_range", "status": "shared", "lowerBound": 16, "upperBound": 17, "consentStatus": "revoked", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "16_17", "minorMode": true, "restricted": true, "refused": false, "consentRevoked": true } },
+    { "name": "android VERIFICATION_REQUIRED over an adult birthday: protected, not an age", "birthday": "adult", "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "verification_required", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "adult", "minorMode": true, "verificationRequired": true, "refused": false, "restricted": false } },
+    { "name": "android shared 13-15 guardian-managed (TIER_B) with installId: refused", "birthday": "adult", "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "shared", "lowerBound": 13, "upperBound": 15, "ageRangeSource": "TIER_B", "provenance": "guardian_declared", "installId": "inst-synthetic-1", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "under_16", "refused": true, "restricted": true } },
+    { "name": "android shared 18+ with a declined significant change: adult, change carried", "birthday": "adult", "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "shared", "lowerBound": 18, "upperBound": null, "ageRangeSource": "TIER_D", "significantChangeStatus": "declined", "significantChangeApprovalDate": "2026-09-01", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "adult", "minorMode": false, "significantChangeBlocked": true } },
+    { "name": "android NOT_SHARED (declined) with a 16-17 birthday: the birthday decides", "birthday": "minor", "signals": [{ "platform": "android", "source": "google_play_age_signals", "status": "declined", "observedAt": "2026-10-29T12:00:00Z" }], "expect": { "band": "16_17", "minorMode": true, "verificationRequired": false } }
+  ]
+}

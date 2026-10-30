@@ -1,0 +1,15 @@
+{
+  "fixtureCommand": "xcrun swiftc rora-frontend/ios/App/App/RoraAgeSignalPolicy.swift rora-frontend/ios/App/Tests/AgeSignalFixtures/main.swift -o .b6-builds/platform-sweep-native-r3-age/age-fixtures; execute with output signals.json",
+  "nativeFixtureChecksPassed": 64,
+  "interopResult": {
+    "signals": 14,
+    "normalizedUnchanged": 14,
+    "adapterSource": "be9a22ce02278fe30d3699209e8de74c2256f879",
+    "syntheticOnly": true
+  },
+  "nativeFixtureSourceSha256": "e0895ea253ce9dc0b28fe933c62eaf7c4843ad1d267b309b65291a511e4c514a",
+  "signalPolicySha256": "27191bdcd7b2a6701e1a446dac0e1dfbf4d035002f3b77306b9825954c956302",
+  "projectAndEntitlementsPlutil": "passed",
+  "ageServiceInvoked": false,
+  "testSignals": "synthetic only"
+}

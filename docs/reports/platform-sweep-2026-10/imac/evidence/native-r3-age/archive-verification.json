@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-30T23:12:57.529480+00:00",
+  "result": "ARCHIVE SUCCEEDED",
+  "exitCode": 0,
+  "toolchain": "Xcode 26.3\nBuild version 17C529",
+  "sdk": "iphoneos26.2",
+  "minimumOS": "15.0",
+  "deviceFamily": [
+    1
+  ],
+  "bundleVersion": "1",
+  "shortVersion": "1.0.0",
+  "archive": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-native-r3-age/Rora-native-r3-age.xcarchive",
+  "purpose": "unsigned native compile verification only; not distribution validation or installed proof",
+  "signed": false,
+  "installed": false,
+  "appleServiceCalled": false,
+  "executableSha256": "4692713e1c1b69356f8724c6de1ec98a27df85672f7b4002754121184ae5cc85",
+  "archiveLogSha256": "33d16a1880884c8944c9378f577d508891f5e8b313b156168a984a39f4883f5d",
+  "nativeSourceFilesExact": 42,
+  "nativeSourceMismatches": [],
+  "ordinaryWebAssetsEqualPriorArchive": 152,
+  "webSource": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "privacyManifestsUnchanged": {
+    "PrivacyInfo.xcprivacy": "8b790f3e4b9c4f99bde30454719d8c13349b89c1d15e695c5bf9678d939da910",
+    "Frameworks/Capacitor.framework/PrivacyInfo.xcprivacy": "1bac827f49b2b8a5358491b9698203bf191791a6f1ba3a3ace3b1285d52d2d17",
+    "Frameworks/Cordova.framework/PrivacyInfo.xcprivacy": "5a9b8fc0cddb10201bb47cc2804b3f004c7251476622d25bfc4eb54ed46e1084"
+  },
+  "declaredAgeRangeLoadCommand": "26\n          cmd LC_LOAD_WEAK_DYLIB\n      cmdsize 96\n         name /System/Library/Frameworks/DeclaredAgeRange.framework/DeclaredAgeRange (offset 24)\n   time stamp 2 Wed Dec 31 18:00:02 1969\n      current version 1.0.0\ncompatibility version 1.0.0",
+  "warnings": [
+    "AppIntents metadata extraction skipped for app/extension: no AppIntents.framework dependency"
+  ],
+  "liveSigningEntitlementAndProfile": "UNKNOWN (owner/developer provisioning plus signed build required)",
+  "physicalApiResponse": "unverified; iPhone locked"
+}

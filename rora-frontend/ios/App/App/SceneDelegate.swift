@@ -48,6 +48,7 @@ class TrialBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(TrialAuthPlugin())
         bridge?.registerPluginInstance(RoraDevicePlugin())
         bridge?.registerPluginInstance(RoraSharePlugin())
+        bridge?.registerPluginInstance(RoraAgeSignalsPlugin())
         // Observe the actual main-frame URL, including same-document router
         // navigation, without replacing Capacitor's navigation/scroll delegates.
         mainScrollObservation = webView?.observe(\.url, options: [.initial, .new]) { [weak self] webView, _ in

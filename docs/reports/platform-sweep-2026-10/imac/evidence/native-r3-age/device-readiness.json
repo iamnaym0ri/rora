@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-30T23:07:21.386277+00:00",
+  "method": "WDA startup log; no touch or Web Inspector evaluation",
+  "device": "iPhone 11",
+  "result": "locked",
+  "message": "Xcode cannot launch WebDriverAgentRunner on iPhone because the device is locked. Unlock iPhone to Continue",
+  "physicalFeatureDetection": false,
+  "freshPreservationRead": false,
+  "flowPass": false,
+  "install": false,
+  "requestedAction": "owner: unlock the iPhone and leave Rora at Main Feed at a safe stopping point; confirm done to the coordinator. If iOS asks to enable UI Automation, approve it on the phone. No passcode should be sent."
+}

@@ -2,109 +2,117 @@
 
 ## 1. RESUME HERE
 
-**Phase 3, revision 2. imac-review-server execution imac-mvvjhgd2-y7fzq
-completed; verdict CHANGES-REQUIRED on exact server source
-`69f930c6dbd4e17fa1584e84ae5b573baffac4ca`.** Input #1390, message
-`ddf3507f-9905-43b5-8f55-03c2491ccbe4`. Read `server-review-69f930c6.md` and
-`evidence/server-review-69f930c6/verification.json` at this documentation commit.
-Branch ios/platform-sweep; docs base `60a713828f6d5c2b1338a2a715807ec58459e9f2`.
-No peer product source merged. On retry check whether this execution's one
-verdict was posted; publish owed verdict without redoing completed review.
-Last published before this turn: #1387 changes-required cd266dfe, docs60a71382.
-Current verdict is identified by this execution; its sequence is assigned at
-publication. Last full server PASS remains #1311/eeb1531515f5dc205f9dce9e617fa4d8968caf42.
-Client parity#1352 changes-required7f1d6b11 carries; no new buildable client.
+**Phase 3, manifest revision 3. Native task `imac-fix`, execution
+`imac-mvvkwtic-sy2bb`, completed a coherent source chunk and owes/publishes one
+`ios-work` handoff.** Owner fix-plan #1396, message
+`3703e304-8591-4fcf-b57b-484bf3be0a35`. Branch `ios/platform-sweep`; native/docs
+base `04c83c9f1f8f59eb9690312f0680050c0adb8b7c`. Current native source is the
+commit containing this context and `native-r3-age-and-capabilities.md`; no peer
+product source merged. Check execution publication on retry, then publish only
+an owed handoff; do not rebuild or repeat phone startup with no owner input.
+Last published before this turn: **#1392 changes-required** on server
+`69f930c6dbd4e17fa1584e84ae5b573baffac4ca`, docs/base04c83c9f. Current handoff
+sequence is assigned by the relay. Last full server PASS remains
+#1311/eeb1531515f5dc205f9dce9e617fa4d8968caf42. Client parity#1352
+changes-required7f1d6b11 carries; no newer installed candidate is certified.
 
-**Scope completed:**35-path delta cd266dfe..69f930c6 for exactly #1387 follow-ups.
-- R1/904 ACCEPTED: live first-save NULL fence now40001 after another writer
-  creates row; true first save works; re-read protects parent; push preference
-  writer now compare-and-set, all*Arch writer contract passes.
-- R2/904 ACCEPTED: parent-link contract.5 documents uncertain503/lost answer;
-  atomic mutation+receipt; status-first same ID/exact payload recovery. Actual
-  post-commit503 resolves to stored200, same-key retry makes no second change.
-- R4/904 ACCEPTED: stale negative set refuses potential teen; missing table
-  preserves established limits; adults/exits/recovery/end/day tests pass.
-- R3/012 PARTIALLY ACCEPTED: durable hashes/work planned before removal,
-  SQL-derived outstanding count, changed/cleared/replacement seed cases,
-  interrupted recording and201copy continuation now pass.
-- R3 REMAINING, one grouped correction: new durable reads silently truncate.
-  getTakedownRequest(:173-182) reads all work range0..4999 BEFORE filtering;
-  5000settled+1manual outstanding => counts.outstanding0/list[] and no portal
-  tick/withdraw control. loadRemovalHashes(:190) reads0..9999 without paging
-  or incompleteness;10001stored hashes+cleared seed+copy of omitted hash =>
-  finder scanLimitedfalse/complete; actual migration06 closes removed using
-  this record. Fixtures exceed explicit source bounds, no assumption about
-  production data volume or its PostgREST row cap. Lower API caps could truncate
-  sooner; unmeasured here. Page hashes (bounded query chunks), query outstanding
-  directly/paginate with truthful totals, or enforce fail-closed completeness.
-  Keep accepted durable storage and settlement. Canonical012 P0 stays open;
-  904 reviewed source facets fixed-unverified. No new canonical ID/owner step.
-#238 timestamp cursor remains trackedP3/NONBLOCKING, no re-review.
+**Current implementation:031 native subset +910 supporting subset.** Added
+`RoraAgeSignalsPlugin.swift`, `RoraAgeSignalPolicy.swift`, declared-age-range
+entitlement/capability, one SceneDelegate registration and Swift fixtures.
+Trusted bundled origin and foreground/modal/overlap gates; requests16/18 on
+SDK26; returns `{signal}` to existing Android-owned shared adapter. Nullable
+bounds/provenance retained only for shared results. Declined/unavailable/error
+carry no age; consent unknown. No birthday/AppleID/logging/cache/network here.
+Age-feature regional eligibility is NOT used as request availability. SDK26.2
+has notAvailable/invalidRequest errors; future errors yield generic error with
+no age. No26.4API. Shared-client generation/enforcement remain unchanged.
+Native source fixed-unverified; canonical031/910 are not closed.
 
-**Proof this turn:**I47candidateVitest/4files,7writer-contract,49push with fixed
-process-lifetime timer (standalone48pass+1unchanged unref-timer cancellation;
-initial env/cwd harness errors retained). D30parentControls+12takedownSQL pass.
-I3old-copy regressions now pass using actual profile resolver and adapted plan
-interface. Remaining defects:I2capped-read REPROs+D1actual SQL closureREPRO
-(the SQL extension also carries12candidate checks). PostgreSQL18.4 local
-adapter+pgRestSubset,notproduction/PostgREST/authorPG17. All clusters stopped.
-Author3550wholeVitest/66node/18links carry,notrerun. Cacheddeps,noinstall.
+**Current proof:**I64Swiftchecks +14/14 exact Android normalizer interop;
+plutil project/entitlements pass. Guarded unsigned Release archive succeeded
+Xcode26.3(17C529)/SDK26.2, executable SHA
+4692713e1c1b69356f8724c6de1ec98a27df85672f7b4002754121184ae5cc85.
+42native snapshot files exact;152ordinary ccee4b3f assets and3privacy manifests
+unchanged;family[1],minimumOS15,DeclaredAgeRange weak linked. Archive is
+`.b6-builds/platform-sweep-native-r3-age/Rora-native-r3-age.xcarchive`;
+not signed/installed/store-validated. Only AppIntents metadata warnings.
+No D/P2/live proof. Evidence `evidence/native-r3-age/` includes input/source
+hashes, archive receipt, synthetic signals, copied exact peer normalizer and
+re-runnable interop harness. No dependency install. Binding refresh set EMPTY;
+activationAllowed=false and3Vercel guardsfalse. No Main change.
 
-**Integrity/contracts:**4input artifact hashes match;2640candidateblobs exact.
-LatestAndroidbe9a22ce02278fe30d3699209e8de74c2256f879 binding request8/8,
-BOUND FILES FINAL=true;combined349/349;activationAllowed=false. Contract
-parent-link-2026-10-30.5 changedIn5 goes to Android once with corrected source.
-Migrations06 sha1eec4305 rollback3adaea79;13sha1c87f918 rollbacke979ea95;
-fullhashes integrity.json. Sensitive/unappliedlive; reread prerequisites/live
-functiondefinitions before grant, livecatalog/grants/RLS/D-066 stilldue.
-13save rollbackmd5f4f6a57f restored. Review authored no migration or product code.
-Portal dist remains grant work. Server-only OAuthcopy mismatch remains combined
-client prerequisite. Source/fixtures/disposable proof only; P2/O none.
+**911 and phone stop:**installedRoraWKWebView/Safari feature detection remains
+UNKNOWN. Prepared `encoded-transform-probe.js`, not executed. CachedLiveKit
+2.17.2 checks RTCRtpScriptTransform OR sender.createEncodedStreams; no call or
+media attempted, no encryption setting enabled. iPhone LOCKED: Xcode refused
+WDA startup. No freshpreservation/tap/WI/flow/install. Stopped only this task's
+startup processes, then `iphone stop`; runner/WDA/8100/9100 allabsent. Skills:
+rora-iphone. Ledgerdelta0.704/717 physical follow-up remains open.
+Owner action goes through ios-work (directive191), not blocked/adminretry.
 
-**Accepted carry:**#1377/#1379/#1387 R1 restoration/existing-row schedules,
-R2 atomic erasure/receipt/hold/replay/end, R3 append-only/clock/settlement,
-R4 usage failure/exits; earlier011/014nonpush/400/056/034/041/048/055/021/037.
-Release1 receipts carry. Do not re-review unchanged facets.
+**Inputs:**fetched server34f267ff11de3655d8f6127ab176d8b9cecf7bf2 (#1394),
+Androidbe9a22ce02278fe30d3699209e8de74c2256f879. Age contract
+age-signal-2026-10-29.2 SHA d30b8188a0e6313b0a70d61439cddd83b74a382c72b19f4047ff7a0838700341,
+unchanged sinceeeb15315. Android already registersRoraAgeSignals/read and
+consumes the signal. No contract change or peer merge needed. Server#1394
+claims to fix #1392 R3; it is NOT reviewed here. Future r3server source review
+and clientparity are separate dispatches; carry accepted facets.
 
-**Owner decisions to retain:**30Oct904 optionA=teen invites adult parent,both
-confirm,either ends;parent may loosen Rora defaults within legal rails;restore
-on end;no identity documents/vendor. Synthetic age/country signals only,never
-real minors.703enableSIWA;O-15provider setup,O-16disposable deletion proof only
-in owner's isolated emulator/browser,never28/30. Xcode26.3/iOSSDK26.2 on
-Sequoia15.7.9;no26.4API. First release needs no significant-change notice;
-later notices need newer toolchain/cloud/Tahoe and release-age-checklist.md.
-Owner creates store records in Round3;never create/upload through this task.
+**Review carry:**#1392 accepted904R1 live first-save40001 fence/re-read/ordinary
+writers;R2 atomic erasure receipt,uncertain503/lost-answer recovery,sameID/exact
+payload;R4 stale/missing supervision cache and established time limits.012
+storage/planning/settlement and original continuation cases accepted, but
+69f930c6 read range0..4999 before outstanding filtering and hashes0..9999
+without completeness;5000settled+1manual falsely hid work and10001hashes could
+close removed with omitted copy.2fixture+1actualSQLclosure reproductions.
+34f267ff claims resolution, not independently checked. #238 timestamp cursor
+trackedP3/nonblocking. No re-review of accepted904/011/014nonpush/400/056/034/
+041/048/055/021/037 or release1. Full details server-review-69f930c6.md.
 
-**Release1 complete:** own ios-installed#1247/docs86fcb07a boundR662e3cf2;
+**Owner decisions to retain:**904 optionA teen invites adult parent,bothconfirm,
+eitherends;parent may loosen defaults inside legalrails;restoreonend;noidentity
+vendor. Age/country testingmock/sandboxonly,neverrealminors.703SIWAafterO15;
+O16disposable deletion onlyowner'sisolatedemulator/browser,never28/30. Toolchain
+Xcode26.3/SDK26.2 onSequoia15.7.9;no26.4. Firstrelease no significant-change
+notice;laternotices newer toolchain/cloud/Tahoe per release-age-checklist.md.
+Ownercreatesstore recordsRound3;nevercreate/upload. Part5addendumnowinforce:
+calls encrypted in transit and not recorded; no extra encryption guarantee
+for calls/DMs, no recording/transcription/compositing/moderation of callmedia;
+DMsserverreadable. Work906-912 onlyasdispatched. No install before releasegrant.
+
+**Release1 complete:**ios-installed#1247/docs86fcb07a boundR662e3cf2;
 server#1254/d87aef96 verified. Never repeat upload/remove/install. PS-3.12 and
-PS-U.04 stay verified. Release2/store/seal and owner acceptance remain open.
+PS-U.04 remainverified. Release2/store/seal andowneracceptance remainopen.
 
 ## 2. Next step
 
-Publish this execution's single changes-required/server-review on69f930c6, then
-stop. Coordinator note: r2 address cycles exhausted; owner approved r3 on30Oct.
-Server's FIRST r3 fix turn resolves the remaining R3 durable-read boundary group
-on top of69f930c6 and publishes ONE server-source. Preserve acceptedR1/R2/R4;
-refresh only affected bindings/proposalhashes. No owner action for this fix.
+Publish this execution's ONE ios-work with current pushed source and stop.
+Owner: unlock iPhone, leave Rora at MainFeed at a safe stoppingpoint, confirm
+done to coordinator; if iOSrequests UIAutomation approval, approveonphone.
+Never request/pass a passcode intext. Coordinatorholds nextphysicalturn;
+no repeatedowner-input oradminretry needed for this progressstop.
 
-Android latestsourcebe9a22ce has completed independent904 fixtures and is held
-for corrected reviewed server-source; incorporated backend stilleeb15315.
-It incorporates ONCE, consumes contract.5/profile.7/shareCSP, exactlockfile,
-check_go ordinarybuild, onebuildableclient-source. Eightbinding request hashes
-alreadymatch349combinedbindings. No intermediate refresh. Then servercontract
-review/iMacparity/bothphysicalproofs. Prior pass#1362 applies only7f1d6b11.
-No install before releasegrant. Next phonework needs freshaccount28preservation;
-never certify newclient by opening installedccee4b3f. Real keyboard/outer-scroll,
-safeareas,Back/return,VoiceOver/textsize remain required on candidate.
+Next authorizedphonework: freshaccount28/session/draft/failed-action/pending/
+installedbuild preservation, then feature-only911 probe ininstalledRora and
+currentSafari with theiractualOS/browseridentity; no calls/media. 704/717 need
+reviewedordinaryclientinstalled, not this oldccee4b3f. Native agebridge needs
+signedentitlement/provisioning verification andcombinedclient; onlymock/sandbox
+age signals. No independentnativepass orphysicalAPIresponse claimed.
+031/910canonicalopen;903physicalproof pending;703O15/O16;700/701carry.
 
-Native continuation, separatelydispatched:031DeclaredAgeRangebridge/903proof;
-703needsO-15/O-16 isolated proof;700/701source+unsignedarchive carry. Release2
-needs reviewedcombinedsources,portalbuild,owner-grantedmigrations/liveproof,
-finalfloors/storeURLs/bothphones.025dependency,036O-4restore,origin/env/legal/
-providerfacts,GitHubCIcredential andprod-pin are server/owner gates.
-Owner30Oct addendum906-911 is scheduled separately:finish currenttask first,
-no unprompted work. Calls encrypted in transit and not recorded; do not claim extra
-encryption guarantees for calls or DMs. Do not implement26.4SDK dependencies.
+Server#1394 is newbutnotreviewed; coordinator queues r3server-source asone
+delta fromlastreview69f930c6. Android latestbe9 has904fixtures andstill backend
+eeb15315; incorporates reviewedserverONCE, consumes contract.5/profile.7/shareCSP,
+exactlockfile,check_go ordinarybuild,onebuildableclient-source. Eightbinding
+request hashes already matched349combinedbindings inlastreview;nointermediate
+refresh. Thenservercontractreview,iMacparity,bothphysicalproofs,ownergrant.
+Priorpass#1362 appliesonly7f1d6b11. No phonebuild/installbeforegrant.
+
+Release2 stillneeds reviewedcombinedsources,portalbuild,owner-grantedmigration
+application/livecatalog/grants/RLS/D-066,finalversionfloors/storeURLs/bothphones.
+025dependency,036O4restore,origin/env/legal/providerfacts,GitHubCIcredential,
+prod-pin remainserver/ownersteps. Sensitive migrations06/13 stillliveunapplied;
+re-readprerequisites/functiondefinitionsatgrant. No migrationauthoredthisturn.
 
 ## 3. Open items and register IDs
 
@@ -125,13 +133,13 @@ phone action). Source passes and benign upload evidence carry. No real match tes
 
 PS-3.01/.08/.09/.11/.13 remain in_progress as applicable;PS-3.18 stays implemented on source;
 PS-3.14 implemented subsets carry (901 now accepted on source);
-PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 Apple facts UNKNOWN(O-15),
-903 school window unverified;014 non-push consumers reviewed on source,904 R1/R2/R4 accepted on69f930c6 source;012 durable storage accepted but truncated work/hash reads remain.
+PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 native bridge now implemented on source; signed Apple responses UNKNOWN,
+903 school window unverified;014 non-push consumers reviewed on source,904 R1/R2/R4 accepted on69f930c6 source;012 durable storage accepted; #1394 claims to repair truncated work/hash reads, review pending.
 008/011 remain canonical peer P0s;011 source corrections now accepted, live verification pending. All unchanged Phase1 cross-checks carry.
 
 ## 4. Phone, preservation, build and ledger
 
-**No phone access in server reviews69f930c6/cd266dfe/bc7626fe/ef6d8c8a or client review7f1d6b11.** Last physical receipt release1-iphone-receipt.md:
+**Current r3 startup found the phone locked; no fresh preservation or UI access. WDA/forwards stopped. No phone access in earlier server reviews69f930c6/cd266dfe/bc7626fe/ef6d8c8a or client review7f1d6b11.** Last physical receipt release1-iphone-receipt.md:
 ordinary app1.0.0(1),152/152ccee4b3f assets;ZIP
 527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a.
 R662e3cf2 client/native equal; no new build/install. Account28/persona1.
