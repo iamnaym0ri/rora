@@ -80,7 +80,7 @@ try {
         for (const p of ["SELECT", "INSERT", "UPDATE", "DELETE"]) assert.equal((await admin.query(`SELECT has_table_privilege($1, $2, $3) h`, [role, `public.${t}`, p])).rows[0].h, privs.includes(p), `${role} ${p} ${t}`);
       }
     }
-    for (const fn of ["public.parent_link_controls_v1(bigint, uuid, text, uuid, integer, jsonb, integer, jsonb)", "public.parent_link_record_v1(bigint, uuid, text, uuid, text, jsonb, jsonb)",
+    for (const fn of ["public.parent_link_controls_v1(bigint, uuid, text, uuid, integer, jsonb, integer, jsonb, jsonb)", "public.parent_link_record_v1(bigint, uuid, text, uuid, text, jsonb, jsonb)",
       "public.record_usage_beat_v1(bigint, uuid, text)", "public.parent_link_usage_retention_v1()", "public.parent_link_delete_usage_v1(bigint, uuid)"]) {
       for (const [role, can] of [["service_role", true], ["anon", false], ["authenticated", false]]) assert.equal((await admin.query(`SELECT has_function_privilege($1, $2, 'EXECUTE') h`, [role, fn])).rows[0].h, can, `${role} ${fn}`);
     }
@@ -94,8 +94,13 @@ try {
   const active = await link.acceptInvitation(req(2, { key: op(), body: { confirm: true }, params: { invitationId: inv.body.invitation.invitationId } }), opts);
   const linkId = active.body.link.linkId;
   const applied = [];
-  const applyLocks = async (teenId, locks) => { applied.push({ teenId, locks: { ...locks } }); await admin.query(`INSERT INTO rora_main_settings (user_id, settings) VALUES ($1, jsonb_build_object('privacy', $2::jsonb))
-    ON CONFLICT (user_id) DO UPDATE SET settings = jsonb_set(rora_main_settings.settings, '{privacy}', coalesce(rora_main_settings.settings->'privacy', '{}') || $2::jsonb)`, [teenId, JSON.stringify(locks)]); };
+  // A stand-in for settingsModel.updateSettingsDocument: the parent's values written into the teen's document.
+  const applyLocks = async (teenId, locks) => {
+    applied.push({ teenId, locks: { ...locks } });
+    const doc = (await admin.query(`SELECT settings FROM rora_main_settings WHERE user_id = $1`, [teenId])).rows[0]?.settings || {};
+    locksRead.imposeLocks(doc, Object.fromEntries(Object.entries(locks).filter(([p]) => !p.startsWith("minorMode."))));
+    await admin.query(`INSERT INTO rora_main_settings (user_id, settings) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET settings = $2`, [teenId, doc]);
+  };
 
   let controlsKey, controlsAnswer;
   await step("controls read: both sides see revision 0, the teen's effective values, the allowed (more private) values, purchases not offered and the §509.052 items not alterable; an outsider gets 404", async () => {
@@ -103,7 +108,10 @@ try {
       const out = await ctl.readControls({ userId: who, linkId }, { db });
       assert.equal(out.controls.revision, 0);
       const { buildDefaults } = await import("../roraArch/contracts/mainSettingsSchema.js");
-      assert.deepEqual(out.controls.settings.privacy.directMessagePolicy, { effective: buildDefaults(null).privacy.directMessagePolicy, lockedTo: null, allowed: ["friends", "none"] });
+      assert.deepEqual(out.controls.controls["privacy.directMessagePolicy"], { effective: buildDefaults({ is_minor: true }).privacy.directMessagePolicy, lockedTo: null,
+        allowed: ["everyone", "friends", "none"], minorDefault: "friends", loosened: false, kind: "setting" });
+      assert.deepEqual(out.controls.controls["minorMode.dmsFromFollowedOnly"].effective, true);
+      assert.ok(out.controls.lockedByLaw.some((l) => /quiet hours/.test(l.item)));
       assert.deepEqual(out.controls.purchases, { offered: false, restricted: true, explanation: "Rora has no purchases or payments." });
       assert.ok(out.controls.defaults.every((d) => d.alterable === false));
     }
@@ -111,34 +119,50 @@ try {
   });
   await step("controls write (parent): locks DMs to friends and the profile to private, a 60-minute limit; applied to the teen's settings FIRST, then recorded with its operation; the teen is told", async () => {
     controlsKey = op();
-    const out = await ctl.writeControls(req(2, { key: controlsKey, params: { linkId }, body: { revision: 0, confirm: true, dailyLimitMinutes: 60, settings: { privacy: { directMessagePolicy: "friends", profileVisibility: "private" } } } }), { db, applyLocks, notify });
+    const out = await ctl.writeControls(req(2, { key: controlsKey, params: { linkId }, body: { revision: 0, confirm: true, dailyLimitMinutes: 60, controls: { "privacy.directMessagePolicy": "friends", "privacy.profileVisibility": "private" } } }), { db, applyLocks, notify });
     controlsAnswer = out.body;
     assert.deepEqual([out.status, out.body.controls.revision, out.body.controls.dailyLimitMinutes], [200, 1, 60]);
-    assert.deepEqual(out.body.controls.settings.privacy.directMessagePolicy, { effective: "friends", lockedTo: "friends", allowed: ["friends", "none"] });
-    assert.deepEqual(applied.at(-1), { teenId: 1, locks: { directMessagePolicy: "friends", profileVisibility: "private" } });
+    assert.deepEqual(out.body.controls.controls["privacy.directMessagePolicy"], { effective: "friends", lockedTo: "friends", allowed: ["everyone", "friends", "none"], minorDefault: "friends", loosened: false, kind: "setting" });
+    assert.deepEqual(applied.at(-1), { teenId: 1, locks: { "privacy.directMessagePolicy": "friends", "privacy.profileVisibility": "private" } });
+    assert.deepEqual(out.body.controls.restoreOnEnd, [], "nothing loosened, nothing to restore");
     const ev = (await admin.query(`SELECT kind, actor_role, answer_status, detail FROM parent_link_events WHERE operation_id = $1`, [controlsKey])).rows[0];
     assert.deepEqual([ev.kind, ev.actor_role, ev.answer_status], ["controls_changed", "parent", 200]);
-    assert.deepEqual(ev.detail.changed.sort(), ["dailyLimitMinutes", "directMessagePolicy", "profileVisibility"]);
+    assert.deepEqual(ev.detail.changed.sort(), ["dailyLimitMinutes", "privacy.directMessagePolicy", "privacy.profileVisibility"]);
     assert.deepEqual(notices.at(-1), { to: 1, kind: "parent_link_controls_changed" });
   });
   await step("controls: the same key answers the recorded result; a different body is 409; a stale revision is 409 with the current controls; loosening and bad limits are 422; the teen can't write (404)", async () => {
-    const again = await ctl.writeControls(req(2, { key: controlsKey, params: { linkId }, body: { revision: 0, confirm: true, dailyLimitMinutes: 60, settings: { privacy: { directMessagePolicy: "friends", profileVisibility: "private" } } } }), { db, applyLocks, notify });
+    const again = await ctl.writeControls(req(2, { key: controlsKey, params: { linkId }, body: { revision: 0, confirm: true, dailyLimitMinutes: 60, controls: { "privacy.directMessagePolicy": "friends", "privacy.profileVisibility": "private" } } }), { db, applyLocks, notify });
     assert.deepEqual([again.status, again.body.controls.revision, again.body.controls.dailyLimitMinutes], [200, 1, 60]);
     await rejects(ctl.writeControls(req(2, { key: controlsKey, params: { linkId }, body: { revision: 0, confirm: true, dailyLimitMinutes: 30 } }), { db, applyLocks, notify }), "idempotency_conflict", 409);
     const stale = await rejects(ctl.writeControls(req(2, { key: op(), params: { linkId }, body: { revision: 0, confirm: true, dailyLimitMinutes: 30 } }), { db, applyLocks, notify }), "parent_controls_changed", 409);
     assert.equal(stale.controls.revision, 1);
-    await rejects(ctl.writeControls(req(2, { key: op(), params: { linkId }, body: { revision: 1, confirm: true, settings: { privacy: { directMessagePolicy: "everyone" } } } }), { db, applyLocks, notify }), "control_not_allowed", 422);
+    await rejects(ctl.writeControls(req(2, { key: op(), params: { linkId }, body: { revision: 1, confirm: true, controls: { "privacy.directMessagePolicy": "anyone_at_all" } } }), { db, applyLocks, notify }), "control_not_allowed", 422);
+    await rejects(ctl.writeControls(req(2, { key: op(), params: { linkId }, body: { revision: 1, confirm: true, controls: { "privacy.verseActivityVisibility": "specific" } } }), { db, applyLocks, notify }), "control_not_allowed", 422);
     await rejects(ctl.writeControls(req(2, { key: op(), params: { linkId }, body: { revision: 1, confirm: true, dailyLimitMinutes: 7 } }), { db, applyLocks, notify }), "control_not_allowed", 422);
-    await rejects(ctl.writeControls(req(2, { key: op(), params: { linkId }, body: { revision: 1, confirm: true, settings: { privacy: { bio: "x" } } } }), { db, applyLocks, notify }), "control_not_allowed", 422);
+    await rejects(ctl.writeControls(req(2, { key: op(), params: { linkId }, body: { revision: 1, confirm: true, controls: { "privacy.bio": "x", "pushQuietHours": false } } }), { db, applyLocks, notify }), "control_not_allowed", 422);
     await rejects(ctl.writeControls(req(1, { key: op(), params: { linkId }, body: { revision: 1, confirm: true, dailyLimitMinutes: 120 } }), { db, applyLocks, notify }), "parent_link_not_found", 404);
     assert.equal((await admin.query(`SELECT revision FROM parent_link_controls WHERE link_id = $1`, [linkId])).rows[0].revision, 1);
   });
-  await step("the teen's own settings save: a change to a locked key is refused (setting_locked_by_parent); the locked value itself is accepted", async () => {
-    const locks = await locksRead.privacyLocksFor(1, { db });
-    assert.deepEqual(locks, { directMessagePolicy: "friends", profileVisibility: "private" });
-    assert.deepEqual(locksRead.lockRefusal({ privacy: { directMessagePolicy: "everyone" } }, locks), { ok: false, code: "setting_locked_by_parent", key: "privacy.directMessagePolicy", lockedTo: "friends", message: "Your linked parent set this setting." });
-    assert.equal(locksRead.lockRefusal({ privacy: { directMessagePolicy: "friends", showOnlineStatus: false } }, locks), null);
-    assert.deepEqual(await locksRead.privacyLocksFor(2, { db }), {});
+  await step("owner decision 30 Oct: the parent LOOSENS Rora's own 16-17 defaults (DMs from everyone, the personalised feed, adult discovery): recorded with restore_on_end FIRST, then applied; the teen is told", async () => {
+    const out = await ctl.writeControls(req(2, { key: op(), params: { linkId }, body: { revision: 1, confirm: true,
+      controls: { "privacy.directMessagePolicy": "everyone", "verseSystem.data.allowPersonalization": true, "minorMode.adultDiscovery": true, "minorMode.dmsFromFollowedOnly": false } } }), { db, applyLocks, notify });
+    const c = out.body.controls;
+    assert.deepEqual([c.revision, c.controls["privacy.directMessagePolicy"].loosened, c.controls["verseSystem.data.allowPersonalization"].effective, c.controls["minorMode.adultDiscovery"].effective], [2, true, true, true]);
+    assert.deepEqual(c.restoreOnEnd, [{ path: ["privacy", "directMessagePolicy"], value: "friends" }, { path: ["verseSystem", "data", "allowPersonalization"], value: false }]);
+    const doc = (await admin.query(`SELECT settings FROM rora_main_settings WHERE user_id = 1`)).rows[0].settings;
+    assert.deepEqual([doc.privacy.directMessagePolicy, doc.privacy.profileVisibility, doc.verseSystem.data.allowPersonalization, doc.minorMode], ["everyone", "private", true, undefined]);
+    assert.deepEqual(await locksRead.minorModeRulesFor(1, { db }), { adultDiscovery: true, dmsFromFollowedOnly: false });
+    const ev = (await admin.query(`SELECT detail FROM parent_link_events WHERE kind = 'controls_changed' ORDER BY created_at DESC LIMIT 1`)).rows[0].detail;
+    assert.deepEqual(ev.loosened.sort(), ["minorMode.adultDiscovery", "minorMode.dmsFromFollowedOnly", "privacy.directMessagePolicy", "verseSystem.data.allowPersonalization"]);
+    assert.deepEqual(notices.at(-1), { to: 1, kind: "parent_link_controls_changed" });
+  });
+  await step("the teen's own settings save: a change to a value the parent set is refused (setting_locked_by_parent); the set value itself is accepted; minor-mode rules are not settings", async () => {
+    const locks = await locksRead.settingsLocksFor(1, { db });
+    assert.deepEqual(locks, { "privacy.directMessagePolicy": "everyone", "privacy.profileVisibility": "private", "verseSystem.data.allowPersonalization": true });
+    assert.deepEqual(locksRead.lockRefusal({ privacy: { directMessagePolicy: "friends" } }, locks), { ok: false, code: "setting_locked_by_parent", key: "privacy.directMessagePolicy", lockedTo: "everyone", message: "Your linked parent set this setting." });
+    assert.deepEqual(locksRead.lockRefusal({ verseSystem: { data: { allowPersonalization: false } } }, locks)?.key, "verseSystem.data.allowPersonalization");
+    assert.equal(locksRead.lockRefusal({ privacy: { directMessagePolicy: "everyone", showOnlineStatus: false } }, locks), null);
+    assert.deepEqual(await locksRead.settingsLocksFor(2, { db }), {});
   });
   const S = "a1111111-2222-4333-8444-555555555555";
   await step("heartbeat: credited only for the time since that session's previous heartbeat, capped at 60 s; a repeat adds nothing; a gap over 300 s marks the day; an unsupervised account records nothing", async () => {
@@ -191,7 +215,7 @@ try {
     const byCat = Object.fromEntries(out.categories.map((c) => [c.category, c.fields]));
     assert.deepEqual([byCat.account.username, byCat.account.email, byCat.profile.bio], ["sweep_teen", "sweep_teen@example.test", "[sweep-test] bio"]);
     assert.deepEqual([byCat["content counts"].posts, byCat["content counts"].comments, byCat["content counts"].messagesSent], [2, 1, 3]);
-    assert.equal(byCat.settings.privacy.directMessagePolicy, "friends");
+    assert.equal(byCat.settings.privacy.directMessagePolicy, "everyone");
     await ctl.reviewData({ userId: 2, linkId }, { db, kind: "data_downloaded" });
     const kinds = (await admin.query(`SELECT kind FROM parent_link_events WHERE link_id = $1 AND kind LIKE 'data_%' ORDER BY created_at`, [linkId])).rows.map((r) => r.kind);
     assert.deepEqual(kinds, ["data_reviewed", "data_downloaded"]);
@@ -215,11 +239,14 @@ try {
     await assert.rejects(admin.query(R13), /end the links before rolling back/);
     await admin.query("ROLLBACK").catch(() => {});
   });
-  await step("ending the link removes its controls and the teen's usage at once: locks gone, the heartbeat records nothing, the limit no longer applies", async () => {
+  await step("ending the link (any side) RESTORES every loosened setting to the 16-17 default in the same transaction (the real trigger), keeps the tightened ones, and removes the controls and usage: locks gone, the heartbeat records nothing, the limit no longer applies", async () => {
     await ctl.heartbeat(req(1, { body: { sessionId: S, timeZone: "America/Chicago" } }), { db });
-    await link.endLink(req(2, { key: op(), body: { confirm: true }, params: { linkId } }), opts);
+    await link.endLink(req(1, { key: op(), body: { confirm: true }, params: { linkId } }), opts);
+    const doc = (await admin.query(`SELECT settings FROM rora_main_settings WHERE user_id = 1`)).rows[0].settings;
+    assert.deepEqual([doc.privacy.directMessagePolicy, doc.verseSystem.data.allowPersonalization, doc.privacy.profileVisibility], ["friends", false, "private"]);
+    assert.deepEqual(await locksRead.minorModeRulesFor(1, { db }), {});
     for (const t of ["parent_link_controls", "account_usage_days", "account_usage_sessions"]) assert.equal((await admin.query(`SELECT count(*)::int n FROM ${t}`)).rows[0].n, 0, t);
-    assert.deepEqual(await locksRead.privacyLocksFor(1, { db }), {});
+    assert.deepEqual(await locksRead.settingsLocksFor(1, { db }), {});
     assert.equal((await ctl.heartbeat(req(1, { body: { sessionId: S, timeZone: "America/Chicago" } }), { db })).recorded, false);
     gate.resetTimeLimitCache();
     assert.equal(await gate.timeLimitRefusal(req(1, { route: "/feed", method: "GET" }), 1, { db }), null);

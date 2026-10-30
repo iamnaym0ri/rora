@@ -13,7 +13,7 @@ BEGIN
   IF to_regclass('public.parent_links') IS NOT NULL THEN EXECUTE 'DROP TRIGGER IF EXISTS parent_link_closed_cleanup ON public.parent_links'; END IF;
 END $$;
 DROP FUNCTION IF EXISTS public.parent_link_closed_cleanup_v1();
-DROP FUNCTION IF EXISTS public.parent_link_controls_v1(bigint, uuid, text, uuid, integer, jsonb, integer, jsonb);
+DROP FUNCTION IF EXISTS public.parent_link_controls_v1(bigint, uuid, text, uuid, integer, jsonb, integer, jsonb, jsonb);
 DROP FUNCTION IF EXISTS public.parent_link_record_v1(bigint, uuid, text, uuid, text, jsonb, jsonb);
 DROP FUNCTION IF EXISTS public.record_usage_beat_v1(bigint, uuid, text);
 DROP FUNCTION IF EXISTS public.parent_link_usage_retention_v1();

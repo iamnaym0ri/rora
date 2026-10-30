@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ locks: null, lockError: null, saved: [] }));
 vi.mock("../shared/db.js", () => ({ supabase: { from: (table) => {
   const q = { select: () => q, eq: () => q, maybeSingle: async () => (table === "parent_link_controls"
-    ? (mocks.lockError ? { data: null, error: mocks.lockError } : { data: mocks.locks ? { settings_locks: { privacy: mocks.locks } } : null, error: null })
+    ? (mocks.lockError ? { data: null, error: mocks.lockError } : { data: mocks.locks ? { settings_locks: mocks.locks } : null, error: null })
     : { data: null, error: null }) };
   return q;
 }, rpc: async () => ({ data: null, error: null }) } }));
@@ -30,18 +30,20 @@ beforeEach(() => { mocks.locks = null; mocks.lockError = null; mocks.saved.lengt
 
 describe("the teen's settings save under a parent's locks", () => {
   test("a change to a locked key is refused 409 setting_locked_by_parent and nothing is saved", async () => {
-    mocks.locks = { directMessagePolicy: "friends" };
+    mocks.locks = { "privacy.directMessagePolicy": "friends" };
     const r = res();
     await updateSettings(req({ privacy: { directMessagePolicy: "everyone" } }), r);
     expect([r.statusCode, r.body.code, r.body.key, r.body.lockedTo]).toEqual([409, "setting_locked_by_parent", "privacy.directMessagePolicy", "friends"]);
     expect(mocks.saved).toHaveLength(0);
   });
-  test("any other change saves, and the saved document carries the locked values", async () => {
-    mocks.locks = { directMessagePolicy: "friends", profileVisibility: "private" };
+  test("any other change saves, and the saved document carries the parent's values (a loosened one too); minor-mode rules are not settings", async () => {
+    mocks.locks = { "privacy.directMessagePolicy": "everyone", "privacy.profileVisibility": "private", "verseSystem.data.allowPersonalization": true, "minorMode.adultDiscovery": true };
     const r = res();
     await updateSettings(req({ privacy: { showOnlineStatus: false } }), r);
     expect(r.statusCode).toBe(200);
-    expect(mocks.saved.at(-1).privacy).toMatchObject({ showOnlineStatus: false, directMessagePolicy: "friends", profileVisibility: "private" });
+    expect(mocks.saved.at(-1).privacy).toMatchObject({ showOnlineStatus: false, directMessagePolicy: "everyone", profileVisibility: "private" });
+    expect(mocks.saved.at(-1).verseSystem.data.allowPersonalization).toBe(true);
+    expect(mocks.saved.at(-1).minorMode).toBeUndefined();
   });
   test("no link: nothing changes", async () => {
     const r = res();

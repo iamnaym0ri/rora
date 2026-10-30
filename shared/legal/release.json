@@ -110,7 +110,7 @@
     "backend-logic/roraArch/services/oauthAccountLinkService.js": "76a35adbad79c38a1f3141380e9036b1b270530608567ff3154ecf545538d721",
     "backend-logic/roraArch/services/passportSetup.js": "949d6f5140db7a2b9218540a4ae17f0ee7fa7bc1aa6583f8fb7d76b452e6f477",
     "backend-logic/roraArch/services/recommendationService.js": "e80f1909bd667eec9e2eb576670fc7389318c03f9e00a3293fbb025a7bc83493",
-    "backend-logic/roraArch/services/settingsService.js": "f39c0321c939c6d1cd8046f144daa321a089445b0d71e17592b160727c4d27ee",
+    "backend-logic/roraArch/services/settingsService.js": "9f16becc7a0dacb85d5e1579c7d4b4bbed39ab9405ce2a7b0009e8495c95ac37",
     "backend-logic/roraArch/services/signupEligibilityService.js": "208859917bb0b5ead0671a917987f752623c627d1f7ef7eaa4f6912265bd98fd",
     "backend-logic/roraArch/services/verseEventService.js": "c9a75ddfbfbd778a073249f4f43e08f5b3c1bb5f881e28224fc157a5b64db4b9",
     "backend-logic/roraArch/services/verseOwnershipService.js": "2ae6c45c5556b9b88eb12734a5d3289032618d7707bd931236714a6d80cceb3e",

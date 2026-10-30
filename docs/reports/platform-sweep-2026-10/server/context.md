@@ -5,14 +5,13 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvv5u80m-wbnow`, input #1318). Published **server-work** (this commit; `phase3-round2.md` §34): 904 part 2, so every 904 part is built on source.
-  - Contract `parent-link-2026-10-30.2`.
-  - Migration 13 (controls, usage days and sessions, 6 functions, the close-cleanup trigger; sha `f2877250…`, rollback `ae66ec1d…`; SENSITIVE; rollback order 13 then 12).
-  - `parentControlsService.js`, `parentTimeLimit.js` (the 423 in `requireAuth`; total, never throws), `parentLockReads.js` (the teen's settings save: 409 `setting_locked_by_parent`).
-  - **Coordinator rule:** one post per turn, ending with `server-work`. Publish server-source ONCE, when the Round 2 server scope is complete.
-  - **Next:** 400 wiring, 025 (proxy-addr critical first, `check_go`), 034, 048, 055/021, 036, and the 7 inherited + flaky tests fixed or retired (#217), then the one Round 2 server-source.
-  - **Owner question still open:** may a verified parent loosen a 16-17 protection (default: no)?
-  - **Earlier:** #1318 `7b988a02` (§33), #1309 `eeb15315` (§32; iMac pass #1311).
+- **Current task:** `server-fix-continue` (exec `server-mvv6br1n-33q3h`, input #1322). Published **server-work** (this commit; `phase3-round2.md` §35): the owner's 904 decision (a verified parent may LOOSEN Rora's own 16-17 defaults, within the rails).
+  - Contract `parent-link-2026-10-30.3` (`changedIn3.forAndroid`).
+  - Controls are flat paths over the adult value range, with `restore_on_end`. The order is now record first, then apply; a replay re-applies.
+  - Migration 13 amended (sha `b878c303…`, rollback `da975466…`). Its close trigger restores loosened settings in `rora_main_settings` for any end reason. It now also requires `rora_main_settings`.
+  - **Coordinator rule:** one post per turn, ending with `server-work`. Publish server-source ONCE, at the end of the Round 2 scope.
+  - **Next:** 400 wiring, 025 (proxy-addr first, `check_go`), 034, 048, 055/021, 036, the #217 tests. Also the PS-SAFE-API-014 minor-mode consumers (DMs-from-followed, no personalised feed, kept out of adult discovery), which must read `minorModeRulesFor` (parent overrides).
+  - **Earlier:** #1322 `2a9a1269` (§34), #1318 `7b988a02` (§33).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -44,7 +43,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - **012:** copy removal by media hash needs a hash column on `owned_media_objects` (set at admission) and a backfill (owner grant). Design read in §7.3. Then the scheduled re-send of a failed alert.
    - **Next:** §9.3 part 2b (make the `restricted` state bind in the product: refused/revoked accounts held like an under-16 birthday; the store revocation endpoints, console facts UNKNOWN, O-15), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
    - **Each `server-source`:** fold in android's latest `binding-request.json` (LEGAL BINDINGS directive) and name the android commit applied.
-3. **Release 2 needs:** migration 13 (parent controls, sha `f2877250…`, rollback `ae66ec1d…`, SENSITIVE; after 12, before the backend), migration 12 (parent links, sha `1ebb52d7…`, rollback `87884055…`, SENSITIVE; apply before the backend), migration 11 (sha `34adac57…`, rollback `ae34d544…`, SENSITIVE incl. the receipt-table triggers; prerequisites: `held_texts` absent, the 3 receipt tables + `client_operation_tombstones` present, no `held_text_receipt_fence` trigger; apply BEFORE the backend deploy), migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
+3. **Release 2 needs:** migration 13 (parent controls, sha `b878c303…`, rollback `da975466…`; requires `rora_main_settings`, SENSITIVE; after 12, before the backend), migration 12 (parent links, sha `1ebb52d7…`, rollback `87884055…`, SENSITIVE; apply before the backend), migration 11 (sha `34adac57…`, rollback `ae34d544…`, SENSITIVE incl. the receipt-table triggers; prerequisites: `held_texts` absent, the 3 receipt tables + `client_operation_tombstones` present, no `held_text_receipt_fence` trigger; apply BEFORE the backend deploy), migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -129,6 +128,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§35 (30 Oct):** done.
+  - `parentControls.pgproof` 15/15 (the real trigger restores loosened settings on a teen-ended link), `parentLinks.pgproof` 18/18, `parentLockSettings` + `parentLinkRoutes` 8/8.
+  - With loosening allowed, never apply settings before the restore record exists.
 
 - **§34 (30 Oct):** done.
   - Tests: `parentControls.pgproof` 14/14, `parentLinks.pgproof` 18/18 (it now applies 13), `parentLockSettings` 4/4, `parentLinkRoutes` 4/4.

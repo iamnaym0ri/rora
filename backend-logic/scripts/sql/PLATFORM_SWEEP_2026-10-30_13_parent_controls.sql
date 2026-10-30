@@ -4,9 +4,12 @@
 -- usage time and the settings a linked parent locks.
 --
 -- WHAT
---   public.parent_link_controls: one row per ACTIVE link: the privacy settings
---     the parent locked (to equal or more private values; the backend checks
---     the allowed values) and the daily limit (15..1440 minutes, step 15).
+--   public.parent_link_controls: one row per ACTIVE link: the settings the
+--     parent set (settings_locks, flat paths such as privacy.directMessagePolicy;
+--     any value an adult account can choose: owner decision 30 Oct, the
+--     backend checks the values), restore_on_end (for every value LOOSER than
+--     the 16-17 default: the path and that default) and the daily limit
+--     (15..1440 minutes, step 15).
 --     Changed only by parent_link_controls_v1 (revision compare-and-set, the
 --     operation record in parent_link_events in the same transaction).
 --   public.account_usage_days / account_usage_sessions: a supervised teen's
@@ -18,7 +21,11 @@
 --   parent_link_record_v1: the parent's data review / download (no operation)
 --     and data deletion (with its operation record) events.
 --   parent_link_closed_cleanup (AFTER UPDATE on parent_links): when a link
---     ends, its controls and the teen's usage records are deleted at once.
+--     ends, for ANY reason, every loosened setting returns to the 16-17 default
+--     (restore_on_end written into the teen's rora_main_settings document in the
+--     same transaction), then its controls and the teen's usage records are
+--     deleted. SENSITIVE: it writes an existing table (rora_main_settings),
+--     only the restore paths, only toward the default.
 --   Retention: usage older than 30 days is deleted by essential.parent_links.
 --   Every table: RLS on, no policy; service_role SELECT only (changes go
 --   through the functions; the cleanup deletes as the definer); user ids →
@@ -34,12 +41,17 @@ BEGIN
   IF to_regclass('public.parent_links') IS NULL OR to_regclass('public.parent_link_events') IS NULL THEN
     RAISE EXCEPTION 'parent_controls prerequisite missing: apply migration 12 first';
   END IF;
+  IF to_regclass('public.rora_main_settings') IS NULL THEN
+    RAISE EXCEPTION 'parent_controls prerequisite missing: rora_main_settings';
+  END IF;
 END $$;
 
 CREATE TABLE IF NOT EXISTS public.parent_link_controls (
   link_id uuid PRIMARY KEY REFERENCES public.parent_links(id) ON DELETE CASCADE,
   teen_user_id bigint NOT NULL UNIQUE REFERENCES public.rora(id) ON DELETE CASCADE,
   settings_locks jsonb NOT NULL DEFAULT '{}'::jsonb CONSTRAINT parent_link_controls_locks CHECK (jsonb_typeof(settings_locks) = 'object' AND pg_column_size(settings_locks) <= 4096),
+  -- [{"path": ["privacy", "directMessagePolicy"], "value": "friends"}, ...]: written back when the link ends.
+  restore_on_end jsonb NOT NULL DEFAULT '[]'::jsonb CONSTRAINT parent_link_controls_restore CHECK (jsonb_typeof(restore_on_end) = 'array' AND pg_column_size(restore_on_end) <= 4096),
   daily_limit_minutes integer CONSTRAINT parent_link_controls_limit CHECK (daily_limit_minutes IS NULL OR (daily_limit_minutes BETWEEN 15 AND 1440 AND daily_limit_minutes % 15 = 0)),
   revision integer NOT NULL DEFAULT 1 CONSTRAINT parent_link_controls_revision CHECK (revision >= 1),
   updated_at timestamptz NOT NULL DEFAULT now()
@@ -75,7 +87,7 @@ GRANT SELECT ON public.parent_link_controls, public.account_usage_days, public.a
 --   parent's link) | not_active (the link isn't active; controls = null) | revision_conflict
 --   (controls = the current row, so the client can redraw).
 CREATE OR REPLACE FUNCTION public.parent_link_controls_v1(p_actor bigint, p_operation uuid, p_request_hash text, p_link uuid,
-    p_revision integer, p_locks jsonb, p_limit integer, p_detail jsonb DEFAULT '{}'::jsonb)
+    p_revision integer, p_locks jsonb, p_limit integer, p_detail jsonb DEFAULT '{}'::jsonb, p_restore jsonb DEFAULT '[]'::jsonb)
  RETURNS TABLE(outcome text, controls jsonb, answer_status integer, answer jsonb)
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -103,9 +115,9 @@ BEGIN
   IF p_revision IS DISTINCT FROM current_revision THEN
     RETURN QUERY SELECT 'revision_conflict'::text, CASE WHEN current_revision = 0 THEN NULL ELSE to_jsonb(row_now) END, NULL::integer, NULL::jsonb; RETURN;
   END IF;
-  INSERT INTO public.parent_link_controls (link_id, teen_user_id, settings_locks, daily_limit_minutes, revision, updated_at)
-  VALUES (p_link, link_now.teen_user_id, coalesce(p_locks, '{}'::jsonb), p_limit, 1, now())
-  ON CONFLICT (link_id) DO UPDATE SET settings_locks = excluded.settings_locks, daily_limit_minutes = excluded.daily_limit_minutes,
+  INSERT INTO public.parent_link_controls (link_id, teen_user_id, settings_locks, restore_on_end, daily_limit_minutes, revision, updated_at)
+  VALUES (p_link, link_now.teen_user_id, coalesce(p_locks, '{}'::jsonb), coalesce(p_restore, '[]'::jsonb), p_limit, 1, now())
+  ON CONFLICT (link_id) DO UPDATE SET settings_locks = excluded.settings_locks, restore_on_end = excluded.restore_on_end, daily_limit_minutes = excluded.daily_limit_minutes,
     revision = public.parent_link_controls.revision + 1, updated_at = now()
   RETURNING * INTO row_now;
   out_answer := jsonb_build_object('controls', to_jsonb(row_now));
@@ -185,14 +197,36 @@ BEGIN
   RETURN QUERY SELECT true, day_now, total, p_zone;
 END $$;
 
--- When a link ends (or closes), its controls go and the teen's usage records go.
+-- When a link ends, for any reason: every loosened setting returns to the 16-17 default, then
+-- its controls go and the teen's usage records go. Only settings paths under privacy or
+-- verseSystem are ever written, and only from restore_on_end (the default for that path).
 CREATE OR REPLACE FUNCTION public.parent_link_closed_cleanup_v1()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
 AS $$
+DECLARE
+  restore jsonb;
+  item jsonb;
+  doc jsonb;
+  path text[];
 BEGIN
+  SELECT c.restore_on_end INTO restore FROM public.parent_link_controls c WHERE c.link_id = NEW.id;
+  IF restore IS NOT NULL AND jsonb_array_length(restore) > 0 THEN
+    SELECT s.settings INTO doc FROM public.rora_main_settings s WHERE s.user_id = NEW.teen_user_id FOR UPDATE;
+    IF FOUND THEN
+      FOR item IN SELECT * FROM jsonb_array_elements(restore) LOOP
+        path := ARRAY(SELECT jsonb_array_elements_text(item -> 'path'));
+        IF array_length(path, 1) BETWEEN 2 AND 3 AND path[1] IN ('privacy', 'verseSystem') AND item ? 'value' THEN
+          doc := jsonb_set(coalesce(doc, '{}'::jsonb), path[1:1], coalesce(doc -> path[1], '{}'::jsonb), true);
+          IF array_length(path, 1) = 3 THEN doc := jsonb_set(doc, path[1:2], coalesce(doc #> path[1:2], '{}'::jsonb), true); END IF;
+          doc := jsonb_set(doc, path, item -> 'value', true);
+        END IF;
+      END LOOP;
+      UPDATE public.rora_main_settings SET settings = doc, updated_at = now() WHERE user_id = NEW.teen_user_id;
+    END IF;
+  END IF;
   DELETE FROM public.parent_link_controls WHERE link_id = NEW.id;
   IF NOT EXISTS (SELECT 1 FROM public.parent_links l WHERE l.teen_user_id = NEW.teen_user_id AND l.state = 'active' AND l.id <> NEW.id) THEN
     DELETE FROM public.account_usage_days WHERE user_id = NEW.teen_user_id;
@@ -230,13 +264,13 @@ BEGIN
   RETURN true;
 END $$;
 
-REVOKE ALL ON FUNCTION public.parent_link_controls_v1(bigint, uuid, text, uuid, integer, jsonb, integer, jsonb) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.parent_link_controls_v1(bigint, uuid, text, uuid, integer, jsonb, integer, jsonb, jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.parent_link_record_v1(bigint, uuid, text, uuid, text, jsonb, jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.record_usage_beat_v1(bigint, uuid, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.parent_link_closed_cleanup_v1() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.parent_link_usage_retention_v1() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.parent_link_delete_usage_v1(bigint, uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.parent_link_controls_v1(bigint, uuid, text, uuid, integer, jsonb, integer, jsonb) TO service_role;
+GRANT EXECUTE ON FUNCTION public.parent_link_controls_v1(bigint, uuid, text, uuid, integer, jsonb, integer, jsonb, jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION public.parent_link_record_v1(bigint, uuid, text, uuid, text, jsonb, jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION public.record_usage_beat_v1(bigint, uuid, text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.parent_link_usage_retention_v1() TO service_role;

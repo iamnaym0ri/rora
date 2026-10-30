@@ -1763,3 +1763,43 @@ No shape was removed.
   - The 423 can begin up to 15 s after the limit is reached (the usage cache window), and a change to the supervised set takes up to 60 s.
   - **Owner question:** may a verified parent loosen any 16-17 protection? Default: no.
 - No phone, production, build or install action. MAIN UI TOUCHED: none.
+
+## 35. PS-AGE-API-904: the owner's decision of 30 Oct (a verified parent may loosen Rora's own 16-17 defaults), contract `.3`
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvv6br1n-33q3h`, input #1322 `2a9a1269`).
+
+**The decision:** a linked, verified parent MAY LOOSEN Rora's own 16-17 defaults (DMs from followed accounts, the feed, discovery and similar), not only tighten them. The rails:
+
+- never anything SCOPE §509.052 or another law requires;
+- never beyond what an adult account can choose;
+- every change recorded and the teen notified;
+- when the link ends for any reason, every loosened setting returns to the teen default.
+
+The owner accepted the fake-parent risk.
+
+### 35.1 What changed
+
+| Part | Change |
+|---|---|
+| Controls (`parentControlsService.js`) | `CONTROLS` is keyed by path. For each path it holds every value an adult can choose (the schema range), a strictness rank and the **16-17 default**: `agePrivacyDefaults.js` (profile friends, DMs friends, friend requests friends_of_friends, personalisation and learning off), else the schema default.<br>The paths:<br>- six `privacy.*` keys;<br>- three `verseSystem.data.*` personalisation and learning keys (the personalised feed, 16-7);<br>- two **minor-mode rules** that are not settings: `minorMode.dmsFromFollowedOnly` and `minorMode.adultDiscovery` (16-6, 16-9). These are read through `minorModeRulesFor` by the PS-SAFE-API-014 consumers, which are not built yet.<br>`LOCKED_BY_LAW`: push quiet hours (SB 976 / NY SAFE), and no purchases, ads, precise location or sale (§509.052). These are shown with reasons, and no path exists to change them. A value no adult can choose (e.g. `specific` without an allow-list) → 422. |
+| Order of writing | **Now record first, then apply:** the controls, their **`restore_on_end`** (each loosened path with its default) and the operation record go in one transaction, and the values are applied to the teen's settings document afterwards. The reason: with loosening allowed, the old order (apply first) could leave a loosened setting with no record to restore it. A failed apply → 503; a retry with the same Idempotency-Key answers the record and applies again (idempotent). The teen's own save also imposes the values. |
+| Migration 13 (amended, still unapplied anywhere) | `parent_link_controls.restore_on_end` (a JSON array, at most 4 KB). `parent_link_controls_v1` takes `p_restore`. **The close trigger** first writes every `restore_on_end` path back into the teen's `rora_main_settings` document (only paths under `privacy` or `verseSystem`, depth 2-3, only the recorded default; `updated_at` is bumped, so a concurrent save retries), then deletes the controls and usage. It runs in the same transaction as the end, **for any end reason** (teen, parent, system). The migration now also requires `rora_main_settings`. sha256 `b878c3038e594deea084f82c08ec18aa9661b679fe02bc8eb23622b8b0fe25de`, rollback `da9754666581f1b18ead7b5198b54ad8ee38934a410f9c086eb81d536a42ea8b`; SENSITIVE (it now writes the existing `rora_main_settings`, only those paths, only toward the default). |
+| The teen's settings save | `parentLockReads.js`: `settingsLocksFor` (flat paths; minor-mode rules excluded), `lockRefusal` (any depth), `imposeLocks`. `settingsService.updateSettings`: 409 `setting_locked_by_parent` with the full path, and the parent's values are imposed on every saved document, a loosened one included. |
+| Contract `parent-link-2026-10-30.3` | **`changedIn3.forAndroid`:**<br>- the PUT body is `controls` (flat paths) instead of `settings.privacy`;<br>- the answer is keyed by path, each `{effective, lockedTo, allowed, minorDefault, loosened, kind}`, plus `lockedByLaw` and `restoreOnEnd`;<br>- the new paths;<br>- the teen's 409 key is the full path;<br>- reload the teen's settings after `parent_link_ended`.<br>The legal-text line now names the loosening and the return to defaults. |
+
+### 35.2 Proof
+
+| Evidence | Result |
+|---|---|
+| `node tests/parentControls.pgproof.mjs` (docker postgres:17; receipt `evidence/r2-904/parentControls.pgproof.json`) | **15/15.** New step: **the parent loosens** (DMs from everyone, the personalised feed on, adult discovery on, DMs-from-followed off). The result:<br>- revision 2; `loosened: true`;<br>- `restoreOnEnd` = [DMs → friends, personalisation → false];<br>- the teen's document holds the loosened values and no `minorMode` key;<br>- `minorModeRulesFor` returns both rules;<br>- the event lists the loosened paths, and the teen is told.<br>The settings-save step uses the loosened locks (any-depth refusal for a `verseSystem` path).<br>**The ending step (ended by the TEEN):** in the real database, the trigger put DMs back to `friends` and personalisation back to `false`, **kept the tightened `profileVisibility: private`**, and cleared the minor-mode rules, the controls and the usage. The catalog step uses the new function signature. All earlier steps carry. |
+| `node tests/parentLinks.pgproof.mjs` | **18/18** (its schema gains `rora_main_settings`, now 13's prerequisite). |
+| `npx vitest run tests/parentLockSettings.test.mjs tests/parentLinkRoutes.test.mjs` | **8/8.** The real `updateSettings` carries a loosened value and a `verseSystem` value, never a `minorMode` key; a locked path → 409. |
+| Whole vitest suite (after the last edit) | **3449 pass**, the same 7 inherited failures; the set of failing files equals the baseline's. |
+| Bindings | Refreshed `settingsService.js` (`9f16becc…`). `checkLegalRelease` is unchanged (the 4 inherited issues plus the android-bound client files). `activationAllowed=false`. |
+
+### 35.3 Limits and next
+
+- **PS-SAFE-API-014 is not built.** The minor-mode consumers (DMs only from followed accounts, no personalised feed, kept out of adult discovery) are not built yet. When they are, they must read `minorModeRulesFor` and the teen's settings, so a parent's choices apply. Until then, the two `minorMode.*` rules are recorded and returned, but nothing enforces their defaults.
+- **Quiet hours are kept as law-locked.** SB 976 allows verifiable parental consent; the conservative choice is recorded and can be revisited by the owner.
+- **Next (Round 2):** 400 wiring, 025, 034, 048, 055/021, 036, the #217 tests and 014. Then the one Round 2 server-source.
+- No phone, production, build or install action. MAIN UI TOUCHED: none.

@@ -60,6 +60,7 @@ try {
     CREATE TABLE public.moderation_subject_state (subject_type text, subject_id text, visibility_state text, metadata jsonb, updated_at timestamptz DEFAULT now());
     CREATE TABLE public.account_deletion_requests (cleanup_user_id bigint, status text);
     CREATE TABLE public.user_blocks (id bigserial PRIMARY KEY, user_id bigint, blocked_user_id bigint, kind text);
+    CREATE TABLE public.rora_main_settings (user_id bigint PRIMARY KEY, settings jsonb NOT NULL DEFAULT '{}', updated_at timestamptz DEFAULT now());
     GRANT SELECT ON public.rora, public.account_age_signals, public.moderation_subject_state, public.account_deletion_requests, public.user_blocks TO service_role;`);
   for (const [id, username, age] of ACCOUNTS) await admin.query(`INSERT INTO rora (id, username, name, birth_date) VALUES ($1, $2, $3, $4)`, [id, username, `Sweep ${id}`, birthday(age)]);
   // Account 3: an adult birthday but a store signal of 13-15... under 18 → not an adult (lowest age wins).

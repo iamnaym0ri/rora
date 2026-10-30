@@ -12,7 +12,7 @@ import {
   getSectionNames,
 } from "../contracts/mainSettingsSchema.js";
 import { invalidateSnapshotCache } from "./recommendationService.js";
-import { privacyLocksFor, lockRefusal } from "./parentLockReads.js";
+import { settingsLocksFor, lockRefusal, imposeLocks } from "./parentLockReads.js";
 import { logger } from "../../shared/logger.js";
 import { resolveEmail } from "../contracts/protectedFields.js";
 
@@ -484,13 +484,13 @@ export async function updateSettings(req, res) {
     const existing = deepMerge(defaults, stored);
 
     const fullPatch = sectionKey ? { [sectionKey]: patch } : patch;
-    // PS-AGE-API-904: a linked parent's locks. A change to a locked key is
-    // refused; every saved document carries the locked (more private) values.
-    const parentLocks = await privacyLocksFor(userId);
+    // PS-AGE-API-904: a linked parent's settings. A change to one is refused;
+    // every saved document carries the parent's values.
+    const parentLocks = await settingsLocksFor(userId);
     const lockRefused = lockRefusal(fullPatch, parentLocks);
     if (lockRefused) return res.status(409).json(lockRefused);
     const merged = deepMerge(existing, fullPatch);
-    if (Object.keys(parentLocks).length) merged.privacy = { ...(merged.privacy || {}), ...parentLocks };
+    imposeLocks(merged, parentLocks);
     merged.settings_version = MAIN_SETTINGS_VERSION;
     merged.account = {
       ...(merged.account || {}),

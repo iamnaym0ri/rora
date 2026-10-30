@@ -1,8 +1,8 @@
 {
  "proof": "parentControls.pgproof",
  "image": "postgres:17",
- "at": "2026-10-30T16:14:07.878Z",
- "passed": 14,
+ "at": "2026-10-30T16:19:31.797Z",
+ "passed": 15,
  "failed": 0,
  "checks": [
   {
@@ -26,7 +26,11 @@
    "ok": true
   },
   {
-   "name": "the teen's own settings save: a change to a locked key is refused (setting_locked_by_parent); the locked value itself is accepted",
+   "name": "owner decision 30 Oct: the parent LOOSENS Rora's own 16-17 defaults (DMs from everyone, the personalised feed, adult discovery): recorded with restore_on_end FIRST, then applied; the teen is told",
+   "ok": true
+  },
+  {
+   "name": "the teen's own settings save: a change to a value the parent set is refused (setting_locked_by_parent); the set value itself is accepted; minor-mode rules are not settings",
    "ok": true
   },
   {
@@ -54,7 +58,7 @@
    "ok": true
   },
   {
-   "name": "ending the link removes its controls and the teen's usage at once: locks gone, the heartbeat records nothing, the limit no longer applies",
+   "name": "ending the link (any side) RESTORES every loosened setting to the 16-17 default in the same transaction (the real trigger), keeps the tightened ones, and removes the controls and usage: locks gone, the heartbeat records nothing, the limit no longer applies",
    "ok": true
   },
   {

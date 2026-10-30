@@ -1,6 +1,6 @@
 {
   "contract": "PS-AGE-API-904 Texas SCOPE Act (Tex. Bus. & Com. Code ch. 509) verified-parent tools: the mutual-consent parent link (owner option A, 30 Oct 2026, directive #214). Answers android's parent-link-contract-request.json at ee970269 (#1314). Server: phase3-round2.md section 33.",
-  "version": "parent-link-2026-10-30.2",
+  "version": "parent-link-2026-10-30.3",
   "status": "IMPLEMENTED on source (server-work, phase3-round2.md sections 33-34): every part. Built against fixtures and disposable databases only; no real minor accounts. Not reviewed or live yet.",
   "implemented": {
     "link lifecycle (eligibility, invite, cancel, accept, decline, end, read, operation lookup, notices, migration 12)": "source + fixture + disposable DB (server-work 7b988a02)",
@@ -278,7 +278,7 @@
     "clientMustClear": "on parent_link_ended (or a read showing the link ended): drop every cached control, usage and teen data view for that link at once; the server has already removed the controls, locks and usage records."
   },
   "controls": {
-    "status": "implemented on source (migration 13: parent_link_controls, parent_link_controls_v1)",
+    "status": "implemented on source (migration 13: parent_link_controls with restore_on_end, parent_link_controls_v1, the close trigger)",
     "GET /rora/main/parent-link/links/:linkId/controls": {
       "by": "teen or parent",
       "200": {
@@ -310,45 +310,18 @@
       "by": "parent",
       "body": {
         "revision": "number (the one read)",
-        "settings": {
-          "privacy": {
-            "<key>": "value | null (null removes the lock)"
-          }
+        "controls": {
+          "<path>": "value | null (null removes the parent's value)"
         },
         "dailyLimitMinutes": "null | 15..1440 step 15",
         "confirm": true
       },
       "200": "the GET body",
       "409 parent_controls_changed": "stale revision (body: current controls)",
-      "422 control_not_allowed": "a value outside allowed (per key)",
-      "partial": "settings.privacy keys not sent keep their lock; a key sent as null removes its lock; dailyLimitMinutes not sent keeps the limit, null removes it. The locked values are applied to the teen's settings first (only ever toward more private), then the controls and their operation record are written together; a replay of the same Idempotency-Key answers the recorded controls."
+      "422 control_not_allowed": "an unknown path, or a value no adult account can choose (e.g. verseActivityVisibility 'specific', which needs an allow-list)",
+      "partial": "paths not sent keep the parent's value; null removes it; dailyLimitMinutes not sent keeps the limit, null removes it. The controls, restore_on_end and the operation record are written FIRST, together; then the values are applied to the teen's settings document. A failed apply answers 503: retry with the SAME Idempotency-Key, which answers the record and applies again. So a loosened setting never exists without the record that restores it."
     },
-    "lockableSettings": {
-      "privacy.profileVisibility": [
-        "friends",
-        "private"
-      ],
-      "privacy.friendRequestPolicy": [
-        "friends_of_friends",
-        "none"
-      ],
-      "privacy.directMessagePolicy": [
-        "friends",
-        "none"
-      ],
-      "privacy.showOnlineStatus": [
-        false
-      ],
-      "privacy.verseActivityVisibility": [
-        "friends",
-        "self"
-      ],
-      "privacy.friendsActivityVisibility": [
-        "friends",
-        "self"
-      ]
-    },
-    "enforcement": "a locked setting is applied to the teen's settings at once; the teen's own PATCH /settings that would change a locked key answers 409 setting_locked_by_parent {key, lockedTo}. Locks are removed when the link ends (the teen's values stay as they are).",
+    "enforcement": "a value the parent set is applied to the teen's settings at once; the teen's own PATCH /settings that would change it answers 409 setting_locked_by_parent {key: <path>, lockedTo}; every saved document carries the parent's values. minorMode.* are read by the minor-mode rules (PS-SAFE-API-014), never written to the settings document.",
     "defaults": {
       "rule": "SCOPE §509.052 duties hold for every known minor unless a verified parent alters them. On Rora none of them is a switch: Rora offers no purchases or payments, shows no advertising, collects no precise location, and sells or shares no personal data with anyone but its named processors, for anyone. So there is nothing for a parent to turn on, and the contract lists each with alterable: false and the reason.",
       "items": [
@@ -378,9 +351,96 @@
           "alterable": false
         }
       ],
-      "minorMode": "Rora's own 16-17 protections (owner 16-6..16-10) stay for every 16-17 account; a parent can make settings MORE private (lockableSettings) but cannot loosen them. OWNER QUESTION OPEN: whether a verified parent may loosen any minor-mode protection; the default here is no."
+      "minorMode": "Owner decision 30 Oct: a verified parent may loosen Rora's own 16-17 protections (paths above, up to what an adult can choose) as well as tighten them; lockedByLaw stays. Loosened values return to the 16-17 default when the link ends."
     },
-    "notices": "the teen gets parent_link_controls_changed when a value actually changed."
+    "notices": "the teen gets parent_link_controls_changed when a value actually changed.",
+    "paths": {
+      "privacy.profileVisibility": [
+        "public",
+        "friends",
+        "private"
+      ],
+      "privacy.friendRequestPolicy": [
+        "everyone",
+        "friends_of_friends",
+        "none"
+      ],
+      "privacy.directMessagePolicy": [
+        "everyone",
+        "friends",
+        "none"
+      ],
+      "privacy.showOnlineStatus": [
+        true,
+        false
+      ],
+      "privacy.verseActivityVisibility": [
+        "public",
+        "friends",
+        "self"
+      ],
+      "privacy.friendsActivityVisibility": [
+        "public",
+        "friends",
+        "self"
+      ],
+      "verseSystem.data.allowPersonalization": [
+        true,
+        false
+      ],
+      "verseSystem.data.allowTasteLearning": [
+        true,
+        false
+      ],
+      "verseSystem.data.allowCooccurrenceLearning": [
+        true,
+        false
+      ],
+      "minorMode.dmsFromFollowedOnly": [
+        true,
+        false
+      ],
+      "minorMode.adultDiscovery": [
+        true,
+        false
+      ]
+    },
+    "minorDefaults": {
+      "privacy.profileVisibility": "friends",
+      "privacy.friendRequestPolicy": "friends_of_friends",
+      "privacy.directMessagePolicy": "friends",
+      "privacy.showOnlineStatus": true,
+      "privacy.verseActivityVisibility": "friends",
+      "privacy.friendsActivityVisibility": "self",
+      "verseSystem.data.allowPersonalization": false,
+      "verseSystem.data.allowTasteLearning": false,
+      "verseSystem.data.allowCooccurrenceLearning": false,
+      "minorMode.dmsFromFollowedOnly": true,
+      "minorMode.adultDiscovery": false
+    },
+    "lockedByLaw": [
+      {
+        "item": "push quiet hours (overnight and school hours)",
+        "reason": "California SB 976 and New York SAFE for Kids: kept for every 16-17 account"
+      },
+      {
+        "item": "no purchases or payments",
+        "reason": "Rora offers none (SCOPE §509.052)"
+      },
+      {
+        "item": "no advertising",
+        "reason": "Rora shows none (SCOPE §509.052)"
+      },
+      {
+        "item": "no precise location",
+        "reason": "Rora collects none (SCOPE §509.052)"
+      },
+      {
+        "item": "no sale or sharing of personal data",
+        "reason": "never, beyond the named processors (SCOPE §509.052)"
+      }
+    ],
+    "onEnd": "when the link ends for ANY reason (teen, parent, system: teen_adult, parent_ineligible, account_deleted), in the same transaction: every loosened setting returns to its 16-17 default (restore_on_end), tightened ones keep their value (now changeable by the teen), the minor-mode rules return to their defaults, and the controls and usage records are deleted."
   },
   "timeUse": {
     "status": "implemented on source (migration 13: account_usage_days, account_usage_sessions, record_usage_beat_v1; the 423 check in requireAuth via parentTimeLimit.js)",
@@ -570,5 +630,15 @@
   "data_files": {
     "parentLinkRegions": "roraArch/contracts/signupRegions.json parentLinkRegions (data only, like the state gates)"
   },
-  "legalText": "Describe exactly: a teen in Texas can link a parent's adult Rora account; both accounts confirm; Rora checks the parent account is an adult account by its birthday and, where available, the app store's age signal; Rora does not verify identity documents. Then list the tools as built (and only as built)."
+  "legalText": "Describe exactly: a teen in Texas can link a parent's adult Rora account; both accounts confirm; Rora checks the parent account is an adult account by its birthday and, where available, the app store's age signal; Rora does not verify identity documents. Then list the tools as built (and only as built). Say that a linked parent can turn on settings an adult can choose for the teen, including messages from anyone, the personalised feed and appearing in suggestions to adults, and that those return to the teen defaults when the link ends.",
+  "changedIn3": {
+    "why": "Owner decision 30 Oct (904): a linked, verified parent MAY LOOSEN Rora's own 16-17 defaults, not only tighten them. Rails: never anything SCOPE §509.052 or another law requires (lockedByLaw, with reasons); never beyond what an adult account can choose; every change recorded and the teen notified; when the link ends for ANY reason, every loosened setting returns to the 16-17 default. The owner accepted the fake-parent risk (parent adulthood = birthday + store signal).",
+    "forAndroid": [
+      "PUT body: `controls` (flat paths → value; null removes) REPLACES `settings.privacy`. Example: {revision, confirm: true, controls: {\"privacy.directMessagePolicy\": \"everyone\", \"verseSystem.data.allowPersonalization\": true, \"minorMode.adultDiscovery\": true}, dailyLimitMinutes}.",
+      "GET/PUT answer: `controls.controls` is keyed by path, each {effective, lockedTo, allowed (EVERY value an adult can choose), minorDefault, loosened (true when looser than the 16-17 default), kind: 'setting' | 'minor_mode_rule'}. `lockedByLaw` lists what no parent can change, with the reason. `restoreOnEnd` lists the paths that will return to their default when the link ends.",
+      "New paths: privacy.* (six, full adult range), verseSystem.data.allowPersonalization / allowTasteLearning / allowCooccurrenceLearning (the personalised feed and learning), minorMode.dmsFromFollowedOnly and minorMode.adultDiscovery (Rora's server-side 16-17 rules; not settings).",
+      "Teen side: the 409 setting_locked_by_parent key is now the full path (e.g. privacy.directMessagePolicy, verseSystem.data.allowPersonalization). Show the teen what is loosened as well as what is locked.",
+      "When the link ends, the server has already put every loosened setting back: reload the teen's settings after parent_link_ended."
+    ]
+  }
 }
