@@ -33,6 +33,13 @@ const reporter = createAgeSignalReporter({ boundary: nativeSessionBoundary, read
   post: (ageSignal, signal) => axios.post('/rora/main/account/age-signal', ageSignal, { signal, timeout: 10_000 }),
   refresh: () => refreshUser(),
 });
+export function retainSignupAgeSignal(response, signal) {
+  // No success inferred from the removed 503 accountCreated shape. The existing
+  // account boundary is already established by setAuthedUser at this point.
+  if (response?.status !== 201 || response.data?.ageSignalPending !== true
+    || response.data?.user?.eligibilityReviewRequired !== true) return false;
+  return reporter.retainSignup(response.data.user.id, signal);
+}
 export function syncStoreAgeSignal(refresh) {
   if (!isNativeTrial()) return Promise.resolve('unsupported');
   refreshUser = refresh;

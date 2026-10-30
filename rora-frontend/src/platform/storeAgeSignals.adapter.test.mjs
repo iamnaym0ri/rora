@@ -64,3 +64,18 @@ test('signup cannot submit a late age answer after its auth boundary changes', a
   const pending = h.api.signupAgeSignal(); await Promise.resolve(); h.boundary.reset('different-account');
   finish({ signal: h.signal }); await assert.rejects(pending, /session changed/); assert.equal(h.calls.posts.length, 0);
 });
+
+test('only an exact held 201 for the established account retains the signup signal', async () => {
+  const h = await adapter();
+  const response = { status: 201, data: { ageSignalPending: true, user: { id: 'fixture-account', eligibilityReviewRequired: true } } };
+  for (const invalid of [{ ...response, status: 503 }, { ...response, status: 200 },
+    { status: 503, data: { accountCreated: true, ...response.data } },
+    { ...response, data: { ...response.data, ageSignalPending: false } },
+    { ...response, data: { ...response.data, user: { id: 'other', eligibilityReviewRequired: true } } }]) {
+    assert.equal(h.api.retainSignupAgeSignal(invalid, h.signal), false);
+  }
+  assert.equal(h.api.retainSignupAgeSignal(response, h.signal), true);
+  assert.equal(await h.api.syncStoreAgeSignal(h.refresh), 'reported');
+  assert.equal(h.calls.reads, 0); assert.deepEqual(h.calls.posts[0].body, h.signal);
+  assert.equal(h.calls.refresh, 1);
+});

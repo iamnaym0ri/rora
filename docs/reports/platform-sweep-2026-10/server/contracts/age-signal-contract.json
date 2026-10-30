@@ -1,7 +1,7 @@
 {
   "contract": "PS-AGE-API-031 store age signal (owner 16-1, 16-2, 16-3; 29 Oct). Server rules: backend-logic/roraArch/contracts/storeAgeSignal.js. Mock or sandbox signals only; never a real minor account.",
   "version": "age-signal-2026-10-29.2",
-  "status": "CONTRACT published. In source (server-work, joining the next server-source): the storing endpoint (migration 07) and the sign-up integration (an under-16 signal is rejected by the eligibility gate like an under-16 birthday, 403 eligibility_review_required; other signals are stored once the account exists). Store revocation notifications remain (console facts UNKNOWN, O-15).",
+  "status": "CONTRACT published. In source: the storing endpoint (migration 07), the sign-up integration (an under-16 signal is rejected by the eligibility gate like an under-16 birthday, 403 eligibility_review_required; other signals are stored once the account exists), the restricted-state hold (migration 09) and the Play revocation import. The iMac's review of 65d3093d (A-C): reports are MERGED into a retained record (see retention), installIds are kept per installation, and a protective sign-up signal that cannot be stored holds the account. Apple revocation facts remain UNKNOWN (O-15).",
   "signal": {
     "platform": "ios | android",
     "source": "apple_declared_age_range (ios) | google_play_age_signals (android)",
@@ -29,17 +29,28 @@
     "verification_required (Play VERIFICATION_REQUIRED) is never an age value: no band, and minor protections stay on even over an adult birthday until the store shares an age.",
     "A significant change pending or declined by the parent is carried as significantChangeBlocked for the significant-change notification flow; it is never an age."
   ],
+  "retention": {
+    "record": "account_age_signals keeps ONE retained record per account and platform; each report is merged into it (storeAgeSignal.js mergeAgeSignal), never written over it, under a revision check so concurrent reports all apply (a report that loses the race re-merges; more than 4 simultaneous reports for one account and platform can answer 503, and the app re-sends).",
+    "ordering": "a report is ordered by its observedAt, never later than its receipt (a future-dated report cannot make itself the newest).",
+    "noEvidence": "declined, unavailable, error (and shared without bounds) keep the established evidence; they replace only a record that holds no evidence and is not newer.",
+    "moreProtective": "lower band evidence (under 16 < 16-17 = verification_required < adult) is always taken, whatever its age: the restrict-only direction.",
+    "equal": "equally protective evidence is taken when not older (it refines the bounds).",
+    "transitionToAdulthood": "the ONLY weakening a report can make: strictly newer store evidence of 18+ replaces a 16-17 or verification_required record. A record under 16 is never lifted by a report. The lowest-age rule still applies across the birthday and every platform, so a 16-17 birthday keeps minor mode whatever a store says.",
+    "consent": "consentStatus revoked is sticky: no report clears it. The Play revocation import marks each matched account's Android record revoked under the SAME revision check as a report (a report that read the record earlier re-merges against the revocation), before any hold; a failed hold is re-established by that account's next report, because the stored revocation still restricts.",
+    "resolution": "the operator's reset_account_age_signal_v1(user, platform) (migration 07, service_role only; the owner-granted direct session until a root portal action wraps it) clears one record's retained evidence and revocation. Lifting a hold stays the operator's eligibility review.",
+    "latestReport": "received_at, last_report_status and app_version describe the latest report received, whatever was retained."
+  },
   "endpoints": {
     "launch": "POST /rora/main/account/age-signal (signed in; on every launch where the bridge returns a result). Body: one signal.",
-    "signUp": "the same signal object as optional ageSignal in POST /rora/main/auth/signup/complete-profile and /auth/oauth/complete-profile. Under 16 by the signal: 403 eligibility_review_required (the same response and sticky rejection as an under-16 birthday). Otherwise 201 as today, and the signal is stored for the new account.",
+    "signUp": "the same signal object as optional ageSignal in POST /rora/main/auth/signup/complete-profile and /auth/oauth/complete-profile. Under 16 by the signal: 403 eligibility_review_required (the same response and sticky rejection as an under-16 birthday). A signal that adds protection over the birthday (a minor band, verification_required, a revoked consent) makes the account be CREATED HELD in the same insert (reason store_signal_unrecorded; store_consent_revoked for a revoked consent), so no later failure can leave it unprotected. Then the signal is stored (up to 3 attempts): stored and protective, the hold is released (a revoked consent stays held) and the answer is an ordinary 201; not stored, 201 with ageSignalPending: true and user.eligibilityReviewRequired true, and the account stays held. A held account may still reach POST /account/age-signal (that reason only); the hold is released only by a stored store answer that keeps the account protected (16-17 or verification_required). An adult answer, legal acceptance, sign-in and birthday completion never release it; the operator's review does. A signal that adds no protection: ordinary creation, 201 as today, whether or not it was stored.",
     "revocation": "Google Play: no server notification. Play lists revoked installIDs on Play Console > Age signals > 'Revoked app approvals' (CSV, kept 90 days); the server correlates them through providerCorrelation (the import flow follows with O-15 console access). Apple: App Store revocation facts UNKNOWN (O-15)."
   },
   "response": { "ageStatus": { "band": "under_16 | 16_17 | adult | unknown", "minorMode": "boolean", "restricted": "boolean", "refused": "boolean", "consentRevoked": "boolean", "verificationRequired": "boolean" } },
   "providerCorrelation": {
-    "field": "installId (android only), stored as account_age_signals.provider_install_id",
+    "field": "installId (android only), stored in account_age_install_ids: one association per account and installation",
     "purpose": "ONLY to correlate Google Play's revoked-app-approval list to an account (Google: not permitted for other purposes)",
-    "accountBinding": "the signed-in account that sent the signal (POST /account/age-signal or the sign-up completion); one row per account and platform",
-    "lifetime": "the latest only: replaced by every new Android signal; removed with the row (account deletion cascades, the purge manifest purges). Play: per user per device, lost on a device reset, the same id after re-approval; revoked ids listed 90 days, once per revocation",
+    "accountBinding": "the signed-in account that sent the signal (POST /account/age-signal or the sign-up completion); several installations per account, and one installation may be associated with several accounts",
+    "lifetime": "kept while the account exists: a report without an installId (an error, another device) never removes one; a repeat report refreshes last_seen_at; retired beyond the 20 most recently seen per account; removed with the account (cascade + purge manifest). Play: per user per device, lost on a device reset, the same id after re-approval; revoked ids listed 90 days, once per revocation",
     "privacy": "never logged, never returned by an endpoint, never read on a request path; looked up only by installAccountsForRevocation(ids) -> account ids",
     "ios": "no installation correlation field in this contract"
   },

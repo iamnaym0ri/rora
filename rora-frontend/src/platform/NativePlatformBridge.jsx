@@ -1,5 +1,4 @@
 import { createLifecycleRecovery } from "./lifecycleRecovery.js";
-import { syncStoreAgeSignal } from './storeAgeSignals.js';
 import { appVersionPolicy } from './installedBuild.js';
 import { withNextQuery } from '../main/utils/authNext.js';
 import { dispatchProductDestination } from './linkDelivery.js';
@@ -126,9 +125,6 @@ export default function NativePlatformBridge() {
   useEffect(() => { openingCommitted(); }, []);
   useEffect(() => () => { if (isNativeTrial()) finishDeviceTransfer(); }, [location.key]);
   useEffect(() => { if (isNativeTrial() && auth.user?.id) void recoveryRef.current?.resume(); }, [auth.user?.id]);
-  useEffect(() => {
-    if (isNativeTrial() && auth.user?.id) void syncStoreAgeSignal(() => current.current.auth.refreshUser({ clearOnError: false }));
-  }, [auth.user?.id]);
   useEffect(() => {
     if (!isNativeTrial()) return undefined;
     void initializeNativeFiles().catch(() => toast.error('Temporary file storage is unavailable.'));
@@ -329,7 +325,6 @@ export default function NativePlatformBridge() {
       // session end, the phone asks whether its enrollment still holds (r5).
       if (isActive && !appVersionPolicy.isRequired()) {
         void syncNotificationState(); void recheckNotificationBinding();
-        void syncStoreAgeSignal(() => current.current.auth.refreshUser({ clearOnError: false }));
       }
     }));
     const dismissFullscreen = createFullscreenBackDismiss(document, () => {

@@ -665,3 +665,330 @@ The server-owned Command Panel freeze: `embedded.resources.http.viaImportedHelpe
 **Next:**
 - the privileged CSV import route and portal screen for Play revocations (root-only, audited, counts only);
 - then 011 (term lists, hold path), 012 (hash index, alert retry), and the rest of §4/§5 in the KEEP MOVING order.
+
+## 14. §9.3, second part (c): the operator's Play revocation import (031)
+
+Published as **server-work**: server-source `65d3093d` (#1201) is still under the iMac's review. This joins the next server-source.
+
+| Part | What |
+|---|---|
+| Capability | `apply_store_age_revocations`: **root** only. It needs step-up and an execution intent (`STEP_UP_REQUIRED`, `EXECUTION_INTENT_REQUIRED`), because every matched account is held. |
+| Route | `POST /priv/age-signals/revocations` `{ installIds, intentToken }` (portal allowlist: that one exact shape).<br>- The capability is checked first.<br>- A malformed submission (empty, more than 5000 ids, any entry that isn't a Play install id) is 400 **before** the intent and before any read.<br>- The intent binds `{ step: "apply", count, installIdsSha256 }`. The digest covers the unique valid ids, sorted and newline-joined; the portal builds the same text.<br>- A required audit row `store_age_revocations_applied` is written with counts and the digest only, **before** the change.<br>- Then `applyPlayRevocations` runs (§13).<br>- The response is `{ ok, submitted, matched, held }`, never ids. A failed hold is 503 `revocation_hold_incomplete` with the counts; re-submitting the same list is safe. |
+| Portal | `rora-admin-portal/src/screens/StoreRevocationsScreen.jsx` at `/store-revocations` (root destination, "people" workspace):<br>- input: upload Play's "Revoked app approvals" CSV, or paste it, or paste a plain list with one id per line;<br>- `lib/storeRevocations.js` reads an `installID` column (BOM, CRLF and quotes handled; other columns ignored), folds duplicates and counts rows that aren't ids;<br>- the screen shows the counts, then asks for step-up and the intent, submits, and shows the counts that come back;<br>- the ids are never displayed after submission or stored by the portal. |
+
+**Proof:**
+- `vitest tests/storeRevocationsRoute.test.mjs` **8/8**, through the REAL privilege router (supertest) over an in-memory double:
+  - one allowlisted shape; the capability is root-only and intent-bound;
+  - an admin is refused before anything is read or written;
+  - six malformed bodies are refused before the intent and any read;
+  - without an intent nothing happens, and the intent scope equals the portal's digest (parity, order-independent);
+  - the audit comes first with counts and digest only (no id anywhere in the audit or the response), then 2 signals are marked revoked and 2 holds go out (the iOS row is untouched);
+  - a partial failure is 503 with counts, and a re-submit completes;
+  - the CSV and plain-list parsing.
+- `privilegeContract` 29/29, `intelligenceMutations` 14/14.
+- The control-plane observability contract exits 1 and the automation contract exits 0, identically on the unchanged HEAD (`git archive`), so there is no change.
+- **Whole suite:** 3128 pass, the same 7 inherited failures.
+- **Bindings:** `privilegePolicyGate.js` and `privilegeRouter.js` refreshed. `checkLegalRelease` shows the 4 inherited issues only; `activationAllowed=false`.
+- The portal files parse (esbuild, no output). There is no rendered-browser proof; the dist rebuild is a release-2 step.
+
+**Limits:** getting the CSV needs the owner's Play Console access (O-15). Apple's equivalent stays UNKNOWN.
+
+**Next:** 011 (the multilingual term lists with tiers, and the hold path), then 012 (the hash index with copy removal, and the alert retry), then §4/§5 in the KEEP MOVING order.
+
+## 15. 012: failed alerts re-sent; 011: the term-list and hold decisions needed
+
+Published as **server-work**: server-source `65d3093d` (#1201) is still under the iMac's review.
+
+### 15.1 PS-SAFE-API-012: a failed TAKE IT DOWN alert is re-sent until accepted
+
+| Part | What |
+|---|---|
+| Behaviour | `retryTakedownAlerts()` (`roraArch/services/takedownRequestService.js`):<br>- picks every OPEN notice (`received` or `in_review`) whose `alerted_at` is NULL, oldest first, 20 per tick;<br>- re-sends with `alertTakedownReceived`, the same mail: reference and deadline only, no requester or content details;<br>- `alerted_at` is set only after the provider accepts;<br>- delivery is at least once: a send whose `alerted_at` write fails is sent again;<br>- any refusal fails the run (`takedown_alerts_pending`, after trying the rest), and an unreadable table is `takedown_alerts_unreadable`;<br>- the outcome carries no counts, so the public worker summary never reveals notice activity. |
+| Schedule | The essential job `essential.takedown_alerts`, under the existing lease. The live lease function accepts any `^essential\.[a-z_]{1,50}$` name and creates its state row on first claim (catalog evidence `essential-worker-def`). |
+| Proof | `vitest tests/takedownRequests.test.mjs` **15/15**, 4 new:<br>- only open never-alerted notices, oldest first, bounded;<br>- a refusal fails the run after trying the rest, and an unreadable table fails;<br>- the real alert marks `alerted_at` only on acceptance;<br>- the scheduler registers the job.<br>Whole suite: 3132 pass, the same 7 inherited failures. `accountLifecycleScheduler.js` binding refreshed; `checkLegalRelease` shows the 4 inherited issues only. |
+| Remaining 012 | Copy removal by media hash needs a hash column on `owned_media_objects`, set at admission, and a **backfill** of existing objects. That is a sensitive rewrite of media history, so it is an owner-grant item (design in §7.3). |
+
+### 15.2 PS-SAFE-API-011: the list choice and the hold path need a coordinator decision
+
+**The owner's requirement (Part 4):** a maintained open-source list WITH severity tiers, plus the operator file, covering at least EN, ES, FR, DE, JA, KO and zh-Hant.
+
+**What exists** (repositories read 29 Oct 2026):
+
+| List | Licence | Languages | Tiers | Notes |
+|---|---|---|---|---|
+| `dsojevic/profanity-list` | MIT | English (+ emoji) | severity 1-4, tags `racial`, `lgbtq`, `religious`, `sexual`, `shock`, `general` | The only tiered one found. Maintenance unclear (one commit shown). |
+| LDNOOBW (`List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words`) | CC BY 4.0 | 28 languages, including en, es, fr, de, ja, ko, zh | **none** | Built for autocomplete suppression ("what wouldn't we want to suggest"). Mostly sexual and profane vocabulary, not slur-specific. The zh file appears to be Simplified, not Traditional. |
+| `surge-ai/profanity` | — | — | — | The repository page returned 404 on 29 Oct; not assessed. |
+
+**No single list meets "tiered + seven languages".**
+
+**Recommendation (option A):**
+- **refuse tier:**
+  - English: `dsojevic` entries tagged `racial` or `lgbtq` with severity ≥ 3;
+  - ES/FR/DE/JA/KO/zh-Hant: a per-language operator slur file, seeded from LDNOOBW (attribution kept in the file) but containing only the entries a fluent reviewer marks as slurs or threats;
+  - zh-Hant: Traditional forms derived with OpenCC tables (Apache-2.0) at import.
+- **Not filtered:** mild and medium profanity and sexual vocabulary. Refusing LDNOOBW wholesale would refuse ordinary adult speech.
+- **hold tier:** empty at launch. Hold-tier terms are currently REFUSED (422), which is stricter.
+- **Needs from the owner:** who does the per-language curation (a reviewer per language), and whether an unreviewed list may ship.
+- **Option B:** a hosted classifier for the borderline tier. That makes user text go to a new processor, with privacy-manifest, processor-list and terms consequences.
+
+**The hold path (202 `content_held`):** a real hold must be decided BEFORE delivery side effects (realtime fanout, push, notification). Today's post-write moderation hooks run after the write, and some are fire-and-forget, so they cannot carry a hold without a race. Doing it right means each of the eleven gated routes stores the item in a held state, invisible to others, before fanout, plus a moderator release. **Recommendation:** ship refuse-only, keep the hold tier empty (stricter), and schedule the per-surface hold path as its own reviewed chunk if the owner wants borderline holding at launch.
+
+**Decision requested (coordinator/owner):**
+1. option A, B or another source;
+2. who curates the non-English slur files;
+3. refuse-only at launch, or the per-surface hold path now.
+
+Until then 011 stays open P0 on the list/hold items; the gate, receipts, canary and fail-closed behaviour carry.
+
+## 16. Review fixes for the iMac's #1209 (changes-required on `65d3093d`): 031 requests A-C, 903 request D
+
+Published as **server-source** (task `server-address-review`). It carries every commit since `65d3093d`: §13 (`d188eea6`), §14 (`b2ef22de`) and §15 (`0b43d911`), which the iMac has not reviewed yet. The accepted 011, 010 and 002 subsets are unchanged. **Migrations 07 and 09 were amended before any application:** they are in no database.
+
+### 16.1 A: protection is retained across reports (PS-AGE-API-031, P1)
+
+| Part | What |
+|---|---|
+| Rule | `storeAgeSignal.js` `mergeAgeSignal(existing, report, receivedAt)`. A report is merged into the stored record, never written over it.<br>- Order: `observedAt`, capped at receipt time (a future-dated report cannot make itself the newest).<br>- No evidence (declined, unavailable, error, shared without bounds): the established evidence stays.<br>- More protective evidence (under 16 < 16-17 = verification_required < adult): always taken, whatever its age (the restrict-only direction).<br>- Equally protective: taken when not older.<br>- **The transition to adulthood** (defined separately): the ONLY weakening a report can make. Strictly newer 18+ evidence replaces a 16-17 or verification_required record. An under-16 record is never lifted by a report. The lowest-age rule still runs across the birthday and both platforms, so a 16-17 birthday stays in minor mode.<br>- Consent `revoked` is sticky. No report clears it; the Play import marks the Android record.<br>- `received_at`, `last_report_status` and `app_version` describe the latest report. |
+| Concurrency | `accountAgeSignalService.mergeIntoRecord`: read, merge, then write under `revision`. A writer that loses the race re-reads and merges again; a concurrent first insert hits the key (23505) and merges. The service makes 4 attempts, then answers 503 (the app re-sends). Each round at least one writer wins, so up to 4 simultaneous reports always all apply. |
+| Authorized resolution | `reset_account_age_signal_v1(user, platform)` (migration 07; SECURITY INVOKER, `search_path=public`, EXECUTE for service_role only). It clears one record's retained evidence and revocation and moves the revision. It runs in the owner-granted direct session until a root portal action wraps it (not built this turn). Lifting the hold itself stays the operator's eligibility review. |
+| Privacy | Unchanged purposes. The rule reads only age columns; no installId on the record; no ids in responses or logs. |
+
+### 16.2 B: every active installation stays correlated (031)
+
+| Part | What |
+|---|---|
+| Storage | New table `account_age_install_ids (user_id, provider_install_id, first_seen_at, last_seen_at)`, primary key per account and installation, index on `provider_install_id`, RLS on, service_role only. FK to `rora` ON DELETE CASCADE **and** classified PURGE in the deletion manifest. `account_age_signals.provider_install_id` and its index are removed. |
+| Rules | - A report without an installId (an error, another device's report) never removes an association.<br>- A repeat report refreshes `last_seen_at`.<br>- Retirement: beyond the 20 most recently seen per account, the oldest are deleted.<br>- Account deletion removes them all.<br>- One installation used by two accounts correlates to both (Play's id is per Google user and device).<br>- `installAccountsForRevocation` reads only this table. `applyPlayRevocations` marks every matched account's Android record revoked (sticky) and holds the account. |
+| Failure | A failed association write answers 503 (re-send; idempotent). |
+
+### 16.3 C: a protective sign-up signal is never simply lost (031)
+
+| Outcome | Behaviour (both password and social completion) |
+|---|---|
+| stored | Up to 3 attempts (`SIGNUP_SIGNAL_ATTEMPTS`); 201 as before. |
+| not stored, adds no protection | The signal changes nothing over the birthday (`signalAddsProtection`): 201 as before, logged by code. |
+| not stored, protective | The account is **held** through `hold_account_eligibility_v1`: reason `store_signal_unrecorded`, or `store_consent_revoked` for a revoked consent. The answer is 201 with `ageSignalPending: true`, and the session and response user carry `eligibilityReviewRequired: true`. `requireAuth` refuses every route except the legal/logout routes and exactly `POST /account/age-signal` for exactly that reason. The next stored store answer (a band or verification_required, not restricted) calls `release_store_signal_unrecorded_hold_v1`, which lifts only that reason. A no-evidence report keeps the hold. A later restriction replaces the reason, and no release lifts it. |
+| hold fails too | 503 `age_signal_unavailable` with `accountCreated: true`. No session is granted, and the legal acceptance is **not** recorded, so every sign-in stays gated (`legal_acceptance_required`). The social path links the OAuth identity first, so the account can be signed into again. |
+
+**Migration 09 amended:**
+- an eighth reason, `store_signal_unrecorded`;
+- the new function `release_store_signal_unrecorded_hold_v1(bigint)` (SECURITY DEFINER, `search_path=public`, service_role only);
+- the rollback refuses while any account is held for one of the three store reasons, drops the function and restores the exact original definition.
+
+### 16.4 D: a failed zone refresh never leaves an older zone trusted (PS-AGE-API-903, P1)
+
+| Part | What |
+|---|---|
+| Freshness | Migration 07 adds `push_installations.time_zone_reported_at`. `recordInstallationTimeZone` stamps every write. `currentInstallationTimeZone(row)` returns the zone only if it was recorded at or after the installation's `last_seen_at`. Every registration path (create, attach, replace token, renew) refreshes `last_seen_at` before the zone write, so a registration whose zone write failed leaves the older zone **not current**: unknown, which is quiet for a minor. |
+| Registration | Every successful registration records the zone it carried: absent or malformed is unknown (the schema now catches a malformed value to `null`, not `undefined`). The answer says so truthfully: `registration.timeZoneRecorded` (false on a failed write). The registration itself stands. |
+| Dispatch | `evaluateEligibility` uses only `currentInstallationTimeZone`. A restricted or held account (under 16, revoked consent, an unstored sign-up signal) gets no push at all: `age_restricted`. This also closes the reviewer's second push fixture, which they had carried to part 2b. |
+| Audit mismatch (corrected) | §10's claim "a failed write leaves the zone unknown" was **false** at `65d3093d`: the old value survived. It is true only now, through the freshness rule. |
+
+### 16.5 Proof
+
+| Evidence | Result |
+|---|---|
+| `npx vitest run tests/ageSignalService.test.mjs` (in-memory tables with the record key as a 23505 trigger and both hold functions modelled) | **40/40**, 23 new. The reviewer's 7 reproductions are inverted into required outcomes, plus verification_required retention, the transition (and a stale minor restricting again), never out of under 16, future dating, two interleaved races (newer and older), the concurrent first insert, the bounded-attempt 503, B (transient, second device, revocation through device A, a shared installation, retirement of the 21st, association failure 503) and C (release only by the stored store answer, revoked never released, a restriction replaces the reason, a failed release keeps the hold, 503). |
+| `npx vitest run tests/signupBirthday.test.mjs` | **21/21**, 6 new: both handlers, a failing store (fixture). Held: 3 attempts, 201 `ageSignalPending`, review flags, legal saved. Hold failing: 503, no session user, no legal, identity linked (social). A retry that succeeds is normal; a lost revoked signal holds. |
+| `node --test tests/pushDispatch.test.mjs` | **34/34**, 2 new. The reviewer's D scenario (Tokyo recorded, a later refresh without a zone, 05:00 LA / 21:00 Tokyo): suppressed `minor_quiet_hours`; recovery through a recorded LA (quiet) or Tokyo (sent); adults unaffected. Restricted, held and under-16: `age_restricted`. |
+| `node --test tests/pushNotificationsV2.pgproof.mjs` (postgres:17 + PostgREST v14, the real models) | **17/17**, 1 new: real registration, a zone write refused by a fixture trigger, a real re-read reads unknown, the real dispatcher suppresses the minor and not the adult, and the next recorded zone restores dispatch. |
+| `node tests/ageSignalsTimeZone.pgproof.mjs` (07) | **11/11**: the D-066 store and revision check through service_role; 13 constraint refusals; Play fields; several installIds per account and one installation for two accounts; nothing for anon or authenticated (tables and reset); RLS on both; the reset; cascade on both; the zone columns; the rollback refusing for either table, then dropping both tables and the reset and keeping both zone columns. |
+| `node tests/storeAgeHoldReasons.pgproof.mjs` (09) | **10/10**, 2 new: the unrecorded hold, and a release that lifts only that reason (store, birthday and `confirmed_*` untouched; a later store hold replaces it); SECURITY DEFINER and `search_path`; anon/authenticated denied; the rollback refusing for an unrecorded hold, then restoring the exact original definition and dropping the function. |
+| `node tests/ageSignalSequences.pgproof.mjs` (new; the REAL service through `pgRestSubset` on 07+09 and the repo's original hold function, service_role, two connections) | **9/9**: A (three no-evidence reports, revision 4; sticky revocation and the operator reset; older adult vs the transition; the 16-17 birthday; never out of under 16; a real two-connection race and 4 concurrent first reports all applied, revision 4), B (transient, second device, revocation via A, retirement, deletion), C (the release, revoked never released). The run first exposed a fixture difference: the pg driver returns `date`/`timestamptz` as Date objects where PostgREST returns text. The proof now parses them as text, and `mergeAgeSignal`/`currentInstallationTimeZone` use `getTime()`, so a Date keeps its milliseconds. `pgRestSubset` is not PostgREST. |
+| The reviewer's own fixtures on the new tree (`evidence/r2-review-65d3093d/reviewer-fixtures-on-new-tree.txt`) | - **Push, 2 of 2:** no longer reproduce. The behavioural assertions now fail: the push is not accepted.<br>- **Age, 7 of 7:** fail inside their double, which models the old upsert path (`insert is not a function`). That is not a behavioural result; the same seven sequences are the protective cases above, on both the double and real Postgres.<br>- **Sign-up, 2 of 2:** fail at their "called once" assertion (now 3 attempts); the outcomes are proven above. |
+| `legalAuthBoundary` (the real `requireAuth`) | **9/9**, 1 new: the unrecorded-signal hold lets exactly `POST /account/age-signal` through. Every other route or method, and every other hold reason (both other store reasons, birthday, `confirmed_*`, none), stays `eligibility_review_required`; the route keeps the legal gate. |
+| `minorSignalsContracts` (contract drift) and `storeRevocationsRoute` (fixture moved to the install table, plus an iOS row that must stay untouched) | 22/22 and 8/8 |
+| Other push suites | `pushNotificationsV2.test` 38/38, `pushAccountReplacement.pgproof` 20/20, `pushLogoutRegistrationRace.pgproof` 19/19 |
+| **Whole vitest suite** | **3162 pass**, the same 7 inherited failures (essentialScheduler 1, privacyResponse 1, privilegeStress 2, runtimeControlsRealtime 2, verseB6CommandPanelOps 1). The `legalAuthBoundary` case above was added after that run and run on its own. |
+| Bindings | Refreshed `requireAuth.js`, `accountDeletion.js` and `authOnboardingService.js`. android's latest head `c3ef9c96`: all 69 bound client files already equal it, so nothing new to fold. On the combined view (this backend + android's client) all 349 bindings match; `checkLegalRelease` on the server branch alone shows the 4 inherited issues plus the 8 client files only android's tree carries. `activationAllowed=false`. |
+| Receipts | `evidence/r2-review-65d3093d/*.pgproof.json` (the logs are gitignored) and `reviewer-fixtures-on-new-tree.txt` |
+
+**Negative control:** the reviewer's evidence at `65d3093d` (`reviewer-age-signup.log`, `reviewer-push.log`) is the before state. Copying the new tests into that tree fails at import: the new exports don't exist there.
+
+### 16.6 Release 2 entries (replace §10/§12/§13 for 07 and 09)
+
+| Migration | sha256 | Rollback sha256 | Sensitivity |
+|---|---|---|---|
+| 07 `PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.sql` | `7088adc0424d65a5c070af712b8513e4e5daf289a7b7256f8094ca227912a1de` | `5722d1fa5f9924d44f942ed7b2f61d384e0ef771af0eb842626d892252f35c5e` | **SENSITIVE**: age data about possible minors, two new tables, a new function |
+| 09 `PLATFORM_SWEEP_2026-10-29_09_store_age_hold_reasons.sql` | `7a31cf6a00d5a378788ac9c45bb220cd713904998ac870a2f498f79a4f629442` | `6d36d199a510aa45380725d319647328d8b3942509816382a3f8f938e7e33f16` | **SENSITIVE (listed separately)**: three new hold reasons, plus one function that lifts one of them |
+
+- **Before 07:**
+  - `to_regclass` is NULL for both tables;
+  - `push_installations` has neither zone column.
+- **After 07:**
+  - RLS on both tables; the grants; the named CHECKs;
+  - `reset_account_age_signal_v1`: EXECUTE for service_role only;
+  - both zone columns exist.
+- **D-066 for 07:** run `SELECT count(*)` on both tables as service_role.
+- **Live purge guard:** 0 unclassified foreign keys (two new keys, both PURGE).
+- **Before 09:** re-read the live definition. Its five-reason list must occur exactly once.
+- **After 09:**
+  - the definition carries the eight-reason list;
+  - `release_store_signal_unrecorded_hold_v1` exists, with `prosecdef` true and EXECUTE for service_role only.
+- **Runtime check for 09:** none on a real account (holding one is a write).
+- **Order:** apply 07, 08 and 09 before the backend deploy. Without 07 a signal answers 503 and the birthday decides. Without 09 a store hold answers 503, and a protective sign-up signal that cannot be stored ends in the "hold fails" outcome.
+
+### 16.7 For the clients (android, iMac)
+
+- **Sign-up:** handle 201 with `ageSignalPending: true`. The account is held; send the same signal again on `POST /account/age-signal` straight away, and the answer releases the hold once the store's answer is stored.
+- **Sign-up 503:** `age_signal_unavailable` with `accountCreated: true` means "sign in again later". Show nothing about age.
+- **Age-signal answer:** `ageStatus.restricted` is now also true while the account is held.
+- **Push registration:** send `timeZone` on every registration. The answer carries `registration.timeZoneRecorded`; when it is false, re-registering at the next launch is enough.
+
+### 16.8 Limits (do not block the source)
+
+- The operator reset has no portal action yet (it runs in the direct session). Apple revocation facts are still UNKNOWN (O-15). The SB 976 school window is still UNVERIFIED.
+- More than 4 simultaneous reports for one account and platform can answer 503, and the app re-sends. One app sends one report per launch.
+- Two different store identities on one platform for one account can flip between minor and adult on alternate launches. The flip always errs protective, never adult on stale data.
+- Minor-mode consumers other than push (014: DMs, feed, discovery) are not built yet; they read the same effective status.
+- The sign-up "hold fails" outcome leaves the account gated by legal acceptance only. Once the user accepts, it is unprotected until the app's next launch report. That needs the database to accept the account, then refuse 3 signal writes and the hold write in a row.
+- §12.4 said 45 tests across its three suites; the actual count was 49 (the reviewer's correction, accepted).
+
+## 17. Client-facing contracts first (coordinator order after #1209): 011 held text, 717 upload status, 905/901/902 gates, 057 app version
+
+Published as **server-work**. Server-source `7d5d944b` (#1217) is under the iMac's review; this joins the next server-source. The coordinator's direction: the clients wait on shapes, not implementations, so each shape is published as soon as it is fixed. Two are implemented here as well (717 status, 902 lock). android's binding request at `7088168b` is applied (§17.6).
+
+### 17.1 PS-SAFE-API-011: the held state (`contracts/held-text-contract.json`)
+
+The coordinator decided on 29 Oct (under the owner's Part 4 decision):
+- option A, curated per-language seeds;
+- build the hold path now;
+- refuse = dsojevic severity 3-4 plus threat phrases;
+- hold = ambiguous or reclaimed terms (severity 1-2);
+- one canary per tier.
+
+| Part | Shape |
+|---|---|
+| Submit | **202** `{ok:true, code:"content_held", surface, held:true, heldId, target:{type,id}, message:"This message can't be sent until it's reviewed.", guidelinesPath:"/community-guidelines"}`. Same request, path and operation id as the surface. A retry with the same operation id returns the same 202 and `heldId` (receipt-first). |
+| Sender view | The held text shows only in the sender's own view, marked as waiting for review; never as sent. The composer clears, and the client never re-sends it. A held edit leaves the existing content in place; a held bio keeps the current bio. Nobody else sees anything: no surface row, realtime, push, notification, search or feed entry. |
+| Read | `GET /rora/main/held-text?surface=&targetType=&targetId=`: the caller's own held items (at most 50), so a reload can render them. |
+| Decision | A moderator decides in the portal (root, or admin with the review capability), audited; never automatically.<br>- **Release:** the original write runs as the sender, with the original operation id, after re-checking current authority, so normal delivery follows. Inbox event `held_text_released`.<br>- **Refusal, failed release, or expiry after 14 days:** inbox event `held_text_refused` ("This message can't be sent" plus the guidelines link). |
+| Retention | The held text exists only while held; it is cleared at the decision. The decision record (term ids, versions, decision, times, moderator) is kept 1 year. Deletion purges both. |
+| Privacy | A held DM or chat text is visible to the reviewing moderator. **The privacy text must say so** (D8, for the coordinator). |
+| Until it ships | A hold-tier term is refused with 422 (stricter); no 202 is emitted. The canary `zqxv-canary-hold` is added with the implementation. |
+
+**Design note:** held text waits in a queue, not in the surface tables. Release performs the original write, so the 11 gated routes keep their existing delivery code. Holding inside each surface table instead would need a hidden state on 11 surfaces and their readers.
+
+### 17.2 PS-FUNC-IOS-717 server half: upload identity, status and removal (`contracts/upload-status-contract.json`), IMPLEMENTED
+
+| Part | What |
+|---|---|
+| Identity | `uploadId` = the `idempotencyKey` of `POST /verses/:id/showcase/media`. The same id with the same bytes is a safe retry (replayed). With different bytes it is 409. A new file gets a new id. |
+| Status (new) | `GET /verses/:id/showcase/media/uploads/:uploadId`: owner only, read-only, `no-store`.<br>- Resource id: derived by the deterministic `profileIntakeResourceId`.<br>- Storage stage: keyed by `uploadRegistryKey`, a new single derivation in `shared/stagedMediaUpload.js` that the stage path now also uses.<br>- States: `absent`, `in_flight` (a live stage without a Resource: retry the same upload), `staged` (`review: pending/clear`, plus the media descriptor), `bound` (part of a saved Work), `discarded` (`cleanupStatus`).<br>- A failed read is 503 `SHOWCASE_MEDIA_UPLOAD_STATUS_UNAVAILABLE`, **never** absent. Another account's read of the same id is absent (ids are namespaced by the account and its persona). |
+| Removal | `DELETE /verses/:id/showcase/media/:resourceId` is unchanged; its outcomes are now written down. 200 is idempotent (retries the byte removal). 404 means confirm with the status read first. 409 means it became part of a Work. |
+| `ca58256e` reconciliation | Live, read-only (`evidence/catalog/r717-upload-reconcile.mjs` with results; existence and status enums only). **absent:**<br>- no storage stage (stage rows are kept 30 days after cleanup, so none was ever reserved);<br>- no Resource row (`verse_resources` rows are never hard-deleted by code, and the read included deleted rows);<br>- no Work references it;<br>- the account has 0 staged Work images in Verse 215.<br>**There is no server residue.** The only residue is the iPhone's local draft; discarding it needs no server call. |
+
+**Proof:**
+- `vitest tests/showcaseUploadStatus.test.mjs` **8/8**. It runs the real intake, discard and status read over in-memory tables and covers:
+  - absent; in_flight (reserved or stored; expired, cleanup or cleaned read as absent);
+  - staged pending, then clear (the real intake stores every new upload held);
+  - bound; discarded/complete;
+  - cross-account isolation;
+  - the failed-read 503s, 400 and 403;
+  - the shared key derivation on the 717 coordinates;
+  - the route mounted GET-only behind `requireAuth`.
+- `verseB6S2ResourceIntegrity` 71/71 alongside.
+- `stagedMediaUpload` 4/4, `operatorMediaUpload` 1/1, `mainBatch4UploadTransport` 17/17, `chatAttachmentLimits` 31/31 (node).
+- `showcaseCanonicalRuntimeContract` 35/36, `verseResourcesContract` 129/131, `verseResourcePrivateStorageContract` 30/33: **the same failures at HEAD `7d5d944b`** (`git archive` comparison, identical failure lines), so inherited.
+
+### 17.3 Sign-up and account gates (`contracts/signup-gates-contract.json`)
+
+| Item | State | Shape |
+|---|---|---|
+| **902** birthday lock (owner 16-5) | **IMPLEMENTED** | `POST /auth/complete-birthday` still fills only a missing birthday. An account that already has one now gets **409** `birthday_locked` (`birthdayRequired:false`, contact address) instead of a silent 200. A repeat of a successful completion gets the same 409, which the client treats as done. An under-16 date still holds the account first (unchanged). No settings or profile field carries the birthday. Corrections are the operator's review. |
+| **905** country gate (G-1) | shape | Signal: `CF-IPCountry`; XX, T1 or absent is refused while enforced. List: `signupRegions.json` `countries`, the 12 from countries.md, **UNKNOWN here (coordinator supplies)**. Applies to new accounts only (eligibility, signup start, the OAuth new-account branch, both completions). Refusal: 403 `country_not_available` "Rora isn't available in your country yet." The probe adds `available`/`code` to the existing `GET /auth/signup/mode`. Sign-in is unaffected. |
+| **901** state gates (16-11) | shape | Signal: `cf-region-code` with US. Needs Cloudflare's visitor-location managed transform: **UNKNOWN whether enabled (O-7/O-8)**. List: `gatedUsStates` MS and TN (owner text, 29 Oct); NE and FL pending 16-16.<br>- Applies to 16-17 accounts only: sign-up 403 `region_requires_adult`; sign-in from a gated state 403 with no session.<br>- US without a region header: 428 `region_required`, and the client resends with `region`. The header wins.<br>- Nothing is stored. |
+
+**Both gates depend on G-0** (the origin locked behind Cloudflare, O-8). Until then the location headers can be forged.
+
+**Proof (902):** `vitest birthdayCompletion` 17/17 across the three birthday suites (1 new); `tests/birthdayLock.test.mjs` **3/3** (new, the real model: saved, existing, never overwritten, under review).
+
+### 17.4 PS-COMPAT-API-057: minimum app version (`contracts/app-version-contract.json`)
+
+| Part | What |
+|---|---|
+| Header | The EXISTING `X-Rora-Client: platform=…; app=<version>+<build>; contract=1; caps=…`. It is parsed on every request by `installedClientMiddleware`, and bundled builds already send it (`axios.jsx`). No new header. The web sends nothing and is never gated. |
+| Policy | `backend-logic/roraArch/contracts/appVersionPolicy.json` (reviewed source, no environment variable), per platform `{ minimumVersion, storeUrl }`. `null` means no floor. The final release sets both to its version (owner C4). |
+| Gate | A declared iOS or Android client below the minimum gets **426** `{ok:false, code:"update_required", platform, minimumVersion, storeUrl, message:"Update Rora to keep using it."}` on every `/rora/main` and `/verses` request.<br>- Exempt: the policy probe, `/health`, the legal catalog, logout.<br>- A declared mobile client with a missing or unparseable `app=` counts as below the minimum once one is set (fail closed).<br>- Never retried. |
+| Probe | `GET /rora/main/app/version-policy?platform=` → `{minimumVersion, storeUrl, updateRequired}`. |
+| Release builds | `VITE_MOBILE_APP_VERSION` must be the store version (android and the iMac). |
+
+### 17.5 Not yet
+
+- **(6) 400:** the `share-card-redirect.js` wiring in `shareMetaHtml.js`, plus the CSP origin check. The API, media and LiveKit origins are deployment values: **UNKNOWN, owner supplies** (names only through the relay).
+- The implementations of 011 hold, 905, 901 and 057.
+- The 011 term-list curation (refuse seeds from dsojevic and LDNOOBW, OpenCC for zh-Hant, third-party notices).
+
+### 17.6 Common
+
+- **android's binding request at `7088168b`** (`round2-age-signals/legal-binding-request.json`): applied. `Register.jsx` and `RegisterComplete.jsx`, both hashes equal to android's bytes.
+- **Refreshed backend bindings:** `authOnboardingModel.js`, `birthdayService.js`, `stagedMediaUpload.js`, `verseResourceService.js`, `showcaseRuntimeService.js`.
+- **Combined view** (this backend plus android `7088168b`): all 349 bindings match. `activationAllowed=false`.
+- **Whole vitest suite:** 3175 pass, the same 7 inherited failures. The non-vitest files it lists are the usual node:test files.
+- **Live read:** one, `r717-upload-reconcile.mjs` (READ ONLY transaction, rolled back; statuses and counts only).
+
+## 18. Review fixes for the iMac's #1220 (changes-required on `7d5d944b`): 031 requests A and C, 903 request D
+
+Published as **server-source** (task `server-address-review`, exec `server-mvu15w92-2vyvs`). The delta from `7d5d944b` also carries `8948152e` (§17, the client-facing contracts, sent as server-work #1224 and not yet reviewed) and `4b36f01d` (the release 1 deploy verification, docs only). #1209 B and every accepted subset in the iMac's §2 table are unchanged. **No migration changed:** 07 (`7088adc0…`) and 09 (`7a31cf6a…`) are byte-identical to §16.6, so their proofs (07 11/11, 09 10/10) carry.
+
+### 18.1 A: the Play importer takes part in the revision check (PS-AGE-API-031, P1)
+
+| Part | What |
+|---|---|
+| Defect (iMac `reviewerAgeRaces`) | `applyPlayRevocations` set `consent_status='revoked'` without moving `revision`, so a routine report that had read the record before the import still matched its revision predicate and wrote its older consent back. With the import's hold failing too, the account ended unrestricted. |
+| Fix | `accountAgeSignalService.revokeOnRecord`: the importer revises each matched account's Android record with the same read, revise and write-under-revision loop as `mergeIntoRecord` (`revision + 1`, `.eq("revision", read)`, up to `MERGE_ATTEMPTS`, then 503 `age_signal_unavailable`). An already revoked record is left alone (re-submitting the same list changes nothing). An account with a kept installation but no Android record gets one holding only the revocation (status `unavailable`, revision 1; a concurrent first report hits the key and re-merges). All records are revised before any hold, as before. |
+| Effect | A report that read the record before the import loses its revision race, re-reads and merges against `revoked`, which is sticky. Its merged status is restricted, so it also places the `store_consent_revoked` hold: when the import's hold failed, the racing report itself re-establishes it. |
+
+### 18.2 C: a protective sign-up signal is held from the account's first statement (031)
+
+| Part | What |
+|---|---|
+| Defect (iMac `reviewerSignupRecovery`) | The hold was a separate write after the account existed. When the signal store and the hold both failed, only the unrecorded legal acceptance gated the account, and an ordinary legal acceptance then opened it. |
+| Fix | `authOnboardingService.signupAgeHoldReason(signal, birthDate)` decides the hold **before** the account exists: a signal that adds protection over the birthday (`signalAddsProtection`) gives `store_signal_unrecorded` (`store_consent_revoked` for a revoked consent). `createUserAndSetSession` then creates the account through `authOnboardingModel.insertUser` with the hold in the **same insert** (`eligibility_review_required`, reason, start time, a fresh reference: the four columns `hold_account_eligibility_v1` writes). There is no window without protection and no separate hold write that can fail. `holdForUnrecordedSignal` and the 503 `accountCreated` outcome are removed. |
+| Release | Only `recordAgeSignal`, after the store's answer is **stored**, may lift `store_signal_unrecorded` (`release_store_signal_unrecorded_hold_v1`), and now only when that answer keeps the account protected (`minorMode` true: 16-17 or verification_required). A no-evidence or **adult** answer keeps the hold for the operator's review. A revoked consent is never released by a report. Legal acceptance, sign-in, birthday completion and launch retries never touch the hold; `requireAuth` lets a held account reach only the legal/logout routes and exactly `POST /account/age-signal` for exactly that reason (unchanged). |
+| Completion answer | Signal stored: the hold is already released (or kept, for a revocation) and the 201 reflects the real state. Not stored: 201 with `ageSignalPending: true`, `eligibilityReviewRequired: true`; the legal acceptance is recorded as usual (it lifts nothing). Social: the identity is linked in every outcome. |
+| Inventory | `signupAgeHoldRecovery.test.mjs` walks every backend source root: the only direct write of `eligibility_review_required` in JS is this creation insert; every other change goes through the reviewed SQL functions. |
+
+### 18.3 D: a zone is valid only for the registration that carried it (PS-AGE-API-903, P1)
+
+| Part | What |
+|---|---|
+| Defect (iMac `reviewerPushRace`) | The zone write stamped its own completion time and filtered only by installation and account, so registration A's delayed write landed after B's refresh with a newer stamp and was read as current. |
+| Generation | Every registration write (create, attach/transfer, replace token, renew) sets `last_seen_at` from `pushInstallationModel.registrationStamp()`: microsecond precision, strictly increasing within the process, so two registrations inside one millisecond still differ. That value is the registration's **generation**. `attachInstallation` carries it on its result as a non-enumerable `registrationGeneration` (never in the response body). |
+| Write | `recordInstallationTimeZone({ installationId, userId, timeZone, generation })` writes `time_zone` and `time_zone_reported_at = generation` **only while the row still carries that generation** (`.eq("last_seen_at", generation)`), and returns `{ zone, recorded }`. A delayed write from an older registration matches nothing. No generation, no write. |
+| Read | `currentInstallationTimeZone` compares the stamp with `last_seen_at` in whole microseconds (`stampMicros`, any offset, 0-6 fraction digits): a zone is current only while no later registration refreshed the row. Unknown stays quiet for a minor. |
+| Answer | `registration.timeZoneRecorded` is false on a failed **or superseded** write; the registration itself stands. |
+
+### 18.4 Proof
+
+| Evidence | Result |
+|---|---|
+| **The iMac's own reproductions on this tree** (`b1546f84`, copied unchanged into `tests/`, run, removed) | - `reviewerAgeRaces.pgproof` (docker postgres:17, real service, two connections): **0/2**, both fail at their `BUG:` assertions (revoked consent kept; restriction kept). The defect no longer reproduces. `evidence/r2-review-7d5d944b/imac-reviewerAgeRaces-on-new-tree.json` and `reviewer-fixtures-on-new-tree.txt` (the logs are gitignored).<br>- `reviewerPushRace`: fails at its first step ("Missing expected rejection"): its zone writes name no generation, so the corrected writer writes nothing. Not a behavioural result; the same sequence with generations is the adapted test below.<br>- `reviewerSignupRecovery`: 500 inside its double, which models only the `save_user` path (a protective sign-up is now created through `insertUser`). Not a behavioural result; the adapted sequence is below. |
+| `node tests/ageSignalSequences.pgproof.mjs` (real service through `pgRestSubset`, migrations 07 + 09, service_role, two connections) | **11/11**, 2 new: importer vs a report that read first (revocation kept, revision 3, hold kept); the same with the import's hold failing (revocation survives, the racing report re-establishes the hold). C steps now start from the creation hold; an adult answer keeps it. `evidence/r2-review-7d5d944b/ageSignalSequences.json`. |
+| `npx vitest run tests/ageSignalService.test.mjs` | **46/46**, 6 new: the two importer races (with "one report write matched nothing" asserted, so the interleave really happened), the no-record revocation, an adult answer not releasing, the generation write (older generation matches nothing and revives nothing), same-millisecond generations. |
+| `npx vitest run tests/signupAgeHoldLegalRecovery.test.mjs` (new; the iMac's harness verbatim, adapted only so the account insert is modelled as the row it writes) | **2/2**, both REAL completion handlers: three failed signal writes → 201 `ageSignalPending`, account held in its insert; a later signed-in session (fixture) is refused, the REAL legal handler accepts, and `/feed` and `/auth/complete-birthday` are still refused; only `POST /account/age-signal` passes. |
+| `npx vitest run tests/signupAgeHoldRecovery.test.mjs` (new; the REAL `insertUser`, `requireAuth` and `recordAgeSignal` over memoryTables) | **5/5**: one insert carries the hold; refused after legal acceptance; no-evidence and adult answers keep it, a stored 16-17 answer releases it; a revoked hold is never released; the write inventory. |
+| `npx vitest run tests/signupBirthday.test.mjs` | **23/23**: both handlers create a protective sign-up held in the insert (never `save_user`); stored → ordinary 201; never stored → 201 pending, legal recorded; revoked → held without pending; adult and no-evidence signals → ordinary creation. |
+| `node --test tests/pushDispatch.test.mjs` | **36/36**, 2 new: the reviewer's sequence over memoryTables with generations (A 11:59:00, B 11:59:01 failing, A's delayed write matches nothing, the LA quiet hours suppress the minor), and recovery by the next generation. |
+| `node --test tests/pushNotificationsV2.pgproof.mjs` (postgres:17 + PostgREST v14, the real models) | **17/17**: each real registration's result carries its generation and never in the body; B's write refused by a fixture trigger reads unknown; **A's delayed write through real PostgREST matches nothing** and does not revalidate; the next registration's zone restores dispatch. The microsecond `eq` round-trips through PostgREST. Summary in `evidence/r2-review-7d5d944b/reviewer-fixtures-on-new-tree.txt` (the log is gitignored). |
+| Other suites | `storeRevocationsRoute` 8/8 (fixture rows now carry `revision`; the importer's per-record revised writes; re-submission writes nothing), `legalAuthBoundary` 9/9, `minorSignalsContracts` 22/22, `takedownRequests` 15/15; `pushNotificationsV2.test` + `pushDispatch` 73/73 together; `pushRegistration`, `pushAccountBoundaries`, `pushCurrentEligibility`, `pushContract`, `pushRecoveryContract`, `pushProviders`, `pushProviderConfig` 109/109 (node); `revokeSessionPushDetach` 4/4, `mobilePushProof` 3/3 (vitest). |
+| **Whole vitest suite** | **3190 pass**, the same 7 inherited failures (essentialScheduler 1, privacyResponse 1, privilegeStress 2, runtimeControlsRealtime 2, verseB6CommandPanelOps 1). |
+
+**Negative control:** the iMac's evidence at `7d5d944b` (`reviewer-age-races.json`: 2/2 reproduce) is the before state; the same files on this tree no longer reproduce (above).
+
+### 18.5 Release 2 and bindings
+
+- **Migrations:** unchanged from §16.6. One order note changes: without 09, a sign-up created held for a protective signal cannot be released by its report (the release function is absent), so it stays held. Apply 07, 08 and 09 before the backend deploy, as planned.
+- **Legal bindings:** refreshed `authOnboardingModel.js` and `authOnboardingService.js`. **android's binding request at `05eba9b2`** (`round2-birthday-lock/legal-binding-request.json`) applied: `SettingsPage.jsx`, `Contact.jsx`, `BirthdayCompletion.jsx`, `BirthdayFields.jsx`, each release value equal to the request's `previous` before and to android's bytes at `ad5b1884` after (`Register.jsx` and `RegisterComplete.jsx` were already applied in §17). Combined view (this backend + android `ad5b1884`): **all 349 bindings match**. On the server branch alone, `checkLegalRelease` shows the 4 inherited issues plus the 14 client files only android's tree carries. `activationAllowed=false`.
+
+### 18.6 For the clients (android, iMac)
+
+- **Sign-up:** the 503 `age_signal_unavailable` / `accountCreated: true` outcome no longer exists (existing handling is harmless). A protective signal that could not be stored still answers 201 with `ageSignalPending: true`: send it again on `POST /account/age-signal`. An adult answer there does not release the hold.
+- **Push registration:** `registration.timeZoneRecorded` may now also be false when a newer registration superseded this one; re-registering at the next launch is enough. No request change.
+
+### 18.7 Limits (do not block the source)
+
+- Generations are unique within one server process; two API processes stamping the same installation in the same microsecond could share one. The service runs one process today.
+- A sign-up whose protective signal is never stored, followed only by adult answers, stays held until the operator's review (deliberately protective).
+- Carried unchanged: the operator reset has no portal action; Apple revocation facts UNKNOWN (O-15); the SB 976 school window UNVERIFIED; minor-mode consumers other than push (014) not built.

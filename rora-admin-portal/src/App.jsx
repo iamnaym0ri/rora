@@ -38,6 +38,7 @@ import SupportServicesScreen from "./screens/SupportServicesScreen.jsx";
 import SystemScreen from "./screens/SystemScreen.jsx";
 import TransparencyScreen from "./screens/TransparencyScreen.jsx";
 import DeletionRequestsScreen from "./screens/DeletionRequestsScreen.jsx";
+import StoreRevocationsScreen from "./screens/StoreRevocationsScreen.jsx";
 import TakedownRequestsScreen from "./screens/TakedownRequestsScreen.jsx";
 import UserDetailScreen from "./screens/UserDetailScreen.jsx";
 import UsersScreen from "./screens/UsersScreen.jsx";
@@ -84,6 +85,7 @@ export default function App() {
         <Route path="/users" element={<AccessGate anyOf={["view_user_history"]}><UsersScreen /></AccessGate>} />
         <Route path="/users/:userId" element={<AccessGate anyOf={["view_user_history"]}><UserDetailScreen /></AccessGate>} />
         <Route path="/deletion-requests" element={<AccessGate anyOf={["review_account_deletion"]}><DeletionRequestsScreen /></AccessGate>} />
+        <Route path="/store-revocations" element={<AccessGate anyOf={["apply_store_age_revocations"]}><StoreRevocationsScreen /></AccessGate>} />
         <Route path="/bug-reports" element={<AccessGate anyOf={["review_bug_reports"]}><BugReportsScreen /></AccessGate>} />
         <Route path="/bug-reports/:reportId" element={<AccessGate anyOf={["review_bug_reports"]}><BugReportDetailScreen /></AccessGate>} />
         <Route path="/feedback" element={<AccessGate anyOf={["review_feedback"]}><FeedbackScreen /></AccessGate>} />

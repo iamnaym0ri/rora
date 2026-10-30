@@ -162,6 +162,8 @@ export const EXECUTION_INTENT_REQUIRED = new Set([
   "erase_user",
   // PS-DEL-API-008: opening the review, record decisions and the attestation.
   "review_account_deletion",
+  // PS-AGE-API-031: the store's revoked-approval list holds every matched account.
+  "apply_store_age_revocations",
   // Bulk fulfillment with external email side-effects.
   "execute_username_confirmation_blast",
   "execute_username_reopen_blast",

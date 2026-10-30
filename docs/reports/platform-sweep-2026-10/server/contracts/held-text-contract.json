@@ -1,0 +1,47 @@
+{
+  "contract": "PS-SAFE-API-011 held text (hold tier): the shape the clients build against. Owner Part 4 (29 Oct): slurs and threats are refused, borderline text is held; coordinator decision (29 Oct): build the hold path now. Server: phase3-round2.md section 17.1.",
+  "version": "held-text-2026-10-29.1",
+  "status": "SHAPE FIXED (server-work). Implementation follows: until it ships, a hold-tier term is REFUSED (422 content_refused), which is stricter, and no 202 is emitted.",
+  "tiers": {
+    "refuse": "slurs at dsojevic severity 3-4 and the curated per-language slur and threat entries, plus the canary zqxv-canary-refuse: 422 content_refused (text-screening-fixtures.json, unchanged).",
+    "hold": "ambiguous or reclaimed identity terms (dsojevic severity 1-2, or entries flagged ambiguous), plus the canary zqxv-canary-hold: 202 content_held (below)."
+  },
+  "surfaces": ["main_dm", "verse_dm", "verse_chat", "main_comment", "verse_comment", "verse_card_comment", "reader_comment", "showcase_comment", "main_profile", "verse_profile"],
+  "submit": {
+    "request": "the surface's unchanged request (same path, body and operation id).",
+    "response": {
+      "status": 202,
+      "body": {
+        "ok": true,
+        "code": "content_held",
+        "surface": "main_dm",
+        "held": true,
+        "heldId": "<uuid>",
+        "target": { "type": "main_thread | verse_dm_thread | verse_channel | post | verse_card | reader_work | showcase_work | profile | verse_profile", "id": "<string>" },
+        "message": "This message can't be sent until it's reviewed.",
+        "guidelinesPath": "/community-guidelines"
+      }
+    },
+    "client": [
+      "Show the text in the sender's own view only, marked as waiting for review, with the message and the guidelines link. Never as sent.",
+      "Clear the composer: the server holds the text and sends it on release. Do not resend; a retry with the same operation id returns the same 202 and heldId.",
+      "An edit (PATCH) that is held leaves the existing content unchanged until release; a held bio leaves the current bio in place.",
+      "Nothing reaches anyone else: no row in the surface, no realtime, push, notification, search or feed entry until release."
+    ]
+  },
+  "read": {
+    "request": "GET /rora/main/held-text?surface=<surface>&targetType=<type>&targetId=<id> (signed in; the caller's OWN held items only; at most 50, newest first)",
+    "response": { "status": 200, "body": { "ok": true, "items": [ { "heldId": "<uuid>", "surface": "main_dm", "target": { "type": "main_thread", "id": "<string>" }, "kind": "create | edit", "text": "<the sender's own submitted text>", "state": "held", "createdAt": "<iso>" } ] } },
+    "client": "After a reload, render these in place (sender view only). Only state held is listed; decided items are gone from the list."
+  },
+  "decision": {
+    "by": "a moderator in the portal (root, or admin with the review capability), audited. A held item is never decided automatically.",
+    "released": "the server performs the original write as the sender, with the original operation id, after re-checking the sender's CURRENT authority (membership, blocks, thread, the target still exists). The normal delivery follows (realtime, push, notification). The sender gets an inbox event held_text_released with a nav target to the place.",
+    "refused": "nothing is written. The sender gets an inbox event held_text_refused: \"This message can't be sent\" plus the guidelines link.",
+    "releaseFailed": "the authority re-check refuses (left the Verse, blocked, target deleted): nothing is written; the sender gets held_text_refused with the same copy.",
+    "expired": "undecided after 14 days: treated as refused (held_text_refused)."
+  },
+  "retention": "The held text is kept only while held. It is cleared at release (it then lives in the surface as normal), refusal or expiry. The decision record (surface, term ids, list versions, decision, times, moderator) is kept 1 year. Account deletion purges both (purge manifest PURGE).",
+  "privacy": "A held DM or chat text is visible to the reviewing moderator. The privacy text must say so (D8 / coordinator).",
+  "unchanged": ["422 content_refused", "503 text_screening_unavailable", "the receipt-first retry rule (text-screening-fixtures.json retries)"]
+}

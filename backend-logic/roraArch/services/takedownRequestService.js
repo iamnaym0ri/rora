@@ -67,6 +67,31 @@ export async function alertTakedownReceived(row, { env = process.env, send = sen
   await db.from("takedown_requests").update({ alerted_at: new Date().toISOString() }).eq("reference", row.reference);
 }
 
+/**
+ * PS-SAFE-API-012: an alert that failed at intake (route unset, provider down)
+ * is re-sent by the essential scheduler until it is accepted: every OPEN notice
+ * without alerted_at, oldest first, bounded per tick. At least once: a send
+ * whose alerted_at write fails is sent again (a duplicate alert beats none).
+ * Any failure fails the run (the worker state shows it); the outcome carries no
+ * counts, so the public worker summary never reveals notice activity.
+ */
+export async function retryTakedownAlerts({ db = supabase, alert = alertTakedownReceived, limit = 20 } = {}) {
+  const { data, error } = await db.from("takedown_requests").select("reference,received_at,due_at")
+    .in("status", ["received", "in_review"]).is("alerted_at", null)
+    .order("received_at", { ascending: true }).limit(limit);
+  if (error) throw Object.assign(new Error("takedown_alerts_unreadable"), { code: "takedown_alerts_unreadable" });
+  let failed = 0;
+  for (const row of data || []) {
+    try { await alert(row, { db }); }
+    catch (err) {
+      failed += 1;
+      logger.error({ err, reference: row.reference, context: "takedownRequest.alertRetry" }, "TAKE IT DOWN alert still not accepted; retried next tick");
+    }
+  }
+  if (failed) throw Object.assign(new Error("takedown_alerts_pending"), { code: "takedown_alerts_pending" });
+  return {};
+}
+
 export async function submitTakedownRequest(body, { db = supabase, alert = alertTakedownReceived, rand = randomInt } = {}) {
   const digest = requestDigest(body);
   const existing = await findByClientId(body.clientRequestId, db);

@@ -26,8 +26,16 @@ import { MINIMUM_AGE } from "./birthdayPolicy.js";
  *
  * Google Play Age Signals, pinned to 0.0.4 (com.google.android.play:age-signals:0.0.4,
  * documentation read 29 Oct 2026): see playAgeSignalsToWire() below. Play's
- * installId is the ONLY provider correlation kept: Android rows only, the
- * latest per account, used solely to match Play's revoked-app-approval list.
+ * installId is the ONLY provider correlation kept: one association per account
+ * and installation (account_age_install_ids), used solely to match Play's
+ * revoked-app-approval list.
+ *
+ * Retained protection (the iMac's review of 65d3093d, A): reports are merged
+ * into the stored record by mergeAgeSignal(), never written over it. A report
+ * with no age evidence keeps what was established; a revocation stays until an
+ * operator resolves it; an older or concurrent report cannot weaken a newer
+ * one. The one permitted weakening is the transition to adulthood: NEWER store
+ * evidence of 18+ replaces a 16-17 (or verification-required) record.
  */
 export const ADULT_AGE = 18;
 export const AGE_BANDS = Object.freeze({ UNDER_MINIMUM: "under_16", MINOR: "16_17", ADULT: "adult", UNKNOWN: "unknown" });
@@ -91,6 +99,99 @@ export function bandFromBirthdayStatus(status) {
   if (!status.valid && status.code === "age_requirement_not_met") return AGE_BANDS.UNDER_MINIMUM;
   if (!status.valid) return null;
   return status.isMinor === true ? AGE_BANDS.MINOR : status.isMinor === false ? AGE_BANDS.ADULT : null;
+}
+
+/**
+ * How much protection a signal establishes: 0 under 16, 1 minor (a 16-17 band,
+ * or a store that must verify the age first), 2 adult; null when it carries
+ * no age evidence (declined, unavailable, error, or shared without a band).
+ */
+export const PROTECTION = Object.freeze({ UNDER_MINIMUM: 0, MINOR: 1, ADULT: 2 });
+export function protectionRank(signal) {
+  if (signal?.status === "verification_required") return PROTECTION.MINOR;
+  const band = bandFromSignal(signal);
+  return band ? BAND_RANK[band] : null;
+}
+
+function rowRank(row) {
+  return row ? protectionRank({ status: row.status, lowerBound: row.lower_bound, upperBound: row.upper_bound }) : null;
+}
+
+/**
+ * The stored record after one report (the account_age_signals columns, without
+ * the key and revision). `existing` is the stored row or null.
+ *
+ * Ordering uses the report's observedAt, never later than its receipt: a
+ * future-dated report cannot make itself the newest.
+ *   - no evidence (declined, unavailable, error): the evidence is kept; it only
+ *     replaces a record that holds no evidence either (and is not older);
+ *   - more protective evidence: always taken, whatever its age (restrict only);
+ *   - equally protective evidence: taken when not older (it refines bounds);
+ *   - less protective evidence: ONLY the transition to adulthood, from a 16-17
+ *     or verification-required record, by strictly newer evidence. A record
+ *     under 16 is never lifted by a report.
+ *   - consent: REVOKED is sticky; a report never clears it (an operator's
+ *     resolution does: reset_account_age_signal_v1).
+ * received_at, last_report_status and app_version always describe the latest
+ * report received.
+ */
+export function mergeAgeSignal(existing, signal, receivedAt) {
+  const received = new Date(receivedAt);
+  const observedRaw = new Date(signal.observedAt);
+  const observed = (observedRaw > received ? received : observedRaw).toISOString();
+  const incomingRank = protectionRank(signal);
+  const currentRank = rowRank(existing);
+  // getTime(), not Date.parse(): a driver's Date object must keep its milliseconds.
+  const storedAt = existing ? new Date(existing.observed_at).getTime() : null;
+  const observedAt = new Date(observed).getTime();
+  const notOlder = !existing || observedAt >= storedAt;
+  const newer = !existing || observedAt > storedAt;
+  let takeEvidence;
+  if (!existing) takeEvidence = true;
+  else if (incomingRank === null) takeEvidence = currentRank === null && notOlder;
+  else if (currentRank === null || incomingRank < currentRank) takeEvidence = true;
+  else if (incomingRank === currentRank) takeEvidence = notOlder;
+  else takeEvidence = currentRank >= PROTECTION.MINOR && newer;
+  const revoked = existing?.consent_status === "revoked" || signal.consentStatus === "revoked";
+  const evidence = takeEvidence ? {
+    status: signal.status,
+    lower_bound: signal.lowerBound ?? null,
+    upper_bound: signal.upperBound ?? null,
+    provenance: signal.provenance ?? null,
+    observed_at: observed,
+    age_range_source: signal.ageRangeSource ?? null,
+    significant_change_status: signal.significantChangeStatus ?? null,
+    significant_change_approved_on: signal.significantChangeApprovalDate ?? null,
+  } : {
+    status: existing.status,
+    lower_bound: existing.lower_bound ?? null,
+    upper_bound: existing.upper_bound ?? null,
+    provenance: existing.provenance ?? null,
+    observed_at: new Date(existing.observed_at).toISOString(),
+    age_range_source: existing.age_range_source ?? null,
+    significant_change_status: existing.significant_change_status ?? null,
+    significant_change_approved_on: existing.significant_change_approved_on ?? null,
+  };
+  return {
+    source: signal.source,
+    ...evidence,
+    consent_status: revoked ? "revoked" : (signal.consentStatus ?? existing?.consent_status ?? null),
+    received_at: received.toISOString(),
+    last_report_status: signal.status,
+    app_version: signal.appVersion ?? existing?.app_version ?? null,
+  };
+}
+
+/**
+ * Whether a signal makes the account MORE protected than its birthday alone
+ * (a lower band, minor mode, or a restriction). Sign-up uses it to decide
+ * whether losing the signal would lose protection.
+ */
+export function signalAddsProtection({ birthdayStatus = null, signal }) {
+  const without = effectiveAgeStatus({ birthdayStatus, signals: [] });
+  const withSignal = effectiveAgeStatus({ birthdayStatus, signals: [signal] });
+  const rank = (status) => (status.band in BAND_RANK ? BAND_RANK[status.band] : PROTECTION.MINOR);
+  return rank(withSignal) < rank(without) || (withSignal.minorMode && !without.minorMode) || (withSignal.restricted && !without.restricted);
 }
 
 export function effectiveAgeStatus({ birthdayStatus = null, signals = [] } = {}) {

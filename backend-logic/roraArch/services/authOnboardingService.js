@@ -44,7 +44,9 @@ import { sendVerificationEmail } from "./emailSender.js";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
 import { validateBirthDate } from "../contracts/birthdayPolicy.js";
-import { recordAgeSignal } from "./accountAgeSignalService.js";
+import { recordAgeSignal, UNRECORDED_SIGNAL_REASON } from "./accountAgeSignalService.js";
+import { signalAddsProtection } from "../contracts/storeAgeSignal.js";
+import { readAgeStatus } from "../contracts/ageRepresentation.js";
 import { VERIFICATION_CODE_TTL_MS, generateVerificationCode, verificationCodeDigest, verificationCodeMatches } from "../contracts/verificationCode.js";
 import { notifyPrivilegedChange } from "../../moderationArch/privilege/privStreamNotify.js";
 import { PRIV_TOPIC } from "../../moderationArch/privilege/privStreamContract.js";
@@ -257,9 +259,11 @@ async function createUserAndSetSession(req, {
   createdVia,
   birthDate,
   backerBadgeGrant = null,
+  ageHoldReason = null,
 }) {
-  // Use direct insert when we need to atomically persist backer entitlement.
-  const shouldUseDirectInsert = backerBadgeGrant?.is_backer === true;
+  // Use direct insert when we need to atomically persist backer entitlement,
+  // or a pending age hold (PS-AGE-API-031: the hold is part of the insert).
+  const shouldUseDirectInsert = backerBadgeGrant?.is_backer === true || Boolean(ageHoldReason);
   let userRow;
 
   if (shouldUseDirectInsert) {
@@ -272,6 +276,7 @@ async function createUserAndSetSession(req, {
       createdVia,
       birthDate,
       backerBadgeGrant,
+      ageHoldReason,
     });
   } else {
     // Try save_user RPC first (matches existing register flow), fall back to direct insert
@@ -597,16 +602,69 @@ export async function signupVerifyEmail(req, res) {
   }
 }
 
+/** Attempts to store a sign-up's store age signal. */
+export const SIGNUP_SIGNAL_ATTEMPTS = 3;
+
 /**
- * PS-AGE-API-031: a store age signal shared at sign-up is stored once the
- * account exists (an under-16 signal never gets here: assertSignupEligibility
- * rejects it like an under-16 birthday). A failed store is not fatal: the app
- * re-sends its signal at launch (POST /account/age-signal).
+ * PS-AGE-API-031 (the iMac's reviews of 65d3093d and 7d5d944b, C): the hold a
+ * sign-up's protective store signal needs, decided BEFORE the account exists
+ * so the account is created with it (authOnboardingModel.insertUser): a revoked
+ * consent under the store reason (an operator resolves it), any other signal
+ * that adds protection over the birthday under store_signal_unrecorded. null:
+ * no signal, or one that changes nothing (the birthday alone decides the same).
  */
-async function storeSignupAgeSignal(userId, ageSignal, context) {
-  if (!ageSignal) return;
-  try { await recordAgeSignal({ userId, signal: ageSignal }); }
-  catch (err) { logger.warn({ code: err?.code, context }, "Sign-up age signal not stored; the app re-sends it at launch"); }
+export function signupAgeHoldReason(ageSignal, birthDate) {
+  if (!ageSignal) return null;
+  if (!signalAddsProtection({ birthdayStatus: readAgeStatus({ birth_date: birthDate }), signal: ageSignal })) return null;
+  return ageSignal.consentStatus === "revoked" ? "store_consent_revoked" : UNRECORDED_SIGNAL_REASON;
+}
+
+/**
+ * Store a sign-up's store age signal once the account exists (an under-16
+ * signal never gets here: assertSignupEligibility rejects it like an under-16
+ * birthday). Outcomes:
+ *   "none"       — no signal;
+ *   "stored"     — stored; a protective one also released the creation hold
+ *                  (or, for a revoked consent, kept it), so the account is in
+ *                  exactly the state the stored signal decides;
+ *   "not_stored" — not stored, and it adds no protection: nothing is lost (the
+ *                  app re-sends at launch);
+ *   "held"       — a protective signal not stored (or its hold not released):
+ *                  the account was CREATED held and stays held until the app's
+ *                  next report stores the store's answer (POST /account/age-signal).
+ * Legal acceptance, sign-in and birthday completion never lift the hold.
+ */
+async function storeSignupAgeSignal(userId, ageSignal, holdReason, context) {
+  if (!ageSignal) return { outcome: "none" };
+  let lastError = null;
+  for (let attempt = 0; attempt < SIGNUP_SIGNAL_ATTEMPTS; attempt += 1) {
+    try {
+      const { ageStatus } = await recordAgeSignal({ userId, signal: ageSignal });
+      return { outcome: "stored", ageStatus };
+    } catch (err) { lastError = err; }
+  }
+  if (!holdReason) {
+    logger.warn({ code: lastError?.code, context }, "Sign-up age signal not stored; it adds no protection and the app re-sends it at launch");
+    return { outcome: "not_stored" };
+  }
+  logger.warn({ code: lastError?.code, context }, "Sign-up age signal not stored; the account was created held and stays held until it is");
+  return { outcome: "held" };
+}
+
+/** The completion's 201: the session and response show the account's real hold state. */
+async function finishSignupAfterAgeSignal(req, res, result, holdReason, body) {
+  if (holdReason) {
+    // Pending: the signal is not recorded yet. Held: pending, or the stored
+    // signal itself restricts (a revoked consent).
+    const pending = result.outcome === "held";
+    const held = pending || result.ageStatus?.restricted === true;
+    for (const target of [req.session.user, body.user]) {
+      if (target) { target.eligibilityReviewRequired = held; target.birthdayRequired = held; }
+    }
+    await persistSession(req);
+    return res.status(201).json(pending ? { ...body, ageSignalPending: true } : body);
+  }
+  return res.status(201).json(body);
 }
 
 /**
@@ -710,7 +768,8 @@ export async function signupCompleteProfile(req, res) {
       });
     }
 
-    // Create user
+    // Create user (held when its store age signal adds protection: PS-AGE-API-031)
+    const ageHoldReason = signupAgeHoldReason(req.body.ageSignal, birthDate);
     let sessionUser;
     try {
       sessionUser = await createUserAndSetSession(req, {
@@ -722,6 +781,7 @@ export async function signupCompleteProfile(req, res) {
         createdVia: "password",
         birthDate,
         backerBadgeGrant: backerClaim.grantValues,
+        ageHoldReason,
       });
     } catch (createErr) {
       // Release reservation if user creation fails
@@ -749,7 +809,7 @@ export async function signupCompleteProfile(req, res) {
       }
     }
 
-    await storeSignupAgeSignal(sessionUser.id, req.body.ageSignal, "authOnboarding.signupCompleteProfile.ageSignal");
+    const ageSignalResult = await storeSignupAgeSignal(sessionUser.id, req.body.ageSignal, ageHoldReason, "authOnboarding.signupCompleteProfile.ageSignal");
 
     let legalPending = false;
     try {
@@ -762,7 +822,7 @@ export async function signupCompleteProfile(req, res) {
     // Clean up pending signup
     await authModel.deletePendingSignup(signupToken);
 
-    return res.status(201).json({
+    return await finishSignupAfterAgeSignal(req, res, ageSignalResult, ageHoldReason, {
       message: legalPending ? "Account created. Review and confirm the legal documents to finish." : "Account created",
       legalPending,
       user: sessionUser,
@@ -1210,7 +1270,8 @@ export async function oauthCompleteProfile(req, res) {
     const randomPassword = crypto.randomBytes(32).toString("hex");
     const passwordHash = await bcrypt.hash(randomPassword, 10);
 
-    // Create user
+    // Create user (held when its store age signal adds protection: PS-AGE-API-031)
+    const ageHoldReason = signupAgeHoldReason(req.body.ageSignal, birthDate);
     let sessionUser;
     try {
       sessionUser = await createUserAndSetSession(req, {
@@ -1222,6 +1283,7 @@ export async function oauthCompleteProfile(req, res) {
         createdVia: pending.provider,
         birthDate,
         backerBadgeGrant: backerClaim.grantValues,
+        ageHoldReason,
       });
     } catch (createErr) {
       if (backerClaim.provided) {
@@ -1246,7 +1308,7 @@ export async function oauthCompleteProfile(req, res) {
       }
     }
 
-    await storeSignupAgeSignal(sessionUser.id, req.body.ageSignal, "authOnboarding.oauthCompleteProfile.ageSignal");
+    const ageSignalResult = await storeSignupAgeSignal(sessionUser.id, req.body.ageSignal, ageHoldReason, "authOnboarding.oauthCompleteProfile.ageSignal");
 
     let legalPending = false;
     try {
@@ -1273,7 +1335,7 @@ export async function oauthCompleteProfile(req, res) {
       ? resolveFrontendRedirectTarget(normalizeNextPath(next), "/app")
       : null;
 
-    return res.status(201).json({
+    return await finishSignupAfterAgeSignal(req, res, ageSignalResult, ageHoldReason, {
       message: legalPending ? "Account created. Review and confirm the legal documents to finish." : "Account created",
       legalPending,
       user: sessionUser,

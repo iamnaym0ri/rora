@@ -106,3 +106,44 @@ test('no bridge result makes no request; unavailable result is still reported ho
   const b = harness({ read: async () => ({ ...base, status: 'unavailable' }) }); await b.reporter.sync();
   assert.equal(b.calls.posts[0].signal.status, 'unavailable'); assert.equal('lowerBound' in b.calls.posts[0].signal, false); b.reporter.dispose();
 });
+
+test('known held signup retries its exact signal without opening the store prompt again', async () => {
+  const attempts = []; let failed = false;
+  const h = harness({ post: async signal => { attempts.push(signal); if (!failed) { failed = true; throw Error('offline'); } } });
+  const signup = { ...base, lowerBound: 16, upperBound: 17, installId: 'fixture-install' };
+  assert.equal(h.reporter.retainSignup('account-a', signup), true);
+  assert.equal(await h.reporter.sync(), 'retryable');
+  assert.equal(await h.reporter.sync(), 'reported');
+  assert.deepEqual(attempts[0], signup); assert.equal(attempts[0], attempts[1]);
+  assert.equal(h.calls.read, 0); assert.equal(h.calls.refresh, 1); h.reporter.dispose();
+});
+
+test('retaining signup retires an older same-account read and rejects a different account', async () => {
+  let finish;
+  const h = harness({ read: () => new Promise(resolve => { finish = resolve; }) });
+  const old = h.reporter.sync(); await tick();
+  assert.equal(h.reporter.retainSignup('account-b', base), false);
+  assert.equal(h.reporter.retainSignup('account-a', { ...base, lowerBound: -1 }), false);
+  const signup = { ...base, lowerBound: 16, upperBound: 17 };
+  assert.equal(h.reporter.retainSignup('account-a', signup), true);
+  assert.equal(await h.reporter.sync(), 'reported');
+  finish({ ...base, lowerBound: 18 }); assert.equal(await old, 'stale');
+  assert.equal(h.calls.posts.length, 1); assert.deepEqual(h.calls.posts[0].signal, signup);
+  h.reporter.dispose();
+});
+
+test('retained signup never crosses an account boundary', async () => {
+  const h = harness();
+  assert.equal(h.reporter.retainSignup('account-a', { ...base, lowerBound: 12 }), true);
+  h.boundary.reset('account-b'); await h.reporter.sync();
+  assert.equal(h.calls.read, 1); assert.equal(h.calls.posts[0].signal.lowerBound, 16);
+  h.reporter.dispose();
+});
+
+test('failed account refresh retries the read without resending an accepted report', async () => {
+  let refreshes = 0;
+  const h = harness({ refresh: async () => ++refreshes === 1 ? null : { id: 'account-a' } });
+  assert.equal(await h.reporter.sync(), 'retryable'); assert.equal(await h.reporter.sync(), 'reported');
+  assert.equal(refreshes, 2); assert.equal(h.calls.posts.length, 1); assert.equal(h.calls.read, 1);
+  h.reporter.dispose();
+});

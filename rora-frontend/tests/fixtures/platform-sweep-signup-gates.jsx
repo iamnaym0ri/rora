@@ -49,6 +49,8 @@ axios.post = async (url, body, config) => {
     if (scenario === 'complete-country') return fail(403, 'country_not_available', COUNTRY_UNAVAILABLE);
     if (scenario === 'complete-adult') return fail(403, 'region_requires_adult', REGION_REQUIRES_ADULT);
     if (scenario === 'malformed') return fail(403, 'region_required', 'Fixture malformed refusal');
+    if (scenario === 'removed503') return Promise.reject({ response: { status: 503, data: { accountCreated: true, ageSignalPending: true, user: { id: 999, eligibilityReviewRequired: true }, message: 'Fixture service unavailable' } } });
+    if (scenario === 'held201') return { status: 201, data: { ageSignalPending: true, user: { id: 999, birthdayRequired: true, eligibilityReviewRequired: true }, next: '/app' } };
     if (completions === 1 && scenario !== 'success') return fail(428, 'region_required', 'Choose your state to continue.');
     if (scenario === 'region-adult') return fail(403, 'region_requires_adult', REGION_REQUIRES_ADULT);
     if (scenario === 'region-country') return fail(403, 'country_not_available', COUNTRY_UNAVAILABLE);
@@ -62,7 +64,7 @@ for (const method of ['patch', 'put', 'delete']) axios[method] = async () => { t
 function Fixture() {
   const [user, setUser] = useState(null);
   const auth = { user, legalStatus: { acceptedAll: true }, refreshUser: async () => null,
-    setAuthedUser: value => { window.fixtureApplied.push(value.id); setUser(value); },
+    setAuthedUser: value => { window.fixtureApplied.push(value.id); window.fixtureUser = value; nativeSessionBoundary.reset(value.id); setUser(value); },
     login: async () => { window.fixtureCalls.push({ method: 'LOGIN' }); if (scenario === 'login-adult') return fail(403, 'region_requires_adult', REGION_REQUIRES_ADULT); return {}; },
   };
   return <AuthContext.Provider value={auth}><Routes>

@@ -2,6 +2,7 @@ import { getPostReviewSnapshot, decideReviewedPost } from "./reviewedPostService
 import { executeReviewedErasure } from "./reviewedErasureService.js";
 import * as deletionReview from "./accountDeletionReviewService.js";
 import * as takedownRequests from "../../roraArch/services/takedownRequestService.js";
+import * as accountAgeSignals from "../../roraArch/services/accountAgeSignalService.js";
 import { runCaseNoteTask, CASE_NOTES_APPROVED, CASE_NOTES_NOTICE } from "./caseNoteService.js";
 import { lookupTaskContact, CONTACT_LOOKUP_APPROVED } from "./contactAccessService.js";
 import {
@@ -2490,6 +2491,46 @@ router.post("/takedown-requests/:reference/decision", async (req, res) => {
     const result = await takedownRequests.decideTakedownRequest({ reference: req.params.reference, decision, note: req.body?.note, actor });
     return res.json({ ok: true, ...result });
   } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
+});
+
+// ─── Store age revocations (PS-AGE-API-031) ──────────────────────────
+//
+// Google Play lists revoked parental approvals by installId (Play Console >
+// Age signals > Revoked app approvals, CSV). Root submits the ids; matched
+// Android signals are marked revoked and each account is held. Ids in, counts
+// out: the ids are bound by digest into the intent and the audit, never echoed.
+const STORE_REVOCATION_TARGET = "store-age-revocations";
+router.post("/age-signals/revocations", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    assertCan(actor, "apply_store_age_revocations", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const raw = Array.isArray(req.body?.installIds) ? req.body.installIds : null;
+    if (!raw || !raw.length || raw.length > accountAgeSignals.MAX_REVOCATIONS_PER_SUBMIT) {
+      return res.status(400).json({ code: "invalid_revocations", error: `Submit between 1 and ${accountAgeSignals.MAX_REVOCATIONS_PER_SUBMIT} install ids` });
+    }
+    const valid = accountAgeSignals.installIdsDigestInput(raw).split("\n").filter(Boolean);
+    if (valid.length !== new Set(raw).size) {
+      return res.status(400).json({ code: "invalid_install_id", error: "Every entry must be a Play install id", invalid: new Set(raw).size - valid.length });
+    }
+    const installIdsSha256 = accountAgeSignals.installIdsDigest(valid);
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "apply_store_age_revocations", targetType: "platform", targetId: STORE_REVOCATION_TARGET,
+      scope: { step: "apply", count: valid.length, installIdsSha256 },
+    });
+    if (!gate) return;
+    // Recorded before the change, so a hold never exists without its audit row.
+    await auditService.recordAuditEventRequired({
+      actorAccountId: actor.id, actorTier: actor.tier, actionType: "store_age_revocations_applied",
+      targetType: "platform", targetId: STORE_REVOCATION_TARGET, payload: { submitted: valid.length, installIdsSha256 },
+      ipAddress: req.ip, sessionId: req.privilegedSession.id,
+    });
+    const result = await accountAgeSignals.applyPlayRevocations(valid);
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    const body = { code: err.code || "revocations_failed", error: err.status ? err.message : "Revocations could not be applied" };
+    for (const k of ["submitted", "matched", "held"]) if (Number.isInteger(err[k])) body[k] = err[k];
+    return res.status(err.status || 500).json(body);
+  }
 });
 
 // ─── Account Management ─────────────────────────────────────────────

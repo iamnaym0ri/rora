@@ -1,5 +1,5 @@
 import { screenBirthday, birthdayScreenMessage } from "./auth/screenBirthday.js";
-import { signupAgeSignal } from '../platform/storeAgeSignals.js';
+import { signupAgeSignal, retainSignupAgeSignal } from '../platform/storeAgeSignals.js';
 import { shownLegalSubmission } from "./legal/currentLegal.js";
 import { createIdempotencyKey } from "../main/utils/createIdempotencyKey.js";
 import InfoLink from "./legal/InfoLink.jsx";
@@ -735,7 +735,8 @@ export default function Register() {
 
         const nextUser = response?.data?.user;
         if (!nextUser?.id) throw new Error("Signup did not return a session.");
-        setAuthedUser(nextUser, "signup");
+        setAuthedUser({ ...nextUser, ageSignalPending: response.data.ageSignalPending === true }, "signup");
+        retainSignupAgeSignal(response, payload.ageSignal);
         clearRegisterDraft();
         navigate(nextPath || "/app", { replace: true });
       } catch (error) {

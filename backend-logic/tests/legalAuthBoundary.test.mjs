@@ -53,3 +53,24 @@ it('eligibility holds override an eligible stored date and cached clean session,
  for (const path of ['/legal/consent-status','/legal/accept','/logout']) expect((await invoke(request(path,path==='/legal/consent-status'?'GET':'POST'))).next).toHaveBeenCalledOnce();
  expect((await invoke(request('/legal/accept/anything','POST'))).res.statusCode).toBe(403);
 });
+
+// PS-AGE-API-031 (the iMac's review of 65d3093d, C): an account held ONLY
+// because sign-up could not store its store age signal may still report it,
+// on exactly that route and method; every other hold and route stays refused.
+it('the unrecorded-signal hold lets exactly POST /account/age-signal through; no other route, method or hold reason', async () => {
+ const held = (reason) => fixture.account.mockResolvedValue({data:{birth_date:'2000-01-01',eligibility_review_required:true,eligibility_review_reason:reason},error:null});
+ held('store_signal_unrecorded');
+ expect((await invoke(request('/account/age-signal','POST'))).next).toHaveBeenCalledOnce();
+ for (const [path,method] of [['/feed','GET'],['/account/age-signal','GET'],['/account/age-signal/x','POST'],['/push/installations','POST'],['/account/deletion','DELETE']]) {
+  const {res,next}=await invoke(request(path,method));
+  expect(res.data.code,`${method} ${path}`).toBe('eligibility_review_required');expect(next).not.toHaveBeenCalled();
+ }
+ for (const reason of ['store_consent_revoked','store_signal_under_16','self_declared_under_16','confirmed_under_16',null]) {
+  held(reason);
+  const {res,next}=await invoke(request('/account/age-signal','POST'));
+  expect(res.data.code,String(reason)).toBe('eligibility_review_required');expect(next).not.toHaveBeenCalled();
+ }
+ // The route keeps every other gate: a held account without legal acceptance is still refused there.
+ held('store_signal_unrecorded'); fixture.legal.mockResolvedValue({acceptedAll:false});
+ expect((await invoke(request('/account/age-signal','POST'))).res.data.code).toBe('legal_acceptance_required');
+});

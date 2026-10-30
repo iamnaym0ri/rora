@@ -1,0 +1,54 @@
+{
+ "readAt": "2026-10-29 (server-verify-deploy)",
+ "service": "rora API (production)",
+ "deployments": [
+  {
+   "id": "a2063235-bf8c-438b-8f43-84d37ac0edab",
+   "status": "SKIPPED",
+   "createdAt": "2026-10-29T20:33:31.921Z",
+   "commit": "662e3cf2f48468b657189c424bf9c95a12ab5f41",
+   "branch": "prod-pin",
+   "skippedReason": "No changes to watched files"
+  },
+  {
+   "id": "7078c707-b0ad-4a88-8f7a-5bcdfd9a5c1b",
+   "status": "SUCCESS",
+   "createdAt": "2026-10-29T20:12:35.599Z",
+   "commit": "662e3cf2f48468b657189c424bf9c95a12ab5f41",
+   "branch": "prod-pin",
+   "skippedReason": null
+  },
+  {
+   "id": "c2a5d425-dece-4a08-8ce6-0e93f4e743aa",
+   "status": "REMOVED",
+   "createdAt": "2026-10-29T19:59:02.329Z",
+   "commit": "76f721a63c5261de555501afd6469f12a494b2bb",
+   "branch": "prod-pin",
+   "skippedReason": null
+  },
+  {
+   "id": "8bb1a0cd-e29c-45a2-b881-a1c11fc3105e",
+   "status": "REMOVED",
+   "createdAt": "2026-10-28T22:23:24.528Z",
+   "commit": "76f721a63c5261de555501afd6469f12a494b2bb",
+   "branch": "main",
+   "skippedReason": null
+  },
+  {
+   "id": "c4ee5334-20d9-4b64-872c-07b17f99f1ee",
+   "status": "REMOVED",
+   "createdAt": "2026-10-28T06:40:37.789Z",
+   "commit": "87ede2323246258f94a8b6c5f22a38c820ee956f",
+   "branch": "main",
+   "skippedReason": null
+  },
+  {
+   "id": "b2e87990-1ce2-4f57-a73d-a9583957df8c",
+   "status": "REMOVED",
+   "createdAt": "2026-10-27T18:34:07.819Z",
+   "commit": "f02d252d59dccdc2b92b4cc285495b340b8ee91f",
+   "branch": "main",
+   "skippedReason": null
+  }
+ ]
+}

@@ -40,11 +40,21 @@ export function normalizeStoreAgeSignal(signal, platform, now = () => new Date()
 // Failed delivery keeps exactly the same signal for the next foreground attempt.
 // Nothing is persisted and an account boundary retires both read and POST.
 export function createAgeSignalReporter({ boundary, read, post, refresh }) {
-  let flight = null, pending = null, completed = null;
+  let flight = null, pending = null, completed = null, delivered = null;
   const release = boundary.onReset(() => {
-    flight?.abort.abort(); flight = null; pending = null; completed = null;
+    flight?.abort.abort(); flight = null; pending = null; completed = null; delivered = null;
   });
   return {
+    retainSignup(account, signal) {
+      // A known 201 created THIS account; only its pending store report can be
+      // retained. Never carry a signup signal across another account boundary.
+      if (account == null || String(boundary.account()) !== String(account) || !signal) return false;
+      const normalized = normalizeStoreAgeSignal(signal, signal.platform);
+      if (!normalized || normalized.status !== signal.status || normalized.observedAt !== signal.observedAt) return false;
+      flight?.abort.abort(); flight = null;
+      pending = normalized; completed = null; delivered = null;
+      return true;
+    },
     sync() {
       const generation = boundary.capture();
       if (boundary.account() == null) return Promise.resolve('signed_out');
@@ -58,15 +68,19 @@ export function createAgeSignalReporter({ boundary, read, post, refresh }) {
         if (!valid()) return 'stale';
         if (!signal) { completed = generation; return 'unsupported'; }
         pending = signal;
-        try { await post(signal, run.abort.signal); }
+        try { if (delivered !== generation) await post(signal, run.abort.signal); }
         catch (error) {
           if (!valid()) return 'stale';
           if (error?.response?.data?.code !== 'eligibility_review_required') return 'retryable';
           // Let /me apply the existing restricted-account flow, retaining drafts.
         }
         if (!valid()) return 'stale';
-        await refresh();
+        delivered = generation;
+        const refreshed = await refresh();
         if (!valid()) return 'stale';
+        // Auth returns null when /me could not be refreshed. Retry that read
+        // without resending a report whose delivery has already succeeded.
+        if (refreshed === null) return 'retryable';
         pending = null; completed = generation;
         return 'reported';
       }).catch(() => valid() ? 'retryable' : 'stale').finally(() => { if (flight === run) flight = null; });

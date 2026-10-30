@@ -5,12 +5,17 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvty8ezn-yxcqh`).
-  - **This turn:** `phase3-round2.md` §13: 031 part 2b (restricted state held through `hold_account_eligibility_v1`; migration 09 store reasons, SENSITIVE; `applyPlayRevocations`), plus android's #1199 freeze refresh (`embedded.resources.http.viaImportedHelper`). Published as `server-work`.
-  - **Pending:** server-source `65d3093d` (#1201) is under the iMac's review, so new work goes out as `server-work` until that verdict. Release-source 1 (#1188, R `662e3cf2`) awaits the owner's grant.
-  - **Next:** the privileged CSV import route and portal screen for Play revocations; then 011 term lists/hold path, 012 hash index/alert retry, then §4/§5 in order.
-  - **Earlier:** #1201 `65d3093d` (§12, iMac #1194 fixes), #1197 `15057990` (§11), `24dd6cee` (§10).
-- **Release 1 direct session (when granted):** follow `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
+- **Current task:** `server-address-review` (exec `server-mvu15w92-2vyvs`, retry a2 after a1 hit the usage limit mid-edit). The iMac's #1220 (changes-required on `7d5d944b`) A/C/D are corrected (`phase3-round2.md` §18) and published as **server-source** (this commit; see §18 and the handoff):
+  - A: the Play importer revises each record under the revision check (`revokeOnRecord`);
+  - C: a protective sign-up signal creates the account HELD in its insert (`signupAgeHoldReason`, `insertUser` `ageHoldReason`); only a stored protective answer releases it;
+  - D: zone writes bound to the registration's generation (`registrationStamp`, microsecond `last_seen_at`; `recordInstallationTimeZone` `.eq(last_seen_at, generation)`).
+  - **Pending:**
+    - the iMac's delta review of this server-source;
+    - release 1: the phones' benign upload (android-release blocked #1235 on Arachnid `http_401`; the coordinator's directive asks a `.trim()` on the Basic-auth env values in `arachnidShield.js` as a Round 2 fix; NOT done in this turn, which addressed only #1220), then `server-verify-release`;
+    - server-work `8948152e` (#1224, §17) with the clients.
+  - **Next:** the `.trim()` fix (Round 2, server-work), then Round 2 per §17.5 and the KEEP MOVING order.
+  - **Earlier:** #1224 `8948152e` (§17), #1217 `7d5d944b` (§16), `0b43d911` (§15). Release 1 R `662e3cf2` deploy-verified (`release-1-deploy-verification.md`, commit `4b36f01d`).
+- **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
 - **ios-review of #1150 `107c8d60` (exec `server-mvtugvm0-cz4qk` a2): changes-required, narrow, on PS-PRIV-IOS-701.**
@@ -41,7 +46,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - **012:** copy removal by media hash needs a hash column on `owned_media_objects` (set at admission) and a backfill (owner grant). Design read in §7.3. Then the scheduled re-send of a failed alert.
    - **Next:** §9.3 part 2b (make the `restricted` state bind in the product: refused/revoked accounts held like an under-16 birthday; the store revocation endpoints, console facts UNKNOWN, O-15), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
    - **Each `server-source`:** fold in android's latest `binding-request.json` (LEGAL BINDINGS directive) and name the android commit applied.
-3. **Release 2 needs:** migrations 05, 06, 07 (amended, sha `d3e5abe0…`), 08 and 09 (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §10, §12, §13; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (two new screens), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
+3. **Release 2 needs:** migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -126,6 +131,24 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **#1220 fixes (29 Oct, §18):** done.
+  - Tests: `ageSignalService` 46/46, `signupBirthday` 23/23, `signupAgeHoldRecovery` 5/5 (real insertUser/requireAuth/recordAgeSignal), `signupAgeHoldLegalRecovery` 2/2 (the iMac's harness, real handlers + legal), `storeRevocationsRoute` 8/8 (fixture rows need `revision`), `pushDispatch` 36/36, `pushNotificationsV2.pgproof` 17/17 (real PostgREST; microsecond `eq` round-trips), `ageSignalSequences.pgproof` 11/11. Whole suite 3190, the same 7 inherited failures.
+  - The iMac's reproductions at `b1546f84` on the new tree: age races 0/2 reproduce; push and sign-up fail at harness level (old signatures). Receipts: `evidence/r2-review-7d5d944b/`.
+  - Bindings: android `05eba9b2` birthday-lock request applied (4 files); combined view with android `ad5b1884`: 349/349.
+  - No migration changed (07 `7088adc0…`, 09 `7a31cf6a…`).
+
+- **§17 (29 Oct):** done.
+  - Tests: `showcaseUploadStatus` 8/8, `birthdayLock` 3/3, `birthdayCompletion` +1. Whole suite 3175, the same 7 inherited failures.
+  - The Showcase/R1/R6 contract scripts fail identically at HEAD `7d5d944b` (inherited; the archive needs `rora-frontend/src`).
+  - Live read `evidence/catalog/r717-upload-reconcile.mjs`.
+  - The installed-client header already exists (`installedClient.js`, `X-Rora-Client`); reuse it, never add another.
+  - The upload registry key is `uploadRegistryKey()` in `shared/stagedMediaUpload.js`.
+
+- **#1209 fixes (29 Oct, §16):** done.
+  - Tests: `ageSignalService` 40/40 (memoryTables, 23505 trigger, hold/release modelled), `signupBirthday` 21/21, `pushDispatch` 34/34 (node, needs `SUPABASE_URL`), `pushNotificationsV2.pgproof` 17/17 (real PostgREST; resets the model's optional-column cache after 07), pgproofs 07 11/11, 09 10/10, `ageSignalSequences.pgproof` 9/9 (real service via `pgRestSubset`; parse `date`/`timestamptz` as text like PostgREST: `pg.types.setTypeParser(1082/1184)`).
+  - Whole suite 3162 pass, the same 7 inherited failures. Receipts: `evidence/r2-review-65d3093d/`.
+  - All 69 bound client files equal android `c3ef9c96`: no binding request to fold. Refreshed requireAuth, accountDeletion, authOnboardingService.
 
 - **#1168 fixes (29 Oct):** done.
   - Tests: `tests/textScreeningReplay.test.mjs` 15/15 (real forward service; 11 reliable routes' real gates and probes); gate 45/45; takedown 11/11; pgproof 06 7/7.

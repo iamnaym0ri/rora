@@ -1,0 +1,141 @@
+{
+  "base": "32f7c44b64dbbe3ae4a74b53d8b2b559ac2ed604",
+  "mergedServer": "35a36bb9b3fb7e21618c02456b04a4e56d2aa4c5",
+  "contracts": {
+    "age-signal-contract.json": {
+      "version": "age-signal-2026-10-29.2",
+      "sha256": "d30b8188a0e6313b0a70d61439cddd83b74a382c72b19f4047ff7a0838700341"
+    },
+    "quiet-hours-contract.json": {
+      "version": "minor-quiet-hours-2026-10-29.1",
+      "sha256": "ea2e2d6cab3711f8daf8e4a2ac7ac88617e7740639eb45377b9143c5cb31ed42"
+    },
+    "signup-gates-contract.json": {
+      "version": "signup-gates-2026-10-29.1",
+      "sha256": "db2e1395cb80a6d405119d9a6a2e5852c73103e6f4f0d07f31ef770d6e6c9cfb"
+    },
+    "held-text-contract.json": {
+      "version": "held-text-2026-10-29.1",
+      "sha256": "eee51de153406c45babb49f326c671c157f73dc58dc5c2d2c170d770fe34fc93"
+    }
+  },
+  "protectedTerritory": "equals exact merged server source; no Android-authored modifications or migrations",
+  "ids": [
+    "PS-STORE-ANDROID-405",
+    "PS-AGE-API-031",
+    "PS-AGE-API-903"
+  ],
+  "disposition": "client facets implemented; global findings open; source/fixtures only",
+  "node": {
+    "command": "node --test src/platform/storeAgeSignalClient.test.mjs src/platform/storeAgeSignals.adapter.test.mjs src/platform/pushReconciler.test.mjs",
+    "passed": 52,
+    "failed": 0,
+    "receipt": "Observed exit 0 in execution android-mvu7dycp-rrgkz, command chunk d8368c (second run after account-refresh correction)"
+  },
+  "browser": {
+    "age": {
+      "checks": 22,
+      "external": 0,
+      "unexpectedNetwork": 0,
+      "proof": "actual components, mocked native/server, synthetic account 999 only"
+    },
+    "signup": {
+      "checks": 79,
+      "external": 0,
+      "unexpectedNetwork": 0,
+      "proof": "actual shared components, synthetic accounts and server-shaped responses; no installed/live/store verdict"
+    },
+    "birthday": {
+      "checks": 54,
+      "external": 0,
+      "unexpectedNetwork": 0,
+      "proof": "actual shared components with local fixture accounts; no native, live or store verification"
+    },
+    "update": {
+      "checks": 38,
+      "external": 0,
+      "unexpectedNetwork": 0,
+      "surface": "actual AppUpdateGate/AuthProvider/Axios; synthetic account 999; Chromium only"
+    }
+  },
+  "browserAssertions": 193,
+  "lint": {
+    "errors": 0,
+    "warnings": 0,
+    "files": 12
+  },
+  "sourceHashes": {
+    "rora-frontend/src/Auth.jsx": "3b1e24e2ef8ac01e236bc6683b2061cdbe0291869772b40ca277c7cfe62589c6",
+    "rora-frontend/src/pages/Register.jsx": "2f1e197abd2f9d3f68d7f8c7365b3bc20ce750adb5d0570b95d6f6a85082d7c8",
+    "rora-frontend/src/pages/RegisterComplete.jsx": "1a73bd2eea07d6010f192c2897dc9457ab4ba0fadfcd930faca2258180303f8e",
+    "rora-frontend/src/pages/auth/BirthdayCompletion.jsx": "c306647a0a7ed892a5e42181216b6e9a0f0aa3d4b29162ee7af52d1022c33749",
+    "rora-frontend/src/platform/NativePlatformBridge.jsx": "ad4e175b448ec272e3015e146bd3c7338f79f1a23d278ca3d33fda6e2cd8a32f",
+    "rora-frontend/src/platform/storeAgeSignalClient.js": "b7ad29c2a507773b27bb65753f0f84c858a99f7227ef9308f97efd11ddae3e9d",
+    "rora-frontend/src/platform/storeAgeSignals.js": "0c39ab872cf31346748d78e263c5688d470b9bed8f4b5ae48df7c2511cc1a379",
+    "rora-frontend/src/platform/useStoreAgeSignalSync.js": "d2c9818c65275c649b5f4ee10531206a16f135980fd78e231739b7f604edb8ba",
+    "rora-frontend/src/platform/pushReconciler.js": "e05f82d5bab97b34b8b393293f680b68ada6242815a023bfa795aed46ebd3f81",
+    "rora-frontend/src/platform/storeAgeSignalClient.test.mjs": "ef9451585ac6a74e8af4891144bb1618dee883b4a391729649e10fea0f89cbc3",
+    "rora-frontend/src/platform/storeAgeSignals.adapter.test.mjs": "b4616844d34621d846062e149e4c94420118e66f6d1afbbc590219a630ed1329",
+    "rora-frontend/src/platform/pushReconciler.test.mjs": "681c171173eb553d634c15ff22a8138f99a0498505400ca997a2f2962cfb1cb9",
+    "rora-frontend/tests/fixtures/platform-sweep-signup-gates.jsx": "ebfa9cf83cacb149718f26a37eda832ba5a3fd9defb69dafb382c8afef3b417e",
+    "rora-frontend/tests/fixtures/platform-sweep-signup-gates.browser.mjs": "e844038a11f0bda0b303c27ed144ecb5be3b9be9feb4499150d0be14831c7f4d",
+    "rora-frontend/tests/fixtures/platform-sweep-age-recovery.html": "6deb9799eac1c1025c85744d6aedce573ab058e71efe895793bd20e944bdbce5",
+    "rora-frontend/tests/fixtures/platform-sweep-age-recovery.jsx": "13b35f868a83f96ea5061e3b4cfe896e1c83d5bf65c7dc0728ce7cf450e8ca50",
+    "rora-frontend/tests/fixtures/platform-sweep-age-recovery.vite.mjs": "6974ccee406762abd8cfdc7961ff11243bf960df1688465c261fa609a50ce83e",
+    "rora-frontend/tests/fixtures/platform-sweep-age-recovery.browser.mjs": "8a6e37f39b6c3c1f8cba92b38e836433700ca4535fbd6603b3696330c2a35e09"
+  },
+  "screenshot": {
+    "path": "pending-age.png",
+    "sha256": "61b1639d2acd48609bc2ec23d7c64ea6e9023be0a0790ff1fed8d04cc1e1f3cb"
+  },
+  "guardFailure": {
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/Auth.jsx",
+      "source_mismatch:rora-frontend/src/axios.jsx",
+      "source_mismatch:rora-frontend/src/main.jsx",
+      "source_mismatch:rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "source_mismatch:rora-frontend/src/pages/Login.jsx",
+      "source_mismatch:rora-frontend/src/pages/Register.jsx",
+      "source_mismatch:rora-frontend/src/pages/RegisterComplete.jsx",
+      "source_mismatch:rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+      "source_mismatch:rora-frontend/src/pages/auth/signup-layout.css"
+    ]
+  },
+  "refreshAgainstNewer": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/pages/Register.jsx",
+    "rora-frontend/src/pages/RegisterComplete.jsx",
+    "rora-frontend/src/pages/auth/BirthdayCompletion.jsx"
+  ],
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "socialLedgerUnchanged": true,
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "phone": "untouched; preservation carries from #1243",
+  "reviewLimits": [
+    "#1258 D/903 registration ordering",
+    "#1258 U/717 upload-status and cleanup"
+  ],
+  "ordinaryArtifact": "not built/installed; legal source guard rejects listed mismatches; no bypass",
+  "cleanup": "owned browser and Vite 4227 stopped; no phone or production operation"
+}

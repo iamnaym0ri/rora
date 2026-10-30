@@ -1,9 +1,9 @@
 {
   "contract": "PS-AGE-API-903 push quiet hours for 16-17 accounts (owner 16-8, 29 Oct). Server rules: backend-logic/roraArch/contracts/minorQuietHours.js.",
   "version": "minor-quiet-hours-2026-10-29.1",
-  "status": "CONTRACT published. In source (server-work, joining the next server-source): timeZone on push registration and dispatch enforcement (suppress reason minor_quiet_hours for every account whose effective age status is not adult; an unreadable age status retries, never sends).",
+  "status": "CONTRACT published. In source: timeZone on push registration and dispatch enforcement (suppress reason minor_quiet_hours for every account whose effective age status is not adult; an unreadable age status retries, never sends). The iMac's review of 65d3093d (D): a zone counts only when the latest registration recorded it (see freshness); a restricted or held account gets no push (age_restricted).",
   "client": {
-    "timeZone": "IANA zone name from the device (e.g. America/Los_Angeles), sent as timeZone on POST /rora/main/push/installations at every registration and app launch. NEXT SERVER-SOURCE accepts and stores it per installation.",
+    "timeZone": "IANA zone name from the device (e.g. America/Los_Angeles), sent as timeZone on POST /rora/main/push/installations at every registration and app launch. Stored per installation by every successful registration: absent or malformed is stored as unknown. The registration answer carries registration.timeZoneRecorded (false: the zone write failed or a newer registration superseded it; the registration itself stands and the zone reads as unknown until a registration records one).",
     "noClientSuppression": "Clients do not suppress pushes themselves: the server decides before dispatch. A notification extension is not the policy boundary."
   },
   "windows": [
@@ -11,6 +11,8 @@
     { "id": "school", "local": "08:00-15:00", "days": "Monday-Friday", "months": "September-May", "source": "California SB 976 (Health & Safety Code s. 27002) as read by the server; statute text UNVERIFIED here (the official sites refuse automated fetches); the coordinator's 16-16 check confirms" }
   ],
   "unknownTimeZone": "quiet: a minor's push is suppressed when the installation has no valid IANA zone",
+  "freshness": "each successful registration's write sets last_seen_at to a microsecond stamp unique within the server process (pushInstallationModel.registrationStamp); that value is the registration's generation. Its zone is stamped with it (push_installations.time_zone_reported_at) and written only while the row still carries it, so a delayed write from an older registration matches nothing. A zone is current only while its stamp is not older than last_seen_at (compared in microseconds): a newer registration that recorded no zone (failed or superseded write) makes it unknown (quiet for a minor). Server: pushInstallationModel.recordInstallationTimeZone / currentInstallationTimeZone.",
+  "restricted": "an account whose effective status is restricted (under 16, revoked consent) or held gets no push at all: suppress reason age_restricted.",
   "effect": "Only the push alert is suppressed; the in-app notification is still recorded. Adults are unaffected.",
   "cases": [
     { "name": "01:30 Los Angeles, Tuesday: overnight", "now": "2026-10-27T08:30:00Z", "timeZone": "America/Los_Angeles", "expect": { "quiet": true, "window": "overnight" } },

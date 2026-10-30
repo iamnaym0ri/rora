@@ -104,11 +104,12 @@
       "rora-frontend/src/pages/Register.jsx:157,406,688 and RegisterComplete.jsx:108,149 @ da50a94c3b94b23503f2e62e11d05d59e0f16748 implement declared birthday/server screening without store age-category input",
       "https://developer.android.com/google/play/age-signals/overview describes signals, significant changes and revoked approvals. Console access: at seal (owner registers); region-specific applicability UNKNOWN (owner supplies); no legal conclusion or runtime test claimed",
       "C/I source in containing commit: Play0.0.4 native access/read mapping and shared sign-up/launch reporting; docs/reports/platform-sweep-2026-10/android/round2-age-signals.md and evidence/round2-age-signals/verification.json. Native compile plus5JUnit and49Node tests pass. No real minor, Play sandbox or installed proof.",
-      "Source consumes65d3093d andd188eea6 contracts as fixtures. #1209 server protective-state/order, install correlation, signup durability and timezone persistence corrections remain prerequisites. Final ordinary frontend build stops only at2server-owned legal binding mismatches; no bypass."
+      "Source consumes65d3093d andd188eea6 contracts as fixtures. #1209 server protective-state/order, install correlation, signup durability and timezone persistence corrections remain prerequisites. Final ordinary frontend build stops only at2server-owned legal binding mismatches; no bypass.",
+      "C/I source in containing merge commit, exact server35a36bb9 (#1240): held-201 receipt retention, removed503 accountCreated refusal, legal-before-age gate recovery, Auth-owned launch/foreground reporter, accepted-POST/failed-refresh read retry; 52Node and193browser assertions. round2-server-age-recovery.md and evidence/round2-server-age-recovery/verification.json. No native, installed, real-minor or live proof; #1258 D/903 and U/717 remain server corrections."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Source bridge and client reporting implemented; keep open/partial until server #1209 corrections/review, two legal bindings, iOS native read() parity, combined release and sandbox/device proofs. Record significant-change notices and Play console setup in the release checklist; store registration remains owner Round3.",
+    "proposed_fix": "Client source bridge/reporting/recovery implemented; keep open until corrected server review, latest legal-binding refresh, iOS native parity, combined release and store sandbox/device proofs. #1258 accepted 031 importer/signup subsets; global 903/717 corrections remain open. Record significant-change notices and owner Round3 registration in release checklist.",
     "owner_decision_needed": true
   },
   {

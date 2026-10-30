@@ -30,7 +30,7 @@ vi.mock("../roraArch/contracts/usernameReservation.js", () => ({
 vi.mock("../roraArch/contracts/connectorContract.js", () => ({ linkDiscordConnector: vi.fn(), refreshDiscordConnectorOnSignIn: vi.fn(), unlinkConnector: vi.fn() }));
 vi.mock("../roraArch/services/starterVerseService.js", () => ({ ensureStarterVerseMemberships: vi.fn() }));
 vi.mock("../roraArch/services/legalConsentService.js", () => ({ persistLegalAcceptanceForUser: mocks.saveLegal }));
-vi.mock("../roraArch/services/accountAgeSignalService.js", () => ({ recordAgeSignal: mocks.recordSignal }));
+vi.mock("../roraArch/services/accountAgeSignalService.js", () => ({ recordAgeSignal: mocks.recordSignal, UNRECORDED_SIGNAL_REASON: "store_signal_unrecorded" }));
 vi.mock("../roraArch/services/emailSender.js", () => ({ sendVerificationEmail: vi.fn() }));
 vi.mock("bcrypt", () => ({ default: { hash: vi.fn(async () => "test-hash") } }));
 
@@ -111,6 +111,8 @@ describe("store age signal at sign-up", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.saveUser.mockImplementation(async (username, _hash, name, email, birthDate) => ({ id: 123, username, name, email, birth_date: birthDate }));
+    // A protective signal creates the account through the direct insert, held (PS-AGE-API-031 C).
+    mocks.insertUser.mockImplementation(async ({ username, name, email, birthDate, ageHoldReason }) => ({ id: 123, username, name, email, birth_date: birthDate, eligibility_review_required: Boolean(ageHoldReason) }));
     mocks.recordSignal.mockResolvedValue({ ok: true });
   });
 
@@ -141,7 +143,7 @@ describe("store age signal at sign-up", () => {
     expect(eligibilityModel.recordDecision).not.toHaveBeenCalled();
   });
 
-  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: no signal stores nothing; a failed store does not undo the account", async (_name, handler) => {
+  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: no signal stores nothing; a failed store of a signal that adds no protection keeps a normal sign-up", async (_name, handler) => {
     let { req, res } = fixture();
     await handler(req, res);
     expect(res.status).toHaveBeenCalledWith(201);
@@ -152,6 +154,65 @@ describe("store age signal at sign-up", () => {
     await handler(req, res);
     expect(res.status).toHaveBeenCalledWith(201);
     expect(logger.warn).toHaveBeenCalledWith(expect.objectContaining({ code: "age_signal_unavailable" }), expect.any(String));
+  });
+
+  // The iMac's reviews of 65d3093d and 7d5d944b (C): both real completion
+  // handlers. A signal that adds protection creates the account HELD in the
+  // same insert, so no later failure can lose the protection.
+  const failingStore = () => mocks.recordSignal.mockRejectedValue(Object.assign(new Error("fixture storage unavailable"), { code: "age_signal_unavailable" }));
+  const heldInsert = () => mocks.insertUser.mockImplementation(async ({ username, name, email, birthDate, ageHoldReason }) => ({
+    id: 123, username, name, email, birth_date: birthDate, eligibility_review_required: Boolean(ageHoldReason), eligibility_review_reason: ageHoldReason ?? null,
+  }));
+  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: a 16-17 signal over an adult birthday creates the account held IN THE INSERT (never the save_user path)", async (_name, handler) => {
+    heldInsert();
+    mocks.recordSignal.mockResolvedValue({ ok: true, ageStatus: { band: "16_17", minorMode: true, restricted: false } });
+    const { req, res } = fixture();
+    req.body.ageSignal = signal({ status: "shared", lowerBound: 16, upperBound: 17 });
+    await handler(req, res);
+    expect(mocks.insertUser).toHaveBeenCalledWith(expect.objectContaining({ ageHoldReason: "store_signal_unrecorded", birthDate: "2000-02-29" }));
+    expect(mocks.saveUser).not.toHaveBeenCalled();
+    // Stored: recordAgeSignal released the hold (restricted false), so the session and answer are ordinary.
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(res.json.mock.calls.at(-1)[0].ageSignalPending).toBeUndefined();
+    expect(req.session.user).toMatchObject({ id: 123, eligibilityReviewRequired: false, birthdayRequired: false });
+  });
+  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: the signal cannot be stored at all: the account was created held and stays held (201 ageSignalPending), legal still recorded, no unprotected outcome", async (_name, handler) => {
+    heldInsert();
+    failingStore();
+    const { req, res } = fixture();
+    req.body.ageSignal = signal({ status: "shared", lowerBound: 16, upperBound: 17 });
+    await handler(req, res);
+    expect(mocks.recordSignal).toHaveBeenCalledTimes(3);
+    expect(mocks.insertUser).toHaveBeenCalledWith(expect.objectContaining({ ageHoldReason: "store_signal_unrecorded" }));
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(res.json.mock.calls.at(-1)[0]).toMatchObject({ ageSignalPending: true, user: { id: 123, eligibilityReviewRequired: true, birthdayRequired: true } });
+    expect(req.session.user).toMatchObject({ id: 123, eligibilityReviewRequired: true });
+    expect(mocks.saveLegal).toHaveBeenCalledOnce();
+    expect(logger.warn).toHaveBeenCalledWith(expect.objectContaining({ code: "age_signal_unavailable" }), expect.stringMatching(/created held/));
+  });
+  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: a revoked signal is created held under store_consent_revoked; a stored revocation keeps it held without 'pending'", async (_name, handler) => {
+    heldInsert();
+    mocks.recordSignal.mockResolvedValue({ ok: true, ageStatus: { band: "adult", minorMode: false, restricted: true, consentRevoked: true } });
+    const { req, res } = fixture();
+    req.body.ageSignal = signal({ status: "shared", lowerBound: 18, upperBound: null, consentStatus: "revoked" });
+    await handler(req, res);
+    expect(mocks.insertUser).toHaveBeenCalledWith(expect.objectContaining({ ageHoldReason: "store_consent_revoked" }));
+    expect(res.json.mock.calls.at(-1)[0].ageSignalPending).toBeUndefined();
+    expect(req.session.user).toMatchObject({ eligibilityReviewRequired: true });
+  });
+  test.each([["password", signupCompleteProfile], ["social", oauthCompleteProfile]])("%s: an adult or no-evidence signal adds no protection: ordinary creation, and a failed store changes nothing", async (_name, handler) => {
+    for (const fields of [{ status: "shared", lowerBound: 18, upperBound: null }, { status: "declined" }]) {
+      vi.clearAllMocks();
+      mocks.saveUser.mockImplementation(async (username, _hash, name, email, birthDate) => ({ id: 123, username, name, email, birth_date: birthDate }));
+      failingStore();
+      const { req, res } = fixture();
+      req.body.ageSignal = signal(fields);
+      await handler(req, res);
+      expect(mocks.saveUser).toHaveBeenCalledOnce();
+      expect(mocks.insertUser).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(201);
+      expect(res.json.mock.calls.at(-1)[0].ageSignalPending).toBeUndefined();
+    }
   });
 
   test("the schema accepts the contract's signal and rejects a malformed one", () => {

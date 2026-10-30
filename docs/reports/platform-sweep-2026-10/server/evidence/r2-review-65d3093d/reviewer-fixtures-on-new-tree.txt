@@ -1,0 +1,17 @@
+     × known minor is erased by declined 8ms
+     × known minor is erased by unavailable 1ms
+     × known minor is erased by error 1ms
+     × a routine new minor report clears an already revoked consent 1ms
+     × an older adult signal replaces a newer minor signal 0ms
+     × transient Play error clears the only revocation correlation 1ms
+     × another active device replaces the first revocation correlation 1ms
+     × password issues an authenticated adult-birthday session after losing a 16-17 store signal 10ms
+     × social issues an authenticated adult-birthday session after losing a 16-17 store signal 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  9 failed (9)
+✖ reviewer: a failed changed-zone write retains an awake old zone and permits a push during actual overnight hours (10.803706ms)
+✖ reviewer: effective under-16 restriction is not checked by dispatch (0.620495ms)
+ℹ pass 0
+ℹ fail 2
+✖ reviewer: a failed changed-zone write retains an awake old zone and permits a push during actual overnight hours (10.803706ms)
+✖ reviewer: effective under-16 restriction is not checked by dispatch (0.620495ms)

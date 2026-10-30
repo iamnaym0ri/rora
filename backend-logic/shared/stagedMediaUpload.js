@@ -36,6 +36,15 @@ function registryError(error) {
   return transient(error);
 }
 
+/**
+ * The media_upload_stages request key for one upload attempt. The ONE
+ * derivation: the stage path uses it, and a read-only upload status
+ * (PS-FUNC-IOS-717) uses it to find the same stage without listing anything.
+ */
+export function uploadRegistryKey({ ownerId, authority, folder, requestKey }) {
+  return sha256(JSON.stringify([Number(ownerId), authority, folder, requestKey]));
+}
+
 export async function stageMediaUpload(args, client = supabaseAdmin) {
   return stageUpload(args, client, prepareUploadBytes, inspectUploadBytes);
 }
@@ -88,7 +97,7 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
   // The caller supplies folder/actor/authority, never fields from multipart JSON.
   // An opaque client retry key confers no audience or copyright authority.
   const attempt = requestKey || file.roraUploadAttempt || crypto.randomUUID();
-  const key = sha256(JSON.stringify([Number(ownerId), authority, folder, attempt]));
+  const key = uploadRegistryKey({ ownerId, authority, folder, requestKey: attempt });
   const ext = path.extname(file.originalname || '').toLowerCase();
   const suffix = /^\.[a-z0-9]{1,8}$/.test(ext) ? ext : extensionForMime(mime);
 

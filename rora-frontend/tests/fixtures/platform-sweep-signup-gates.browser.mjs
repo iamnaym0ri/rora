@@ -82,6 +82,12 @@ async (page) => {
     check(await page.getByRole('heading', { name: country }).count() === 0, 'unavailable probe does not invent a country refusal');
   }
   for (const view of ['email', 'oauth']) {
+    await open(view, 'held201'); await complete(view); await page.getByRole('heading', { name: 'Fixture signed in' }).waitFor();
+    check(await page.evaluate(() => window.fixtureUser?.ageSignalPending === true && window.fixtureUser?.eligibilityReviewRequired === true), '201 keeps the known account in its pending age state');
+    check((await completions()).length === 1, 'held 201 never resubmits account creation');
+    await open(view, 'removed503'); await complete(view); await page.getByText('Fixture service unavailable', { exact: true }).waitFor();
+    check(await page.evaluate(() => window.fixtureApplied.length === 0), 'removed 503 accountCreated shape never adopts an account');
+    check((await completions()).length === 1, 'removed 503 outcome never triggers automatic signup resend');
     await open(view, 'eligibility-country'); await account(view); await page.getByRole('heading', { name: country }).waitFor();
     check((await posts()).length === 1, 'eligibility refusal prevents email/provider completion');
     if (view === 'email') {

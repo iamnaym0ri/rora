@@ -1,4 +1,5 @@
 import { createSessionRefresh } from "./platform/lifecycleRecovery.js";
+import useStoreAgeSignalSync from './platform/useStoreAgeSignalSync.js';
 import DeletionRecovery from "./components/DeletionRecovery.jsx";
 import { shownLegalSubmission } from "./pages/legal/currentLegal.js";
 import { isInfoPath } from "./pages/legal/infoNavigation.js";
@@ -425,13 +426,18 @@ export default function AuthProvider({ children }) {
         void refreshLegalStatus();
     }, [user?.id, refreshLegalStatus]);
 
+    useStoreAgeSignalSync(user?.id, legalStatus?.acceptedAll === true, refreshUser);
+
     // `delete-account` and `child-safety` join this list for the same reason
     // the others are on it: both stores require them to be reachable, and the
     // people most likely to need them are exactly the ones a gate would stop —
     // someone mid-deletion, or someone who has not accepted a policy update.
     const onLegalDocRoute = isInfoPath(String(location.pathname || ""));
     const legalStatusKnown = Boolean(legalStatus && typeof legalStatus === "object");
-    const shouldShowBirthdayGate = Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading && !onLegalDocRoute;
+    // A pending protective store report is not a missing birthday. If signup's
+    // legal receipt also needs recovery, finish that gate before reporting.
+    const shouldShowBirthdayGate = Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading && !onLegalDocRoute
+        && (user?.eligibilityReviewRequired !== true || legalStatus?.acceptedAll === true);
     const shouldShowRecovery = Boolean(user && legalStatus?.pendingDeletion) && !loading && !onLegalDocRoute;
     const shouldCheckLegalAccess =
         Boolean(user)
@@ -490,7 +496,9 @@ export default function AuthProvider({ children }) {
             <ServiceNoticeHost />
             {shouldSuspendChildren ? null : children}
             {legalStatusPending && !legalError ? <LoadingState fullScreen label="Loading Rora" /> : null}
-            {Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading ? <div hidden={onLegalDocRoute} inert={onLegalDocRoute}><BirthdayCompletion /></div> : null}
+            {Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading
+              && (user?.eligibilityReviewRequired !== true || legalStatus?.acceptedAll === true)
+              ? <div hidden={onLegalDocRoute} inert={onLegalDocRoute}><BirthdayCompletion /></div> : null}
             {shouldShowRecovery && <DeletionRecovery pending={legalStatus.pendingDeletion} onRestored={refreshLegalStatus} onExit={logout} />}
             {shouldShowLegalError ? <ServiceAccessPlaceholder onRetry={refreshLegalStatus} busy={legalLoading}
                 rateLimited={Number(legalReadFailure?.status) === 429}

@@ -75,6 +75,8 @@ const ACTION_TIERS = {
   // PS-DEL-API-008: the deletion review the purge requires (the privacy_request
   // task, the staff-record review and the copy-review attestation).
   review_account_deletion: "root",
+  // PS-AGE-API-031: apply the store's revoked-approval list (holds accounts).
+  apply_store_age_revocations: "root",
   // PS-SAFE-API-012: TAKE IT DOWN notices (requester contact is personal data).
   view_takedown_requests: "admin",
   decide_takedown_request: "admin",
@@ -286,6 +288,7 @@ const STEP_UP_REQUIRED = new Set([
   "export_audit",
   "erase_user",
   "review_account_deletion",
+  "apply_store_age_revocations",
   // Platform-wide runtime mode switches — global blast radius.
   "configure_signup_mode",
   "configure_waitlist_url",

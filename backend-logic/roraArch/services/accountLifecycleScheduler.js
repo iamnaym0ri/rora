@@ -25,6 +25,8 @@ export function essentialJobs(sweep=runDeletionSweep) {
   // CHILD-SAFETY-L1 (iMac review PS-SAFE-API-710/711/712): finish incomplete
   // known-content matches from their stored records and deliver owner alerts.
   // Returns no counts, so the public worker summary never reveals match activity.
+  // PS-SAFE-API-012: re-send a TAKE IT DOWN alert that failed at intake (no counts out).
+  {name:'takedown_alerts',run:async()=>{const {retryTakedownAlerts}=await import('./takedownRequestService.js');return retryTakedownAlerts();}},
   {name:'known_content_recovery',run:async()=>{const {recoverKnownContentMatches}=await import('../../mediaArch/knownContent/matchHandling.js');await recoverKnownContentMatches();return {};}}];
 }
 // Operational readiness is exercised by authenticated RPCs, durable leases and

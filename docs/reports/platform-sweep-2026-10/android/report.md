@@ -256,3 +256,8 @@ Client-work completed on e1c5351a1 (recovered from interrupted ad5b1884 work): 9
 ## Phase 3 full-app update checkpoint
 
 PS-COMPAT-ANDROID-409 / R-022 client implementation is fixed-unverified on base d43b904f8, consuming app-version v2 at server454708c5 without merge.15 Node tests and38 actual-component browser assertions pass; no external/real API traffic; focused lint clean. Session/legal state/drafts and operation identity preserved in synthetic fixtures. Three new server-owned binding refreshes block an ordinary build; physical/independent/final-release proof remains. See [round2-app-update.md](round2-app-update.md) and [verification](evidence/round2-app-update/verification.json). MAIN UI TOUCHED: approved full-app update screen and auth/Back/resume handling. No phone or social action.
+
+
+## Phase 3 — exact server incorporation and age recovery
+
+See [round2-server-age-recovery.md](round2-server-age-recovery.md), containing merge commit on client base32f7c44b and exact server35a36bb9 (#1240). Android authored only client/tests/reports. 405/031 held-signup recovery and903 timezone acknowledgement client facets implemented; global findings stay open. #1258 server D/903 and U/717 remain corrections. 52Node tests and193 actual-component browser assertions passed; zero external/real API traffic in final fixture runs. Legal guard rejects nine source mismatches; six need newer hashes than server-work454708c5. No ordinary artifact/install/phone work, ledger delta zero. Main changes and complete limits are in the report and current context. Release1 verification#1254 carries; no repeat upload.

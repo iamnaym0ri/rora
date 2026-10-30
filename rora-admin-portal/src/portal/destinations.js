@@ -146,6 +146,15 @@ export const DESTINATIONS = [
     actions: ["review_account_deletion"],
   },
   {
+    id: "store-revocations",
+    workspace: "people",
+    label: "Store revocations",
+    path: "/store-revocations",
+    title: "Store revocations",
+    description: "Google Play's revoked parental approvals: hold each matched account. Root only.",
+    actions: ["apply_store_age_revocations"],
+  },
+  {
     id: "verses",
     workspace: "people",
     label: "Verses",
