@@ -1,0 +1,712 @@
+{
+  "execution": "android-mvv8xwq1-qn3hj.a2",
+  "source": "containing commit",
+  "input": "9f0c90a8a142619e376b56049ce9ee2af702a44f",
+  "retryBase": "7249896a150e8c71e2ac1cfa8e5671db00a185c6",
+  "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
+  "incorporatedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "candidateScope": "cumulative client before 904/014 delta; source review only, build blocked by exact six bindings",
+  "inputHashes": {
+    "round2-held-legacy-comments.md": "494428020e7720cb247f1533f45ed5b9d2ccc264f422e8b8d0226b37b7c6b3e5",
+    "evidence/round2-held-legacy-comments/verification.json": "a62682bb4255df38c254d6d6b38b511b2698a8e3227484fb2ce6a7adc6339b0c",
+    "context.md": "79e49e92eb2b70a685aac9771d2dddd2d99f0a92c4eabb124bebc462f33e328d",
+    "legal-binding-request.json": "b5694df5b5537a6f0d4fddba7a861af3415235a8623cbf9bfa199c13ed691878"
+  },
+  "clientHashes": {
+    "rora-frontend/android/app/build.gradle": "0614ff7a76c69fcddae36c326e98cd63476afb785f5b00c6a452c2e69ff46cea",
+    "rora-frontend/android/app/src/main/AndroidManifest.xml": "9b952fadede98ca5dfbf9bd31d8b5b7727d55f621b8a5e30e53f02cbff07a56b",
+    "rora-frontend/android/app/src/main/java/com/rorasocial/trial/MainActivity.java": "796f5d0b8b6eee012681eac699ede824dcd7f47e56ae122334a9f71de5083a7a",
+    "rora-frontend/android/app/src/main/java/com/rorasocial/trial/PlayAgeSignalMapping.java": "9f8585acd5b352cf0b4765828e6954b27dd00e1921e34f44e10dd24feaa193b8",
+    "rora-frontend/android/app/src/main/java/com/rorasocial/trial/RoraAgeSignalsPlugin.java": "d9c365fb026125bd6e6545d661c066dc68ea53223f15dcc7f34798523b5ad783",
+    "rora-frontend/android/app/src/main/res/xml/data_extraction_rules.xml": "715361f819a1f5d9739a5e32242b4060392b8db67d1a7ccd45ac1827d8e093d2",
+    "rora-frontend/android/app/src/test/java/com/rorasocial/trial/PlayAgeSignalMappingTest.java": "8b82dc1143b4f4ac39242acdfbf27b5b5e7b96097b6988497080d32c48b6465e",
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "rora-frontend/package.json": "69118a87ae79a132d1e14db44a4e0e943082e5e6dc5039b69e4ed19f7a0bf026",
+    "rora-frontend/public/public-documents.css": "b6fe20ef62ff29f9618d2032d8346d26a925ff3cbc6d62307a919e2e234b9288",
+    "rora-frontend/public/share-card-redirect.js": "df88005798e332c56a3c07f353bbfcd77c03aef336369f7e4a9b2bae23c67727",
+    "rora-frontend/scripts/publicDocuments.test.mjs": "68a2f0b7751ead46180a6688fdfa8369d55f82e83d6430e8adafa83ec477a66b",
+    "rora-frontend/scripts/publicDocumentsEntry.jsx": "85067f64421b18e852303fbc8151e7b399f17ffcb52179783802668f69b85c48",
+    "rora-frontend/scripts/publicDocumentsPlugin.mjs": "d81d492db0b982cb2e4612cfeab8e0fa901754e4ae51cedea4f1f831667d1e5b",
+    "rora-frontend/scripts/securityHeaders.test.mjs": "b69f60cd8567a0ab3c14a41f343621d1ca4bde06cff73cdf489f59e87a2fb4a9",
+    "rora-frontend/scripts/shareCardRedirect.test.mjs": "103a689b165dea9c58ee8aefb4c1851aab8a2a87e946179ac45c8f2869ed342f",
+    "rora-frontend/src/Auth.jsx": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
+    "rora-frontend/src/api/channelResourceShelf.js": "1aec055b93607d8eb2ae296a33bb845f3462a3806a5d5e457dedeaec7e61f415",
+    "rora-frontend/src/api/resourceNavigation.js": "2d055284585dd1652ee4cee8f06ad626f3c63fba60a5e50d730b2cf11dfec474",
+    "rora-frontend/src/api/resourceNavigation.test.mjs": "36f293304f952cc27c82104cd4a79942c9718a8c50feaa98cc7d6550e528955b",
+    "rora-frontend/src/api/verseResourcesCore.js": "555199cc61b81fa809d8ec1474e5d957f8a40fe99cdc17fe1c1114d0b4c7b3ce",
+    "rora-frontend/src/axios.jsx": "312fc983464e1ccb23195055d0e886092b6c2f444e448e66f8f3a364d3b369df",
+    "rora-frontend/src/blocks/features/RecipeResourceMaterials.jsx": "744461fa69785042e7d4202510c3ece727df76e3f8e6efb92c82f297c20040bb",
+    "rora-frontend/src/blocks/features/channel-hub/profile/ChannelHubProfileOverlay.jsx": "b918e6c4b8791aa9db96cec1528664bc2049cda1750697c4b70883891f3f425e",
+    "rora-frontend/src/blocks/features/channel-hub/profile/__tests__/profileTextScreening.test.mjs": "1a4d95b08f8fd1557ddf6d043679394ba192980027a9b9499a2393370d09e125",
+    "rora-frontend/src/blocks/features/channel-hub/profile/profileController.js": "7f84664f6dd32da1ad3b1823095a127cb126482a68c89e3caa77739090437b13",
+    "rora-frontend/src/blocks/features/channel-hub/profile/profileTransport.js": "bff60ae5db97d1b748ad298f9cb38ac0787ee2ae39924a25db2a1b61d68da74c",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerAdversarial.contract.mjs": "8c123812594799d8700e826fad18fa1aa02f73f0a00cf9615b4033ca6bae3527",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/hubHeldReview.test.mjs": "9c529daff410f3db805ebf40573950a90b6b570870b406d0ad00a190e3708669",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableSendController.contract.mjs": "17527ccbcc1951240c8bde10d0813833050789e34c3aa4fa1f2d079fd833f347",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/composerPresentationAdapter.js": "743ba87cbd53e5c68514c8171dd30be7a7ecae783811c297cd83eb076e178b95",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/composerSession.js": "ff0f8ddb438f5fd74cc046877c37d7fa0c2b15ebf6318640f0e22492eaa6575e",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/hubHeldReview.js": "dbb8a45d57b6c9291d5a7b7f1004cad634157b51f0db9d1b63a18fb339e5da5d",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendController.js": "7f00fed5931368740b381bb2ffe976eef0e15b5a96eaa7604f45442c7329ee74",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendTransport.js": "01c8e50618e088a7cdf594d8dfdbf304e162dc56c531ba74ed8a52128f1fbf4b",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/useReliableComposer.js": "afe358fad85102528fbb2cfe3d469d2e8020df62409e27be53904672f264cc6c",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardComposerFrame.jsx": "9c39c123d04977feb1cf14a396932bf8e11c6899e820cdeeb9eda2b0efd170bd",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/switchboard.stage.css": "e9e034149203068c8bca49098af2ce5e9478da85dfd75a6f8176516021321ac8",
+    "rora-frontend/src/blocks/features/channelResourceShelf.jsx": "36d688714df31328d69c23ef5a96ec3592ec9e41d3db6ef22b173c8c9a72add4",
+    "rora-frontend/src/blocks/features/chatBlock.jsx": "7bbe760693ea42f7a0cea4e1c3f895ad77bd083404c1876a3eac56cda9448afd",
+    "rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx": "76dd27f01775ec5d197c67ab780bcad8e46d9ddb2c34803da54a5adbaced9c18",
+    "rora-frontend/src/blocks/features/grunge/AestheticProfileExpandedBlock.jsx": "f25a29c46e527af78d85ff3252561de516b722953438ceb3ea2415a7ff09778c",
+    "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx": "6cbb68a84a3fa765f4ca47c60b68fec55430acef6cf196f12ec63ced3f80b5c9",
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "a55751285d08e6ecb2820210e4900b14183ae181eaeea7cff11387b730bb1752",
+    "rora-frontend/src/blocks/features/reader/curatorSaveOutcome.js": "97d0bf56507222dc6aa0b87935ebfb2f7ab9e85a1a556d2bbff9c7ec2ecdbc07",
+    "rora-frontend/src/blocks/features/reader/curatorSaveOutcome.test.mjs": "e2e55a63a6a0eda2984d54afa84b6ffbdc24524c4d67fc2211148e610e157b5f",
+    "rora-frontend/src/blocks/features/reader/parts/ReaderOverlays.jsx": "e0b35a2bc192d806dbdf572593ee3a5d8813f4f55cb39e64d100e1f8a89d6a5b",
+    "rora-frontend/src/blocks/features/reader/readerCreateRequest.js": "9443a55bdc563f5cee2b8b3cc01603bb058c112d49f7941e2d6871b72aa2a4ab",
+    "rora-frontend/src/blocks/features/reader/readerProfileReview.js": "e2875f7d98e795cf8c02d4d635b39a6ea1870cf2c39332f423af6aaf72b89aaf",
+    "rora-frontend/src/blocks/features/reader/readerProfileReview.test.mjs": "7b54d8cb44e907b93770635c3b5f753f121a300b2614b8f634f352695352c3ce",
+    "rora-frontend/src/blocks/features/reader/useReaderProfileReview.js": "effc41fceaef1b537e89367046764d01902312fe67c67595ed2f995d9da7638e",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "8ed341b71c84acd51219fdff00489419033ccbdf6f2545f06bbb556e8052af57",
+    "rora-frontend/src/blocks/features/settingsBlock.jsx": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx": "2f132d0e3bd5205921699afa8ba1bc75e5fbcbe2d8b670be7349f51d800d6730",
+    "rora-frontend/src/blocks/features/showcase/showcaseDraftRecovery.js": "a1c4a893cfda5762def238466f6dce212325ed7bb2cd51e4b8d2a6033a7ae3ef",
+    "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js": "efc4ef360620ef8b7094c538539ca13cc83fbee44c07671dd1fdca16345f21b3",
+    "rora-frontend/src/components/discussion/CommentDelivery.jsx": "07b7ed298384d487cee1f528b4c8b8cce80b388874f951a9c3ebcc0f10090750",
+    "rora-frontend/src/components/discussion/HeldComments.jsx": "c39f70987be15646d9b88d253bf1a431d9d4910ba6ca69259056328a5cdb2ec2",
+    "rora-frontend/src/components/discussion/NativeWorkDiscussion.jsx": "90ef1b159455b2c0282bb1727ff1ef74d5599121e9be31d0d46f67a6c57d779d",
+    "rora-frontend/src/components/discussion/heldComments.css": "64ca6931f0794d725231d185c8afee59896b5302892adea0725916ece8a8a66b",
+    "rora-frontend/src/components/discussion/useCommentController.js": "6c547caeb88d98e408a2b3e210c486b28fdc8d87be33e9cc2a6f0bc2dc38f4f5",
+    "rora-frontend/src/main.jsx": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3",
+    "rora-frontend/src/main/components/ProfileSaveReview.css": "d26c5a707011d1e104f323bd605f3fb46801393f1067abea325c4b807c9c5709",
+    "rora-frontend/src/main/components/ProfileSaveReview.jsx": "4148e4c0d1c99c18a4d704ae0a41f97d92a9d0a58f1027bf5daa09b45aa69540",
+    "rora-frontend/src/main/components/SharedVersePostDialog.jsx": "f288c620bd2e4cce136a5316482b60b99ad7db4676d8e1585178664b8357271c",
+    "rora-frontend/src/main/contracts/accessibility.test.mjs": "18305507d24c17d9ef368460271a858f440a3a8331b7caa28a369057577f4961",
+    "rora-frontend/src/main/contracts/authProviderVisibility.test.mjs": "c9ff6d2798aa5aaa9cc0b0bc8d4259d992bdde078d5a61201ea7dea8643fec64",
+    "rora-frontend/src/main/contracts/editOutcome.test.mjs": "555c24de7e3495e7ea2f4734d5c86eaa07d0f1924135cd78c0b59bb878c2c781",
+    "rora-frontend/src/main/contracts/failedSendsPersist.test.mjs": "25b45171c78b5b8f3f869758f848143412ba127db5c41ad66b70244b0d1a1f32",
+    "rora-frontend/src/main/contracts/mainAttachmentActions.test.mjs": "7c7322609b55f32eb6a35fb3a4d5a2456c43bb98aff20fafa36afe051f409a1d",
+    "rora-frontend/src/main/contracts/mainBatch5MediaSections.test.mjs": "56c2bddb8c05091271a0eac404d45382715c7af5bf27aee6fdc2ae54eceb4047",
+    "rora-frontend/src/main/contracts/mainPostDelete.test.mjs": "36c7bd9e50ec1a97c1f448cc383efd20085b8c015b062f0a0d168e4d26fbc129",
+    "rora-frontend/src/main/contracts/reducedMotion.test.mjs": "04fe9c2d69c5a8f436421edb681701b57693c6917bcc763d8e1713bd48f70a09",
+    "rora-frontend/src/main/contracts/savedSubmissionsLive.test.mjs": "173dbe4105f0d4f3a05e38c73febd62f05159aa8cae6530ed1c844f124ad15ac",
+    "rora-frontend/src/main/contracts/sendCopies.test.mjs": "b8b5217a24aa57b51e4c1864e2053dbe0cbf16b20a26a0da9560e3ebbea33851",
+    "rora-frontend/src/main/contracts/storeControls.test.mjs": "bb4be35d3659f6eb8aebfe4bfe5463d3fd37c7319595a6a01a1ced0a962fa2b5",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "96b695f7461d826238a624c67202b7f1f0051d9e30075df0d4a1156151b14751",
+    "rora-frontend/src/main/feed/commentDelivery.js": "7a13f72d66c6e2c6c2a83c5658b91ff1af90323eb6cb490039515f7e49cfa2a5",
+    "rora-frontend/src/main/feed/commentDelivery.test.mjs": "409e2fee2be91a02b4cf63a18f573ed584407d66daa22c61aa90d2605b4b710a",
+    "rora-frontend/src/main/main.css": "4a597992278c74faa1fc4d81f4d90b6e21e6dd67fc47ff479c782f01b6b14247",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "f217f0d24881fde608b763462e787da578e1120ca46b06d6757372475869a68d",
+    "rora-frontend/src/main/messages/components/HeldMessages.jsx": "93666f82616617a3d9b2cbd06c5db6908c9abf96721e1974c4400d6346b95706",
+    "rora-frontend/src/main/messages/lib/heldLookIntoMessage.js": "5bddc2ab1f7220f9fb9862a230683ecf898aa0cb5e29e198701a0842d3563474",
+    "rora-frontend/src/main/messages/lib/heldLookIntoMessage.test.mjs": "0e15926dca151d5078b8db59b0b4a8085859f6d9a97c06919cd3cf5d0d82387c",
+    "rora-frontend/src/main/messages/lib/heldMainMessage.js": "d6a4865960eaa01cc72e044a13a9bea8f90a7665ef683b88d61cde0d52f26600",
+    "rora-frontend/src/main/messages/lib/heldMainMessage.test.mjs": "cd93d96688ee3a6c78b03a435a7c615d7b4b815bc24863aa06a6c552f97111bd",
+    "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx": "bd3787411cc928c652d66eec74de961f98c9e70686fe0bc5bbf12db79bf13d9f",
+    "rora-frontend/src/main/moderation/BlockUserModal.jsx": "19082aee9564a96189679c29ea7674ddf9af70fbbbb57592e9887038129b0eea",
+    "rora-frontend/src/main/moderation/moderation.css": "55ca30751eb6f7f8c7ada2999a3d012e71e950e5f4374214605969bb246c38b4",
+    "rora-frontend/src/main/sections/ProfileSection.jsx": "be99a3d8c1bd7837d9f9c190831e70b98d95b0b8f639b54af75612dd4bbb70b3",
+    "rora-frontend/src/main/settings/SettingsPage.jsx": "f51290fb9422034d38f8e989fca97e9f18b995fdb2d3ad64e4765b608899e664",
+    "rora-frontend/src/main/utils/authProviders.js": "4bb93f54bfa627395bc0dda417012a9040ed54640058423797b6f9d96bee86e1",
+    "rora-frontend/src/main/utils/oauthErrorCopy.js": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
+    "rora-frontend/src/pages/ChildSafety.jsx": "37700f540f48ef662d83f5146bd344decdb241c6ab034fdc9d50e9b0d0dfb14c",
+    "rora-frontend/src/pages/CommunityGuidelines.jsx": "3fba14addbbde44b12bb651d119c1b80b20533ad5c1faa2713584869e5ea822a",
+    "rora-frontend/src/pages/Contact.jsx": "1f73d001ca84c4f09a517c9c4c16a56f8aa4b1eab084db777364858d1d4fcb6f",
+    "rora-frontend/src/pages/Login.jsx": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
+    "rora-frontend/src/pages/Register.jsx": "2f1e197abd2f9d3f68d7f8c7365b3bc20ce750adb5d0570b95d6f6a85082d7c8",
+    "rora-frontend/src/pages/RegisterComplete.jsx": "1a73bd2eea07d6010f192c2897dc9457ab4ba0fadfcd930faca2258180303f8e",
+    "rora-frontend/src/pages/TakedownRequest.jsx": "d418c455a50472197305b6be96323aa100735d98195d7c0f3f4485f18b694f05",
+    "rora-frontend/src/pages/auth/BirthdayCompletion.jsx": "c306647a0a7ed892a5e42181216b6e9a0f0aa3d4b29162ee7af52d1022c33749",
+    "rora-frontend/src/pages/auth/BirthdayFields.jsx": "27c14c12141b5f85d7e7b8faf96cf1d9fabe6df2801618e89de9f53e39b0088e",
+    "rora-frontend/src/pages/auth/SignupGate.jsx": "25c8688cc5350d3195e45ebf7fe73f22a2afe60b17a2bd4b09119098b241208c",
+    "rora-frontend/src/pages/auth/signInRegion.js": "f2391cfd79f77a40eb24b81c16e9bba901ad1f769e81e9ad7c1e582c943b2afe",
+    "rora-frontend/src/pages/auth/signInRegion.test.mjs": "c177f37ef2beb3d3b55af8e732433f8614b9f2319ca1caee2ddde79464b0a544",
+    "rora-frontend/src/pages/auth/signup-layout.css": "ca785859a6953ce085d366d52a55fb39ea77223c45b30689301f175dbdc71efc",
+    "rora-frontend/src/pages/auth/signupAvailability.js": "98e9ba5cc818c88e91191cc9ea2c0d7d20da11c526d9cfa5d4efc3728aaeff39",
+    "rora-frontend/src/pages/auth/signupGates.js": "eab68dbd11fc8acf560754ebaf881a7a1e26b749229c86fa1f2a4cce0aadf65d",
+    "rora-frontend/src/pages/legal/InfoPageFrame.jsx": "f721df7d907890fac4ea6bf3c8c706283525848573fce45b4f8ff73bda376d70",
+    "rora-frontend/src/pages/legal/InfoRouteHost.jsx": "253807010749aaadf672f9f03668013854965cd1f1d559645dfe6662039fee10",
+    "rora-frontend/src/pages/legal/LegalDocument.jsx": "f71422a79f20de021bc46e2d9ab5bdb5733f9df42d9bd179d11c31261fcbab75",
+    "rora-frontend/src/pages/legal/StaticPublicDocument.jsx": "d63f48e0bcea2f4c52743b67e744b15f0e52b8083b7206e95953e5b12f52b081",
+    "rora-frontend/src/pages/legal/infoNavigation.js": "822bf21e8d0d1002ef70f31a46f513353f99f86f032be23ff252337cfb853152",
+    "rora-frontend/src/pages/legal/legal-document.css": "ddbc8df9f961f7951a1df66b4a63338cc13d23e042b8b153df63d7f93df5f2a4",
+    "rora-frontend/src/pages/legal/takedown-request.css": "af9e0a01672f8c3038150023217844f2557903ae65815316df624dcaf8e1f899",
+    "rora-frontend/src/pages/legal/takedownSubmission.js": "12d71512fde35b55cebd7f9a0b810259d3495e4908b8f03ad8a954e249009c80",
+    "rora-frontend/src/pages/legal/takedownSubmission.test.mjs": "9e6b34a00ab1e7e0f143d16f94772e1344823a29308af11432314daa9dde368d",
+    "rora-frontend/src/platform/AppUpdateGate.jsx": "20309ed0f7e7e06ccfefd0f8ccc428bd936f9bfd8a24a065ab535677c18b8fa4",
+    "rora-frontend/src/platform/NativePlatformBridge.jsx": "ad4e175b448ec272e3015e146bd3c7338f79f1a23d278ca3d33fda6e2cd8a32f",
+    "rora-frontend/src/platform/appUpdate.css": "91de1a6516e5057bfce9582a4d119621ca94c4af9a871c9a9529c851a629b7ca",
+    "rora-frontend/src/platform/appVersionPolicy.js": "0f7f764ae8143a9380fdb9aad012d44874699470449d727123011ed66b4f4444",
+    "rora-frontend/src/platform/deviceTimeZone.js": "3ee82c30bc9bd842007a26f735159d500ec90f0e7eca6d3717ae7d6aa5cbdc04",
+    "rora-frontend/src/platform/deviceTimeZone.test.mjs": "da53de761928fdd4aec6c533821d46710571e0f994dbfd83ead2bdb42a1bdf10",
+    "rora-frontend/src/platform/fullscreenBack.test.mjs": "c81ab1357b26a2befb84ef438540dac1365e88547946f1a7b86a3fd79c7982ed",
+    "rora-frontend/src/platform/heldText.js": "efc394905d634643cdbda25edf69f8c2878ccc514e7f02a372d203b1524902b3",
+    "rora-frontend/src/platform/heldText.test.mjs": "febc2aa90a9c69d51128e29abd3c7c28ae8e73e734c4c732f9aabfe3c5159f93",
+    "rora-frontend/src/platform/heldTextV5.test.mjs": "6756bf1dd368f4d6b3349d4eabc3995895782d213c59084c6337518562e4704d",
+    "rora-frontend/src/platform/heldTextV6.test.mjs": "445b5547b5cca70854ea26056b1008b3343afc367741a9639c386a1847825575",
+    "rora-frontend/src/platform/installedBuild.js": "8ef884dbcc69bceab3a47f55b3340990269ce7fac6d071edb5f8b3f49c12c151",
+    "rora-frontend/src/platform/legacyVerseComments.js": "5450eb1599285825f9cf6bfcb31eb71df065667acedfdfb4e760e4f5a6ea9d0e",
+    "rora-frontend/src/platform/legacyVerseComments.test.mjs": "b79776bce87cb4b18a04271aac23ee41500cdf783ee70aebcc46085768f9acfe",
+    "rora-frontend/src/platform/mediaAdmissionClient.test.mjs": "fae3e4439e3bac95a7ff53ea017acdacfa0bdbec490ac98c24dbdda8727152c3",
+    "rora-frontend/src/platform/profileHeldSave.js": "515baa3480c5d8ffbffdefdae7f3446b0229d25755ad9e0c9afe54d417702394",
+    "rora-frontend/src/platform/profileHeldSave.test.mjs": "a01c3e4bb43c92cedff2626996fa24eabe3447a9f7b6ecde8adbb5a5c5a66d1f",
+    "rora-frontend/src/platform/pushReconciler.js": "e05f82d5bab97b34b8b393293f680b68ada6242815a023bfa795aed46ebd3f81",
+    "rora-frontend/src/platform/pushReconciler.test.mjs": "681c171173eb553d634c15ff22a8138f99a0498505400ca997a2f2962cfb1cb9",
+    "rora-frontend/src/platform/reliableActions.js": "57e195f664e15a53196cb2bb0383a613ab3a9eefd8ee8fe7b1d7f3602eb903bc",
+    "rora-frontend/src/platform/reliableSendPolicy.js": "f8846fa0926726354afc380168aa6f3398f1ef1d1a4871aa8f332b80f343245e",
+    "rora-frontend/src/platform/storeAgeSignalClient.js": "b7ad29c2a507773b27bb65753f0f84c858a99f7227ef9308f97efd11ddae3e9d",
+    "rora-frontend/src/platform/storeAgeSignalClient.test.mjs": "ef9451585ac6a74e8af4891144bb1618dee883b4a391729649e10fea0f89cbc3",
+    "rora-frontend/src/platform/storeAgeSignals.adapter.test.mjs": "b4616844d34621d846062e149e4c94420118e66f6d1afbbc590219a630ed1329",
+    "rora-frontend/src/platform/storeAgeSignals.js": "0c39ab872cf31346748d78e263c5688d470b9bed8f4b5ae48df7c2511cc1a379",
+    "rora-frontend/src/platform/textScreeningNotice.jsx": "5f7a3107419ab59eea74e112290acb669fc885ae3cccae0f2b4822752a3c2ced",
+    "rora-frontend/src/platform/textScreeningOutcome.js": "52bd0f5800655963eb423529f5f45f21c89a2ae357e2d4be2bac725f7433704e",
+    "rora-frontend/src/platform/textScreeningOutcome.test.mjs": "7faee38dd888b3341bfe99f0a0a960c7691a243ecc05102a0c38bfecb8da89b1",
+    "rora-frontend/src/platform/urlPolicy.js": "2ee5ca448f9ff28c7f2ae15c1f4ca173b7e95bcc5f2f1ba99a412f8ce9dd6179",
+    "rora-frontend/src/platform/useHeldText.js": "6b6a60d9d79b2281a317d639abd5f5ddb2bfe5c56eb3e9b3591330d45bf2f3d2",
+    "rora-frontend/src/platform/useLegacyVerseComments.js": "0077d36265a32a1a125d401951dace542a3595353950ff034b37273984ff1f9c",
+    "rora-frontend/src/platform/useReliableAction.js": "b8d0a782d375e3cdcf7856ac711e89fdf7c4de18a7bf5f390152c6f8408496d1",
+    "rora-frontend/src/platform/useStoreAgeSignalSync.js": "d2c9818c65275c649b5f4ee10531206a16f135980fd78e231739b7f604edb8ba",
+    "rora-frontend/src/platform/verseHeldMessages.js": "397b5c740462e371f9a514736fbed8a661745049f085a106d0ce8b236acae976",
+    "rora-frontend/src/platform/verseHeldMessages.test.mjs": "095151fc5fc930402f7b3961710b0108b4e287ccf8cda0dea856d6963b81d23c",
+    "rora-frontend/src/platform/verseRequestOutcome.js": "52f88df27e1d69ae9ef6c1e6e6601080588ec161b19154bd70eb8d693a8b4a23",
+    "rora-frontend/src/verses/VerseSettingsReview.jsx": "e748fb2928b6c683021aef99b3e6aa06fd9e88da67fd8d76eb1721aef70196c2",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "3e6d133a88cd6fe37035410b7058d4aa1bef94b6e1c6030c818e0e39fdc13dee",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2",
+    "rora-frontend/src/verses/settingsReview.js": "5a441eebf9ad92d1abaaaf8bb77d08aff5228dcda0bb4e30346b0642e306819a",
+    "rora-frontend/src/verses/settingsReview.test.mjs": "74c1aa4e326b4c644993bbba20eb4426aed7d0bbdef52ae34c3870f2d7cf289f",
+    "rora-frontend/src/verses/useVerseSettingsReview.js": "1b6dcee41602919424b2289c5384c3d1eebfcbfd400c3f921fb8345a4485258a",
+    "rora-frontend/tests/appVersionPolicy.test.mjs": "17cb1a0694cdbb944d585d8abca4ff147d9a74a33bb78e367831b47fed4c9438",
+    "rora-frontend/tests/fixtures/platform-sweep-age-recovery.browser.mjs": "8a6e37f39b6c3c1f8cba92b38e836433700ca4535fbd6603b3696330c2a35e09",
+    "rora-frontend/tests/fixtures/platform-sweep-age-recovery.html": "6deb9799eac1c1025c85744d6aedce573ab058e71efe895793bd20e944bdbce5",
+    "rora-frontend/tests/fixtures/platform-sweep-age-recovery.jsx": "13b35f868a83f96ea5061e3b4cfe896e1c83d5bf65c7dc0728ce7cf450e8ca50",
+    "rora-frontend/tests/fixtures/platform-sweep-age-recovery.vite.mjs": "6974ccee406762abd8cfdc7961ff11243bf960df1688465c261fa609a50ce83e",
+    "rora-frontend/tests/fixtures/platform-sweep-auth.browser.mjs": "9ef47b81505cdf018e95aa4a7c24e1b1ddb79e46b5533a31b60cb75affb7bb12",
+    "rora-frontend/tests/fixtures/platform-sweep-auth.html": "1220f3a55d65b425081d5be742318dbbcfadb858b1f73865397f26d81dca7e1c",
+    "rora-frontend/tests/fixtures/platform-sweep-auth.jsx": "8dbd4370902abcf8d31b354ac57fbb36fb89e6235d4925dadbd158bea83b57f0",
+    "rora-frontend/tests/fixtures/platform-sweep-birthday.browser.mjs": "689f3803c97a0a850c08450fcdeaef811d114b06f2952e3371e08d1acd901879",
+    "rora-frontend/tests/fixtures/platform-sweep-birthday.html": "934c677d2374bfc256f2b1236e7468dd0183d659a23a928806e0a75a8b5c6737",
+    "rora-frontend/tests/fixtures/platform-sweep-birthday.jsx": "e2fa21d2dc960567e028da2363fcfa18f2653e9bcf54111b2fb58fb788f75c38",
+    "rora-frontend/tests/fixtures/platform-sweep-csp-probe.js": "47dbcffed783afe7afb823e11ac42c1779eeb537d92de0160dd3ba44cbfde4b1",
+    "rora-frontend/tests/fixtures/platform-sweep-csp-server.mjs": "40149e4fd56b86c35879f53696c1f532c25d23bfaf3fa579204117aea214f4a1",
+    "rora-frontend/tests/fixtures/platform-sweep-csp.browser.mjs": "fe44f9aeda000e316ae6da3e709d8ef0f3687f763638abf523e49c06b37893df",
+    "rora-frontend/tests/fixtures/platform-sweep-f.html": "256727814dc1c7071085711c8f7d176f4f82942694e3f0da1511835b2fc0d166",
+    "rora-frontend/tests/fixtures/platform-sweep-f.jsx": "6bf50b74c7ba69349fc141b38eed315032215459cdf122d55b2e3a5528243b1c",
+    "rora-frontend/tests/fixtures/platform-sweep-held-chatblock.browser.mjs": "b116f9e1c18732c8724973a67edf511a612a571a7db0b697e53cd11a7f160330",
+    "rora-frontend/tests/fixtures/platform-sweep-held-chatblock.html": "bd4172990566b18eba6fe00b8e290bbbd2db75f1fb5575c74879a6bd10bab530",
+    "rora-frontend/tests/fixtures/platform-sweep-held-chatblock.jsx": "4c66e9e9e3ecf32e05c588031233d494bac67c881c8eafb05d5cddd058641d8d",
+    "rora-frontend/tests/fixtures/platform-sweep-held-chatblock.vite.mjs": "924cc14291a92ffc440e72e9ca771c22d4c3558ea04817f0cc17f4f23a75e801",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.browser.mjs": "955f0a8dec568ad50cacc194acc2f91a01b505c702f240aa9212618f76c18100",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.html": "58b8e4c74953c171c87157d5dd452d18fb1c0bad58a936bd0a780f024228d465",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.jsx": "808ed298cb213c3f34a7c68324a8c484fc27a64551387f26d6dabf61a12e834d",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.vite.mjs": "50197eea9e7569b88fc249882c4eb8443f469ad38c65439d487aadae333869cc",
+    "rora-frontend/tests/fixtures/platform-sweep-held-hub.browser.mjs": "5d690d429f2d83342fd40dd694749c2a66fca1f35d2f46db8a019ac6320cfb32",
+    "rora-frontend/tests/fixtures/platform-sweep-held-hub.html": "02a29748350fbb800534eadcaac3ec44c1807b153f7b833c2099ca363a2e0251",
+    "rora-frontend/tests/fixtures/platform-sweep-held-hub.jsx": "1c152ba7d9f4a36e7dcc06cc18169b77e7e86d833ab86179b35b48376c17a5fd",
+    "rora-frontend/tests/fixtures/platform-sweep-held-hub.vite.mjs": "05a0870cb376ab529dd14610f989a834e4172f6fcf1acc9142a22a93b2ab0656",
+    "rora-frontend/tests/fixtures/platform-sweep-held-legacy-comments.browser.mjs": "bd0d76c28b8686a346cdd4869c07173a6a40ba40758983add8944bdc4a08f3d0",
+    "rora-frontend/tests/fixtures/platform-sweep-held-legacy-comments.html": "9590d874d8731573db811e1f5eb2c190f6b01cc83a6b951ef8881fa5d09724dc",
+    "rora-frontend/tests/fixtures/platform-sweep-held-legacy-comments.jsx": "057ffac1f0fb8591f313ea34c7a72b2bd5d59c888b1f2209f8dace3bdab21ae2",
+    "rora-frontend/tests/fixtures/platform-sweep-held-legacy-comments.vite.mjs": "db57536dbf354da9f33cc7382451ad361738226a8e15ba1c58b5f3d4d2021b85",
+    "rora-frontend/tests/fixtures/platform-sweep-held-lookinto.browser.mjs": "1daa2b5811f1c7a1c68161d7de3122b0be591c0ccc4065ad873af6961697bd72",
+    "rora-frontend/tests/fixtures/platform-sweep-held-lookinto.html": "4f3adf223993a3541953916764d4ace86edc4b8900fc412baf31e01e4d98b5c0",
+    "rora-frontend/tests/fixtures/platform-sweep-held-lookinto.jsx": "71894e0fd64c67e95ba75fd1a15ace74d7a62379d8e631708e15b741f2ae57d3",
+    "rora-frontend/tests/fixtures/platform-sweep-held-lookinto.vite.mjs": "b6072a2475a03a9872e9c34a820ed2be7b35fc6fc71721662aee088dde6d8e82",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.browser.mjs": "6e0bfe19bedafc7340dcf782888fb194f1020b28b2c371560c4a7ac328202e7c",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.html": "bd5fdf49af82e862f11b5afe450db489c08ad79192dba5cf15e848c0101b897c",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.jsx": "0432a9936a225b8bd2b3bec93f39b495e11091e7c78d2a19b14d681d0487d221",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.vite.mjs": "4bc655a24e493ad2b3df76115594c72ae3abe41a2624815f57bc57d8389f9cd0",
+    "rora-frontend/tests/fixtures/platform-sweep-held-profile.browser.mjs": "c245a467a0963b02af379146701a1fe194bd2177281aceef7173b5da8f1776ee",
+    "rora-frontend/tests/fixtures/platform-sweep-held-profile.html": "0f8e410bc2f9aab34eaede972ea2d1e7ff71a38b273fe4c68ac0e7c4206f5c4d",
+    "rora-frontend/tests/fixtures/platform-sweep-held-profile.jsx": "32299537b967161f55b42b6c1edd1be78b4b33eb5072ffb398136c4161cb1b6b",
+    "rora-frontend/tests/fixtures/platform-sweep-held-profile.vite.mjs": "23770da82d2e12df4721b5319f97a0fde8c47158af995de44a200710ce9f3e0d",
+    "rora-frontend/tests/fixtures/platform-sweep-held-v5.browser.mjs": "662de35fcb94ce4a11dc8109a884c1deb6b0b8790ba7f310a29cd3086199f5df",
+    "rora-frontend/tests/fixtures/platform-sweep-held-v6.browser.mjs": "045d2374d594a8e32b4020fd6b20848f5e1d1ff491aa4de3c36636c190766abe",
+    "rora-frontend/tests/fixtures/platform-sweep-held-verse.browser.mjs": "23fb7171e6fb67af23ec0b2994b250c00891674e98437ebc53a7703f422e2930",
+    "rora-frontend/tests/fixtures/platform-sweep-held-verse.html": "d591cc8d6c59ad784fecea8a17823a6e77877f11a44c2b5fa61f5bebd39e7da3",
+    "rora-frontend/tests/fixtures/platform-sweep-held-verse.jsx": "08f90725f913fc25839e874d2581296d2a767db79b7dd9f5c876052261ae0774",
+    "rora-frontend/tests/fixtures/platform-sweep-held-verse.vite.mjs": "58e5dac74a75fa9522825dae66d2d37d28f25177e187e4b46cec52aaabc9b250",
+    "rora-frontend/tests/fixtures/platform-sweep-profile-refusal.browser.mjs": "2349b1986f7c1f610447249eee9dde956d50e0ae2dcbfc48ec4236ea16b4fbca",
+    "rora-frontend/tests/fixtures/platform-sweep-profile-refusal.html": "a1953a879db2e8d776197918ef02aac9d6a7c85adfe5df56aedec37c61ad66d8",
+    "rora-frontend/tests/fixtures/platform-sweep-profile-refusal.jsx": "40565f5713ffe24902b9d7e8e26b4481ed41b8e2a55ae7efc048118ff140964f",
+    "rora-frontend/tests/fixtures/platform-sweep-profile-refusal.vite.mjs": "77868e949f5131f9714246182c144adcab710b9ae8cdaac5263a64ff8653a947",
+    "rora-frontend/tests/fixtures/platform-sweep-reader-profile-edges.browser.mjs": "f9758911c8fd521bc86be8d455317f77a318497bfb8a294c8a3fd68b56a3ef30",
+    "rora-frontend/tests/fixtures/platform-sweep-reader-profile.browser.mjs": "6a9da3c68181f38eff9453f11c59d9da5f4aca628afff803bd432931c6e9b3c5",
+    "rora-frontend/tests/fixtures/platform-sweep-reader-profile.html": "a6268b3158c0b0f5f4d6ec3e32266765dfc9d53cd10e69683339769d24f63115",
+    "rora-frontend/tests/fixtures/platform-sweep-reader-profile.jsx": "74e5fef081fb24c2456959c82d295312617ad7b67671b620b75b2dad92077005",
+    "rora-frontend/tests/fixtures/platform-sweep-security.browser.mjs": "444257535e3d2f26574f4e5e7c33a4c58d54e3c435c14fdf7fe6d66d583cd268",
+    "rora-frontend/tests/fixtures/platform-sweep-security.html": "c82d96d2482f5629af73abf081e4481ceec4aff22233f13b4d82942805778539",
+    "rora-frontend/tests/fixtures/platform-sweep-security.js": "1f76a3de33d5fc697407e89939d8b2deb0e9985aa864d778f73a500bcf5e175a",
+    "rora-frontend/tests/fixtures/platform-sweep-server-incorporation.vite.mjs": "b30a4f5f7034a60da9eccf88eb0bdd1a8f5fb1168952a5389ba812a55c2e7c6e",
+    "rora-frontend/tests/fixtures/platform-sweep-settings-edges.browser.mjs": "808af347e89a23368a29af358b51c0ec771a17285df627c0e001d88dcce232ed",
+    "rora-frontend/tests/fixtures/platform-sweep-settings-review.browser.mjs": "3fab5b518fba7801e555d56c36bcf0fb3aefbfdea69e6760104209cbfd0c96ea",
+    "rora-frontend/tests/fixtures/platform-sweep-settings-review.html": "db83cdd7c00713e3438ca0617a6cccd7a693a0576d092b1a382003fed938168c",
+    "rora-frontend/tests/fixtures/platform-sweep-settings-review.jsx": "18c76ca2141e7fce3ec1d0a56d7be9574774796dd6c03afe67cec7fa9389eee8",
+    "rora-frontend/tests/fixtures/platform-sweep-settings-review.vite.mjs": "21064602ec60b436386b7ef5e33ea40024a859f9efc9cddbd640c890c42d7872",
+    "rora-frontend/tests/fixtures/platform-sweep-showcase.html": "6df42afe9737fa8eb981ea71cc7dd4810b00f05e481de0f01acca519ddc1a2e4",
+    "rora-frontend/tests/fixtures/platform-sweep-showcase.jsx": "ec550e4e405e9351eab59294946e19f5c0bc4913a4c710faa75f5e5361a8d215",
+    "rora-frontend/tests/fixtures/platform-sweep-signin-region.browser.mjs": "453acdfbc20248150fd97fec03d79fcdfb522dd8284f601e220d3bcde6899dbb",
+    "rora-frontend/tests/fixtures/platform-sweep-signin-region.html": "792d192582226dcc420237ff33599c7af5a7427378dcb9d83d2b40a3a7ed34ed",
+    "rora-frontend/tests/fixtures/platform-sweep-signin-region.jsx": "9480636def7ae904f3ad9400d3a07db701a0b9a22411b8dc9adcefe48dc5e786",
+    "rora-frontend/tests/fixtures/platform-sweep-signup-gates.browser.mjs": "e844038a11f0bda0b303c27ed144ecb5be3b9be9feb4499150d0be14831c7f4d",
+    "rora-frontend/tests/fixtures/platform-sweep-signup-gates.html": "7352d0fdb2bc5a5790bdd0a8949f1da5508b1939b892b19223981aad028cbc37",
+    "rora-frontend/tests/fixtures/platform-sweep-signup-gates.jsx": "ebfa9cf83cacb149718f26a37eda832ba5a3fd9defb69dafb382c8afef3b417e",
+    "rora-frontend/tests/fixtures/platform-sweep-update.browser.mjs": "66125f898eecdab52c258ac7d4b68d635fd2110aa7aec8bba33b3e5b7ebb6c01",
+    "rora-frontend/tests/fixtures/platform-sweep-update.html": "6a831b6357a9e159754265024ba9587096743991c21294a7ba3dcea443533231",
+    "rora-frontend/tests/fixtures/platform-sweep-update.jsx": "8f657a79d489a8e4ae4d03813545f75da1dd4c8a8b85b0a1f09c1dfe15011d17",
+    "rora-frontend/tests/fixtures/platform-sweep-upload-status.browser.mjs": "711b4b2e40843521c37b5003c4e789039d05e7246a3efb9a9420f0665b158573",
+    "rora-frontend/tests/showcase-draft-recovery.test.mjs": "6fc7d6705e32bb31d50867b8ca8eebb527b9ebf90756acb6c9456f3d09936d8f",
+    "rora-frontend/tests/signupGates.test.mjs": "b1965ebe80b3502af03dec698bff529a6d7e70c1b443dd4ffeddbef60e82a17f",
+    "rora-frontend/tests/verse-b6-showcase-operations.test.mjs": "1fd187fb1f719a18acfce318944a757974c60b31182dae2425b546d2cf858245",
+    "rora-frontend/vercel.json": "e1797d084c3b95317aafdcd96618ef313c69fdf1361096baaccf9da1f44992de",
+    "rora-frontend/vite.config.js": "7573ade0d9a8a8f75dd9c762a4a73c7b4e2b540b82fa6ce5c5c20c3804538a0c"
+  },
+  "historicalReports": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-age-signals.md",
+      "commit": "7088168b3ece5ba4dec5107ec07c386a24bef1f0",
+      "sha256": "20ad471dfb696c436ed7fd187455035490f9a8bb82f23ba331f00790af5f55f1",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-age-signals/verification.json",
+      "receiptSha256": "a3369c76b76af68129896b38a64d2658657c2f3e62f6db09697f6ad99c2f5995"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-app-update.md",
+      "commit": "32f7c44b64dbbe3ae4a74b53d8b2b559ac2ed604",
+      "sha256": "547268f242bac962bb1f21f8ac6e9aea5d456106e59336f8fb98d202e4bcf0bf",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-app-update/verification.json",
+      "receiptSha256": "672959ce9d38a65fb0e9b506cd618ca7cf930098a66b98421ac574fa67b55cb8"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-birthday-lock.md",
+      "commit": "05eba9b20a464d0effc05c19ce9da98249ede3b1",
+      "sha256": "ffdd3fd87e20aba1868ddedc55bd464c6c07af543ef3ada10c3b83d94909d1ee",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-birthday-lock/verification.json",
+      "receiptSha256": "989e29057faf3bcca4f82735096bcc16439848c5f92ff87527c7da53562b0ea0"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-held-chatblock.md",
+      "commit": "e1a114d9bac77bbc926010eb903ede6406a18533",
+      "sha256": "3c0fadee9da063ff1b9df4cfbc9b8b247d059e6868d3c54880ae33bbaa55d8a4",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-chatblock/verification.json",
+      "receiptSha256": "0a823c82d22dac376f4bcfe8cf5ac27e15c431f8bde70fadac0a4455fce98cd2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-held-comments.md",
+      "commit": "6207a371a07bf741a6a1ef45bdbcbcd637cfd9bb",
+      "sha256": "188175889f2adfb00c2d4c39ffa456948da2f7af04cb2455216b0c9f4716ba24",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-comments/verification.json",
+      "receiptSha256": "1d06dde74e9e3992144030cda203cef90a8d33048fe4c21aa35eeab48f9806e2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-held-hub.md",
+      "commit": "3ad374fb669708ae8f1e750fcd90496a526d03ac",
+      "sha256": "ebc463847075770415cbd936e88da1ddbee2e6d3e203d29647700433e7683ce7",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-hub/verification.json",
+      "receiptSha256": "fd2a1e037e18a788482c40ffa793c83ce9f41368ca6221180cf59bd1104a9efe"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-held-identities.md",
+      "commit": "426e65d0d89a4fc17af417dea3d977dcd71eb34a",
+      "sha256": "974d3bceb8a7a71e10cc9f0108350984bdab5362446d413b0b2d43bbf24fbe0f",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-identities/verification.json",
+      "receiptSha256": "1318001e45dcb3f937cb21573cce64f2d599bdded8de1e1f11107d1e0b5de5ee"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-held-legacy-comments.md",
+      "commit": "9f0c90a8a142619e376b56049ce9ee2af702a44f",
+      "sha256": "494428020e7720cb247f1533f45ed5b9d2ccc264f422e8b8d0226b37b7c6b3e5",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-legacy-comments/verification.json",
+      "receiptSha256": "a62682bb4255df38c254d6d6b38b511b2698a8e3227484fb2ce6a7adc6339b0c"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-held-lookinto.md",
+      "commit": "2c4060f151abf52bbe8d9770e1fdb7e884bd0348",
+      "sha256": "81930b5dd454f1375bdcd62e065f38ecba0a4cd28c5a20376dc067b5f0c56a2b",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-lookinto/verification.json",
+      "receiptSha256": "0cae6a902372ace132f7559befa93dfe8ebf21305cb9f979a6932282d7f818aa"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-held-messages.md",
+      "commit": "7edbe7bcce84e043a271e4f525ebfa3245a69f1a",
+      "sha256": "2fd7c7be8c38d812751740571036d90634663bf3dbc85fc615029c29c52b3912",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-messages/verification.json",
+      "receiptSha256": "8259d7c1ea6dbc516f6a011428bb0607d419fd6b05d4fcb49de28873ff979e17"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-held-v5.md",
+      "commit": "d24e9f24b674ffed18142fb675702687006752c2",
+      "sha256": "fc383265f0905bf1105f41120d45ab522a4560b2b50389aa3e891cf2819a2057",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-v5/verification.json",
+      "receiptSha256": "2446573ce69a0d787af3fd0524cdbffc81b77544796585d60162b7de59af996d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-held-v6.md",
+      "commit": "ee970269b8f140df86d0b6efb62648f63c3c2639",
+      "sha256": "842bdf5c80a5d20186d10f1be03ccfccdb83de4c073ea6fb9d62f835c13a6157",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-v6/verification.json",
+      "receiptSha256": "4063ec2d9febb9d4d2f4da2fb5c5d4c5a973789862a83868b7fbf37a9efaeb08"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-held-verse.md",
+      "commit": "22dafa0d6d09b274d57a118ec0d4b387d092875e",
+      "sha256": "ce5cd5ed9f516d7819c6fad2713c13b461596b7d4df40284c9a23b17db595ee2",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-verse/verification.json",
+      "receiptSha256": "8cb0bbc25fe9c07e6a78dce49e2593627b40ceef872813645f2862a36363d2e8"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-main-f.md",
+      "commit": "d8ed789917baf41b2a9f95dff574929cc7fda2d3",
+      "sha256": "9cddbdb6c699f5610daa587eee897dce150e5d9dfb9c226444daac1a602bf315",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-main-f/verification.json",
+      "receiptSha256": "4cef8e3d308796ea66f18d59a28231e147a687c1b36c50ce03225360f327e487"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-profile-refusal.md",
+      "commit": "c668d287df2cc9547fbc1fefd22ae487b446fc44",
+      "sha256": "9a37924cdda2730c9b8b619704e6934194ab567f3a5bc92e474d1564fd711b34",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-profile-refusal/verification.json",
+      "receiptSha256": "90d7faa8d111adb32b8f25613bc2c29d8353479292ad08959292475cbe24ac34"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-public-documents.md",
+      "commit": "5a839678b814c1d3309162d751796ebdb54ab59a",
+      "sha256": "55a38db467db0b01033fa1452e48a5a4a8b0c3654c01026d50b4f575e4406c1a",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-public-documents/verification.json",
+      "receiptSha256": "f213eb32ab7cb7c4582933f3e5ba29f7f8b51b51f1d0f24008538158053333ff"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-reader-profile.md",
+      "commit": "278693dcf4da1b18b9cc85977f4f69e335235ee0",
+      "sha256": "98773b791a8ebfe46458f41829cbe9383bbba65f574322d45d696f6862c14812",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-reader-profile/verification.json",
+      "receiptSha256": "3f3e5e2358cc6b42595a86af21f436e635cfb046c629fd60ae7e41777ce3232f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-safety-forms.md",
+      "commit": "1a9266d52cd38ce0b1d9ce7c9d42c76b4e7b72e9",
+      "sha256": "53f5b78ea552bd932ac1795d4167d1ef127e220baa5770005c33d377d4f5a1f1",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-safety-forms/verification.json",
+      "receiptSha256": "8a0a2881d83a755984776f38c763e1d8eb2baa33dd1c9cbe92e7e84f133a4f07"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-security.md",
+      "commit": "0dd24a7621ea79c6028bcd377188eef71c91d1dd",
+      "sha256": "70c1c4261e0dd0ea0858ea3d313edb942e881b0a8a42a7825a5af9a77686d3cb",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-security/verification.json",
+      "receiptSha256": "bc686627acd1b67a3be9a01fd6a095cee58eb29d87e52a3f8ff6499f7f21611e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-server-age-recovery.md",
+      "commit": "ec57baee858e54716a8f3036e63999edaaa4d91d",
+      "sha256": "74a7c7325a9cf6ab44645c8a511da9820876d96aadb35f99999ffbad7bab986b",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-server-age-recovery/verification.json",
+      "receiptSha256": "bc3767a37793df2e8612adc638f9b530870efde009182c9e1f46bbdf931156ca"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-server-apple.md",
+      "commit": "51f07743c776bf60f48a533d2206610b5c0b881f",
+      "sha256": "fe5b3bd19f6291b612b27ea2a3a3c14ba1a5c4123c4d77287a843f08b80661f7",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-server-apple/verification.json",
+      "receiptSha256": "198605c51d676a59e86702fcdac630c9a71196449cd1ad10213c418cf9af7d79"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-server-profile.md",
+      "commit": "7aba1f5fea9f9c1bed580d2ca788d07bad69da6d",
+      "sha256": "7f71058cfcd98350b861b870ebe9af9f7d00dac152b229056837f8baf153a757",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-server-profile/verification.json",
+      "receiptSha256": "e709461b229803f62b2664da200ead3d88e42f7de62f3355ed63e5f58fdb2f62"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-server-signin.md",
+      "commit": "262c5dd82362c7c61bdb7c043b8ccb06b60ba994",
+      "sha256": "37ee82b9eed0875c880a7b9a374380f63b7fad929294e5c234ee3ffd51e3c9eb",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-server-signin/verification.json",
+      "receiptSha256": "d7a4d927a1b1d24b8edd512a01850f589f906734172c10090c0e69e4b2f1bb67"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-settings-review.md",
+      "commit": "cfdefc74963acf7d563be86ab6864371f70b26ae",
+      "sha256": "8381634bc0faadab07368beade2389c4397226ebc1ed3394fbd142bd0fdb6015",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-settings-review/verification.json",
+      "receiptSha256": "741d6e2cc5b76a23deaaa499d694bf86b2f119cb85e5da6c8764f9a5780a295c"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-showcase-drafts.md",
+      "commit": "c3ef9c963c48218e79828e3c4da23612826e4968",
+      "sha256": "b384c27e9a6f82e543d4c7e6103c5a51cffd130a6996b5adeb439d0a8bbca5b9",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-showcase-drafts/verification.json",
+      "receiptSha256": "d5dd13b2c98ded489b47b1cfb5c4492bae67d3d43f4a588075f27259e7c39149"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-signup-gates.md",
+      "commit": "d43b904f8ce7149fb5b0860b2c37629d41ebfd13",
+      "sha256": "a861612d675b3d71e0257f243c32311bfa111528b40b8ee67395651ed444aa7a",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-signup-gates/verification.json",
+      "receiptSha256": "565b46f4627695e0b6e72a6becd7966364cbabfebc6c6b0872feef79798ea87c"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-upload-status.md",
+      "commit": "8c23deea7906ae920b38b1a18e667ef5fcf0b61c",
+      "sha256": "023b7cca7ea3498f47df41b1b1229f5dc8b777ac707c8b60eee96d56d985dc84",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-upload-status/verification.json",
+      "receiptSha256": "c483cf356653829cd813bf37f185f4cd64999c9d6d263ccdaa995cb6a1a3793c"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-web-policy.md",
+      "commit": "7784376ad48a7d577685c3c618eeaa225a6c3db4",
+      "sha256": "a65ca581d49cc19e40d54cafcf665380f7cac65d1a053c5a1fd1eca2605eb3f4",
+      "receipt": "docs/reports/platform-sweep-2026-10/android/evidence/round2-web-policy/verification.json",
+      "receiptSha256": "fd8da02b72e9ce2b64eb4bd0c595afad655a0e2f17cd3f869cc21f6d898f6fa5"
+    }
+  ],
+  "current": {
+    "node": {
+      "files": 130,
+      "tests": 1007,
+      "pass": 1003,
+      "fail": 0,
+      "skipped": 4,
+      "skippedReason": "macOS/Xcode-only iOS native proofs"
+    },
+    "correctedTests": {
+      "initialFailures": [
+        {
+          "location": "src\\main\\contracts\\accessibility.test.mjs:159:1",
+          "name": "✖ a delete confirmation takes focus and says what it confirms; its visible text is unchanged"
+        },
+        {
+          "location": "src\\main\\contracts\\accessibility.test.mjs:197:1",
+          "name": "✖ the Feed's phone comments sheet is a dialog only while it is open"
+        },
+        {
+          "location": "src\\main\\contracts\\editOutcome.test.mjs:196:1",
+          "name": "✖ Reader: a held work or edit says it is in review; only visible ones say Changes saved or Work published"
+        },
+        {
+          "location": "src\\main\\contracts\\editOutcome.test.mjs:215:1",
+          "name": "✖ Showcase: a held work or edit is announced as in review, never as saved"
+        },
+        {
+          "location": "src\\main\\contracts\\editOutcome.test.mjs:223:1",
+          "name": "✖ Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change"
+        },
+        {
+          "location": "src\\main\\contracts\\mainAttachmentActions.test.mjs:189:1",
+          "name": "✖ explicit cancellation remains available after release rollback"
+        },
+        {
+          "location": "src\\main\\contracts\\mainBatch5MediaSections.test.mjs:21:1",
+          "name": "✖ authoritative library shelf wins over generation and admission remains unchanged"
+        },
+        {
+          "location": "src\\main\\contracts\\mainBatch5MediaSections.test.mjs:63:1",
+          "name": "✖ catalog sections are exclusive and alphabetic without inventing new admission"
+        },
+        {
+          "location": "src\\main\\contracts\\mainPostDelete.test.mjs:100:1",
+          "name": "✖ the confirmation removes only after the server, and cannot be dismissed halfway"
+        },
+        {
+          "location": "src\\main\\contracts\\reducedMotion.test.mjs:100:1",
+          "name": "✖ the JavaScript that moves sheets and pages asks first"
+        },
+        {
+          "location": "src\\main\\contracts\\savedSubmissionsLive.test.mjs:38:1",
+          "name": "✖ the decisions after it still use the live row"
+        },
+        {
+          "location": "src\\main\\contracts\\sendCopies.test.mjs:282:1",
+          "name": "✖ a new submission is marked as it is posted, a retry of it keeps the mark, and a released stop clears it"
+        },
+        {
+          "location": "src\\main\\contracts\\storeControls.test.mjs:53:1",
+          "name": "✖ content can be reported, not only the person who posted it"
+        },
+        {
+          "location": "src\\main\\contracts\\storeControls.test.mjs:61:1",
+          "name": "✖ the report vocabulary keeps a child-safety reason, and it escalates"
+        },
+        {
+          "location": "src\\platform\\fullscreenBack.test.mjs:28:1",
+          "name": "✖ actual bridge consumes fullscreen before its conversation/layer and history"
+        },
+        {
+          "location": "src\\platform\\fullscreenBack.test.mjs:38:1",
+          "name": "✖ rapid Back stays consumed through asynchronous exit, including early element clearing"
+        },
+        {
+          "location": "src\\platform\\fullscreenBack.test.mjs:47:1",
+          "name": "✖ rejection is handled, reports failure, retains the layer and allows another exit attempt"
+        },
+        {
+          "location": "src\\platform\\fullscreenBack.test.mjs:56:1",
+          "name": "✖ synchronous failure or missing API does not navigate underneath fullscreen"
+        },
+        {
+          "location": "src\\platform\\fullscreenBack.test.mjs:64:1",
+          "name": "✖ ordinary layers, modal escape, history and root minimize retain their priorities"
+        },
+        {
+          "location": "src\\platform\\fullscreenBack.test.mjs:86:1",
+          "name": "✖ the screen a Verse was left to steps back past the Verse, after every layer"
+        },
+        {
+          "location": "src\\platform\\mediaAdmissionClient.test.mjs:105:1",
+          "name": "✖ Remove from this phone on an API without the cancel route drops the row locally, as C6's delete did"
+        },
+        {
+          "location": "src\\platform\\mediaAdmissionClient.test.mjs:139:1",
+          "name": "✖ Remove from this phone: cancelled, committed (never \"recalled\") and no answer"
+        },
+        {
+          "location": "src\\platform\\mediaAdmissionClient.test.mjs:166:1",
+          "name": "✖ typed server answers map to honest decisions"
+        },
+        {
+          "location": "src\\platform\\mediaAdmissionClient.test.mjs:239:1",
+          "name": "✖ Verse design images: pending states and an honest upload notice"
+        }
+      ],
+      "reproducedBaselineFailures": [
+        {
+          "location": "src\\main\\contracts\\accessibility.test.mjs:159:1",
+          "name": "✖ a delete confirmation takes focus and says what it confirms; its visible text is unchanged"
+        },
+        {
+          "location": "src\\main\\contracts\\accessibility.test.mjs:197:1",
+          "name": "✖ the Feed's phone comments sheet is a dialog only while it is open"
+        },
+        {
+          "location": "src\\main\\contracts\\editOutcome.test.mjs:196:1",
+          "name": "✖ Reader: a held work or edit says it is in review; only visible ones say Changes saved or Work published"
+        },
+        {
+          "location": "src\\main\\contracts\\editOutcome.test.mjs:215:1",
+          "name": "✖ Showcase: a held work or edit is announced as in review, never as saved"
+        },
+        {
+          "location": "src\\main\\contracts\\editOutcome.test.mjs:223:1",
+          "name": "✖ Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change"
+        },
+        {
+          "location": "src\\main\\contracts\\mainBatch5MediaSections.test.mjs:21:1",
+          "name": "✖ authoritative library shelf wins over generation and admission remains unchanged"
+        },
+        {
+          "location": "src\\main\\contracts\\mainBatch5MediaSections.test.mjs:63:1",
+          "name": "✖ catalog sections are exclusive and alphabetic without inventing new admission"
+        },
+        {
+          "location": "src\\main\\contracts\\mainPostDelete.test.mjs:100:1",
+          "name": "✖ the confirmation removes only after the server, and cannot be dismissed halfway"
+        },
+        {
+          "location": "src\\main\\contracts\\reducedMotion.test.mjs:100:1",
+          "name": "✖ the JavaScript that moves sheets and pages asks first"
+        },
+        {
+          "location": "src\\main\\contracts\\storeControls.test.mjs:53:1",
+          "name": "✖ content can be reported, not only the person who posted it"
+        },
+        {
+          "location": "src\\main\\contracts\\storeControls.test.mjs:61:1",
+          "name": "✖ the report vocabulary keeps a child-safety reason, and it escalates"
+        },
+        {
+          "location": "src\\platform\\mediaAdmissionClient.test.mjs:166:1",
+          "name": "✖ typed server answers map to honest decisions"
+        },
+        {
+          "location": "src\\platform\\mediaAdmissionClient.test.mjs:239:1",
+          "name": "✖ Verse design images: pending states and an honest upload notice"
+        }
+      ],
+      "focusedPass": 124,
+      "productChanged": false,
+      "retiredThisTurn": 0
+    },
+    "lint": {
+      "files": 11,
+      "errors": 0,
+      "warnings": 0
+    },
+    "ordinaryBuild": {
+      "permittedByCheckGo": true,
+      "isolationFiles": 17,
+      "contractsPass": 18,
+      "freezePass": 9813,
+      "transformedModules": 0,
+      "result": "legal_artifact_mismatch",
+      "mismatches": [
+        "rora-frontend/src/Auth.jsx",
+        "rora-frontend/src/blocks/features/settingsBlock.jsx",
+        "rora-frontend/src/main/utils/oauthErrorCopy.js",
+        "rora-frontend/src/pages/Login.jsx",
+        "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+      ],
+      "artifact": null
+    }
+  },
+  "phone": {
+    "evidence": "read-only observation/js-inspection, not touch or fresh authentication/signing proof",
+    "at": "2026-10-30T18:13:07.821Z",
+    "foreground": true,
+    "route": "/main/messages",
+    "journalAccountNamespaces": [
+      30
+    ],
+    "drafts": 5,
+    "actions": 0,
+    "mutations": 0,
+    "journalHash": "324e4d1d3315b157f006efafc5e7cd0dfa10f05f857464a910254de59bed7e89",
+    "apkSha256": "46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b",
+    "version": "1.0.0+2",
+    "install": false,
+    "input": false,
+    "forwardsRetained": false
+  },
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "socialLedgerSha256": "6f47f24c69d2f04e49e90ef297176ebf7c2f9240fed143393fbcabb821e91e7b",
+  "socialLedgerDelta": "none",
+  "skills": [
+    "rora-android-phone"
+  ],
+  "limitations": [
+    "904/014 client delta follows consumable Round 2 server-source",
+    "six bindings require server refresh before ordinary build/install",
+    "server client-contract and iMac client-parity pending",
+    "A16/iPhone/current artifact/live verification pending",
+    "O-15 provider and Round 3 store records remain owner prerequisites"
+  ],
+  "evidenceHashes": {
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-client-candidate/baseline-tests.txt": "70c44e4c9f86f39ced0e3ba42fda3f004aebc91daa00abe4e1482dd0f756f148",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-client-candidate/build.txt": "88984a29f3618cbedfa194aa871c9feed25ecbe511a9f9cee99c487fc641c3e8",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-client-candidate/lint.json": "5466683864a58ca7808adc1d3af49b1dc7d5716603fd35893fb6ef049f45086d",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-client-candidate/node-test-files.json": "d5d3c16d7d774650f45d94c25e63de1755b6b13e1c0dd25a48ac70de660f49e5",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-client-candidate/node-tests-final.txt": "4d20713123784de2c54548d5065861c6ce9d5d6c4de1f004f234262e00c7ac67",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-client-candidate/node-tests.txt": "7d67c5b638ace8691ad87c7738550d248975073d0ac219f1b621411bdde3fefe",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-client-candidate/repaired-tests.txt": "9e998123036a070d3b90c4f6928be0f972ecc0f1f9f3fec68da5f8eee5045d15",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-client-candidate/verify.mjs": "10fb80fb23dd0621a28b422c3c4f6c41645c892be6e4d579fb4daf09f4b23fa5",
+    "docs/reports/platform-sweep-2026-10/android/round2-client-candidate.md": "8402a51b225a73772d640b00c42fe8291ab7e99b25402346c0c2f51bfa13a576",
+    "docs/reports/platform-sweep-2026-10/android/context.md": "3753c7e8f67c44b35961eb575ff7899ae4b59e311665d1122a2c1184bbb692c5",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "8e2d900adccc179976dc804f22ff565a5d0346182384ddabfe154e2fa28e1158",
+    "docs/reports/platform-sweep-2026-10/android/report.md": "043cb6ac90aa3b54cd67c223ef23a2ac1fa3c3411d82b5fd3f86c880a15638c7"
+  }
+}

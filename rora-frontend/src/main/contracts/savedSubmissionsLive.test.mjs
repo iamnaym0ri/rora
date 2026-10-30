@@ -36,7 +36,10 @@ test("one that is gone or has moved on since the render is left alone", () => {
 });
 
 test("the decisions after it still use the live row", () => {
-  assert.match(effect, /if \(row\.state === "confirmed" && !row\.removal\)/);
+  // Confirmed rows now enter receipt-first recovery, without requiring files.
+  assert.match(effect, /const needsFiles = entry\.files\.length > 0 && row\.state !== 'confirmed';/);
+  const delivery = section.slice(section.indexOf('const deliverQueuedMessage ='));
+  assert.match(delivery, /job\.actions\.get\?\.\(\)\?\.state === 'confirmed'\s*\? await job\.actions\.check\(\)/);
   assert.match(effect, /if \(row\.removal \|\| row\.state === "remove_pending"\)/);
   assert.match(effect, /if \(row\.state === "failed"\)/);
 });

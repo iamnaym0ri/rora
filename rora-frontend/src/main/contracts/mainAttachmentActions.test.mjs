@@ -22,7 +22,7 @@ function setup({ released = true, handler, flush = async () => true } = {}) {
       const row = store.get(account, `action:${scope}`);
       assert(row?.id === operation && row.attempts > 0, 'journal must precede every network stage');
       if (handler) { const r = await handler({ method: 'POST', url, body, config, events, stages, store, boundary }); if (r !== undefined) return r; }
-      if (url.endsWith('/cancel')) return { data: { state: 'cancelled' } };
+      if (url.endsWith('/cancel')) return { status: 200, data: { state: 'cancelled', operationId: operation } };
       if (url.endsWith('/status')) return { data: stages.get(url.slice(0, -7)) || { state: 'absent' } };
       if (url === MAIN_STAGED_ENDPOINT) return { data: { message: { id: 'one-held-message' } } };
       assert(body instanceof FormData); assert.deepEqual([...body.keys()], ['source', 'attachment']);

@@ -1,0 +1,1122 @@
+✔ the message actions trigger is hidden from sight, never from the accessibility tree (2.7405ms)
+✔ focus from a key or assistive technology reveals the trigger; focus after a tap does not (1.715ms)
+✔ a message row carries no aria-selected and reads its message before its actions (0.3055ms)
+✔ an overlay gives focus back to what had it, while that is still there (0.6306ms)
+✔ when it has gone, focus falls back to the menu's trigger or the nearest surviving control (0.5694ms)
+✔ focus never goes back into a region another overlay has made inert, and nothing is invented (0.2986ms)
+✔ the message menu keeps focus on its own items and leaves a text field alone (0.4888ms)
+✔ the message menu is on the back stack and hands focus back before an item runs (0.2538ms)
+✖ a delete confirmation takes focus and says what it confirms; its visible text is unchanged (20.7544ms)
+✔ a tap on a control inside a clickable row belongs to that control, never to the row (2.043ms)
+✔ a Verse chat row is not a button; its avatar opens the profile (1.8641ms)
+✖ the Feed's phone comments sheet is a dialog only while it is open (8.2281ms)
+✔ a held edit is in review, never reported as saved or published (3.4975ms)
+✔ a held new post is in review in its own words, not called an edit (0.7028ms)
+✔ a 200 without review is visible; only the contract's status is held (2.6431ms)
+✔ a refusal by the rules keeps the draft and says what to do (0.7471ms)
+✔ a 422 for another reason is an ordinary failure, not a refusal by the rules (0.2867ms)
+✔ a re-save sends back exactly the stored caption (0.3049ms)
+✔ Reader words a refusal in its own copy table, never as a raw server line (1.7249ms)
+✔ phone composer: a held post or edit stays in place with its notice, and leaves only on Done or close (0.6134ms)
+✔ phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes (0.5594ms)
+✔ desktop composer: a held post or edit stays open with its notice; a refusal does not close (1.062ms)
+✔ Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change (0.5506ms)
+✔ Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change (1.0085ms)
+✔ Atlas and Discovery Loop: a held post or edit is never announced as saved or posted (0.9718ms)
+✔ Atlas and Discovery Loop: a pin or feature re-save sends the stored caption, and says when it is held (0.5162ms)
+✖ Reader: a held work or edit says it is in review; only visible ones say Changes saved or Work published (2.7847ms)
+✔ Showcase: the runtime hands the composer the answer's review, not just the work (0.6008ms)
+✖ Showcase: a held work or edit is announced as in review, never as saved (1.6168ms)
+✖ Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change (0.5585ms)
+✔ the in-app rule holds: these surfaces raise no toasts of their own (0.8377ms)
+✔ closed release gate preserves current transport and makes no journal or network change (4.2706ms)
+✔ server capacity refusal at staging stops commit without legacy fallback or lost journal (65.4915ms)
+✔ three sequential stages commit one message with the original name, order, payload and ID (8.7582ms)
+✔ five mixed attachments retain their order and ID after a definite first refusal (6.6067ms)
+✔ all current size/count/type/name checks precede file hashing (1.2669ms)
+✔ hashes an immutable local File once, canonicalizes jpg and supports numeric Main IDs (4.0164ms)
+✔ durable checkpoint failure prevents uploads and preserves the original snapshot (2.6732ms)
+✔ lost upload response recovers stored status without the file bytes or another upload (2.8011ms)
+✔ lost commit resolves through operation receipt before expired stages, absent files or rollback gate (2.519ms)
+✔ absent/reserved stages require the exact original bytes and filename, never a new operation (7.329ms)
+✔ published stage and committed-race response reconcile; a missing receipt remains unknown (5.5016ms)
+✔ 404/503 on dedicated commit never falls back; later refusal cannot erase an uncertain send (6.2498ms)
+✔ account reset during a status read stops the upload and cannot recreate the former journal (1.7891ms)
+✔ local stop during upload keeps uncertain operation and prevents commit even after late success (2.1843ms)
+✔ invalid stage response, wrong source or expiry cannot authorize a commit (2.2596ms)
+✔ explicit cancellation remains available after release rollback (2.0028ms)
+✔ Main adapter refuses legacy, Look Into and native-comment operation rows (0.5283ms)
+✔ existing composer form preserves ordered attachments/reply/GIF and rejects duplicate or unexpected fields (0.9643ms)
+✔ rollback with no operation receipt keeps saved identity and stops rather than retrying a closed release (2.6986ms)
+✔ saved slot gaps preserve array order and do not choose files by slot number (2.2998ms)
+✔ an unrelated pending snapshot cannot be overwritten or trigger another file read (1.6302ms)
+✔ pinch keeps the image point under the moving midpoint, away from page origin (1.6199ms)
+✖ authoritative library shelf wins over generation and admission remains unchanged (2.8729ms)
+✔ owner and dormant controls fail closed and persona error codes stay friendly (1.2948ms)
+✔ private-author send refusal is explicit (0.3663ms)
+✔ attachment reorder preserves the exact file objects and fails closed for missing IDs (0.4181ms)
+✖ catalog sections are exclusive and alphabetic without inventing new admission (0.555ms)
+✔ only the author of a Main post is offered Delete (2.1979ms)
+✔ a Verse post or recipe work is never a Main post (0.3373ms)
+✔ a 200 removes it, by the Main route (2.0437ms)
+✔ a 404 after a lost answer is gone, not a failure (0.5352ms)
+✔ anything else keeps the post, with words to act on (1.6197ms)
+✔ no id, no request (0.5235ms)
+✖ the confirmation removes only after the server, and cannot be dismissed halfway (3.232ms)
+✔ the composer offers Delete for the post it just created, and only that (0.6709ms)
+✔ publishing shows the post went out instead of closing at once; the app has no toast (0.554ms)
+✔ while the confirmation is open, the composer leaves Escape and closing to it (0.837ms)
+✔ a modal under another one leaves Tab and Escape to the top one (0.3443ms)
+✔ the reduced-motion block is at the end of main.css, after everything it overrides (1.9811ms)
+✔ every Main sheet fades in, settles at once and fades out (0.5919ms)
+✔ the rising, sliding and zooming entrances are covered (0.5052ms)
+✔ the phone comment sheet and inbox panel, which are not MobileBottomSheets, do not slide either (0.6458ms)
+✔ larger text: the labels that clipped wrap or fit, and nothing in the block truncates (0.7565ms)
+✔ no new rule can apply to the default presentation (1.6415ms)
+✖ the JavaScript that moves sheets and pages asks first (1.9845ms)
+✔ each saved submission is read from the journal as it is now (1.9229ms)
+✔ one that is gone or has moved on since the render is left alone (0.3147ms)
+✔ the decisions after it still use the live row (0.202ms)
+✔ a lost answer: the reread's copy is not shown beside the pending row, which keeps its place and state (6.445ms)
+✔ a late answer: one row while it is held, after the check settles it, and after the answer lands (0.4382ms)
+✔ since loads and the stream add the copy after the pending row: still one row, in the pending row's place (0.3499ms)
+✔ twins (two operations, both answered) stay two at every step (1.6057ms)
+✔ twins with the first answer lost: the queued twin stands for nothing, and never hides the first (1.6053ms)
+✔ an attachment message: one row, and the row shown keeps its own attachment until the send settles (0.6935ms)
+✔ only a message of ours with the same words and reply, newer than the posting, stands in (0.6642ms)
+✔ nothing is dropped: a send refused outright stands for nothing, and one settled as another message shows both (0.8836ms)
+✔ a row stands in for one copy at most, oldest first; without a posting the list is as it is (0.4422ms)
+✔ what a send is posted after: the newest server row of its conversation, in the server's order (0.6476ms)
+✔ twins on their way at once (a text goes on while the first waits out a retry): a copy settled to its own send is never taken by the other (0.5352ms)
+✔ the conversation renders without send copies; its count and newest row are what it shows (1.7343ms)
+✔ a new submission is marked as it is posted, a retry of it keeps the mark, and a released stop clears it (0.8745ms)
+✔ settleSentMessage records the copy it settled, so no other send stands for it (0.1817ms)
+✔ settleSentMessage and the full reread are the state changes these cases replay (0.4387ms)
+✔ every subject type the client can report is one the API accepts (2.3349ms)
+✔ the reporter's Verse subaccount survives validation (0.4942ms)
+✖ content can be reported, not only the person who posted it (1.8158ms)
+✖ the report vocabulary keeps a child-safety reason, and it escalates (1.1432ms)
+✔ the two pages both stores require are public routes (1.8729ms)
+✔ the gates let someone reach those pages mid-deletion or mid-policy-change (0.8048ms)
+✔ the deletion page offers a route that does not send you back to the app (3.7433ms)
+✔ the child safety page prohibits CSAE by name and points at an in-app report (4.5053ms)
+✔ actual bridge consumes fullscreen before its conversation/layer and history (9.2779ms)
+✔ rapid Back stays consumed through asynchronous exit, including early element clearing (3.8555ms)
+✔ rejection is handled, reports failure, retains the layer and allows another exit attempt (3.3157ms)
+✔ synchronous failure or missing API does not navigate underneath fullscreen (3.374ms)
+✔ ordinary layers, modal escape, history and root minimize retain their priorities (5.0607ms)
+✔ on-screen/browser fullscreen exit leaves a later Back available and remount state is independent (1.5893ms)
+✔ the screen a Verse was left to steps back past the Verse, after every layer (7.325ms)
+✔ prepare saves durably before any request; the first send makes no status check (9.6537ms)
+✔ two submissions of one conversation are independent; a text is never "operation_pending" behind a media send (2.2107ms)
+✔ the C5 one-slot row of a conversation is listed for recovery (2.689ms)
+✔ a typed refusal after the receipt check is final on a later attempt; without it a later 400 stays unknown (4.1038ms)
+✔ a prepared submission refused on its first POST is released (C6 integration); a refused check after a lost answer never is (6.9497ms)
+✔ Remove from this phone on an API without the cancel route drops the row locally, as C6's delete did (2.6051ms)
+✔ a status check that finds the operation cancelled releases it and hands back its words (1.1529ms)
+✔ Remove from this phone: cancelled, committed (never "recalled") and no answer (2.4699ms)
+✖ typed server answers map to honest decisions (1.9314ms)
+✔ per-conversation queues: a failing media send waits off the queue; texts here and elsewhere go on (15.84ms)
+✔ a waiting send can be woken early (a load showed it committed) (15.2058ms)
+✔ sender labels come from the server fields; a short check reads as ordinary sending (0.6277ms)
+✔ the build declares the media-admission capability without breaking recipe declarations (0.4822ms)
+✖ Verse design images: pending states and an honest upload notice (2.8148ms)
+ℹ tests 123
+ℹ suites 0
+ℹ pass 110
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 751.0771
+
+✖ failing tests:
+
+test at src\main\contracts\accessibility.test.mjs:159:1
+✖ a delete confirmation takes focus and says what it confirms; its visible text is unchanged (20.7544ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /<button ref={focusConfirmation} type="button" className="is-danger" aria-label="Confirm: Delete comment"[^\n]*?>Confirm delete<\/button>/. Input:
+
+  "import PostOpenView, { postOpenState } from '../feed/PostOpenView.jsx';\n" +
+    "import JoinedFeedPost from '../feed/JoinedFeedPost.jsx';\n" +
+    "import { getPacketAction, normalizeMediaItem, normalizeVerseKey } from '../feed/packetMedia.js';\n" +
+    "import JoinedPostChrome from '../feed/JoinedPostChrome.jsx';\n" +
+    "import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';\n" +
+    "import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';\n" +
+    'import useServiceReadRecovery from "../../platform/useServiceReadRecovery.js";\n' +
+    "import RecoveryActions from '../../platform/RecoveryActions.jsx';\n" +
+    "import { recoveryOwner } from '../../platform/browserRecovery.js';\n" +
+    "import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';\n" +
+    'import { createPacketActionVersions, preserveNewerPacketActions, reconcilePacketAction } from "../feed/packetReconciliation.js";\n' +
+    'import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";\n' +
+    'import { createPortal } from "react-dom";\n' +
+    'import {\n' +
+    '  Bookmark,\n' +
+    '  ChevronLeft,\n' +
+    '  ChevronRight,\n' +
+    '  ExternalLink,\n' +
+    '  Flag,\n' +
+    '  Heart,\n' +
+    '  Loader2,\n' +
+    '  MessageCircle,\n' +
+    '  Send,\n' +
+    '  Settings,\n' +
+    '  Settings2,\n' +
+    '  Share2,\n' +
+    '  UsersRound,\n' +
+    '  X,\n' +
+    '} from "lucide-react";\n' +
+    'import toast from "react-hot-toast";\n' +
+    'import { confirmRora, failRora } from "../../platform/confirmRora.js";\n' +
+    'import MainCommentsSheet from "../feed/MainCommentsSheet.jsx";\n' +
+    'import { readFriendsReturn, rememberFriendsReturn, forgetFriendsReturn } from "../feed/friendsReturn.js";\n' +
+    'import { createFriendsScrollRestore } from "../feed/friendsScrollRestore.js";\n' +
+    'import { useLocation, useNavigate } from "react-router";\n' +
+    'import axios from "../../axios.jsx";\n' +
+    'import LoadingState from "../../components/LoadingState.jsx";\n' +
+    'import MentionRichText from "../components/MentionRichText.jsx";\n' +
+    'import { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";\n' +
+    'import MainSurfaceModal from "../components/MainSurfaceModal.jsx";\n' +
+    'import PostMoreMenu from "../components/PostMoreMenu.jsx";\n' +
+    'import ShareSheetModal from "../components/ShareSheetModal.jsx";\n' +
+    'import { buildSavePayload } from "../contracts/contentPacket.js";\n' +
+    'import { RENDERER_COMPONENTS } from "../contracts/rendererRegistry.js";\n' +
+    'import {\n' +
+    '  buildJoinedVerseBundles,\n' +
+    '  getPacketFeedPresentation,\n' +
+    '  getPacketVerseIdentity,\n' +
+    '} from "../feed/joinedVerseBundles.js";\n' +
+    'import useBodyScrollLock from "../mobile/useBodyScrollLock.js";\n' +
+    'import { MobileBottomSheet, MobileOverlayLayer } from "../mobile/MobileOverlayPrimitives.jsx";\n' +
+    'import useMobileViewport from "../mobile/useMobileViewport.js";\n' +
+    'import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";\n' +
+    'import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";\n' +
+    'import { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";\n' +
+    'import { getSafeNavigationTarget, toClientPath } from "../utils/safeNavigation.js";\n' +
+    'import { useMain } from "../useMain.js";\n' +
+    'import { emitVerseEnter } from "../verses/verseEvents.js";\n' +
+    'import {\n' +
+    '  buildDeepLinkOrigin,\n' +
+    '  deepLinkDestinationState,\n' +
+    '  DEEP_LINK_RESTORE_STATE_KEY,\n' +
+    '  rememberDeepLinkOrigin,\n' +
+    '} from "../utils/deepLinkReturn.js";\n' +
+    '\n' +
+    'const FEED_LIMIT = 30;\n' +
+    'const packetActionFlights = new Set();\n' +
+    'nativeSessionBoundary.onReset(() => packetActionFlights.clear());\n' +
+    'const TRAPDOOR_CLOSE_MS = 340;\n' +
+    'const FEED_AUTO_LOAD_END_THRESHOLD = 280;\n' +
+    'const APPEALABLE_MODERATION_STATES = new Set(["soft_hidden", "quarantined", "removed"]);\n' +
+    '\n' +
+    '\n' +
+    'function logFriendsCornerDebug(method, ...args) {\n' +
+    '  if (!import.meta.env.DEV) return;\n' +
+    '  console[method](...args);\n' +
+    '}\n' +
+    '\n' +
+    'function dedupePackets(rows = []) {\n' +
+    '  const seen = new Set();\n' +
+    '  const result = [];\n' +
+    '  for (const row of rows) {\n' +
+    '    const key = String(row?.packetId || "");\n' +
+    '    if (!key || seen.has(key)) continue;\n' +
+    '    seen.add(key);\n' +
+    '    result.push(row);\n' +
+    '  }\n' +
+    '  return result;\n' +
+    '}\n' +
+    '\n' +
+    'function feedAnchorId(kind, value) {\n' +
+    '  const key = String(value || "").trim().replace(/[^a-zA-Z0-9_-]+/g, "-");\n' +
+    '  return key ? `main-feed-${kind}-${key}` : "";\n' +
+    '}\n' +
+    '\n' +
+    'function dedupeFriendVerses(rows = []) {\n' +
+    '  const seen = new Set();\n' +
+    '  const result = [];\n' +
+    '  for (const row of rows) {\n' +
+    '    const key = String(row?.verseId || row?.versePostId || "");\n' +
+    '    if (!key || seen.has(key)) continue;\n' +
+    '    seen.add(key);\n' +
+    '    result.push(row);\n' +
+    '  }\n' +
+    '  return result;\n' +
+    '}\n' +
+    '\n' +
+    'function dedupeUsersById(rows = []) {\n' +
+    '  const seen = new Set();\n' +
+    '  const result = [];\n' +
+    '  for (const row of rows) {\n' +
+    '    const id = Number(row?.userId);\n' +
+    '    if (!Number.isFinite(id) || id <= 0 || seen.has(id)) continue;\n' +
+    '    seen.add(id);\n' +
+    '    result.push(row);\n' +
+    '  }\n' +
+    '  return result;\n' +
+    '}\n' +
+    '\n' +
+    'function patchPacketLiked(packet, liked, likeCount) {\n' +
+    '  const actions = Array.isArray(packet?.payload?.actions) ? packet.payload.actions : [];\n' +
+    '  return {\n' +
+    '    ...packet,\n' +
+    '    payload: {\n' +
+    '      ...(packet.payload || {}),\n' +
+    '      stats: { ...(packet.payload?.stats || {}), likeCount },\n' +
+    '      actions: actions.map((action) => (\n' +
+    '        action.key === "like" ? { ...action, active: !!liked } : action\n' +
+    '      )),\n' +
+    '    },\n' +
+    '  };\n' +
+    '}\n' +
+    '\n' +
+    'function patchPacketSaved(packet, saved) {\n' +
+    '  const actions = Array.isArray(packet?.payload?.actions) ? packet.payload.actions : [];\n' +
+    '  return {\n' +
+    '    ...packet,\n' +
+    '    meta: { ...(packet.meta || {}), isSaved: !!saved },\n' +
+    '    payload: {\n' +
+    '      ...(packet.payload || {}),\n' +
+    '      actions: actions.map((action) => (\n' +
+    '        action.key === "save"\n' +
+    '          ? { ...action, active: !!saved, label: saved ? "Unsave" : "Save" }\n' +
+    '          : action\n' +
+    '      )),\n' +
+    '    },\n' +
+    '  };\n' +
+    '}\n' +
+    '\n' +
+    'function resolvePacketVerseKey(packet) {\n' +
+    '  return normalizeVerseKey(packet?.nav?.verseKey || packet?.verse?.verseKey || packet?.verseKey || packet?.verse_type);\n' +
+    '}\n' +
+    '\n' +
+    'function resolveAppealMeta(packet, viewerUserId) {\n' +
+    '  const moderation = packet?.moderation;\n' +
+    '  const moderationState = String(moderation?.moderationState || "").toLowerCase();\n' +
+    '  const ownerUserId = Number(packet?.meta?.authorUserId ?? packet?.content?.authorUserId ?? 0);\n' +
+    '  const viewerId = Number(viewerUserId || 0);\n' +
+    '\n' +
+    '  if (!APPEALABLE_MODERATION_STATES.has(moderationState)) return null;\n' +
+    '  if (!viewerId || !ownerUserId || viewerId !== ownerUserId) return null;\n' +
+    '\n' +
+    '  const target = moderation?.reportTarget && typeof moderation.reportTarget === "object" ? moderation.reportTarget : {};\n' +
+    '  const subjectType = String(target.subject_type || packet?.content?.contentType || "").trim();\n' +
+    '  const subjectId = String(target.subject_id || packet?.content?.contentId || "").trim();\n' +
+    '  if (!subjectType || !subjectId) return null;\n' +
+    '\n' +
+    '  return {\n' +
+    '    key: `${subjectType}:${subjectId}`,\n' +
+    '    subjectType,\n' +
+    '    subjectId,\n' +
+    '    moderationState,\n' +
+    '    reasonCodes: moderation?.removalReasonCode ? [moderation.removalReasonCode] : [],\n' +
+    '    subaccountId: null,\n' +
+    '  };\n' +
+    '}\n' +
+    '\n' +
+    'function PacketModerationNotice({ appealMeta, onAppeal }) {\n' +
+    '  const stateLabel = String(appealMeta?.moderationState || "").replace(/_/g, " ");\n' +
+    '  return (\n' +
+    '    <div className="main-feed-moderation-notice">\n' +
+    '      <div>\n' +
+    '        <strong>Moderated content</strong>\n' +
+    '        <p>This post is currently {stateLabel}. You can submit one appeal for review.</p>\n' +
+    '      </div>\n' +
+    '      <button type="button" onClick={onAppeal}>Appeal this decision</button>\n' +
+    '    </div>\n' +
+    '  );\n' +
+    '}\n' +
+    '\n' +
+    'function normalizeFriendRow(row = {}) {\n' +
+    '  const userId = Number(row?.userId ?? row?.friend_id ?? row?.friendId ?? row?.id ?? 0);\n' +
+    '  if (!Number.isFinite(userId) || userId <= 0) return null;\n' +
+    '\n' +
+    '  const username = String(row?.username || row?.handle || "").replace(/^@/, "").trim();\n' +
+    '  const displayName = String(\n' +
+    '    row?.displayName\n' +
+    '    || row?.name\n' +
+    '    || row?.display_name\n' +
+    '    || username\n' +
+    '    || `User ${userId}`\n' +
+    '  ).trim();\n' +
+    '\n' +
+    '  return {\n' +
+    '    userId,\n' +
+    '    username,\n' +
+    '    displayName,\n' +
+    '    profilePicture: String(row?.profilePicture || row?.pfp || row?.avatar || ""),\n' +
+    '    presenceStatus: String(row?.presenceStatus || row?.status || "offline").toLowerCase(),\n' +
+    '    unseenCount: Number(row?.unseenCount || 0) || 0,\n' +
+    '    latestActivity: row?.latestActivity || null,\n' +
+    '    recentVerses: Array.isArray(row?.recentVerses) ? dedupeFriendVerses(row.recentVerses).slice(0, 2) : [],\n' +
+    '    hasVersePosts: row?.hasVersePosts === true,\n' +
+    '  };\n' +
+    '}\n' +
+    '\n' +
+    'function buildShareTargetsFromFriendsCorner(rows = []) {\n' +
+    '  return dedupeUsersById(\n' +
+    '    (rows || []).map((row) => {\n' +
+    '      const normalized = normalizeFriendRow(row);\n' +
+    '      if (!normalized) return null;\n' +
+    '      return {\n' +
+    '        userId: normalized.userId,\n' +
+    '        username: normalized.username,\n' +
+    '        displayName: normalized.displayName,\n' +
+    '        profilePicture: normalized.profilePicture,\n' +
+    '      };\n' +
+    '    }).filter(Boolean)\n' +
+    '  );\n' +
+    '}\n' +
+    '\n' +
+    'function FeedShareModal({\n' +
+    '  open,\n' +
+    '  packet,\n' +
+    '  friends,\n' +
+    '  loading,\n' +
+    '  error,\n' +
+    '  sharingFriendId,\n' +
+    '  onClose,\n' +
+    '  onShare,\n' +
+    '}) {\n' +
+    '  if (!open || !packet) return null;\n' +
+    '\n' +
+    '  return (\n' +
+    '    <div className="main-feed-share-overlay" role="dialog" aria-modal="true" onMouseDown={onClose}>\n' +
+    '      <div className="main-feed-share-card" onMouseDown={(event) => event.stopPropagation()}>\n' +
+    '        <header className="main-feed-share-head">\n' +
+    '          <div>\n' +
+    '            <h3>Share To Friend</h3>\n' +
+    '            <p>Select a friend to deliver this post in Rora Main.</p>\n' +
+    '          </div>\n' +
+    '          <button type="button" className="main-feed-share-close" onClick={onClose} aria-label="Close share modal">\n' +
+    '            x\n' +
+    '          </button>\n' +
+    '        </header>\n' +
+    '\n' +
+    '        {loading ? (\n' +
+    '          <div className="main-empty-state">\n' +
+    '            <LoadingState />\n' +
+    '          </div>\n' +
+    '        ) : error ? (\n' +
+    '          <div className="main-empty-state is-error">\n' +
+    '            <p>{error}</p>\n' +
+    '          </div>\n' +
+    '        ) : friends.length === 0 ? (\n' +
+    '          <div className="main-empty-state">\n' +
+    '            <p>No friends available to share with.</p>\n' +
+    '          </div>\n' +
+    '        ) : (\n' +
+    '          <div className="main-feed-share-list">\n' +
+    '            {friends.map((friend) => (\n' +
+    '              <button\n' +
+    '                key={`share-friend-${friend.userId}`}\n' +
+    '                type="button"\n' +
+    '                className="main-feed-share-row"\n' +
+    '                onClick={() => onShare(friend.userId)}\n' +
+    '                disabled={sharingFriendId === friend.userId}\n' +
+    '              >\n' +
+    '                <span className="main-feed-share-row-left">\n' +
+    '                  {friend.profilePicture ? (\n' +
+    '                    <img s'... 64690 more characters
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/main/contracts/accessibility.test.mjs:168:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import PostOpenView, { postOpenState } from \'../feed/PostOpenView.jsx\';\nimport JoinedFeedPost from \'../feed/JoinedFeedPost.jsx\';\nimport { getPacketAction, normalizeMediaItem, normalizeVerseKey } from \'../feed/packetMedia.js\';\nimport JoinedPostChrome from \'../feed/JoinedPostChrome.jsx\';\nimport NativeVerseTitle from \'../feed/NativeVerseTitle.jsx\';\nimport CommentTime, { EditedMark } from \'../../components/discussion/CommentTime.jsx\';\nimport useServiceReadRecovery from "../../platform/useServiceReadRecovery.js";\nimport RecoveryActions from \'../../platform/RecoveryActions.jsx\';\nimport { recoveryOwner } from \'../../platform/browserRecovery.js\';\nimport { nativeSessionBoundary } from \'../../platform/sessionBoundary.js\';\nimport { createPacketActionVersions, preserveNewerPacketActions, reconcilePacketAction } from "../feed/packetReconciliation.js";\nimport { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";\nimport { createPortal } from "react-dom";\nimport {\n  Bookmark,\n  ChevronLeft,\n  ChevronRight,\n  ExternalLink,\n  Flag,\n  Heart,\n  Loader2,\n  MessageCircle,\n  Send,\n  Settings,\n  Settings2,\n  Share2,\n  UsersRound,\n  X,\n} from "lucide-react";\nimport toast from "react-hot-toast";\nimport { confirmRora, failRora } from "../../platform/confirmRora.js";\nimport MainCommentsSheet from "../feed/MainCommentsSheet.jsx";\nimport { readFriendsReturn, rememberFriendsReturn, forgetFriendsReturn } from "../feed/friendsReturn.js";\nimport { createFriendsScrollRestore } from "../feed/friendsScrollRestore.js";\nimport { useLocation, useNavigate } from "react-router";\nimport axios from "../../axios.jsx";\nimport LoadingState from "../../components/LoadingState.jsx";\nimport MentionRichText from "../components/MentionRichText.jsx";\nimport { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";\nimport MainSurfaceModal from "../components/MainSurfaceModal.jsx";\nimport PostMoreMenu from "../components/PostMoreMenu.jsx";\nimport ShareSheetModal from "../components/ShareSheetModal.jsx";\nimport { buildSavePayload } from "../contracts/contentPacket.js";\nimport { RENDERER_COMPONENTS } from "../contracts/rendererRegistry.js";\nimport {\n  buildJoinedVerseBundles,\n  getPacketFeedPresentation,\n  getPacketVerseIdentity,\n} from "../feed/joinedVerseBundles.js";\nimport useBodyScrollLock from "../mobile/useBodyScrollLock.js";\nimport { MobileBottomSheet, MobileOverlayLayer } from "../mobile/MobileOverlayPrimitives.jsx";\nimport useMobileViewport from "../mobile/useMobileViewport.js";\nimport SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";\nimport { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";\nimport { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";\nimport { getSafeNavigationTarget, toClientPath } from "../utils/safeNavigation.js";\nimport { useMain } from "../useMain.js";\nimport { emitVerseEnter } from "../verses/verseEvents.js";\nimport {\n  buildDeepLinkOrigin,\n  deepLinkDestinationState,\n  DEEP_LINK_RESTORE_STATE_KEY,\n  rememberDeepLinkOrigin,\n} from "../utils/deepLinkReturn.js";\n\nconst FEED_LIMIT = 30;\nconst packetActionFlights = new Set();\nnativeSessionBoundary.onReset(() => packetActionFlights.clear());\nconst TRAPDOOR_CLOSE_MS = 340;\nconst FEED_AUTO_LOAD_END_THRESHOLD = 280;\nconst APPEALABLE_MODERATION_STATES = new Set(["soft_hidden", "quarantined", "removed"]);\n\n\nfunction logFriendsCornerDebug(method, ...args) {\n  if (!import.meta.env.DEV) return;\n  console[method](...args);\n}\n\nfunction dedupePackets(rows = []) {\n  const seen = new Set();\n  const result = [];\n  for (const row of rows) {\n    const key = String(row?.packetId || "");\n    if (!key || seen.has(key)) continue;\n    seen.add(key);\n    result.push(row);\n  }\n  return result;\n}\n\nfunction feedAnchorId(kind, value) {\n  const key = String(value || "").trim().replace(/[^a-zA-Z0-9_-]+/g, "-");\n  return key ? `main-feed-${kind}-${key}` : "";\n}\n\nfunction dedupeFriendVerses(rows = []) {\n  const seen = new Set();\n  const result = [];\n  for (const row of rows) {\n    const key = String(row?.verseId || row?.versePostId || "");\n    if (!key || seen.has(key)) continue;\n    seen.add(key);\n    result.push(row);\n  }\n  return result;\n}\n\nfunction dedupeUsersById(rows = []) {\n  const seen = new Set();\n  const result = [];\n  for (const row of rows) {\n    const id = Number(row?.userId);\n    if (!Number.isFinite(id) || id <= 0 || seen.has(id)) continue;\n    seen.add(id);\n    result.push(row);\n  }\n  return result;\n}\n\nfunction patchPacketLiked(packet, liked, likeCount) {\n  const actions = Array.isArray(packet?.payload?.actions) ? packet.payload.actions : [];\n  return {\n    ...packet,\n    payload: {\n      ...(packet.payload || {}),\n      stats: { ...(packet.payload?.stats || {}), likeCount },\n      actions: actions.map((action) => (\n        action.key === "like" ? { ...action, active: !!liked } : action\n      )),\n    },\n  };\n}\n\nfunction patchPacketSaved(packet, saved) {\n  const actions = Array.isArray(packet?.payload?.actions) ? packet.payload.actions : [];\n  return {\n    ...packet,\n    meta: { ...(packet.meta || {}), isSaved: !!saved },\n    payload: {\n      ...(packet.payload || {}),\n      actions: actions.map((action) => (\n        action.key === "save"\n          ? { ...action, active: !!saved, label: saved ? "Unsave" : "Save" }\n          : action\n      )),\n    },\n  };\n}\n\nfunction resolvePacketVerseKey(packet) {\n  return normalizeVerseKey(packet?.nav?.verseKey || packet?.verse?.verseKey || packet?.verseKey || packet?.verse_type);\n}\n\nfunction resolveAppealMeta(packet, viewerUserId) {\n  const moderation = packet?.moderation;\n  const moderationState = String(moderation?.moderationState || "").toLowerCase();\n  const ownerUserId = Number(packet?.meta?.authorUserId ?? packet?.content?.authorUserId ?? 0);\n  const viewerId = Number(viewerUserId || 0);\n\n  if (!APPEALABLE_MODERATION_STATES.has(moderationState)) return null;\n  if (!viewerId || !ownerUserId || viewerId !== ownerUserId) return null;\n\n  const target = moderation?.reportTarget && typeof moderation.reportTarget === "object" ? moderation.reportTarget : {};\n  const subjectType = String(target.subject_type || packet?.content?.contentType || "").trim();\n  const subjectId = String(target.subject_id || packet?.content?.contentId || "").trim();\n  if (!subjectType || !subjectId) return null;\n\n  return {\n    key: `${subjectType}:${subjectId}`,\n    subjectType,\n    subjectId,\n    moderationState,\n    reasonCodes: moderation?.removalReasonCode ? [moderation.removalReasonCode] : [],\n    subaccountId: null,\n  };\n}\n\nfunction PacketModerationNotice({ appealMeta, onAppeal }) {\n  const stateLabel = String(appealMeta?.moderationState || "").replace(/_/g, " ");\n  return (\n    <div className="main-feed-moderation-notice">\n      <div>\n        <strong>Moderated content</strong>\n        <p>This post is currently {stateLabel}. You can submit one appeal for review.</p>\n      </div>\n      <button type="button" onClick={onAppeal}>Appeal this decision</button>\n    </div>\n  );\n}\n\nfunction normalizeFriendRow(row = {}) {\n  const userId = Number(row?.userId ?? row?.friend_id ?? row?.friendId ?? row?.id ?? 0);\n  if (!Number.isFinite(userId) || userId <= 0) return null;\n\n  const username = String(row?.username || row?.handle || "").replace(/^@/, "").trim();\n  const displayName = String(\n    row?.displayName\n    || row?.name\n    || row?.display_name\n    || username\n    || `User ${userId}`\n  ).trim();\n\n  return {\n    userId,\n    username,\n    displayName,\n    profilePicture: String(row?.profilePicture || row?.pfp || row?.avatar || ""),\n    presenceStatus: String(row?.presenceStatus || row?.status || "offline").toLowerCase(),\n    unseenCount: Number(row?.unseenCount || 0) || 0,\n    latestActivity: row?.latestActivity || null,\n    recentVerses: Array.isArray(row?.recentVerses) ? dedupeFriendVerses(row.recentVerses).slice(0, 2) : [],\n    hasVersePosts: row?.hasVersePosts === true,\n  };\n}\n\nfunction buildShareTargetsFromFriendsCorner(rows = []) {\n  return dedupeUsersById(\n    (rows || []).map((row) => {\n      const normalized = normalizeFriendRow(row);\n      if (!normalized) return null;\n      return {\n        userId: normalized.userId,\n        username: normalized.username,\n        displayName: normalized.displayName,\n        profilePicture: normalized.profilePicture,\n      };\n    }).filter(Boolean)\n  );\n}\n\nfunction FeedShareModal({\n  open,\n  packet,\n  friends,\n  loading,\n  error,\n  sharingFriendId,\n  onClose,\n  onShare,\n}) {\n  if (!open || !packet) return null;\n\n  return (\n    <div className="main-feed-share-overlay" role="dialog" aria-modal="true" onMouseDown={onClose}>\n      <div className="main-feed-share-card" onMouseDown={(event) => event.stopPropagation()}>\n        <header className="main-feed-share-head">\n          <div>\n            <h3>Share To Friend</h3>\n            <p>Select a friend to deliver this post in Rora Main.</p>\n          </div>\n          <button type="button" className="main-feed-share-close" onClick={onClose} aria-label="Close share modal">\n            x\n          </button>\n        </header>\n\n        {loading ? (\n          <div className="main-empty-state">\n            <LoadingState />\n          </div>\n        ) : error ? (\n          <div className="main-empty-state is-error">\n            <p>{error}</p>\n          </div>\n        ) : friends.length === 0 ? (\n          <div className="main-empty-state">\n            <p>No friends available to share with.</p>\n          </div>\n        ) : (\n          <div className="main-feed-share-list">\n            {friends.map((friend) => (\n              <button\n                key={`share-friend-${friend.userId}`}\n                type="button"\n                className="main-feed-share-row"\n                onClick={() => onShare(friend.userId)}\n                disabled={sharingFriendId === friend.userId}\n              >\n                <span className="main-feed-share-row-left">\n                  {friend.profilePicture ? (\n                    <img s'... 64690 more characters,
+    expected: /<button ref={focusConfirmation} type="button" className="is-danger" aria-label="Confirm: Delete comment"[^\n]*?>Confirm delete<\/button>/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\accessibility.test.mjs:197:1
+✖ the Feed's phone comments sheet is a dialog only while it is open (8.2281ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(feed.includes('{...(mobileMode && commentsOpen ? { role: "dialog", "aria-modal": "true", "aria-label": "Comments", tabIndex: -1 } : {})}'))
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/main/contracts/accessibility.test.mjs:201:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\editOutcome.test.mjs:196:1
+✖ Reader: a held work or edit says it is in review; only visible ones say Changes saved or Work published (2.7847ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /accepted = createResponseOutcome\(response\.data\);/. Input:
+
+  'const saveDraft = useCallback(async () => {\n' +
+    '    if (!compose || !draft || pending.save || inFlight.current.has("save")) return;\n' +
+    '    if (!online) { setDraftError("You are offline. Your draft is still here."); return; }\n' +
+    '    const title = String(draft.title || "").trim().slice(0, 200);\n' +
+    '    if (!title) { setDraftError("A title is required."); return; }\n' +
+    '    inFlight.current.add("save");\n' +
+    '    setPending((value) => ({ ...value, save: true }));\n' +
+    '    setDraftError("");\n' +
+    '    let effectiveDraft = draft;\n' +
+    '    let uploadedWorkFile = false;\n' +
+    '    let createSent = false;\n' +
+    '    try {\n' +
+    '      // The work and its file retain separate canonical records: first create a\n' +
+    '      // protected Resource Core item, then put that same-verse id in Reader\n' +
+    '      // metadata. If publication later fails, the uploaded resource remains\n' +
+    '      // selected in the preserved draft, so Retry never uploads duplicate bytes.\n' +
+    '      if (effectiveDraft.workFile) {\n' +
+    '        const currentIds = [...new Set((effectiveDraft.resourceIds || []).map(String))];\n' +
+    '        if (currentIds.length >= 50) {\n' +
+    '          setDraftError("This work already has the maximum of 50 attached references. Remove one before uploading a work file.");\n' +
+    '          return;\n' +
+    '        }\n' +
+    '        let output;\n' +
+    '        try {\n' +
+    '          output = await resourceClient.uploadResource(verseId, {\n' +
+    '            resource_type: resourceTypeForWorkFile(effectiveDraft.workFile),\n' +
+    '            title: String(effectiveDraft.workFile.name || title).trim().slice(0, 200),\n' +
+    '            description: `Full work file for “${title}”.`,\n' +
+    '            visibility: resourceVisibilityForWork(effectiveDraft.visibility),\n' +
+    '            scope_type: "verse",\n' +
+    '            file: effectiveDraft.workFile,\n' +
+    '          });\n' +
+    '        } catch (uploadError) {\n' +
+    '          setDraftError(resourceErrorInfo(uploadError).message);\n' +
+    '          return;\n' +
+    '        }\n' +
+    '        const created = output?.resource;\n' +
+    '        if (!created?.id) {\n' +
+    '          setDraftError("The file upload did not return a usable reference. Your draft was kept; try again.");\n' +
+    '          return;\n' +
+    '        }\n' +
+    '        uploadedWorkFile = true;\n' +
+    '        effectiveDraft = {\n' +
+    '          ...effectiveDraft,\n' +
+    '          workFile: null,\n' +
+    '          workFileError: "",\n' +
+    '          workFileNote: "The file is uploaded and attached to this draft.",\n' +
+    '          resourceIds: [...currentIds, String(created.id)],\n' +
+    '        };\n' +
+    '        setDraft(effectiveDraft);\n' +
+    '        setResources((current) => [created, ...current.filter((resource) => String(resource?.id) !== String(created.id))]);\n' +
+    '        setLoaded((value) => ({ ...value, resources: true }));\n' +
+    '        draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });\n' +
+    '      }\n' +
+    '\n' +
+    '      const topic = String(effectiveDraft.topic || "").trim().slice(0, 80);\n' +
+    '      const reader = {\n' +
+    '        title,\n' +
+    '        excerpt: String(effectiveDraft.excerpt || "").trim().slice(0, 1200),\n' +
+    '        topic,\n' +
+    '        topicKey: topic ? slugifyTopic(topic) : "",\n' +
+    '        sourceLabel: String(effectiveDraft.sourceLabel || "").trim().slice(0, 120),\n' +
+    '        resourceIds: (effectiveDraft.resourceIds || []).map(String).slice(0, 50),\n' +
+    '      };\n' +
+    '      let saved;\n' +
+    '      let accepted = null;\n' +
+    '      if (compose.mode === "edit") {\n' +
+    '        const retryCoordinate = `edit:${compose.work.id}:${compose.work.updatedAt}:${draftFingerprint(effectiveDraft)}`;\n' +
+    '        if (!mutationKeys.current.has(retryCoordinate)) mutationKeys.current.set(retryCoordinate, generateIdempotencyKey());\n' +
+    '        const response = await axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(compose.work.id)}`, {\n' +
+    '          expectedUpdatedAt: compose.work.updatedAt,\n' +
+    '          idempotencyKey: mutationKeys.current.get(retryCoordinate),\n' +
+    '          changes: {\n' +
+    '            body: String(effectiveDraft.body || "").trim().slice(0, 250000),\n' +
+    '            visibility: effectiveDraft.visibility,\n' +
+    '            reader,\n' +
+    '          },\n' +
+    '        });\n' +
+    '        saved = normalizeWork(response.data?.work);\n' +
+    '        // Saved, but hidden from everyone else until it is checked (8B, the\n' +
+    '        // edit gate): not "Changes saved", which reads as published.\n' +
+    '        accepted = editResponseOutcome(response.data);\n' +
+    '        mutationKeys.current.delete(retryCoordinate);\n' +
+    '        replaceWork(saved);\n' +
+    '      } else {\n' +
+    '        if (effectiveDraft.publishAttempt) {\n' +
+    '          const attempt = effectiveDraft.publishAttempt;\n' +
+    '          if (attempt.failure?.retryAfterAt > Date.now()) {\n' +
+    '            setDraftError(`${attempt.failure.notice} Wait ${Math.ceil((attempt.failure.retryAfterAt - Date.now()) / 1000)} seconds before checking.`);\n' +
+    '            return;\n' +
+    '          }\n' +
+    '          if (attempt.postId) {\n' +
+    '            saved = await fetchWork(attempt.postId);\n' +
+    '            accepted = attempt.outcome;\n' +
+    '          } else {\n' +
+    '            const status = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works`, { params: { lifecycle: "active", limit: 48 } });\n' +
+    '            // The current read projection does not expose the intake key.\n' +
+    '            // A matching title is a clue for the owner, never a commit receipt.\n' +
+    '            const matchingTitle = (status.data?.works || []).some(row => row?.reader?.title === attempt.meta.reader.title);\n' +
+    '            setDraftError(`${attempt.failure?.notice || \'Publication is still unconfirmed.\'}${matchingTitle ? " A work with this title is visible in the archive." : " No matching title appeared in this page of the archive."} Your original draft and request are kept; nothing was resent.`);\n' +
+    '            return;\n' +
+    '          }\n' +
+    '        } else {\n' +
+    '          const meta = {\n' +
+    '            verseId, verseType, idempotencyKey: generateIdempotencyKey(),\n' +
+    '            caption: String(effectiveDraft.body || "").trim().slice(0, 250000),\n' +
+    '            visibility: effectiveDraft.visibility,\n' +
+    '            hashtags: [], contentFamily: "text_only", layoutFamily: "column", focusMode: "reader",\n' +
+    '            reader: { kind: "work", ...reader, discussionEnabled: effectiveDraft.discussionEnabled === true },\n' +
+    '          };\n' +
+    '          effectiveDraft = { ...effectiveDraft, publishAttempt: { meta } };\n' +
+    '          setDraft(effectiveDraft);\n' +
+    '          if (!draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline }) || !await recoveryStore.flush()) {\n' +
+    '            effectiveDraft = { ...effectiveDraft, publishAttempt: null };\n' +
+    '            setDraft(effectiveDraft);\n' +
+    '            draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });\n' +
+    '            setDraftError("This device could not preserve the publication request. Nothing was sent. Keep this editor open.");\n' +
+    '            return;\n' +
+    '          }\n' +
+    '          const form = new FormData();\n' +
+    '          form.append("meta", JSON.stringify(meta));\n' +
+    '          createSent = true;\n' +
+    '          const response = await axios.post("/verses/aesthetic/posts/create", form, {\n' +
+    '            headers: { "Content-Type": "multipart/form-data" },\n' +
+    '          });\n' +
+    '          // A new work held for review is not "published" (8B server checkpoint S).\n' +
+    '          accepted = response.data?.review?.status === "unknown"\n' +
+    '            ? { outcome: "review_unknown", notice: "Work published. Its current review status could not be checked." }\n' +
+    '            : createResponseOutcome(response.data);\n' +
+    '          const id = response.data?.postId || response.data?.id || response.data?.post?.id;\n' +
+    '          if (!id) throw new Error("Publication could not be confirmed.");\n' +
+    '          effectiveDraft = { ...effectiveDraft, publishAttempt: { meta, postId: id, outcome: accepted } };\n' +
+    '          setDraft(effectiveDraft);\n' +
+    '          draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });\n' +
+    '          saved = await fetchWork(id);\n' +
+    '        }\n' +
+    '        if (saved) setWorks((current) => mergeReaderPages([saved], current));\n' +
+    '      }\n' +
+    '      setCompose(null); setDraft(null); setDraftBaseline("");\n' +
+    '      draftCache.delete(String(verseId), { confirmed: true });\n' +
+    '      if (saved) {\n' +
+    '        setActiveWork(saved);\n' +
+    '        applyUrl({ section: "archive", topic: nav.topic, workId: saved.id }, { replace: true });\n' +
+    '      }\n' +
+    '      if (accepted?.outcome === EDIT_OUTCOME.HELD || accepted?.outcome === "review_unknown") raiseNotice(accepted.notice, "review");\n' +
+    '      else raiseNotice(compose.mode === "edit" ? "Changes saved." : accepted?.outcome === "recovered" ? "Publication confirmed." : "Work published.", "success");\n' +
+    '    } catch (err) {\n' +
+    '      const failure = createSent ? readerCreateFailure(err) : null;\n' +
+    '      // A typed pre-commit rejection permits editing. Ambiguity keeps the\n' +
+    '      // exact request; a later click checks, never blindly republishes it.\n' +
+    '      if (createSent && effectiveDraft.publishAttempt && !effectiveDraft.publishAttempt.postId\n' +
+    '        && (failure ? failure.editable : [400, 401, 403, 404, 413, 422, 429].includes(err?.response?.status))) {\n' +
+    '        effectiveDraft = { ...effectiveDraft, publishAttempt: null };\n' +
+    '        setDraft(effectiveDraft);\n' +
+    '        draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });\n' +
+    '      } else if (failure && effectiveDraft.publishAttempt) {\n' +
+    '        effectiveDraft = { ...effectiveDraft, publishAttempt: { ...effectiveDraft.publishAttempt, failure } };\n' +
+    '        setDraft(effectiveDraft);\n' +
+    '        draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });\n' +
+    '      }\n' +
+    '      // Rejection, conflict, and dependency failure all keep the draft.\n' +
+    '      setDraftError(failure?.notice || errorMessage(err, uploadedWorkFile\n' +
+    '        ? "The file was uploaded and remains attached, but this work could not be saved. Your draft was kept."\n' +
+    '        : "This work could not be saved. Your draft was kept."));\n' +
+    '    } finally {\n' +
+    '      inFlight.current.delete("save");\n' +
+    '      if (mounted.current) setPending((value) => ({ ...value, save: false }));\n' +
+    '    }\n' +
+    '  }, [applyUrl, compose, draft, draftBaseline, draftCache, fetchWork, nav.topic, online, pending.save, raiseNotice, replaceWork, resourceClient, verseId, verseType]);\n' +
+    '\n' +
+    '  '
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/main/contracts/editOutcome.test.mjs:199:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'const saveDraft = useCallback(async () => {\n    if (!compose || !draft || pending.save || inFlight.current.has("save")) return;\n    if (!online) { setDraftError("You are offline. Your draft is still here."); return; }\n    const title = String(draft.title || "").trim().slice(0, 200);\n    if (!title) { setDraftError("A title is required."); return; }\n    inFlight.current.add("save");\n    setPending((value) => ({ ...value, save: true }));\n    setDraftError("");\n    let effectiveDraft = draft;\n    let uploadedWorkFile = false;\n    let createSent = false;\n    try {\n      // The work and its file retain separate canonical records: first create a\n      // protected Resource Core item, then put that same-verse id in Reader\n      // metadata. If publication later fails, the uploaded resource remains\n      // selected in the preserved draft, so Retry never uploads duplicate bytes.\n      if (effectiveDraft.workFile) {\n        const currentIds = [...new Set((effectiveDraft.resourceIds || []).map(String))];\n        if (currentIds.length >= 50) {\n          setDraftError("This work already has the maximum of 50 attached references. Remove one before uploading a work file.");\n          return;\n        }\n        let output;\n        try {\n          output = await resourceClient.uploadResource(verseId, {\n            resource_type: resourceTypeForWorkFile(effectiveDraft.workFile),\n            title: String(effectiveDraft.workFile.name || title).trim().slice(0, 200),\n            description: `Full work file for “${title}”.`,\n            visibility: resourceVisibilityForWork(effectiveDraft.visibility),\n            scope_type: "verse",\n            file: effectiveDraft.workFile,\n          });\n        } catch (uploadError) {\n          setDraftError(resourceErrorInfo(uploadError).message);\n          return;\n        }\n        const created = output?.resource;\n        if (!created?.id) {\n          setDraftError("The file upload did not return a usable reference. Your draft was kept; try again.");\n          return;\n        }\n        uploadedWorkFile = true;\n        effectiveDraft = {\n          ...effectiveDraft,\n          workFile: null,\n          workFileError: "",\n          workFileNote: "The file is uploaded and attached to this draft.",\n          resourceIds: [...currentIds, String(created.id)],\n        };\n        setDraft(effectiveDraft);\n        setResources((current) => [created, ...current.filter((resource) => String(resource?.id) !== String(created.id))]);\n        setLoaded((value) => ({ ...value, resources: true }));\n        draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });\n      }\n\n      const topic = String(effectiveDraft.topic || "").trim().slice(0, 80);\n      const reader = {\n        title,\n        excerpt: String(effectiveDraft.excerpt || "").trim().slice(0, 1200),\n        topic,\n        topicKey: topic ? slugifyTopic(topic) : "",\n        sourceLabel: String(effectiveDraft.sourceLabel || "").trim().slice(0, 120),\n        resourceIds: (effectiveDraft.resourceIds || []).map(String).slice(0, 50),\n      };\n      let saved;\n      let accepted = null;\n      if (compose.mode === "edit") {\n        const retryCoordinate = `edit:${compose.work.id}:${compose.work.updatedAt}:${draftFingerprint(effectiveDraft)}`;\n        if (!mutationKeys.current.has(retryCoordinate)) mutationKeys.current.set(retryCoordinate, generateIdempotencyKey());\n        const response = await axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(compose.work.id)}`, {\n          expectedUpdatedAt: compose.work.updatedAt,\n          idempotencyKey: mutationKeys.current.get(retryCoordinate),\n          changes: {\n            body: String(effectiveDraft.body || "").trim().slice(0, 250000),\n            visibility: effectiveDraft.visibility,\n            reader,\n          },\n        });\n        saved = normalizeWork(response.data?.work);\n        // Saved, but hidden from everyone else until it is checked (8B, the\n        // edit gate): not "Changes saved", which reads as published.\n        accepted = editResponseOutcome(response.data);\n        mutationKeys.current.delete(retryCoordinate);\n        replaceWork(saved);\n      } else {\n        if (effectiveDraft.publishAttempt) {\n          const attempt = effectiveDraft.publishAttempt;\n          if (attempt.failure?.retryAfterAt > Date.now()) {\n            setDraftError(`${attempt.failure.notice} Wait ${Math.ceil((attempt.failure.retryAfterAt - Date.now()) / 1000)} seconds before checking.`);\n            return;\n          }\n          if (attempt.postId) {\n            saved = await fetchWork(attempt.postId);\n            accepted = attempt.outcome;\n          } else {\n            const status = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works`, { params: { lifecycle: "active", limit: 48 } });\n            // The current read projection does not expose the intake key.\n            // A matching title is a clue for the owner, never a commit receipt.\n            const matchingTitle = (status.data?.works || []).some(row => row?.reader?.title === attempt.meta.reader.title);\n            setDraftError(`${attempt.failure?.notice || \'Publication is still unconfirmed.\'}${matchingTitle ? " A work with this title is visible in the archive." : " No matching title appeared in this page of the archive."} Your original draft and request are kept; nothing was resent.`);\n            return;\n          }\n        } else {\n          const meta = {\n            verseId, verseType, idempotencyKey: generateIdempotencyKey(),\n            caption: String(effectiveDraft.body || "").trim().slice(0, 250000),\n            visibility: effectiveDraft.visibility,\n            hashtags: [], contentFamily: "text_only", layoutFamily: "column", focusMode: "reader",\n            reader: { kind: "work", ...reader, discussionEnabled: effectiveDraft.discussionEnabled === true },\n          };\n          effectiveDraft = { ...effectiveDraft, publishAttempt: { meta } };\n          setDraft(effectiveDraft);\n          if (!draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline }) || !await recoveryStore.flush()) {\n            effectiveDraft = { ...effectiveDraft, publishAttempt: null };\n            setDraft(effectiveDraft);\n            draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });\n            setDraftError("This device could not preserve the publication request. Nothing was sent. Keep this editor open.");\n            return;\n          }\n          const form = new FormData();\n          form.append("meta", JSON.stringify(meta));\n          createSent = true;\n          const response = await axios.post("/verses/aesthetic/posts/create", form, {\n            headers: { "Content-Type": "multipart/form-data" },\n          });\n          // A new work held for review is not "published" (8B server checkpoint S).\n          accepted = response.data?.review?.status === "unknown"\n            ? { outcome: "review_unknown", notice: "Work published. Its current review status could not be checked." }\n            : createResponseOutcome(response.data);\n          const id = response.data?.postId || response.data?.id || response.data?.post?.id;\n          if (!id) throw new Error("Publication could not be confirmed.");\n          effectiveDraft = { ...effectiveDraft, publishAttempt: { meta, postId: id, outcome: accepted } };\n          setDraft(effectiveDraft);\n          draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });\n          saved = await fetchWork(id);\n        }\n        if (saved) setWorks((current) => mergeReaderPages([saved], current));\n      }\n      setCompose(null); setDraft(null); setDraftBaseline("");\n      draftCache.delete(String(verseId), { confirmed: true });\n      if (saved) {\n        setActiveWork(saved);\n        applyUrl({ section: "archive", topic: nav.topic, workId: saved.id }, { replace: true });\n      }\n      if (accepted?.outcome === EDIT_OUTCOME.HELD || accepted?.outcome === "review_unknown") raiseNotice(accepted.notice, "review");\n      else raiseNotice(compose.mode === "edit" ? "Changes saved." : accepted?.outcome === "recovered" ? "Publication confirmed." : "Work published.", "success");\n    } catch (err) {\n      const failure = createSent ? readerCreateFailure(err) : null;\n      // A typed pre-commit rejection permits editing. Ambiguity keeps the\n      // exact request; a later click checks, never blindly republishes it.\n      if (createSent && effectiveDraft.publishAttempt && !effectiveDraft.publishAttempt.postId\n        && (failure ? failure.editable : [400, 401, 403, 404, 413, 422, 429].includes(err?.response?.status))) {\n        effectiveDraft = { ...effectiveDraft, publishAttempt: null };\n        setDraft(effectiveDraft);\n        draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });\n      } else if (failure && effectiveDraft.publishAttempt) {\n        effectiveDraft = { ...effectiveDraft, publishAttempt: { ...effectiveDraft.publishAttempt, failure } };\n        setDraft(effectiveDraft);\n        draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });\n      }\n      // Rejection, conflict, and dependency failure all keep the draft.\n      setDraftError(failure?.notice || errorMessage(err, uploadedWorkFile\n        ? "The file was uploaded and remains attached, but this work could not be saved. Your draft was kept."\n        : "This work could not be saved. Your draft was kept."));\n    } finally {\n      inFlight.current.delete("save");\n      if (mounted.current) setPending((value) => ({ ...value, save: false }));\n    }\n  }, [applyUrl, compose, draft, draftBaseline, draftCache, fetchWork, nav.topic, online, pending.save, raiseNotice, replaceWork, resourceClient, verseId, verseType]);\n\n  ',
+    expected: /accepted = createResponseOutcome\(response\.data\);/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\editOutcome.test.mjs:215:1
+✖ Showcase: a held work or edit is announced as in review, never as saved (1.6168ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const accepted = isEdit \? editResponseOutcome\(result\) : createResponseOutcome\(result\);/. Input:
+
+  'const submit = async () => {\n' +
+    '    if (flight.current) return;\n' +
+    '    flight.current = true;\n' +
+    '    const owned = recoveryOwner(nativeSessionBoundary.account());\n' +
+    '    try {\n' +
+    '      if (saved.attempt) {\n' +
+    "        setBusy(true); setError('');\n" +
+    "        const durable = recoveryStore.get(nativeSessionBoundary.account(), `draft:showcase:1:${verseId}:${seedWork?.id || 'new'}`)?.attempt;\n" +
+    '        const attempt = durable?.request?.idempotencyKey === saved.attempt.request.idempotencyKey ? durable : saved.attempt;\n' +
+    '        const checked = await reconcileShowcaseSave({ ...actions,\n' +
+    '          mayReplay: async () => owned() && mounted.current && await recoveryStore.flush() && owned() && mounted.current,\n' +
+    '        }, attempt);\n' +
+    '        if (!owned()) return;\n' +
+    '        if (!checked.confirmed) { setError(checked.notice); return; }\n' +
+    '        if (!mounted.current) return;\n' +
+    '        recovery.discard();\n' +
+    '        onSaved?.(checked.result.work, showcaseSaveOutcome(checked.result, isEdit));\n' +
+    '        return;\n' +
+    '      }\n' +
+    '      await send();\n' +
+    '    } catch (err) {\n' +
+    '      if (owned()) setError(showcaseFailureNotice(err));\n' +
+    '    } finally { flight.current = false; if (owned()) setBusy(false); }\n' +
+    '  };\n' +
+    '\n' +
+    '  const send = async () => {\n' +
+    '    const title = String(draft.title || "").trim().slice(0, LIMITS.title);\n' +
+    '    if (!title) { setError("A title is required."); return; }\n' +
+    '    if (saved.missingFile && !file && !stagedMedia) { setError(`Reselect ${saved.missingFile}. Your text was restored.`); return; }\n' +
+    '    if (!isEdit && !hasImage) { setError("Add an image to publish a work."); return; }\n' +
+    '\n' +
+    '    const owned = recoveryOwner(nativeSessionBoundary.account());\n' +
+    '    setBusy(true);\n' +
+    '    setError("");\n' +
+    '\n' +
+    '    let media = stagedMedia;\n' +
+    '    try {\n' +
+    '      if (file && !media) {\n' +
+    '        media = await actions.stageMedia(file, uploadKeyRef.current);\n' +
+    '        if (!owned()) return;\n' +
+    "        if (!media?.resourceId) throw new Error('The image upload could not be confirmed.');\n" +
+    '        if (!mounted.current) {\n' +
+    '          // The user may already have reopened and edited this draft. Keep the\n' +
+    '          // receipt on that latest row without replacing newer text or a new\n' +
+    '          // file choice. Leaving during staging never starts a work POST.\n' +
+    '          const account = nativeSessionBoundary.account();\n' +
+    "          const key = `draft:showcase:1:${verseId}:${seedWork?.id || 'new'}`;\n" +
+    '          const current = recoveryStore.get(account, key);\n' +
+    '          if (current?.uploadId === uploadKeyRef.current && !current.attempt) {\n' +
+    "            recoveryStore.put(account, key, { ...current, stagedMedia: { resourceId: media.resourceId } }, 'draft');\n" +
+    '            await recoveryStore.flush();\n' +
+    '          }\n' +
+    '          return;\n' +
+    '        }\n' +
+    '        setStagedMedia(media);\n' +
+    "        if (!await recoveryStore.flush()) throw new Error('The image receipt could not be preserved on this device.');\n" +
+    '      }\n' +
+    '    } catch (err) {\n' +
+    '      setBusy(false);\n' +
+    '      // The draft is untouched: only the upload failed.\n' +
+    '      setError(showcaseFailureNotice(err));\n' +
+    '      return;\n' +
+    '    }\n' +
+    '\n' +
+    '    const orderRaw = String(draft.displayOrder || "").trim();\n' +
+    '    const orderNum = orderRaw === "" ? null : Number(orderRaw);\n' +
+    '    const showcase = {\n' +
+    '      title,\n' +
+    '      statement: String(draft.statement || "").trim().slice(0, LIMITS.statement),\n' +
+    '      medium: String(draft.medium || "").trim().slice(0, LIMITS.medium),\n' +
+    '      year: String(draft.year || "").trim().slice(0, LIMITS.year),\n' +
+    '      series: String(draft.series || "").trim().slice(0, LIMITS.series),\n' +
+    '      credits: String(draft.credits || "").trim().slice(0, LIMITS.credits),\n' +
+    '      client: String(draft.client || "").trim().slice(0, LIMITS.client),\n' +
+    '      location: String(draft.location || "").trim().slice(0, LIMITS.location),\n' +
+    '      dimensions: String(draft.dimensions || "").trim().slice(0, LIMITS.dimensions),\n' +
+    '      processNote: String(draft.processNote || "").trim().slice(0, LIMITS.processNote),\n' +
+    '      resourceIds: draft.resourceIds.slice(0, 50),\n' +
+    '      displayOrder: orderNum !== null && Number.isFinite(orderNum) ? orderNum : null,\n' +
+    '      coverResourceId: media?.resourceId || draft.coverResourceId || null,\n' +
+    '    };\n' +
+    '\n' +
+    '    const request = { showcase, visibility: draft.visibility, idempotencyKey: attemptRef.current,\n' +
+    '      ...(isEdit ? { workId: seedWork.id, expectedUpdatedAt: seedWork.updatedAt } : {}) };\n' +
+    "    const attempt = { kind: isEdit ? 'edit' : 'create', request };\n" +
+    '    setSaved(old => ({ ...old, attempt }));\n' +
+    "    if (recoveryStore.get(nativeSessionBoundary.account(), `draft:showcase:1:${verseId}:${seedWork?.id || 'new'}`)?.attempt?.request?.idempotencyKey !== request.idempotencyKey || !await recoveryStore.flush() || !owned()) {\n" +
+    '      setSaved(old => ({ ...old, attempt: null }));\n' +
+    "      setError('This device could not preserve the save request. Nothing was sent. Keep this editor open.');\n" +
+    '      return;\n' +
+    '    }\n' +
+    '    try {\n' +
+    '      const result = await (isEdit ? actions.editWork(request) : actions.createWork(request));\n' +
+    '      if (!owned()) return;\n' +
+    "      if (!result?.work?.id) throw new Error('The save returned no work. Check its outcome before trying again.');\n" +
+    '      setSaved(old => ({ ...old, attempt: { ...attempt, result } }));\n' +
+    "      if (!await recoveryStore.flush()) { setError('The save succeeded, but its receipt could not be preserved on this device. Keep this editor open.'); return; }\n" +
+    '      if (!mounted.current) return; // The durable receipt is available on re-entry.\n' +
+    '      recovery.discard();\n' +
+    '      onSaved?.(result.work, showcaseSaveOutcome(result, isEdit));\n' +
+    '    } catch (err) {\n' +
+    '      if (!owned()) return;\n' +
+    '      if (showcaseDefiniteFailure(err)) {\n' +
+    '        attemptRef.current = newIdempotencyKey();\n' +
+    '        setSaved(old => ({ ...old, attempt: null, attemptId: attemptRef.current }));\n' +
+    "        if (err?.response?.data?.code === 'content_refused') setRefusedKey(contentKey);\n" +
+    '      }\n' +
+    '      setError(showcaseFailureNotice(err));\n' +
+    '    }\n' +
+    '  };\n' +
+    '\n' +
+    '  // Closing is navigation, not cancellation of a committed operation. Keep all\n' +
+    '  // text and staged receipts. Explicit replacement is allowed only before send.\n' +
+    '  '
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/main/contracts/editOutcome.test.mjs:217:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'const submit = async () => {\n    if (flight.current) return;\n    flight.current = true;\n    const owned = recoveryOwner(nativeSessionBoundary.account());\n    try {\n      if (saved.attempt) {\n        setBusy(true); setError(\'\');\n        const durable = recoveryStore.get(nativeSessionBoundary.account(), `draft:showcase:1:${verseId}:${seedWork?.id || \'new\'}`)?.attempt;\n        const attempt = durable?.request?.idempotencyKey === saved.attempt.request.idempotencyKey ? durable : saved.attempt;\n        const checked = await reconcileShowcaseSave({ ...actions,\n          mayReplay: async () => owned() && mounted.current && await recoveryStore.flush() && owned() && mounted.current,\n        }, attempt);\n        if (!owned()) return;\n        if (!checked.confirmed) { setError(checked.notice); return; }\n        if (!mounted.current) return;\n        recovery.discard();\n        onSaved?.(checked.result.work, showcaseSaveOutcome(checked.result, isEdit));\n        return;\n      }\n      await send();\n    } catch (err) {\n      if (owned()) setError(showcaseFailureNotice(err));\n    } finally { flight.current = false; if (owned()) setBusy(false); }\n  };\n\n  const send = async () => {\n    const title = String(draft.title || "").trim().slice(0, LIMITS.title);\n    if (!title) { setError("A title is required."); return; }\n    if (saved.missingFile && !file && !stagedMedia) { setError(`Reselect ${saved.missingFile}. Your text was restored.`); return; }\n    if (!isEdit && !hasImage) { setError("Add an image to publish a work."); return; }\n\n    const owned = recoveryOwner(nativeSessionBoundary.account());\n    setBusy(true);\n    setError("");\n\n    let media = stagedMedia;\n    try {\n      if (file && !media) {\n        media = await actions.stageMedia(file, uploadKeyRef.current);\n        if (!owned()) return;\n        if (!media?.resourceId) throw new Error(\'The image upload could not be confirmed.\');\n        if (!mounted.current) {\n          // The user may already have reopened and edited this draft. Keep the\n          // receipt on that latest row without replacing newer text or a new\n          // file choice. Leaving during staging never starts a work POST.\n          const account = nativeSessionBoundary.account();\n          const key = `draft:showcase:1:${verseId}:${seedWork?.id || \'new\'}`;\n          const current = recoveryStore.get(account, key);\n          if (current?.uploadId === uploadKeyRef.current && !current.attempt) {\n            recoveryStore.put(account, key, { ...current, stagedMedia: { resourceId: media.resourceId } }, \'draft\');\n            await recoveryStore.flush();\n          }\n          return;\n        }\n        setStagedMedia(media);\n        if (!await recoveryStore.flush()) throw new Error(\'The image receipt could not be preserved on this device.\');\n      }\n    } catch (err) {\n      setBusy(false);\n      // The draft is untouched: only the upload failed.\n      setError(showcaseFailureNotice(err));\n      return;\n    }\n\n    const orderRaw = String(draft.displayOrder || "").trim();\n    const orderNum = orderRaw === "" ? null : Number(orderRaw);\n    const showcase = {\n      title,\n      statement: String(draft.statement || "").trim().slice(0, LIMITS.statement),\n      medium: String(draft.medium || "").trim().slice(0, LIMITS.medium),\n      year: String(draft.year || "").trim().slice(0, LIMITS.year),\n      series: String(draft.series || "").trim().slice(0, LIMITS.series),\n      credits: String(draft.credits || "").trim().slice(0, LIMITS.credits),\n      client: String(draft.client || "").trim().slice(0, LIMITS.client),\n      location: String(draft.location || "").trim().slice(0, LIMITS.location),\n      dimensions: String(draft.dimensions || "").trim().slice(0, LIMITS.dimensions),\n      processNote: String(draft.processNote || "").trim().slice(0, LIMITS.processNote),\n      resourceIds: draft.resourceIds.slice(0, 50),\n      displayOrder: orderNum !== null && Number.isFinite(orderNum) ? orderNum : null,\n      coverResourceId: media?.resourceId || draft.coverResourceId || null,\n    };\n\n    const request = { showcase, visibility: draft.visibility, idempotencyKey: attemptRef.current,\n      ...(isEdit ? { workId: seedWork.id, expectedUpdatedAt: seedWork.updatedAt } : {}) };\n    const attempt = { kind: isEdit ? \'edit\' : \'create\', request };\n    setSaved(old => ({ ...old, attempt }));\n    if (recoveryStore.get(nativeSessionBoundary.account(), `draft:showcase:1:${verseId}:${seedWork?.id || \'new\'}`)?.attempt?.request?.idempotencyKey !== request.idempotencyKey || !await recoveryStore.flush() || !owned()) {\n      setSaved(old => ({ ...old, attempt: null }));\n      setError(\'This device could not preserve the save request. Nothing was sent. Keep this editor open.\');\n      return;\n    }\n    try {\n      const result = await (isEdit ? actions.editWork(request) : actions.createWork(request));\n      if (!owned()) return;\n      if (!result?.work?.id) throw new Error(\'The save returned no work. Check its outcome before trying again.\');\n      setSaved(old => ({ ...old, attempt: { ...attempt, result } }));\n      if (!await recoveryStore.flush()) { setError(\'The save succeeded, but its receipt could not be preserved on this device. Keep this editor open.\'); return; }\n      if (!mounted.current) return; // The durable receipt is available on re-entry.\n      recovery.discard();\n      onSaved?.(result.work, showcaseSaveOutcome(result, isEdit));\n    } catch (err) {\n      if (!owned()) return;\n      if (showcaseDefiniteFailure(err)) {\n        attemptRef.current = newIdempotencyKey();\n        setSaved(old => ({ ...old, attempt: null, attemptId: attemptRef.current }));\n        if (err?.response?.data?.code === \'content_refused\') setRefusedKey(contentKey);\n      }\n      setError(showcaseFailureNotice(err));\n    }\n  };\n\n  // Closing is navigation, not cancellation of a committed operation. Keep all\n  // text and staged receipts. Explicit replacement is allowed only before send.\n  ',
+    expected: /const accepted = isEdit \? editResponseOutcome\(result\) : createResponseOutcome\(result\);/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\editOutcome.test.mjs:223:1
+✖ Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change (0.5585ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const failure = editErrorOutcome\(err\);/. Input:
+
+  '} catch (err) {\n' +
+    '      if (!owned()) return;\n' +
+    '      if (showcaseDefiniteFailure(err)) {\n' +
+    '        attemptRef.current = newIdempotencyKey();\n' +
+    '        setSaved(old => ({ ...old, attempt: null, attemptId: attemptRef.current }));\n' +
+    "        if (err?.response?.data?.code === 'content_refused') setRefusedKey(contentKey);\n" +
+    '      }\n' +
+    '      setError(showcaseFailureNotice(err));\n' +
+    '    }\n' +
+    '  };\n' +
+    '\n' +
+    '  // Closing is navigation, not cancellation of a committed operation. Keep all\n' +
+    '  // text and staged receipts. Explicit replacement is allowed only before send.\n' +
+    '  '
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/main/contracts/editOutcome.test.mjs:226:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "} catch (err) {\n      if (!owned()) return;\n      if (showcaseDefiniteFailure(err)) {\n        attemptRef.current = newIdempotencyKey();\n        setSaved(old => ({ ...old, attempt: null, attemptId: attemptRef.current }));\n        if (err?.response?.data?.code === 'content_refused') setRefusedKey(contentKey);\n      }\n      setError(showcaseFailureNotice(err));\n    }\n  };\n\n  // Closing is navigation, not cancellation of a committed operation. Keep all\n  // text and staged receipts. Explicit replacement is allowed only before send.\n  ",
+    expected: /const failure = editErrorOutcome\(err\);/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\mainBatch5MediaSections.test.mjs:21:1
+✖ authoritative library shelf wins over generation and admission remains unchanged (2.8729ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   'Predefined',
+  -   'Public'
+  - ]
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/main/contracts/mainBatch5MediaSections.test.mjs:25:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'Predefined', 'Public' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\mainBatch5MediaSections.test.mjs:63:1
+✖ catalog sections are exclusive and alphabetic without inventing new admission (0.555ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   'Predefined',
+  -   'Public',
+  -   'Invite-only',
+  -   'First generation'
+  - ]
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/main/contracts/mainBatch5MediaSections.test.mjs:72:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'Predefined', 'Public', 'Invite-only', 'First generation' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\mainPostDelete.test.mjs:100:1
+✖ the confirmation removes only after the server, and cannot be dismissed halfway (3.232ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /onMouseDown=\{busy \? undefined : cancel\}/. Input:
+
+  'import { useCallback, useEffect, useRef, useState } from "react";\n' +
+    'import { createPortal } from "react-dom";\n' +
+    'import axios from "../../axios.jsx";\n' +
+    'import useModalFocus from "../mobile/useModalFocus.js";\n' +
+    'import { useDismissLayer } from "../../platform/useDismissLayer.js";\n' +
+    'import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";\n' +
+    'import { deleteMainPost, MAIN_POST_DELETE_OUTCOME, mainPostDeleteCopy } from "../contracts/mainPostDelete.js";\n' +
+    '\n' +
+    '/**\n' +
+    " * Deleting one's own Main post, after a confirmation (8B Main acceptance).\n" +
+    ' *\n' +
+    ' * The post goes only once the server says so (deleteMainPost: a 200, or a 404\n' +
+    ' * after an earlier success). Until then the dialog stays, busy, and nothing\n' +
+    ' * dismisses it halfway (Back, Escape, the scrim, a swipe). A failure stays in\n' +
+    ' * the dialog, inline, with a retry; there is no toast (owner). On a phone it is\n' +
+    " * a bottom sheet like the app's other confirmations (CloseDmConfirm); on wider\n" +
+    ' * screens an alert dialog. Both follow the modal contract: focus moves in, to\n' +
+    ' * "Keep it" first, the app behind is inert, and focus returns on close.\n' +
+    ' */\n' +
+    'export default function MainPostDeleteConfirm({\n' +
+    '  open,\n' +
+    '  postId,\n' +
+    '  postKind = "post",\n' +
+    '  mobileMode = false,\n' +
+    '  onCancel,\n' +
+    '  onDeleted,\n' +
+    '  http = axios,\n' +
+    '}) {\n' +
+    '  const [busy, setBusy] = useState(false);\n' +
+    '  const [error, setError] = useState("");\n' +
+    '  const busyRef = useRef(false);\n' +
+    '  const cardRef = useRef(null);\n' +
+    '\n' +
+    '  useEffect(() => {\n' +
+    '    if (!open) return;\n' +
+    '    busyRef.current = false;\n' +
+    '    setBusy(false);\n' +
+    '    setError("");\n' +
+    '  }, [open, postId]);\n' +
+    '\n' +
+    '  const cancel = useCallback(() => {\n' +
+    '    if (busyRef.current) return;\n' +
+    '    onCancel?.();\n' +
+    '  }, [onCancel]);\n' +
+    '\n' +
+    '  const confirm = useCallback(async () => {\n' +
+    '    if (busyRef.current) return;\n' +
+    '    busyRef.current = true;\n' +
+    '    setBusy(true);\n' +
+    '    setError("");\n' +
+    '    try {\n' +
+    '      const result = await deleteMainPost(http, postId);\n' +
+    '      onDeleted?.(postId, result);\n' +
+    '    } catch (failure) {\n' +
+    '      setError(failure?.message || mainPostDeleteCopy[MAIN_POST_DELETE_OUTCOME.FAILED]);\n' +
+    '    } finally {\n' +
+    '      busyRef.current = false;\n' +
+    '      setBusy(false);\n' +
+    '    }\n' +
+    '  }, [http, onDeleted, postId]);\n' +
+    '\n' +
+    '  // Wider screens: the alert dialog joins the modal contract itself (the phone\n' +
+    '  // sheet registers its own Back, Escape and focus).\n' +
+    '  useModalFocus({ active: Boolean(open) && !mobileMode, containerRef: cardRef, onEscape: cancel });\n' +
+    '  useDismissLayer(Boolean(open) && !mobileMode, cancel);\n' +
+    '\n' +
+    '  const title = mainPostDeleteCopy.title(postKind);\n' +
+    '  const card = (\n' +
+    '    <div\n' +
+    '      ref={mobileMode ? undefined : cardRef}\n' +
+    '      className="rora-mod-card main-post-delete-card"\n' +
+    '      {...(mobileMode ? {} : {\n' +
+    '        role: "alertdialog",\n' +
+    '        "aria-modal": "true",\n' +
+    '        "aria-labelledby": "main-post-delete-title",\n' +
+    '        tabIndex: -1,\n' +
+    '      })}\n' +
+    '      aria-describedby="main-post-delete-body"\n' +
+    '      aria-busy={busy || undefined}\n' +
+    '      data-role="main-post-delete-confirm"\n' +
+    '      onMouseDown={(event) => event.stopPropagation()}\n' +
+    '    >\n' +
+    '      {mobileMode ? null : (\n' +
+    '        <header className="rora-mod-head">\n' +
+    '          <div className="rora-mod-head-copy">\n' +
+    '            <h3 id="main-post-delete-title">{title}</h3>\n' +
+    '          </div>\n' +
+    '        </header>\n' +
+    '      )}\n' +
+    '      <div className="rora-mod-body">\n' +
+    '        <p id="main-post-delete-body" className="rora-mod-lede">{mainPostDeleteCopy.body}</p>\n' +
+    '        {error ? <p className="rora-mod-error" role="alert" data-role="main-post-delete-error">{error}</p> : null}\n' +
+    '      </div>\n' +
+    '      <footer className="rora-mod-foot">\n' +
+    '        <button type="button" className="rora-mod-btn" onClick={cancel} disabled={busy}>\n' +
+    '          {mainPostDeleteCopy.cancel}\n' +
+    '        </button>\n' +
+    '        <button\n' +
+    '          type="button"\n' +
+    '          className="rora-mod-btn is-primary is-danger"\n' +
+    '          onClick={() => { void confirm(); }}\n' +
+    '          disabled={busy}\n' +
+    '          data-role="main-post-delete-submit"\n' +
+    '        >\n' +
+    '          {busy ? mainPostDeleteCopy.pending : error ? mainPostDeleteCopy.retry : mainPostDeleteCopy.confirm}\n' +
+    '        </button>\n' +
+    '      </footer>\n' +
+    '    </div>\n' +
+    '  );\n' +
+    '\n' +
+    '  if (mobileMode) {\n' +
+    '    return (\n' +
+    '      <MobileBottomSheet\n' +
+    '        open={Boolean(open)}\n' +
+    '        className="main-post-delete-sheet"\n' +
+    '        title={title}\n' +
+    '        kicker="Main"\n' +
+    '        labelledBy="main-post-delete-sheet-title"\n' +
+    '        onClose={cancel}\n' +
+    '        dismissible={!busy}\n' +
+    '      >\n' +
+    '        {card}\n' +
+    '      </MobileBottomSheet>\n' +
+    '    );\n' +
+    '  }\n' +
+    '\n' +
+    '  if (!open || typeof document === "undefined") return null;\n' +
+    '  return createPortal(\n' +
+    '    <div className="rora-mod-overlay main-post-delete-overlay" role="presentation">\n' +
+    '      {card}\n' +
+    '    </div>,\n' +
+    '    document.body,\n' +
+    '  );\n' +
+    '}\n'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/main/contracts/mainPostDelete.test.mjs:106:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `import { useCallback, useEffect, useRef, useState } from "react";\nimport { createPortal } from "react-dom";\nimport axios from "../../axios.jsx";\nimport useModalFocus from "../mobile/useModalFocus.js";\nimport { useDismissLayer } from "../../platform/useDismissLayer.js";\nimport { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";\nimport { deleteMainPost, MAIN_POST_DELETE_OUTCOME, mainPostDeleteCopy } from "../contracts/mainPostDelete.js";\n\n/**\n * Deleting one's own Main post, after a confirmation (8B Main acceptance).\n *\n * The post goes only once the server says so (deleteMainPost: a 200, or a 404\n * after an earlier success). Until then the dialog stays, busy, and nothing\n * dismisses it halfway (Back, Escape, the scrim, a swipe). A failure stays in\n * the dialog, inline, with a retry; there is no toast (owner). On a phone it is\n * a bottom sheet like the app's other confirmations (CloseDmConfirm); on wider\n * screens an alert dialog. Both follow the modal contract: focus moves in, to\n * "Keep it" first, the app behind is inert, and focus returns on close.\n */\nexport default function MainPostDeleteConfirm({\n  open,\n  postId,\n  postKind = "post",\n  mobileMode = false,\n  onCancel,\n  onDeleted,\n  http = axios,\n}) {\n  const [busy, setBusy] = useState(false);\n  const [error, setError] = useState("");\n  const busyRef = useRef(false);\n  const cardRef = useRef(null);\n\n  useEffect(() => {\n    if (!open) return;\n    busyRef.current = false;\n    setBusy(false);\n    setError("");\n  }, [open, postId]);\n\n  const cancel = useCallback(() => {\n    if (busyRef.current) return;\n    onCancel?.();\n  }, [onCancel]);\n\n  const confirm = useCallback(async () => {\n    if (busyRef.current) return;\n    busyRef.current = true;\n    setBusy(true);\n    setError("");\n    try {\n      const result = await deleteMainPost(http, postId);\n      onDeleted?.(postId, result);\n    } catch (failure) {\n      setError(failure?.message || mainPostDeleteCopy[MAIN_POST_DELETE_OUTCOME.FAILED]);\n    } finally {\n      busyRef.current = false;\n      setBusy(false);\n    }\n  }, [http, onDeleted, postId]);\n\n  // Wider screens: the alert dialog joins the modal contract itself (the phone\n  // sheet registers its own Back, Escape and focus).\n  useModalFocus({ active: Boolean(open) && !mobileMode, containerRef: cardRef, onEscape: cancel });\n  useDismissLayer(Boolean(open) && !mobileMode, cancel);\n\n  const title = mainPostDeleteCopy.title(postKind);\n  const card = (\n    <div\n      ref={mobileMode ? undefined : cardRef}\n      className="rora-mod-card main-post-delete-card"\n      {...(mobileMode ? {} : {\n        role: "alertdialog",\n        "aria-modal": "true",\n        "aria-labelledby": "main-post-delete-title",\n        tabIndex: -1,\n      })}\n      aria-describedby="main-post-delete-body"\n      aria-busy={busy || undefined}\n      data-role="main-post-delete-confirm"\n      onMouseDown={(event) => event.stopPropagation()}\n    >\n      {mobileMode ? null : (\n        <header className="rora-mod-head">\n          <div className="rora-mod-head-copy">\n            <h3 id="main-post-delete-title">{title}</h3>\n          </div>\n        </header>\n      )}\n      <div className="rora-mod-body">\n        <p id="main-post-delete-body" className="rora-mod-lede">{mainPostDeleteCopy.body}</p>\n        {error ? <p className="rora-mod-error" role="alert" data-role="main-post-delete-error">{error}</p> : null}\n      </div>\n      <footer className="rora-mod-foot">\n        <button type="button" className="rora-mod-btn" onClick={cancel} disabled={busy}>\n          {mainPostDeleteCopy.cancel}\n        </button>\n        <button\n          type="button"\n          className="rora-mod-btn is-primary is-danger"\n          onClick={() => { void confirm(); }}\n          disabled={busy}\n          data-role="main-post-delete-submit"\n        >\n          {busy ? mainPostDeleteCopy.pending : error ? mainPostDeleteCopy.retry : mainPostDeleteCopy.confirm}\n        </button>\n      </footer>\n    </div>\n  );\n\n  if (mobileMode) {\n    return (\n      <MobileBottomSheet\n        open={Boolean(open)}\n        className="main-post-delete-sheet"\n        title={title}\n        kicker="Main"\n        labelledBy="main-post-delete-sheet-title"\n        onClose={cancel}\n        dismissible={!busy}\n      >\n        {card}\n      </MobileBottomSheet>\n    );\n  }\n\n  if (!open || typeof document === "undefined") return null;\n  return createPortal(\n    <div className="rora-mod-overlay main-post-delete-overlay" role="presentation">\n      {card}\n    </div>,\n    document.body,\n  );\n}\n`,
+    expected: /onMouseDown=\{busy \? undefined : cancel\}/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\reducedMotion.test.mjs:100:1
+✖ the JavaScript that moves sheets and pages asks first (1.9845ms)
+  AssertionError [ERR_ASSERTION]: both ways a sheet closes
+
+  0 !== 2
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/main/contracts/reducedMotion.test.mjs:102:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\storeControls.test.mjs:53:1
+✖ content can be reported, not only the person who posted it (1.8158ms)
+  AssertionError [ERR_ASSERTION]: a Main post must use the canonical report target
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/main/contracts/storeControls.test.mjs:54:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'import PostOpenView, { postOpenState } from \'../feed/PostOpenView.jsx\';\nimport JoinedFeedPost from \'../feed/JoinedFeedPost.jsx\';\nimport { getPacketAction, normalizeMediaItem, normalizeVerseKey } from \'../feed/packetMedia.js\';\nimport JoinedPostChrome from \'../feed/JoinedPostChrome.jsx\';\nimport NativeVerseTitle from \'../feed/NativeVerseTitle.jsx\';\nimport CommentTime, { EditedMark } from \'../../components/discussion/CommentTime.jsx\';\nimport useServiceReadRecovery from "../../platform/useServiceReadRecovery.js";\nimport RecoveryActions from \'../../platform/RecoveryActions.jsx\';\nimport { recoveryOwner } from \'../../platform/browserRecovery.js\';\nimport { nativeSessionBoundary } from \'../../platform/sessionBoundary.js\';\nimport { createPacketActionVersions, preserveNewerPacketActions, reconcilePacketAction } from "../feed/packetReconciliation.js";\nimport { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";\nimport { createPortal } from "react-dom";\nimport {\n  Bookmark,\n  ChevronLeft,\n  ChevronRight,\n  ExternalLink,\n  Flag,\n  Heart,\n  Loader2,\n  MessageCircle,\n  Send,\n  Settings,\n  Settings2,\n  Share2,\n  UsersRound,\n  X,\n} from "lucide-react";\nimport toast from "react-hot-toast";\nimport { confirmRora, failRora } from "../../platform/confirmRora.js";\nimport MainCommentsSheet from "../feed/MainCommentsSheet.jsx";\nimport { readFriendsReturn, rememberFriendsReturn, forgetFriendsReturn } from "../feed/friendsReturn.js";\nimport { createFriendsScrollRestore } from "../feed/friendsScrollRestore.js";\nimport { useLocation, useNavigate } from "react-router";\nimport axios from "../../axios.jsx";\nimport LoadingState from "../../components/LoadingState.jsx";\nimport MentionRichText from "../components/MentionRichText.jsx";\nimport { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";\nimport MainSurfaceModal from "../components/MainSurfaceModal.jsx";\nimport PostMoreMenu from "../components/PostMoreMenu.jsx";\nimport ShareSheetModal from "../components/ShareSheetModal.jsx";\nimport { buildSavePayload } from "../contracts/contentPacket.js";\nimport { RENDERER_COMPONENTS } from "../contracts/rendererRegistry.js";\nimport {\n  buildJoinedVerseBundles,\n  getPacketFeedPresentation,\n  getPacketVerseIdentity,\n} from "../feed/joinedVerseBundles.js";\nimport useBodyScrollLock from "../mobile/useBodyScrollLock.js";\nimport { MobileBottomSheet, MobileOverlayLayer } from "../mobile/MobileOverlayPrimitives.jsx";\nimport useMobileViewport from "../mobile/useMobileViewport.js";\nimport SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";\nimport { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";\nimport { formatShortDate, getVerseMeta, mergeVerseMetadata } from "../utils/verseVisuals.js";\nimport { getSafeNavigationTarget, toClientPath } from "../utils/safeNavigation.js";\nimport { useMain } from "../useMain.js";\nimport { emitVerseEnter } from "../verses/verseEvents.js";\nimport {\n  buildDeepLinkOrigin,\n  deepLinkDestinationState,\n  DEEP_LINK_RESTORE_STATE_KEY,\n  rememberDeepLinkOrigin,\n} from "../utils/deepLinkReturn.js";\n\nconst FEED_LIMIT = 30;\nconst packetActionFlights = new Set();\nnativeSessionBoundary.onReset(() => packetActionFlights.clear());\nconst TRAPDOOR_CLOSE_MS = 340;\nconst FEED_AUTO_LOAD_END_THRESHOLD = 280;\nconst APPEALABLE_MODERATION_STATES = new Set(["soft_hidden", "quarantined", "removed"]);\n\n\nfunction logFriendsCornerDebug(method, ...args) {\n  if (!import.meta.env.DEV) return;\n  console[method](...args);\n}\n\nfunction dedupePackets(rows = []) {\n  const seen = new Set();\n  const result = [];\n  for (const row of rows) {\n    const key = String(row?.packetId || "");\n    if (!key || seen.has(key)) continue;\n    seen.add(key);\n    result.push(row);\n  }\n  return result;\n}\n\nfunction feedAnchorId(kind, value) {\n  const key = String(value || "").trim().replace(/[^a-zA-Z0-9_-]+/g, "-");\n  return key ? `main-feed-${kind}-${key}` : "";\n}\n\nfunction dedupeFriendVerses(rows = []) {\n  const seen = new Set();\n  const result = [];\n  for (const row of rows) {\n    const key = String(row?.verseId || row?.versePostId || "");\n    if (!key || seen.has(key)) continue;\n    seen.add(key);\n    result.push(row);\n  }\n  return result;\n}\n\nfunction dedupeUsersById(rows = []) {\n  const seen = new Set();\n  const result = [];\n  for (const row of rows) {\n    const id = Number(row?.userId);\n    if (!Number.isFinite(id) || id <= 0 || seen.has(id)) continue;\n    seen.add(id);\n    result.push(row);\n  }\n  return result;\n}\n\nfunction patchPacketLiked(packet, liked, likeCount) {\n  const actions = Array.isArray(packet?.payload?.actions) ? packet.payload.actions : [];\n  return {\n    ...packet,\n    payload: {\n      ...(packet.payload || {}),\n      stats: { ...(packet.payload?.stats || {}), likeCount },\n      actions: actions.map((action) => (\n        action.key === "like" ? { ...action, active: !!liked } : action\n      )),\n    },\n  };\n}\n\nfunction patchPacketSaved(packet, saved) {\n  const actions = Array.isArray(packet?.payload?.actions) ? packet.payload.actions : [];\n  return {\n    ...packet,\n    meta: { ...(packet.meta || {}), isSaved: !!saved },\n    payload: {\n      ...(packet.payload || {}),\n      actions: actions.map((action) => (\n        action.key === "save"\n          ? { ...action, active: !!saved, label: saved ? "Unsave" : "Save" }\n          : action\n      )),\n    },\n  };\n}\n\nfunction resolvePacketVerseKey(packet) {\n  return normalizeVerseKey(packet?.nav?.verseKey || packet?.verse?.verseKey || packet?.verseKey || packet?.verse_type);\n}\n\nfunction resolveAppealMeta(packet, viewerUserId) {\n  const moderation = packet?.moderation;\n  const moderationState = String(moderation?.moderationState || "").toLowerCase();\n  const ownerUserId = Number(packet?.meta?.authorUserId ?? packet?.content?.authorUserId ?? 0);\n  const viewerId = Number(viewerUserId || 0);\n\n  if (!APPEALABLE_MODERATION_STATES.has(moderationState)) return null;\n  if (!viewerId || !ownerUserId || viewerId !== ownerUserId) return null;\n\n  const target = moderation?.reportTarget && typeof moderation.reportTarget === "object" ? moderation.reportTarget : {};\n  const subjectType = String(target.subject_type || packet?.content?.contentType || "").trim();\n  const subjectId = String(target.subject_id || packet?.content?.contentId || "").trim();\n  if (!subjectType || !subjectId) return null;\n\n  return {\n    key: `${subjectType}:${subjectId}`,\n    subjectType,\n    subjectId,\n    moderationState,\n    reasonCodes: moderation?.removalReasonCode ? [moderation.removalReasonCode] : [],\n    subaccountId: null,\n  };\n}\n\nfunction PacketModerationNotice({ appealMeta, onAppeal }) {\n  const stateLabel = String(appealMeta?.moderationState || "").replace(/_/g, " ");\n  return (\n    <div className="main-feed-moderation-notice">\n      <div>\n        <strong>Moderated content</strong>\n        <p>This post is currently {stateLabel}. You can submit one appeal for review.</p>\n      </div>\n      <button type="button" onClick={onAppeal}>Appeal this decision</button>\n    </div>\n  );\n}\n\nfunction normalizeFriendRow(row = {}) {\n  const userId = Number(row?.userId ?? row?.friend_id ?? row?.friendId ?? row?.id ?? 0);\n  if (!Number.isFinite(userId) || userId <= 0) return null;\n\n  const username = String(row?.username || row?.handle || "").replace(/^@/, "").trim();\n  const displayName = String(\n    row?.displayName\n    || row?.name\n    || row?.display_name\n    || username\n    || `User ${userId}`\n  ).trim();\n\n  return {\n    userId,\n    username,\n    displayName,\n    profilePicture: String(row?.profilePicture || row?.pfp || row?.avatar || ""),\n    presenceStatus: String(row?.presenceStatus || row?.status || "offline").toLowerCase(),\n    unseenCount: Number(row?.unseenCount || 0) || 0,\n    latestActivity: row?.latestActivity || null,\n    recentVerses: Array.isArray(row?.recentVerses) ? dedupeFriendVerses(row.recentVerses).slice(0, 2) : [],\n    hasVersePosts: row?.hasVersePosts === true,\n  };\n}\n\nfunction buildShareTargetsFromFriendsCorner(rows = []) {\n  return dedupeUsersById(\n    (rows || []).map((row) => {\n      const normalized = normalizeFriendRow(row);\n      if (!normalized) return null;\n      return {\n        userId: normalized.userId,\n        username: normalized.username,\n        displayName: normalized.displayName,\n        profilePicture: normalized.profilePicture,\n      };\n    }).filter(Boolean)\n  );\n}\n\nfunction FeedShareModal({\n  open,\n  packet,\n  friends,\n  loading,\n  error,\n  sharingFriendId,\n  onClose,\n  onShare,\n}) {\n  if (!open || !packet) return null;\n\n  return (\n    <div className="main-feed-share-overlay" role="dialog" aria-modal="true" onMouseDown={onClose}>\n      <div className="main-feed-share-card" onMouseDown={(event) => event.stopPropagation()}>\n        <header className="main-feed-share-head">\n          <div>\n            <h3>Share To Friend</h3>\n            <p>Select a friend to deliver this post in Rora Main.</p>\n          </div>\n          <button type="button" className="main-feed-share-close" onClick={onClose} aria-label="Close share modal">\n            x\n          </button>\n        </header>\n\n        {loading ? (\n          <div className="main-empty-state">\n            <LoadingState />\n          </div>\n        ) : error ? (\n          <div className="main-empty-state is-error">\n            <p>{error}</p>\n          </div>\n        ) : friends.length === 0 ? (\n          <div className="main-empty-state">\n            <p>No friends available to share with.</p>\n          </div>\n        ) : (\n          <div className="main-feed-share-list">\n            {friends.map((friend) => (\n              <button\n                key={`share-friend-${friend.userId}`}\n                type="button"\n                className="main-feed-share-row"\n                onClick={() => onShare(friend.userId)}\n                disabled={sharingFriendId === friend.userId}\n              >\n                <span className="main-feed-share-row-left">\n                  {friend.profilePicture ? (\n                    <img s'... 64690 more characters,
+    expected: /postReportSubject\(packet, viewerUserId\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\main\contracts\storeControls.test.mjs:61:1
+✖ the report vocabulary keeps a child-safety reason, and it escalates (1.1432ms)
+  AssertionError [ERR_ASSERTION]: it must not wait on a report threshold
+  + actual - expected
+
+  + undefined
+  - true
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/main/contracts/storeControls.test.mjs:64:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\mediaAdmissionClient.test.mjs:166:1
+✖ typed server answers map to honest decisions (1.9314ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /can’t be sent/. Input:
+
+  "this file can't be used"
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/platform/mediaAdmissionClient.test.mjs:168:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "this file can't be used",
+    expected: /can’t be sent/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\platform\mediaAdmissionClient.test.mjs:239:1
+✖ Verse design images: pending states and an honest upload notice (2.8148ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /appears once it has been checked/. Input:
+
+  'Hero image uploaded. Awaiting review. The current image stays until the replacement is approved.'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-candidate-a2-baseline/rora-frontend/src/platform/mediaAdmissionClient.test.mjs:246:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Hero image uploaded. Awaiting review. The current image stays until the replacement is approved.',
+    expected: /appears once it has been checked/,
+    operator: 'match',
+    diff: 'simple'
+  }

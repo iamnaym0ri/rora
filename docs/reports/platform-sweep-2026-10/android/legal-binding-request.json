@@ -1,5 +1,5 @@
 {
-  "base": "cfdefc74963acf7d563be86ab6864371f70b26ae",
+  "base": "7249896a150e8c71e2ac1cfa8e5671db00a185c6",
   "mergedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
   "activationAllowed": false,
   "files": {
@@ -28,5 +28,7 @@
       "required": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1"
     }
   },
-  "instruction": "Cumulative tracking only. Submit with client-source, never an intermediate refresh. Server owns bindings. Six current mismatches: three carried sign-in files, two Verse settings screens and AestheticPhonePostFocus comment handling. No legal text changed."
+  "instruction": "Submit with this client-source now per coordinator directive after #1342. Server applies these six exact source hashes once while preserving all unrelated bindings, document selections and activationAllowed=false. Return a consumable source before ordinary build/install. 904/014 follow as a later delta candidate.",
+  "candidate": "containing client-source commit",
+  "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb"
 }

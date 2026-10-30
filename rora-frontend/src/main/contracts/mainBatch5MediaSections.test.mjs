@@ -6,6 +6,8 @@ import { buildDiscoverShelves, catalogPage } from '../utils/verseCatalog.js';
 import { canDeactivatePersona, isDormantPersona, personaControls, personaDormancyError } from '../utils/personaDormancy.js';
 import { shareDeliveryState } from '../feed/shareDelivery.js';
 
+const libraryShelves = ['Predefined', 'Public', 'Invite-only', 'First generation'].map((title, i) => ({ key: `shelf-${i}`, title }));
+
 test('pinch keeps the image point under the moving midpoint, away from page origin', () => {
   const start = pinchFrame({clientX:80, clientY:240}, {clientX:180, clientY:240});
   const current = pinchFrame({clientX:60, clientY:260}, {clientX:260, clientY:260});
@@ -19,11 +21,12 @@ test('pinch keeps the image point under the moving midpoint, away from page orig
 });
 
 test('authoritative library shelf wins over generation and admission remains unchanged', () => {
-  const rows = [{verse_id:1, slug:'aesthetic', library_section:'public', catalog_section:'public', catalog_generation:'first_generation', join_mode:'public'},
-    {verse_id:2, slug:'tech', library_section:'predefined', catalog_section:'invite_only', catalog_generation:'first_generation', join_mode:'invite_only'}];
-  const shelves = buildDiscoverShelves(rows);
+  const rows = [{verse_id:1, slug:'aesthetic', library_shelves:['shelf-1'], library_section:'public', catalog_section:'public', catalog_generation:'first_generation', join_mode:'public'},
+    {verse_id:2, slug:'tech', library_shelves:['shelf-0'], library_section:'predefined', catalog_section:'invite_only', catalog_generation:'first_generation', join_mode:'invite_only'}];
+  const shelves = buildDiscoverShelves(rows, libraryShelves);
   assert.deepEqual(shelves.map(s => s.label), ['Predefined', 'Public']);
   assert.equal(shelves[0].rows[0].join_mode, 'invite_only');
+  assert.deepEqual(buildDiscoverShelves(rows), [], 'missing server shelf definitions never invent sections');
 });
 
 test('owner and dormant controls fail closed and persona error codes stay friendly', () => {
@@ -60,18 +63,19 @@ test('attachment reorder preserves the exact file objects and fails closed for m
   assert.deepEqual(files.map(file=>file.id), ['a','b','c']);
   assert.equal(reorderAttachments(files,'missing','a'), files);
 });
-test('catalog sections are exclusive and alphabetic without inventing new admission', () => {
+test('server-assigned catalog shelves are alphabetic without inventing placement or admission', () => {
   const rows = [
-    {verse_id:1,slug:'zeta',catalog_section:'public',join_mode:'public'},
-    {verse_id:2,slug:'Alpha',catalog_section:'public',join_mode:'public'},
-    {verse_id:3,slug:'old',catalog_section:'invite_only',catalog_generation:'first_generation',join_mode:'invite_only'},
-    {verse_id:4,slug:'preset',catalog_section:'predefined',join_mode:'public'},
-    {verse_id:5,slug:'invite',catalog_section:'invite_only',join_mode:'invite_only'},
+    {verse_id:1,slug:'zeta',library_shelves:['shelf-1'],catalog_section:'public',join_mode:'public'},
+    {verse_id:2,slug:'Alpha',library_shelves:['shelf-1'],catalog_section:'public',join_mode:'public'},
+    {verse_id:3,slug:'old',library_shelves:['shelf-3'],catalog_section:'invite_only',catalog_generation:'first_generation',join_mode:'invite_only'},
+    {verse_id:4,slug:'preset',library_shelves:['shelf-0'],catalog_section:'predefined',join_mode:'public'},
+    {verse_id:5,slug:'invite',library_shelves:['shelf-2'],catalog_section:'invite_only',join_mode:'invite_only'},
   ];
-  const shelves = buildDiscoverShelves(rows);
+  const shelves = buildDiscoverShelves(rows, libraryShelves);
   assert.deepEqual(shelves.map(s=>s.label), ['Predefined','Public','Invite-only','First generation']);
   assert.deepEqual(shelves[1].rows.map(r=>r.verse_id), [2,1]);
   assert.equal(shelves.flatMap(s=>s.rows).length, rows.length);
   assert.equal(rows[2].join_mode, 'invite_only');
-  assert.equal(catalogPage({catalogVersion:1,verses:rows,offset:0,total:5,nextOffset:null},0).rows, rows);
+  assert.equal(catalogPage({catalogVersion:1,verses:rows,libraryShelves,offset:0,total:5,nextOffset:null},0).rows, rows);
+  assert.throws(() => catalogPage({catalogVersion:1,verses:rows,offset:0,total:5,nextOffset:null},0), /could not be loaded completely/);
 });

@@ -1,5 +1,9 @@
 # PLATFORM-SWEEP Android — Phase 1 findings report
 
+## Current Phase 3 candidate (revision 2)
+
+The cumulative source review entry point is [round2-client-candidate.md](round2-client-candidate.md), with [current verification](evidence/round2-client-candidate/verification.json) and [the six-file binding request](legal-binding-request.json). The coordinator requested this candidate before 904/014's later delta. Current 130-file Node suite: 1,003 pass, 0 fail, four macOS-only skips; 24 stale fixture/source assertions corrected without product changes. Ordinary prebuild passes including 9,813 freeze checks, then the legal guard refuses exactly six known bindings. No current artifact, installed parity, live verification or owner acceptance is claimed. Historical checkpoint dependencies below are superseded only where the candidate report explicitly says so.
+
 ## Phase 3 revision 2 — upload-status recovery checkpoint
 
 See [round2-upload-status.md](round2-upload-status.md) and [verification](evidence/round2-upload-status/verification.json). 717 consumes the published #1224 upload-status shapes as fixtures, without merging server code. Check image reads the exact upload identity and recovers safe outcomes; failed reads, bound work and missing cleanup identities keep the draft. Cleanup retry preserves its receipt. 38 Node tests and 44 new plus 23 prior browser checks pass; focused lint has no errors/warnings. Original iPhone upload is server-reconciled absent by #1224's read-only evidence; iPhone local cleanup is still unperformed. Canonical 717 stays open pending review/release/phone proof and documented contract limits. Own findings/ledger unchanged. Same six legal binding mismatches; no build/install. MAIN UI TOUCHED: none.

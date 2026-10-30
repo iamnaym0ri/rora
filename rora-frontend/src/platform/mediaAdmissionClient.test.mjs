@@ -102,11 +102,9 @@ test('a prepared submission refused on its first POST is released (C6 integratio
   assert.equal(posts, 1, 'the refused check posts nothing');
 });
 
-test('Remove from this phone on an API without the cancel route drops the row locally, as C6\'s delete did', async () => {
-  // Before the media-safety release the route does not exist: Express answers
-  // a bare 404. Nothing can be cancelled, so the row goes and a copy that did
-  // arrive shows on the reread; a 404 the new server could give
-  // (operation_not_found) is not taken for that.
+test('a missing cancel route or operation retains the original uncertain submission', async () => {
+  // A bare route 404 cannot prove that the original send did not commit.
+  // The held-text cancellation contract keeps both forms unresolved.
   let n = 0;
   const http = {
     get: async () => { throw missing(); },
@@ -120,8 +118,9 @@ test('Remove from this phone on an API without the cancel route drops the row lo
     actions.prepare(1, scope, { snapshot: { format: 'json', fields: { text: 'hi' } }, kind: 'main_message', endpoint: '/send' });
     await assert.rejects(actions.run(1, scope, {}));
   }
-  assert.deepEqual(await actions.cancelOperation(1, 'message:main:2:old'), { state: 'discarded' });
-  assert.equal(actions.get(1, 'message:main:2:old'), null);
+  assert.deepEqual(await actions.cancelOperation(1, 'message:main:2:old'), { state: 'remove_pending' });
+  assert.equal(actions.get(1, 'message:main:2:old').snapshot.fields.text, 'hi');
+  assert.equal(actions.get(1, 'message:main:2:old').removal, 'unknown');
   assert.deepEqual(await actions.cancelOperation(1, 'message:main:2:new'), { state: 'remove_pending' });
   assert.equal(actions.get(1, 'message:main:2:new').state, 'remove_pending');
 });
@@ -137,14 +136,14 @@ test('a status check that finds the operation cancelled releases it and hands ba
 });
 
 test('Remove from this phone: cancelled, committed (never "recalled") and no answer', async () => {
-  const outcomes = ['cancelled', 'committed', 'offline'];
+  const outcomes = ['cancelled', 'committed', 'offline', 'missing_status'];
   for (const outcome of outcomes) {
     const http = {
       get: async () => { throw missing(); },
       post: async (url) => {
         if (url.endsWith('/cancel')) {
           if (outcome === 'offline') throw Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK' });
-          return { data: outcome === 'committed' ? { state: 'committed', result: { id: 55 } } : { state: 'cancelled' } };
+          return { ...(outcome === 'missing_status' ? {} : { status: 200 }), data: outcome === 'committed' ? { state: 'committed', result: { id: 55 } } : { state: 'cancelled' } };
         }
         throw answered(500);
       },
@@ -155,7 +154,7 @@ test('Remove from this phone: cancelled, committed (never "recalled") and no ans
     const removed = await actions.cancelOperation(1, 's');
     if (outcome === 'cancelled') { assert.equal(removed.state, 'cancelled'); assert.equal(actions.get(1, 's'), null); }
     if (outcome === 'committed') { assert.equal(removed.state, 'committed'); assert.equal(removed.result.id, 55); assert.equal(actions.get(1, 's'), null); }
-    if (outcome === 'offline') { assert.equal(removed.state, 'remove_pending'); assert.equal(actions.get(1, 's').state, 'remove_pending'); }
+    if (['offline', 'missing_status'].includes(outcome)) { assert.equal(removed.state, 'remove_pending'); assert.equal(actions.get(1, 's').state, 'remove_pending'); }
   }
   // Never sent at all: removed locally without asking.
   const quiet = setup({ get: async () => { throw missing(); }, post: async () => { throw new Error('must not be called'); } }).actions;
@@ -165,7 +164,7 @@ test('Remove from this phone: cancelled, committed (never "recalled") and no ans
 
 test('typed server answers map to honest decisions', () => {
   assert.equal(sendFailureDecision(answered(400, { code: 'unsupported_media_type' }), 0).outcome, 'refused');
-  assert.match(sendFailureDecision(answered(400, { code: 'unsupported_media_type' }), 0).reason, /can’t be sent/);
+  assert.equal(sendFailureDecision(answered(400, { code: 'unsupported_media_type' }), 0).reason, "this file can't be used");
   assert.equal(sendFailureDecision(answered(400, { code: 'invalid_media_bytes' }), 2).action, 'stop');
   assert.deepEqual(sendFailureDecision(answered(409, { code: 'operation_cancelled', definite: true }), 0).outcome, 'cancelled');
   assert.match(stoppedSendLabel('cancelled', null), /Removed/);
@@ -243,6 +242,6 @@ test('Verse design images: pending states and an honest upload notice', async ()
   assert.equal(pendingLabel({ admission: { state: 'refused' } }), 'Not approved');
   assert.equal(pendingLabel(null), null);
   assert.equal(uploadNotice('Hero image', { status: 202, data: { pending: true } }).tone, 'info');
-  assert.match(uploadNotice('Hero image', { status: 202 }).message, /appears once it has been checked/);
+  assert.match(uploadNotice('Hero image', { status: 202 }).message, /Awaiting review\. The current image stays until the replacement is approved\./);
   assert.equal(uploadNotice('Hero image', { status: 200, data: {} }).message, 'Hero image updated.');
 });
