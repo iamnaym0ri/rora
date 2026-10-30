@@ -1,0 +1,116 @@
+{
+  "base": "ee970269b8f140df86d0b6efb62648f63c3c2639",
+  "source": "containing commit identified in relay handoff",
+  "serverContract": "held-text-2026-10-30.6",
+  "serverCommit": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/settingsBlock.jsx": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca",
+    "rora-frontend/src/verses/VerseSettingsReview.jsx": "e748fb2928b6c683021aef99b3e6aa06fd9e88da67fd8d76eb1721aef70196c2",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2",
+    "rora-frontend/src/verses/settingsReview.js": "5a441eebf9ad92d1abaaaf8bb77d08aff5228dcda0bb4e30346b0642e306819a",
+    "rora-frontend/src/verses/settingsReview.test.mjs": "74c1aa4e326b4c644993bbba20eb4426aed7d0bbdef52ae34c3870f2d7cf289f",
+    "rora-frontend/src/verses/useVerseSettingsReview.js": "1b6dcee41602919424b2289c5384c3d1eebfcbfd400c3f921fb8345a4485258a",
+    "rora-frontend/tests/fixtures/platform-sweep-settings-edges.browser.mjs": "808af347e89a23368a29af358b51c0ec771a17285df627c0e001d88dcce232ed",
+    "rora-frontend/tests/fixtures/platform-sweep-settings-review.browser.mjs": "3fab5b518fba7801e555d56c36bcf0fb3aefbfdea69e6760104209cbfd0c96ea",
+    "rora-frontend/tests/fixtures/platform-sweep-settings-review.html": "db83cdd7c00713e3438ca0617a6cccd7a693a0576d092b1a382003fed938168c",
+    "rora-frontend/tests/fixtures/platform-sweep-settings-review.jsx": "18c76ca2141e7fce3ec1d0a56d7be9574774796dd6c03afe67cec7fa9389eee8",
+    "rora-frontend/tests/fixtures/platform-sweep-settings-review.vite.mjs": "21064602ec60b436386b7ef5e33ea40024a859f9efc9cddbd640c890c42d7872"
+  },
+  "evidenceHashes": {
+    "browser.txt": "b0c8b8b58e871b239b76d0e2af0818fe6cc893b7b60311362d5b8b2322772d70",
+    "edges-browser.txt": "a27b69333c45c57d1651d9b24eddfe5fa9e096c669474a04652af1778836973c",
+    "eslint.json": "eb2f58c250f30800ecdf62f896b210cbb235b2caded38d7a46cde4d6e260e9ea",
+    "node.txt": "c25eaa6ab3e13eb846c8216df2607d22813b6b088c438ea6babd3843ba2429da",
+    "settings-review.png": "d2b532afa2f4759261a385bcbc78e479cc2a6f672d4a4f3c31072ed3b5b4b5da"
+  },
+  "node": {
+    "tests": 26,
+    "pass": 26,
+    "fail": 0
+  },
+  "browsers": {
+    "browser.txt": {
+      "checks": 133,
+      "external": 0,
+      "realApi": 0
+    },
+    "edges-browser.txt": {
+      "checks": 29,
+      "negative": [
+        {
+          "generic": false,
+          "silentlyAcceptedHeld": true,
+          "retainedOperation": false
+        },
+        {
+          "generic": true,
+          "silentlyAcceptedHeld": true,
+          "retainedOperation": false
+        }
+      ],
+      "external": 0,
+      "realApi": 0
+    }
+  },
+  "lint": {
+    "files": 7,
+    "errors": 0,
+    "warnings": 0
+  },
+  "legalMismatches": {
+    "rora-frontend/src/Auth.jsx": {
+      "current": "3b1e24e2ef8ac01e236bc6683b2061cdbe0291869772b40ca277c7cfe62589c6",
+      "required": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617"
+    },
+    "rora-frontend/src/blocks/features/settingsBlock.jsx": {
+      "current": "5a805543bd92e74a765d1657b7c3d9eab2d146b545f1239189e5f92aa6f212f1",
+      "required": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca"
+    },
+    "rora-frontend/src/main/utils/oauthErrorCopy.js": {
+      "current": "9fa03bd0f6075655db1a30ea1695f1fcf44412833d6ac46a5511fa09e2021645",
+      "required": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f"
+    },
+    "rora-frontend/src/pages/Login.jsx": {
+      "current": "c0374ede60c93ca44ea88885b4b8bd37263db01ad6d2a1aa06388b279845a1e9",
+      "required": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
+      "current": "c3b90f9d3b4b41704e2c0db1e7d1215467aa994c7167ad7b1f54831b69a89ea8",
+      "required": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2"
+    }
+  },
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "activationAllowed": false,
+  "untrackedPreserved": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "checks": {
+    "stagedDiffCheck": true,
+    "territory": true,
+    "findingsAndSocialLedgerUnchanged": true,
+    "noOrdinaryBuildInstallProduction": true,
+    "ownedBrowserAndViteStopped": true
+  },
+  "limits": [
+    "Local source and fixture evidence only",
+    "Physical A16 and iPhone proof pending candidate",
+    "No normal-settings write receipt: missing lookup retains uncertainty",
+    "Remaining 011 clients and 904 contract pending",
+    "Candidate-only binding refresh"
+  ]
+}

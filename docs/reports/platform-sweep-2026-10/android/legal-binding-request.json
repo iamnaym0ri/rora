@@ -1,6 +1,6 @@
 {
-  "base": "7edbe7bcce84e043a271e4f525ebfa3245a69f1a",
-  "mergedServer": "fc6c3cf7f582ce4fadb6e910a8735023c25b7e8e",
+  "base": "ee970269b8f140df86d0b6efb62648f63c3c2639",
+  "mergedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -14,7 +14,15 @@
     "rora-frontend/src/pages/Login.jsx": {
       "current": "c0374ede60c93ca44ea88885b4b8bd37263db01ad6d2a1aa06388b279845a1e9",
       "required": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d"
+    },
+    "rora-frontend/src/blocks/features/settingsBlock.jsx": {
+      "current": "5a805543bd92e74a765d1657b7c3d9eab2d146b545f1239189e5f92aa6f212f1",
+      "required": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
+      "current": "c3b90f9d3b4b41704e2c0db1e7d1215467aa994c7167ad7b1f54831b69a89ea8",
+      "required": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2"
     }
   },
-  "instruction": "Cumulative tracking only. Submit with client-source, never an intermediate refresh. Server owns bindings. The imported source resolves the previous nine mismatches; these three are the current sign-in delta. No legal text changed."
+  "instruction": "Cumulative tracking only. Submit with client-source, never an intermediate refresh. Server owns bindings. Five current mismatches: three carried sign-in files and two Verse settings screens. No legal text changed."
 }

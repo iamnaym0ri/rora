@@ -1,17 +1,18 @@
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { ACCENT_CHOICES } from "../aestheticAccentChoices.js";
 import { ArrowLeft, ImagePlus, Save, UserRound, X } from "lucide-react";
 import axios from "../../axios.jsx";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import {
-  buildPatchFromDirtyPaths,
   deepClone,
   getAtPath,
   safeUrl,
-  setAtPath,
 } from "./aestheticPhoneUtils.js";
+import useVerseSettingsReview from "../useVerseSettingsReview.js";
+import VerseSettingsReview from "../VerseSettingsReview.jsx";
+import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 
 // Field paths + defaults mirror the desktop/tablet settingsBlock.jsx schema
@@ -135,93 +136,29 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
   const runtime = useVerseRuntime();
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype) || "aesthetics";
   const verseId = runtime.verseId;
-  const [settings, setSettings] = useState(() => mergeSettings({}));
-  const [draft, setDraft] = useState(() => mergeSettings({}));
-  const [dirtyPaths, setDirtyPaths] = useState(new Set());
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [saveError, setSaveError] = useState("");
+  const model = useVerseSettingsReview({ accountId: runtime.userId, verseId, verseType, normalize: mergeSettings,
+    onApplied: data => { if (data.subAccount) patchUserSubAccount?.(data.subAccount); } });
+  const { settings, draft, loading, busy: saving, error, load, save, setValue } = model;
+  const [uploadError, setUploadError] = useState("");
+  const uploadOwner = useRef(); uploadOwner.current = JSON.stringify([runtime.userId, verseId, verseType]);
   const [section, setSection] = useState(initialSection || "identity");
   const [confirmClose, setConfirmClose] = useState(false);
   const [uploadingKind, setUploadingKind] = useState("");
 
-  const dirty = dirtyPaths.size > 0;
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await axios.get("/verses/settings", {
-        params: { verseType, verseId },
-      });
-      const next = mergeSettings(response.data?.settings || {});
-      setSettings(next);
-      setDraft(next);
-      setDirtyPaths(new Set());
-    } catch (loadError) {
-      setError(loadError?.response?.data?.error || "Could not load settings.");
-    } finally {
-      setLoading(false);
-    }
-  }, [verseId, verseType]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const setValue = useCallback((path, value) => {
-    setDraft((prev) => {
-      const next = deepClone(prev);
-      setAtPath(next, path, value);
-      return next;
-    });
-    setDirtyPaths((prev) => new Set([...prev, path]));
-  }, []);
-
-  const save = useCallback(async () => {
-    if (!dirty || saving) return;
-    setSaving(true);
-    setSaveError("");
-    try {
-      const patch = buildPatchFromDirtyPaths(draft, dirtyPaths);
-      const response = await axios.patch("/verses/settings", {
-        verseType,
-        verseId,
-        patch,
-      });
-      const next = mergeSettings(response.data?.settings || draft);
-      setSettings(next);
-      setDraft(next);
-      setDirtyPaths(new Set());
-      if (response.data?.subAccount && typeof patchUserSubAccount === "function") {
-        patchUserSubAccount(response.data.subAccount);
-      }
-    } catch (saveErrorValue) {
-      setSaveError(saveErrorValue?.response?.data?.error || "Could not save settings.");
-    } finally {
-      setSaving(false);
-    }
-  }, [dirty, dirtyPaths, draft, patchUserSubAccount, saving, verseId, verseType]);
-
-  const discard = useCallback(() => {
-    setDraft(settings);
-    setDirtyPaths(new Set());
-    setConfirmClose(false);
-  }, [settings]);
-
-  const close = useCallback(() => {
-    if (dirty) {
-      setConfirmClose(true);
-      return;
-    }
+  const dirty = model.dirtyCount > 0;
+  const discard = async () => { if (!model.locked && await model.discard()) { setConfirmClose(false); return true; } return false; };
+  const close = () => {
+    if (model.pending) { onClose?.(); return; } // Durable saved submission is not cancelled by closing.
+    if (dirty) { setConfirmClose(true); return; }
     onClose?.();
-  }, [dirty, onClose]);
+  };
 
   const uploadMedia = useCallback(async (kind, file) => {
-    if (!file) return;
+    if (!file || model.locked) return;
+    const owner = uploadOwner.current, generation = nativeSessionBoundary.capture();
+    const current = () => uploadOwner.current === owner && nativeSessionBoundary.current(generation);
     setUploadingKind(kind);
-    setSaveError("");
+    setUploadError("");
     try {
       const form = new FormData();
       form.append("file", file);
@@ -230,13 +167,13 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
       if (verseId != null) form.append("verseId", String(verseId));
       const response = await axios.post("/verses/settings/profile-media", form);
       const url = safeUrl(response.data?.url || "");
-      if (url) setValue(`profile.${kind}`, url);
+      if (current() && url) setValue(`profile.${kind}`, url);
     } catch (uploadError) {
-      setSaveError(uploadError?.response?.data?.error || "Could not upload profile media.");
+      if (current()) setUploadError(uploadError?.response?.data?.error || "Could not upload profile media.");
     } finally {
-      setUploadingKind("");
+      if (current()) setUploadingKind("");
     }
-  }, [setValue, verseId, verseType]);
+  }, [setValue, verseId, verseType, model.locked]);
 
   const sections = useMemo(() => [
     { id: "identity", label: "Profile" },
@@ -255,7 +192,7 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
           <ArrowLeft size={20} />
         </button>
         <span>Settings</span>
-        <button type="button" className="av-phone-fullroute__icon" onClick={save} disabled={!dirty || saving} aria-label="Save settings">
+        <button type="button" className="av-phone-fullroute__icon" onClick={save} disabled={!dirty || model.locked || Boolean(uploadingKind)} aria-label="Save settings">
           <Save size={19} />
         </button>
       </header>
@@ -282,6 +219,8 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
             ))}
           </nav>
 
+          <VerseSettingsReview model={model} />
+          <fieldset disabled={model.locked || Boolean(uploadingKind)} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
           {section === "identity" ? (
             <SettingsGroup title="Profile" dataRole="settings-identity">
               <ProfileMediaPreview draft={draft} uploadingKind={uploadingKind} uploadMedia={uploadMedia} />
@@ -418,29 +357,30 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
               <ToggleRow label="Direct messages" checked={getAtPath(draft, "notifications.dms") !== false} onChange={(value) => setValue("notifications.dms", value)} />
             </SettingsGroup>
           ) : null}
+          </fieldset>
         </div>
       ) : null}
 
       {dirty ? (
         <div className="av-phone-settings__dirty" data-role="settings-dirty-bar">
-          <span>Unsaved changes</span>
-          {saveError ? <em>{saveError}</em> : null}
-          <button type="button" onClick={discard}>Discard</button>
-          <button type="button" onClick={save} disabled={saving}>{saving ? "Saving" : "Save"}</button>
+          <span>{model.pending ? "Submitted changes kept" : "Unsaved changes"}</span>
+          {uploadError ? <em>{uploadError}</em> : null}
+          <button type="button" onClick={discard} disabled={model.locked}>Discard</button>
+          <button type="button" onClick={save} disabled={model.locked || Boolean(uploadingKind)}>{saving ? "Saving" : "Save"}</button>
         </div>
-      ) : saveError ? (
+      ) : uploadError ? (
         <div className="av-phone-settings__dirty" data-role="settings-save-error">
-          <em>{saveError}</em>
-          <button type="button" onClick={() => setSaveError("")}>Dismiss</button>
+          <em>{uploadError}</em>
+          <button type="button" onClick={() => setUploadError("")}>Dismiss</button>
         </div>
       ) : null}
 
       {confirmClose ? (
         <AestheticBottomSheet open onClose={() => setConfirmClose(false)} ariaLabel="Discard changes" dataRole="settings-dirty-confirm" bodyClassName="av-phone-sheet__card">
           <h3>Discard changes?</h3>
-          <p>Your settings edits have not been saved.</p>
-          <button type="button" className="is-danger" onClick={() => { discard(); onClose?.(); }}><X size={17} />Discard and close</button>
-          <button type="button" className="av-phone-sheet__primary" onClick={save} disabled={saving}><Save size={17} />Save</button>
+          <p>{model.pending ? "Your submitted changes are kept on this device. Closing does not cancel the server action." : "Your settings edits have not been saved."}</p>
+          <button type="button" className="is-danger" disabled={model.locked} onClick={async () => { if (await discard()) onClose?.(); }}><X size={17} />Discard and close</button>
+          <button type="button" className="av-phone-sheet__primary" onClick={save} disabled={model.locked || Boolean(uploadingKind)}><Save size={17} />Save</button>
         </AestheticBottomSheet>
       ) : null}
     </section>

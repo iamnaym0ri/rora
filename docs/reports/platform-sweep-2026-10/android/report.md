@@ -308,3 +308,8 @@ Source/fixture-only client-work on base d24e9f24 (#1307). See round2-reader-prof
 ## Round 2 held-text .6 terminal recovery
 
 See round2-held-v6.md and evidence/round2-held-v6/verification.json. Exact server eeb15315 merged. PS-3.04 remains in_progress: .6 recovery implemented/fixture-verified, remaining 011 clients and release proof open. Four inherited source snapshots retired with reasons; 73 Node tests pass. Parent-link-contract-request.json records 904 option A for coordinator dispatch. MAIN UI TOUCHED: approved 011 Main DM and Main-facing native discussion terminal recovery. Ledger unchanged; no phone/build/install/production claim.
+
+
+## Round 2 Verse settings held-save recovery
+
+See [round2-settings-review.md](round2-settings-review.md) and [verification](evidence/round2-settings-review/verification.json). Both generic Verse settings PATCH editors now keep held/uncertain submissions separate from saved settings, with exact status recovery, durable drafts and no replay. PS-SAFE-API-011 remains partial; PS-3.04 in_progress.26Node/162actual-component browser assertions pass;7-filelint0/0. Exact-base negative controls reproduce both silent202 successes. MAIN UI TOUCHED:none. Five cumulative binding mismatches, candidate-only refresh. No phone/social/production action; remaining011clients,904contract,independent/physical/release proof stay open.

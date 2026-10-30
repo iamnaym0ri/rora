@@ -1,0 +1,34 @@
+✔ only the shared comment endpoints map to the published held target kinds (3.4677ms)
+✔ comment edit holds use canonical edited ID and exact parent context, including Verse (4.4355ms)
+✔ root 202 action status is bound to the original operation; decided/malformed statuses cannot confirm it (0.8602ms)
+✔ held acknowledgement is scoped, typed and uses submitted text and a fixed link (0.6189ms)
+✔ an operation receipt can restore a hold without inventing a second POST (1.93ms)
+✔ own held reads reject mixed scopes, decided rows, duplicate IDs and malformed bodies (1.3508ms)
+✔ v5 metadata and exact namespace survive ACK and own reads (8.7243ms)
+✔ complete contextual pages, including ties beyond limit, retain all identities (1.8215ms)
+✔ incomplete, looping, duplicate, denied and retired pages never produce a partial success (1.2387ms)
+✔ exact read-only recovery binds namespace, operation and parent context for every state (1.4159ms)
+✔ Main edits with kept thread context render without loading the older canonical message (0.702ms)
+✔ unresolved outcome persists without automatic or explicit resend; read-only check remains possible (4.4415ms)
+✔ cancellation accepts only explicit cancelled/committed outcomes and preserves uncertainty (5.0118ms)
+✔ .6 retains tri-state outcomes and rejects contradictory or malformed records (2.9997ms)
+✔ RMS11 route failure then refused: read first, preserve draft, no replay across restart (5.6932ms)
+✔ RMS11 route failure then release_failed: read first, preserve draft, no replay across restart (2.0176ms)
+✔ RMS11 route failure then expired: read first, preserve draft, no replay across restart (1.6783ms)
+✔ write won the race: status reports committed, never Not sent or a second write (1.6682ms)
+✔ released ACK without a domain receipt uses committed-unavailable, never fabricated content (1.5314ms)
+✔ queue terminal decisions prohibit retry; unknown or superseded legacy outcomes never imply refusal (0.2943ms)
+✔ minimal patch retains clears, arrays, null and unrelated settings; never resends unchanged images (3.5805ms)
+✔ kept patch contains author fields and image clears but never image URLs (0.4662ms)
+✔ held ACK uses exact target, operation, field receipt and original text (4.421ms)
+✔ missing and malformed successes cannot silently apply the draft (0.5212ms)
+✔ predefined identity cannot be confused with a self Verse, Reader or another context (0.6655ms)
+✔ existing unkeyed settings-path holds remain readable without inferring operation identity (0.3108ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.9474
