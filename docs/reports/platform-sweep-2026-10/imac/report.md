@@ -275,3 +275,22 @@ automation stopped. Owner/provider correction required;709–714 remain
 fixed-unverified and PS-3.11/.12/PS-U.04 in_progress. No product/Main UI change.
 Read release1-iphone-auth-failure.md, evidence/release1-retry/verification.json
 and context.md. The earlier XCTest blocker#1229 is cleared; do not repeat it.
+
+
+## Release 1 iPhone receipt — owner retry attempt 3
+
+Existing ordinary build matches R662e3cf2 exactly:152/152 assets,ZIP527312c1;
+no rebuild/install. One native benign private Aesthetic upload returned200,
+post3488, then admission released and image rendered. Health ready,scans1→2,
+successRate1,holds0. One native removal returned200;GET404/list absence prove
+reversal. Original five recovery rows and durable journal exact;Feed/BODY/0dialogs,
+automation stopped. Automatic registration changed only the installation-hint
+push hash; whole push-record identity is not claimed. File/cleanup route setup
+was Inspector, actual publish/removal native. Earlier401 is historical.
+
+Installed receipt bound toR;PS-3.11/.12/PS-U.04 stayin_progress for server's final
+release reconciliation.709–714 gain evidence, remain fixed-unverified until that
+reconciliation. No product/Main UI change, store action or owner acceptance.
+Read [release1-iphone-receipt.md](release1-iphone-receipt.md),
+evidence/release1-attempt3/receipt.json, social-ledger.md and context.md.
+Skills:rora-iphone/README. MAIN UI TOUCHED:none.

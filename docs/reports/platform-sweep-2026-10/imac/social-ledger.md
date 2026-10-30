@@ -265,3 +265,26 @@ Evidence: release1-iphone-auth-failure.md and evidence/release1-retry/verificati
 Owner must resolve Shield authentication before one new authorized check.
 No new lasting content/draft residue observed. No change to historical717
 reconciliation or reports. No report,comment,like,follow,DM,call or video action.
+
+
+## Release 1 attempt 3 — benign upload and reversal verified
+
+Execution imac-mvu1jig4-hdels, owner retry, R662e3cf2; account28/persona1,
+already-joined Aesthetic Verse1. Prior attempt2 failed draft was already absent;
+this attempt used a distinct caption and new one-attempt marker. No resend.
+
+| UTC | Action | Result / reversal |
+|---|---|---|
+|30 Oct 00:00:14.823|New caption `[sweep-test] iPhone Release 1 retry3 20261029`, benign two-colour PNG; visibility Only me|Native keyboard/visibility; Inspector ordinary input setup, not picker proof.|
+|00:00:32.502|One native Post|HTTP200 at00:00:34.399,post3488; no separate uploadId returned.|
+|00:00:36.317|Passive health|Ready,scans2,successRate1,holds0; before this upload scans1/holds0. Counters global.|
+|00:02:46.399|Own post read and native image view|GET200,account28/persona1/private,admission released,moderation visible,generated image rendered. Media object8b2ec316-9d51-4ba5-bf81-571552876a5f.|
+|00:04:01.675|One native Remove confirmation for3488|DELETE200 at00:04:02.991; no repeat. Cleanup focus entry used Inspector same-origin route setup.|
+|00:04:15.765|Status-first readback|GET404; own posts GET200,33rows,0matching caption/ID. Cached focus closed natively.|
+|00:05:08.625|Returned Feed and preservation|Original5rows/working+durable journal exact;2drafts/3oldfailed/0mutations. Installation hint hash refreshed through automatic registration; notification-owner/other push hashes unchanged. No direct storage edit.|
+
+No new lasting content/draft residue observed. WDA/forwards stopped and lockfree.
+No Main post,other-member interaction,report,comment,like,follow,DM,call or video.
+717 residue remains untouched and separate. Server owns storage reconciliation;
+normal post DELETE/readback is proved, not physical blob-erasure.
+Evidence: release1-iphone-receipt.md and evidence/release1-attempt3/receipt.json.

@@ -1,0 +1,86 @@
+{
+  "at": "2026-10-30T00:02:46.399Z",
+  "status": 200,
+  "id": 3488,
+  "account": 28,
+  "persona": 1,
+  "caption": "[sweep-test] iPhone Release 1 retry3 20261029",
+  "visibility": "private",
+  "moderation": {
+    "moderationState": "visible",
+    "reportable": true,
+    "reportTarget": {
+      "subject_type": "post",
+      "subject_id": "3488",
+      "origin_architecture": "verse",
+      "verse_type": "aesthetics"
+    },
+    "viewerVisibility": "full",
+    "removalReasonCode": null,
+    "admission": {
+      "state": "released",
+      "since": "2026-10-30T00:00:34.129Z"
+    },
+    "review": {
+      "stage": "automated"
+    }
+  },
+  "gate": {
+    "hold": true,
+    "checks": {
+      "text": {
+        "ran": true,
+        "terms": 15,
+        "enabled": true
+      },
+      "media": {
+        "total": 1,
+        "images": 1,
+        "videos": 0,
+        "digests": [
+          "0e5f5d8c7edd80baadb7b36eb4d28b331f7b0a844f6a5ca3ed11f10154a498a8"
+        ],
+        "objects": [
+          {
+            "mime": "image/png",
+            "class": "image",
+            "sha256": "0e5f5d8c7edd80baadb7b36eb4d28b331f7b0a844f6a5ca3ed11f10154a498a8",
+            "objectId": "8b2ec316-9d51-4ba5-bf81-571552876a5f"
+          }
+        ],
+        "unknown": 0,
+        "external": 0,
+        "required": true,
+        "scannable": 0,
+        "unscannable": 0,
+        "authoritative": 1,
+        "policyEnabled": true,
+        "unsupportedClass": 0,
+        "providerAvailable": true,
+        "videoDispatchable": true
+      },
+      "policy": {
+        "active": true,
+        "version": "1.1.0",
+        "versionId": "99af5178-4da2-4f09-aeab-fcb7d8028a05"
+      },
+      "hardPolicy": {
+        "ran": true,
+        "patterns": 0
+      },
+      "sourceRevision": "ac3255e25cdf04d2ef68d062f595f6cceaa9c58d8eacce13103e53fc9e360480"
+    },
+    "heldAt": "2026-10-30T00:00:34.129Z",
+    "holdReason": "uncertain_result",
+    "reasonCodes": []
+  },
+  "media": [
+    {
+      "id": "4a574914-7e1f-4995-9848-b9cb6fea0d41",
+      "kind": "image",
+      "size": 403,
+      "storagePath": "verse/aesthetics/posts/28/5a03342a-f9dc-4bf6-898b-8746f842cbce.png"
+    }
+  ],
+  "imageRendered": true
+}
