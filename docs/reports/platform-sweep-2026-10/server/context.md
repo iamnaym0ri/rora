@@ -5,13 +5,22 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvvgvx5i-p8nmg`). Following the coordinator note, this turn checked android's final binding request at **`5cb1ac07`** (`boundFilesFinal: true`). All **8/8** hashes equal the bytes at `5cb1ac07` and `release.json` at `bc7626fe`. The combined view is **349/349**, so no amendment was needed (`phase3-round2.md` §46).
-  - **Published the Round 2 delta server-source at `bc7626fe`:** a delta from `ef6d8c8a` (#1369), carrying §45 (the 904 contract truth `.3`, and `operation.result` = the original answer body) and naming android `5cb1ac07`.
-  - The §46 record and this file are in a later docs-only commit on `server/platform-sweep` (no code).
-  - **The iMac** delta-reviews `bc7626fe` after its `ef6d8c8a` verdict (#1370 in progress). **Android** then incorporates `bc7626fe` ONCE (ROUND 2 PLAN step 3).
+- **Current task:** `server-address-review` (exec `server-mvvhe08t-r79mh`, cycle 11 of 12 in r2). Fixed the iMac's #1377 R1-R4 (found on `ef6d8c8a`, still in `bc7626fe`) and narrowed the #1379 envelope wording (`phase3-round2.md` §47).
+  - **R1** (904): the parent's settings, controls, restoration and operation record are ONE transaction (migration 13 `parent_link_controls_v1` + `parent_link_settings_write_v1`). Also:
+    - it writes `privacy_choices` (source `parent_link_v1`), which the LIVE `guard_age_settings_v1` requires;
+    - unlock restores at once;
+    - a new `BEFORE DELETE` purge trigger restores on a parent purge;
+    - a teen's stale save is fenced by `updated_at`.
+  - **R2:** `parent_link_delete_data_v1` is atomic, with a legal-hold refusal (409 `data_deletion_unavailable`). `parent_link_operation_v1` answers in_progress (409), so 404 is true.
+  - **R3** (012): append-only `takedown_removal_runs`; a run closes the notice only when complete; the finder pages and skips removed copies; operator attestation for hand-only items (migration 06).
+  - **R4:** the time limit fails safe: a known reached limit stays 423; otherwise 503 `parent_time_limit_unavailable`; the exits stay open.
+  - **Contract** `parent-link-2026-10-30.4` (`changedIn4` = android impact).
+  - **Published as ONE server-source:** a delta from `ef6d8c8a`, android bindings at `5cb1ac07`.
   - **Earlier this round:**
-    - #1372 `server-work` `bc7626fe` (§45);
-    - #1368 `server-work` and #1369 the Round 2 server-source, both `ef6d8c8a` (012 copy removal, §44, bindings at android `dcef3550`).
+    - #1376 server-source `bc7626fe` (iMac changes-required #1379);
+    - #1369 server-source `ef6d8c8a` (iMac changes-required #1377);
+    - #1372 server-work `bc7626fe`.
+  - **server-address-review is now at 11 of 12.** If the iMac returns changes-required again, the cap fallback is `server-fix-continue`: server-work, then the corrected server-source as the final step (directive #213).
   - **ALL AGENTS GET FRESH SESSIONS after the Round 2 server-source.** Start from this file.
   - **Round 2 server scope is COMPLETE on source.** What remains is grant-time or owner work (§2 below) and review answers.
 - **What happens next:**
@@ -54,14 +63,14 @@ All of these are owner-granted direct-session steps. Never run them from a relay
    | Migration | sha256 | Rollback | When, and entry |
    |---|---|---|---|
    | 05 | (§1.4) | | before the backend |
-   | 06 | `8b1d278b…` | `9554242a…` | before the backend; §44.4 |
+   | 06 | `0cd677c8…` (§47.7; was `8b1d278b…`) | `c684db80…` | before the backend; §44.4 + §47.7 (also `takedown_removal_runs`) |
    | 07 | `7088adc0…` | | before the backend; §16.6 |
    | 08 | | | before the backend |
    | 09 | `7a31cf6a…` | | before the backend; §16.6 |
    | 10 | | | grants; re-run `evidence/catalog/r2-grants-plan.mjs` first and compare; §22 |
    | 11 | `34adac57…` | `ae34d544…` | prerequisites in §28/§32 |
    | 12 | `1ebb52d7…` | `87884055…` | |
-   | 13 | `b878c303…` | `da975466…` | after 12 |
+   | 13 | `d05c9101…` (§47.7; was `b878c303…`) | `39ee128c…` | after 12; re-read the guard definitions first (§47.7) |
    | 14 | `43405644…` | `56cd35d2…` | any order; §41.1 |
 
    - The code tolerates 07 and 08 absent. Without 09, a store hold answers 503.
@@ -71,7 +80,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
    - `RORA_ERROR_TRACKER_DSN` (Sentry, 034);
    - G-0: the origin-lock variable named in §19.2, plus the Cloudflare transform rule;
    - optional `RORA_TAKEDOWN_ALERT_EMAIL` and `RORA_MAINTENANCE_ALERT_EMAIL`. Both fall back to the live `RORA_MEDIA_ALERT_EMAIL`, which is the platform mailbox.
-5. **Portal dist:** already built in source (§44). Rebuild only if the portal source changes before R.
+5. **Portal dist:** the portal source CHANGED in §47 (`TakedownRequestsScreen.jsx`), so the dist rebuild IS a grant step (`check_go admin-portal-build` is refused in relay address-review turns).
 6. **Backups (036):**
    - O-4: the destination, a write-only credential and lifecycle retention ≥ 30 days;
    - install rclone, configure `offhost`, one run with `offhost.state=copied`;

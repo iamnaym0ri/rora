@@ -2421,7 +2421,7 @@ The dist is rebuilt under `check_go admin-portal-build` (`index-DN5D5aj_.js`).
 
 - **Copies match by exact bytes** (sha256), as the owner decided. A re-encoded or cropped copy is a different hash: a person finds those through the notice's locations. Perceptual matching is not built.
 - **Items listed under `manual`** (Verse resources, covers, Channel Hub messages) are removed by a person with the existing tools; the record counts them as outstanding.
-- **At most 200 copies per decision.** Beyond that, `copiesTruncated` is set and deciding again removes the next ones.
+- **At most 200 copies per decision.** ~~Beyond that, `copiesTruncated` is set and deciding again removes the next ones.~~ **Corrected (iMac #1377 R3):** that sentence was false at `ef6d8c8a`: a run with failed, hand-only or truncated copies still closed the notice, and the closed notice refused a further decision. The continuation that makes it true is §47.3.
 
 ### 44.6 Legal bindings for the Round 2 server-source (directive replacing #226)
 
@@ -2465,3 +2465,136 @@ The dist is rebuilt under `check_go admin-portal-build` (`index-DN5D5aj_.js`).
 - `node scripts/checkLegalRelease.mjs` on the server tree alone: the 4 inherited issues (`release_prerequisites_unresolved`, `terms_selection_mismatch`, `privacy_selection_mismatch`, `release_evidence_incomplete`), plus 21 `source_mismatch` entries, every one under `rora-frontend/`. Those frontend files are android's bytes, and they resolve in the combined view and at assembly.
 
 **For android:** incorporate `bc7626fe` (not `ef6d8c8a`) once. Your bound files need no further refresh unless incorporation changes one.
+
+## 47. iMac #1377 R1-R4 and #1379 (server-address-review 11 of 12): the 904 authority boundary, atomic data deletion, a fail-safe time limit, and 012 copy continuation
+
+**State:** a new Round 2 server-source, a delta from `ef6d8c8a` (it includes `bc7626fe`, §45-§46). Register items:
+- **PS-AGE-API-904:** fixed-unverified on source (R1, R2, R4 and the #1379 wording).
+- **PS-SAFE-API-012:** fixed-unverified on source (R3).
+
+**MAIN UI TOUCHED: none.** The portal screen changes (admin only); its dist is rebuilt at the grant.
+
+**Contract:** `parent-link-2026-10-30.4` (`changedIn4` lists the client impact).
+
+### 47.1 R1: the parent's settings, the controls, the restoration and the record in one transaction
+
+**What was wrong** (`ef6d8c8a`): the controls RPC committed first; a separate Node settings writer applied the values afterwards, with no link or revision check. Four results followed:
+- an end, or a newer revision, could interleave;
+- a null unlock dropped the restoration record without restoring the value;
+- a parent purge cascaded the link away without the close trigger.
+
+**Also found while fixing it:** the live settings table carries `guard_age_settings_v1`, read read-only from production on 30 Oct (`evidence/catalog/r904-settings-guard-prereq.mjs` and its results; definitions, names and counts only). The guard refuses a protective (minor) account's looser privacy value unless `privacy_choices` holds that exact value. So the old path, with no choice record, would have answered 42501 on production for every loosened guarded path.
+
+**Fix: migration 13** (not applied anywhere; release 2):
+- **`parent_link_controls_v1`** keeps its signature. Under the operation lock and the link's row lock (`FOR UPDATE`), in one transaction, it:
+  1. checks the revision;
+  2. validates each restore entry (a locked, settings-shaped path with a value);
+  3. writes the controls;
+  4. calls the new internal **`parent_link_settings_write_v1`**, which:
+     - writes the parent's privacy choice records (source `parent_link_v1`) for loosened guarded paths;
+     - removes the choice records of released paths;
+     - writes every parent setting value into `rora_main_settings`;
+     - writes back the 16-17 default of every previously loosened path the parent no longer sets;
+     - sets `updated_at = clock_timestamp()`;
+  5. records the operation, with `restored` in the event detail.
+- **The fence.** A removed setting lock with nothing left to write still moves `updated_at`. So the teen's own save (`save_main_settings_choices_v1`, compare-and-set on `updated_at`), and every `updateSettingsDocument` writer, is refused as stale if it read before the parent's commit. It then re-reads.
+- **Unlock (null):** a loosened value returns to the default at once. A stricter value stays as the teen's own.
+- **`parent_link_release_v1`** restores, removes the choice records, then deletes the controls and the usage. It is used by:
+  - the existing `AFTER UPDATE` close trigger;
+  - a new **`BEFORE DELETE` purge trigger** (`parent_link_purged_cleanup`, active links only).
+  - When the teen's own account is the one purged, nothing is restored: its settings go with it. This was proven on the live cascade shape, without error.
+- **Grants:** both internal functions have EXECUTE for nobody (owner only). `parent_link_delete_usage_v1` is removed (replaced, see §47.2).
+
+**Service:** `writeControls` loses the `applyLocks` seam and the replay re-apply. The commit is the apply.
+
+### 47.2 R2: deletion is atomic; the status read can't claim "nothing changed" while a change runs
+
+- **`parent_link_delete_data_v1`** does all of the following in one transaction:
+  1. the same-key replay and fingerprint check, under the operation lock;
+  2. the link's row lock and the active/parent check;
+  3. **`account_child_safety_hold_v1`**: under a hold, outcome `held` → 409 `data_deletion_unavailable`. Nothing is erased or recorded, and no reason is disclosed (the same rule as the purge);
+  4. the erasure of exactly the scopes;
+  5. the record.
+- A failure anywhere erases nothing. `deleted` comes back sorted.
+- **`parent_link_record_v1`** now records reviews and downloads only (no operation).
+- **`parent_link_operation_v1`** tries the operation's lock with `pg_try_advisory_xact_lock_shared`. Every parent-link change holds that lock until its transaction ends, so:
+  - `in_progress` → 409 `parent_link_operation_in_progress`;
+  - otherwise the record, or absent (404 "nothing was changed by it" is then true).
+- **Migration 13's prerequisites** now also require `privacy_choices`, `user_profiles` and `account_child_safety_hold_v1(bigint)`. All three are live; the last is from release 1.
+
+### 47.3 R3: copy removal continues until it is truly complete (migration 06)
+
+- **New table `takedown_removal_runs`**, append-only:
+  - RLS on; the API role has SELECT and INSERT only;
+  - a trigger refuses UPDATE and DELETE for everyone;
+  - a CHECK requires `complete` to equal "the record's `namedOutstanding` and `copiesOutstanding` are numbers equal to 0, and `copiesTruncated` and `scanLimited` are false". A missing or malformed count can only be incomplete.
+- **`record_takedown_removal_v1`**, under the notice's row lock:
+  - appends the run;
+  - closes the notice as `removed` (with `removal_record` = the run's record plus `run`) **only** for a complete run;
+  - otherwise moves `received` to `in_review`. The deadline never changes;
+  - a closed notice records nothing more.
+- **The clock trigger** also refuses `removed` without a record and a complete run.
+- **The finder:**
+  - pages every lookup (500 per page, at most 20,000 rows, then `scanLimited`);
+  - chunks the in-lists;
+  - **skips copies whose moderation state is already `removed`**, so each run moves past the last one. It counts those as `copiesAlreadyRemoved`, and `copiesRemaining` beyond the batch of 200.
+- **A run is complete only when nothing is outstanding:**
+  - every named item and copy is removed or was already removed;
+  - every hand-only item is attested by the operator (`manualResolved`, in this run or an earlier one, and only for items the lookup lists);
+  - nothing is truncated or cut short.
+- **Route:**
+  - every `removed` decision is a run: `remove_takedown_content`, then `record_takedown_removal`;
+  - an incomplete run answers **409** `takedown_removal_incomplete` (was 502) with the record, `run` and `noticeStatus`;
+  - the detail read lists `removal_runs`;
+  - `decideTakedownRequest` refuses `removed` (only a run closes it).
+- **Portal screen** (source only): the run history, and a "removed by hand" tick per outstanding hand-only item. Each item is checked first (`already_removed`), so nothing is removed twice blindly.
+
+### 47.4 R4: the time limit fails safe (`parentTimeLimit.js`, `requireAuth.js`)
+
+- **Exits first:** the exits are decided from the request alone, before any read, so they stay open whatever fails.
+- **A known reached limit stays 423** until its `resetsAt`, even when the usage refresh fails.
+- **Otherwise an unestablished limit answers `503 parent_time_limit_unavailable`** (`Retry-After: 5`) on non-exempt work. That covers:
+  - an unreadable usage;
+  - a cold start with the supervised set unread, for an account that is not a known adult (a link ends when its teen turns 18; a known adult passes; a retry follows after 5 s);
+  - an unexpected failure.
+- **Unchanged:** a missing table means nobody is supervised, and after a successful read a failed refresh keeps the last set.
+
+### 47.5 #1379 wording
+
+- **Contract `envelope.rule`:** the version is on every **handler** answer.
+- **`envelope.middlewareRefusals`:** requireAuth (401 and its account-state refusals), CSRF 403, rate limit 429 and the time-limit gate keep their shapes, with no `version`. No middleware was relaxed.
+
+### 47.6 Proof
+
+| Check | Result |
+|---|---|
+| D `node tests/parentControls.pgproof.mjs` | **28/28.** Disposable PostgreSQL 17 with the LIVE guard, the learning queue and the save function (definitions from the catalog evidence) and the live cascades, through `service_role`. Lock-held schedules use a third connection and `pg_locks`. Covered:<br>- R1 guard: 42501 without a choice; the parent's value persists with one.<br>- R1a: unlock → friends at once; end → friends.<br>- R1b: the end holds the lock → the write is 409; nothing written; status absent.<br>- R1c: two revision-0 writes race → one applies; the stored value equals the controls; superseding in order removes the old choice.<br>- R1, teen writer: a stale save gets 40001; after a re-read it saves with the locks; the unlock fence moves `updated_at`.<br>- R1d: a parent purge restores; the teen's own purge succeeds without restoring.<br>- R2a: a failure inside the transaction → 503, nothing erased, absent; the same key then completes once.<br>- R2b: the end holds the lock → 409, nothing erased, no record.<br>- R2c: same key, two payloads at once → one erases, the other 409, one record.<br>- R2d: changed data before a retry is never erased.<br>- R2e: an in-progress status gives 409.<br>- Hold: 409, nothing erased, no reason disclosed.<br>- R4 on real tables.<br>Earlier checks unchanged. Receipt: `evidence/r2-1377/parentControls-pgproof.json` |
+| D `node tests/parentLinks.pgproof.mjs` | **18/18** (13's prerequisites added to its setup) |
+| D `node tests/takedownRequests.pgproof.mjs` | **12/12.** New checks:<br>- `removed` only through a complete run; incomplete runs keep the notice open with the same `due_at`; a closed notice records nothing;<br>- the completeness CHECK refuses 7 complete-but-not-done records (outstanding, truncated, cut short, missing, string or null counts) and an all-zero incomplete one; a note is required to close;<br>- append-only for the API role (grants) and the owner (trigger); anon and authenticated get nothing;<br>- D-066 read;<br>- the rollback refuses while a run exists. |
+| I `tests/takedownCopyRemoval.test.mjs` | **12/12.** Includes the iMac's two schedules, now fixed: 4 outstanding stays incomplete and the next run completes; with 201 copies the first run is incomplete with 1 remaining and the second skips 200 and completes. Also paging past one page and attestation rules. |
+| I `tests/takedownRequests.test.mjs` | **15/15** (incomplete 409 with run 1 and `in_review`; the second run closes; runs listed) |
+| I `tests/parentTimeLimit.test.mjs` (new) | **7/7** (the iMac's R4 case, day boundary, exits, cold start, last-set refresh, link end, missing table) |
+| I `tests/parentLinkRoutes.test.mjs` | **15/15** (version `.4`; in-progress 409; the envelope boundary: requireAuth's 401 has no version and the contract says so) |
+| iMac fixtures on this tree (negative controls; a REPRO "passes" only while the defect exists) | `evidence/r2-1377/`. **Parent boundary** (adapted only for 13's new prerequisites and to close a link left open, so each step stands alone):<br>- R1a, R1d and R4 no longer reproduce (friends, friends, 423 reached);<br>- R1b, R1c, R2a and R2b injected at seams that no longer exist (the Node settings writer; `parent_link_record_v1` on the deletion path; `from('rora').update`). Their lock-held equivalents are the schedules above;<br>- the catalog check names the removed `parent_link_delete_usage_v1`.<br>**Takedown:** both reproductions fail (incomplete).<br>**Envelope (#1379):** 1/1 still shows the 401 without a version, which the contract now states.<br>**Earlier 054 audit fixture:** its defects still don't reproduce. |
+| Whole vitest (after the last code and contract edit) | **240 files, 3544/3544**, 0 failed (`evidence/r2-1377/whole-vitest-summary.txt`) |
+| node:test touching requireAuth or the routers | `appleOAuthFlow` + `chatAttachmentLimits` + `realtimeSessionRevocation` **56/56**; `privPortalMount` **10/10**. `authOAuthContract` is 0/1 on the server tree only: `region_required` has no copy in the server tree's `oauthErrorCopy.js`. The same holds at `bc7626fe`, and android's `5cb1ac07` file carries it (the combined tree passes the copy check) |
+| Legal | `checkLegalRelease` on the server tree: the 4 inherited issues, plus 21 `source_mismatch`, all `rora-frontend/` (android's bytes). Combined with android `5cb1ac07`: **349/349**, `activationAllowed=false` |
+
+### 47.7 Release 2 entry (replaces the 06 and 13 hashes in §44.4 and §16.6/§41)
+
+- **Migration 06:** `0cd677c8f3b090a2…` (was `8b1d278b…`); rollback `c684db80994525e0…` (was `9554242a…`).
+  - Before applying: re-read that `takedown_requests` and `takedown_removal_runs` are absent and the two index names are free.
+  - After: the D-066 read of `takedown_removal_runs` as `service_role`.
+- **Migration 13:** `d05c910120beb8a6…` (was `b878c303…`); rollback `39ee128c0b9ed63e…` (was `da975466…`).
+  - Before applying: re-read `privacy_choices` (columns, primary key), `guard_age_settings_v1` (md5 `1a77f191…`), `save_main_settings_choices_v1` (md5 `f4f6a57f…`) and `account_child_safety_hold_v1(bigint)` as in `r904-settings-guard-prereq`. If a definition changed, stop and re-prove.
+  - **SENSITIVE:** it now also writes `privacy_choices` and `rora_main_settings` rows (parent-controlled paths only), and adds a `BEFORE DELETE` trigger on `parent_links`.
+- **Portal dist:** the portal source changed, so the dist rebuild is a grant step. `check_go admin-portal-build` is refused in `server-address-review`.
+- **Legal bindings refreshed:** `requireAuth.js` and `privilegeRouter.js`. Android's bindings are unchanged (`5cb1ac07`, §46).
+
+### 47.8 Limits
+
+- **Settings serialization covers every compare-and-set writer.** The file fallback `writeFileSettings` (dev only, when the table is missing) is outside it.
+- **The cold-start fail-safe uses the request's age decision:** an account aged out but not yet unlinked by maintenance passes during a cold-start outage.
+- **The takedown scan stops at 20,000 rows per lookup** (`scanLimited` keeps the notice open: engineering then).
+- **Attestation records the operator's word** for hand-only items, audited with the run.
+- **Not live:** everything here is source, fixtures and disposable databases.

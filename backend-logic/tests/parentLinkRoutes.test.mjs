@@ -7,14 +7,18 @@
  */
 import { describe, expect, test, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ fail: false, reads: 0 }));
+const mocks = vi.hoisted(() => ({ fail: false, reads: 0, opState: "absent" }));
 vi.mock("../shared/db.js", () => {
   const chain = () => {
     const q = new Proxy({}, { get: (_t, prop) => (prop === "then" ? (resolve) => { mocks.reads += 1; resolve(mocks.fail ? { data: null, error: { code: "08006", message: "down" } } : { data: [], error: null }); }
       : prop === "maybeSingle" ? async () => { mocks.reads += 1; return mocks.fail ? { data: null, error: { code: "08006" } } : { data: null, error: null }; } : () => q) });
     return q;
   };
-  return { supabase: { from: () => chain(), rpc: async () => ({ data: null, error: { code: "08006" } }) } };
+  // parent_link_operation_v1 (#1377 R2): in_progress | recorded | absent; any other function is down.
+  const rpc = async (name) => (name === "parent_link_operation_v1" && !mocks.fail
+    ? { data: [{ state: mocks.opState, kind: null, answer_status: null, answer: null, created_at: null }], error: null }
+    : { data: null, error: { code: "08006" } });
+  return { supabase: { from: () => chain(), rpc } };
 });
 vi.mock("../shared/logger.js", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn(), fatal: vi.fn() } }));
 
@@ -56,7 +60,7 @@ describe("handler mapping", () => {
       await h(req({ params: { invitationId: "11111111-2222-4333-8444-555555555555", linkId: "11111111-2222-4333-8444-555555555555" } }), r);
       expect([r.statusCode, r.body.code]).toEqual([400, "operation_id_required"]);
       // #1366: every answer, refusals included, names the published contract version.
-      expect(r.body.version).toBe("parent-link-2026-10-30.3");
+      expect(r.body.version).toBe("parent-link-2026-10-30.4");
     }
     expect(mocks.reads).toBe(0);
   });
@@ -65,7 +69,7 @@ describe("handler mapping", () => {
     const r = res();
     await svc.operationHandler(req({ params: { operationId: "11111111-2222-4333-8444-555555555555" } }), r);
     expect([r.statusCode, r.body.code, r.headers["Retry-After"]]).toEqual([503, "parent_link_unavailable", "3"]);
-    expect(r.body.version).toBe("parent-link-2026-10-30.3");
+    expect(r.body.version).toBe("parent-link-2026-10-30.4");
     mocks.fail = false;
   });
   test("an unknown operation is 404 parent_link_operation_not_found (nothing was changed by it); a malformed id is 400", async () => {
@@ -75,6 +79,31 @@ describe("handler mapping", () => {
     const bad = res();
     await svc.operationHandler(req({ params: { operationId: "nope" } }), bad);
     expect([bad.statusCode, bad.body.code]).toEqual([400, "invalid_parent_link_request"]);
+  });
+  test("an operation still running under that id is 409 parent_link_operation_in_progress, never a 404 that would claim nothing changed (#1377 R2)", async () => {
+    mocks.opState = "in_progress";
+    const r = res();
+    await svc.operationHandler(req({ params: { operationId: "11111111-2222-4333-8444-555555555555" } }), r);
+    expect([r.statusCode, r.body.code, r.body.version]).toEqual([409, "parent_link_operation_in_progress", "parent-link-2026-10-30.4"]);
+    mocks.opState = "absent";
+  });
+});
+
+describe("the envelope boundary (iMac #1379)", () => {
+  test("the shared middleware refusals before the handlers keep their own shape: requireAuth's 401 carries no parent-link version", async () => {
+    const { default: requireAuth } = await import("../middlewares/requireAuth.js");
+    for (const path of ["/parent-link", "/usage/heartbeat"]) {
+      const r = res();
+      let reached = false;
+      await requireAuth({ ...req(), user: undefined, session: null, path, route: { path } }, r, () => { reached = true; });
+      expect(reached).toBe(false);
+      expect(r.statusCode).toBe(401);
+      expect(r.body.version).toBeUndefined();
+    }
+    const fs = await import("node:fs");
+    const contract = JSON.parse(fs.readFileSync(new URL("../../docs/reports/platform-sweep-2026-10/server/contracts/parent-link-contract.json", import.meta.url), "utf8"));
+    expect(contract.envelope.rule).toMatch(/handler/);
+    expect(contract.envelope.middlewareRefusals).toBeTruthy();
   });
 });
 

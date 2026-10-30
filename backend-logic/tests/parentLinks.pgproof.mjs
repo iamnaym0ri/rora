@@ -61,6 +61,10 @@ try {
     CREATE TABLE public.account_deletion_requests (cleanup_user_id bigint, status text);
     CREATE TABLE public.user_blocks (id bigserial PRIMARY KEY, user_id bigint, blocked_user_id bigint, kind text);
     CREATE TABLE public.rora_main_settings (user_id bigint PRIMARY KEY, settings jsonb NOT NULL DEFAULT '{}', updated_at timestamptz DEFAULT now());
+    -- Migration 13's prerequisites (live since earlier releases): the profile and privacy-choice tables and CHILD-SAFETY-L1's hold function.
+    CREATE TABLE public.user_profiles (user_id bigint PRIMARY KEY, bio text, profile_picture text);
+    CREATE TABLE public.privacy_choices (user_id bigint, path text, value jsonb NOT NULL, chosen_at timestamptz NOT NULL DEFAULT clock_timestamp(), source text NOT NULL, PRIMARY KEY (user_id, path));
+    CREATE FUNCTION public.account_child_safety_hold_v1(p_user_id bigint) RETURNS timestamptz LANGUAGE sql STABLE AS $f$ SELECT NULL::timestamptz $f$;
     GRANT SELECT ON public.rora, public.account_age_signals, public.moderation_subject_state, public.account_deletion_requests, public.user_blocks TO service_role;`);
   for (const [id, username, age] of ACCOUNTS) await admin.query(`INSERT INTO rora (id, username, name, birth_date) VALUES ($1, $2, $3, $4)`, [id, username, `Sweep ${id}`, birthday(age)]);
   // Account 3: an adult birthday but a store signal of 13-15... under 18 → not an adult (lowest age wins).

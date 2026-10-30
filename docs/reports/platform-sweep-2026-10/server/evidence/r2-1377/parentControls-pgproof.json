@@ -1,0 +1,121 @@
+{
+ "proof": "parentControls.pgproof",
+ "image": "postgres:17",
+ "at": "2026-10-30T21:48:57.333Z",
+ "passed": 28,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "migration 13 refuses without 12; then 12 and 13 apply, and 13 applies again (idempotent)",
+   "ok": true
+  },
+  {
+   "name": "catalog: RLS on, no policy, service_role SELECT only on the three tables; EXECUTE on the six callable functions only for service_role, the internal settings writer and release for nobody; both cleanup triggers exist",
+   "ok": true
+  },
+  {
+   "name": "controls read: both sides see revision 0, the teen's effective values, the allowed (more private) values, purchases not offered and the §509.052 items not alterable; an outsider gets 404",
+   "ok": true
+  },
+  {
+   "name": "controls write (parent): locks DMs to friends and the profile to private, a 60-minute limit; written to the teen's settings in the SAME transaction as the controls and the operation record; the teen is told",
+   "ok": true
+  },
+  {
+   "name": "controls: the same key answers the recorded result; a different body is 409; a stale revision is 409 with the current controls; loosening and bad limits are 422; the teen can't write (404)",
+   "ok": true
+  },
+  {
+   "name": "owner decision 30 Oct: the parent LOOSENS Rora's own 16-17 defaults (DMs from everyone, the personalised feed, adult discovery): restore_on_end, the settings (through the live age guard, with the parent's choice record) and the operation in one transaction; the teen is told",
+   "ok": true
+  },
+  {
+   "name": "the teen's own settings save: a change to a value the parent set is refused (setting_locked_by_parent); the set value itself is accepted; minor-mode rules are not settings",
+   "ok": true
+  },
+  {
+   "name": "heartbeat: credited only for the time since that session's previous heartbeat, capped at 60 s; a repeat adds nothing; a gap over 300 s marks the day; an unsupervised account records nothing",
+   "ok": true
+  },
+  {
+   "name": "usage read (both sides): today's seconds, earlier days unknown (null), never 0; the limit and a reset at the next local midnight",
+   "ok": true
+  },
+  {
+   "name": "the daily limit at requireAuth: below it nothing; at it, a content request is 423 parent_time_limit_reached; settings read, the parent link and the heartbeat stay open; other accounts are never checked",
+   "ok": true
+  },
+  {
+   "name": "data (§509.103): the parent reviews and downloads (each logged for both sides; content as counts only); the teen and an outsider can't (404)",
+   "ok": true
+  },
+  {
+   "name": "data delete (parent): profile_text, avatar and usage are deleted, the account stays; recorded with its operation; a repeat answers the record; the teen is told",
+   "ok": true
+  },
+  {
+   "name": "rollback 13 refuses while controls exist",
+   "ok": true
+  },
+  {
+   "name": "ending the link (any side) RESTORES every loosened setting to the 16-17 default in the same transaction (the real trigger), keeps the tightened ones, and removes the controls and usage: locks gone, the heartbeat records nothing, the limit no longer applies",
+   "ok": true
+  },
+  {
+   "name": "R1 guard: the live age guard refuses a minor's looser value without a choice record (42501), so the parent's value persists only through the parent's own choice record",
+   "ok": true
+  },
+  {
+   "name": "R1a (iMac schedule 1): the parent sets the profile public, then removes that lock (null), then the teen ends the link: the profile is friends from the unlock on, with no parent choice left",
+   "ok": true
+  },
+  {
+   "name": "R1b (iMac schedule 2): the link ends while the controls write waits on the link's lock: the write answers 409 parent_link_not_active and writes nothing (no controls, settings unchanged, no record, the operation reads absent)",
+   "ok": true
+  },
+  {
+   "name": "R1c (iMac schedule 3): two revisions race (each read revision 0): the database applies one and refuses the other (409 parent_controls_changed); the stored profile is the winner's value, never the loser's",
+   "ok": true
+  },
+  {
+   "name": "R1 teen writer: a teen settings save that read the document before a parent change is refused as stale (40001) by the settings save function, so it can't re-impose old locks; after a re-read it saves with the new locks",
+   "ok": true
+  },
+  {
+   "name": "R1d (iMac schedule 4): the PARENT's account purge cascades the active link away: the loosened settings are restored first (the purge trigger), the parent's choice records and the controls go; the teen's own purge deletes everything without restoring and without error",
+   "ok": true
+  },
+  {
+   "name": "R2a (iMac schedule 1): a failure inside the deletion transaction (after the erasure statements) erases nothing: 503, the profile intact, the operation reads absent (true: nothing changed)",
+   "ok": true
+  },
+  {
+   "name": "R2b (iMac schedule 2): the link ends while the deletion waits on the link's lock: 409 parent_link_not_active, nothing erased, no record",
+   "ok": true
+  },
+  {
+   "name": "R2c: the same key with two different payloads at once: one erases its scope and records, the other is 409 idempotency_conflict and erases nothing",
+   "ok": true
+  },
+  {
+   "name": "R2d: after a completed deletion the teen writes new data; the same-key retry answers the record and never erases the new data",
+   "ok": true
+  },
+  {
+   "name": "R2e: while a change under an id holds its operation lock, the status read answers 409 parent_link_operation_in_progress (never absent); after, absent",
+   "ok": true
+  },
+  {
+   "name": "R2 legal hold: while the teen's account is under a child-safety hold, the deletion is 409 data_deletion_unavailable, erases nothing and records nothing; the reason is not disclosed",
+   "ok": true
+  },
+  {
+   "name": "R4 on the real tables (iMac's case): a reached limit stays reached when the usage refresh fails; without a known reached state the request is refused 503, never let through",
+   "ok": true
+  },
+  {
+   "name": "retention and rollback: usage older than 30 days is deleted by the retention function; rollback 13 then drops its trigger, functions and tables and leaves 12",
+   "ok": true
+  }
+ ]
+}

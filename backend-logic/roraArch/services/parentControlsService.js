@@ -9,7 +9,6 @@
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { buildDefaults } from "../contracts/mainSettingsSchema.js";
-import * as settingsModel from "../models/settingsModel.js";
 import { fail, unavailable, linkFor, operationOf, fingerprint, recorded, needConfirm, notifyParties, handler } from "./parentLinkService.js";
 import { validZone, localDay, limitStatus, shiftDay } from "./parentTimeLimit.js";
 export { timeLimitRefusal, resetTimeLimitCache } from "./parentTimeLimit.js";
@@ -24,8 +23,9 @@ const missingTable = (error) => ["42P01", "PGRST205"].includes(String(error?.cod
  * Each path: every value an adult account can choose (never more), its
  * strictness rank (higher = more private) and the 16-17 default
  * (agePrivacyDefaults.js, else the schema default). A value looser than the
- * default is restored to it when the link ends, for any reason (migration
- * 13's close trigger, restore_on_end).
+ * default is restored to it when the parent stops setting it, and when the
+ * link ends for any reason, an account purge included (migration 13:
+ * parent_link_controls_v1 and the close and purge triggers, restore_on_end).
  */
 export const CONTROLS = Object.freeze({
   "privacy.profileVisibility": { values: ["public", "friends", "private"], rank: { public: 0, friends: 1, private: 2 }, minorDefault: "friends" },
@@ -142,49 +142,27 @@ export function nextControls(current, body) {
   return { locks, limit, changed, restore, loosened };
 }
 
-/** Apply the parent's setting values to the teen's settings document (minor-mode rules are not settings). */
-async function applyLocksToSettings(teenId, locks) {
-  const entries = Object.entries(locks).filter(([path]) => !CONTROLS[path]?.rule);
-  if (!entries.length) return;
-  await settingsModel.updateSettingsDocument(teenId, (settings) => {
-    const next = JSON.parse(JSON.stringify(settings || {}));
-    let moved = false;
-    for (const [path, value] of entries) {
-      const keys = pathOf(path);
-      let node = next;
-      for (const k of keys.slice(0, -1)) { if (!node[k] || typeof node[k] !== "object") node[k] = {}; node = node[k]; }
-      if (node[keys.at(-1)] !== value) { node[keys.at(-1)] = value; moved = true; }
-    }
-    return moved ? next : null;
-  });
-}
-
 /**
- * PUT /parent-link/links/:linkId/controls — the parent only. The controls
- * (with restore_on_end for every loosened value) and their operation record
- * are written FIRST, together (revision compare-and-set); then the values are
- * applied to the teen's settings. So no loosened setting can ever exist
- * without the record that restores it when the link ends. A failed apply
- * answers 503; a retry with the SAME Idempotency-Key answers the record and
- * applies the values again (idempotent). The teen's own save imposes them too.
+ * PUT /parent-link/links/:linkId/controls — the parent only. One database
+ * transaction (parent_link_controls_v1, under the link's row lock) checks the
+ * revision, writes the controls, writes the parent's values into the teen's
+ * settings document, returns a loosened value the parent no longer sets to its
+ * 16-17 default, and records the operation (iMac #1377 R1). Ending the link, a
+ * newer revision and an account purge take the same lock, so a loosened
+ * setting never outlives its restoration record, and the stored settings are
+ * always the ones the controls name. A failure writes nothing (503); a retry
+ * with the SAME Idempotency-Key answers the recorded result.
  */
-export async function writeControls(req, { db = supabase, applyLocks = applyLocksToSettings, notify = notifyParties } = {}) {
+export async function writeControls(req, { db = supabase, notify = notifyParties } = {}) {
   const userId = Number(req.user?.id);
   const operationId = operationOf(req);
   const linkId = String(req.params?.linkId || "");
   const body = { revision: req.body?.revision, controls: req.body?.controls ?? null, confirm: req.body?.confirm,
     ...(req.body && Object.prototype.hasOwnProperty.call(req.body, "dailyLimitMinutes") ? { dailyLimitMinutes: req.body.dailyLimitMinutes } : {}) };
-  const apply = async (row) => {
-    if (!row) return;
-    try { await applyLocks(Number(row.teen_user_id), row.settings_locks || {}); }
-    catch (err) { throw unavailable(err); }
-  };
   const replay = await recorded(db, userId, operationId, "controls", linkId, body);
   if (replay) {
-    // The recorded answer holds the controls row as written: apply it again, then draw it.
+    // The recorded answer holds the controls row as written, applied in the same transaction.
     const row = replay.body.controls;
-    const live = row ? await controlsRow(db, row.link_id) : null;
-    if (live && Number(live.revision) === Number(row.revision)) await apply(live);
     return { status: replay.status, body: { ...replay.body, controls: shapeControls(row, row ? await teenSettings(db, row.teen_user_id) : {}) } };
   }
   needConfirm(body);
@@ -204,7 +182,6 @@ export async function writeControls(req, { db = supabase, applyLocks = applyLock
   if (out?.outcome === "revision_conflict") throw fail(409, "parent_controls_changed", { controls: shapeControls(out.controls, await teenSettings(db, link.teen_user_id)) });
   if (out?.outcome !== "applied" && out?.outcome !== "replayed") throw unavailable(new Error("parent_link_controls_v1 answered nothing"));
   const written = out.answer?.controls ?? out.controls;
-  await apply(written);
   if (out.outcome === "applied" && next.changed.length) await notify(db, link, "controls_changed");
   return { status: 200, body: { ok: true, operationId, controls: shapeControls(written, await teenSettings(db, link.teen_user_id)) } };
 }
@@ -279,13 +256,12 @@ async function teenData(db, teenId) {
   ];
 }
 async function record(db, userId, linkId, kind, extra = {}) {
-  const { data, error } = await db.rpc("parent_link_record_v1", { p_actor: userId, p_link: linkId, p_kind: kind, p_operation: extra.operationId ?? null,
-    p_request_hash: extra.requestHash ?? null, p_answer: extra.answer ?? null, p_detail: extra.detail ?? {} });
+  const { data, error } = await db.rpc("parent_link_record_v1", { p_actor: userId, p_link: linkId, p_kind: kind, p_detail: extra.detail ?? {} });
   if (error) throw unavailable(error);
   const out = Array.isArray(data) ? data[0] : data;
   if (out?.outcome === "not_found") throw fail(404, "parent_link_not_found");
   if (out?.outcome === "not_active") throw fail(409, "parent_link_not_active");
-  if (out?.outcome === "conflict") throw fail(409, "idempotency_conflict");
+  if (out?.outcome !== "applied") throw unavailable(new Error("parent_link_record_v1 answered nothing"));
   return out;
 }
 
@@ -300,9 +276,13 @@ export async function reviewData({ userId, linkId }, { db = supabase, kind = "da
 const SCOPES = Object.freeze(["profile_text", "avatar", "usage"]);
 /**
  * POST /parent-link/links/:linkId/data/delete {scopes, confirm} — the parent
- * only. Deletes exactly the named scopes (idempotent), then records the
- * operation with what was done; never deletes the account, never touches
- * child-safety evidence (a separate store under its own legal hold).
+ * only. One database transaction (parent_link_delete_data_v1, #1377 R2): the
+ * same-key replay and fingerprint check, the active-link check under the
+ * link's row lock, the child-safety legal hold check, the erasure of exactly
+ * the named scopes and the operation record. So an interrupted request erased
+ * nothing, an ended link or another request under the same id erases nothing,
+ * and a recorded operation is never repeated over newer data. Never deletes
+ * the account or child-safety evidence (a separate store under its own hold).
  */
 export async function deleteData(req, { db = supabase, notify = notifyParties } = {}) {
   const userId = Number(req.user?.id);
@@ -315,31 +295,18 @@ export async function deleteData(req, { db = supabase, notify = notifyParties } 
   needConfirm(body);
   if (!scopes || !scopes.length || scopes.some((s) => !SCOPES.includes(s))) throw fail(400, "invalid_parent_link_request", { allowed: [...SCOPES] });
   const link = await activeLink(db, linkId, userId, { parentOnly: true });
-  const teenId = Number(link.teen_user_id);
-  const deleted = [];
-  if (scopes.includes("profile_text")) {
-    const { data: acct, error } = await db.from("rora").select("username").eq("id", teenId).maybeSingle();
-    if (error) throw unavailable(error);
-    const { error: nameError } = await db.from("rora").update({ name: oneRow(acct)?.username ?? null }).eq("id", teenId);
-    const { error: bioError } = await db.from("user_profiles").update({ bio: null }).eq("user_id", teenId);
-    if (nameError || bioError) throw unavailable(nameError || bioError);
-    deleted.push("profile_text");
-  }
-  if (scopes.includes("avatar")) {
-    const { error } = await db.from("user_profiles").update({ profile_picture: null }).eq("user_id", teenId);
-    if (error) throw unavailable(error);
-    deleted.push("avatar");
-  }
-  if (scopes.includes("usage")) {
-    const { data, error } = await db.rpc("parent_link_delete_usage_v1", { p_actor: userId, p_link: link.id });
-    if (error) throw unavailable(error);
-    if ((Array.isArray(data) ? data[0] : data) === false) throw fail(409, "parent_link_not_active");
-    deleted.push("usage");
-  }
-  const answer = { deleted, notDeleted: [] };
-  const out = await record(db, userId, link.id, "data_deleted", { operationId, requestHash: fingerprint(userId, operationId, "data_delete", linkId, body), answer, detail: { scopes: deleted } });
+  const { data, error } = await db.rpc("parent_link_delete_data_v1", { p_actor: userId, p_operation: operationId,
+    p_request_hash: fingerprint(userId, operationId, "data_delete", linkId, body), p_link: link.id, p_scopes: scopes });
+  if (error) throw unavailable(error);
+  const out = Array.isArray(data) ? data[0] : data;
+  if (out?.outcome === "conflict") throw fail(409, "idempotency_conflict", { message: "This operation id was used for a different request." });
+  if (out?.outcome === "not_found") throw fail(404, "parent_link_not_found");
+  if (out?.outcome === "not_active") throw fail(409, "parent_link_not_active");
+  // A legal hold keeps the records; the parent is not told why (no child-safety fact is disclosed).
+  if (out?.outcome === "held") throw fail(409, "data_deletion_unavailable", { message: "This data can't be deleted right now. Contact rora-contact@rorasocial.com." });
+  if (out?.outcome !== "applied" && out?.outcome !== "replayed") throw unavailable(new Error("parent_link_delete_data_v1 answered nothing"));
   if (out.outcome === "applied") await notify(db, link, "data_deleted");
-  return { status: 200, body: { ok: true, operationId, ...(out.answer || answer) } };
+  return { status: 200, body: { ok: true, operationId, ...(out.answer || {}) } };
 }
 
 // ── Route handlers ─────────────────────────────────────────────────────────

@@ -1,9 +1,10 @@
 {
   "contract": "PS-AGE-API-904 Texas SCOPE Act (Tex. Bus. & Com. Code ch. 509) verified-parent tools: the mutual-consent parent link (owner option A, 30 Oct 2026, directive #214). Answers android's parent-link-contract-request.json at ee970269 (#1314). Server: phase3-round2.md section 33.",
-  "version": "parent-link-2026-10-30.3",
+  "version": "parent-link-2026-10-30.4",
   "envelope": {
-    "version": "every /rora/main/parent-link/** and /rora/main/usage/heartbeat answer, success or refusal, carries `version`: the contract version (parent-link-2026-10-30.3). Additive: no other field changes.",
-    "clarified": "30 Oct (android #1366): the service answered version .1 on GET /parent-link and omitted ok/operationId inside operation.result; both now match this contract. Clients that ignored those fields need no change."
+    "rule": "every answer a parent-link handler produces (/rora/main/parent-link/** and /rora/main/usage/heartbeat), success or refusal, carries `version`: the contract version (parent-link-2026-10-30.4). Additive: no other field changes.",
+    "middlewareRefusals": "the shared refusals that run BEFORE the handlers keep their own shapes and carry no `version`: requireAuth (401 {message, code: 'unauthorized'} and its other account-state refusals, e.g. 403 legal_acceptance_required, 503 account_status_unavailable), CSRF (403), the rate limit (429), and the time-limit gate (423 parent_time_limit_reached / 503 parent_time_limit_unavailable, see timeUse). Clients handle them as they do on every other route.",
+    "clarified": "30 Oct (android #1366): the service answered version .1 on GET /parent-link and omitted ok/operationId inside operation.result; both match this contract since .3. 30 Oct (iMac #1379): the version guarantee is the handlers' answers only; middleware refusals were never versioned."
   },
   "status": "IMPLEMENTED on source (server-work, phase3-round2.md sections 33-34): every part. Built against fixtures and disposable databases only; no real minor accounts. Not reviewed or live yet.",
   "implemented": {
@@ -97,7 +98,7 @@
     "GET /rora/main/parent-link": {
       "200": {
         "ok": true,
-        "version": "parent-link-2026-10-30.3",
+        "version": "parent-link-2026-10-30.4",
         "asTeen": {
           "eligibility": {
             "canInvite": "boolean",
@@ -266,10 +267,11 @@
     }
   },
   "operations": {
-    "identity": "every write carries Idempotency-Key (a UUID). The server records (account, operation id) with the request's keyed fingerprint and the answer, in the SAME transaction as the change (parent_link_apply_v1).",
+    "identity": "every write carries Idempotency-Key (a UUID). The server records (account, operation id) with the request's keyed fingerprint and the answer, in the SAME transaction as the change (parent_link_apply_v1, parent_link_controls_v1, parent_link_delete_data_v1), under that operation's lock.",
     "retry": "the same key and the same body answer the recorded result (never a second change); the same key with a different body is 409 idempotency_conflict.",
-    "lostAnswer": "GET /rora/main/parent-link/operations/:operationId first. 200 = the operation completed; operation.result is the original answer body ({ ok: true, operationId, ...item }), the same body a same-key retry answers. 404 = no change was made by that operation id; then read GET /rora/main/parent-link and decide. Never resend blindly.",
-    "conflicts": "a write against a stale state answers 409 with the current item (invitation_unavailable, parent_link_not_active) so the client can redraw."
+    "lostAnswer": "GET /rora/main/parent-link/operations/:operationId first. 200 = the operation completed; operation.result is the original answer body ({ ok: true, operationId, ...item }), the same body a same-key retry answers. 409 parent_link_operation_in_progress = a change under that id is still running: check again shortly. 404 = nothing was changed under that operation id (no change runs without its record, and none is running); then read GET /rora/main/parent-link and decide. Never resend blindly.",
+    "conflicts": "a write against a stale state answers 409 with the current item (invitation_unavailable, parent_link_not_active) so the client can redraw.",
+    "atomicity": "every change and its operation record commit together or not at all: a 503 means nothing changed. (#1377 R1/R2, contract .4.)"
   },
   "notices": {
     "event": "inbox platform_notice (existing type; no new type), one per event and recipient (idempotency key parent_link_<linkId>_<event>_<recipientId>), navTarget {route: 'parent_link', id: <linkId>}.",
@@ -282,7 +284,7 @@
     "clientMustClear": "on parent_link_ended (or a read showing the link ended): drop every cached control, usage and teen data view for that link at once; the server has already removed the controls, locks and usage records."
   },
   "controls": {
-    "status": "implemented on source (migration 13: parent_link_controls with restore_on_end, parent_link_controls_v1, the close trigger)",
+    "status": "implemented on source (migration 13: parent_link_controls with restore_on_end, parent_link_controls_v1 writing the teen's settings in the same transaction, the close and purge triggers)",
     "GET /rora/main/parent-link/links/:linkId/controls": {
       "by": "teen or parent",
       "200": {
@@ -323,9 +325,10 @@
       "200": "the GET body",
       "409 parent_controls_changed": "stale revision (body: current controls)",
       "422 control_not_allowed": "an unknown path, or a value no adult account can choose (e.g. verseActivityVisibility 'specific', which needs an allow-list)",
-      "partial": "paths not sent keep the parent's value; null removes it; dailyLimitMinutes not sent keeps the limit, null removes it. The controls, restore_on_end and the operation record are written FIRST, together; then the values are applied to the teen's settings document. A failed apply answers 503: retry with the SAME Idempotency-Key, which answers the record and applies again. So a loosened setting never exists without the record that restores it."
+      "partial": "paths not sent keep the parent's value; null removes it; dailyLimitMinutes not sent keeps the limit, null removes it. ONE transaction under the link's row lock (parent_link_controls_v1): the revision check, the controls, every parent setting value written into the teen's settings document, a loosened value the parent no longer sets (null) returned to its 16-17 default, and the operation record. A 503 changed nothing; a retry with the SAME Idempotency-Key answers the recorded result. Ending the link, a newer revision and an account purge take the same lock, so the stored settings are always the ones the controls name, and a loosened setting never outlives its restoration record.",
+      "unlock": "null on a path the parent had LOOSENED returns it to the 16-17 default at once (recorded as `restored` in the controls_changed event detail). null on a stricter value keeps that value as the teen's own setting, which the teen may then change within minor mode."
     },
-    "enforcement": "a value the parent set is applied to the teen's settings at once; the teen's own PATCH /settings that would change it answers 409 setting_locked_by_parent {key: <path>, lockedTo}; every saved document carries the parent's values. minorMode.* are read by the minor-mode rules (PS-SAFE-API-014), never written to the settings document.",
+    "enforcement": "a value the parent set is written to the teen's settings in the controls transaction (a loosened privacy value is recorded as the parent's privacy choice, which the age guard requires); the teen's own PATCH /settings that would change it answers 409 setting_locked_by_parent {key: <path>, lockedTo}; a teen save that read the settings before a parent change is refused as stale (the settings conflict the app already handles) and re-reads. minorMode.* are read by the minor-mode rules (PS-SAFE-API-014), never written to the settings document.",
     "defaults": {
       "rule": "SCOPE §509.052 duties hold for every known minor unless a verified parent alters them. On Rora none of them is a switch: Rora offers no purchases or payments, shows no advertising, collects no precise location, and sells or shares no personal data with anyone but its named processors, for anyone. So there is nothing for a parent to turn on, and the contract lists each with alterable: false and the reason.",
       "items": [
@@ -444,7 +447,8 @@
         "reason": "never, beyond the named processors (SCOPE §509.052)"
       }
     ],
-    "onEnd": "when the link ends for ANY reason (teen, parent, system: teen_adult, parent_ineligible, account_deleted), in the same transaction: every loosened setting returns to its 16-17 default (restore_on_end), tightened ones keep their value (now changeable by the teen), the minor-mode rules return to their defaults, and the controls and usage records are deleted."
+    "onEnd": "when the link ends for ANY reason (teen, parent, system: teen_adult, parent_ineligible, account_deleted), in the same transaction: every loosened setting returns to its 16-17 default (restore_on_end), tightened ones keep their value (now changeable by the teen), the minor-mode rules return to their defaults, and the controls and usage records are deleted.",
+    "end": "when the link ends for ANY reason (either side, maintenance, an account purge of the parent), every loosened setting returns to its 16-17 default in the same transaction and the parent's choice records are removed. When the TEEN's own account is purged, its settings go with it."
   },
   "timeUse": {
     "status": "implemented on source (migration 13: account_usage_days, account_usage_sessions, record_usage_beat_v1; the 423 check in requireAuth via parentTimeLimit.js)",
@@ -477,13 +481,21 @@
         "limit": "as above, or null"
       }
     },
-    "enforcement": "server-side: when reached, every authenticated request of the teen answers 423 {code: 'parent_time_limit_reached', resetsAt} EXCEPT: auth/session/logout, GET /settings and /parent-link/**, legal documents, account lifecycle (deletion, export requests), safety (report, block, takedown), the heartbeat and the app-version check. The app shows a time's-up screen with those exits.",
+    "enforcement": "server-side: when reached, every authenticated request of the teen answers 423 {code: 'parent_time_limit_reached', resetsAt} EXCEPT: auth/session/logout, GET /settings and /parent-link/**, legal documents, account lifecycle (deletion, export requests), safety (report, block, takedown), the heartbeat and the app-version check. The app shows a time's-up screen with those exits. When the limit can't be established (#1377 R4), a non-exempt request answers 503 {code: 'parent_time_limit_unavailable'} with Retry-After: 5 instead of going through; the same exits stay open.",
     "retention": "usage days are kept 30 days and deleted when the link ends.",
     "heartbeat": "POST /rora/main/usage/heartbeat {sessionId: uuid (one per app foreground session), timeZone: IANA}; requireAuth; rate limit 10/min. The first heartbeat of a session credits 0 (its start time is unknown); later ones credit min(60 s, time since that session's previous heartbeat); over 300 s marks the day incomplete. Only recorded while the caller is a linked teen.",
-    "enforcementDetail": "the supervised set (teens with a limit) is read at most every 60 s and each teen's usage at most every 15 s, so the 423 can start up to that long after the limit is reached; a refresh that fails keeps the last set and is logged. Exempt routes: /parent-link/**, /usage/heartbeat, GET /settings, /settings/blocks/**, /legal/**, /auth/**, /account/**, /logout, /report, /csrf, /app/version-policy, /takedown/**. Also every route requireAuth already lets a pending-deletion account reach."
+    "enforcementDetail": "the supervised set (teens with a limit) is read at most every 60 s and each teen's usage at most every 15 s, so the 423 can start up to that long after the limit is reached; a refresh that fails keeps the last set and is logged. Exempt routes: /parent-link/**, /usage/heartbeat, GET /settings, /settings/blocks/**, /legal/**, /auth/**, /account/**, /logout, /report, /csrf, /app/version-policy, /takedown/**. Also every route requireAuth already lets a pending-deletion account reach.",
+    "failSafe": {
+      "knownReached": "a limit already known to be reached today stays reached (423) until its local reset, even when the usage refresh fails.",
+      "usageUnreadable": "a supervised teen whose usage can't be read, with no known reached limit: 503 parent_time_limit_unavailable.",
+      "supervisionUnread": "before the set of supervised teens has ever been read (a cold start with the database failing): 503 for an account that is not a known adult (only a 16-17 account can be supervised; a link ends when its teen turns 18); a known adult passes.",
+      "linkEnded": "an ended link removes the limit; within the 60 s cache a successful usage read already answers no limit.",
+      "dayBoundary": "the usage and the reset are the local day of the latest heartbeat's time zone; a known reached limit expires at resetsAt.",
+      "forAndroid": "treat 503 parent_time_limit_unavailable like the time's-up screen's temporary state: show a retry, keep the exits (settings, parent link, report, legal, sign out) usable."
+    }
   },
   "data": {
-    "status": "implemented on source (parent_link_record_v1, parent_link_delete_usage_v1)",
+    "status": "implemented on source (parent_link_record_v1 for reviews, parent_link_delete_data_v1 for deletion)",
     "GET /rora/main/parent-link/links/:linkId/data": {
       "by": "parent",
       "200": {
@@ -530,19 +542,17 @@
       },
       "200": {
         "ok": true,
+        "operationId": "uuid",
         "deleted": [
-          "scopes done"
+          "the scopes, sorted: avatar, profile_text, usage"
         ],
-        "notDeleted": [
-          {
-            "scope": "...",
-            "reason": "legal_hold | not_present"
-          }
-        ]
+        "notDeleted": []
       },
       "audit": "event data_deleted (scopes only)",
       "notAccountDeletion": "deleting data never deletes the account. Account deletion stays the teen's own flow (Settings > Delete account) and the operator's reviewed deletion path; data under a child-safety legal hold is never deleted by this request.",
-      "limits": "profile links are not a separate stored field (none to delete); the avatar's media object is removed from the profile, and storage follows the ordinary media cleanup. Idempotent: deleting what is already gone is not an error."
+      "limits": "profile links are not a separate stored field (none to delete); the avatar's media object is removed from the profile, and storage follows the ordinary media cleanup. Deleting what is already gone is not an error.",
+      "409 data_deletion_unavailable": "the teen's account records are under a legal hold: nothing is deleted and nothing is recorded (retry later; the reason is not disclosed).",
+      "atomic": "ONE transaction (#1377 R2): the same-key replay and fingerprint check under the operation lock, the active-link check under the link's row lock, the legal hold check, the erasure of exactly the named scopes and the operation record. An interrupted request erased nothing (status lookup 404 is then true); an ended link (409 parent_link_not_active) or a different request under the same id (409 idempotency_conflict) erases nothing; a same-key retry answers the record and never erases newer data."
     },
     "notices": "the teen gets parent_link_data_deleted."
   },
@@ -644,5 +654,18 @@
       "Teen side: the 409 setting_locked_by_parent key is now the full path (e.g. privacy.directMessagePolicy, verseSystem.data.allowPersonalization). Show the teen what is loosened as well as what is locked.",
       "When the link ends, the server has already put every loosened setting back: reload the teen's settings after parent_link_ended."
     ]
+  },
+  "changedIn4": {
+    "why": "iMac review #1377 R1, R2, R4 and #1379 (30 Oct): the parent's settings, the controls, the restoration and the operation record are now one transaction; data deletion is atomic; an unestablished time limit refuses instead of letting a request through; the version guarantee is the handlers' answers.",
+    "forAndroid": [
+      "version is parent-link-2026-10-30.4 on every handler answer (only the string changed).",
+      "GET /parent-link/operations/:id may answer 409 parent_link_operation_in_progress: wait and check again (do not resend). 404 still means nothing changed.",
+      "PUT controls: no more 'applied but settings not written' 503: a 503 changed nothing. null on a loosened path returns that setting to its 16-17 default at once; redraw from the answer.",
+      "data/delete: notDeleted is always []; a legal hold answers 409 data_deletion_unavailable (show 'This data can't be deleted right now', with the contact address). `deleted` is sorted (avatar, profile_text, usage).",
+      "Teen PATCH /settings may be refused as a stale settings conflict when a parent change landed in between: the existing conflict handling (re-read, re-apply) applies.",
+      "Any authenticated route may answer 503 parent_time_limit_unavailable (Retry-After: 5) for a teen whose time limit can't be checked: show the time's-up screen's retry state; the exits stay usable.",
+      "Middleware refusals (401, CSRF 403, 429, 423/503 time limit) carry no `version`."
+    ],
+    "imac": "no native change needed; the iPhone parity check covers the same client paths."
   }
 }

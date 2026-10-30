@@ -7,7 +7,7 @@ import { validateBirthDate } from "../roraArch/contracts/birthdayPolicy.js";
 import { supabase } from "../shared/db.js";
 import { clearSessionUser, validateSessionUser } from "../roraArch/contracts/sessionGuard.js";
 import { logger } from "../shared/logger.js";
-import { timeLimitRefusal } from "../roraArch/services/parentTimeLimit.js";
+import { timeLimitRefusal, timeLimitStatus } from "../roraArch/services/parentTimeLimit.js";
 
 // The moderation-state read runs on every authed request. Cache a "clean"
 // verdict per session for this long so we don't hammer the DB on the burst of
@@ -123,9 +123,15 @@ export default async function requireAuth(req, res, next) {
   // PS-AGE-API-904: the daily time limit a linked parent set (Texas SCOPE
   // §509.054). Only supervised teens are checked; exits stay open (settings
   // read, parent link, legal, auth, account, report, blocks, the heartbeat).
+  // When the limit can't be established for an account that may be supervised,
+  // its non-exempt request is refused (503), never let through (iMac #1377 R4).
   if (!recoveryRoute) {
     const limited = await timeLimitRefusal(req, userId);
-    if (limited) return res.status(423).json(limited);
+    if (limited) {
+      const status = timeLimitStatus(limited);
+      if (status === 503) res.set("Retry-After", "5");
+      return res.status(status).json(limited);
+    }
   }
 
   // Serve a recent "clean" verdict from the session cache without re-querying,

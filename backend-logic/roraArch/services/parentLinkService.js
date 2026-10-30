@@ -20,8 +20,10 @@ import { AGE_BANDS } from "../contracts/storeAgeSignal.js";
 import { signupRegions, visitorUsState } from "../contracts/signupRegions.js";
 
 // The published contract version (contracts/parent-link-contract.json). Every
-// parent-link response carries it, success or refusal (android #1366).
-export const PARENT_LINK_VERSION = "parent-link-2026-10-30.3";
+// answer a parent-link handler produces carries it, success or refusal (android
+// #1366); the shared middleware refusals before the handlers (authentication,
+// CSRF, rate limit) keep their own shapes (iMac #1379).
+export const PARENT_LINK_VERSION = "parent-link-2026-10-30.4";
 export const MAX_ACTIVE_LINKS_PER_PARENT = 5;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const USERNAME = /^[^\s]{1,40}$/;
@@ -151,18 +153,26 @@ export async function readParentLink(req, { db = supabase, readStatus = readEffe
       capacity: { max: MAX_ACTIVE_LINKS_PER_PARENT, active: theirs.filter((r) => r.state === "active").length } } : null };
 }
 
-/** GET /rora/main/parent-link/operations/:operationId — the caller's completed operation, or null. */
+/**
+ * GET /rora/main/parent-link/operations/:operationId — the caller's operation:
+ * the recorded answer, null when there is none, or 409 while a change under
+ * that id is still running (parent_link_operation_v1 tries that operation's
+ * lock, which every parent-link change holds until its transaction ends). So
+ * null means nothing was changed under that id (iMac #1377 R2).
+ */
 export async function readOperation({ userId, operationId }, { db = supabase } = {}) {
   if (!UUID.test(String(operationId || ""))) throw fail(400, "invalid_parent_link_request");
-  const { data, error } = await db.from("parent_link_events").select("kind, operation_id, answer_status, answer, created_at")
-    .eq("actor_user_id", Number(userId)).eq("operation_id", String(operationId).toLowerCase()).maybeSingle();
+  const { data, error } = await db.rpc("parent_link_operation_v1", { p_actor: Number(userId), p_operation: String(operationId).toLowerCase() });
   if (error) throw unavailable(error);
-  const row = oneRow(data);
-  if (!row) return null;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (row?.state === "in_progress") throw fail(409, "parent_link_operation_in_progress", { message: "This change is still running. Check again shortly." });
+  if (row?.state === "absent") return null;
+  if (row?.state !== "recorded") throw unavailable(new Error("parent_link_operation_v1 answered nothing"));
+  const id = String(operationId).toLowerCase();
   // `result` is the original answer body, exactly as a same-key retry answers it
   // (recorded(): ok, operationId and the item), as the contract says (#1366).
-  return { operationId: row.operation_id, kind: OPERATION_KIND[row.kind] || row.kind, status: row.answer_status,
-    result: { ok: true, operationId: row.operation_id, ...(await answerBody(db, row.answer, userId)) }, at: row.created_at };
+  return { operationId: id, kind: OPERATION_KIND[row.kind] || row.kind, status: row.answer_status,
+    result: { ok: true, operationId: id, ...(await answerBody(db, row.answer, userId)) }, at: row.created_at };
 }
 const OPERATION_KIND = { invited: "invite", cancelled: "cancel", accepted: "accept", declined: "decline", ended: "end" };
 

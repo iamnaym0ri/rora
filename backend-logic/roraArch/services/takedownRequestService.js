@@ -161,11 +161,34 @@ export async function listTakedownRequests({ db = supabase, now = Date.now(), st
 
 export async function getTakedownRequest(reference, { db = supabase } = {}) {
   const { data, error } = await db.from("takedown_requests")
-    .select("reference,status,requester_role,signature_name,contact_email,contact_phone,content_locations,description,good_faith_statement_version,received_at,due_at,alerted_at,decided_at,decision_note,removal_record")
+    .select("id,reference,status,requester_role,signature_name,contact_email,contact_phone,content_locations,description,good_faith_statement_version,received_at,due_at,alerted_at,decided_at,decision_note,removal_record")
     .eq("reference", reference).maybeSingle();
   if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
   if (!data) throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
-  return data;
+  // PS-SAFE-API-012 (#1377 R3): every removal run of the notice, oldest first (append-only).
+  const { data: runs, error: runError } = await db.from("takedown_removal_runs").select("run_number,created_at,complete,record")
+    .eq("request_id", data.id).order("run_number", { ascending: true });
+  if (runError) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+  const { id: _id, ...request } = data;
+  return { ...request, removal_runs: (runs || []).map((r) => ({ run: r.run_number, at: r.created_at, complete: r.complete, record: r.record })) };
+}
+
+/**
+ * Record one removal run (#1377 R3): appended to takedown_removal_runs and,
+ * only when the run is complete, the notice closed as `removed` with it, in one
+ * transaction under the notice's lock (record_takedown_removal_v1). An
+ * incomplete run leaves the notice open (in_review) with its original deadline.
+ * Returns { closed, run, status, decidedAt }.
+ */
+export async function recordTakedownRemoval({ reference, actor, complete, record, note, db = supabase }) {
+  const { data, error } = await db.rpc("record_takedown_removal_v1", { p_reference: reference, p_actor: actor.id, p_complete: complete === true,
+    p_record: record, p_note: complete === true ? String(note ?? "").trim() : null });
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The removal could not be recorded");
+  const out = Array.isArray(data) ? data[0] : data;
+  if (out?.outcome === "not_found") throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
+  if (out?.outcome === "closed") throw fail(409, "takedown_request_closed", "This request is already closed or does not exist");
+  if (out?.outcome !== "removed" && out?.outcome !== "open") throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The removal could not be recorded");
+  return { closed: out.outcome === "removed", run: out.run_number, status: out.status, decidedAt: out.decided_at ?? null };
 }
 
 /** The checks a decision must pass before anything is changed (also run before a removal starts). */
@@ -177,18 +200,14 @@ export function validateTakedownDecision({ decision, note }) {
   return text;
 }
 
-export async function decideTakedownRequest({ reference, decision, note, actor, removalRecord = null, db = supabase }) {
+export async function decideTakedownRequest({ reference, decision, note, actor, db = supabase }) {
   const text = validateTakedownDecision({ decision, note });
-  // PS-SAFE-API-012 copy removal: `removed` closes a notice only with the record
-  // of what was removed (named items and identical copies); the database keeps
-  // it frozen. Other decisions carry none.
-  if (decision === "removed" && (!removalRecord || typeof removalRecord !== "object" || Array.isArray(removalRecord))) {
-    throw fail(400, "takedown_removal_required", "Name the removed items so their copies are removed too");
-  }
+  // PS-SAFE-API-012 copy removal: `removed` closes a notice only through a
+  // complete removal run (recordTakedownRemoval); the database refuses it otherwise.
+  if (decision === "removed") throw fail(400, "takedown_removal_required", "Name the removed items so their copies are removed too");
   const closing = decision !== "in_review";
   const { data, error } = await db.from("takedown_requests")
-    .update({ status: decision, decided_at: closing ? new Date().toISOString() : null, decided_by_account_id: closing ? actor.id : null, decision_note: text || null,
-      ...(decision === "removed" ? { removal_record: removalRecord } : {}) })
+    .update({ status: decision, decided_at: closing ? new Date().toISOString() : null, decided_by_account_id: closing ? actor.id : null, decision_note: text || null })
     .eq("reference", reference).in("status", ["received", "in_review"])
     .select("reference,status,decided_at").maybeSingle();
   if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The decision could not be recorded");

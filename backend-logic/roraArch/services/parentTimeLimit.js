@@ -47,45 +47,76 @@ export async function limitStatus(db, teenId, { now = new Date() } = {}) {
 
 // The daily limit, enforced on the teen's own requests (requireAuth). The
 // supervised set is small and cached for 60 s; a refresh that fails keeps the
-// last set (first failure: none) and is logged. Exempt: the exits below.
+// last set and is logged. Exempt: the exits below, decided from the request
+// alone before anything is read, so they stay open whatever fails.
+//
+// Fail-safe (iMac #1377 R4): when the limit can't be established for an
+// account that may be supervised, its non-exempt request is refused with a
+// stable 503 parent_time_limit_unavailable, never let through:
+//   - the supervised set was never read (cold start, read failing): an account
+//     that is not a known adult may be a supervised teen (a link ends when its
+//     teen turns 18), so it is refused until the set is read; a known adult
+//     account is never supervised and passes;
+//   - a supervised teen's usage can't be refreshed: a limit already known to be
+//     reached today stays reached until its local reset; otherwise refused.
 const EXEMPT = [
   (r, m) => r.startsWith("/parent-link"), (r) => r === "/usage/heartbeat", (r, m) => r === "/settings" && m === "GET",
   (r) => r.startsWith("/settings/blocks"), (r) => r.startsWith("/legal"), (r) => r.startsWith("/auth"), (r) => r.startsWith("/account"),
   (r) => r === "/logout", (r) => r === "/report", (r) => r === "/csrf", (r) => r === "/app/version-policy", (r) => r.startsWith("/takedown"),
 ];
-let supervised = { at: 0, limits: new Map() };
+const SUPERVISED_TTL_MS = 60_000, SUPERVISED_RETRY_MS = 5_000, USAGE_TTL_MS = 15_000;
+let supervised = { at: 0, loaded: false, limits: new Map() };
 const usageCache = new Map();
-export function resetTimeLimitCache() { supervised = { at: 0, limits: new Map() }; usageCache.clear(); }
+export function resetTimeLimitCache() { supervised = { at: 0, loaded: false, limits: new Map() }; usageCache.clear(); }
 const note = (fields, message) => { try { (logger?.warn || logger?.error)?.call(logger, fields, message); } catch { /* logging never decides */ } };
+const reached = (value) => ({ ok: false, code: "parent_time_limit_reached", resetsAt: value.resetsAt, message: "You've reached today's time limit set by your linked parent." });
+const unavailableLimit = () => ({ ok: false, code: "parent_time_limit_unavailable", message: "Rora couldn't check the time limit set by your linked parent. Try again shortly." });
+/** The HTTP status of a refusal body: 423 for a reached limit, 503 when the limit can't be established. */
+export function timeLimitStatus(body) { return body?.code === "parent_time_limit_reached" ? 423 : 503; }
+// requireAuth sets viewerEligibility from the request's fresh account read.
+const maybeSupervised = (req) => req?.viewerEligibility?.isAdult !== true;
+
 /**
- * The 423 body for a supervised teen past today's limit, or null. Never
- * throws: an unexpected failure applies no limit to this request (logged), so
- * the limit can never lock anyone out of authentication or the exits.
+ * The refusal body for a supervised teen past today's limit, or when the
+ * limit can't be established for an account that may be supervised; null to
+ * go on. Never throws, and never refuses an exempt exit.
  */
 export async function timeLimitRefusal(req, userId, opts = {}) {
+  const route = String(req?.route?.path || req?.path || "");
+  if (EXEMPT.some((test) => test(route, String(req?.method || "GET").toUpperCase()))) return null;
   try { return await check(req, userId, opts); }
-  catch (err) { note({ code: err?.code, context: "parentTimeLimit" }, "Time limit not applied to this request"); return null; }
+  catch (err) {
+    note({ code: err?.code, context: "parentTimeLimit" }, "Time limit not established for this request");
+    return maybeSupervised(req) ? unavailableLimit() : null;
+  }
 }
 async function check(req, userId, { db = supabase, now = new Date() } = {}) {
-  if (now.getTime() - supervised.at > 60_000) {
+  const id = Number(userId);
+  const at = now.getTime();
+  if (at - supervised.at > SUPERVISED_TTL_MS) {
     try {
       const { data, error } = await db.from("parent_link_controls").select("teen_user_id, daily_limit_minutes").gte("daily_limit_minutes", 15);
       if (error) throw error;
-      supervised = { at: now.getTime(), limits: new Map((data || []).map((r) => [Number(r.teen_user_id), Number(r.daily_limit_minutes)])) };
+      supervised = { at, loaded: true, limits: new Map((data || []).map((r) => [Number(r.teen_user_id), Number(r.daily_limit_minutes)])) };
     } catch (err) {
-      if (!missingTable(err)) note({ code: err?.code, context: "parentTimeLimit.refresh" }, "Supervised time limits not refreshed; the last set applies");
-      supervised = { ...supervised, at: now.getTime() };
+      // Before migration 13 nobody can be supervised.
+      if (missingTable(err)) supervised = { at, loaded: true, limits: new Map() };
+      else {
+        note({ code: err?.code, context: "parentTimeLimit.refresh" }, supervised.loaded ? "Supervised time limits not refreshed; the last set applies" : "Supervised time limits unreadable");
+        supervised = { ...supervised, at: at - SUPERVISED_TTL_MS + SUPERVISED_RETRY_MS };
+      }
     }
   }
-  if (!supervised.limits.has(Number(userId))) return null;
-  const route = String(req.route?.path || req.path || "");
-  if (EXEMPT.some((test) => test(route, String(req.method || "GET").toUpperCase()))) return null;
-  let status = usageCache.get(Number(userId));
-  if (!status || now.getTime() - status.at > 15_000) {
-    try { status = { at: now.getTime(), value: await limitStatus(db, userId, { now }) }; }
-    catch (err) { note({ code: err?.code, context: "parentTimeLimit.usage" }, "Usage unreadable; the limit is not applied to this request"); return null; }
-    usageCache.set(Number(userId), status);
+  if (!supervised.loaded) return maybeSupervised(req) ? unavailableLimit() : null;
+  if (!supervised.limits.has(id)) return null;
+  let status = usageCache.get(id);
+  if (!status || at - status.at > USAGE_TTL_MS) {
+    try { status = { at, value: await limitStatus(db, id, { now }) }; }
+    catch (err) {
+      note({ code: err?.code, context: "parentTimeLimit.usage" }, "Usage unreadable; a known reached limit stays, otherwise the request is refused");
+      return status?.value?.reached && at < Date.parse(status.value.resetsAt) ? reached(status.value) : unavailableLimit();
+    }
+    usageCache.set(id, status);
   }
-  return status.value.reached ? { ok: false, code: "parent_time_limit_reached", resetsAt: status.value.resetsAt, message: "You've reached today's time limit set by your linked parent." } : null;
+  return status.value.reached ? reached(status.value) : null;
 }
-

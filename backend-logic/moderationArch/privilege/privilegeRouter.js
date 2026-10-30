@@ -3,7 +3,7 @@ import { executeReviewedErasure } from "./reviewedErasureService.js";
 import * as deletionReview from "./accountDeletionReviewService.js";
 import * as takedownRequests from "../../roraArch/services/takedownRequestService.js";
 import { findIdenticalCopies, parseNamedSubjects, removeTakedownContent, resolveTakedownSubjectOwner,
-  TAKEDOWN_REASON_CODES } from "./takedownCopyRemoval.js";
+  TAKEDOWN_REASON_CODES, parseManualResolved } from "./takedownCopyRemoval.js";
 import * as heldTexts from "../textSafety/heldTextService.js";
 import { dispatchHeldRelease } from "../textSafety/heldTextRelease.js";
 import { auditedChange } from "./auditedChange.js";
@@ -2483,6 +2483,7 @@ router.get("/takedown-requests/:reference", async (req, res) => {
 
 router.post("/takedown-requests/:reference/decision", async (req, res) => {
   let removal = null;
+  let ran = null;
   try {
     const actor = req.privilegedActor;
     assertCan(actor, "decide_takedown_request", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
@@ -2493,10 +2494,14 @@ router.post("/takedown-requests/:reference/decision", async (req, res) => {
     // attempt row before the change, then the decided row only when the
     // decision was recorded, else a failed row with its code and failed step.
     //
-    // PS-SAFE-API-012 copy removal: `removed` first removes the named Rora items
-    // and every live item showing the same image through the ordinary removal
-    // (remove_content). The notice closes only when every named item is removed;
-    // otherwise it stays open and the response carries what was done.
+    // PS-SAFE-API-012 copy removal: `removed` runs one removal RUN: the named
+    // Rora items and the next batch of live items showing the same image, each
+    // through the ordinary removal (remove_content), plus the operator's
+    // attestations for copies only a person can remove. Every run is recorded
+    // (append-only, migration 06); the notice closes only with a complete run.
+    // Otherwise it stays open with its original deadline: 409
+    // takedown_removal_incomplete with what was done, and the next decision
+    // continues past what is already removed (iMac #1377 R3).
     const result = await auditedChange({
       actor, reqContext: { ipAddress: req.ip, sessionId: req.privilegedSession.id },
       actionType: "takedown_request_decided", targetType: "platform", targetId: reference, payload: { decision },
@@ -2505,27 +2510,34 @@ router.post("/takedown-requests/:reference/decision", async (req, res) => {
       if (decision === "removed") {
         assertCan(actor, "remove_content", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
         const named = parseNamedSubjects(req.body?.subjects);
+        const attested = parseManualResolved(req.body?.manualResolved);
         const notice = await takedownRequests.getTakedownRequest(reference);
         if (!["received", "in_review"].includes(notice.status)) {
           throw Object.assign(new Error("This request is already closed"), { status: 409, code: "takedown_request_closed" });
         }
+        const priorAttested = (notice.removal_runs || []).flatMap((r) => (Array.isArray(r.record?.manualResolved) ? r.record.manualResolved : []));
         removal = await step("remove_takedown_content", () => removeTakedownContent({
-          reference, named,
+          reference, named, attested, priorAttested, note: String(req.body?.note ?? "").trim(),
           findCopies: (subjects) => findIdenticalCopies(subjects),
           removeSubject: (subject) => removeTakedownSubject(req, reference, subject),
         }));
-        if (!removal.complete) {
-          throw Object.assign(new Error("A named item could not be removed. The notice stays open; check the items and decide again."),
-            { status: 502, code: "takedown_removal_incomplete" });
+        ran = await step("record_takedown_removal", () => takedownRequests.recordTakedownRemoval({
+          reference, actor, complete: removal.complete, record: removal.record, note: req.body?.note }));
+        if (!ran.closed) {
+          throw Object.assign(new Error("Removal is not complete. The notice stays open with its deadline; check the outstanding items and decide again."),
+            { status: 409, code: "takedown_removal_incomplete" });
         }
+        return { result: { reference, status: ran.status, decided_at: ran.decidedAt },
+          auditPayload: { run: ran.run, copiesRemoved: removal.record.copiesRemoved, copiesOutstanding: removal.record.copiesOutstanding } };
       }
       const decided = await step("decide_takedown_request", () => takedownRequests.decideTakedownRequest({
-        reference, decision, note: req.body?.note, actor, removalRecord: removal?.record ?? null }));
-      return { result: decided, auditPayload: removal ? { copiesRemoved: removal.record.copiesRemoved, copiesOutstanding: removal.record.copiesOutstanding } : {} };
+        reference, decision, note: req.body?.note, actor }));
+      return { result: decided, auditPayload: {} };
     });
-    return res.json({ ok: true, ...result, removal: removal?.record ?? null });
+    return res.json({ ok: true, ...result, removal: removal?.record ?? null, run: ran?.run ?? null });
   } catch (err) {
-    return res.status(err.status || 500).json({ error: err.message, code: err.code, ...(removal ? { removal: removal.record } : {}) });
+    return res.status(err.status || 500).json({ error: err.message, code: err.code, ...(removal ? { removal: removal.record } : {}),
+      ...(ran ? { run: ran.run, noticeStatus: ran.status } : {}) });
   }
 });
 

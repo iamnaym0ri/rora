@@ -8,8 +8,8 @@
 -- so the legal retention of these records is an owner decision to state in the
 -- privacy text (PS-LEGAL-API-041). The owner's A3 approval covers this class.
 --
--- WHAT THIS ADDS: one new table, plus two plain indexes on existing tables for
--- the copy lookup (below). No existing column, function, RLS or grant changes.
+-- WHAT THIS ADDS: two new tables (the notices and their removal runs) and one
+-- function, plus two plain indexes on existing tables for the copy lookup (below). No existing column, function, RLS or grant changes.
 --   - Anyone may file (no account, no foreign key to `rora`, so the account
 --     purge manifest is unaffected). The API writes it with its own role.
 --   - The 48-hour clock is fixed by the database at receipt (a trigger sets
@@ -25,13 +25,21 @@
 --     reasonable efforts against known identical copies): the portal decision
 --     removes the named items and every live item showing the same image, and
 --     stores what it did in removal_record, written once and then frozen. The
---     image hash is the one admission already records for every upload
+--     notice closes as `removed` only with a COMPLETE run (#1379 R3): every
+--     named item and every identical copy removed (or already removed), every
+--     copy only a person can remove attested by the operator, and no copy left
+--     beyond the batch or the scan. Each run is kept in takedown_removal_runs,
+--     append-only; until a run is complete the notice stays open (in_review)
+--     with its original deadline, and the next decision continues past what is
+--     already removed. record_takedown_removal_v1 records a run and, when it is
+--     complete, closes the notice, in one transaction under the notice's lock.
+--     The image hash is the one admission already records for every upload
 --     (media_upload_stages.sha256 with its object_id; Channel Hub attachments
 --     carry their own sha256), kept while the object exists; nothing is
 --     backfilled (owner, 30 Oct). Two indexes make that lookup by hash cheap.
 --
 -- Rollback (data-preserving): PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql
--- refuses to drop the table while it holds any row.
+-- refuses to drop the tables while either holds any row.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 
@@ -90,6 +98,12 @@ BEGIN
   IF NEW.removal_record IS NOT NULL AND NEW.status IS DISTINCT FROM 'removed' THEN
     RAISE EXCEPTION 'takedown_removal_record_requires_removed';
   END IF;
+  -- `removed` only with its record and a complete removal run (#1379 R3).
+  IF NEW.status = 'removed' AND OLD.status IS DISTINCT FROM 'removed' AND (NEW.removal_record IS NULL
+     OR to_regclass('public.takedown_removal_runs') IS NULL
+     OR NOT EXISTS (SELECT 1 FROM public.takedown_removal_runs r WHERE r.request_id = NEW.id AND r.complete)) THEN
+    RAISE EXCEPTION 'takedown_removed_requires_complete_run';
+  END IF;
   RETURN NEW;
 END $$;
 DROP TRIGGER IF EXISTS takedown_requests_clock ON public.takedown_requests;
@@ -99,6 +113,70 @@ REVOKE ALL ON FUNCTION public.takedown_requests_clock_v1() FROM PUBLIC, anon, au
 
 CREATE INDEX IF NOT EXISTS takedown_requests_open_due_idx ON public.takedown_requests (due_at) WHERE status IN ('received','in_review');
 
+-- Every removal run of a notice (#1379 R3), append-only: what it did, item by item, and whether
+-- it was complete. `complete` must agree with the record: no named item or copy outstanding
+-- (failed, or attested-pending for a copy only a person can remove), nothing truncated, the
+-- scan not cut short. A missing or malformed count makes the run incomplete, never complete.
+CREATE TABLE IF NOT EXISTS public.takedown_removal_runs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  request_id uuid NOT NULL REFERENCES public.takedown_requests(id),
+  run_number integer NOT NULL CHECK (run_number >= 1),
+  actor_account_id uuid NOT NULL REFERENCES public.privileged_accounts(id),
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  complete boolean NOT NULL,
+  record jsonb NOT NULL CHECK (jsonb_typeof(record) = 'object' AND pg_column_size(record) <= 262144),
+  CONSTRAINT takedown_removal_runs_number UNIQUE (request_id, run_number),
+  CONSTRAINT takedown_removal_runs_complete CHECK (complete = coalesce(
+    jsonb_typeof(record -> 'namedOutstanding') = 'number' AND (record ->> 'namedOutstanding')::numeric = 0
+    AND jsonb_typeof(record -> 'copiesOutstanding') = 'number' AND (record ->> 'copiesOutstanding')::numeric = 0
+    AND record -> 'copiesTruncated' = 'false'::jsonb AND record -> 'scanLimited' = 'false'::jsonb, false))
+);
+CREATE OR REPLACE FUNCTION public.takedown_removal_runs_append_only_v1()
+RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  RAISE EXCEPTION 'takedown_removal_runs_append_only';
+END $$;
+DROP TRIGGER IF EXISTS takedown_removal_runs_append_only ON public.takedown_removal_runs;
+CREATE TRIGGER takedown_removal_runs_append_only BEFORE UPDATE OR DELETE ON public.takedown_removal_runs
+  FOR EACH ROW EXECUTE FUNCTION public.takedown_removal_runs_append_only_v1();
+REVOKE ALL ON FUNCTION public.takedown_removal_runs_append_only_v1() FROM PUBLIC, anon, authenticated;
+
+-- One removal run: (outcome, run_number, status, decided_at). outcome: removed (the run was
+-- complete and closed the notice), open (recorded; the notice stays open, in_review), closed
+-- (the notice was already closed; nothing recorded), not_found. One transaction under the
+-- notice's row lock, so two decisions can't interleave and a close always has its run.
+CREATE OR REPLACE FUNCTION public.record_takedown_removal_v1(p_reference text, p_actor uuid, p_complete boolean, p_record jsonb, p_note text)
+ RETURNS TABLE(outcome text, run_number integer, status text, decided_at timestamptz)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $$
+DECLARE
+  n public.takedown_requests%ROWTYPE;
+  next_run integer;
+BEGIN
+  IF p_reference IS NULL OR p_actor IS NULL OR p_complete IS NULL OR jsonb_typeof(p_record) IS DISTINCT FROM 'object' THEN
+    RAISE EXCEPTION 'record_takedown_removal_v1: reference, actor, completeness and record are required';
+  END IF;
+  IF p_complete AND length(btrim(coalesce(p_note, ''))) = 0 THEN RAISE EXCEPTION 'record_takedown_removal_v1: a note is required to close'; END IF;
+  SELECT * INTO n FROM public.takedown_requests t WHERE t.reference = p_reference FOR UPDATE;
+  IF NOT FOUND THEN RETURN QUERY SELECT 'not_found'::text, NULL::integer, NULL::text, NULL::timestamptz; RETURN; END IF;
+  IF n.status NOT IN ('received', 'in_review') THEN RETURN QUERY SELECT 'closed'::text, NULL::integer, n.status, n.decided_at; RETURN; END IF;
+  SELECT coalesce(max(r.run_number), 0) + 1 INTO next_run FROM public.takedown_removal_runs r WHERE r.request_id = n.id;
+  INSERT INTO public.takedown_removal_runs (request_id, run_number, actor_account_id, complete, record)
+  VALUES (n.id, next_run, p_actor, p_complete, p_record);
+  IF p_complete THEN
+    UPDATE public.takedown_requests t SET status = 'removed', decided_at = clock_timestamp(), decided_by_account_id = p_actor,
+      decision_note = btrim(p_note), removal_record = p_record || jsonb_build_object('run', next_run)
+    WHERE t.id = n.id RETURNING * INTO n;
+    RETURN QUERY SELECT 'removed'::text, next_run, n.status, n.decided_at; RETURN;
+  END IF;
+  IF n.status = 'received' THEN UPDATE public.takedown_requests t SET status = 'in_review' WHERE t.id = n.id RETURNING * INTO n; END IF;
+  RETURN QUERY SELECT 'open'::text, next_run, n.status, NULL::timestamptz;
+END $$;
+REVOKE ALL ON FUNCTION public.record_takedown_removal_v1(text, uuid, boolean, jsonb, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.record_takedown_removal_v1(text, uuid, boolean, jsonb, text) TO service_role;
+
 -- Copy lookup by the admission hash (existing tables; plain indexes, no data change).
 CREATE INDEX IF NOT EXISTS media_upload_stages_sha256_object_idx ON public.media_upload_stages (sha256) WHERE object_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS channel_hub_message_attachments_sha256_idx ON public.channel_hub_message_attachments (sha256);
@@ -106,6 +184,9 @@ CREATE INDEX IF NOT EXISTS channel_hub_message_attachments_sha256_idx ON public.
 ALTER TABLE public.takedown_requests ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.takedown_requests FROM PUBLIC, anon, authenticated, service_role;
 GRANT SELECT, INSERT, UPDATE ON public.takedown_requests TO service_role;
+ALTER TABLE public.takedown_removal_runs ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.takedown_removal_runs FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT, INSERT ON public.takedown_removal_runs TO service_role;
 
 COMMENT ON TABLE public.takedown_requests IS
   'TAKE IT DOWN Act notices (PS-SAFE-API-012). 48-hour removal clock fixed at receipt; no account required; the record is kept.';

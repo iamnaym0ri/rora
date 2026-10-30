@@ -22,14 +22,16 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const h = vi.hoisted(() => {
-  const state = { rows: [], sent: [], audits: [], limited: false, sendFails: false, actor: null, subjects: {} };
+  const state = { rows: [], runs: [], sent: [], audits: [], limited: false, sendFails: false, actor: null, subjects: {} };
   class Q {
-    constructor() { this.filters = []; this.op = "select"; this.payload = null; this.wantSingle = false; }
+    // takedown_removal_runs (#1377 R3) is its own list; every other table is the notices.
+    constructor(table) { this.table = table; this.filters = []; this.op = "select"; this.payload = null; this.wantSingle = false; }
     select() { return this; }
     eq(c, v) { this.filters.push((r) => String(r[c]) === String(v)); return this; }
     in(c, vs) { this.filters.push((r) => vs.map(String).includes(String(r[c]))); return this; }
     order() { return this; }
     limit() { return this; }
+    range() { return this; }
     insert(row) { this.op = "insert"; this.payload = row; return this; }
     update(patch) { this.op = "update"; this.payload = patch; return this; }
     exec() {
@@ -37,11 +39,11 @@ const h = vi.hoisted(() => {
         const r = this.payload;
         if (state.rows.some((x) => x.client_request_id === r.client_request_id || x.reference === r.reference)) return { data: null, error: { code: "23505" } };
         const now = new Date();
-        const row = { ...r, status: "received", received_at: now.toISOString(), due_at: new Date(now.getTime() + 48 * 3600e3).toISOString(), alerted_at: null, decided_at: null };
+        const row = { id: `id-${r.reference}`, ...r, status: "received", received_at: now.toISOString(), due_at: new Date(now.getTime() + 48 * 3600e3).toISOString(), alerted_at: null, decided_at: null };
         state.rows.push(row);
         return { data: row, error: null };
       }
-      const rows = state.rows.filter((r) => this.filters.every((f) => f(r)));
+      const rows = (this.table === "takedown_removal_runs" ? state.runs : state.rows).filter((r) => this.filters.every((f) => f(r)));
       if (this.op === "update") { rows.forEach((r) => Object.assign(r, this.payload)); return { data: rows, error: null }; }
       return { data: rows, error: null };
     }
@@ -49,7 +51,21 @@ const h = vi.hoisted(() => {
     async maybeSingle() { const { data, error } = this.exec(); return { data: (Array.isArray(data) ? data[0] : data) || null, error }; }
     then(res, rej) { return Promise.resolve(this.exec()).then(res, rej); }
   }
-  const supabase = { from: () => new Q(), rpc: async () => ({ data: null, error: null }) };
+  // record_takedown_removal_v1 as migration 06 defines it: append the run; close only a complete one.
+  const recordRun = (a) => {
+    const n = state.rows.find((r) => r.reference === a.p_reference);
+    if (!n) return [{ outcome: "not_found" }];
+    if (!["received", "in_review"].includes(n.status)) return [{ outcome: "closed", status: n.status, decided_at: n.decided_at }];
+    const run = state.runs.filter((r) => r.request_id === n.id).length + 1;
+    state.runs.push({ request_id: n.id, run_number: run, created_at: new Date().toISOString(), complete: a.p_complete, record: a.p_record });
+    if (a.p_complete) {
+      Object.assign(n, { status: "removed", decided_at: new Date().toISOString(), decision_note: a.p_note, removal_record: { ...a.p_record, run } });
+      return [{ outcome: "removed", run_number: run, status: "removed", decided_at: n.decided_at }];
+    }
+    if (n.status === "received") n.status = "in_review";
+    return [{ outcome: "open", run_number: run, status: n.status, decided_at: null }];
+  };
+  const supabase = { from: (table) => new Q(table), rpc: async (name, args) => ({ data: name === "record_takedown_removal_v1" ? recordRun(args) : null, error: null }) };
   return { state, supabase };
 });
 
@@ -115,7 +131,7 @@ const notice = (over = {}) => ({
   goodFaithStatementVersion: TAKEDOWN_GOOD_FAITH_STATEMENT_VERSION, goodFaithConfirmed: true, ...over,
 });
 
-beforeEach(() => { Object.assign(h.state, { rows: [], sent: [], audits: [], limited: false, sendFails: false, actor: null, subjects: {} }); });
+beforeEach(() => { Object.assign(h.state, { rows: [], runs: [], sent: [], audits: [], limited: false, sendFails: false, actor: null, subjects: {} }); });
 
 describe("public notice", () => {
   test("files without an account: 201 receipt with a reference and the 48-hour deadline; the alert carries no requester data", async () => {
@@ -246,23 +262,30 @@ describe("portal", () => {
     const note = "[sweep-test] removed the item and its identical copies";
     expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note })).body.code).toBe("takedown_subjects_required");
     expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note, subjects: [{ subjectType: "post", subjectId: "abc" }] })).body.code).toBe("takedown_subjects_invalid");
-    // A named item that can't be removed (here: it no longer exists) keeps the notice open, with the record of what was done.
+    // A named item that can't be removed (here: it no longer exists): the run is recorded (append-only) and the
+    // notice stays open (in_review) with its deadline: 409 with the record of what was done (#1377 R3).
     const missing = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note, subjects: [{ subjectType: "post", subjectId: "101" }] });
-    expect(missing.status).toBe(502);
-    expect(missing.body).toMatchObject({ code: "takedown_removal_incomplete", removal: { reference: filed.body.reference, subjects: [{ subjectType: "post", subjectId: "101", via: "named", outcome: "not_found" }], copiesRemoved: 0 } });
-    expect(h.state.rows[0].status).toBe("received");
-    expect(h.state.audits.at(-1)).toMatchObject({ actionType: "privileged_change_failed", payload: { failedStep: null, code: "takedown_removal_incomplete", completedSteps: ["remove_takedown_content"] } });
-    // Already removed (e.g. through a report): the decision closes with the record stored on the notice.
+    expect(missing.status).toBe(409);
+    expect(missing.body).toMatchObject({ code: "takedown_removal_incomplete", run: 1, noticeStatus: "in_review",
+      removal: { reference: filed.body.reference, subjects: [{ subjectType: "post", subjectId: "101", via: "named", outcome: "not_found" }], copiesRemoved: 0, namedOutstanding: 1, complete: false } });
+    expect(h.state.rows[0]).toMatchObject({ status: "in_review", decided_at: null });
+    expect(h.state.rows[0].removal_record).toBeUndefined();
+    expect(h.state.runs).toEqual([expect.objectContaining({ run_number: 1, complete: false, record: missing.body.removal })]);
+    expect(h.state.audits.at(-1)).toMatchObject({ actionType: "privileged_change_failed", payload: { failedStep: null, code: "takedown_removal_incomplete", completedSteps: ["remove_takedown_content", "record_takedown_removal"] } });
+    // The detail shows every run.
+    expect((await portal("get", `/takedown-requests/${filed.body.reference}`)).body.request.removal_runs).toEqual([{ run: 1, at: expect.any(String), complete: false, record: missing.body.removal }]);
+    // Already removed (e.g. through a report): the next run is complete and closes the notice with its record.
     h.state.subjects["post:101"] = { subject_type: "post", subject_id: "101", visibility_state: "removed" };
     const decided = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note, subjects: [{ subjectType: "post", subjectId: "101" }] });
-    expect(decided.status).toBe(200); expect(decided.body.status).toBe("removed");
-    expect(decided.body.removal).toMatchObject({ version: "takedown-removal-2026-10-30.1", subjects: [{ via: "named", outcome: "already_removed" }], manual: [], copiesOutstanding: 0 });
-    expect(h.state.rows[0].removal_record).toEqual(decided.body.removal);
+    expect(decided.status).toBe(200); expect(decided.body).toMatchObject({ status: "removed", run: 2 });
+    expect(decided.body.removal).toMatchObject({ version: "takedown-removal-2026-10-30.2", subjects: [{ via: "named", outcome: "already_removed" }], manual: [], copiesOutstanding: 0, complete: true });
+    expect(h.state.rows[0].removal_record).toEqual({ ...decided.body.removal, run: 2 });
+    expect(h.state.runs.map((r) => [r.run_number, r.complete])).toEqual([[1, false], [2, true]]);
     const attempt = h.state.audits.filter((a) => a.actionType === "privileged_change_attempted").at(-1);
     const decisionAudit = h.state.audits.find((a) => a.actionType === "takedown_request_decided");
-    expect(attempt).toMatchObject({ targetId: filed.body.reference, payload: { action: "takedown_request_decided", decision: "removed" }, rowsAtAudit: JSON.stringify(["received"]) });
+    expect(attempt).toMatchObject({ targetId: filed.body.reference, payload: { action: "takedown_request_decided", decision: "removed" }, rowsAtAudit: JSON.stringify(["in_review"]) });
     expect(decisionAudit).toMatchObject({ targetId: filed.body.reference, correlationId: attempt.correlationId,
-      payload: { decision: "removed", copiesRemoved: 0, copiesOutstanding: 0, completedSteps: ["remove_takedown_content", "decide_takedown_request"] }, rowsAtAudit: JSON.stringify(["removed"]) });
+      payload: { decision: "removed", run: 2, copiesRemoved: 0, copiesOutstanding: 0, completedSteps: ["remove_takedown_content", "record_takedown_removal"] }, rowsAtAudit: JSON.stringify(["removed"]) });
     expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "invalid", note: "again" })).status).toBe(409);
     expect(h.state.audits.at(-1)).toMatchObject({ actionType: "privileged_change_failed", payload: { action: "takedown_request_decided", code: "takedown_request_closed" } });
     expect(h.state.audits.filter((a) => a.actionType === "takedown_request_decided")).toHaveLength(1);
