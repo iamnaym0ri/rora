@@ -288,7 +288,7 @@
       "Phase 3 Round 2 (29 Oct): migration 06 takedown_requests (database-fixed 48h clock, immutable notice, NULL-safe bounds, no DELETE); public submit/lookup/status without an account (CSRF unchanged, per-address limits, idempotent on clientRequestId); owner alert without requester data; portal list/detail/decision (admin, audited first); fixture tests/takedownRequests.test.mjs 10/10; disposable-DB tests/takedownRequests.pgproof.mjs 7/7; contracts/takedown-fixtures.json"
     ],
     "proof": "source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Phase 3 build item (server: request table, 48h clock, hash-based copy removal, portal view; android: the public form)",
     "owner_decision_needed": true,
@@ -299,11 +299,11 @@
         "re-send of a failed alert",
         "android public form"
       ],
-      "proof": "source + fixture + disposable-DB",
+      "proof": "source + fixture + disposable-DB: takedownCopyRemoval 8/8, takedownRequests 15/15, takedownRequests.pgproof 9/9",
       "note": "open P0 until the remaining implementation lands (iMac #1168 register correction)",
       "alert_retry": "§15.1: failed alerts re-sent by essential.takedown_alerts until accepted (fixture 15/15). Remaining: hash column + backfill for copy removal (owner grant).",
-      "state": "partially fixed on source: intake, database 48-hour clock, alert with re-send, portal record (§4, §15.1). OPEN: copy removal by media hash (needs a hash on owned_media_objects set at admission; §7.3). Owner 30 Oct: no backfill of existing (stock) media, so only new uploads would be matched.",
-      "report": "phase3-round2.md §4, §15.1, §42"
+      "state": "fixed-unverified on source: intake, database 48-hour clock, alert and re-send, portal record, and copy removal by the admission hash (named items and every live identical copy removed through the ordinary removal; items only a person can remove listed; the notice closes only when every named item is removed; removal_record written once). §44.",
+      "report": "phase3-round2.md §4, §15.1, §44"
     }
   },
   {

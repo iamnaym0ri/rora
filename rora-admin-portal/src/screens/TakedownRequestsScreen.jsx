@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import JsonBlock from "../components/JsonBlock.jsx";
 import PageHeading from "../components/PageHeading.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
-import { api } from "../lib/api.js";
+import { api, errorPayload } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 import { CLOCK_TICK_MS, LIST_REFRESH_MS, remainingFor, remainingLabel } from "../lib/takedownClock.js";
@@ -11,6 +11,37 @@ import { CLOCK_TICK_MS, LIST_REFRESH_MS, remainingFor, remainingLabel } from "..
 // the deadline is the database's, fixed when the notice arrived. The clock is
 // computed from it and the current time, ticks while the page is open, and the
 // list reloads on a bounded interval (012-A; lib/takedownClock.js).
+//
+// Copy removal (30 Oct): a "Removed" decision names the Rora items the notice
+// points to. The server removes them and every live item showing the same image
+// (the hash recorded at upload), through the ordinary removal, and closes the
+// notice only when every named item is removed. The record below is what it did.
+const ITEM_TYPES = ["post", "comment", "main_dm_message", "verse_dm_message", "verse_chat_message", "user_profile", "verse_profile"];
+
+export function parseRemovalItems(text) {
+  return String(text || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+    .map((line) => { const [subjectType, subjectId] = line.split(/\s+/); return { subjectType, subjectId }; });
+}
+
+function RemovalRecord({ record, open = false }) {
+  if (!record) return null;
+  const named = record.subjects.filter((s) => s.via === "named");
+  const copies = record.subjects.filter((s) => s.via === "copy");
+  const label = (s) => `${s.subjectType} ${s.subjectId}: ${s.outcome.replace("_", " ")}${s.code ? ` (${s.code})` : ""}`;
+  return (
+    <div className="detail-card">
+      <h4>{open ? "Removal incomplete: the notice stays open" : "Removal record"}</h4>
+      <p>Named items: {named.map(label).join("; ") || "none"}.</p>
+      <p>Identical copies removed: {record.copiesRemoved}. Outstanding: {record.copiesOutstanding}.{record.unhashedObjects ? ` ${record.unhashedObjects} named image(s) have no upload hash, so their copies can't be matched.` : ""}{record.copiesTruncated ? " More copies exist than one decision removes: decide again after this one." : ""}</p>
+      {copies.length ? <ul>{copies.map((s) => <li key={`${s.subjectType}:${s.subjectId}`}>{label(s)}</li>)}</ul> : null}
+      {record.manual.length ? (<>
+        <p><strong>Remove these by hand</strong> (not moderation items):</p>
+        <ul>{record.manual.map((m) => <li key={`${m.sourceTable}:${m.sourceId}`} className="mono">{m.sourceTable} {m.sourceId}</li>)}</ul>
+      </>) : null}
+    </div>
+  );
+}
+
 export default function TakedownRequestsScreen() {
   const { can } = usePortal();
   const [requests, setRequests] = useState([]);
@@ -18,6 +49,8 @@ export default function TakedownRequestsScreen() {
   const [selected, setSelected] = useState(null);
   const [decision, setDecision] = useState("removed");
   const [note, setNote] = useState("");
+  const [items, setItems] = useState("");
+  const [removal, setRemoval] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [now, setNow] = useState(() => Date.now());
@@ -46,17 +79,24 @@ export default function TakedownRequestsScreen() {
   }
 
   async function decide() {
-    setError("");
+    setError(""); setRemoval(null);
     try {
-      await api.post(`/takedown-requests/${selected.reference}/decision`, { decision, note });
-      setNotice(`Recorded: ${decision}.`); setNote(""); setSelected(null); await load();
-    } catch (actionError) { setError(actionError?.message || "Unable to record the decision."); }
+      const body = decision === "removed" ? { decision, note, subjects: parseRemovalItems(items) } : { decision, note };
+      const result = await api.post(`/takedown-requests/${selected.reference}/decision`, body);
+      setRemoval(result?.removal || null);
+      setNotice(`Recorded: ${decision}.`); setNote(""); setItems(""); setSelected(null); await load();
+    } catch (actionError) {
+      const payload = errorPayload(actionError);
+      if (payload?.removal) setRemoval({ ...payload.removal, open: true });
+      setError(actionError?.message || "Unable to record the decision.");
+    }
   }
 
   return (
     <section className="screen-panel">
       <PageHeading />
-      <p className="muted">Notices under the TAKE IT DOWN Act. Remove the content and its identical copies with the moderation actions, then record what was done here, inside 48 hours of receipt.</p>
+      <p className="muted">Notices under the TAKE IT DOWN Act, to act on inside 48 hours of receipt. To remove, name the Rora items the notice points to: Rora removes them and every live copy of the same image, and lists any copy a person must remove.</p>
+      {removal ? <RemovalRecord record={removal} open={removal.open} /> : null}
       {error ? <div className="inline-error" role="alert">{error}</div> : null}
       {notice ? <div className="inline-notice" role="status">{notice}</div> : null}
       <div className="inline-actions">
@@ -104,13 +144,20 @@ export default function TakedownRequestsScreen() {
                   <option value="invalid">Not a valid notice</option>
                 </select>
               </label>
+              {decision === "removed" ? (
+                <label className="field"><span>Rora items to remove, one per line: type and id (types: {ITEM_TYPES.join(", ")})</span>
+                  <textarea rows={3} value={items} onChange={(e) => setItems(e.target.value)} placeholder="post 101" /></label>
+              ) : null}
               <label className="field"><span>What was done (required to close)</span><textarea rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} /></label>
               <div className="inline-actions">
                 <button type="button" className="button" onClick={decide}>Record decision</button>
                 <button type="button" className="button button--ghost" onClick={() => setSelected(null)}>Close</button>
               </div>
             </>
-          ) : <p className="muted">Closed {formatDateTime(selected.decided_at)}: {selected.decision_note}</p>}
+          ) : (<>
+            <p className="muted">Closed {formatDateTime(selected.decided_at)}: {selected.decision_note}</p>
+            <RemovalRecord record={selected.removal_record} />
+          </>)}
         </div>
       ) : null}
     </section>

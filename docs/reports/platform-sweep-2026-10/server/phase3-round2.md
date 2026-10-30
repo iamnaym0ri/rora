@@ -2342,3 +2342,91 @@ The sweep's own reads still move to `rora_audit_ro` (migration 14).
 - A16 and iPhone physical proofs;
 - the later 904/014/profile `.7`/share-CSP delta;
 - no live verification.
+
+## 44. Round 2: PS-SAFE-API-012 copy removal by media hash (coordinator decision on #1359: release 2 waits for it); bindings for the Round 2 server-source
+
+**State:** PS-SAFE-API-012 is **fixed-unverified on source** (source + fixture + disposable DB). Its last open part, removal of known identical copies, is built. **MAIN UI TOUCHED: none** (admin portal only).
+
+### 44.1 Where the image hash comes from (a correction to §7.3)
+
+§7.3 said `owned_media_objects` has no hash, so a new column and a backfill would be needed. That reading missed the link that already exists:
+- **Every user upload** goes through `uploadToBucket` → `stageMediaUpload` → `reserve_media_upload_v1`. That function inserts the `owned_media_objects` row and a `media_upload_stages` row with the **server-computed sha256** and the new `object_id`, in one transaction. This covers posts, messages, profiles, Verses, resources and Look Into.
+- A stage row is kept while its object exists. `2026-09-10_media_case_retention.sql` deletes only stages whose storage object is gone and unreferenced.
+- **Live, read-only** (`evidence/catalog/r012-copy-removal-prereq.mjs` with results):
+  - 35 of 35 live uploaded objects carry a stage hash, and none lacks a stage;
+  - Channel Hub attachments carry their own sha256 (8 of 8);
+  - `media_storage_references` maps objects back to content for 11 tables;
+  - the stage table has no index on `sha256`.
+
+So the hash **is recorded at admission** for every upload, going forward, with nothing to backfill. The owner's no-backfill decision holds: historical stock objects (no stage) are counted as `unhashedObjects`, never matched by guess. **No new column and no change to the live upload path.**
+
+### 44.2 What changed
+
+**Migration 06 amended** (not applied yet; release 2), sha256 `8b1d278bda4f2587…` (was `f3695e90…`); rollback sha256 `9554242aaee61b57…` (was `de4fa0d1…`):
+- `takedown_requests.removal_record jsonb` (an object or null).
+- The record trigger now also refuses:
+  - a change to a removal record once written;
+  - a removal record on any status other than `removed`.
+- Two plain indexes on existing tables: `media_upload_stages (sha256) WHERE object_id IS NOT NULL` and `channel_hub_message_attachments (sha256)`.
+- The rollback drops the two indexes too; the indexed tables and their data stay.
+- **Sensitivity unchanged:** SENSITIVE (legal semantics), pre-approved.
+
+**`moderationArch/privilege/takedownCopyRemoval.js` (new):**
+- `parseNamedSubjects`: 1-20 named items, of the seven moderation subject types that carry content, with ids in their shape. Own-property lookups, so `__proto__` is refused like any unknown type. That bug was caught by the test.
+- `findIdenticalCopies` (read-only), the chain:
+  1. the named items' live objects;
+  2. their admission hashes;
+  3. every live owned object with the same hash;
+  4. every active reference to those objects, mapped to its moderation subject;
+  5. any reference that isn't a subject (a Verse resource, cover or Verse, a Channel Hub message) is listed under `manual`, for a person.
+
+  A lookup failure refuses with 503, so a removal never runs on a partial list.
+- `resolveTakedownSubjectOwner`: posts and comments through the report path's resolver; messages and profiles are read here. It is only used when an item has no moderation state yet.
+- `removeTakedownContent`: copies are found **before** anything is removed, then the named items and the copies are removed. Every outcome is recorded (`removed`, `already_removed`, `not_found`, `failed` with a constant code). `complete` is true only when every **named** item is removed or was already removed.
+
+**Portal route `POST /takedown-requests/:ref/decision`:**
+- `removed` now requires `subjects` and the `remove_content` capability.
+- The whole flow runs inside the correlated audit (`auditedChange`): validation, then the `remove_takedown_content` step, then the `decide_takedown_request` step.
+- Each item is removed by the router's existing `performContentRemoval`: guard, admission, moderation event, audit, reason code `illegal_content`, note `TAKE IT DOWN <reference>`. An item with no state row first gets one, as the report decision does (never replacing a row written meanwhile).
+- The media gateway already refuses a removed subject's bytes (`legal_media_authority` checks `visibility_state`), and the state change invalidates the CDN.
+- **When a named item can't be removed:** `502 takedown_removal_incomplete` with the record. The notice stays open, and the audit shows attempted, then failed, with completed step `remove_takedown_content`.
+- **Otherwise** the notice closes as `removed` with `removal_record` stored, and the audit payload carries `copiesRemoved` and `copiesOutstanding`.
+
+**Notice service:** `validateTakedownDecision` is shared, `decideTakedownRequest` requires a removal record for `removed`, and the detail read returns `removal_record`.
+
+**Portal screen** (`TakedownRequestsScreen.jsx`):
+- "Removed" asks for the items, one per line as type and id;
+- after a decision, or an incomplete one, it shows each named item's outcome, the copies removed and outstanding, and the items to remove by hand;
+- a closed notice shows its stored record.
+
+The dist is rebuilt under `check_go admin-portal-build` (`index-DN5D5aj_.js`).
+
+### 44.3 Proof
+
+| Check | Result |
+|---|---|
+| `tests/takedownCopyRemoval.test.mjs` (new; the real finder, resolver and orchestration on memory tables) | **8/8.**<br>- Copies found across posts and Verse profiles; a Verse resource and a Channel Hub message listed for a person.<br>- Not copies: the named item itself, an inactive reference, a deleted object, another hash.<br>- A historical object counted as unhashed.<br>- A lookup failure is a 503.<br>- Subject parsing, including `__proto__`.<br>- Owner resolution for the message and profile types.<br>- Find-before-remove ordering; outcomes; the incomplete rule; failed copies counted outstanding; raw error text never stored.<br>- `removed` requires the record, which is stored. |
+| `tests/takedownRequests.test.mjs` (route) | **15/15**, including:<br>- `removed` without items: `takedown_subjects_required`; a bad id: `takedown_subjects_invalid`.<br>- A named item not found: 502 with the record, the notice still `received`, the audit failed at `remove_takedown_content`.<br>- An already-removed item: 200, `removal_record` stored, the decided audit with both steps and the counts. |
+| `node tests/takedownRequests.pgproof.mjs` (disposable PostgreSQL 17, through `service_role`) | **9/9.** Two new checks: the record is written once with `removed`, then frozen (a change or a null refused; on another status refused; a non-object refused); the two indexes exist, and the rollback drops them while the indexed tables stay. |
+| `privPortalMount` + `childSafetyL1Stage` (rebuilt dist) | 16/16 |
+| Whole vitest | **3530/3530, 0 failed files** |
+
+### 44.4 Release 2 entry (replaces §4.3's file hashes)
+
+- Migration 06: `8b1d278bda4f2587…`; rollback `9554242aaee61b57…`. Re-read the names at the grant: `takedown_requests` absent, and the two index names free.
+- **D-066:** the portal list as `service_role` (§4.3). The removal path writes only through the existing moderation tables.
+- **No production notice is filed for a test.** The copy path is proven on fixtures; a live proof runs only on the owner's benign item under the owner's word.
+
+### 44.5 Limits
+
+- **Copies match by exact bytes** (sha256), as the owner decided. A re-encoded or cropped copy is a different hash: a person finds those through the notice's locations. Perceptual matching is not built.
+- **Items listed under `manual`** (Verse resources, covers, Channel Hub messages) are removed by a person with the existing tools; the record counts them as outstanding.
+- **At most 200 copies per decision.** Beyond that, `copiesTruncated` is set and deciding again removes the next ones.
+
+### 44.6 Legal bindings for the Round 2 server-source (directive replacing #226)
+
+- **Android's cumulative `legal-binding-request.json` at `dcef3550`** (android's branch head when this source was published; the last published client-work is `205fe738`, #1363) lists 8 files: the six of #226, plus `rora-frontend/src/main/settings/SettingsPage.jsx` and `rora-frontend/src/MainShell.jsx`.
+  - Every `required` hash equals the file at `dcef3550`.
+  - The six were already applied; the two new ones are folded here.
+- **Server refreshes:** `privilegeRouter.js`.
+- **Combined view** (android `dcef3550` client plus this server tree): **349/349**. `activationAllowed=false`.

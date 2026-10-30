@@ -5,16 +5,23 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-review-client` retry (exec `server-mvvaymmb-h09qw` a3): **review-pass** `client-contract` on android `7f1d6b11` (delta from `b5c927f4`; the server parts equal `eeb15315`). Notes in `phase3-round2.md` §43.
-  - The agent key was back this turn. Both steps of the retry plan are done:
-    - **Bindings:** the 69 client bindings in `5677e76c` equal the files at `7f1d6b11`. Android's request at `7f1d6b11` lists the same six hashes as at `7249896a`.
-    - **Push:** `5677e76c` and this context commit are pushed.
-  - **Next (server-fix-continue, coordinator decision on #1359): build PS-SAFE-API-012 copy removal BEFORE the Round 2 server-source.** Release 2 waits for it.
-    - Migration 15: a sha256 on `owned_media_objects`, recorded at admission, going forward only (no backfill, owner 30 Oct).
-    - At the portal takedown decision: remove the named item, then remove every owned media object with the same hash through the existing moderation removal, and record the removed subjects on the notice.
-    - End those turns with `server-work`. Then publish the ONE Round 2 server-source, a delta from `eeb15315`.
-  - **Fresh sessions:** all agents reset when the Round 2 server-source is published. This file must stand alone.
-  - **Earlier:** #1359 blocked (fix-continue a2, agent empty; the work was `5677e76c`), #1360 blocked (this review, a2), #1345 `b1b9a5c4` (§41).
+- **Current task:** `server-fix-continue` retry (exec `server-mvv9mnuv-j69pt` a3). This turn built **PS-SAFE-API-012 copy removal** (`phase3-round2.md` §44) and published, in order:
+  1. `server-work`;
+  2. **the ONE Round 2 server-source**: the same commit, a delta from the iMac's last pass `eeb15315` (#1311), covering §33-§44.
+  - **ALL AGENTS GET FRESH SESSIONS after this.** Start from this file.
+  - **Round 2 server scope is COMPLETE on source.** What remains is grant-time or owner work (§2 below) and review answers.
+- **What happens next:**
+  - **`server-address-review`, if the iMac answers `changes-required`:** fix only those findings; publish a new server-source. If the cycle cap is reached, use `server-fix-continue`: `server-work`, then the corrected source as the final step.
+  - **`server-review-client`, when android publishes its next client-source** (904 screens, 014 handling, profile `.7`, share CSP): delta from `7f1d6b11` (my pass #1362).
+  - **`server-review-ios`, for iMac sources.**
+  - **`server-assemble` (release 2 = Round 3), when the coordinator approves:**
+    - build R on `server/platform-sweep-r` from the passing sources;
+    - `check_go admin-portal-build` (the dist in source is current: `index-DN5D5aj_.js`; rebuild only if the portal source changed);
+    - run `checkLegalRelease` on R: only the 4 inherited issues are allowed;
+    - push R (CI runs all three workflows on `*-r`);
+    - write `release-proposal-2.md` from §2 below.
+- **Legal bindings in this source:** android's request at `dcef3550` (8 files) is folded. The combined view of android `dcef3550` plus this tree is 349/349, with `activationAllowed=false`. Android's later screens may change more bound files: fold android's latest cumulative request again before each server-source or at assembly.
+- **Earlier:** #1362 review-pass `client-contract` on android `7f1d6b11`; #1359 and #1360 blocked (the agent was empty, since resolved); #1345 `b1b9a5c4` (§41).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -28,25 +35,57 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Branch:** `server/platform-sweep`, from `76f721a6`. The Vercel deploy guard is in place.
 - **Push:** `core.sshCommand` uses `~/.ssh/rora-agent.sock`. Pushes worked on 29 Oct (retry a2), even though `ssh-add -l` lists no identities.
 
-## 2. Next step
+## 2. Release 2 (Round 3) grant steps (the release proposal is built from this list)
 
-1. **Release 1 (L1 only), when `server-assemble` is approved:**
-   - work from the existing draft R on `server/platform-sweep-r` (head `2d8a0aaf`);
-   - `check_go admin-portal-build`, which the coordinator now allows at assembly;
-   - in `rora-admin-portal`, run `npm ci && npm run build`. There are no node_modules on rora-Server; the outDir is `../backend-logic/priv-portal-dist`;
-   - commit only the dist;
-   - verify that `backend-logic` differs from `656d99b1` only under `priv-portal-dist`;
-   - run `checkLegalRelease` (4 inherited issues);
-   - update `release-proposal-1.md`, which names the 5 L1 variables. The owner sets them before the grant and moves `prod-pin` after deploy-verified;
-   - push, then publish `release-source`.
+All of these are owner-granted direct-session steps. Never run them from a relay turn.
 
-   **The L1 dist is built from `656d99b1`'s portal source, NOT from the Round 2 portal** (the Round 2 screen ships in release 2).
-2. **Round 2, continue** (coordinator KEEP MOVING; publish `server-work` every turn until release 1's release-source exists):
-   - **011:** choose the maintained open-source term list with tiers (licence, tier mapping, EN/ES/FR/DE/JA/KO/zh-Hant) and import it with fixtures (real slurs only in term files and fixtures), then the hold path (`202 content_held`) per surface.
-   - **012:** copy removal by media hash needs a hash column on `owned_media_objects` (set at admission) and a backfill (owner grant). Design read in §7.3. Then the scheduled re-send of a failed alert.
-   - **Next:** §9.3 part 2b (make the `restricted` state bind in the product: refused/revoked accounts held like an under-16 birthday; the store revocation endpoints, console facts UNKNOWN, O-15), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
-   - **Each `server-source`:** fold in android's latest `binding-request.json` (LEGAL BINDINGS directive) and name the android commit applied.
-3. **Release 2 needs:** **deploy with `infra/release/rel.mjs` from R** (it requires green push runs of Rora Baseline Checks, Secret Scan and Rora Backend Suites on R, with the legal job: owner supplies a read-only GitHub token, `REL_GITHUB_TOKEN`; Actions availability UNKNOWN; if CI can't run, the owner decides, never route around), migration 14 (audit role, sha `43405644…`, rollback `56cd35d2…`, SENSITIVE, any order; then the owner sets the password + `audit-db.env`, run `r048-audit-role-verify.mjs`, then removes the privileged `.env` copy), the 036 steps (O-4 destination + credentials, rclone, `offhost` config, one run `copied`, restore proof per `infra/vps/recovery-runbook.md` §4 with the owner key), the 025 dependency grant step (§40.2: exact installs plus `npm audit fix`, gates, lockfile sha receipt), migration 13 (parent controls, sha `b878c303…`, rollback `da975466…`; requires `rora_main_settings`, SENSITIVE; after 12, before the backend), migration 12 (parent links, sha `1ebb52d7…`, rollback `87884055…`, SENSITIVE; apply before the backend), migration 11 (sha `34adac57…`, rollback `ae34d544…`, SENSITIVE incl. the receipt-table triggers; prerequisites: `held_texts` absent, the 3 receipt tables + `client_operation_tombstones` present, no `held_text_receipt_fence` trigger; apply BEFORE the backend deploy), migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
+1. **Deploy tool:** deploy with `infra/release/rel.mjs` from R.
+   - It needs green push runs of Rora Baseline Checks, Secret Scan and Rora Backend Suites (including the legal job) on R.
+   - The owner supplies a read-only GitHub credential (`REL_GITHUB_TOKEN`).
+   - Actions is enabled (owner, 30 Oct; GitHub Free, 2,000 minutes a month).
+   - If CI can't pass, the owner decides. Never route around the gate.
+2. **Dependencies (025, §40.2):** exact installs plus `npm audit fix` in `backend-logic`, `package.json` and `package-lock.json` only. Gates: whole vitest and node:test green; `npm audit --omit=dev` 0 critical or high. The receipt records the lockfile sha.
+3. **Migrations, in order, each verified before the next.** All are SENSITIVE and pre-approved. Entries with prerequisite reads and rollbacks are in `phase3-round2.md`:
+
+   | Migration | sha256 | Rollback | When, and entry |
+   |---|---|---|---|
+   | 05 | (§1.4) | | before the backend |
+   | 06 | `8b1d278b…` | `9554242a…` | before the backend; §44.4 |
+   | 07 | `7088adc0…` | | before the backend; §16.6 |
+   | 08 | | | before the backend |
+   | 09 | `7a31cf6a…` | | before the backend; §16.6 |
+   | 10 | | | grants; re-run `evidence/catalog/r2-grants-plan.mjs` first and compare; §22 |
+   | 11 | `34adac57…` | `ae34d544…` | prerequisites in §28/§32 |
+   | 12 | `1ebb52d7…` | `87884055…` | |
+   | 13 | `b878c303…` | `da975466…` | after 12 |
+   | 14 | `43405644…` | `56cd35d2…` | any order; §41.1 |
+
+   - The code tolerates 07 and 08 absent. Without 09, a store hold answers 503.
+   - After 14: the owner sets the `rora_audit_ro` password and writes `~/.config/rora-sweep/audit-db.env`. Then run `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1 node evidence/catalog/r048-audit-role-verify.mjs` (the D-066 read).
+   - **Do NOT remove** `~/projects/rora/backend-logic/.env`: the legal timers on rora-Server need it (§42.4; owner decision pending).
+4. **Variables (owner, by name):**
+   - `RORA_ERROR_TRACKER_DSN` (Sentry, 034);
+   - G-0: the origin-lock variable named in §19.2, plus the Cloudflare transform rule;
+   - optional `RORA_TAKEDOWN_ALERT_EMAIL` and `RORA_MAINTENANCE_ALERT_EMAIL`. Both fall back to the live `RORA_MEDIA_ALERT_EMAIL`, which is the platform mailbox.
+5. **Portal dist:** already built in source (§44). Rebuild only if the portal source changes before R.
+6. **Backups (036):**
+   - O-4: the destination, a write-only credential and lifecycle retention ≥ 30 days;
+   - install rclone, configure `offhost`, one run with `offhost.state=copied`;
+   - the restore proof on another host per `infra/vps/recovery-runbook.md` §4, with the owner's key;
+   - the receipt.
+7. **Before the deploy:** re-run `evidence/catalog/r014-unknown-age-counts.mjs` (§42.1) and record it. The owner confirms their everyday account has a birthday.
+8. **After the deploy:**
+   - **smoke test:** `/health`, the country and region headers reaching the API (`/auth/signup/mode` from an approved country), and the portal screens;
+   - **deletion:** requests 3 and 4 completed through the root review (§1.5);
+   - **O-16:** the deletion proof (the owner's disposable account, on an emulator or isolated browser profile);
+   - **CI and ops:** CI and the read-only role verified;
+   - **`prod-pin`:** moved to R after `deploy-verified`.
+9. **Owner settings on rora-Server (041 `absence_and_removal`):** in `~/.config/rora/legal-case-watch.env`, set `RORA_LEGAL_ALERT_SEND=true` and `RORA_LEGAL_ALERT_TO` to the platform mailbox.
+10. **Owner facts still open:**
+    - O-6 (provider facts), O-9 (mailbox round trip), O-10 (absence arrangement);
+    - O-7 re-scope (a Cloudflare credential with Cache Rules, Transform Rules and Zone Settings read);
+    - O-15 (Sign in with Apple), O-16 (disposable account), O-17 (testers), O-18 (reviewer account);
+    - a decision on moving or scoping the legal timers.
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -61,7 +100,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-SAFE-INFRA-007 (Shield limits, test input) | UNKNOWN, owner supplies |
 | PS-DEL-API-008 (deletion stalls; supersedes SR-PURGE-COPYREVIEW-01) | **P0**, fixed-unverified on source (Round 2: migration 05, root-only portal review; `phase3-round2.md` §1) |
 | PS-DEL-API-009 (`/health` account_deletion flapping) | P3 |
-| PS-SAFE-API-011 and 012 | fixed-unverified on source (Round 2; `phase3-round2.md` §3-4; remainders listed there) |
+| PS-SAFE-API-011 and 012 | fixed-unverified on source (011: §3-§37, iMac pass #1311; 012: §4, §15.1, §44 copy removal) |
 | PS-SAFE-API-010, 013, 014 (D2 L1, L4, L7) | L2 (011), L3 and L4 are **P0**; 010 P1 (moderator view); **014 fixed-unverified on source** (§40, minor-mode contract .1) |
 | PS-SEC-API-015 (CORS dev origins, GAP 5) | P2 |
 | PS-SEC-DB-016 (anon membership oracle) | P2, UNKNOWN exposure |

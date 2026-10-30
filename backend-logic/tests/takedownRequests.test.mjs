@@ -22,7 +22,7 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const h = vi.hoisted(() => {
-  const state = { rows: [], sent: [], audits: [], limited: false, sendFails: false, actor: null };
+  const state = { rows: [], sent: [], audits: [], limited: false, sendFails: false, actor: null, subjects: {} };
   class Q {
     constructor() { this.filters = []; this.op = "select"; this.payload = null; this.wantSingle = false; }
     select() { return this; }
@@ -75,6 +75,10 @@ vi.mock("../moderationArch/privilege/privilegeAuditService.js", () => ({
 vi.mock("../moderationArch/shared/audit.js", () => ({ recordPrivilegedEvent: vi.fn(async () => {}), getSubjectAuditTrail: vi.fn(async () => []) }));
 vi.mock("../moderationArch/moderation/policyService.js", () => ({ getActivePolicy: vi.fn(async () => ({ id: 1, policy_config: {} })), invalidatePolicyCache: vi.fn(() => {}) }));
 vi.mock("../moderationArch/emergencyMiddleware.js", () => ({ invalidateEmergencyCache: vi.fn(() => {}) }));
+// PS-SAFE-API-012 copy removal: the moderation state a removal reads, per subject.
+vi.mock("../moderationArch/moderation/repository.js", async (importOriginal) => ({
+  ...(await importOriginal()), getSubjectState: vi.fn(async (type, id) => h.state.subjects[`${type}:${id}`] ?? null),
+}));
 
 process.env.RORA_TAKEDOWN_ALERT_EMAIL = "alerts@example.test";
 const { default: mainRouter } = await import("../roraArch/mainController.js");
@@ -111,7 +115,7 @@ const notice = (over = {}) => ({
   goodFaithStatementVersion: TAKEDOWN_GOOD_FAITH_STATEMENT_VERSION, goodFaithConfirmed: true, ...over,
 });
 
-beforeEach(() => { Object.assign(h.state, { rows: [], sent: [], audits: [], limited: false, sendFails: false, actor: null }); });
+beforeEach(() => { Object.assign(h.state, { rows: [], sent: [], audits: [], limited: false, sendFails: false, actor: null, subjects: {} }); });
 
 describe("public notice", () => {
   test("files without an account: 201 receipt with a reference and the 48-hour deadline; the alert carries no requester data", async () => {
@@ -238,12 +242,27 @@ describe("portal", () => {
     // PS-ADMIN-API-054 class: a refused decision leaves attempted + failed, never "decided".
     expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed" })).status).toBe(400);
     expect(kinds()).toEqual([["privileged_change_attempted", "removed"], ["privileged_change_failed", "takedown_decision_note_required"]]);
-    const decided = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note: "[sweep-test] removed the item and 0 identical copies" });
+    // PS-SAFE-API-012: `removed` names the Rora items, so their copies are removed too.
+    const note = "[sweep-test] removed the item and its identical copies";
+    expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note })).body.code).toBe("takedown_subjects_required");
+    expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note, subjects: [{ subjectType: "post", subjectId: "abc" }] })).body.code).toBe("takedown_subjects_invalid");
+    // A named item that can't be removed (here: it no longer exists) keeps the notice open, with the record of what was done.
+    const missing = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note, subjects: [{ subjectType: "post", subjectId: "101" }] });
+    expect(missing.status).toBe(502);
+    expect(missing.body).toMatchObject({ code: "takedown_removal_incomplete", removal: { reference: filed.body.reference, subjects: [{ subjectType: "post", subjectId: "101", via: "named", outcome: "not_found" }], copiesRemoved: 0 } });
+    expect(h.state.rows[0].status).toBe("received");
+    expect(h.state.audits.at(-1)).toMatchObject({ actionType: "privileged_change_failed", payload: { failedStep: null, code: "takedown_removal_incomplete", completedSteps: ["remove_takedown_content"] } });
+    // Already removed (e.g. through a report): the decision closes with the record stored on the notice.
+    h.state.subjects["post:101"] = { subject_type: "post", subject_id: "101", visibility_state: "removed" };
+    const decided = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note, subjects: [{ subjectType: "post", subjectId: "101" }] });
     expect(decided.status).toBe(200); expect(decided.body.status).toBe("removed");
+    expect(decided.body.removal).toMatchObject({ version: "takedown-removal-2026-10-30.1", subjects: [{ via: "named", outcome: "already_removed" }], manual: [], copiesOutstanding: 0 });
+    expect(h.state.rows[0].removal_record).toEqual(decided.body.removal);
     const attempt = h.state.audits.filter((a) => a.actionType === "privileged_change_attempted").at(-1);
     const decisionAudit = h.state.audits.find((a) => a.actionType === "takedown_request_decided");
     expect(attempt).toMatchObject({ targetId: filed.body.reference, payload: { action: "takedown_request_decided", decision: "removed" }, rowsAtAudit: JSON.stringify(["received"]) });
-    expect(decisionAudit).toMatchObject({ targetId: filed.body.reference, correlationId: attempt.correlationId, payload: { decision: "removed", completedSteps: ["decide_takedown_request"] }, rowsAtAudit: JSON.stringify(["removed"]) });
+    expect(decisionAudit).toMatchObject({ targetId: filed.body.reference, correlationId: attempt.correlationId,
+      payload: { decision: "removed", copiesRemoved: 0, copiesOutstanding: 0, completedSteps: ["remove_takedown_content", "decide_takedown_request"] }, rowsAtAudit: JSON.stringify(["removed"]) });
     expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "invalid", note: "again" })).status).toBe(409);
     expect(h.state.audits.at(-1)).toMatchObject({ actionType: "privileged_change_failed", payload: { action: "takedown_request_decided", code: "takedown_request_closed" } });
     expect(h.state.audits.filter((a) => a.actionType === "takedown_request_decided")).toHaveLength(1);

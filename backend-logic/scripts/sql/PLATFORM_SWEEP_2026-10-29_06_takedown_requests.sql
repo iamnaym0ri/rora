@@ -8,7 +8,8 @@
 -- so the legal retention of these records is an owner decision to state in the
 -- privacy text (PS-LEGAL-API-041). The owner's A3 approval covers this class.
 --
--- WHAT THIS ADDS: one new table. No existing table, function, RLS or grant changes.
+-- WHAT THIS ADDS: one new table, plus two plain indexes on existing tables for
+-- the copy lookup (below). No existing column, function, RLS or grant changes.
 --   - Anyone may file (no account, no foreign key to `rora`, so the account
 --     purge manifest is unaffected). The API writes it with its own role.
 --   - The 48-hour clock is fixed by the database at receipt (a trigger sets
@@ -20,6 +21,14 @@
 --   - Requester contact and the locations are personal data: RLS on, nothing for
 --     anon/authenticated; service_role may SELECT, INSERT and UPDATE (no DELETE:
 --     the record is the legal record of the notice).
+--   - Copy removal (30 Oct, coordinator decision on #1359; the TAKE IT DOWN Act's
+--     reasonable efforts against known identical copies): the portal decision
+--     removes the named items and every live item showing the same image, and
+--     stores what it did in removal_record, written once and then frozen. The
+--     image hash is the one admission already records for every upload
+--     (media_upload_stages.sha256 with its object_id; Channel Hub attachments
+--     carry their own sha256), kept while the object exists; nothing is
+--     backfilled (owner, 30 Oct). Two indexes make that lookup by hash cheap.
 --
 -- Rollback (data-preserving): PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql
 -- refuses to drop the table while it holds any row.
@@ -47,6 +56,9 @@ CREATE TABLE IF NOT EXISTS public.takedown_requests (
   decided_at timestamptz,
   decided_by_account_id uuid REFERENCES public.privileged_accounts(id),
   decision_note text CHECK (decision_note IS NULL OR length(decision_note) <= 2000),
+  -- What the removal decision did: named items and identical copies with their
+  -- outcomes, and the copies only a person can remove. Written once.
+  removal_record jsonb CHECK (removal_record IS NULL OR jsonb_typeof(removal_record) = 'object'),
   CONSTRAINT takedown_requests_due_48h CHECK (due_at = received_at + interval '48 hours'),
   CONSTRAINT takedown_requests_decided_pair CHECK ((status IN ('received','in_review')) = (decided_at IS NULL))
 );
@@ -71,6 +83,13 @@ BEGIN
      OR NEW.received_at IS DISTINCT FROM OLD.received_at OR NEW.due_at IS DISTINCT FROM OLD.due_at THEN
     RAISE EXCEPTION 'takedown_request_record_immutable';
   END IF;
+  -- The removal record is written with the removal decision and never changes.
+  IF OLD.removal_record IS NOT NULL AND NEW.removal_record IS DISTINCT FROM OLD.removal_record THEN
+    RAISE EXCEPTION 'takedown_request_record_immutable';
+  END IF;
+  IF NEW.removal_record IS NOT NULL AND NEW.status IS DISTINCT FROM 'removed' THEN
+    RAISE EXCEPTION 'takedown_removal_record_requires_removed';
+  END IF;
   RETURN NEW;
 END $$;
 DROP TRIGGER IF EXISTS takedown_requests_clock ON public.takedown_requests;
@@ -79,6 +98,10 @@ CREATE TRIGGER takedown_requests_clock BEFORE INSERT OR UPDATE ON public.takedow
 REVOKE ALL ON FUNCTION public.takedown_requests_clock_v1() FROM PUBLIC, anon, authenticated;
 
 CREATE INDEX IF NOT EXISTS takedown_requests_open_due_idx ON public.takedown_requests (due_at) WHERE status IN ('received','in_review');
+
+-- Copy lookup by the admission hash (existing tables; plain indexes, no data change).
+CREATE INDEX IF NOT EXISTS media_upload_stages_sha256_object_idx ON public.media_upload_stages (sha256) WHERE object_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS channel_hub_message_attachments_sha256_idx ON public.channel_hub_message_attachments (sha256);
 
 ALTER TABLE public.takedown_requests ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.takedown_requests FROM PUBLIC, anon, authenticated, service_role;

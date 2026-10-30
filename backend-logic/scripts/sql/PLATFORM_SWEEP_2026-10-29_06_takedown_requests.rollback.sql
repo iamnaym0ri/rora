@@ -10,5 +10,8 @@ BEGIN
   END IF;
 END $$;
 DROP TABLE IF EXISTS public.takedown_requests;
+-- The copy-lookup indexes hold no data of their own.
+DROP INDEX IF EXISTS public.media_upload_stages_sha256_object_idx;
+DROP INDEX IF EXISTS public.channel_hub_message_attachments_sha256_idx;
 DROP FUNCTION IF EXISTS public.takedown_requests_clock_v1();
 COMMIT;

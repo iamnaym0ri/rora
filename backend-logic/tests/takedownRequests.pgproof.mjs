@@ -41,7 +41,10 @@ try {
   }
   await db.query(`DO $$ BEGIN CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS; END $$;
     GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
-    CREATE TABLE public.privileged_accounts (id uuid PRIMARY KEY DEFAULT gen_random_uuid());`);
+    CREATE TABLE public.privileged_accounts (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
+    -- The two existing tables the copy-lookup indexes are built on (live shape, columns used).
+    CREATE TABLE public.media_upload_stages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), object_id uuid, bucket text NOT NULL, object_key text NOT NULL, sha256 text NOT NULL, UNIQUE (bucket, object_key));
+    CREATE TABLE public.channel_hub_message_attachments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), message_id bigint, sha256 text NOT NULL);`);
   await db.query(MIGRATION);
   await db.query("BEGIN");
   await db.query("SET LOCAL ROLE service_role");
@@ -90,6 +93,23 @@ try {
     const [t3, p3] = insert({ reference: "TD-ABCDEFGH24" });
     await refused(t3, p3, /duplicate key|unique/);
   });
+  await check("the removal record is written once with the removed decision, then frozen", async () => {
+    const [t, p] = insert({ reference: "TD-ABCDEFGH32" });
+    const r = await one(t, p);
+    await refused("UPDATE takedown_requests SET removal_record='{\"subjects\":[]}' WHERE id=$1", [r.id], /takedown_removal_record_requires_removed/);
+    await refused("UPDATE takedown_requests SET status='removed', decided_at=now(), removal_record='[1]' WHERE id=$1", [r.id], /takedown_requests_removal_record_check/);
+    await db.query("UPDATE takedown_requests SET status='removed', decided_at=now(), decision_note='done', removal_record='{\"subjects\":[{\"via\":\"named\"}]}' WHERE id=$1", [r.id]);
+    await refused("UPDATE takedown_requests SET removal_record='{\"subjects\":[]}' WHERE id=$1", [r.id], /takedown_request_record_immutable/);
+    await refused("UPDATE takedown_requests SET removal_record=NULL WHERE id=$1", [r.id], /takedown_request_record_immutable/);
+    assert.equal((await one("SELECT removal_record->'subjects'->0->>'via' v FROM takedown_requests WHERE id=$1", [r.id])).v, "named");
+  });
+
+  await check("the copy-lookup indexes exist on the admission-hash columns", async () => {
+    const rows = (await db.query(`SELECT indexname, indexdef FROM pg_indexes WHERE indexname IN ('media_upload_stages_sha256_object_idx','channel_hub_message_attachments_sha256_idx') ORDER BY 1`)).rows;
+    assert.equal(rows.length, 2);
+    assert.match(rows[1].indexdef, /\(sha256\) WHERE \(object_id IS NOT NULL\)/);
+  });
+
   await check("D-066 runtime read: the API role reads the table; it cannot DELETE; anon and authenticated have nothing", async () => {
     const [t, p] = insert({ reference: "TD-ABCDEFGH26" }); await one(t, p);
     const n = Number((await one(`SELECT count(*) n FROM takedown_requests WHERE reference='TD-ABCDEFGH26'`)).n);
@@ -116,8 +136,10 @@ try {
   await db.query("ALTER TABLE takedown_requests DISABLE TRIGGER takedown_requests_clock");
   await db.query("TRUNCATE takedown_requests");
   await db.query(ROLLBACK);
-  const gone = (await one(`SELECT to_regclass('public.takedown_requests') t, (SELECT count(*) FROM pg_proc WHERE proname='takedown_requests_clock_v1') f`));
-  if (!gone.t && Number(gone.f) === 0) { checks.push({ name: "rollback drops the empty table and its trigger function", ok: true }); process.stdout.write("PASS rollback drops the empty table and its trigger function\n"); }
+  const gone = (await one(`SELECT to_regclass('public.takedown_requests') t, (SELECT count(*) FROM pg_proc WHERE proname='takedown_requests_clock_v1') f,
+    (SELECT count(*) FROM pg_indexes WHERE indexname IN ('media_upload_stages_sha256_object_idx','channel_hub_message_attachments_sha256_idx')) i,
+    to_regclass('public.media_upload_stages') s`));
+  if (!gone.t && Number(gone.f) === 0 && Number(gone.i) === 0 && gone.s) { checks.push({ name: "rollback drops the empty table, its trigger function and the two indexes (the indexed tables stay)", ok: true }); process.stdout.write("PASS rollback drops the empty table, its trigger function and the two indexes (the indexed tables stay)\n"); }
   else { failures += 1; checks.push({ name: "rollback drop", ok: false }); process.stdout.write("FAIL rollback drop\n"); }
 } finally {
   await db.end().catch(() => {});

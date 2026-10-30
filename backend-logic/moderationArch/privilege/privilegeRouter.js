@@ -2,6 +2,8 @@ import { getPostReviewSnapshot, decideReviewedPost } from "./reviewedPostService
 import { executeReviewedErasure } from "./reviewedErasureService.js";
 import * as deletionReview from "./accountDeletionReviewService.js";
 import * as takedownRequests from "../../roraArch/services/takedownRequestService.js";
+import { findIdenticalCopies, parseNamedSubjects, removeTakedownContent, resolveTakedownSubjectOwner,
+  TAKEDOWN_REASON_CODES } from "./takedownCopyRemoval.js";
 import * as heldTexts from "../textSafety/heldTextService.js";
 import { dispatchHeldRelease } from "../textSafety/heldTextRelease.js";
 import { auditedChange } from "./auditedChange.js";
@@ -2480,21 +2482,77 @@ router.get("/takedown-requests/:reference", async (req, res) => {
 });
 
 router.post("/takedown-requests/:reference/decision", async (req, res) => {
+  let removal = null;
   try {
     const actor = req.privilegedActor;
     assertCan(actor, "decide_takedown_request", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
     if (!TAKEDOWN_REFERENCE.test(req.params.reference)) return res.status(404).json({ code: "takedown_request_not_found", error: "Takedown request not found" });
+    const reference = req.params.reference;
     const decision = String(req.body?.decision || "");
     // PS-ADMIN-API-054 class (the iMac's review of 2c34e54a, A): a required
     // attempt row before the change, then the decided row only when the
-    // decision was recorded, else a failed row with its code (auditedChange).
+    // decision was recorded, else a failed row with its code and failed step.
+    //
+    // PS-SAFE-API-012 copy removal: `removed` first removes the named Rora items
+    // and every live item showing the same image through the ordinary removal
+    // (remove_content). The notice closes only when every named item is removed;
+    // otherwise it stays open and the response carries what was done.
     const result = await auditedChange({
       actor, reqContext: { ipAddress: req.ip, sessionId: req.privilegedSession.id },
-      actionType: "takedown_request_decided", targetType: "platform", targetId: req.params.reference, payload: { decision },
-    }, async (step) => step("decide_takedown_request", () => takedownRequests.decideTakedownRequest({ reference: req.params.reference, decision, note: req.body?.note, actor })));
-    return res.json({ ok: true, ...result });
-  } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
+      actionType: "takedown_request_decided", targetType: "platform", targetId: reference, payload: { decision },
+    }, async (step) => {
+      takedownRequests.validateTakedownDecision({ decision, note: req.body?.note });
+      if (decision === "removed") {
+        assertCan(actor, "remove_content", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+        const named = parseNamedSubjects(req.body?.subjects);
+        const notice = await takedownRequests.getTakedownRequest(reference);
+        if (!["received", "in_review"].includes(notice.status)) {
+          throw Object.assign(new Error("This request is already closed"), { status: 409, code: "takedown_request_closed" });
+        }
+        removal = await step("remove_takedown_content", () => removeTakedownContent({
+          reference, named,
+          findCopies: (subjects) => findIdenticalCopies(subjects),
+          removeSubject: (subject) => removeTakedownSubject(req, reference, subject),
+        }));
+        if (!removal.complete) {
+          throw Object.assign(new Error("A named item could not be removed. The notice stays open; check the items and decide again."),
+            { status: 502, code: "takedown_removal_incomplete" });
+        }
+      }
+      const decided = await step("decide_takedown_request", () => takedownRequests.decideTakedownRequest({
+        reference, decision, note: req.body?.note, actor, removalRecord: removal?.record ?? null }));
+      return { result: decided, auditPayload: removal ? { copiesRemoved: removal.record.copiesRemoved, copiesOutstanding: removal.record.copiesOutstanding } : {} };
+    });
+    return res.json({ ok: true, ...result, removal: removal?.record ?? null });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code, ...(removal ? { removal: removal.record } : {}) });
+  }
 });
+
+/**
+ * One named item or copy of a TAKE IT DOWN removal. An item no automated check
+ * or report ever touched has no moderation state; create one (never replacing a
+ * row written meanwhile), as the report decision does, then remove it through
+ * the ordinary path. Outcomes: removed, already_removed, not_found (failures throw).
+ */
+async function removeTakedownSubject(req, reference, { subjectType, subjectId }) {
+  const current = await repository.getSubjectState(subjectType, subjectId);
+  if (current?.visibility_state === VISIBILITY_STATES.REMOVED) return { outcome: "already_removed" };
+  if (!current) {
+    const owner = await resolveTakedownSubjectOwner(subjectType, subjectId);
+    if (!owner) return { outcome: "not_found" };
+    await repository.upsertSubjectState({
+      subjectType, subjectId,
+      originArchitecture: owner.originArchitecture || "main", verseType: owner.verseType || null,
+      ownerUserId: owner.ownerUserId, ownerSubaccountId: owner.ownerSubaccountId,
+      visibilityState: VISIBILITY_STATES.VISIBLE, decisionState: DECISION_STATES.PENDING_REVIEW,
+      reasonCodes: [...TAKEDOWN_REASON_CODES], automatic: true,
+    });
+  }
+  await performContentRemoval(req, { subjectType, subjectId,
+    reasonCodes: validateHumanReasonCodes([...TAKEDOWN_REASON_CODES]), note: `TAKE IT DOWN ${reference}` });
+  return { outcome: "removed" };
+}
 
 // ─── Held text (PS-SAFE-API-011 hold tier) ────────────────────────────
 //
