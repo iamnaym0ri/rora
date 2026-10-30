@@ -2,6 +2,8 @@ import { beforeEach, expect, test, vi } from 'vitest';
 const h = vi.hoisted(() => ({ row: null, post: null, denied: false, visible: true, reads: [], persona: null }));
 vi.mock('../shared/db.js', () => ({ supabase: {} }));
 vi.mock('../shared/logger.js', () => ({ logger: { warn() {} } }));
+// PS-SAFE-API-011: the operation service also asks whether an operation without a receipt was held. Never held here.
+vi.mock('../moderationArch/textSafety/heldTextService.js', () => ({ heldOperationStatus: async () => null, cancelHeldOperation: async () => null }));
 vi.mock('../roraArch/reliability/operationIdentity.js', () => ({
   OPERATION_TABLES: { main_comment: 'rora_comments' }, CANCELLABLE_OPERATION_KINDS: new Set(['main_message']),
   readOperationResult: async target => { h.reads.push(target); return target.userId === 8 ? h.row : null; },

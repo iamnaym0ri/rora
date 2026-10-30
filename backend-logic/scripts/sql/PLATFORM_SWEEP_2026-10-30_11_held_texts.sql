@@ -48,7 +48,8 @@ CREATE TABLE IF NOT EXISTS public.held_texts (
   text_digest text NOT NULL CONSTRAINT held_texts_digest CHECK (text_digest ~ '^vfy\.[a-z0-9]+\.[a-z0-9][a-z0-9_.-]{0,31}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$' AND char_length(text_digest) <= 512),
   term_ids text[] NOT NULL,
   list_versions text[] NOT NULL,
-  state text NOT NULL DEFAULT 'held' CONSTRAINT held_texts_state CHECK (state IN ('held', 'releasing', 'released', 'refused', 'release_failed', 'expired')),
+  -- withdrawn: the sender withdrew it before review (nothing written; no notice).
+  state text NOT NULL DEFAULT 'held' CONSTRAINT held_texts_state CHECK (state IN ('held', 'releasing', 'released', 'refused', 'release_failed', 'expired', 'withdrawn')),
   -- One clock reading for both (the iMac's review: two clock_timestamp() calls drifted).
   created_at timestamptz NOT NULL DEFAULT now(),
   expires_at timestamptz NOT NULL DEFAULT now() + interval '14 days',
@@ -76,7 +77,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS held_texts_operation ON public.held_texts (use
 CREATE INDEX IF NOT EXISTS held_texts_user_state ON public.held_texts (user_id, state, created_at DESC);
 CREATE INDEX IF NOT EXISTS held_texts_queue ON public.held_texts (created_at) WHERE state IN ('held', 'releasing');
 CREATE INDEX IF NOT EXISTS held_texts_expiry ON public.held_texts (expires_at) WHERE state = 'held';
-CREATE INDEX IF NOT EXISTS held_texts_unnotified ON public.held_texts (decided_at) WHERE notified_at IS NULL AND state IN ('released', 'refused', 'release_failed', 'expired');
+CREATE INDEX IF NOT EXISTS held_texts_unnotified ON public.held_texts (decided_at) WHERE notified_at IS NULL AND state IN ('released', 'refused', 'release_failed', 'expired', 'withdrawn');
 CREATE INDEX IF NOT EXISTS held_texts_retention ON public.held_texts (retain_until) WHERE retain_until IS NOT NULL;
 ALTER TABLE public.held_texts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.held_texts FROM PUBLIC, anon, authenticated;

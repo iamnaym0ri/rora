@@ -5,16 +5,14 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-address-review` (exec `server-mvuaw257-0j8sn`, iMac #1278 changes-required on `fc6c3cf7`: 011 H1-H4). Published **server-source** (this commit; `phase3-round2.md` §29). It carries server-work §28 `91676c46` (hold part 2, not yet reviewed).
-  - **H1:** status-first held resolution in the operation's own namespace (`operation_scope`), with a keyed `request_hash`; 409 `idempotency_conflict` for a changed request.
-  - **H2:** media in any form is never held (422 `hold_with_attachments`).
-  - **H3:** the `HELD_ROUTES` table (32 routes: target, context, holdability, stored body); only runtime query fields are kept and replayed.
-  - **H4:** the explicit decided shape; one clock reading.
-  - Also: a keyed `text_digest`. Migration 11 sha `79a5a425…`.
-  - Accepted and carried: 901 S, 054 A, term-list mechanics, 903 D, 717 U and earlier subsets.
-  - **Pending:** the iMac's delta review of this source.
+- **Current task:** `server-fix-continue` (exec `server-mvubd20m-gwrsj`). Published **server-source** (this commit; `phase3-round2.md` §30): held-text contract `.4`, android's #1275/#1281 answers.
+  - Held operations answer through `GET` and `POST cancel` on `/rora/main/actions/:kind/:id`.
+  - `GET /held-text/:heldId`, `POST /held-text/:heldId/withdraw` and `?operationId`.
+  - Keyed native edits; unkeyed correlation by target; `heldFields`/`notApplied`.
+  - Migration 11 state `withdrawn`, sha `ee4399e0…`.
+  - The base `cdfc2419` (§29, H1-H4) is under the iMac's review (#1284 started), and this small delta joins it.
   - **Next (Round 2):** 904 shape (owner decision on parent verification), 025 (`check_go`), 034, 048, 055/021, 036.
-  - **Earlier:** #1279 `91676c46` (§28), #1273 `fc6c3cf7` (§27).
+  - **Earlier:** #1283 `cdfc2419` (§29), #1279 `91676c46` (§28).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -131,6 +129,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§30 (30 Oct):** done.
+  - Tests: `heldTextOperations` 10/10, `heldTexts.pgproof` 14/14. Whole suite 3400.
+  - Some route-test doubles answer `maybeSingle` with arrays or mock the database as `{}`: held reads use `oneRow`, and unit tests of `operationService` mock the held store.
 
 - **§29 (30 Oct):** done.
   - Tests: `heldTextIdentity` 25/25, `heldTexts.pgproof` 13/13 (runtime session America/Chicago), `mainBatch4StagedLookIntoMessage` 20/20 (its db double answers `held_texts`). Whole suite 3390.

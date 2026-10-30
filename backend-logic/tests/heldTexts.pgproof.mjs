@@ -146,6 +146,18 @@ try {
     assert.equal((await admin.query(`SELECT decision_detail FROM held_texts WHERE id = $1`, [c])).rows[0].decision_detail, "account_banned");
     assert.deepEqual(notices.map((n) => n.actionPayload.kind), ["held_text_released", "held_text_refused", "held_text_refused"]);
   });
+  await step("withdrawal in real SQL (contract .4): the sender's held write becomes withdrawn (CHECK-valid, text cleared, no notice owed); the operation reads cancelled; a second withdrawal is a 409", async () => {
+    const req = fakeReq({ user: { id: 960002 }, headers: { "idempotency-key": "51111111-2222-4333-8444-555555555555" } });
+    const { heldId } = await held.holdRequest({ req, surface: "main_dm", texts: ["[sweep-test] zqxv-canary-hold"], matched: ["canary.hold"], versions: ["v"], receiptName: "client_operation_receipts:main_message", fields: ["text"] }, { db });
+    const status = await held.heldOperationStatus({ userId: 960002, kind: "main_message", operationId: "51111111-2222-4333-8444-555555555555" }, { db });
+    assert.equal(status.status, 202);
+    assert.deepEqual(status.body.heldFields, ["text"]);
+    assert.equal((await held.withdrawHeldText({ userId: 960002, heldId }, { db })).state, "cancelled");
+    const r = (await admin.query(`SELECT state, request IS NULL cleared, decided_at IS NOT NULL decided, retain_until IS NOT NULL retained, notified_at IS NOT NULL notified, decision_detail FROM held_texts WHERE id = $1`, [heldId])).rows[0];
+    assert.deepEqual(r, { state: "withdrawn", cleared: true, decided: true, retained: true, notified: true, decision_detail: "sender_withdrawn" });
+    assert.equal((await held.heldOperationStatus({ userId: 960002, kind: "main_message", operationId: "51111111-2222-4333-8444-555555555555" }, { db })).body.code, "operation_cancelled");
+    await assert.rejects(held.withdrawHeldText({ userId: 960002, heldId }, { db }), (e) => e.status === 409 && e.state === "cancelled");
+  });
   await step("essential.held_texts in real SQL: expiry (CHECK-valid), a releasing item untouched, decision records past their year deleted", async () => {
     const base = `user_id,surface,route_method,route_path,kind,text_digest,term_ids,list_versions,operation_scope,request_hash`;
     const vals = (d) => `960002,'main_dm','POST','/x','create','${VFY(d)}','{}','{}','route:x','${HASH}'`;

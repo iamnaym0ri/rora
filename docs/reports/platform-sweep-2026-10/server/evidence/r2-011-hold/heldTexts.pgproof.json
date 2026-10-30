@@ -1,8 +1,8 @@
 {
  "proof": "heldTexts.pgproof",
  "image": "postgres:17",
- "at": "2026-10-30T02:03:21.255Z",
- "passed": 13,
+ "at": "2026-10-30T02:16:07.687Z",
+ "passed": 14,
  "failed": 0,
  "checks": [
   {
@@ -43,6 +43,10 @@
   },
   {
    "name": "D-066: the REAL decision path through service_role (claim, fence on the claim time, decided shapes, notice marker, takeover after the stale window)",
+   "ok": true
+  },
+  {
+   "name": "withdrawal in real SQL (contract .4): the sender's held write becomes withdrawn (CHECK-valid, text cleared, no notice owed); the operation reads cancelled; a second withdrawal is a 409",
    "ok": true
   },
   {

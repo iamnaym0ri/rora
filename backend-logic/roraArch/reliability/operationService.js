@@ -11,6 +11,7 @@ import { toMainContentRow, toInteractionRow } from '../contracts/mainContentCont
 import { subjectVisible } from '../../pushArch/pushEligibility.js';
 import { logger } from '../../shared/logger.js';
 import { ownerProfileVerseComment } from '../services/profileVerseLibraryService.js';
+import { heldOperationStatus, cancelHeldOperation } from '../../moderationArch/textSafety/heldTextService.js';
 
 // MAIN-B5 C5-1.4: comment edits (main_comment_edit) and Profile Verse
 // comments (profile_verse_comment, profile_verse_comment_edit) have receipts
@@ -85,6 +86,10 @@ export async function getOperationResult(req, res) {
     const row = await readOperationResult({ userId, kind, id });
     if (!row) {
       if (await operationTombstoned({ userId, kind, id })) return res.status(404).json({ code: 'operation_cancelled', state: 'cancelled' });
+      // PS-SAFE-API-011: an operation the text filter held has no receipt yet;
+      // its held record answers (202 held, 422 refused, 404 cancelled, 410 released).
+      const held = await heldOperationStatus({ userId, kind, operationId: id });
+      if (held) return res.status(held.status).json(held.body);
       return res.status(404).json({ code: 'operation_not_found' });
     }
     const result = await ownerResult(req, target, row);
@@ -99,6 +104,26 @@ export async function cancelOperationRequest(req, res) {
   const target = operationTarget(req);
   if (target.error) return res.status(target.error.status).json(target.error.body);
   const { userId, kind, id } = target;
+  try {
+    // PS-SAFE-API-011: a held operation (nothing written yet) is withdrawn,
+    // whatever its kind. A committed receipt always answers first.
+    const committed = await readOperationResult({ userId, kind, id }).catch(error => {
+      if (error?.code === 'operation_committed_unavailable') return true;
+      throw error;
+    });
+    if (!committed) {
+      const held = await cancelHeldOperation({ userId, kind, operationId: id });
+      if (held) {
+        if (held.withdrawn && CANCELLABLE_OPERATION_KINDS.has(kind)) {
+          // The database's second fence: the operation can never commit later.
+          await cancelOperation({ userId, kind, id }).catch(error => logger.warn({ context: 'reliableActions.cancel', code: error?.code }, 'Held operation withdrawn; tombstone not written now'));
+        }
+        return res.status(held.status).json(held.body);
+      }
+    }
+  } catch (error) {
+    return failure(res, error, 'reliableActions.cancel');
+  }
   if (!CANCELLABLE_OPERATION_KINDS.has(kind)) return res.status(400).json({ code: 'operation_cancel_unsupported' });
   try {
     const outcome = await cancelOperation({ userId, kind, id });

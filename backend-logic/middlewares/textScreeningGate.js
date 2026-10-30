@@ -126,7 +126,7 @@ export function screenTextBeforeWrite(surface, fields, { screen = screenText, ex
       const blocker = holdBlocker(surface, req);
       if (blocker) return res.status(422).json({ ...verdict.body, reason: blocker });
       let held;
-      try { held = await hold({ req, surface, texts: values, matched: verdict.matched, versions: verdict.versions, receiptName }, heldDb()); }
+      try { held = await hold({ req, surface, texts: values, matched: verdict.matched, versions: verdict.versions, receiptName, fields }, heldDb()); }
       catch (err) { return unavailable(res, err, "hold"); }
       if (held.resolved) return res.status(held.resolved.status).json(held.resolved.body);
       // A normal write of this operation committed while it was being held:
