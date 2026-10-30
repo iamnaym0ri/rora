@@ -1,0 +1,14 @@
+(node:92549) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS the rebuilt plan matches the live counts (1014 grants, 89 tables, 6 helpers)
+PASS migration 10 applies; every listed privilege is gone, every kept one remains, service_role untouched
+PASS 004: no anon/authenticated privilege of any write class remains on the three moderation tables
+PASS TRUNCATE, REFERENCES and TRIGGER are gone from anon and authenticated on every table
+PASS 016: anon loses EXECUTE on the five id-taking helpers; authenticated and service_role keep it; get_app_user_id unchanged
+PASS behaviour: anon is refused TRUNCATE and an unbacked INSERT (42501); service_role still writes
+PASS idempotent: applying migration 10 again changes nothing
+PASS rollback restores the exact original ACLs (tables and functions)
+PASS drift guard: a new permissive policy backing a listed write refuses the migration (nothing changes)
+PASS drift guard: a missing listed table refuses the migration
+10 passed, 0 failed

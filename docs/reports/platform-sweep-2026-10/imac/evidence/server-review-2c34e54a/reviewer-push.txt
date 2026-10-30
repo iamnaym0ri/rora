@@ -1,0 +1,25 @@
+TAP version 13
+# (node:92622) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-2c34e54a/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 903: delayed earlier renewal is fenced and newer zone still suppresses quiet-hour push
+ok 1 - 903: delayed earlier renewal is fenced and newer zone still suppresses quiet-hour push
+  ---
+  duration_ms: 13.599945
+  type: 'test'
+  ...
+# [19:50:09.343] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 467.06406

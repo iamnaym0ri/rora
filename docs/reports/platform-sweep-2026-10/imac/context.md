@@ -2,48 +2,55 @@
 
 ## 1. RESUME HERE
 
-**Phase 3 revision 2, imac-review-server, imac-mvu7dz9y-nohlq complete.**
-Prepared verdict: **changes-required / server-review**, exact source
-**35a36bb9b3fb7e21618c02456b04a4e56d2aa4c5**, #1240/message
-7006cf39-1cc9-46e1-b961-309e668cd3e0. Read **server-review-35a36bb9.md** and
-**evidence/server-review-35a36bb9/verification.json** at this context commit.
+**Phase 3 revision 2, imac-review-server, imac-mvu94wxt-w65z6 complete.**
+Prepared verdict: **changes-required / server-review** on exact
+**2c34e54a2c3511da4a0690ec5eaeb777b033e103**, #1263/message
+4784475e-f5d9-4e70-9b7e-478627bfa88c. Read **server-review-2c34e54a.md** and
+**evidence/server-review-2c34e54a/verification.json** at this context commit.
 On retry check the board for the verdict first; do not repeat finished review.
-This verdict is a delta from #1220/7d5d944b, including §17 contracts and
-4b36f01d deployment docs. Newer c68a7c29/1b9ad148 were not reviewed.
+Delta from #1258/35a36bb9 includes unreviewed server-work§19–§23.
+Last published own review before this turn: **#1258**, docs62b9597a,
+changes-required source35a36bb9. This prepared verdict supersedes its D/U requests.
 
-**Accepted:** 031 A importer participates in revision CAS; 031 C protective
-hold is in account creation INSERT and survives legal recovery. Prior B and
-all accepted subsets carry. Birthday902 explicit locked outcome accepted.
-**Remaining P1:** 903 D older renewal can restore its generation, letting an
-older zone win;717 U false absent for expired/cleanup stages plus no resource
-handle on receipt-less discarded/retry_required recovery. Server corrects both
-in one coherent source. No owner step. No new duplicate finding IDs.
+**Accepted:** 903 D registration writes cannot regress generations;717 U truthful
+expired/cleanup states and authorized lost-receipt cleanup handle. Prior031
+A/C/B,902 and authority subsets carry. Also reviewed added047/905/057 mechanism,
+004/016/017 grant migration10,015/022/023/032/045 hardening and054 audit prerequisite.
+**Corrections required:** 901 P1 sign-in skips missing-state fallback and even
+ignores a declared gated state;054 existingP2 writes completion-labelled events
+before mutations, with no outcome or new-account target.16 independent defect
+assertions. No new duplicate IDs, no severity change, no owner step needed.
 
-Verification:270 unique candidate fixture tests pass across runs;11 candidate
-and2 independent acceptance checks on disposable PostgreSQL18.4,pgRestSubset,
-2 service_role connections;3 reviewer defect reproductions. The one unref-timeout
-cancellation in the first Node run is resolved by a test-only keepalive preload
-(unchanged registration suite49/49). All2477 extracted tracked source files
-unchanged. No new migration; previous07/08/09 proof/rollback/order carry.
-Combined binding basis source35a36bb9 + Androidad5b1884;activationAllowed=false.
+Verification:239candidate checks;3independent correction acceptance checks;
+12disposable SQL checks (PostgreSQL18.4,2push interleavings through pgRestSubset
+and2service_role connections,10grant checks);worker8auth cases+9route source
+checks. All2527 extracted tracked files unchanged.349combined legal bindings
+match exact Android32f7c44b;activationAllowed=false. Migration10 independently
+applied/rolled back only on disposable SQL; production application remains the
+owner-granted release's work. No claim of local Docker17/PostgREST.
 No phone,production,build/install,store,product edit or social action this turn.
 Skills:none. MAIN UI TOUCHED:none. Own reports/evidence only, guarded branch.
 
-**Last published own handoff:** ios-installed **#1247**,
-34054a19-73c3-4fdd-ac56-fe82f7efd89e, docs **86fcb07a18ac29f6b4b594465749a2b3f66553a2**,
-bound to R **662e3cf2f48468b657189c424bf9c95a12ab5f41**. It is COMPLETE.
-Do not repeat upload/install/removal. Prior review #1220 at b1546f84 is superseded
-only for A/C; D correction continues as described above.
+**Release1 COMPLETE:** own ios-installed#1247, docs86fcb07a, bound toR662e3cf2.
+Server reconciliation **#1254**, docs/source d87aef96, is now release-verified.
+PS-3.12 andPS-U.04 are verified per dispatch pinboard. Never repeat its upload,
+install/removal or reconciliation. This review carries that receipt separately;
+release2 and store/native work remain unfinished.
 
 ## 2. Next step
 
-Publish this prepared changes-required verdict once, then stop. Server addresses
-903/717 and republishes exact source. Carry accepted A/C/B and other subsets.
-No whole-source pass, live031/903/717 closure or global Phase3 completion.
-Native continuation needs corrected031/903 contracts;703 end-to-end needs O-15
-and isolated owner-created O-16, never28. Xcode26.3/SDK26.2 only. App Store
-validation waits the owner-created Round3 record; never create/upload.
-Server separately reconciles Release1 phone receipts#1243/#1247.
+Publish the prepared changes-required verdict once, then stop. Server corrects
+901 and054 together, retaining accepted903/717 and prior subsets, and publishes
+one exact source. Android can consume accepted upload-status v2 and superseded
+registration semantics; corrected login fallback contract follows. Minor doc
+nit: discarded-state example promises renditionKey but only resourceId is sent;
+DELETE needs resourceId only (non-blocking).
+Native continuation uses corrected031/903 contracts.703 E2E needs O-15 and
+isolated owner-created O-16, never28. Xcode26.3/SDK26.2 only. App Store validation
+waits owner-created Round3 record; never create/upload.047 needs owner origin
+secret/rule and Cloudflare location-header prerequisites at release.057 floors
+and official store URLs must be pinned in final release. No whole-source pass,
+live031/903/717 closure, globalPhase3 completion or owner acceptance.
 
 ## 3. Open items and register IDs
 
@@ -53,17 +60,17 @@ fixed-unverified;independent native reviews#1157/#1167 carry.703/R-016 is
 openP0 (capability source accepted only).704 open for Android Main round.
 717 openP1: exact old SERVER residue is now resolved by server READ ONLY
 receipt at35a36bb9 (registry0,Resource0,Work refs0,stagedByAccount0);local draft
-remains. Its new status recovery has the two U defects above. Owner decided
-fix, so owner_decision_needed=false. No additional owner decision.
+remains. Its status recovery is now accepted on source2c34e54a; local draft/client
+proof remains. Owner decision stays fix,owner_decision_needed=false.
 
 702 platform trust accepted.705/706/707/708/718 deferred unless final smoke
 reproduces;707 gets one server log correlation.716 duplicates Android413.
-715 records owner-deferred App Store registration, not a defect.709–714 remain
-fixed-unverified awaiting server release reconciliation; source passes and
-successful benign upload evidence carry. No real match-path testing.
+715 records owner-deferred App Store registration, not a defect.709–714 retain their last local fixed-unverified register states; server#1254
+now proposes verified from release1 reconciliation (carry the receipt, no new
+phone action). Source passes and benign upload evidence carry. No real match test.
 
-PS-3.01/.08/.09/.11/.12/.13/.14 andPS-U.04 stay in_progress as applicable;
-no release/store/seal completion inferred.031 Apple facts UNKNOWN(O-15),
+PS-3.01/.08/.09/.11/.13/.14/.18 stay in_progress as applicable;
+PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 Apple facts UNKNOWN(O-15),
 903 school window unverified,014 non-push consumers pending in this source.
 008/011 remain canonical peer P0s. All unchanged Phase1 cross-checks carry.
 

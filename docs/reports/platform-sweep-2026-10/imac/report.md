@@ -308,3 +308,20 @@ pass;3 reviewer defect reproductions pass. Local engine18.4,SQL subset adapter.
 717 exact old server residue is absent per server read-only receipt; local draft
 remains untouched. No phone,production,build/install or social action.
 Skills:none;MAIN UI TOUCHED:none. Prior ios-installed #1247 is complete.
+
+## Phase 3 Round 2 server review — 2c34e54a
+
+Changes-required on exact #1263/source2c34e54a, delta from #1258/35a36bb9,
+including server-work§19–§23. Prior903 D and717 U are accepted on source.
+Added work needs two corrections:901 P1 missing-state sign-in fallback;
+054 existingP2 completion-labelled audit before mutation, with no result or
+created-account target. No duplicate IDs or severity change. Prior031 A/C/B,
+902 and other accepted subsets carry.717 remains open for client/phone proof.
+
+239 candidate checks pass;3 independent correction acceptance checks;12 checks
+on disposable PostgreSQL18.4;16 independent defect assertions. Worker auth8cases
+plus9route source checks. All2527 extracted tracked files unchanged;349combined
+bindings match Android32f7c44b;activationAllowed=false. Release1#1254 carries;
+no repeat phone/upload/removal. No phone,production,build/install or social action.
+Read [server-review-2c34e54a.md](server-review-2c34e54a.md) and its evidence folder.
+Skills:none;MAIN UI TOUCHED:none.
