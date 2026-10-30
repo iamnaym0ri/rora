@@ -1,0 +1,20 @@
+{
+  "proof": "reviewerHeldSql",
+  "actualEngine": "18.4",
+  "timeZone": "America/Chicago",
+  "checks": [
+    {
+      "name": "DEFECT H4: decided_at is present but retain_until is NULL",
+      "reproduced": true
+    },
+    {
+      "name": "DEFECT H4: retain_until is present but decided_at is NULL",
+      "reproduced": true
+    },
+    {
+      "name": "D-066: real store write/read through service_role; expiry at least 14 calendar days",
+      "accepted": true,
+      "expiryDriftSeconds": "0.000001"
+    }
+  ]
+}

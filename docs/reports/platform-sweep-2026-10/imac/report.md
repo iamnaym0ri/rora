@@ -325,3 +325,22 @@ bindings match Android32f7c44b;activationAllowed=false. Release1#1254 carries;
 no repeat phone/upload/removal. No phone,production,build/install or social action.
 Read [server-review-2c34e54a.md](server-review-2c34e54a.md) and its evidence folder.
 Skills:none;MAIN UI TOUCHED:none.
+
+
+## Phase 3 Round 2 server review — fc6c3cf7
+
+Changes-required on exact#1273/sourcefc6c3cf7, delta#1270/2c34e54a including
+server-work7da87e96/0f38d6b1. Prior901 S and054 A accepted on source;
+16independent acceptance checks pass. New011 hold-path corrections: H1 held
+receipt/payload identity, H2 staged-media holdability, H3 complete target/runtime
+context, H4 both decision timestamps required. Existing011 stays openP0;
+no duplicate IDs or severity changes. All prior accepted subsets carry.
+
+164candidate tests pass;7independent held-defect assertions;2SQL defects.
+Exact migration proof7/8: runtime write/read passed, exact-duration assertion
+failed across localDST/separate timestamps. Independent runtime store/read and
+calendar-relative expiry pass. Engine18.4,pgRestSubset,not PostgREST.
+2500tracked extracted files unchanged;349bindings match server+Androidec57baee;
+activationAllowed=false. No phone,production,build/install or social action.
+Skills:none;MAIN UI TOUCHED:none. Release1#1254 carries.
+Read [server-review-fc6c3cf7.md](server-review-fc6c3cf7.md), its evidence and context.md.

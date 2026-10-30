@@ -2,55 +2,55 @@
 
 ## 1. RESUME HERE
 
-**Phase 3 revision 2, imac-review-server, imac-mvu94wxt-w65z6 complete.**
+**Phase3 revision2, imac-review-server, imac-mvuad68p-ga0xl complete.**
 Prepared verdict: **changes-required / server-review** on exact
-**2c34e54a2c3511da4a0690ec5eaeb777b033e103**, #1263/message
-4784475e-f5d9-4e70-9b7e-478627bfa88c. Read **server-review-2c34e54a.md** and
-**evidence/server-review-2c34e54a/verification.json** at this context commit.
-On retry check the board for the verdict first; do not repeat finished review.
-Delta from #1258/35a36bb9 includes unreviewed server-work§19–§23.
-Last published own review before this turn: **#1258**, docs62b9597a,
-changes-required source35a36bb9. This prepared verdict supersedes its D/U requests.
+**fc6c3cf7f582ce4fadb6e910a8735023c25b7e8e**, #1273/message
+6b155360-71fc-4740-85a4-7e656e65e6c0. Read **server-review-fc6c3cf7.md** and
+**evidence/server-review-fc6c3cf7/verification.json** at this context commit.
+On retry first check whether this execution already posted; do not rerun.
+Last published own verdict before this turn: **#1270**, docs
+f1d6e81c3e7a297a7b3c5900e556471f6ebac4b6, changes-required source2c34e54a.
+This verdict accepts its two remaining corrections and reviews the added
+server-work7da87e96/0f38d6b1 (011 lists, hold part1, migration11).
 
-**Accepted:** 903 D registration writes cannot regress generations;717 U truthful
-expired/cleanup states and authorized lost-receipt cleanup handle. Prior031
-A/C/B,902 and authority subsets carry. Also reviewed added047/905/057 mechanism,
-004/016/017 grant migration10,015/022/023/032/045 hardening and054 audit prerequisite.
-**Corrections required:** 901 P1 sign-in skips missing-state fallback and even
-ignores a declared gated state;054 existingP2 writes completion-labelled events
-before mutations, with no outcome or new-account target.16 independent defect
-assertions. No new duplicate IDs, no severity change, no owner step needed.
+**Accepted:** 901 S missing-state sign-in fallback;054 A truthful correlated
+privileged outcomes. Prior903 D,717 U,031 A/C/B,902 and other accepted subsets
+carry unchanged. Term-list mechanics pass; linguistic completeness not certified.
+**Corrections required, existing PS-SAFE-API-011, still openP0:**
+H1 held receipts must resolve before new screening/delivery and bind exact payload;
+H2 staged media wrongly receives text-only202 instead of422;
+H3 some targets null, query-only Verse context lost;
+H4 migration11 permits either decision timestamp missing.
+Seven isolated gate/store/schema reproductions plus two disposable SQL defects.
+No new register IDs or severity changes. No owner step needed.
 
-Verification:239candidate checks;3independent correction acceptance checks;
-12disposable SQL checks (PostgreSQL18.4,2push interleavings through pgRestSubset
-and2service_role connections,10grant checks);worker8auth cases+9route source
-checks. All2527 extracted tracked files unchanged.349combined legal bindings
-match exact Android32f7c44b;activationAllowed=false. Migration10 independently
-applied/rolled back only on disposable SQL; production application remains the
-owner-granted release's work. No claim of local Docker17/PostgREST.
-No phone,production,build/install,store,product edit or social action this turn.
-Skills:none. MAIN UI TOUCHED:none. Own reports/evidence only, guarded branch.
+Verification:164candidate Vitest,16independent acceptance checks;7held defects;
+exact migration proof7/8 (runtime write/read succeeds, final exact14-day timing
+assertion fails across localDST/separate clocks). Independent runtime store/read
+and calendar-relative expiry pass on PostgreSQL18.4, pgRestSubset not PostgREST.
+2500extracted tracked files unchanged;349bindings match exact Androidec57baee;
+activationAllowed=false. Source migration application remains owner-granted
+release work, not live schema. No phone,production,build/install,store or social
+activity. Skills:none. MAIN UI TOUCHED:none. Reports/evidence only.
 
-**Release1 COMPLETE:** own ios-installed#1247, docs86fcb07a, bound toR662e3cf2.
-Server reconciliation **#1254**, docs/source d87aef96, is now release-verified.
-PS-3.12 andPS-U.04 are verified per dispatch pinboard. Never repeat its upload,
-install/removal or reconciliation. This review carries that receipt separately;
-release2 and store/native work remain unfinished.
+**Release1 COMPLETE:** own ios-installed#1247/docs86fcb07a boundR662e3cf2;
+server reconciliation#1254/d87aef96. PS-3.12 andPS-U.04 verified. Never repeat
+its upload,removal,installation or reconciliation. Release2/store remain open.
 
 ## 2. Next step
 
-Publish the prepared changes-required verdict once, then stop. Server corrects
-901 and054 together, retaining accepted903/717 and prior subsets, and publishes
-one exact source. Android can consume accepted upload-status v2 and superseded
-registration semantics; corrected login fallback contract follows. Minor doc
-nit: discarded-state example promises renditionKey but only resourceId is sent;
-DELETE needs resourceId only (non-blocking).
-Native continuation uses corrected031/903 contracts.703 E2E needs O-15 and
-isolated owner-created O-16, never28. Xcode26.3/SDK26.2 only. App Store validation
-waits owner-created Round3 record; never create/upload.047 needs owner origin
-secret/rule and Cloudflare location-header prerequisites at release.057 floors
-and official store URLs must be pinned in final release. No whole-source pass,
-live031/903/717 closure, globalPhase3 completion or owner acceptance.
+Publish prepared verdict once, then stop. Server corrects011 H1–H4 together,
+retains accepted901/054 and prior subsets, aligns held-text contract and
+publishes one exact source. Android owns the428 region picker,POST/auth/region,
+and OAuthregion_required copy/action. Author's single authOAuthContract failure
+on server alone is a combined-release dependency.011 decision/release, inbox
+notifications and expiry remain declared work in progress; don't claim complete.
+
+Native continuation uses corrected031/903 contracts.703 E2E needsO-15 and
+isolated owner-createdO-16,never28. Xcode26.3/SDK26.2 only. App Store validation
+waits owner's Round3 record;never create/upload.047 release still needs origin
+secret/rule/location headers;057 final floors and store URLs must be pinned.
+No whole-source pass,live031/903/717 closure,Phase3 completion or owner acceptance.
 
 ## 3. Open items and register IDs
 
@@ -69,7 +69,8 @@ reproduces;707 gets one server log correlation.716 duplicates Android413.
 now proposes verified from release1 reconciliation (carry the receipt, no new
 phone action). Source passes and benign upload evidence carry. No real match test.
 
-PS-3.01/.08/.09/.11/.13/.14/.18 stay in_progress as applicable;
+PS-3.01/.08/.09/.11/.13/.18 remain in_progress as applicable;
+PS-3.14 implemented subsets carry (901 now accepted on source);
 PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 Apple facts UNKNOWN(O-15),
 903 school window unverified,014 non-push consumers pending in this source.
 008/011 remain canonical peer P0s. All unchanged Phase1 cross-checks carry.
