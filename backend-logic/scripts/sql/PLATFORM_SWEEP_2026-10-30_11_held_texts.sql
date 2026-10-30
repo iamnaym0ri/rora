@@ -4,9 +4,16 @@
 -- users' undelivered message text for moderator review.
 --
 -- WHAT: public.held_texts, one row per held write. The submitted text lives
--- in `request` ONLY while the row is 'held' (CHECK): a decision or expiry
--- clears it, and the decision record (surface, term ids, list versions,
--- decision, times, moderator) is kept until `retain_until` (1 year).
+-- in `request` ONLY while the row is undecided ('held', or 'releasing' while a
+-- moderator's release runs) (CHECK): a decision or expiry clears it, and the
+-- decision record (surface, term ids, list versions, decision, its detail
+-- code, times, moderator, when the sender was told) is kept until
+-- `retain_until` (1 year).
+--   - 'releasing' is the release claim (release_claimed_at/_by): one release
+--     at a time; a claim left by a crashed release can be taken over after 10
+--     minutes (heldTextService), never decided automatically;
+--   - notified_at: the sender's notice was written (only on decided rows), so
+--     the maintenance job re-sends a notice that failed.
 --   - user_id → rora ON DELETE CASCADE, and classified PURGE in the deletion
 --     manifest (roraArch/contracts/accountDeletion.js), so a purge removes it;
 --   - receipt-first: one row per (user, surface, operation key), so a retry
@@ -32,21 +39,30 @@ CREATE TABLE IF NOT EXISTS public.held_texts (
   text_digest text NOT NULL CONSTRAINT held_texts_digest CHECK (text_digest ~ '^[0-9a-f]{64}$'),
   term_ids text[] NOT NULL,
   list_versions text[] NOT NULL,
-  state text NOT NULL DEFAULT 'held' CONSTRAINT held_texts_state CHECK (state IN ('held', 'released', 'refused', 'release_failed', 'expired')),
+  state text NOT NULL DEFAULT 'held' CONSTRAINT held_texts_state CHECK (state IN ('held', 'releasing', 'released', 'refused', 'release_failed', 'expired')),
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   expires_at timestamptz NOT NULL DEFAULT clock_timestamp() + interval '14 days',
   decided_at timestamptz,
   decided_by uuid,
+  decision_detail text CONSTRAINT held_texts_decision_detail CHECK (decision_detail IS NULL OR decision_detail ~ '^[a-z0-9_]{1,80}$'),
   retain_until timestamptz,
-  -- The text exists only while held; a decided row carries its decision time
-  -- and its retention end. Both sides are never NULL, so the CHECK cannot pass
-  -- on an unknown.
-  CONSTRAINT held_texts_text_only_while_held CHECK ((state = 'held') = (request IS NOT NULL)),
-  CONSTRAINT held_texts_decided_shape CHECK ((state = 'held') = (decided_at IS NULL AND retain_until IS NULL))
+  release_claimed_at timestamptz,
+  release_claimed_by uuid,
+  notified_at timestamptz,
+  -- The text exists only while undecided; a decided row carries its decision
+  -- time and its retention end; only a releasing row carries a claim; only a
+  -- decided row can have been notified. Every side is a non-NULL boolean
+  -- (IS NULL / IN on a NOT NULL column), so no CHECK can pass on an unknown.
+  CONSTRAINT held_texts_text_only_while_held CHECK ((state IN ('held', 'releasing')) = (request IS NOT NULL)),
+  CONSTRAINT held_texts_decided_shape CHECK ((state IN ('held', 'releasing')) = (decided_at IS NULL AND retain_until IS NULL)),
+  CONSTRAINT held_texts_claim_shape CHECK ((state = 'releasing') = (release_claimed_at IS NOT NULL)),
+  CONSTRAINT held_texts_notified_shape CHECK (notified_at IS NULL OR state NOT IN ('held', 'releasing'))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS held_texts_operation ON public.held_texts (user_id, surface, operation_key) WHERE operation_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS held_texts_user_state ON public.held_texts (user_id, state, created_at DESC);
-CREATE INDEX IF NOT EXISTS held_texts_queue ON public.held_texts (created_at) WHERE state = 'held';
+CREATE INDEX IF NOT EXISTS held_texts_queue ON public.held_texts (created_at) WHERE state IN ('held', 'releasing');
+CREATE INDEX IF NOT EXISTS held_texts_expiry ON public.held_texts (expires_at) WHERE state = 'held';
+CREATE INDEX IF NOT EXISTS held_texts_unnotified ON public.held_texts (decided_at) WHERE notified_at IS NULL AND state IN ('released', 'refused', 'release_failed', 'expired');
 CREATE INDEX IF NOT EXISTS held_texts_retention ON public.held_texts (retain_until) WHERE retain_until IS NOT NULL;
 ALTER TABLE public.held_texts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.held_texts FROM PUBLIC, anon, authenticated;

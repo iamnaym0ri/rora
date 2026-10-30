@@ -80,6 +80,10 @@ const ACTION_TIERS = {
   // PS-SAFE-API-012: TAKE IT DOWN notices (requester contact is personal data).
   view_takedown_requests: "admin",
   decide_takedown_request: "admin",
+  // PS-SAFE-API-011: held text (hold tier). The queue shows the held text,
+  // DM text included, so it is admin; a release performs the write as the sender.
+  view_held_texts: "admin",
+  decide_held_text: "admin",
 
   // User detail
   view_user_history: "mod",

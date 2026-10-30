@@ -2,6 +2,9 @@ import { getPostReviewSnapshot, decideReviewedPost } from "./reviewedPostService
 import { executeReviewedErasure } from "./reviewedErasureService.js";
 import * as deletionReview from "./accountDeletionReviewService.js";
 import * as takedownRequests from "../../roraArch/services/takedownRequestService.js";
+import * as heldTexts from "../textSafety/heldTextService.js";
+import { dispatchHeldRelease } from "../textSafety/heldTextRelease.js";
+import { auditedChange } from "./auditedChange.js";
 import * as accountAgeSignals from "../../roraArch/services/accountAgeSignalService.js";
 import { runCaseNoteTask, CASE_NOTES_APPROVED, CASE_NOTES_NOTICE } from "./caseNoteService.js";
 import { lookupTaskContact, CONTACT_LOOKUP_APPROVED } from "./contactAccessService.js";
@@ -2482,16 +2485,63 @@ router.post("/takedown-requests/:reference/decision", async (req, res) => {
     assertCan(actor, "decide_takedown_request", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
     if (!TAKEDOWN_REFERENCE.test(req.params.reference)) return res.status(404).json({ code: "takedown_request_not_found", error: "Takedown request not found" });
     const decision = String(req.body?.decision || "");
-    // Recorded before the change, so a decision never exists without its audit row.
-    await auditService.recordAuditEventRequired({
-      actorAccountId: actor.id, actorTier: actor.tier, actionType: "takedown_request_decided",
-      targetType: "platform", targetId: req.params.reference, payload: { decision },
-      ipAddress: req.ip, sessionId: req.privilegedSession.id,
-    });
-    const result = await takedownRequests.decideTakedownRequest({ reference: req.params.reference, decision, note: req.body?.note, actor });
+    // PS-ADMIN-API-054 class (the iMac's review of 2c34e54a, A): a required
+    // attempt row before the change, then the decided row only when the
+    // decision was recorded, else a failed row with its code (auditedChange).
+    const result = await auditedChange({
+      actor, reqContext: { ipAddress: req.ip, sessionId: req.privilegedSession.id },
+      actionType: "takedown_request_decided", targetType: "platform", targetId: req.params.reference, payload: { decision },
+    }, async (step) => step("decide_takedown_request", () => takedownRequests.decideTakedownRequest({ reference: req.params.reference, decision, note: req.body?.note, actor })));
     return res.json({ ok: true, ...result });
   } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
 });
+
+// ─── Held text (PS-SAFE-API-011 hold tier) ────────────────────────────
+//
+// The queue shows each held text to the moderator (the privacy text says so),
+// so its read is recorded (a count, never text). A release performs the
+// original write as the sender (heldTextRelease.js); a refusal writes nothing.
+// Both decisions are correlated audits (auditedChange): attempted, then the
+// completed row with the outcome (released, or release_failed with the
+// route's code), or a failed row with the code (retry, in doubt, conflict).
+const HELD_TEXT_ID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+router.get("/held-texts", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    assertCan(actor, "view_held_texts", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const items = await heldTexts.listHeldQueue({ limit: req.query.limit });
+    await auditService.recordAuditEventRequired({
+      actorAccountId: actor.id, actorTier: actor.tier, actionType: "held_text_queue_read",
+      targetType: PRIV_AUDIT_TARGETS.CONTENT, targetId: null, payload: { count: items.length },
+      ipAddress: req.ip, sessionId: req.privilegedSession.id,
+    });
+    res.set("Cache-Control", "no-store");
+    return res.json({ items });
+  } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
+});
+
+async function decideHeldText(req, res, decision) {
+  try {
+    const actor = req.privilegedActor;
+    assertCan(actor, "decide_held_text", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const heldId = String(req.params.heldId || "");
+    if (!HELD_TEXT_ID.test(heldId)) return res.status(404).json({ code: "held_text_not_found", error: "Held text not found" });
+    const result = await auditedChange({
+      actor, reqContext: { ipAddress: req.ip, sessionId: req.privilegedSession.id },
+      actionType: decision === "release" ? "held_text_release" : "held_text_refusal",
+      targetType: PRIV_AUDIT_TARGETS.CONTENT, targetId: heldId, payload: { decision },
+    }, async (step) => {
+      const outcome = decision === "release"
+        ? await step("release_as_sender", () => heldTexts.releaseHeldText({ heldId, actor }, { dispatch: dispatchHeldRelease }))
+        : await step("refuse", () => heldTexts.refuseHeldText({ heldId, actor }));
+      return { result: outcome, auditPayload: { outcome: outcome.state, detail: outcome.detail, notice: outcome.notice } };
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code, detail: err.detail }); }
+}
+router.post("/held-texts/:heldId/release", (req, res) => decideHeldText(req, res, "release"));
+router.post("/held-texts/:heldId/refuse", (req, res) => decideHeldText(req, res, "refuse"));
 
 // ─── Store age revocations (PS-AGE-API-031) ──────────────────────────
 //

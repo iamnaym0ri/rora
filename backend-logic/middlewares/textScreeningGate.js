@@ -1,7 +1,7 @@
 import { logger } from "../shared/logger.js";
 import { supabase } from "../shared/db.js";
 import { screenText, TEXT_SCREENING_CODES } from "../moderationArch/textSafety/textScreening.js";
-import { holdable, holdRequest, heldResponse } from "../moderationArch/textSafety/heldTextService.js";
+import { holdable, holdRequest, heldResponse, HELD_TEXT_RELEASE, textDigest } from "../moderationArch/textSafety/heldTextService.js";
 import { settingPathParts } from "../verseArch/shared/settingsPath.js";
 
 /**
@@ -81,6 +81,16 @@ export function screenTextBeforeWrite(surface, fields, { screen = screenText, ex
   if (!surface || !Array.isArray(fields) || !fields.length) throw new Error("text gate needs a surface and fields");
   const gate = async function textScreeningGate(req, res, next) {
     const texts = collectTexts(req.body, fields);
+    // PS-SAFE-API-011 release: a moderator approved exactly this text on
+    // exactly this surface. Only heldTextRelease.js sets this (an unregistered
+    // Symbol on its own synthetic request); any other text or surface is
+    // refused, and no other request can carry it.
+    const release = req[HELD_TEXT_RELEASE];
+    if (release) {
+      const values = texts.filter((t) => typeof t === "string" && t.trim());
+      if (release.surface === surface && values.length && textDigest(values) === release.digest) return next();
+      return res.status(409).json({ ok: false, code: "held_text_mismatch", surface });
+    }
     if (!texts.length) return next();
     if (existingOperation) {
       let exists;

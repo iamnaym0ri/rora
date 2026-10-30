@@ -5,16 +5,14 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-address-review` (exec `server-mvu9kbhk-3vj3o`, iMac #1270 changes-required on `2c34e54a`). Published **server-source** (this commit; `phase3-round2.md` §27).
-  - **S (901):** a 16-17 US account with no known state gets 428 `region_required` after every factor; the sign-in is held in the session (10 min) until `POST /rora/main/auth/region`. Password, second factor and OAuth (`?error=region_required`).
-  - **A (054):** `auditedChange.js`: a required attempted row, then the completed row (creation: the new id) or a failed row with the steps, under one `correlation_id`; an unrecorded result leaves the attempt unresolved.
-  - Carries server-work §25 `7da87e96` and §26 `0f38d6b1`. All iMac reviewer fixtures were run (`evidence/r2-review-2c34e54a/reviewer-fixtures-on-new-tree.txt`).
-  - **Known cross-territory:** `authOAuthContract` 1/88 fails on the server tree alone until android adds `region_required` to `oauthErrorCopy.js` (contract `signup-gates-contract.json` `signInClientWork`). The combined R must pass it.
-  - **Pending:** the iMac's delta review of this source.
-  - **Next:**
-    - hold path part 2: portal decision, release by route-stack replay as the sender, inbox events (`event_type` CHECK migration), 14-day expiry and the 1-year purge;
-    - then 904 shape, 025, 034, 048, 055/021, 036.
-  - **Earlier:** #1270 review of `2c34e54a`; server-work `0f38d6b1` (§26), `7da87e96` (§25); #1263 `2c34e54a` (§24), #1261 `3c49ebf5` (§23).
+- **Current task:** `server-fix-continue` (exec `server-mvu9rlaz-pl96c`). Published **server-work** (this commit; `phase3-round2.md` §28): the 011 hold path, part 2.
+  - The portal decision (admin/root, correlated audit), and release as the ORIGINAL write: `heldTextRelease.js` dispatches the stored request into mainController or verseController after `emergencyMiddleware`, with the real `requireAuth` on a synthetic session.
+  - Refuse; a `moderation_notice` to the sender; `essential.held_texts` (14-day expiry, notice retry, 1-year purge).
+  - Migration 11 amended (unapplied live: `r011-held-prereq`), new sha `1c80be28…`.
+  - The takedown decision now uses `auditedChange` (the 054 class).
+  - **Pending:** the iMac's delta review of server-source `fc6c3cf7` (#1273, S/A), which this work joins at the next server-source.
+  - **Next:** 904 shape (owner decision on parent verification), 025 (`check_go`), 034, 048, 055/021, 036.
+  - **Earlier:** #1273 `fc6c3cf7` (§27), server-work `0f38d6b1` (§26), `7da87e96` (§25).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -131,6 +129,11 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§28 (30 Oct):** done.
+  - Tests: `heldTextRelease` 24/24 (negative control without the gate's release admission: 8 fail), `heldTextPortal` 11/11, `heldTextRoutes` 6/6 (32 gated routes on the real routers), `heldTexts.pgproof` 11/11, `takedownRequests` 15/15. Whole suite 3363.
+  - memoryTables now gives `held_texts` uuid ids (UUID_TABLES).
+  - The release test runs the real `requireAuth` with legal and lifecycle mocked via `importOriginal` spread (other exports are kept).
 
 - **§26 (30 Oct):** done.
   - Tests: `heldTextHold` 7/7, `heldTexts.pgproof` 8/8. Whole suite 3296.

@@ -228,18 +228,25 @@ describe("portal", () => {
     expect(JSON.stringify(res.body)).not.toContain("sweep-test@example.test");
   });
 
-  test("the detail read is audited before it is returned; decisions are audited before the change and need a note to close", async () => {
+  test("the detail read is audited before it is returned; a decision is a correlated audit (attempted, then decided only when recorded, else failed) and needs a note to close", async () => {
     const filed = await request(publicApp()).post("/rora/main/legal/takedown-requests").send(notice());
     h.state.actor = ADMIN;
     const detail = await portal("get", `/takedown-requests/${filed.body.reference}`);
     expect(detail.status).toBe(200); expect(detail.body.request.contact_email).toBe("sweep-test@example.test");
     expect(h.state.audits[0]).toMatchObject({ actionType: "takedown_request_read", targetType: "platform", targetId: filed.body.reference, payload: { step: "detail" } });
+    const kinds = () => h.state.audits.slice(1).map((a) => [a.actionType, a.payload.code ?? a.payload.decision ?? null]);
+    // PS-ADMIN-API-054 class: a refused decision leaves attempted + failed, never "decided".
     expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed" })).status).toBe(400);
+    expect(kinds()).toEqual([["privileged_change_attempted", "removed"], ["privileged_change_failed", "takedown_decision_note_required"]]);
     const decided = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note: "[sweep-test] removed the item and 0 identical copies" });
     expect(decided.status).toBe(200); expect(decided.body.status).toBe("removed");
-    const decisionAudit = h.state.audits.find((a) => a.actionType === "takedown_request_decided" && a.payload.decision === "removed");
-    expect(decisionAudit.rowsAtAudit).toBe(JSON.stringify(["received"]));
+    const attempt = h.state.audits.filter((a) => a.actionType === "privileged_change_attempted").at(-1);
+    const decisionAudit = h.state.audits.find((a) => a.actionType === "takedown_request_decided");
+    expect(attempt).toMatchObject({ targetId: filed.body.reference, payload: { action: "takedown_request_decided", decision: "removed" }, rowsAtAudit: JSON.stringify(["received"]) });
+    expect(decisionAudit).toMatchObject({ targetId: filed.body.reference, correlationId: attempt.correlationId, payload: { decision: "removed", completedSteps: ["decide_takedown_request"] }, rowsAtAudit: JSON.stringify(["removed"]) });
     expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "invalid", note: "again" })).status).toBe(409);
+    expect(h.state.audits.at(-1)).toMatchObject({ actionType: "privileged_change_failed", payload: { action: "takedown_request_decided", code: "takedown_request_closed" } });
+    expect(h.state.audits.filter((a) => a.actionType === "takedown_request_decided")).toHaveLength(1);
   });
 });
 

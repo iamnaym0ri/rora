@@ -82,6 +82,53 @@ try {
     assert.equal(await denied(admin, `INSERT INTO held_texts(user_id,surface,route_method,route_path,kind,request,text_digest,term_ids,list_versions) VALUES (960002,'main_dm','GET','/x','create','{}','${"c".repeat(64)}','{}','{}')`), "23514", "method");
     assert.equal(await denied(admin, `INSERT INTO held_texts(user_id,surface,route_method,route_path,kind,request,text_digest,term_ids,list_versions) VALUES (960002,'main_dm','POST','/x','create', jsonb_build_object('text', repeat('x', 70000)),'${"c".repeat(64)}','{}','{}')`), "23514", "request size");
   });
+  await step("amended 11: release claim, decision detail and notice marker shapes (every side non-NULL boolean)", async () => {
+    const base = `user_id,surface,route_method,route_path,kind,text_digest,term_ids,list_versions`;
+    const vals = `960002,'main_dm','POST','/x','create','${"d".repeat(64)}','{}','{}'`;
+    assert.equal(await denied(admin, `INSERT INTO held_texts(${base},request,state) VALUES (${vals},'{}','releasing')`), "23514", "releasing without its claim");
+    assert.equal(await denied(admin, `INSERT INTO held_texts(${base},request,state,release_claimed_at) VALUES (${vals},NULL,'releasing',now())`), "23514", "releasing without its text");
+    assert.equal(await denied(admin, `INSERT INTO held_texts(${base},request,state,release_claimed_at) VALUES (${vals},'{}','held',now())`), "23514", "held with a claim");
+    assert.equal(await denied(admin, `INSERT INTO held_texts(${base},request,notified_at) VALUES (${vals},'{}',now())`), "23514", "notified while undecided");
+    assert.equal(await denied(admin, `INSERT INTO held_texts(${base},request,state,decided_at,retain_until,decision_detail) VALUES (${vals},NULL,'refused',now(),now()+interval '1 year','Bad Code')`), "23514", "decision detail shape");
+    assert.equal(await denied(admin, `INSERT INTO held_texts(${base},request,state,release_claimed_at,decided_at,retain_until) VALUES (${vals},'{}','releasing',now(),now(),now())`), "23514", "releasing with a decision");
+    await admin.query(`INSERT INTO held_texts(${base},request,state,release_claimed_at) VALUES (${vals},'{}','releasing',now())`);
+    await admin.query(`DELETE FROM held_texts WHERE text_digest = '${"d".repeat(64)}'`);
+  });
+  await step("D-066: the REAL decision path through service_role (claim, fence on the claim time, decided shapes, notice marker, takeover after the stale window)", async () => {
+    const notices = [];
+    const notify = (row, o) => held.notifySender(row, { ...o, createEvent: async (e) => { notices.push(e); return e; } });
+    const actor = { id: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" };
+    const hold = async (op) => (await held.holdRequest({ req: fakeReq({ user: { id: 960002 }, headers: { "idempotency-key": op } }), surface: "main_dm", texts: ["[sweep-test] zqxv-canary-hold"], matched: ["canary.hold"], versions: ["v"] }, { db })).heldId;
+    const a = await hold("21111111-2222-4333-8444-555555555555");
+    const released = await held.releaseHeldText({ heldId: a, actor }, { db, dispatch: async (row) => { assert.equal(row.state, "releasing"); return { kind: "released", status: 201 }; }, notify });
+    assert.equal(released.state, "released");
+    const ra = (await admin.query(`SELECT state, request IS NULL cleared, decided_by::text, decision_detail, retain_until - decided_at = interval '365 days' AS year, release_claimed_at IS NULL unclaimed, notified_at IS NOT NULL notified FROM held_texts WHERE id = $1`, [a])).rows[0];
+    assert.deepEqual(ra, { state: "released", cleared: true, decided_by: actor.id, decision_detail: "released", year: true, unclaimed: true, notified: true });
+    const b = await hold("31111111-2222-4333-8444-555555555555");
+    assert.equal((await held.refuseHeldText({ heldId: b, actor }, { db, notify })).state, "refused");
+    await assert.rejects(held.refuseHeldText({ heldId: b, actor }, { db, notify }), (e) => e.code === "held_text_already_decided");
+    const c = await hold("41111111-2222-4333-8444-555555555555");
+    const t0 = Date.now();
+    await assert.rejects(held.releaseHeldText({ heldId: c, actor, now: t0 }, { db, dispatch: async () => ({ kind: "in_doubt", code: "release_error" }), notify }), (e) => e.code === "held_text_release_in_doubt");
+    assert.equal((await admin.query(`SELECT state, request IS NOT NULL kept FROM held_texts WHERE id = $1`, [c])).rows[0].kept, true);
+    await assert.rejects(held.releaseHeldText({ heldId: c, actor, now: t0 + 1000 }, { db, dispatch: async () => ({ kind: "released", status: 201 }), notify }), (e) => e.code === "held_text_release_in_progress");
+    assert.equal((await held.releaseHeldText({ heldId: c, actor, now: t0 + held.RELEASE_CLAIM_STALE_MS + 1000 }, { db, dispatch: async () => ({ kind: "refused", status: 403, code: "account_banned" }), notify })).state, "release_failed");
+    assert.equal((await admin.query(`SELECT decision_detail FROM held_texts WHERE id = $1`, [c])).rows[0].decision_detail, "account_banned");
+    assert.deepEqual(notices.map((n) => n.actionPayload.kind), ["held_text_released", "held_text_refused", "held_text_refused"]);
+  });
+  await step("essential.held_texts in real SQL: expiry (CHECK-valid), a releasing item untouched, decision records past their year deleted", async () => {
+    const base = `user_id,surface,route_method,route_path,kind,text_digest,term_ids,list_versions`;
+    const vals = (d) => `960002,'main_dm','POST','/x','create','${d.repeat(64)}','{}','{}'`;
+    const due = (await admin.query(`INSERT INTO held_texts(${base},request,expires_at) VALUES (${vals("e")},'{"text":"x"}', now() - interval '1 day') RETURNING id`)).rows[0].id;
+    const doubt = (await admin.query(`INSERT INTO held_texts(${base},request,state,release_claimed_at,expires_at) VALUES (${vals("f")},'{"text":"x"}','releasing', now() - interval '1 day', now() - interval '1 day') RETURNING id`)).rows[0].id;
+    const old = (await admin.query(`INSERT INTO held_texts(${base},request,state,decided_at,retain_until,notified_at) VALUES (${vals("0")},NULL,'refused', now() - interval '400 days', now() - interval '35 days', now() - interval '400 days') RETURNING id`)).rows[0].id;
+    const out = await held.runHeldTextMaintenance({}, { db, notify: async (row, o) => held.notifySender(row, { ...o, createEvent: async (e) => e }) });
+    assert.deepEqual(out, {});
+    const states = Object.fromEntries((await admin.query(`SELECT id::text, state, request IS NULL cleared, decision_detail FROM held_texts WHERE id = ANY($1::uuid[])`, [[due, doubt, old]])).rows.map((r) => [r.id, r]));
+    assert.deepEqual(states[due], { id: due, state: "expired", cleared: true, decision_detail: "expired_after_14_days" });
+    assert.equal(states[doubt].state, "releasing");
+    assert.equal(states[old], undefined);
+  });
   await step("account deletion cascades: deleting the person removes their held text and decision records", async () => {
     await admin.query(`DELETE FROM rora WHERE id IN (960001, 960002)`);
     assert.equal((await admin.query(`SELECT count(*)::int n FROM held_texts`)).rows[0].n, 0);

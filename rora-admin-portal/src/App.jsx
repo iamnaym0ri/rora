@@ -40,6 +40,7 @@ import TransparencyScreen from "./screens/TransparencyScreen.jsx";
 import DeletionRequestsScreen from "./screens/DeletionRequestsScreen.jsx";
 import StoreRevocationsScreen from "./screens/StoreRevocationsScreen.jsx";
 import TakedownRequestsScreen from "./screens/TakedownRequestsScreen.jsx";
+import HeldTextsScreen from "./screens/HeldTextsScreen.jsx";
 import UserDetailScreen from "./screens/UserDetailScreen.jsx";
 import UsersScreen from "./screens/UsersScreen.jsx";
 
@@ -80,6 +81,7 @@ export default function App() {
         <Route path="/reports" element={<AccessGate anyOf={["handle_reports"]}><ReportsScreen /></AccessGate>} />
         <Route path="/safety" element={<AccessGate anyOf={["view_child_safety_cases"]}><SafetyScreen /></AccessGate>} />
         <Route path="/takedown-requests" element={<AccessGate anyOf={["view_takedown_requests"]}><TakedownRequestsScreen /></AccessGate>} />
+        <Route path="/held-texts" element={<AccessGate anyOf={["view_held_texts"]}><HeldTextsScreen /></AccessGate>} />
         <Route path="/appeals" element={<AccessGate anyOf={["review_appeals"]}><AppealsScreen /></AccessGate>} />
         <Route path="/appeals/:appealId" element={<AccessGate anyOf={["review_appeals"]}><AppealDetailScreen /></AccessGate>} />
         <Route path="/users" element={<AccessGate anyOf={["view_user_history"]}><UsersScreen /></AccessGate>} />

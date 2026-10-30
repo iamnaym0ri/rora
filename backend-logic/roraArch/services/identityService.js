@@ -161,6 +161,17 @@ async function establishSession(req, { userRow, profileRow }) {
  * step, which has proved identity by code rather than by password.
  */
 export async function establishSessionForUserId(req, userId) {
+  const loaded = await loadSessionUserForId(userId);
+  if (!loaded) return null;
+  return establishSession(req, { userRow: loaded.userRow, profileRow: loaded.profileRow });
+}
+
+/**
+ * The account row, profile row and session user for a user id, read fresh,
+ * without creating a session. PS-SAFE-API-011: a held write's release runs as
+ * its sender with exactly the session user a sign-in would build.
+ */
+export async function loadSessionUserForId(userId) {
   const userRow = await identityModel.findUserByIdentifier(String(userId));
   if (!userRow) return null;
 
@@ -171,7 +182,7 @@ export async function establishSessionForUserId(req, userId) {
     if (!isMissingProfileRowError(error)) throw error;
   }
 
-  return establishSession(req, { userRow, profileRow });
+  return { userRow, profileRow, sessionUser: buildSessionUser({ userRow, profileRow: profileRow || {} }) };
 }
 
 export async function login(req, res) {

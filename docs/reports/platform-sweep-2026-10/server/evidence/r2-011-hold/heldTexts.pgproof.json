@@ -1,8 +1,8 @@
 {
  "proof": "heldTexts.pgproof",
  "image": "postgres:17",
- "at": "2026-10-30T01:01:56.762Z",
- "passed": 8,
+ "at": "2026-10-30T01:41:34.000Z",
+ "passed": 11,
  "failed": 0,
  "checks": [
   {
@@ -27,6 +27,18 @@
   },
   {
    "name": "CHECKs: no text once decided; held always has text; decided rows carry decision time and retention; bad shapes refused",
+   "ok": true
+  },
+  {
+   "name": "amended 11: release claim, decision detail and notice marker shapes (every side non-NULL boolean)",
+   "ok": true
+  },
+  {
+   "name": "D-066: the REAL decision path through service_role (claim, fence on the claim time, decided shapes, notice marker, takeover after the stale window)",
+   "ok": true
+  },
+  {
+   "name": "essential.held_texts in real SQL: expiry (CHECK-valid), a releasing item untouched, decision records past their year deleted",
    "ok": true
   },
   {

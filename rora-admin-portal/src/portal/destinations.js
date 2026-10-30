@@ -104,6 +104,15 @@ export const DESTINATIONS = [
     description: "TAKE IT DOWN notices with their 48-hour removal deadlines.",
     actions: ["view_takedown_requests"],
   },
+  {
+    id: "held-texts",
+    workspace: "moderation",
+    label: "Held text",
+    path: "/held-texts",
+    title: "Held text",
+    description: "Text the filter held for review. Release sends it as the sender; Refuse keeps it from being sent.",
+    actions: ["view_held_texts"],
+  },
 
   {
     id: "appeals",
