@@ -1,0 +1,82 @@
+{
+  "source": "69f930c6dbd4e17fa1584e84ae5b573baffac4ca",
+  "deltaBase": "cd266dfedfc864e368fde259eb49c10801b396d8",
+  "inputSeq": 1390,
+  "execution": "imac-mvvjhgd2-y7fzq",
+  "verdict": "changes-required",
+  "accepted": [
+    "R1/904 first-save fence and push writer",
+    "R2/904 uncertain503 contract.5",
+    "R4/904 stale and missing supervision",
+    "R3/012 durable storage and original schedules"
+  ],
+  "remaining": [
+    {
+      "register": "PS-SAFE-API-012",
+      "key": "R3 durable read boundaries",
+      "reproductions": [
+        "5000 settled work rows hide outstanding manual item",
+        "10000 hash prefix silently omits retained seed",
+        "actual capped-finder record closes via migration06"
+      ]
+    }
+  ],
+  "candidateVitest": {
+    "passed": 47,
+    "files": 4
+  },
+  "candidateSql": {
+    "parentControls": 30,
+    "takedownRequests": 12
+  },
+  "settingsContract": 7,
+  "pushTests": {
+    "passed": 49,
+    "processLifetimeAdapter": "--import data:text/javascript,setTimeout(() => {}, 2000)",
+    "initialStandalone": {
+      "passed": 48,
+      "cancelled": 1,
+      "reason": "unreferenced timer/event loop drained; unchanged test"
+    },
+    "initialHarnessErrors": [
+      "missing fixture env",
+      "wrong cwd"
+    ]
+  },
+  "reviewerCopyRegression": 3,
+  "reviewerReadReproductions": 2,
+  "reviewerSqlExtension": {
+    "checks": 13,
+    "candidateCarried": 12,
+    "reproductions": 1
+  },
+  "sqlEngine": "PostgreSQL18.4 local startup adapter; candidate pgRestSubset; not live PostgREST/production/authorPG17",
+  "apiRowCapAssumed": false,
+  "knownNonblocking": [
+    "#238/P3 timestamp-only events cursor"
+  ],
+  "sourceOnly": true,
+  "physicalOwnerProductionEvidence": false,
+  "skillsUsed": [],
+  "mainUiTouched": "none",
+  "inheritedUntrackedPreserved": 5,
+  "hashes": {
+    "candidate-push.txt": "ecb4a7e35f34eb380c41a62b37b36b0edb3fb04c186bc16c1f1de3494be3f8c4",
+    "reviewer-durable-reads.txt": "e4117ee32ae149a40ce1d4c0d52df7b2d17efcbfe18288c0496e84896b4cd5f1",
+    "reviewer-copy-regression.txt": "1f71aea0fbbf9778e65d10d32b3d7b8d14425f046259135416643d2c702089f6",
+    "reviewerDurableReads.test.mjs": "fa4f20273ec62700618a94ebb1bbb1d6c46695bd9230e048ffe079e0548829d0",
+    "reviewer-copy-run.json": "4bc27f933eb1231b44fbd0c1cc0cabfe500e5e3cd2b85bb0760e027d65eabae5",
+    "candidate-settings-contract.txt": "96c5ac255b1179e5e769c6e3bbc13df8d866f4ce8b5043e5d2b9c6a77b67978b",
+    "integrity-preliminary.json": "48c373d549b68b7aad1bc56cae86bca0c8c02fa2018be96adb117528c32656c5",
+    "reviewerTakedownReadBoundary.pgproof.mjs": "cad213ed8c1552e54da6b7577902ca13065130a9c6e0b93fb5b02d16195a2b1a",
+    "candidate-parentControls-sql.txt": "f22e3f45f65d74f7107a833d35c5f5fad47cd0732bc1e9aa736d8d834b8842f8",
+    "candidate-push-corrected.txt": "e96a6cfc5d0b4849a526b0216d3a96fac73f7c9af5f1669e44a6c5dbef21f7f3",
+    "reviewer-takedown-read-sql.txt": "b835cfa0cd776d828bed99e63b6a8fb9bebcfbe79910dedfa38bd51471549e19",
+    "reviewerCopyRegression.test.mjs": "4760607ea283fde993410634cd3f9ec9f0fdd75840807a4761ae37e2ff8cb4b4",
+    "candidate-push-with-lifetime.txt": "653d5c4646f82420d2a0bdc8a09879544e4a3710df53dd20516bcdd4d38bae5e",
+    "candidate-takedownRequests-sql.txt": "b5f944727db0759d4a41838ddfb15bff84459d573ddff4e05405ef71733f1743",
+    "candidate-vitest.txt": "d62c94296b4f7d1f15499e12be108e792f587a55b3a7a119f1ca8ee9c267027e",
+    "candidate-push-rerun.txt": "24a35943a3e3a047353ffe00fb6fa87688aa1f68fa3373321a4ce25f54b4d834",
+    "integrity.json": "1d1c170e77dce741bbcdd09ec3133d45459b7e0b32a35d6f03ad83790d94b1ed"
+  }
+}

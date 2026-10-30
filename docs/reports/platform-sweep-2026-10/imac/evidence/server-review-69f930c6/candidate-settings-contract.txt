@@ -1,0 +1,9 @@
+  PASS  no settings writer overwrites the document blind
+  PASS  the digest marker moves on the fresh document, never on the stale read
+  PASS  every partial settings writer uses the conflict-safe update
+  PASS  the recommender no longer writes a document built from a failed read
+  PASS  a mutation that changes nothing writes nothing
+  PASS  a save that lands between another writer's read and write survives it
+  PASS  a conflict that never clears gives up with the conflict, other errors are not retried
+
+7/7 checks passed

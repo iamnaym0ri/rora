@@ -1,0 +1,23 @@
+{
+  "version": "takedown-removal-2026-10-30.3",
+  "reference": "TD-ABCDEFGH23",
+  "decidedAt": "2026-10-30T22:29:57.114Z",
+  "namedObjects": 0,
+  "imageHashes": 10000,
+  "knownHashes": 10000,
+  "unhashedObjects": 0,
+  "workItems": 1,
+  "subjects": [],
+  "manual": [],
+  "outstanding": [],
+  "manualResolved": [],
+  "withdrawn": [],
+  "copiesTruncated": false,
+  "scanLimited": false,
+  "copiesRemoved": 0,
+  "copiesAlreadyRemoved": 0,
+  "copiesRemaining": 0,
+  "namedOutstanding": 0,
+  "copiesOutstanding": 0,
+  "complete": true
+}

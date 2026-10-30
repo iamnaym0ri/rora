@@ -1,0 +1,10 @@
+{
+  "source": "69f930c6dbd4e17fa1584e84ae5b573baffac4ca",
+  "extractedBlobs": 2640,
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/server/phase3-round2.md": "f9ce632406fc011e1cbefd0f917ebf8fc0a0a62883a62d7c435c59ad79d21eaf",
+    "docs/reports/platform-sweep-2026-10/server/contracts/parent-link-contract.json": "a3ae9e7ca0fef728ad414adca2895a58029a53fe811d1ff3af22c1fa05691950",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1387/parentControls-pgproof.json": "028afe7f5593593a8874631c1e46b6c7b3d94fcd61eebb49d17c073911646371",
+    "docs/reports/platform-sweep-2026-10/server/context.md": "0cb90d71f9767e1923da38a9f1ed5edf6c6e2a3c7507671b43662d9777356535"
+  }
+}

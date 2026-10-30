@@ -2,69 +2,69 @@
 
 ## 1. RESUME HERE
 
-**Phase 3 revision 2. imac-review-server, execution imac-mvvigoo0-86ybl,
+**Phase 3, revision 2. imac-review-server execution imac-mvvjhgd2-y7fzq
 completed; verdict CHANGES-REQUIRED on exact server source
-`cd266dfedfc864e368fde259eb49c10801b396d8`.** Input #1385, message
-`ba6738fa-ff67-47b6-a7ca-645d683a6113`. Read `server-review-cd266dfe.md` and
-`evidence/server-review-cd266dfe/verification.json` at this documentation
-commit. Branch ios/platform-sweep; documentation base
-`aed9d5759c58b2af971e5a373ad68ef19aa1cc01`. No peer source merged.
-On retry check whether this execution's single verdict was posted; never redo
-completed work just to publish an owed verdict.
+`69f930c6dbd4e17fa1584e84ae5b573baffac4ca`.** Input #1390, message
+`ddf3507f-9905-43b5-8f55-03c2491ccbe4`. Read `server-review-69f930c6.md` and
+`evidence/server-review-69f930c6/verification.json` at this documentation commit.
+Branch ios/platform-sweep; docs base `60a713828f6d5c2b1338a2a715807ec58459e9f2`.
+No peer product source merged. On retry check whether this execution's one
+verdict was posted; publish owed verdict without redoing completed review.
+Last published before this turn: #1387 changes-required cd266dfe, docs60a71382.
+Current verdict is identified by this execution; its sequence is assigned at
+publication. Last full server PASS remains #1311/eeb1531515f5dc205f9dce9e617fa4d8968caf42.
+Client parity#1352 changes-required7f1d6b11 carries; no new buildable client.
 
-Last published verdict before this turn: **#1379** changes-required bc7626fe,
-docsaed9d5759; before that#1377 changes-required ef6d8c8a,docs4196b80e.
-Last full server PASS remains **#1311** exact eeb1531515f5dc205f9dce9e617fa4d8968caf42.
-Client-parity#1352 changes-required7f1d6b11 still carries; no buildable new client.
+**Scope completed:**35-path delta cd266dfe..69f930c6 for exactly #1387 follow-ups.
+- R1/904 ACCEPTED: live first-save NULL fence now40001 after another writer
+  creates row; true first save works; re-read protects parent; push preference
+  writer now compare-and-set, all*Arch writer contract passes.
+- R2/904 ACCEPTED: parent-link contract.5 documents uncertain503/lost answer;
+  atomic mutation+receipt; status-first same ID/exact payload recovery. Actual
+  post-commit503 resolves to stored200, same-key retry makes no second change.
+- R4/904 ACCEPTED: stale negative set refuses potential teen; missing table
+  preserves established limits; adults/exits/recovery/end/day tests pass.
+- R3/012 PARTIALLY ACCEPTED: durable hashes/work planned before removal,
+  SQL-derived outstanding count, changed/cleared/replacement seed cases,
+  interrupted recording and201copy continuation now pass.
+- R3 REMAINING, one grouped correction: new durable reads silently truncate.
+  getTakedownRequest(:173-182) reads all work range0..4999 BEFORE filtering;
+  5000settled+1manual outstanding => counts.outstanding0/list[] and no portal
+  tick/withdraw control. loadRemovalHashes(:190) reads0..9999 without paging
+  or incompleteness;10001stored hashes+cleared seed+copy of omitted hash =>
+  finder scanLimitedfalse/complete; actual migration06 closes removed using
+  this record. Fixtures exceed explicit source bounds, no assumption about
+  production data volume or its PostgREST row cap. Lower API caps could truncate
+  sooner; unmeasured here. Page hashes (bounded query chunks), query outstanding
+  directly/paginate with truthful totals, or enforce fail-closed completeness.
+  Keep accepted durable storage and settlement. Canonical012 P0 stays open;
+  904 reviewed source facets fixed-unverified. No new canonical ID/owner step.
+#238 timestamp cursor remains trackedP3/NONBLOCKING, no re-review.
 
-**Scope completed:**33-path delta ef6d8c8a..cd266dfe; accepted bc7626fe envelope
-additions carried. Checked #1377 R1-R4, #1379 wording, contract.4, amended06/13.
-All original author correction schedules pass. Remaining identified corrections
-are grouped together, under existing904/012; no new canonical IDs:
-- **R1/904 first-save fence:** row absent + locks{} read, then parent creates
-  private settings, then stale teen save with p_expected=NULL succeeds and
-  overwrites private with friends. Actual live save function substitutes current
-  timestamp on NULL. Require real absent-row CAS or enforced prerequisite.
-- **R3/012 durable work:** only manual attestations carry across runs. A cleared
-  mutable seed or replacement named list loses previously failed copies. Real
-  finder/resolver record says0outstanding/complete; real SQL closes removed
-  while prior immutable run still says post20failed. Persist seeds/outstanding
-  work before mutations, reconcile across runs and lost responses.
-- **R4/904 fail-safe:** cached empty supervision + new limit + refresh outage
-  permits teen indefinitely; PGRST205 after known reached limit clears set and
-  permits. Fail safely for stale/unknown potential-teen policy, keep exits.
-- **R2/904 contract wording:** erasure+receipt atomicity is fixed, but contract.4
-  says503means nochange. Actual controls commit followed by response-shaping
-  readfailure returns503 with stored private setting+successful status receipt.
-  Correct to UNKNOWN/status-first same-key recovery; no new operation on503.
-904 remains partially fixed;012 openP0. No owner action for these corrections.
-Known#238readEvents timestamp cursor=P3/nonblocking here,nextservercode turn.
+**Proof this turn:**I47candidateVitest/4files,7writer-contract,49push with fixed
+process-lifetime timer (standalone48pass+1unchanged unref-timer cancellation;
+initial env/cwd harness errors retained). D30parentControls+12takedownSQL pass.
+I3old-copy regressions now pass using actual profile resolver and adapted plan
+interface. Remaining defects:I2capped-read REPROs+D1actual SQL closureREPRO
+(the SQL extension also carries12candidate checks). PostgreSQL18.4 local
+adapter+pgRestSubset,notproduction/PostgREST/authorPG17. All clusters stopped.
+Author3550wholeVitest/66node/18links carry,notrerun. Cacheddeps,noinstall.
 
-**Accepted corrections now carry:** original R1 unlock/end/revision/purge and
-existing-row stale save; R2 atomic erasure/receipt/end/conflict/replay/hold and
-in-progress status; R3 stable-seed201copy continuation, incomplete runs/clock/
-append-only constraints; R4 usagefailure/coldstart/exits; #1379 middleware
-exception wording. Previously accepted011/014nonpush/400/056/034/041/048/055/
-021/037 facets and Release1 carry. No need to re-review unchanged facets.
+**Integrity/contracts:**4input artifact hashes match;2640candidateblobs exact.
+LatestAndroidbe9a22ce02278fe30d3699209e8de74c2256f879 binding request8/8,
+BOUND FILES FINAL=true;combined349/349;activationAllowed=false. Contract
+parent-link-2026-10-30.5 changedIn5 goes to Android once with corrected source.
+Migrations06 sha1eec4305 rollback3adaea79;13sha1c87f918 rollbacke979ea95;
+fullhashes integrity.json. Sensitive/unappliedlive; reread prerequisites/live
+functiondefinitions before grant, livecatalog/grants/RLS/D-066 stilldue.
+13save rollbackmd5f4f6a57f restored. Review authored no migration or product code.
+Portal dist remains grant work. Server-only OAuthcopy mismatch remains combined
+client prerequisite. Source/fixtures/disposable proof only; P2/O none.
 
-**Proof:**candidate50Vitest in5suites +SQL28controls/18links/12takedown pass.
-Reviewer extensions:30parentSQL (28candidate+2reproductions),13takedownSQL
-(12candidate+1closure reproduction),11Vitest (7candidate+4reproductions).
-Total7remaining-defect reproductions, groupedabove; passing REPRO means defect.
-Engine PostgreSQL18.4 +pgRestSubset +prior local startup adapter,notPG17Docker
-orPostgREST. Real pinned guard/save/learning functions; synthetic hold seam.
-Removal outcome seam; actualfinder/subjectReviewObjects; no media bytes.
-Clusters stopped,cacheddepsonly. Author3544wholeVitest/56node/10portal carry.
-
-**Integrity/bindings:**4input hashes match;2513code/config/contractblobs exact.
-Latest Android81f8b06bfaee3b8656ea10dce7b7f39c3d1fd8d8 binding request8/8,
-BOUND FILES FINAL=true;combined349/349;activationAllowed=false. Refreshed
-requireAuth/privilegeRouter bindings exact. .4 needs outcome wording correction
-and Android incorporation once; no native change inferred. 06 hash0cd677c8,
-rollbackc684db80;13hashd05c9101,rollback39ee128c. Both sensitive/unappliedlive,
-fullhashes integrity.json. Re-read prerequisites/guarddefinitions beforegrant;
-refresh affectedbindings/proposalhashes aftercorrections; livecatalog/D-066 due.
-No migration authored or production operation. Portal dist build is grant work.
+**Accepted carry:**#1377/#1379/#1387 R1 restoration/existing-row schedules,
+R2 atomic erasure/receipt/hold/replay/end, R3 append-only/clock/settlement,
+R4 usage failure/exits; earlier011/014nonpush/400/056/034/041/048/055/021/037.
+Release1 receipts carry. Do not re-review unchanged facets.
 
 **Owner decisions to retain:**30Oct904 optionA=teen invites adult parent,both
 confirm,either ends;parent may loosen Rora defaults within legal rails;restore
@@ -81,29 +81,30 @@ PS-U.04 stay verified. Release2/store/seal and owner acceptance remain open.
 
 ## 2. Next step
 
-Publish the single changes-required/server-review on cd266dfe, then stop.
-Server addresses remaining R1/R3/R4 and R2 outcome wording together on top of
-cd266dfe, retains accepted fixes, refreshes affectedbindings/migrationproposal
-hashes and publishes one source. This is the final address-review cycle per
-coordinator; all remaining identified corrections are in this report.
-No owner action needed for the source corrections. #238 is tracked/nonblocking.
+Publish this execution's single changes-required/server-review on69f930c6, then
+stop. Coordinator note: r2 address cycles exhausted; owner approved r3 on30Oct.
+Server's FIRST r3 fix turn resolves the remaining R3 durable-read boundary group
+on top of69f930c6 and publishes ONE server-source. Preserve acceptedR1/R2/R4;
+refresh only affected bindings/proposalhashes. No owner action for this fix.
 
-Android incorporates consumable server source and finishes904/014 screens,
-profile.7/shareCSP;folds next cumulative bindings with its next client-source.
-Prior client#1348 had102focused checks but ordinary build stopped on6bindings;
-no artifact/install/physical pass. Server client-contract PASS#1362 applies
-only to exact7f1d6b11,not laterdelta. After buildable source: resolve exact-lockfile
-dependencies,check_go ordinary build, freshaccount28 preservation,in-place
-install,physical keyboard/outer-scroll,safe-area,Back/return,VoiceOver/textsize.
-Never certify new client by opening old installedccee4b3f.
+Android latestsourcebe9a22ce has completed independent904 fixtures and is held
+for corrected reviewed server-source; incorporated backend stilleeb15315.
+It incorporates ONCE, consumes contract.5/profile.7/shareCSP, exactlockfile,
+check_go ordinarybuild, onebuildableclient-source. Eightbinding request hashes
+alreadymatch349combinedbindings. No intermediate refresh. Then servercontract
+review/iMacparity/bothphysicalproofs. Prior pass#1362 applies only7f1d6b11.
+No install before releasegrant. Next phonework needs freshaccount28preservation;
+never certify newclient by opening installedccee4b3f. Real keyboard/outer-scroll,
+safeareas,Back/return,VoiceOver/textsize remain required on candidate.
 
-Native continuation (separately dispatched) still needs031Declared Age Range
-bridge and903proof;shared adapter correctly reports absent bridge unavailable.
-703E2E needsO-15/O-16.700/701source/unsigned archive proofs carry. Release2
-needs reviewed combined sources,portal build,owner-granted migrations/live
-verification,final floors/storeURLs and both-phone proof.025dependency step,
-036O-4restore,originlock/env/legal/provider facts,GitHubCIcredential and
-prod-pin move are server/owner gates. No production operation authorized here.
+Native continuation, separatelydispatched:031DeclaredAgeRangebridge/903proof;
+703needsO-15/O-16 isolated proof;700/701source+unsignedarchive carry. Release2
+needs reviewedcombinedsources,portalbuild,owner-grantedmigrations/liveproof,
+finalfloors/storeURLs/bothphones.025dependency,036O-4restore,origin/env/legal/
+providerfacts,GitHubCIcredential andprod-pin are server/owner gates.
+Owner30Oct addendum906-911 is scheduled separately:finish currenttask first,
+no unprompted work. Calls encrypted in transit and not recorded; do not claim extra
+encryption guarantees for calls or DMs. Do not implement26.4SDK dependencies.
 
 ## 3. Open items and register IDs
 
@@ -125,12 +126,12 @@ phone action). Source passes and benign upload evidence carry. No real match tes
 PS-3.01/.08/.09/.11/.13 remain in_progress as applicable;PS-3.18 stays implemented on source;
 PS-3.14 implemented subsets carry (901 now accepted on source);
 PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 Apple facts UNKNOWN(O-15),
-903 school window unverified;014 non-push consumers reviewed on source,904remaining first-save/cache/outcome corrections remain;012durablework remains.
+903 school window unverified;014 non-push consumers reviewed on source,904 R1/R2/R4 accepted on69f930c6 source;012 durable storage accepted but truncated work/hash reads remain.
 008/011 remain canonical peer P0s;011 source corrections now accepted, live verification pending. All unchanged Phase1 cross-checks carry.
 
 ## 4. Phone, preservation, build and ledger
 
-**No phone access in server reviewscd266dfe/bc7626fe/ef6d8c8a or client review7f1d6b11.** Last physical receipt release1-iphone-receipt.md:
+**No phone access in server reviews69f930c6/cd266dfe/bc7626fe/ef6d8c8a or client review7f1d6b11.** Last physical receipt release1-iphone-receipt.md:
 ordinary app1.0.0(1),152/152ccee4b3f assets;ZIP
 527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a.
 R662e3cf2 client/native equal; no new build/install. Account28/persona1.

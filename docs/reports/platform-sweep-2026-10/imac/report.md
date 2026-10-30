@@ -435,3 +435,21 @@ MAIN UI TOUCHED:none. Earlier accepted source/Release1 evidence carries.
 
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-ef6d8c8a.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-ef6d8c8a/
+
+
+## Phase 3 correction delta — 69f930c6 (#1390)
+
+Changes-required on exact69f930c6dbd4e17fa1584e84ae5b573baffac4ca, delta from
+cd266dfe. #1387 R1 first-save fence, R2 uncertain503 wording and R4 stale/missing
+supervision are accepted. R3 durable storage/settlement and original retry cases
+pass; remaining truncated work/hash reads are grouped under012. Two fixture
+reproductions and one actual SQL closure reproduction support the correction.
+904 reviewed source facets fixed-unverified;012 remains partiallyfixed/openP0.
+47focusedVitest,7writercontract,49push(with test-lifetime adapter),30controlsSQL,
+12takedownSQL and3old-copyregressions pass. Fourinputhashes/2640blobs exact;
+349combinedbindings withAndroidbe9a22ce,activationAllowedfalse. #238P3carries.
+No phone/build/install/production/social action;skillsnone;MAIN UI TOUCHED:none.
+Server's first r3 turn fixes the R3 read boundary;carry acceptedfacets.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-69f930c6.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-69f930c6/
