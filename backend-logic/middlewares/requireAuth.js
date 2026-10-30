@@ -7,6 +7,7 @@ import { validateBirthDate } from "../roraArch/contracts/birthdayPolicy.js";
 import { supabase } from "../shared/db.js";
 import { clearSessionUser, validateSessionUser } from "../roraArch/contracts/sessionGuard.js";
 import { logger } from "../shared/logger.js";
+import { timeLimitRefusal } from "../roraArch/services/parentTimeLimit.js";
 
 // The moderation-state read runs on every authed request. Cache a "clean"
 // verdict per session for this long so we don't hammer the DB on the burst of
@@ -117,6 +118,14 @@ export default async function requireAuth(req, res, next) {
   } catch (error) {
     logger.error({ err: error, userId, context: "requireAuth.lifecycle" }, "Account eligibility check failed");
     return res.status(503).json({ code: "account_status_unavailable", message: "Unable to verify account status. Try again shortly." });
+  }
+
+  // PS-AGE-API-904: the daily time limit a linked parent set (Texas SCOPE
+  // §509.054). Only supervised teens are checked; exits stay open (settings
+  // read, parent link, legal, auth, account, report, blocks, the heartbeat).
+  if (!recoveryRoute) {
+    const limited = await timeLimitRefusal(req, userId);
+    if (limited) return res.status(423).json(limited);
   }
 
   // Serve a recent "clean" verdict from the session cache without re-querying,

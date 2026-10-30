@@ -38,6 +38,9 @@ export const DELETION_MANIFEST = Object.freeze([
   // PS-AGE-API-904: a parent link and its log end with either account (ON DELETE CASCADE).
   { table: "parent_links", columns: ["teen_user_id", "parent_user_id"], disposition: DISPOSITION.PURGE },
   { table: "parent_link_events", columns: ["actor_user_id"], disposition: DISPOSITION.PURGE },
+  { table: "parent_link_controls", columns: ["teen_user_id"], disposition: DISPOSITION.PURGE },
+  { table: "account_usage_days", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  { table: "account_usage_sessions", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "verse_config_revisions", columns: ["actor_id"], disposition: DISPOSITION.PURGE },
   { table: "verse_events", columns: ["actor_id"], disposition: DISPOSITION.PURGE },
   { table: "backer_claim_codes", columns: ["claimed_by_user_id"], disposition: DISPOSITION.ANONYMISE },

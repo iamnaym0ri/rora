@@ -21,6 +21,8 @@ pg.types.setTypeParser(1082, (v) => v);
 pg.types.setTypeParser(1184, (v) => v);
 const SQL = (name) => readFileSync(new URL(`../scripts/sql/${name}`, import.meta.url), "utf8").replace(/\r/g, "");
 const MIGRATION = SQL("PLATFORM_SWEEP_2026-10-30_12_parent_links.sql"), ROLLBACK = SQL("PLATFORM_SWEEP_2026-10-30_12_parent_links.rollback.sql");
+// Migration 13 (part 2) is applied with 12, as the release applies both (the maintenance job calls its retention function).
+const M13 = SQL("PLATFORM_SWEEP_2026-10-30_13_parent_controls.sql"), R13 = SQL("PLATFORM_SWEEP_2026-10-30_13_parent_controls.rollback.sql");
 const box = await startDisposablePostgres("parent-links", { image: "postgres:17" });
 const admin = new pg.Client({ connectionString: box.connectionString }), runtime = new pg.Client({ connectionString: box.connectionString });
 const second = new pg.Client({ connectionString: box.connectionString });
@@ -66,7 +68,7 @@ try {
   await admin.query(`INSERT INTO user_blocks (user_id, blocked_user_id, kind) VALUES (1, 6, 'block')`);
   await admin.query(`INSERT INTO account_deletion_requests (cleanup_user_id, status) VALUES (7, 'pending')`);
 
-  await step("migration 12 applies, and applies again (idempotent)", async () => { await admin.query(MIGRATION); await admin.query(MIGRATION); });
+  await step("migration 12 applies, and applies again (idempotent); 13 applies on top", async () => { await admin.query(MIGRATION); await admin.query(MIGRATION); await admin.query(M13); });
   await step("catalog: RLS on, no policy; service_role may only SELECT (every change goes through parent_link_apply_v1); anon/authenticated nothing; EXECUTE only service_role", async () => {
     for (const t of ["parent_links", "parent_link_events"]) {
       assert.equal((await admin.query(`SELECT relrowsecurity r FROM pg_class WHERE oid = $1::regclass`, [`public.${t}`])).rows[0].r, true);
@@ -242,6 +244,10 @@ try {
     await assert.rejects(admin.query(ROLLBACK), /parent_links has rows/);
     await admin.query("ROLLBACK").catch(() => {});
     await admin.query(`DELETE FROM parent_links`);
+    // 13 first (its tables reference parent_links), then 12.
+    await assert.rejects(admin.query(ROLLBACK), /depend/);
+    await admin.query("ROLLBACK").catch(() => {});
+    await admin.query(R13);
     await admin.query(ROLLBACK);
     assert.equal((await admin.query(`SELECT to_regclass('public.parent_links') a, to_regclass('public.parent_link_events') b, to_regprocedure('public.parent_link_apply_v1(bigint, uuid, text, text, uuid, jsonb, jsonb, integer)') f`)).rows[0].a, null);
   });

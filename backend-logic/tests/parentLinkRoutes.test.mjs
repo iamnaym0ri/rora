@@ -23,16 +23,21 @@ const res = () => ({ statusCode: 200, headers: {}, status(s) { this.statusCode =
 const req = (over = {}) => ({ user: { id: 1 }, body: { confirm: true, parentUsername: "p" }, params: {}, query: {}, headers: {}, get(n) { return this.headers[String(n).toLowerCase()]; }, ...over });
 
 describe("parent-link routes on the real router", () => {
-  test("eight routes, each behind requireAuth and a rate limit, ending in the service's handler", async () => {
+  test("fifteen routes (904 parts 1 and 2), each behind requireAuth and a rate limit, ending in the service's handler", async () => {
     const { default: router } = await import("../roraArch/mainController.js");
     const { default: requireAuth } = await import("../middlewares/requireAuth.js");
-    const routes = router.stack.filter((l) => l.route && l.route.path.startsWith("/parent-link"));
+    const ctl = await import("../roraArch/services/parentControlsService.js");
+    const routes = router.stack.filter((l) => l.route && (l.route.path.startsWith("/parent-link") || l.route.path === "/usage/heartbeat"));
     const table = routes.map((l) => `${Object.keys(l.route.methods)[0].toUpperCase()} ${l.route.path}`).sort();
     expect(table).toEqual([
       "GET /parent-link", "GET /parent-link/links/:linkId/events", "GET /parent-link/operations/:operationId",
       "POST /parent-link/invitations", "POST /parent-link/invitations/:invitationId/accept", "POST /parent-link/invitations/:invitationId/cancel",
-      "POST /parent-link/invitations/:invitationId/decline", "POST /parent-link/links/:linkId/end"].sort());
-    const handlers = new Set([svc.readHandler, svc.operationHandler, svc.eventsHandler, svc.inviteHandler, svc.cancelHandler, svc.acceptHandler, svc.declineHandler, svc.endHandler]);
+      "POST /parent-link/invitations/:invitationId/decline", "POST /parent-link/links/:linkId/end",
+      "GET /parent-link/links/:linkId/controls", "PUT /parent-link/links/:linkId/controls", "GET /parent-link/links/:linkId/usage",
+      "GET /parent-link/links/:linkId/data", "GET /parent-link/links/:linkId/data/download", "POST /parent-link/links/:linkId/data/delete",
+      "POST /usage/heartbeat"].sort());
+    const handlers = new Set([svc.readHandler, svc.operationHandler, svc.eventsHandler, svc.inviteHandler, svc.cancelHandler, svc.acceptHandler, svc.declineHandler, svc.endHandler,
+      ctl.controlsReadHandler, ctl.controlsWriteHandler, ctl.usageReadHandler, ctl.dataReadHandler, ctl.dataDownloadHandler, ctl.dataDeleteHandler, ctl.heartbeatHandler]);
     for (const l of routes) {
       const stack = l.route.stack.map((s) => s.handle);
       expect(stack[0]).toBe(requireAuth);
@@ -45,7 +50,8 @@ describe("parent-link routes on the real router", () => {
 describe("handler mapping", () => {
   test("a change without an Idempotency-Key is 400 operation_id_required, before any read", async () => {
     mocks.reads = 0;
-    for (const h of [svc.inviteHandler, svc.cancelHandler, svc.acceptHandler, svc.declineHandler, svc.endHandler]) {
+    const ctl = await import("../roraArch/services/parentControlsService.js");
+    for (const h of [svc.inviteHandler, svc.cancelHandler, svc.acceptHandler, svc.declineHandler, svc.endHandler, ctl.controlsWriteHandler, ctl.dataDeleteHandler]) {
       const r = res();
       await h(req({ params: { invitationId: "11111111-2222-4333-8444-555555555555", linkId: "11111111-2222-4333-8444-555555555555" } }), r);
       expect([r.statusCode, r.body.code]).toEqual([400, "operation_id_required"]);

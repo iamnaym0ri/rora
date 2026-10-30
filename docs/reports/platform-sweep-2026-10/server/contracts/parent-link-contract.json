@@ -1,12 +1,12 @@
 {
   "contract": "PS-AGE-API-904 Texas SCOPE Act (Tex. Bus. & Com. Code ch. 509) verified-parent tools: the mutual-consent parent link (owner option A, 30 Oct 2026, directive #214). Answers android's parent-link-contract-request.json at ee970269 (#1314). Server: phase3-round2.md section 33.",
-  "version": "parent-link-2026-10-30.1",
-  "status": "CONTRACT (server-work). Implementation status per part is in implemented{}; a part marked contract-only is fixed in shape, not built yet. Built against mocks and fixtures only; no real minor accounts.",
+  "version": "parent-link-2026-10-30.2",
+  "status": "IMPLEMENTED on source (server-work, phase3-round2.md sections 33-34): every part. Built against fixtures and disposable databases only; no real minor accounts. Not reviewed or live yet.",
   "implemented": {
-    "link lifecycle (eligibility, invite, cancel, accept, decline, end, read, operation lookup, notices, migration 12)": "source + fixture + disposable DB (this server-work)",
-    "controls (settings locks, purchases)": "contract-only",
-    "time use (heartbeat, daily limit, enforcement)": "contract-only",
-    "data review, download and deletion": "contract-only"
+    "link lifecycle (eligibility, invite, cancel, accept, decline, end, read, operation lookup, notices, migration 12)": "source + fixture + disposable DB (server-work 7b988a02)",
+    "controls (settings locks, enforcement on the teen's settings save, purchases, §509.052 items)": "source + disposable DB (migration 13; this server-work)",
+    "time use (heartbeat, usage read, daily limit enforced at requireAuth)": "source + disposable DB (migration 13; this server-work)",
+    "data review, download and deletion": "source + disposable DB (this server-work)"
   },
   "method": {
     "name": "mutual-consent adult account link",
@@ -270,7 +270,7 @@
   "notices": {
     "event": "inbox platform_notice (existing type; no new type), one per event and recipient (idempotency key parent_link_<linkId>_<event>_<recipientId>), navTarget {route: 'parent_link', id: <linkId>}.",
     "actionPayload": {
-      "kind": "parent_link_invited (to the parent) | parent_link_accepted (to the teen) | parent_link_declined (to the teen) | parent_link_cancelled (to the parent) | parent_link_expired (to the teen) | parent_link_ended (to the other side; both for system) | parent_link_controls_changed (to the teen)",
+      "kind": "parent_link_invited (to the parent) | parent_link_accepted (to the teen) | parent_link_declined (to the teen) | parent_link_cancelled (to the parent) | parent_link_expired (to the teen) | parent_link_ended (to the other side; both for system) | parent_link_controls_changed (to the teen) | parent_link_data_deleted (to the teen)",
       "linkId": "<uuid>",
       "by": "teen | parent | system",
       "reason": "string|null"
@@ -278,7 +278,7 @@
     "clientMustClear": "on parent_link_ended (or a read showing the link ended): drop every cached control, usage and teen data view for that link at once; the server has already removed the controls, locks and usage records."
   },
   "controls": {
-    "status": "contract-only (next server chunk)",
+    "status": "implemented on source (migration 13: parent_link_controls, parent_link_controls_v1)",
     "GET /rora/main/parent-link/links/:linkId/controls": {
       "by": "teen or parent",
       "200": {
@@ -320,7 +320,8 @@
       },
       "200": "the GET body",
       "409 parent_controls_changed": "stale revision (body: current controls)",
-      "422 control_not_allowed": "a value outside allowed (per key)"
+      "422 control_not_allowed": "a value outside allowed (per key)",
+      "partial": "settings.privacy keys not sent keep their lock; a key sent as null removes its lock; dailyLimitMinutes not sent keeps the limit, null removes it. The locked values are applied to the teen's settings first (only ever toward more private), then the controls and their operation record are written together; a replay of the same Idempotency-Key answers the recorded controls."
     },
     "lockableSettings": {
       "privacy.profileVisibility": [
@@ -378,10 +379,11 @@
         }
       ],
       "minorMode": "Rora's own 16-17 protections (owner 16-6..16-10) stay for every 16-17 account; a parent can make settings MORE private (lockableSettings) but cannot loosen them. OWNER QUESTION OPEN: whether a verified parent may loosen any minor-mode protection; the default here is no."
-    }
+    },
+    "notices": "the teen gets parent_link_controls_changed when a value actually changed."
   },
   "timeUse": {
-    "status": "contract-only (next server chunk)",
+    "status": "implemented on source (migration 13: account_usage_days, account_usage_sessions, record_usage_beat_v1; the 423 check in requireAuth via parentTimeLimit.js)",
     "recording": "only while a link is active, only for the teen. POST /rora/main/usage/heartbeat {sessionId: <uuid per app foreground session>, timeZone: IANA, foreground: true} every 60 s while the app is in the foreground (and once when it goes to the background). The server credits at most the time since that session's previous heartbeat, capped at 60 s, so a repeat or a burst never adds time.",
     "day": "the calendar day in the time zone of the latest heartbeat (IANA); an invalid or missing zone is recorded as UTC and reported timeZone: 'UTC', timeZoneKnown: false.",
     "GET /rora/main/parent-link/links/:linkId/usage?days=1..30": {
@@ -412,10 +414,12 @@
       }
     },
     "enforcement": "server-side: when reached, every authenticated request of the teen answers 423 {code: 'parent_time_limit_reached', resetsAt} EXCEPT: auth/session/logout, GET /settings and /parent-link/**, legal documents, account lifecycle (deletion, export requests), safety (report, block, takedown), the heartbeat and the app-version check. The app shows a time's-up screen with those exits.",
-    "retention": "usage days are kept 30 days and deleted when the link ends."
+    "retention": "usage days are kept 30 days and deleted when the link ends.",
+    "heartbeat": "POST /rora/main/usage/heartbeat {sessionId: uuid (one per app foreground session), timeZone: IANA}; requireAuth; rate limit 10/min. The first heartbeat of a session credits 0 (its start time is unknown); later ones credit min(60 s, time since that session's previous heartbeat); over 300 s marks the day incomplete. Only recorded while the caller is a linked teen.",
+    "enforcementDetail": "the supervised set (teens with a limit) is read at most every 60 s and each teen's usage at most every 15 s, so the 423 can start up to that long after the limit is reached; a refresh that fails keeps the last set and is logged. Exempt routes: /parent-link/**, /usage/heartbeat, GET /settings, /settings/blocks/**, /legal/**, /auth/**, /account/**, /logout, /report, /csrf, /app/version-policy, /takedown/**. Also every route requireAuth already lets a pending-deletion account reach."
   },
   "data": {
-    "status": "contract-only (next server chunk)",
+    "status": "implemented on source (parent_link_record_v1, parent_link_delete_usage_v1)",
     "GET /rora/main/parent-link/links/:linkId/data": {
       "by": "parent",
       "200": {
@@ -454,8 +458,8 @@
       "by": "parent",
       "body": {
         "scopes": [
-          "profile_text (display name reset to the username, bio, links)",
-          "avatar",
+          "profile_text (the display name reset to the username, and the bio)",
+          "avatar (the profile picture reference)",
           "usage"
         ],
         "confirm": true
@@ -473,8 +477,10 @@
         ]
       },
       "audit": "event data_deleted (scopes only)",
-      "notAccountDeletion": "deleting data never deletes the account. Account deletion stays the teen's own flow (Settings > Delete account) and the operator's reviewed deletion path; data under a child-safety legal hold is never deleted by this request."
-    }
+      "notAccountDeletion": "deleting data never deletes the account. Account deletion stays the teen's own flow (Settings > Delete account) and the operator's reviewed deletion path; data under a child-safety legal hold is never deleted by this request.",
+      "limits": "profile links are not a separate stored field (none to delete); the avatar's media object is removed from the profile, and storage follows the ordinary media cleanup. Idempotent: deleting what is already gone is not an error."
+    },
+    "notices": "the teen gets parent_link_data_deleted."
   },
   "fixtures": [
     {

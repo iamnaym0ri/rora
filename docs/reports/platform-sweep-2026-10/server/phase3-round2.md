@@ -1716,3 +1716,50 @@ Every item in android's request is answered. The shapes are fixed for all parts;
 - **Then:** 400 wiring, 025 (the critical `proxy-addr` advisory first, under `check_go`), 034, 048, 055/021, 036, and fix or retire the 7 inherited failures and the flaky `realtimeSessionRevocation` (#217).
 - **Release 2 needs:** migration 12 (apply before the backend deploy; after: the live catalog check and the D-066 runtime read).
 - **Owner question:** may a verified parent loosen any 16-17 protection? The contract default is no.
+
+## 34. Round 2: PS-AGE-API-904 part 2: the parent's controls, the teen's time use and the §509.103 data tools (contract `.2`)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvv5u80m-wbnow`, input #1318 `7b988a02`). Every part of the 904 contract is now built on source. Contract `parent-link-2026-10-30.2` marks each part implemented and adds:
+
+- the PUT's partial semantics;
+- the heartbeat's first-beat rule;
+- the enforcement cache windows and the exempt routes;
+- the data-deletion scope details (`profile_text` = display name reset to the username, plus the bio; profile links are not a separate stored field).
+
+No shape was removed.
+
+### 34.1 What changed
+
+| Part | Implementation |
+|---|---|
+| **Migration 13** `PLATFORM_SWEEP_2026-10-30_13_parent_controls.sql` (requires 12; sha256 `f2877250e28c468b7a2787de1c8a23ee199a4b907d45b3fdb1ff50e889ac4e5b`; rollback `ae66ec1dfe70e81d52b3adfb2509be207b9a21826bc0c9650fca284a7003bb08`) | **SENSITIVE** (a known minor's daily usage and the settings a parent locks).<br>- `parent_link_controls`: privacy locks; a daily limit of 15-1440 in steps of 15; a revision.<br>- `account_usage_days` and `account_usage_sessions`.<br>- `parent_link_controls_v1`: revision compare-and-set; the operation record goes in `parent_link_events` in the same transaction; replay and conflict as in 12.<br>- `parent_link_record_v1`: review and download logged with no operation; deletion with its operation.<br>- `record_usage_beat_v1`: per-account lock; a session's first beat credits 0; later beats credit min(60 s, the time since that session's last beat); over 300 s sets `gap`; only for an active linked teen. Its output names (`day`, `zone`) differ from the table's columns.<br>- `parent_link_usage_retention_v1`: 31 days.<br>- `parent_link_delete_usage_v1`.<br>- **Trigger `parent_link_closed_cleanup`:** when a link leaves `active`, it deletes that link's controls and the teen's usage at once.<br>- RLS is on with no policy; service_role has SELECT only; EXECUTE is service_role only.<br>- The deletion manifest classifies the three tables PURGE.<br>- The rollback refuses while any controls or usage row exists. The order is 13 then 12 (12's rollback refuses while 13's tables depend on it). |
+| **Controls** (`parentControlsService.js`) | `LOCKABLE` lists six privacy keys, each lockable only to equal or **more private** values.<br>GET (either side) gives effective, `lockedTo` and allowed per key, `purchases {offered:false}`, and the §509.052 items `alterable:false` with reasons.<br>PUT (the parent only): Idempotency-Key and `confirm`; the revision is checked first; the locked values are **applied to the teen's settings first** (through `settingsModel.updateSettingsDocument`, only ever toward more private, so a failure after it can't loosen anything); then the controls and their operation record go in together. A replay draws the recorded controls. 409 for a stale revision (with the current controls), 422 `control_not_allowed` (loosening, an unknown key, a bad limit), 404 for the teen or an outsider. The teen gets `parent_link_controls_changed`. |
+| **The teen's own settings save** (`settingsService.updateSettings` via `parentLockReads.js`) | A patch changing a locked key → **409 `setting_locked_by_parent`** {key, lockedTo}, and nothing is saved. Every saved document carries the locked values. If the locks are unreadable → 500 and nothing is saved, never a save that skips them. |
+| **Time use** | `POST /rora/main/usage/heartbeat` (rate limit 10/min).<br>`GET /parent-link/links/:linkId/usage?days=1..30` (either side): a day with no record is `seconds: null` (unknown, never 0); `complete` is false for today and for a day with a gap; the limit status includes `resetsAt` = the next local midnight, searched over the zone so daylight saving can't shift it.<br>**Enforcement in `requireAuth`** (`parentTimeLimit.js`, which imports only the database client and the logger): the supervised set is read every 60 s and usage every 15 s. A teen at the limit gets **423 `parent_time_limit_reached`** {resetsAt} on everything except the exits (parent link, heartbeat, `GET /settings`, blocks, legal, auth, account, logout, report, csrf, app version, takedown). **It never throws:** an unexpected failure applies no limit to that request (logged), so it can never lock anyone out of authentication. |
+| **Data (§509.103)** | `GET .../data` and `.../data/download` (the parent only; rate limit 10/min) return the account (username, email, created, birthday or its sealed band), profile, privacy settings, age records (bands and sources only) and usage days. **Content is counts only:** posts, comments and messages sent; contents are never shown. Each read is logged (`data_reviewed`, `data_downloaded`), and both sides see the log. The download is an attachment with no stored export.<br>`POST .../data/delete` {scopes: `profile_text` / `avatar` / `usage`}: deletes exactly those scopes (idempotent), then records the operation; the teen gets `parent_link_data_deleted`. **Never the account**, and never the child-safety evidence store. |
+| Routes | 7 more on the main router (each `requireAuth` → a rate limit → the handler), 15 in total with part 1. |
+| Maintenance | `essential.parent_links` also runs the usage retention. |
+
+### 34.2 Proof
+
+| Evidence | Result |
+|---|---|
+| `node tests/parentControls.pgproof.mjs` (docker postgres:17; America/Chicago; receipt `evidence/r2-904/parentControls.pgproof.json`) | **14/14.** The REAL services as service_role:<br>- 13 refuses without 12; 12 then 13 (13 twice);<br>- the catalog;<br>- controls read by both sides, 404 for an outsider;<br>- the write: locks applied first, then recorded, the teen told;<br>- replay, conflict, stale revision, loosening, unknown key and bad limit refused; the teen can't write;<br>- the settings lock helpers;<br>- **the heartbeat:** 0 on the first beat, +30 after a 30 s gap, +0 on a repeat, +60 (capped) and `gap` after 10 minutes; an unsupervised account records nothing; an invalid zone → UTC with `timeZoneKnown: false`;<br>- the usage read: today, then unknown (null), then a recorded day, then null;<br>- **the 423 gate:** none below the limit; a content request at the limit is refused; the exits stay open; `PATCH /settings` is refused; other accounts are never checked;<br>- data review and download logged; the teen and an outsider get 404;<br>- data deletion: name reset, bio and avatar cleared, usage deleted, the account kept, a replay answers the record, `account` refused 400;<br>- rollback 13 refuses with controls present;<br>- **ending the link deletes the controls and usage at once:** locks gone, the heartbeat records nothing, no limit;<br>- retention; rollback 13 leaves 12. |
+| `node tests/parentLinks.pgproof.mjs` (now applies 13 as the release will) | **18/18.** The rollback step proves the order: 12's rollback refuses while 13's tables depend on it; 13 then 12. |
+| `npx vitest run tests/parentLockSettings.test.mjs` | **4/4.** The REAL `updateSettings`: a locked key → 409, nothing saved; another change saves with the locks imposed; no link → unchanged; locks unreadable → 500, nothing saved. |
+| `npx vitest run tests/parentLinkRoutes.test.mjs` | **4/4.** 15 routes on the real router (14 parent-link plus the heartbeat), each `requireAuth` → rate limit → handler. The 7 writes without a key → 400 before any read. |
+| Regression found and fixed in this turn | The first whole-suite run showed `legalAuthBoundary` 2 failures: its logger double has no `warn`, and the gate's log call threw from inside its own catch. The gate is now **total** (a guarded logger, and an outer catch returns no limit). Rerun: `legalAuthBoundary` passes. |
+| node:test importing `requireAuth` or `mainController` | `appleOAuthFlow` 13/13, `chatAttachmentLimits` 31/31, `pushLogoutRegistrationRace.pgproof` 19/19, `pushAccountReplacement.pgproof` 20/20. `realtimeSessionRevocation` 11/12 is the known flaky case (#217). |
+| `node tests/settingsDocumentUpdate.contract.mjs` | 7/7 (every settings writer still goes through `updateSettingsDocument`). |
+| Whole vitest suite (after the fix and the last edit) | **3449 pass**, the same 7 inherited failures; the set of failing files equals the baseline's. |
+| Bindings | Refreshed the four bound files changed: `requireAuth.js` (`637e4e3f…`), `settingsService.js` (`f39c0321…`), `accountDeletion.js` (`01ffc26a…`), `mainController.js` (`d76ccff2…`). `checkLegalRelease`: the 4 inherited issues plus the android-bound client files (unchanged). `activationAllowed=false`. |
+
+### 34.3 Next, and limits
+
+- **Next (Round 2):** 400 wiring, 025 (the critical `proxy-addr` advisory first, under `check_go`), 034, 048, 055/021, 036, and the 7 inherited failures plus the flaky test, each fixed or retired with a reason (#217). Then the one Round 2 server-source.
+- **Release 2:** migrations 12 then 13, both before the backend deploy, each followed by the live catalog check and a D-066 runtime read.
+- **Limits:**
+  - The settings lock path runs through `settingsModel.updateSettingsDocument`; in the SQL proof that writer is a recording stub. The real settings document writer is proven elsewhere (`settingsDocumentUpdate` 7/7).
+  - The 423 can begin up to 15 s after the limit is reached (the usage cache window), and a change to the supervised set takes up to 60 s.
+  - **Owner question:** may a verified parent loosen any 16-17 protection? Default: no.
+- No phone, production, build or install action. MAIN UI TOUCHED: none.

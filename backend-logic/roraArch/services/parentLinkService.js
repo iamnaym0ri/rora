@@ -26,8 +26,8 @@ const USERNAME = /^[^\s]{1,40}$/;
 const OPEN = ["invited", "active"];
 const LINK_COLUMNS = "id, teen_user_id, parent_user_id, parent_username_typed, state, invite_region, teen_confirmed_at, invite_expires_at, parent_confirmed_at, closed_at, closed_by, close_reason, revision";
 
-const fail = (status, code, extra = {}) => Object.assign(new Error(code), { status, code, ...extra });
-const unavailable = (cause) => fail(503, "parent_link_unavailable", { cause });
+export const fail = (status, code, extra = {}) => Object.assign(new Error(code), { status, code, ...extra });
+export const unavailable = (cause) => fail(503, "parent_link_unavailable", { cause });
 const oneRow = (data) => (data && typeof data === "object" && !Array.isArray(data) ? data : null);
 
 /** The states SCOPE applies in (data: signupRegions.json parentLinkRegions). */
@@ -185,7 +185,7 @@ export async function readEvents({ userId, linkId, cursor = null, limit = 50 }, 
 }
 
 /** The link if the caller is one of its two accounts; null otherwise (nobody else learns it exists). */
-async function linkFor(db, linkId, userId) {
+export async function linkFor(db, linkId, userId) {
   if (!UUID.test(String(linkId || ""))) return null;
   const { data, error } = await db.from("parent_links").select(LINK_COLUMNS).eq("id", linkId).maybeSingle();
   if (error) throw unavailable(error);
@@ -204,12 +204,12 @@ async function answerBody(db, answer, userId) {
 
 // ── Changes ────────────────────────────────────────────────────────────────
 
-function operationOf(req) {
+export function operationOf(req) {
   const key = String(req.get?.("Idempotency-Key") || req.headers?.["idempotency-key"] || "").trim();
   if (!UUID.test(key)) throw fail(400, "operation_id_required", { message: "Send an Idempotency-Key (a UUID) with every parent-link change." });
   return key.toLowerCase();
 }
-function fingerprint(userId, operationId, kind, target, body) {
+export function fingerprint(userId, operationId, kind, target, body) {
   return verifierDigest({ purpose: "parent-link", context: `${Number(userId)}:${operationId}`, secret: JSON.stringify({ kind, target: target ?? null, body }) });
 }
 function sameFingerprint(stored, userId, operationId, kind, target, body) {
@@ -231,7 +231,7 @@ async function apply(db, { actor, operationId, requestHash, kind, linkId = null,
  * answer for the same request, 409 idempotency_conflict for a different one.
  * Checked first (status-first), then again by the function under its lock.
  */
-async function recorded(db, userId, operationId, kind, target, body) {
+export async function recorded(db, userId, operationId, kind, target, body) {
   const { data, error } = await db.from("parent_link_events").select("request_hash, answer_status, answer")
     .eq("actor_user_id", Number(userId)).eq("operation_id", operationId).maybeSingle();
   if (error) throw unavailable(error);
@@ -252,7 +252,7 @@ async function settle(db, out, userId, operationId, kind) {
   if (["expired", "eligibility_changed", "stale"].includes(out.outcome)) throw fail(409, kind === "end" ? "parent_link_not_active" : "invitation_unavailable", extra);
   throw unavailable(new Error(`unexpected outcome ${out.outcome}`));
 }
-const needConfirm = (body) => { if (body?.confirm !== true) throw fail(400, "confirmation_required", { message: "Confirm this change (confirm: true)." }); };
+export const needConfirm = (body) => { if (body?.confirm !== true) throw fail(400, "confirmation_required", { message: "Confirm this change (confirm: true)." }); };
 
 /** POST /invitations — the teen's confirmation (1). */
 export async function invite(req, { db = supabase, readStatus = readEffectiveAgeStatus, regions = signupRegions, notify = notifyParties } = {}) {
@@ -321,6 +321,8 @@ const NOTICE = {
   cancelled: { to: "parent", kind: "parent_link_cancelled", message: "A parent link invitation to you was cancelled." },
   expired: { to: "teen", kind: "parent_link_expired", message: "Your parent link invitation expired." },
   ended: { to: "other", kind: "parent_link_ended", message: "A parent link on your account ended." },
+  controls_changed: { to: "teen", kind: "parent_link_controls_changed", message: "Your linked parent changed your controls." },
+  data_deleted: { to: "teen", kind: "parent_link_data_deleted", message: "Your linked parent deleted some of your account data." },
 };
 
 /** Tell the other side (both, for a system end). A notice that can't be written is logged; the link change stands. */
@@ -338,7 +340,7 @@ export async function notifyParties(db, link, event, { createEvent = null } = {}
       await create({ userId: Number(recipient), actorId: null, eventType: "platform_notice", status: "unread", message: spec.message,
         targetType: "parent_link", targetId: link.id, navTarget: { route: "parent_link", id: link.id },
         actorUsername: "Rora", actorDisplayName: "Rora", actorPfp: null,
-        actionPayload: { kind: spec.kind, linkId: link.id, by: link.closed_by ?? (event === "invited" ? "teen" : event === "accepted" ? "parent" : null), reason: link.close_reason ?? null },
+        actionPayload: { kind: spec.kind, linkId: link.id, by: link.closed_by ?? (event === "invited" ? "teen" : ["accepted", "controls_changed", "data_deleted"].includes(event) ? "parent" : null), reason: link.close_reason ?? null },
         idempotencyKey: `parent_link_${link.id}_${event}_${recipient}`, bodyPreview: spec.message, focusTarget: null });
     } catch (err) {
       logger.error({ code: err?.code, context: "parentLink.notify", event }, "Parent-link notice not written");
@@ -375,13 +377,16 @@ export async function runParentLinkMaintenance({ batch = 200 } = {}, { db = supa
       if (out.outcome === "applied") await notify(db, out.link, "ended");
     } catch { pending = true; }
   }
+  // Usage older than 30 days (migration 13).
+  const { error: retentionError } = await db.rpc("parent_link_usage_retention_v1", {});
+  if (retentionError) pending = true;
   if (pending) throw fail(503, "parent_link_maintenance_pending");
   return {};
 }
 
 // ── Route handlers (requireAuth, CSRF and the rate limit run before them) ───
 
-function send(res, err, context) {
+export function send(res, err, context) {
   if (err?.status && err.status < 500) {
     const { status, code, message, cause: _c, stack: _s, ...extra } = err;
     return res.status(status).json({ ok: false, code, ...(message && message !== code ? { message } : {}), ...extra });
@@ -390,7 +395,7 @@ function send(res, err, context) {
   res.set("Retry-After", "3");
   return res.status(503).json({ ok: false, code: "parent_link_unavailable" });
 }
-const handler = (fn, context) => async (req, res) => {
+export const handler = (fn, context) => async (req, res) => {
   try { const out = await fn(req); return res.status(out.status || 200).json(out.body ?? out); }
   catch (err) { return send(res, err, context); }
 };

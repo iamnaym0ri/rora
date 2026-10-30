@@ -1,12 +1,12 @@
 {
  "proof": "parentLinks.pgproof",
  "image": "postgres:17",
- "at": "2026-10-30T15:59:30.633Z",
+ "at": "2026-10-30T16:10:40.587Z",
  "passed": 18,
  "failed": 0,
  "checks": [
   {
-   "name": "migration 12 applies, and applies again (idempotent)",
+   "name": "migration 12 applies, and applies again (idempotent); 13 applies on top",
    "ok": true
   },
   {
