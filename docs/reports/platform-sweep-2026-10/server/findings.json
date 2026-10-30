@@ -343,10 +343,11 @@
       "backend-logic/server.js:136-143 @ 76f721a6 (hardcoded origins)",
       "live passive check 28 Oct: both origins receive access-control-allow-origin + allow-credentials true; https://evil.example and null receive none",
       "backend-logic/server.js:243 sameSite none in production",
-      "CSRF interaction (source @ 76f721a6): GET /rora/main/csrf (server.js:495-498) returns the double-submit token in the JSON body, and CORS lets the two dev origins read credentialed responses, so a page on either origin can fetch the token and make authenticated mutations. The double-submit check itself holds (evidence/a/csrf-boundary.test.mjs, 11/11)"
+      "CSRF interaction (source @ 76f721a6): GET /rora/main/csrf (server.js:495-498) returns the double-submit token in the JSON body, and CORS lets the two dev origins read credentialed responses, so a page on either origin can fetch the token and make authenticated mutations. The double-submit check itself holds (evidence/a/csrf-boundary.test.mjs, 11/11)",
+      "source + fixture @ server-work after d9032bc2 (phase3-round2.md §23): dev origins only outside production; sweepHardening; passive production CORS check shows the app origins come from the environment list"
     ],
     "proof": "live (passive) + source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "GAP 5"
     ],
@@ -471,10 +472,11 @@
     "criterion": "OWASP ASVS 5.0.0 L2 V13.3",
     "severity": "P3",
     "evidence": [
-      "evidence/catalog/a-test-codes-results.json: hashed in memory, compared by hash; 2 of 2 present, status redeemed, claimed, not revoked; 4 codes in total (2 active, not in the file)"
+      "evidence/catalog/a-test-codes-results.json: hashed in memory, compared by hash; 2 of 2 present, status redeemed, claimed, not revoked; 4 codes in total (2 active, not in the file)",
+      "source + fixture @ server-work after d9032bc2 (phase3-round2.md §23): test-codes.csv removed from the tree (history unchanged)"
     ],
     "proof": "live (counts by hash)",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Remove the file from the tree",
     "owner_decision_needed": false
@@ -488,10 +490,11 @@
     "severity": "P3",
     "evidence": [
       "backend-logic/server.js:319 @ 76f721a6",
-      "evidence/catalog/a-session-text-results.json"
+      "evidence/catalog/a-session-text-results.json",
+      "source + fixture @ server-work after d9032bc2 (phase3-round2.md §23): RORA_SESSION_LEGACY_READS defaults off; decodeSessionRow refuses plaintext with legacy reads off"
     ],
     "proof": "live (counts) + source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "GAP 6"
     ],
@@ -648,10 +651,11 @@
     "criterion": "OWASP ASVS 5.0.0 L2 V2.4 (anti-automation)",
     "severity": "P2",
     "evidence": [
-      "backend-logic/roraArch/mainController.js:1371 @ 76f721a6 (requireAuth, upload.array, validate, feed.post; no limiter); roraArch/services/feedService.js post() has none"
+      "backend-logic/roraArch/mainController.js:1371 @ 76f721a6 (requireAuth, upload.array, validate, feed.post; no limiter); roraArch/services/feedService.js post() has none",
+      "source + fixture @ server-work after d9032bc2 (phase3-round2.md §23): rateLimit('create', 60, 10) on POST /upload before the multipart parser"
     ],
     "proof": "source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-010"
     ],
@@ -892,10 +896,11 @@
     "severity": "P2",
     "evidence": [
       "embed-worker/rora_embed_worker.py:316-345 @ 76f721a6 (no auth dependency on either route)",
-      "passive read 29 Oct: GET /moderation/capabilities without Authorization on the live embed worker answers 401, so work routes refuse unauthenticated callers in production; note _check_auth fails OPEN when AUTH_TOKEN/EMBED_WORKER_TOKEN is unset (embed-worker/rora_embed_worker.py:169-176 @ 35a36bb9); the debug routes stay unauthenticated (evidence/r2-g0-g1/README.md)"
+      "passive read 29 Oct: GET /moderation/capabilities without Authorization on the live embed worker answers 401, so work routes refuse unauthenticated callers in production; note _check_auth fails OPEN when AUTH_TOKEN/EMBED_WORKER_TOKEN is unset (embed-worker/rora_embed_worker.py:169-176 @ 35a36bb9); the debug routes stay unauthenticated (evidence/r2-g0-g1/README.md)",
+      "source + fixture @ server-work after d9032bc2 (phase3-round2.md §23): worker _check_auth fails closed (503 without a token), hmac.compare_digest, /debug/* behind the bearer check; AST contract 8/8, negative control fails on base"
     ],
     "proof": "source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-012"
     ],
@@ -1064,10 +1069,11 @@
     "severity": "P2",
     "evidence": [
       "source scan of moderationArch/privilege/privilegeRouter.js @ 76f721a6: 76 mutating routes; 17 audit in their service, not the handler",
-      "privilegeManagementService.js and emergencyService.js: auditService.recordAuditEvent(...).catch(log) (0 required calls); content decisions (recordDecisionAudit required) and contact lookup (contactAccessService: recordAuditEventRequired) fail closed"
+      "privilegeManagementService.js and emergencyService.js: auditService.recordAuditEvent(...).catch(log) (0 required calls); content decisions (recordDecisionAudit required) and contact lookup (contactAccessService: recordAuditEventRequired) fail closed",
+      "source + fixture @ server-work after d9032bc2 (phase3-round2.md §23): recordAuditEventRequired BEFORE every privileged-account and emergency change (12 actions); privilegedAuditRequired 25/25"
     ],
     "proof": "source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Use recordAuditEventRequired before the change for account and emergency actions, as restricted decisions already do",
     "owner_decision_needed": false

@@ -1184,3 +1184,34 @@ Published as **server-work** (task `server-fix-continue`, exec `server-mvu8257v-
   - 015, 025, 032, 045, 054, 022 and 023;
   - 034, 048, 055/021 and 036;
   - the 011 lists and hold path.
+
+## 23. Round 2: small hardening (PS-SEC-API-015, 022, 023, 032; PS-SEC-INFRA-045; PS-ADMIN-API-054)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu8gmst-ojoan`). Base `d9032bc2`. Receipts: `evidence/r2-hardening/README.md`.
+
+| ID | Fix | Proof |
+|---|---|---|
+| **015** CORS dev origins (P2) | `server.js`: `http://localhost:5173` and `http://100.70.158.44:5173` are allowed only when `NODE_ENV` is not production (`DEV_ORIGINS`). The app origins come from the environment list and are unchanged. | `sweepHardening` (the origins appear only in the non-production branch). Passive production CORS check: the web, `capacitor://localhost` and `https://localhost` origins are echoed from the environment list, so removing the pair is safe. |
+| **022** test codes (P3) | `backend-logic/test-codes.csv` (two redeemed backer codes) removed from the tree. History is unchanged: no purge (owner: no history rewrite). | `sweepHardening`. |
+| **023** legacy session reads (P3) | `RORA_SESSION_LEGACY_READS` defaults to **off**; only an explicit `true` enables plaintext session reads. Live 28 Oct: 0 plaintext rows, so no session is affected. | `sweepHardening`: the source default, and the real `decodeSessionRow` refusing a plaintext row with legacy reads off. |
+| **032** legacy upload limit (P2) | `POST /rora/main/upload` gets `rateLimit("create", 60, 10)` before the multipart parser: the same bucket as `/content/create`, so post creation stays 10 per minute whichever route is used. | `sweepHardening` (the route line and its order). |
+| **045** embed worker (P2) | `embed-worker/rora_embed_worker.py`:<br>- `_check_auth` fails **closed**: no configured token gives 503 on every protected route, instead of serving everyone;<br>- the token is compared with `hmac.compare_digest`;<br>- `/debug/imports` and `/debug/sys` sit behind the same bearer check.<br>`/health` stays public. | `evidence/r2-hardening/embed_worker_auth_contract.py`: 8/8 cases; every route except `/health` guarded. Negative control on the base: fails (fail-open). Live: the work routes already answer 401 (token set), so the deployed worker keeps working. |
+| **054** privileged audit (P2) | `privilegeManagementService.js` (create, suspend, revoke, reactivate, demote, reset credentials, IP allowlist) and `emergencyService.js` (writes disabled, full lockdown, deactivate, mass session revoke, force suspend): each audit row is now a **required** write (`recordAuditEventRequired`) made **before** the change. If it cannot be persisted, the action does not happen: 503 `privilege_audit_unavailable`.<br>Account creation records the intent before the account exists (`targetId` null; the payload names the username and tier).<br>`resetCredentials` validates the new password before the audit, so a refused password leaves no audit row. | `tests/privilegedAuditRequired.test.mjs` **25/25**: for all 12 actions, the required audit comes first and no best-effort audit remains; a failed audit gives 503 with nothing changed; a weak password is refused before any audit or change. |
+
+**Whole vitest suite:** 3259 pass, the same 7 inherited failures. node:test: `privPortalMount`, `privPortalProductionBoundary` and `sessionlessRoutes` 22/22. `realtimeSessionRevocation` 11/12, identical on `1b9ad148` (inherited).
+
+**Bindings:**
+- Refreshed `server.js`, `mainController.js` and `embed-worker/rora_embed_worker.py`.
+- **Applied android's request at `32f7c44b`** (`round2-app-update/legal-binding-request.json`): `Auth.jsx`, `axios.jsx` and `main.jsx`. Its nine other files already matched.
+- Combined view (this backend + android `32f7c44b`): **349/349**. `activationAllowed=false`.
+
+**Release:**
+- No migration and no environment variable.
+- The embed worker is a separate Railway service, so its redeploy is part of the release-2 deploy list.
+- `RORA_SESSION_LEGACY_READS`: if it is set to `true` in Railway (name check only), the owner may remove it. Leaving it set keeps the old behaviour.
+
+**Next:**
+- 904 contract shape (an owner decision on parent verification);
+- 025 (the dependency round needs package installs: `check_go`);
+- 034, 048, 055/021 and 036;
+- the 011 lists and hold path.

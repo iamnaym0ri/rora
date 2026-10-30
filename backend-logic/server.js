@@ -140,9 +140,12 @@ if (isProduction) {
   }));
 }
 
+// PS-SEC-API-015: the local Vite dev origins are never allowed in production
+// (credentialed CORS with SameSite=None cookies would let a page served there
+// read the CSRF token). Development tiers keep them.
+const DEV_ORIGINS = isProduction ? [] : ["http://localhost:5173", "http://100.70.158.44:5173"];
 const allowedOrigins = [
-  normalizeOrigin("http://localhost:5173"),
-  normalizeOrigin("http://100.70.158.44:5173"),
+  ...DEV_ORIGINS.map((origin) => normalizeOrigin(origin)),
   normalizeOrigin(process.env.FRONTEND_URL),
   normalizeOrigin(process.env.FRONTEND_ORIGIN),
   ...parseOriginList(process.env.FRONTEND_ALLOWED_ORIGINS),
@@ -326,7 +329,9 @@ if (isProduction) {
 // `SESSION_DATABASE_URL` lets the store connect as the narrow
 // `rora_session_store` role instead of the general DATABASE_URL identity.
 const sessionDatabaseUrl = String(process.env.SESSION_DATABASE_URL || "").trim() || databaseUrl;
-const sessionLegacyReads = String(process.env.RORA_SESSION_LEGACY_READS || "true").trim().toLowerCase() !== "false";
+// PS-SEC-API-023: legacy plaintext session reads are off unless explicitly
+// enabled (live 28 Oct: 0 plaintext session rows remain, all sealed).
+const sessionLegacyReads = String(process.env.RORA_SESSION_LEGACY_READS || "false").trim().toLowerCase() === "true";
 if (hasPgSessionConfig && protectedDataReady([PROTECTED_FAMILIES.DATA])) {
   const store = new ProtectedSessionStore({
     connectionString: sessionDatabaseUrl,

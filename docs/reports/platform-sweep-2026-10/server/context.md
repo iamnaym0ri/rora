@@ -5,18 +5,18 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvu8257v-mzmyi`). Published **server-work** (this commit; `phase3-round2.md` §22): migration 10, least-privilege grants (004/016/017).
-  - 852 table privileges revoked on 84 tables, plus anon EXECUTE on 5 helpers; drift-guarded; exact rollback.
-  - pgproof 10/10.
+- **Current task:** `server-fix-continue` (exec `server-mvu8gmst-ojoan`). Published **server-work** (this commit; `phase3-round2.md` §23):
+  - small hardening: 015, 022, 023, 032, 045, 054;
+  - android `32f7c44b` binding request applied.
   - **Pending:**
     - the iMac's delta review of server-source `35a36bb9` (#1240);
-    - server-work #1242, #1246, #1251 and this one join the next server-source.
-  - Release 1 is release-verified (#1254, `d87aef96`).
+    - server-work #1242, #1246, #1251, #1256 and this one join the next server-source.
   - **Next:**
     - 904 contract shape (an owner decision on parent verification);
-    - 015, 025, 032, 045, 054, 022, 023, 034, 048, 055/021, 036;
+    - 025 dependency round (needs `check_go` for installs);
+    - 034, 048, 055/021, 036;
     - the 011 lists and hold path.
-  - **Earlier:** #1254 release-verified, #1251 `454708c5` (§21), #1246 `1b9ad148` (§20).
+  - **Earlier:** #1256 `d9032bc2` (§22), #1254 release-verified, #1251 `454708c5` (§21).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -133,6 +133,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§23 (30 Oct):** done.
+  - Tests: `privilegedAuditRequired` 25/25, `sweepHardening` 5/5, and the worker AST contract (`evidence/r2-hardening/`).
+  - `realtimeSessionRevocation` (node) fails 1/12 at the base too: inherited.
 
 - **§22 (30 Oct):** done.
   - Live plan: `evidence/catalog/r2-grants-plan.mjs` (re-run before release 2 and compare).

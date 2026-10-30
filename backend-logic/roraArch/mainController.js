@@ -1381,7 +1381,7 @@ router.get("/content/:postId/likes", requireAuth, mainContent.getLikeActors);
 // They now delegate to mainContentService internally for like/interaction/likes.
 // Target removal: next major pass after all consumers migrate.
 
-router.post("/upload", requireAuth, upload.array("media"), validate(legacyUploadSchema), feed.post);
+router.post("/upload", requireAuth, rateLimit("create", 60, 10), upload.array("media"), validate(legacyUploadSchema), feed.post); // PS-SEC-API-032: same bucket as /content/create
 router.get("/posts", requireAuth, feed.fetchPosts);
 router.get("/posts/:postId/interactions", requireAuth, mainContent.getInteractions);
 router.get("/posts/:postId/likes", requireAuth, mainContent.getLikeActors);
