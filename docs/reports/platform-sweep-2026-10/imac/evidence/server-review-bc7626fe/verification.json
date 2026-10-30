@@ -1,0 +1,45 @@
+{
+  "source": "bc7626fee7bf8ebbf9ad60d6c39b3f65cf8497f8",
+  "deltaBase": "ef6d8c8a41a8a14381ee11d22f2653947babc42b",
+  "lastPassingSource": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "inputMessage": 1376,
+  "verdict": "changes-required",
+  "carriedCorrections": [
+    "#1377 R1 / PS-AGE-API-904",
+    "#1377 R2 / PS-AGE-API-904",
+    "#1377 R3 / PS-SAFE-API-012",
+    "#1377 R4 / PS-AGE-API-904"
+  ],
+  "deltaAcceptedFacets": [
+    "handler response version .3",
+    "operation.result ok and operationId",
+    "349/349 combined bindings; 8/8 request hashes"
+  ],
+  "contractClarification": "version guarantee covers handler answers; preceding middleware keeps generic refusal contracts",
+  "candidateVitest": {
+    "passed": 14,
+    "files": 2
+  },
+  "candidateSql": {
+    "parentLinks": 18
+  },
+  "reviewerEnvelope": {
+    "reproductions": 1,
+    "routes": 2,
+    "observedStatus": 401,
+    "observedVersionPresent": false
+  },
+  "sqlEngine": "PostgreSQL18.4;pgRestSubset;local startup adapter;not PostgREST/not author Docker17",
+  "canonicalFindingsFileChanged": false,
+  "mainUiTouched": "none",
+  "skillsUsed": [],
+  "physicalBuildInstallProductionOwnerEvidence": false,
+  "hashes": {
+    "candidate-parent-links-sql.txt": "f86ab03041adeca077ea3451f5d29fe5b892d46fbc5565613a218760ef27f754",
+    "candidate-vitest.txt": "920865571e65e6759215d55466b5a86496940c9cc33fd09a83d5dac64bc538de",
+    "input-artifacts.json": "52acc6088c45f7d39fa5cb3e4ec39724432a73efff971b5d14badcbf2c9f41fc",
+    "integrity.json": "c894ce68861ea59e28f1419893d17405eb323c7627ed4ba9c415f1c6982c3013",
+    "reviewer-envelope.txt": "98f4094fff6e80fa9adeab4dde4a299c0c5f74a124f23eba373b6209d7330b4b",
+    "reviewerEnvelopeBoundary.test.mjs": "1b650f35f4798cd72bdb03cc5856a93871eb36ff950ca1ccebb1dea1732e543f"
+  }
+}

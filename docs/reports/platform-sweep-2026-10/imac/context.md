@@ -2,58 +2,59 @@
 
 ## 1. RESUME HERE
 
-**Phase 3 revision 2. imac-review-server, execution imac-mvvgqgu2-uaeb7,
+**Phase 3 revision 2. imac-review-server, execution imac-mvvh6ane-xyfqk,
 completed; verdict CHANGES-REQUIRED on exact server source
-`ef6d8c8a41a8a14381ee11d22f2653947babc42b`.** Input #1369, message
-`d71224c3-ebab-402d-b44b-c12bf8c06de1`. Read `server-review-ef6d8c8a.md` and
-`evidence/server-review-ef6d8c8a/verification.json` at this documentation
-commit. On retry check for the owed verdict before doing any work again.
-Current branch ios/platform-sweep; this turn's documentation base is
-`cabe932ff3c7bf0094eed9008c5c0e773ff698c1`. No peer source was merged.
+`bc7626fee7bf8ebbf9ad60d6c39b3f65cf8497f8`.** Input #1376, message
+`e1e563a6-585c-4c3c-bb6c-652d6bc84e77`. Read `server-review-bc7626fe.md` and
+`evidence/server-review-bc7626fe/verification.json` at this documentation
+commit. Current branch ios/platform-sweep; documentation base
+`4196b80edaf98e3c4c17633d385710a836fec894`. No peer source merged.
+On retry check the board for this execution's owed verdict; do not redo work.
 
-Last published iMac verdict before this turn: **#1352**, client-parity
-CHANGES-REQUIRED on `7f1d6b11372b9754d3654a72270c2ae6a95df90b`, docs cabe932ff.
-Last server-review PASS: **#1311**, exact
-`eeb1531515f5dc205f9dce9e617fa4d8968caf42`, docs afd4c765. That pass carries;
-this source is a 120-path delta (95 named server-territory paths, 2 root scanner
-configs, 23 reports), reviewed in one pass, without phone or production access.
+Last published server verdict before this turn: **#1377**, CHANGES-REQUIRED
+on `ef6d8c8a41a8a14381ee11d22f2653947babc42b`, docs4196b80e. Last server
+PASS remains **#1311**, exact `eeb1531515f5dc205f9dce9e617fa4d8968caf42`,
+docsafd4c765. Client-parity **#1352** changes-required on
+`7f1d6b11372b9754d3654a72270c2ae6a95df90b`, docscabe932ff, still carries.
 
-**Required server corrections, all reproduced:**
-- R1 / PS-AGE-API-904: controls commit then apply outside the authority/revision
-  lock. Public profile survives null-unlock + end, delayed apply after end,
-  parent-account cascade; older apply overwrites newer private control.
-- R2 / 904: data erasure precedes receipt and final authority lock. A record
-  outage leaves erased data + absent operation; ending after authority read
-  still permits erasure before the final 409. Need one atomic mutation/receipt.
-- R3 / PS-SAFE-API-012: named item success closes notice with failed/manual or
-  truncated copies. 201 copies -> 200 removed, outstanding 0, truncated true;
-  retry is 409 closed. Needs durable continuation and truthful completion.
-- R4 / 904: known reached time limit becomes null/allowed when usage refresh
-  fails. Keep exits open; non-exempt content must not silently bypass policy.
-No new canonical finding IDs. 904 partially fixed;012 openP0. No owner step.
+**Seven-path delta reviewed this turn (ef6d8c8a..bc7626fe):** .3 version on
+parent-link handler responses and download; operation.result gains ok and
+operationId, matching the same-key service retry body (outer version excluded).
+These additions accepted on source. Contract wording must narrow its universal
+version guarantee: real unauthenticated parent-link and heartbeat requests
+return401 without version before the handler; auth/CSRF/rate-limit contracts
+stay intact. This is a documentation correction, not another security blocker.
 
-**Evidence:** 97 focused Vitest;61 disposable SQL checks (18 links,15 controls,
-9 takedown,19 audit-role);11 CI gate cases + history-scanner fixture all pass.
-Reviewer SQL:2setup checks+7defect reproductions;2further takedown reproductions.
-Actual PostgreSQL18.4/pgRestSubset, not Docker17/PostgREST. Audit HBA/port-only
-adapter retained after initial Docker harness stop. Parent settings writer is
-an injected SQL callback, as in the author proof; actual services/migrations
-run. No native/client edit. Source blobs2782exact. Author whole-suite3530/3530
-and Linux recovery17/17 carry as author evidence, not independently rerun.
+**#1377 R1–R4 all carry, unchanged and blocking; see server-review-ef6d8c8a.md:**
+- R1/904 controls/settings apply is outside authority/revision lock: null unlock,
+  delayed apply after end, superseding revision and parent-purge restoration.
+- R2/904 erasure precedes receipt/final authority lock: partial erasure can have
+  no operation; same-key and concurrent-end boundaries need atomic handling.
+- R3/012 failed/manual/truncated copies close notice: needs durable continuation,
+  truthful completion, deadline and audit; 201-copy case leaves one behind.
+- R4/904 known reached time limit becomes allowed when usage refresh fails.
+904 remains partially fixed;012 openP0. No new IDs or owner step. No whole pass.
 
-**Accepted facets:**011profile refusal contract.7;014 nonpush consumers;
-400shareCSP;056safeURLs;034scrubbed tracker;041maintenance alerts;048count-only
-role;055/021/037CI+scanner+release gate. Source-only;904dependents need fixes.
-No whole-source pass. Current source's4migration hashes (06/12/13/14) and
-rollback proofs in integrity.json. All sensitive, apply at owner-granted R2;
-live catalog/D-066 still required. No migration authored/applied live here.
+**Evidence this turn:**14 focused Vitest +18 disposable parentLinks SQL pass;
+1 independent envelope exception reproduction covers2routes. 2402 extracted
+source blobs exact;4input hashes match. PostgreSQL18.4/pgRestSubset/local startup
+adapter, not Docker17/PostgREST. Cluster stopped. Cached dependencies only.
+Author3531/3531 whole suite and controls15/15 carry, not rerun independently.
+Prior97candidate tests,61SQL,11CI+scanner,7parent+2takedown defect reproductions
+carry with their limits (settings writer SQL callback, not production Supabase).
 
-**Binding/contract state:** fetched exact Android dcef355086aa84f4c830f3c55e61d3a92f11d4a2.
-Server folded its cumulative8file request;all8hashes verified. Combined
-serveref6d8c8a+Androiddcef3550 bindings349/349,activationAllowed=false.
-This closes the source-side binding dependency from#1352, not client parity.
-Parent-link contract.3,minor-mode.1,held-text.7 are source inputs;904 contract
-needs R1-R4 reconciliation. Android is sole shared-client writer; do not edit it.
+**Accepted facets carry:**011profile contract.7;014nonpush;400/056;034/041;
+048/055/021/037. No native/client edits. Prior8migration/rollback files
+(06/12/13/14) byte-identical; all remain sensitive owner-granted Release2 work,
+with live catalog and D-066 runtime verification still due. No migration authored.
+
+**Binding/contract state:** exact Android `5cb1ac0740ff28044ce79621b163ba30ed41b7bc`
+BOUND FILES FINAL=true;8/8 required hashes match Android bytes and release.json
+at bc7626fe. Combined bindings349/349;activationAllowed=false. No bound file
+changed in this delta. Server225926fd docs-only artifact verifies as supplied,
+not reviewed product source. This closes the source binding dependency, not
+physical client parity. Parent-link.3 still needs R1/R2/R4 and wording corrections.
+Android remains sole shared-client writer. No install before release grant.
 
 **Owner decisions to retain:**30Oct904 optionA=teen invites adult parent,both
 confirm,either ends;parent may loosen Rora defaults within legal rails;restore
@@ -70,10 +71,10 @@ PS-U.04 stay verified. Release2/store/seal and owner acceptance remain open.
 
 ## 2. Next step
 
-Publish this review's single changes-required/server-review handoff, then stop.
-Server corrects R1-R4 together, adds boundary proofs,refreshes only changed
-bindings/migration proposal hashes,then new exact server-source for delta review.
-No need to re-review accepted unchanged011/ops facets or rerun historical suites.
+Publish this review's single changes-required/server-review on bc7626fe, then
+stop. Server addresses #1377 R1–R4 together plus the envelope wording; refresh
+only changed bindings/migration proposal hashes and return one exact source.
+Carry accepted unchanged facets and binding evidence; no owner action for fixes.
 
 Android incorporates consumable server source and finishes904/014 screens,
 profile.7/shareCSP;folds next cumulative bindings with its next client-source.
@@ -117,7 +118,7 @@ PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 A
 
 ## 4. Phone, preservation, build and ledger
 
-**No phone access in server reviewef6d8c8a or client review7f1d6b11.** Last physical receipt release1-iphone-receipt.md:
+**No phone access in server reviewsbc7626fe/ef6d8c8a or client review7f1d6b11.** Last physical receipt release1-iphone-receipt.md:
 ordinary app1.0.0(1),152/152ccee4b3f assets;ZIP
 527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a.
 R662e3cf2 client/native equal; no new build/install. Account28/persona1.

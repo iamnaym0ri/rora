@@ -1,0 +1,26 @@
+[
+  {
+    "commit": "bc7626fee7bf8ebbf9ad60d6c39b3f65cf8497f8",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/parent-link-contract.json",
+    "sha256": "a739d05d3018ce0154b738f7e65df74e9ead8b1ac13ff21df590708b0fe9fcc3",
+    "matches": true
+  },
+  {
+    "commit": "bc7626fee7bf8ebbf9ad60d6c39b3f65cf8497f8",
+    "path": "docs/reports/platform-sweep-2026-10/server/phase3-round2.md",
+    "sha256": "37322a180fa0fd2412e48dc60b68652e1e431d97f474f0c58a674b8bc1e694d4",
+    "matches": true
+  },
+  {
+    "commit": "225926fdd40c2f2f38e46ccab588ea1b4c6e36b1",
+    "path": "docs/reports/platform-sweep-2026-10/server/phase3-round2.md",
+    "sha256": "33fdaeef19d8f76fb16891108f308334fb391792e35b244dc645fe0e5138d6d6",
+    "matches": true
+  },
+  {
+    "commit": "225926fdd40c2f2f38e46ccab588ea1b4c6e36b1",
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "sha256": "a894969acced08dd865d9821d8d735e46bfc499a858aa6368df345a12fffacd3",
+    "matches": true
+  }
+]
