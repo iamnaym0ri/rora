@@ -1895,3 +1895,26 @@ Published as **server-work** (task `server-fix-continue`, exec `server-mvv7b8sn-
 | follow-redirects, qs | transitive | patched | `npm audit fix` |
 
 **`check_go("backend-dependency-update")` was refused:** `server-fix-continue` allows only `admin-portal-build`. Routing around it is not allowed. **Coordinator decision needed:** allow `backend-dependency-update` in a server task (or the next assembly). It runs `npm install axios@1.21.0 multer@2.5.0 sharp@0.35.5 body-parser@2.4.0` plus `npm audit fix` (no `--force`) in `backend-logic`, then the upload and media suites and the whole vitest. The lockfile change then ships in the Round 2 server-source.
+
+## 39. Round 2: PS-MON-API-034, the logger keeps scrubbed error messages and word codes; an error tracker (inert until the owner sets its DSN)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvv7hc09-85adz`, input #1334 `ea100253`). PS-SEC-DEP-025 still waits for the coordinator's decision on `backend-dependency-update` (§38.2).
+
+| Defect (034) | Correction (implemented) |
+|---|---|
+| **Every error message was dropped** (`serializeError` kept the type, a pattern-checked code and frames only), so a failure's log said what failed but never why. | `serializeError` now adds **`message`**, scrubbed harder than free log text by the new `sanitizeErrorMessage`. It applies `sanitizeLogText` (URLs, bearer and session credentials) plus: `token`/`secret`/`key`/`password` assignments; e-mail addresses; the database's `Key (column)=(value)` detail; quoted literals; opaque tokens of 24+ characters; and digit runs of 4+. The wording stays, at most 300 characters. An empty message is absent. |
+| **Lowercase `code` fields were dropped** (`held_text_unavailable`, `operation_decided`, …). | `minimizeLogFields` and `serializeError` keep a code that is snake_case **words only** (`/^[a-z]{2,}(?:_[a-z]{2,}){1,7}$/`). An opaque token (digits or mixed case) still never matches, so it is still dropped. |
+| **No error tracker.** | New `shared/errorTracker.js`, with no SDK and no new dependency:<br>- a **Sentry-compatible envelope** over HTTPS (Sentry, or a self-hosted GlitchTip, which accepts the same envelope);<br>- it receives exactly **the minimised event** the logger writes: the logger's `logMethod` hook passes its minimised arguments for `error` and `fatal` only;<br>- at most 30 a minute, a 3 s timeout; it never throws and never logs;<br>- the release is `RAILWAY_GIT_COMMIT_SHA`;<br>- **inert unless `RORA_ERROR_TRACKER_DSN` is set**: an owner step, with the provider's choice. A self-hosted GlitchTip on the VPS adds no new processor; Sentry would join the named processor list in the privacy text (coordinator, D8). |
+
+**Not in this chunk:** routing sustained worker failures to the owner by e-mail. The heartbeat and the media / L1 alerts exist; the tracker carries every `essential.*` failure once its DSN is set.
+
+### 39.1 Proof
+
+| Evidence | Result |
+|---|---|
+| `npx vitest run tests/errorLogging034.test.mjs` | **15/15.** Seven message cases (a quoted constraint, the `Key (email)=(…)` detail, an e-mail, a long number, an opaque token, a URL with `code=`, a plain sentence kept as is), the cap, and the word-code rule (5 token shapes dropped, `ETIMEDOUT` kept).<br>The DSN shape; inert without a DSN.<br>**Through the real logger:** info is not sent; an error is sent once to `/api/<project>/envelope/` with the key header and a level/release/environment/context/code event, its exception value scrubbed, and **no sentinel** in the body or the log line (password, cookie and a quoted secret).<br>30 a minute, the next minute resumes, and a failing endpoint never throws. |
+| `npx vitest run tests/logPrivacy.test.mjs` | **2/2 updated.** The sentinels moved from the whole message into a quoted literal and a `token=` assignment, so the cases still prove that private text never reaches the sink. They now also assert the scrubbed message (`insert failed: "[value omitted]" [credential omitted]`). This follows the owner-triaged 034 fix: keep the message, scrubbed. |
+| Whole vitest | **3480/3480, 0 failed files.** |
+| Bindings | Refreshed `shared/logPrivacy.js` and `shared/logger.js` (bound). `checkLegalRelease` is unchanged (4 inherited issues plus the android-bound client files). `activationAllowed=false`. |
+
+**Release entry:** `RORA_ERROR_TRACKER_DSN` (optional; an owner step: choose Sentry or a self-hosted GlitchTip; without it the tracker sends nothing).
