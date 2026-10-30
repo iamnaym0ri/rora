@@ -1,13 +1,13 @@
 # PLATFORM-SWEEP — iMac report
 
-**Current server review: changes-required on bc7626fe (#1376).**
-[server-review-bc7626fe.md](server-review-bc7626fe.md) accepts the .3 handler
-version/recovery-envelope additions and verifies 349/349 combined bindings
-against Android5cb1ac07. The four blocking corrections from #1377 remain:
-904 authority/erasure/time-limit boundaries and012 durable copy removal.
-The contract's version promise must exclude upstream middleware refusals.
-14focused tests,18disposableSQL checks and1envelope exception reproduction;
-source-only, no phone or production action. Last full server PASS stays#1311.
+**Current server review: changes-required on cd266dfe (#1385).**
+[server-review-cd266dfe.md](server-review-cd266dfe.md) carries accepted earlier
+facets and accepts the original R1-R4 correction schedules. Remaining:
+904 first-settings-save fence, stale/absent supervision cache, truthful503
+outcome wording;012 durable outstanding copies across mutable/replaced seeds.
+50candidate tests and58candidate SQL checks pass;7new boundary reproductions
+show the remaining defects. 349/349combined bindings match Android81f8b06b.
+No phone,production or product change. Last full serverPASS stays#1311.
 
 **Outstanding client-parity: client-parity changes-required on 7f1d6b11 (#1348).**
 [client-parity-7f1d6b11.md](client-parity-7f1d6b11.md) records the independent

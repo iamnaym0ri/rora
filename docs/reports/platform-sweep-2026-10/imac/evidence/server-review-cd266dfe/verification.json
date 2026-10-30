@@ -1,0 +1,88 @@
+{
+  "source": "cd266dfedfc864e368fde259eb49c10801b396d8",
+  "deltaBase": "ef6d8c8a41a8a14381ee11d22f2653947babc42b",
+  "acceptedEnvelopeBase": "bc7626fee7bf8ebbf9ad60d6c39b3f65cf8497f8",
+  "lastPassingSource": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "inputMessage": 1385,
+  "verdict": "changes-required",
+  "remaining": [
+    {
+      "key": "R1 follow-up",
+      "register": "PS-AGE-API-904",
+      "kind": "behavior",
+      "reproductions": 1,
+      "summary": "null expected settings revision accepts stale first save after parent creates document"
+    },
+    {
+      "key": "R3 follow-up",
+      "register": "PS-SAFE-API-012",
+      "kind": "behavior",
+      "reproductions": 3,
+      "summary": "mutable/replaced seed loses outstanding work; actual subsequent run closes"
+    },
+    {
+      "key": "R4 follow-up",
+      "register": "PS-AGE-API-904",
+      "kind": "behavior",
+      "reproductions": 2,
+      "summary": "stale negative supervision allows after failed refresh; missing table clears reached limit"
+    },
+    {
+      "key": "R2 outcome wording",
+      "register": "PS-AGE-API-904",
+      "kind": "contract",
+      "reproductions": 1,
+      "summary": "post-commit response shaping fails503 with successful operation receipt"
+    }
+  ],
+  "candidateVitest": {
+    "passed": 50,
+    "files": 5
+  },
+  "candidateSql": {
+    "parentControls": 28,
+    "parentLinks": 18,
+    "takedownRequests": 12
+  },
+  "reviewerParentSql": {
+    "checks": 30,
+    "carriedCandidateChecks": 28,
+    "reproductions": 2
+  },
+  "reviewerTakedownSql": {
+    "checks": 13,
+    "carriedCandidateChecks": 12,
+    "reproductions": 1
+  },
+  "reviewerVitest": {
+    "checks": 11,
+    "carriedCandidateChecks": 7,
+    "reproductions": 4
+  },
+  "sqlEngine": "PostgreSQL18.4;pgRestSubset;local startup adapter;not production/PostgREST/author Docker17",
+  "parentSettingsFunctions": "candidate catalog-derived live guard/save/learning definitions;synthetic hold function",
+  "reviewerMethod": "candidate setup preserved plus named extensions; real services/SQL and copy resolver; removal outcome seam; no real media",
+  "knownNonblocking": [
+    "#238/P3 timestamp-only readEvents cursor, next server code turn"
+  ],
+  "canonicalFindingsFileChanged": false,
+  "skillsUsed": [],
+  "mainUiTouched": "none",
+  "phoneBuildInstallProductionOwnerEvidence": false,
+  "logNormalization": "trailing blank lines removed only",
+  "hashes": {
+    "candidate-parentControls-sql.txt": "a1226fe900f913ac99b956b279f0c4d33d7c742c125f40b5f2f3187020ae97d3",
+    "candidate-parentLinks-sql.txt": "6959a0a4b23ed91c3ceca97982288bb2b45cc51fd432d20d2c3d8013877783fd",
+    "candidate-takedownRequests-sql.txt": "b900dcf5744310685fda3909182575a1c2b4deef2be286934ccdebf583694df2",
+    "candidate-vitest.txt": "b9a23c65ccf75133904d0d7e8f66a70eb42a50cbffdbfe1bf4dabc3c08ac9f95",
+    "integrity.json": "7c5d24cebac14a48982e0d6019a9b1ced8d8ecc2ad4ec6430e47be9e9290ad2b",
+    "reviewer-copy-runs.json": "227ce2c10ff39c8bab7c95e6ca67126b4ef3c384f8247bd7461fa0f4fb91d352",
+    "reviewer-delta-vitest.txt": "cf31c7b0574d5c9b518712f28da1bd43e60ebe49ec1722c0997d6c0b80afc3e5",
+    "reviewer-parent-sql.txt": "9ae0ea3020fa3c842f07dc8b8f884fd382ae6d35fec0235a4f661dc29e26fdcd",
+    "reviewer-takedown-sql.txt": "fc3343cb7f2efe48c0e43933fb0cb4dd314fbab5b2866b60111a2c969fa5ec93",
+    "reviewerCopyContinuation.test.mjs": "b46fe12d947c26a67b465b19c3cf0d8435516d805442dfcc75991296ff897a2b",
+    "reviewerParentDelta.pgproof.mjs": "4f76957fa73993397c61e9e652b2a51776400591e38fe8189f1d2bb935c6e2c1",
+    "reviewerTakedownDelta.pgproof.mjs": "2f59c9756258add949ef7ce5e54e09a8b7a6a2d14d6fbd581d53b7328cc94f07",
+    "reviewerTimeLimitDelta.test.mjs": "523cb029871b324aa9598c763b74b35312354ee3ef1865775d54faa1e58c9acd"
+  }
+}

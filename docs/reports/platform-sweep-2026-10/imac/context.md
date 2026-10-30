@@ -2,59 +2,69 @@
 
 ## 1. RESUME HERE
 
-**Phase 3 revision 2. imac-review-server, execution imac-mvvh6ane-xyfqk,
+**Phase 3 revision 2. imac-review-server, execution imac-mvvigoo0-86ybl,
 completed; verdict CHANGES-REQUIRED on exact server source
-`bc7626fee7bf8ebbf9ad60d6c39b3f65cf8497f8`.** Input #1376, message
-`e1e563a6-585c-4c3c-bb6c-652d6bc84e77`. Read `server-review-bc7626fe.md` and
-`evidence/server-review-bc7626fe/verification.json` at this documentation
-commit. Current branch ios/platform-sweep; documentation base
-`4196b80edaf98e3c4c17633d385710a836fec894`. No peer source merged.
-On retry check the board for this execution's owed verdict; do not redo work.
+`cd266dfedfc864e368fde259eb49c10801b396d8`.** Input #1385, message
+`ba6738fa-ff67-47b6-a7ca-645d683a6113`. Read `server-review-cd266dfe.md` and
+`evidence/server-review-cd266dfe/verification.json` at this documentation
+commit. Branch ios/platform-sweep; documentation base
+`aed9d5759c58b2af971e5a373ad68ef19aa1cc01`. No peer source merged.
+On retry check whether this execution's single verdict was posted; never redo
+completed work just to publish an owed verdict.
 
-Last published server verdict before this turn: **#1377**, CHANGES-REQUIRED
-on `ef6d8c8a41a8a14381ee11d22f2653947babc42b`, docs4196b80e. Last server
-PASS remains **#1311**, exact `eeb1531515f5dc205f9dce9e617fa4d8968caf42`,
-docsafd4c765. Client-parity **#1352** changes-required on
-`7f1d6b11372b9754d3654a72270c2ae6a95df90b`, docscabe932ff, still carries.
+Last published verdict before this turn: **#1379** changes-required bc7626fe,
+docsaed9d5759; before that#1377 changes-required ef6d8c8a,docs4196b80e.
+Last full server PASS remains **#1311** exact eeb1531515f5dc205f9dce9e617fa4d8968caf42.
+Client-parity#1352 changes-required7f1d6b11 still carries; no buildable new client.
 
-**Seven-path delta reviewed this turn (ef6d8c8a..bc7626fe):** .3 version on
-parent-link handler responses and download; operation.result gains ok and
-operationId, matching the same-key service retry body (outer version excluded).
-These additions accepted on source. Contract wording must narrow its universal
-version guarantee: real unauthenticated parent-link and heartbeat requests
-return401 without version before the handler; auth/CSRF/rate-limit contracts
-stay intact. This is a documentation correction, not another security blocker.
+**Scope completed:**33-path delta ef6d8c8a..cd266dfe; accepted bc7626fe envelope
+additions carried. Checked #1377 R1-R4, #1379 wording, contract.4, amended06/13.
+All original author correction schedules pass. Remaining identified corrections
+are grouped together, under existing904/012; no new canonical IDs:
+- **R1/904 first-save fence:** row absent + locks{} read, then parent creates
+  private settings, then stale teen save with p_expected=NULL succeeds and
+  overwrites private with friends. Actual live save function substitutes current
+  timestamp on NULL. Require real absent-row CAS or enforced prerequisite.
+- **R3/012 durable work:** only manual attestations carry across runs. A cleared
+  mutable seed or replacement named list loses previously failed copies. Real
+  finder/resolver record says0outstanding/complete; real SQL closes removed
+  while prior immutable run still says post20failed. Persist seeds/outstanding
+  work before mutations, reconcile across runs and lost responses.
+- **R4/904 fail-safe:** cached empty supervision + new limit + refresh outage
+  permits teen indefinitely; PGRST205 after known reached limit clears set and
+  permits. Fail safely for stale/unknown potential-teen policy, keep exits.
+- **R2/904 contract wording:** erasure+receipt atomicity is fixed, but contract.4
+  says503means nochange. Actual controls commit followed by response-shaping
+  readfailure returns503 with stored private setting+successful status receipt.
+  Correct to UNKNOWN/status-first same-key recovery; no new operation on503.
+904 remains partially fixed;012 openP0. No owner action for these corrections.
+Known#238readEvents timestamp cursor=P3/nonblocking here,nextservercode turn.
 
-**#1377 R1–R4 all carry, unchanged and blocking; see server-review-ef6d8c8a.md:**
-- R1/904 controls/settings apply is outside authority/revision lock: null unlock,
-  delayed apply after end, superseding revision and parent-purge restoration.
-- R2/904 erasure precedes receipt/final authority lock: partial erasure can have
-  no operation; same-key and concurrent-end boundaries need atomic handling.
-- R3/012 failed/manual/truncated copies close notice: needs durable continuation,
-  truthful completion, deadline and audit; 201-copy case leaves one behind.
-- R4/904 known reached time limit becomes allowed when usage refresh fails.
-904 remains partially fixed;012 openP0. No new IDs or owner step. No whole pass.
+**Accepted corrections now carry:** original R1 unlock/end/revision/purge and
+existing-row stale save; R2 atomic erasure/receipt/end/conflict/replay/hold and
+in-progress status; R3 stable-seed201copy continuation, incomplete runs/clock/
+append-only constraints; R4 usagefailure/coldstart/exits; #1379 middleware
+exception wording. Previously accepted011/014nonpush/400/056/034/041/048/055/
+021/037 facets and Release1 carry. No need to re-review unchanged facets.
 
-**Evidence this turn:**14 focused Vitest +18 disposable parentLinks SQL pass;
-1 independent envelope exception reproduction covers2routes. 2402 extracted
-source blobs exact;4input hashes match. PostgreSQL18.4/pgRestSubset/local startup
-adapter, not Docker17/PostgREST. Cluster stopped. Cached dependencies only.
-Author3531/3531 whole suite and controls15/15 carry, not rerun independently.
-Prior97candidate tests,61SQL,11CI+scanner,7parent+2takedown defect reproductions
-carry with their limits (settings writer SQL callback, not production Supabase).
+**Proof:**candidate50Vitest in5suites +SQL28controls/18links/12takedown pass.
+Reviewer extensions:30parentSQL (28candidate+2reproductions),13takedownSQL
+(12candidate+1closure reproduction),11Vitest (7candidate+4reproductions).
+Total7remaining-defect reproductions, groupedabove; passing REPRO means defect.
+Engine PostgreSQL18.4 +pgRestSubset +prior local startup adapter,notPG17Docker
+orPostgREST. Real pinned guard/save/learning functions; synthetic hold seam.
+Removal outcome seam; actualfinder/subjectReviewObjects; no media bytes.
+Clusters stopped,cacheddepsonly. Author3544wholeVitest/56node/10portal carry.
 
-**Accepted facets carry:**011profile contract.7;014nonpush;400/056;034/041;
-048/055/021/037. No native/client edits. Prior8migration/rollback files
-(06/12/13/14) byte-identical; all remain sensitive owner-granted Release2 work,
-with live catalog and D-066 runtime verification still due. No migration authored.
-
-**Binding/contract state:** exact Android `5cb1ac0740ff28044ce79621b163ba30ed41b7bc`
-BOUND FILES FINAL=true;8/8 required hashes match Android bytes and release.json
-at bc7626fe. Combined bindings349/349;activationAllowed=false. No bound file
-changed in this delta. Server225926fd docs-only artifact verifies as supplied,
-not reviewed product source. This closes the source binding dependency, not
-physical client parity. Parent-link.3 still needs R1/R2/R4 and wording corrections.
-Android remains sole shared-client writer. No install before release grant.
+**Integrity/bindings:**4input hashes match;2513code/config/contractblobs exact.
+Latest Android81f8b06bfaee3b8656ea10dce7b7f39c3d1fd8d8 binding request8/8,
+BOUND FILES FINAL=true;combined349/349;activationAllowed=false. Refreshed
+requireAuth/privilegeRouter bindings exact. .4 needs outcome wording correction
+and Android incorporation once; no native change inferred. 06 hash0cd677c8,
+rollbackc684db80;13hashd05c9101,rollback39ee128c. Both sensitive/unappliedlive,
+fullhashes integrity.json. Re-read prerequisites/guarddefinitions beforegrant;
+refresh affectedbindings/proposalhashes aftercorrections; livecatalog/D-066 due.
+No migration authored or production operation. Portal dist build is grant work.
 
 **Owner decisions to retain:**30Oct904 optionA=teen invites adult parent,both
 confirm,either ends;parent may loosen Rora defaults within legal rails;restore
@@ -71,10 +81,12 @@ PS-U.04 stay verified. Release2/store/seal and owner acceptance remain open.
 
 ## 2. Next step
 
-Publish this review's single changes-required/server-review on bc7626fe, then
-stop. Server addresses #1377 R1–R4 together plus the envelope wording; refresh
-only changed bindings/migration proposal hashes and return one exact source.
-Carry accepted unchanged facets and binding evidence; no owner action for fixes.
+Publish the single changes-required/server-review on cd266dfe, then stop.
+Server addresses remaining R1/R3/R4 and R2 outcome wording together on top of
+cd266dfe, retains accepted fixes, refreshes affectedbindings/migrationproposal
+hashes and publishes one source. This is the final address-review cycle per
+coordinator; all remaining identified corrections are in this report.
+No owner action needed for the source corrections. #238 is tracked/nonblocking.
 
 Android incorporates consumable server source and finishes904/014 screens,
 profile.7/shareCSP;folds next cumulative bindings with its next client-source.
@@ -113,12 +125,12 @@ phone action). Source passes and benign upload evidence carry. No real match tes
 PS-3.01/.08/.09/.11/.13 remain in_progress as applicable;PS-3.18 stays implemented on source;
 PS-3.14 implemented subsets carry (901 now accepted on source);
 PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 Apple facts UNKNOWN(O-15),
-903 school window unverified;014 non-push consumers reviewed on source,904corrections remain.
+903 school window unverified;014 non-push consumers reviewed on source,904remaining first-save/cache/outcome corrections remain;012durablework remains.
 008/011 remain canonical peer P0s;011 source corrections now accepted, live verification pending. All unchanged Phase1 cross-checks carry.
 
 ## 4. Phone, preservation, build and ledger
 
-**No phone access in server reviewsbc7626fe/ef6d8c8a or client review7f1d6b11.** Last physical receipt release1-iphone-receipt.md:
+**No phone access in server reviewscd266dfe/bc7626fe/ef6d8c8a or client review7f1d6b11.** Last physical receipt release1-iphone-receipt.md:
 ordinary app1.0.0(1),152/152ccee4b3f assets;ZIP
 527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a.
 R662e3cf2 client/native equal; no new build/install. Account28/persona1.

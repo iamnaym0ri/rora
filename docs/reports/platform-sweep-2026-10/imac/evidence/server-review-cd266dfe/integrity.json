@@ -1,0 +1,170 @@
+{
+  "source": "cd266dfedfc864e368fde259eb49c10801b396d8",
+  "deltaBase": "ef6d8c8a41a8a14381ee11d22f2653947babc42b",
+  "acceptedEnvelopeBase": "bc7626fee7bf8ebbf9ad60d6c39b3f65cf8497f8",
+  "lastPassingSource": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "androidBindingRequest": "81f8b06bfaee3b8656ea10dce7b7f39c3d1fd8d8",
+  "deltaPaths": [
+    "backend-logic/middlewares/requireAuth.js",
+    "backend-logic/moderationArch/privilege/privilegeRouter.js",
+    "backend-logic/moderationArch/privilege/takedownCopyRemoval.js",
+    "backend-logic/roraArch/services/parentControlsService.js",
+    "backend-logic/roraArch/services/parentLinkService.js",
+    "backend-logic/roraArch/services/parentTimeLimit.js",
+    "backend-logic/roraArch/services/takedownRequestService.js",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_13_parent_controls.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_13_parent_controls.sql",
+    "backend-logic/tests/parentControls.pgproof.mjs",
+    "backend-logic/tests/parentLinkRoutes.test.mjs",
+    "backend-logic/tests/parentLinks.pgproof.mjs",
+    "backend-logic/tests/parentTimeLimit.test.mjs",
+    "backend-logic/tests/takedownCopyRemoval.test.mjs",
+    "backend-logic/tests/takedownRequests.pgproof.mjs",
+    "backend-logic/tests/takedownRequests.test.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/contracts/parent-link-contract.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/catalog/r904-settings-guard-prereq-results.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/catalog/r904-settings-guard-prereq.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/imac-reviewerParentBoundary-on-server-tree.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/imac-reviewerParentBoundary.adapted.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/imac-takedown-envelope-on-server-tree.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/parentControls-pgproof.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/parentLinks-pgproof.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/takedownRequests-pgproof.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/whole-vitest-summary.txt",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/phase3-round2.md",
+    "rora-admin-portal/src/screens/TakedownRequestsScreen.jsx",
+    "shared/legal/release.json"
+  ],
+  "newDeltaPaths": [
+    "backend-logic/middlewares/requireAuth.js",
+    "backend-logic/moderationArch/privilege/privilegeRouter.js",
+    "backend-logic/moderationArch/privilege/takedownCopyRemoval.js",
+    "backend-logic/roraArch/services/parentControlsService.js",
+    "backend-logic/roraArch/services/parentLinkService.js",
+    "backend-logic/roraArch/services/parentTimeLimit.js",
+    "backend-logic/roraArch/services/takedownRequestService.js",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_13_parent_controls.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_13_parent_controls.sql",
+    "backend-logic/tests/parentControls.pgproof.mjs",
+    "backend-logic/tests/parentLinkRoutes.test.mjs",
+    "backend-logic/tests/parentLinks.pgproof.mjs",
+    "backend-logic/tests/parentTimeLimit.test.mjs",
+    "backend-logic/tests/takedownCopyRemoval.test.mjs",
+    "backend-logic/tests/takedownRequests.pgproof.mjs",
+    "backend-logic/tests/takedownRequests.test.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/contracts/parent-link-contract.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/catalog/r904-settings-guard-prereq-results.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/catalog/r904-settings-guard-prereq.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/imac-reviewerParentBoundary-on-server-tree.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/imac-reviewerParentBoundary.adapted.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/imac-takedown-envelope-on-server-tree.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/parentControls-pgproof.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/parentLinks-pgproof.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/takedownRequests-pgproof.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/whole-vitest-summary.txt",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/phase3-round2.md",
+    "rora-admin-portal/src/screens/TakedownRequestsScreen.jsx",
+    "shared/legal/release.json"
+  ],
+  "extractedBlobsVerified": 2513,
+  "blobMismatches": [],
+  "inputArtifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/phase3-round2.md",
+      "sha256": "3202292ccdc52048864dc6f9e352d5a8b2960f4b359723ca99eb8f7a0f1f0828",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/parent-link-contract.json",
+      "sha256": "bf8e3fef04125b4bfee11cacb66dea8c008604ed49a18a7109647fd3b09e68bd",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/r2-1377/parentControls-pgproof.json",
+      "sha256": "20705cd730c1d924168ece51fcc0676c61c1085edf677e8b0dab8aee5b6d06b3",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "511174e1be9304aecb5de6bc36f0493e6fb04daba03220fedeeac3826c156609",
+      "matches": true
+    }
+  ],
+  "bindingCount": 349,
+  "bindingsMatched": 349,
+  "bindingMismatches": [],
+  "requestedBindings": {
+    "rora-frontend/src/Auth.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/blocks/features/settingsBlock.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/main/MainShell.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/main/settings/SettingsPage.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/main/utils/oauthErrorCopy.js": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/pages/Login.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    }
+  },
+  "boundFilesFinal": true,
+  "activationAllowed": false,
+  "migrations": [
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql",
+      "sha256": "c684db80994525e01f9c3c7ae15cba4cf96c782fc7ed5ece48d160a86b9da0a5"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql",
+      "sha256": "0cd677c8f3b090a2ff70f7f1f6edc9cc052db70e00fa9856a4850b04a4feafc5"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_13_parent_controls.rollback.sql",
+      "sha256": "39ee128c0b9ed63edf79cf0b8ae7993f00622e3df94a365e89b809f50a097596"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_13_parent_controls.sql",
+      "sha256": "d05c910120beb8a6702a966f853bd36cecaaaceb5b01247e1879b4b2eaa92cfd"
+    }
+  ],
+  "vercelGuards": {
+    "cd266dfedfc864e368fde259eb49c10801b396d8": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    },
+    "HEAD": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    }
+  }
+}
