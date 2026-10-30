@@ -1,0 +1,95 @@
+{
+  "base": "3ad374fb669708ae8f1e750fcd90496a526d03ac",
+  "source": "containing commit",
+  "execution": "android-mvv7av2r-uzhmf",
+  "finding": "PS-SAFE-API-011",
+  "state": "partial; open",
+  "pinboard": {
+    "PS-3.04": "in_progress"
+  },
+  "proof": "source and local fixtures only",
+  "node": {
+    "tests": 87,
+    "fail": 0
+  },
+  "browser": {
+    "assertions": 79,
+    "external": 0,
+    "realApi": 0,
+    "pageErrors": 0,
+    "baseline": "3ad374fb669708ae8f1e750fcd90496a526d03ac"
+  },
+  "lint": {
+    "files": 6,
+    "errors": 0,
+    "warnings": 0
+  },
+  "checkGo": {
+    "action": "android-build",
+    "go": true,
+    "scope": "local serve-only Vite fixture"
+  },
+  "resourcesClosed": [
+    "Vite 4241 owned exec30804",
+    "Playwright sweep-lookinto"
+  ],
+  "ordinaryBuild": false,
+  "phone": false,
+  "production": false,
+  "ownerAccepted": false,
+  "mainUiTouched": "approved011 LookInto own review panel, held create/edit disposition, draft preservation and refusal feedback",
+  "ledgerDelta": "none",
+  "skills": [
+    "playwright"
+  ],
+  "serverTerritoriesEqual": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "iosUnchanged": true,
+  "guards": {
+    "allThreeVercelDeploymentEnabled": false,
+    "activationAllowed": false
+  },
+  "legalBindingMismatches": 5,
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "inputHashes": {
+    "round2-held-hub.md": "ebc463847075770415cbd936e88da1ddbee2e6d3e203d29647700433e7683ce7",
+    "evidence/round2-held-hub/verification.json": "fd2a1e037e18a788482c40ffa793c83ce9f41368ca6221180cf59bd1104a9efe",
+    "context.md": "da91553c6173d071f7bf96a98d9158b90c15be486612f9ac0592bcb0439cfdf8"
+  },
+  "stagedHashes": {
+    "docs/reports/platform-sweep-2026-10/android/context.md": "0ef34bc3605692c4e6f822e65d0d5dc4b9b3fba8042b7fccc6053c62a94dc291",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-lookinto/browser-desktop.png": "189b1c29394e6475e3deda53cf4a6b42415c95dd37f699e4c2e3131dc8f98bc2",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-lookinto/browser-mobile.png": "849accbcb55ffa9dfc7cb7d1df41e5b4abec725531a42921c09a6bea600dd24e",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-lookinto/browser.json": "fc97ce136935eefc29e9037a9c63ce11915b8dd3538b5618681558d7e1955680",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-lookinto/lint.txt": "af9b3f04b735f87b50bf2376a4e8e66c064502bd735eb96fdd71d745382049b3",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-lookinto/node-tests.txt": "ad918b3b232df4cd8712aefb1a061921009a2022bcddd6be244a902686f2cbf0",
+    "docs/reports/platform-sweep-2026-10/android/report.md": "7e814a7d282dc81a24fbbe1ea8e367a25885011f4da88381f05a3ece27b148dc",
+    "docs/reports/platform-sweep-2026-10/android/round2-held-lookinto.md": "81930b5dd454f1375bdcd62e065f38ecba0a4cd28c5a20376dc067b5f0c56a2b",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "f217f0d24881fde608b763462e787da578e1120ca46b06d6757372475869a68d",
+    "rora-frontend/src/main/messages/lib/heldLookIntoMessage.js": "5bddc2ab1f7220f9fb9862a230683ecf898aa0cb5e29e198701a0842d3563474",
+    "rora-frontend/src/main/messages/lib/heldLookIntoMessage.test.mjs": "0e15926dca151d5078b8db59b0b4a8085859f6d9a97c06919cd3cf5d0d82387c",
+    "rora-frontend/tests/fixtures/platform-sweep-held-lookinto.browser.mjs": "1daa2b5811f1c7a1c68161d7de3122b0be591c0ccc4065ad873af6961697bd72",
+    "rora-frontend/tests/fixtures/platform-sweep-held-lookinto.html": "4f3adf223993a3541953916764d4ace86edc4b8900fc412baf31e01e4d98b5c0",
+    "rora-frontend/tests/fixtures/platform-sweep-held-lookinto.jsx": "71894e0fd64c67e95ba75fd1a15ace74d7a62379d8e631708e15b741f2ae57d3",
+    "rora-frontend/tests/fixtures/platform-sweep-held-lookinto.vite.mjs": "b6072a2475a03a9872e9c34a820ed2be7b35fc6fc71721662aee088dde6d8e82"
+  },
+  "remaining": [
+    "011 legacy comments",
+    "904 screens after dispatched server-source",
+    "candidate-only bindings/build",
+    "independent client-contract/client-parity and physical proofs",
+    "final release verification"
+  ]
+}

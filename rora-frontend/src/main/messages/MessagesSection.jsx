@@ -6,6 +6,8 @@ import { reorderAttachments } from './lib/reorderAttachments.js';
 import CommentDelivery from '../../components/discussion/CommentDelivery.jsx';
 import useHeldText from '../../platform/useHeldText.js';
 import { mainMessageHeldTarget, mainMessageHeldReceipt, mainMessageHeldItems } from './lib/heldMainMessage.js';
+import { lookIntoHeldScope, lookIntoHeldReceipt, lookIntoHeldItems, lookIntoScreeningOutcome } from './lib/heldLookIntoMessage.js';
+import { showTextScreeningNotice } from '../../platform/textScreeningNotice.jsx';
 import HeldMessages from './components/HeldMessages.jsx';
 import { confirmRora } from '../../platform/confirmRora.js';
 import { MESSAGE_ATTACHMENT_RELEASE } from './lib/attachmentRelease.js';
@@ -546,6 +548,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [lookIntoThreadError, setLookIntoThreadError] = useState("");
   const [lookIntoSelfSubaccountId, setLookIntoSelfSubaccountId] = useState(lookIntoReturnMemory?.selfSubaccountId || null);
   const [lookIntoSending, setLookIntoSending] = useState(false);
+  const lookIntoEditFlight = useRef(false);
   const [workComposerTarget, setWorkComposerTarget] = useState(null);
   const workDiscussionReader = useRef(null);
   const [activeMode, setActiveMode] = useState(lookIntoReturnMemory ? "lookInto" : "main");
@@ -1268,6 +1271,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (current()) setLoadingLookIntoThread(false);
     }
   }, [markLookIntoRead]);
+
+  const lookIntoReviewScope = lookIntoHeldScope(lookIntoThread);
+  const heldLookInto = useHeldText(user?.id, lookIntoReviewScope && { ...lookIntoReviewScope, viewKey: lookIntoThread.verseKey },
+    activeMode === 'lookInto' && !lookIntoReturnPending,
+    () => loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false }), 'messages',
+    { query: { surface: lookIntoHeldScope(lookIntoThread)?.surface }, read: data => lookIntoHeldItems(data, lookIntoThread) });
 
   const receiveWorkDiscussion = useCallback((target, snapshot) => {
     if (!sameLookIntoThread(lookIntoThreadRef.current, target)) return;
@@ -2901,20 +2910,33 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const target = lookIntoThreadRef.current;
     if (target?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) return;
     const text = String(messageEditDraft || "").trim();
-    if (lookIntoReturnPending || !target || !message?.id || !text) return;
+    if (lookIntoReturnPending || !target || !message?.id || !text || lookIntoEditFlight.current) return;
+    const owned = recoveryOwner(user?.id), startedScope = draftScope;
+    const current = () => owned() && draftScopeRef.current === startedScope && sameLookIntoThread(lookIntoThreadRef.current, target);
+    lookIntoEditFlight.current = true;
     setMutatingMessageId(String(message.id));
     try {
-      await editLookIntoMessage(axios, target, message, text);
-      setEditingMessageId(null);
-      setMessageEditDraft("");
+      const response = await editLookIntoMessage(axios, target, message, text);
+      if (!current()) return;
+      const held = lookIntoHeldReceipt(response, target, { text, messageId: message.id });
+      if (held) heldLookInto.accept(held);
+      if (String(messageEditRef.current.id) === String(message.id) && messageEditRef.current.text.trim() === text) {
+        setEditingMessageId(null);
+        setMessageEditDraft("");
+      }
+      if (held) return;
       await loadLookIntoThread(target, { silent: true });
-      loadLookInto({ silent: true });
+      if (current()) loadLookInto({ silent: true });
     } catch (error) {
-      toast.error(error?.response?.data?.error || "Could not edit this message.");
+      if (!current()) return;
+      const screening = lookIntoScreeningOutcome(error);
+      if (screening) showTextScreeningNotice(screening);
+      else toast.error(error?.response?.data?.error || "The edit outcome is unknown. Check the conversation before trying again.");
     } finally {
-      setMutatingMessageId(null);
+      lookIntoEditFlight.current = false;
+      if (current()) setMutatingMessageId(null);
     }
-  }, [loadLookInto, loadLookIntoThread, lookIntoReturnPending, messageEditDraft]);
+  }, [loadLookInto, loadLookIntoThread, lookIntoReturnPending, messageEditDraft, user?.id, draftScope, heldLookInto]);
 
   const deleteActiveLookIntoMessage = useCallback(async (message) => {
     const target = lookIntoThreadRef.current;
@@ -3573,7 +3595,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!body && pendingFiles.length === 0 && !gif) return;
 
     const owned = recoveryOwner(user?.id), startedScope = draftScope;
-    const current = () => owned() && draftScopeRef.current === startedScope;
+    const current = () => owned() && draftScopeRef.current === startedScope && sameLookIntoThread(lookIntoThreadRef.current, target);
     const submitted = () => {
       if (!current()) return false;
       setSavedDraft(old => old.text.trim() === body ? { text: '', reply: null, files: [], selection: 0, gifHint: false } : old);
@@ -3606,9 +3628,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       } catch (error) {
         if (owned()) setNativeLocal(old => ({ ...old, [handle.scope]: { ...local, preparing: false,
           row: handle.get() || { ...local.row, state: 'failed', failureCode: error.code } } }));
+        const screening = lookIntoScreeningOutcome(error);
+        if (current() && screening) showTextScreeningNotice(screening);
       } finally { nativeFlights.current.delete(handle.scope); if (nativeSendLock.current === handle.scope) { nativeSendLock.current = false; if (current()) setLookIntoSending(false); } }
       return;
     }
+    const sendFlight = {};
+    nativeSendLock.current = sendFlight;
     setLookIntoSending(true);
     setUploadPercent(0);
     const optimisticId = `tmp_lookinto_${Date.now()}`;
@@ -3651,17 +3677,26 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
     try {
       if (isNativeLookIntoTarget(target)) {
-        await sendNativeLookIntoReply(axios, target, {
+        const result = await sendNativeLookIntoReply(axios, target, {
           text: body,
           files: pendingFiles,
           gif,
           reply: activeReply,
           onUploadProgress: (event) => {
-            if (!event?.total) return;
+            if (!current() || !event?.total) return;
             const percent = Math.max(1, Math.min(100, Math.round((event.loaded / event.total) * 100)));
             setUploadPercent(percent);
           },
         });
+        if (!current()) return;
+        if (result?.held) {
+          if (pendingFiles.length || gif || lookIntoHeldItems({ ok: true, items: [result.held] }, target).length !== 1) throw Error('The review receipt could not be matched.');
+          heldLookInto.accept(result.held);
+          submitted();
+          setLookIntoMessages(prev => prev.filter(row => String(row.id) !== optimisticId));
+          setUploadPercent(0);
+          return;
+        }
         if (!submitted()) return;
         pendingFiles.forEach(revokeComposerDraft);
         await loadLookIntoThread(target, { silent: true, markReadOnLoad: true });
@@ -3685,11 +3720,20 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
       const res = await axios.post("/rora/main/messages/look-into/send", form, {
         onUploadProgress: (event) => {
-          if (!event?.total) return;
+          if (!current() || !event?.total) return;
           const percent = Math.max(1, Math.min(100, Math.round((event.loaded / event.total) * 100)));
           setUploadPercent(percent);
         },
       });
+      if (!current()) return;
+      const held = lookIntoHeldReceipt(res, target, { text: body, hasAttachments: pendingFiles.length > 0 || Boolean(gif), replyToMessageId });
+      if (held) {
+        heldLookInto.accept(held);
+        submitted();
+        setLookIntoMessages(prev => prev.filter(row => String(row.id) !== optimisticId));
+        setUploadPercent(0);
+        return;
+      }
       if (!submitted()) return;
       const payload = toLookIntoMessage(res.data?.message || {});
       if (payload?.id) {
@@ -3710,7 +3754,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     } catch (error) {
       if (!current()) return;
       const errorCode = String(error?.response?.data?.code || "").trim().toLowerCase();
-      if (errorCode === "invalid_gif") {
+      const screening = lookIntoScreeningOutcome(error);
+      if (screening) {
+        showTextScreeningNotice(screening);
+      } else if (errorCode === "invalid_gif") {
         toast.error("That GIF couldn’t be sent. Try another.");
       } else {
         toast.error(uploadRequestFailureReason(error) || (error?.response ? error.response.data?.error || "Could not send this reply." : "The outcome is unknown. Check the conversation before trying again."));
@@ -3718,9 +3765,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setLookIntoMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
       setUploadPercent(0);
     } finally {
+      if (nativeSendLock.current === sendFlight) nativeSendLock.current = false;
       if (current()) setLookIntoSending(false);
     }
-  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions, dropNativeLocal]);
+  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions, dropNativeLocal, heldLookInto]);
 
   const recoverNativeSubmission = async (entry, retry = false) => {
     if (nativeFlights.current.has(entry.scope)) return;
@@ -3734,7 +3782,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (!current()) return;
       if (result?.data) { await loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false }); handle.clear(); dropNativeLocal(entry.scope); }
       else toast.error("No receipt is visible yet. The original submission is still saved.");
-    } catch (error) { if (current()) toast.error(error?.message || "Could not reconcile the saved submission."); }
+    } catch (error) {
+      if (current()) {
+        // A retry refusal does not disprove the original attempt. Keep its row
+        // and exact operation, even when the latest attempt was screened out.
+        const screening = lookIntoScreeningOutcome(error);
+        if (screening) showTextScreeningNotice(screening);
+        else toast.error(error?.message || "Could not reconcile the saved submission.");
+      }
+    }
     finally { nativeFlights.current.delete(entry.scope); }
   };
 
@@ -5337,7 +5393,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                         });
                       })()
                   )}
-                  {activeMode === 'main' ? <HeldMessages model={heldMessages} /> : null}
+                  <HeldMessages model={activeMode === 'main' ? heldMessages : heldLookInto} />
                   {activeMode === 'lookInto' ? <NativeSubmissionRows entries={nativeSubmissions.saved}
                     live={Object.fromEntries(Object.entries(nativeLocal).filter(([, local]) => String(local.row.snapshot?.fields?.threadId) === String(lookIntoThread?.threadId)))}
                     onRetry={entry => recoverNativeSubmission(entry, true)} onCheck={entry => recoverNativeSubmission(entry)} /> : null}

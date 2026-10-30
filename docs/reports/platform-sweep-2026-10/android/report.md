@@ -323,3 +323,8 @@ See [round2-profile-refusal.md](round2-profile-refusal.md) and [verification](ev
 ## Round 2 Channel Hub held-message recovery
 
 See [round2-held-hub.md](round2-held-hub.md) and [verification](evidence/round2-held-hub/verification.json). Reliable composer now keeps review outcomes and the original operation/text separate from ordinary delivery and newer drafts; status-first recovery, exact withdrawal outcomes and explicit revision/new IDs implemented. PS-SAFE-API-011 stays open/partial; PS-3.04 in_progress.207Node cases/61browser assertions pass;12-filelint0/0. Exact-base negative controls reproduce missing refusal feedback and held-as-failed behavior. MAIN UI TOUCHED:none. No phone/social/production action. Same five binding mismatches, candidate-only refresh. Remaining MainLookInto/VerseDM/legacycomments, server profile follow-up,904 and independent/physical/release proof remain.
+
+
+## Round 2 Look Into held text checkpoint
+
+PS-SAFE-API-011: direct and ChannelHub sends/edits now show exact own held reviews without a delivered row. Drafts remain on refusal, outage or ambiguous acknowledgement; lost replies recover through reads, not replay. PS-3.04 remains in_progress. 87Node tests,79Chromium assertions,6-filelint pass. MAIN UI TOUCHED:approved011 LookInto review panel and draft/refusal handling. No phone/social/production action. Full report:round2-held-lookinto.md; evidence:evidence/round2-held-lookinto/verification.json. Five known legal bindings remain candidate-only. Legacy comments then904 remain.
