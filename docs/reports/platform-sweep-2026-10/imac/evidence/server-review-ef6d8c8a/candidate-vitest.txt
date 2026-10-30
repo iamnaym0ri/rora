@@ -1,0 +1,61 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-ef6d8c8a/source/backend-logic
+
+[16:08:21.446] WARN: Google OAuth not configured - missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+    service: "rora-backend"
+[16:08:21.447] WARN: Discord OAuth not configured - missing DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET
+    service: "rora-backend"
+[16:08:21.447] WARN: Apple OAuth not configured - missing APPLE_CLIENT_ID / APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY (or APPLE_PRIVATE_KEY_PATH) / APPLE_CALLBACK_URL
+    service: "rora-backend"
+[16:08:22.413] ERROR: Public share card failed
+    service: "rora-backend"
+    context: "shareController.publicEntry"
+    type: "verse-post"
+    id: "3461"
+    err: {
+      "type": "Error",
+      "message": "synthetic failure",
+      "frames": [
+        "at <anonymous> (shareCardRedirectScript.test.mjs:53:27)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[16:08:22.843] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[16:08:26.610] ERROR: TAKE IT DOWN alert failed; the notice is recorded and listed in the portal
+    service: "rora-backend"
+    reference: "TD-L3EMVA7K2E"
+    context: "takedownRequest.alert"
+    err: {
+      "type": "Error",
+      "message": "smtp down",
+      "frames": [
+        "at <anonymous> (takedownRequests.test.mjs:58:77)",
+        "at Mock (index.js:332:34)",
+        "at alertTakedownReceived (takedownRequestService.js:61:24)",
+        "at Module.submitTakedownRequest (takedownRequestService.js:112:13)",
+        "at <anonymous> (mainController.js:1551:20)"
+      ]
+    }
+[16:08:26.686] ERROR: TAKE IT DOWN alert still not accepted; retried next tick
+    service: "rora-backend"
+    reference: "TD-AAAAAAAAA1"
+    context: "takedownRequest.alertRetry"
+    err: {
+      "type": "Error",
+      "message": "route not configured",
+      "frames": [
+        "at alert (takedownRequests.test.mjs:332:155)",
+        "at retryTakedownAlerts (takedownRequestService.js:85:17)",
+        "at <anonymous> (takedownRequests.test.mjs:332:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+
+ Test Files  11 passed (11)
+      Tests  97 passed (97)
+   Start at  16:08:13
+   Duration  13.37s (transform 15.73s, setup 0ms, import 20.76s, tests 8.75s, environment 3ms)

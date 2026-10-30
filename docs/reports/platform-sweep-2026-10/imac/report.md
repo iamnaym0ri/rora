@@ -408,3 +408,21 @@ Skills:none;MAIN UI TOUCHED:none. No phone/production/build/social action.
 
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-eeb15315.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-eeb15315/
+
+
+## Phase 3 delta review — ef6d8c8a (#1369)
+
+Changes-required on exact ef6d8c8a41a8a14381ee11d22f2653947babc42b from
+last pass eeb15315/#1311. R1/R2/R4 require parent-control authority, restoration,
+atomic erasure receipts and fail-safe limit handling (904); R3 requires
+resumable takedown copy removal before completion (012). Nine independent
+defect reproductions across four corrections. 97 focused candidate tests,
+61 disposable SQL checks and 11 CI cases plus scanner fixture pass.
+Three input hashes and 2,782 extracted blobs exact;349/349 combined bindings
+with Android dcef3550;activationAllowed=false. Source-only accepted facets
+011/014/400/056/034/041/048/055/021/037 carry into the correction review.
+No new canonical IDs or phone/live/build/social action. Skills:none;
+MAIN UI TOUCHED:none. Earlier accepted source/Release1 evidence carries.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-ef6d8c8a.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-ef6d8c8a/

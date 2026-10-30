@@ -1,0 +1,86 @@
+{
+  "source": "ef6d8c8a41a8a14381ee11d22f2653947babc42b",
+  "baseline": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "inputMessage": 1369,
+  "verdict": "changes-required",
+  "corrections": [
+    {
+      "key": "R1",
+      "registerIds": [
+        "PS-AGE-API-904"
+      ],
+      "criterion": "ASVS 5.0.0 L2; owner 2026-10-30 parent authority and restoration",
+      "reproductions": 4,
+      "state": "partially-fixed"
+    },
+    {
+      "key": "R2",
+      "registerIds": [
+        "PS-AGE-API-904"
+      ],
+      "criterion": "ASVS 5.0.0 L2; batch same-operation/status-first recovery",
+      "reproductions": 2,
+      "state": "partially-fixed"
+    },
+    {
+      "key": "R3",
+      "registerIds": [
+        "PS-SAFE-API-012"
+      ],
+      "criterion": "Batch TAKE IT DOWN acceptance pinned 2026-10-28; ASVS 5.0.0 L2",
+      "reproductions": 2,
+      "state": "open"
+    },
+    {
+      "key": "R4",
+      "registerIds": [
+        "PS-AGE-API-904"
+      ],
+      "criterion": "ASVS 5.0.0 L2; owner 2026-10-30 server-enforced time limit",
+      "reproductions": 1,
+      "state": "partially-fixed"
+    }
+  ],
+  "candidateVitest": {
+    "passed": 97,
+    "files": 11
+  },
+  "candidateSql": {
+    "parentLinks": 18,
+    "parentControls": 15,
+    "takedownRequests": 9,
+    "auditReaderRoleAdapted": 19
+  },
+  "ciGateCasesPassed": 11,
+  "historyScannerFixturePassed": true,
+  "reviewerParentSql": {
+    "checks": 9,
+    "setupChecks": 2,
+    "defectReproductions": 7
+  },
+  "reviewerTakedownVitest": {
+    "defectReproductions": 2
+  },
+  "sqlEngine": "PostgreSQL18.4;pgRestSubset;not PostgREST;not author Docker17",
+  "auditHarness": "initial Docker HBA stop retained; adapted only HBA file access and local port; 19/19 original assertions pass",
+  "parentHarness": "actual services + migration SQL; injected SQL settings-writer callback; no real Supabase settings writer",
+  "buildInstallPhoneProductionOwnerEvidence": false,
+  "skillsUsed": [],
+  "mainUiTouched": "none",
+  "canonicalFindingsFileChanged": false,
+  "hashes": {
+    "candidate-audit-role-sql.txt": "565c54dd8af007eb012d1edcb5690d95a4c468ceb75d858850546c672acc50d8",
+    "candidate-ci-security.txt": "a895738f7c1b21029d8518f215edf40748aac11f16b78fde9cc23b5e6a3457b5",
+    "candidate-parent-controls-sql.txt": "a730c396577c37ef2ccc7d1562b197a25f688c2646e9573d43d700b6e440d323",
+    "candidate-parent-links-sql.txt": "05b6fea2b56caeb429870a6fc2ac0094b585c845d1b3a8da00c977203929f7cd",
+    "candidate-takedown-sql.txt": "2a649a7f49e0b8788fd3fb9cea14702c070c066a0a2ab14415b48a13b3a2c69e",
+    "candidate-vitest.txt": "9c64c2d31a45854a652bc46c6132db9eacfc3c93092dbd115a45beb04099f31e",
+    "integrity.json": "01f6d8fd6928b5bb508868d5fc247e1009a3e3163f0099ecc8a24f7bfbe379c8",
+    "reviewer-audit-role-sql.txt": "81634062bc5343a977f485b10d31a2f48ada78722d1fe4cdc4c0bf2d5378d687",
+    "reviewer-parent-boundaries.txt": "43912ac493f2fa6eaf57329395e9b29ade74c90d0dc354a1608bc3f937c17ab6",
+    "reviewer-takedown-boundaries.txt": "43542e0e7cb4b2fedce3f83d4b6078084f9fc41a826d6e910f894acab066c3e0",
+    "reviewerAuditRole.pgproof.mjs": "dde29e6e742b2387e6d218d06e4c56afefcd79342043afc9b14b170852f5edef",
+    "reviewerParentBoundary.pgproof.mjs": "e00341e4f40b5b2bf883db818d29a00f4d04ceaec351d99c1601cffa36b4041c",
+    "reviewerTakedownBoundary.test.mjs": "11a6beacf8f186e6f287631dab3c42779e138799e66aa28fe55847c291739c3d"
+  }
+}

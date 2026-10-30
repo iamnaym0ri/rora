@@ -1,0 +1,24 @@
+postgres (PostgreSQL) 18.4
+(node:5679) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS migration 14 applies as the non-superuser runner (CREATEROLE, BYPASSRLS)
+PASS the role: login, no superuser/createdb/createrole/replication/bypassrls, 3 connections, no password
+PASS before the owner sets a password, the role cannot log in
+PASS sessions are read-only by default
+PASS no row of an application table is readable
+PASS nothing can be written or created, even with the read-only default turned off
+PASS the catalog is readable (grants, RLS, policies, privileges)
+PASS row_count counts every row (RLS forced, no policy) and honours a time window
+PASS row_count refuses system relations and its own schema
+PASS value_counts: a listed text status column, an enum and a boolean
+PASS value_counts refuses an unlisted text column and a crafted column name
+PASS the helpers are not callable directly
+PASS the column list is readable (names only)
+PASS a mislisted free-text column is refused by value length and by distinct-value count
+PASS D-066: the backend's runtime identities have no access; the audit role does
+PASS applying migration 14 twice is refused by its prerequisites
+PASS rollback refuses while the role holds a privilege outside sweep_audit
+PASS rollback removes only the role and the schema; application rows are untouched
+PASS the migration re-applies cleanly after its rollback
+
+19/19 checks passed
