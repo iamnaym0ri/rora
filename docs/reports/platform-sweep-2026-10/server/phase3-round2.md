@@ -1038,3 +1038,41 @@ Published as **server-work** (task `server-fix-continue`, exec `server-mvu1cuhe-
   - **901** state gates: sign-up 403 and 428 fallback, sign-in 403 for 16-17 in MS/TN. The data is already in `signupRegions.json`. Needs Cloudflare's visitor-location managed transform: UNKNOWN (owner supplies).
   - **904**, built because the coordinator treats it as in force.
   - Then, per the KEEP MOVING order: 057 implementation, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021, 036; and 011's term lists and hold path.
+
+## 20. Round 2: PS-AGE-LEGAL-901 US state gates (owner 16-11)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu7pmu6-aeiqb`). Base `c68a7c29` (§19). The contract is `contracts/signup-gates-contract.json`, now version `.3`.
+
+| Part | What |
+|---|---|
+| Data | `signupRegions.json`: `gatedUsStates` MS and TN, each with its basis (the coordinator's 16-16 check of 29 Oct), and a new switch `enforceStateGates: true`. Data only; enforced in production only. |
+| Rule | `signupRegions.js` `stateGateOutcome`.<br>- Only a 16-17 person (the effective band under the lowest-age rule) can be gated. Adults are never asked.<br>- Only US visitors (`CF-IPCountry` US) are checked.<br>- The state comes from `cf-region-code`. Without that header, a self-declared `region` (two letters) is the fallback.<br>- Without either: `region_required` where asking is possible (sign-up), otherwise allowed (sign-in). |
+| Sign-up | `regionGateService.signupRegionRefusal`, in both completion handlers right after the birthday is validated, before the pending signup is read or any account is created.<br>- The band is computed from the submitted birthday and store signal: an adult birthday with a 16-17 signal counts as 16-17.<br>- Answers: `403 {ok:false, code:"region_requires_adult", message:"Rora isn't available to people under 18 in your state yet."}`, or `428 {ok:false, code:"region_required", message:"Choose your state to continue."}`. The client resends the same body with `region`.<br>- Schema: `region` is optional, two letters, upper-cased. |
+| Sign-in | `regionGateService.signInRegionRefusal`:<br>- Only a visitor whose header names a gated state costs an age read (`readEffectiveAgeStatus`).<br>- A 16-17 account gets no session: password sign-in answers 403 before any second-factor challenge; the second-factor step re-checks (403); OAuth sign-in of an existing identity redirects with `?error=region_requires_adult`.<br>- A failed age read for a gated-state visitor answers `503 age_status_unavailable` (retry), never a session.<br>- Existing sessions are not re-checked per request (contract: at each sign-in). |
+| Privacy | The state is never stored, logged or echoed (asserted on the sign-up answers). |
+| Dependency | Cloudflare's "Add visitor location headers" managed transform: **UNKNOWN (owner supplies)**. Without it, every 16-17 US sign-up gets the 428 and self-declares, and sign-in is not gated. G-0 must be active, or the headers can be forged. |
+
+**Proof:** `tests/signupStateGate.test.mjs` **13/13**:
+- **The rule:**
+  - MS and TN refused; CA, NY, FL, NE, UT, LA and TX allowed;
+  - adults and non-US visitors allowed;
+  - 428 only when asking is possible; the declared fallback works and the header wins;
+  - not enforced outside production or with the switch off;
+  - the lowest-age band;
+  - schema.
+- **Both REAL completion handlers:** MS gives 403 with no account; no header gives 428; declared TN gives 403; declared NY gives 201; no state echoed; an adult in MS gives 201.
+- **Sign-in:**
+  - only a gated-state visitor is read, and a failed read gives 503;
+  - **REAL password `login`**: 403 and no session user for a 16-17 account in MS, while an adult in MS signs in;
+  - **REAL OAuth callback**: an existing identity in TN is redirected with `region_requires_adult` and gets no session;
+  - the second-factor re-check comes before session establishment (source order).
+- **Negative control:** on `c68a7c29` the test file fails at import (`regionGateService.js` is new).
+- **Whole vitest suite:** 3221 pass, the same 7 inherited failures.
+- **Related node:test files** (sessionlessRoutes, mobileArch signupHandoff, handoff and twoFactorHandoff, appleOAuthFlow, oauthStateStore, installedClient, privPortalMount): 48 pass, 0 fail.
+
+**Bindings:** refreshed `signupCompleteProfileSchema.js`, `accountSecurityService.js`, `authOnboardingService.js` and `identityService.js`. Android's head `e1c5351a` is docs only, and the combined view is 349/349. `activationAllowed=false`.
+
+**Next:**
+- 904 (Texas SCOPE verified-parent tools; the coordinator treats them as in force);
+- then the KEEP MOVING order: 057 implementation, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 and 036;
+- the 011 lists and hold path.

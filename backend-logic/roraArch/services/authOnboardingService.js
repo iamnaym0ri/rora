@@ -1,5 +1,6 @@
 import { assertSignupEligibility, eligibilityKey, sendEligibilityError } from "./signupEligibilityService.js";
 import { COUNTRY_NOT_AVAILABLE } from "../contracts/signupRegions.js";
+import { signInRegionRefusal, signupRegionRefusal } from "./regionGateService.js";
 import * as eligibilityModel from "../models/signupEligibilityModel.js";
 import { validateShownLegal } from "../contracts/legalCatalog.js";
 /**
@@ -680,6 +681,9 @@ export async function signupCompleteProfile(req, res) {
   catch (error) { return res.status(error.status || 400).json({ code: error.code, message: error.message }); }
   const birthday = validateBirthDate(birthDate);
   if (!birthday.valid) return res.status(400).json({ code: birthday.code, message: birthday.message });
+  // PS-AGE-LEGAL-901: a 16-17 sign-up from a gated US state (or 428 to ask the state).
+  const regionRefusal = signupRegionRefusal(req, { birthDate, ageSignal: req.body.ageSignal });
+  if (regionRefusal) return res.status(regionRefusal.status).json(regionRefusal.body);
 
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
@@ -964,6 +968,11 @@ export async function handleOAuthCallback(req, res, profile) {
           if (!migrationMissing) throw lifecycleError;
           logger.warn({ err: lifecycleError, userId: userRow.id, context: "authOnboarding.deactivation" }, "Could not check OAuth account deactivation");
         }
+        // PS-AGE-LEGAL-901: a 16-17 account signing in from a gated US state gets no session.
+        const regionRefusal = await signInRegionRefusal(req, userRow.id);
+        if (regionRefusal) {
+          return redirectWithSession(req, res, appendQueryParams(errorUrl, { error: regionRefusal.body.code }), regionRefusal.body.code);
+        }
         const settingsRow = await settingsModel.getSettingsRow(userRow.id);
         if (isTwoFactorEnabled(settingsRow?.settings)) {
           const { beginTwoFactorChallenge } = await import("./accountSecurityService.js");
@@ -1193,6 +1202,9 @@ export async function oauthCompleteProfile(req, res) {
   catch (error) { return res.status(error.status || 400).json({ code: error.code, message: error.message }); }
   const birthday = validateBirthDate(birthDate);
   if (!birthday.valid) return res.status(400).json({ code: birthday.code, message: birthday.message });
+  // PS-AGE-LEGAL-901: a 16-17 sign-up from a gated US state (or 428 to ask the state).
+  const regionRefusal = signupRegionRefusal(req, { birthDate, ageSignal: req.body.ageSignal });
+  if (regionRefusal) return res.status(regionRefusal.status).json(regionRefusal.body);
 
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });

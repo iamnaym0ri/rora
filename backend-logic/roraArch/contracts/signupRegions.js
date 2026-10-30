@@ -37,3 +37,45 @@ export function countryGateDecision(req, { env = process.env, regions = signupRe
   const approved = regions === signupRegions ? APPROVED : new Set(regions.countries);
   return { enforced: true, allowed: Boolean(country) && approved.has(country) };
 }
+
+/**
+ * PS-AGE-LEGAL-901 (owner Part 4 §4 16-11): 18+ only in the US states listed
+ * in gatedUsStates. Applies to a 16-17 person only (the effective band under
+ * the lowest-age rule); adults are never asked or gated. The signal is
+ * Cloudflare's visitor-location header cf-region-code with CF-IPCountry US;
+ * at sign-up, a self-declared state is the fallback when the header is
+ * absent. Enforced in production only. Nothing is stored.
+ */
+export const REGION_REQUIRES_ADULT = "region_requires_adult";
+export const REGION_REQUIRED = "region_required";
+export const REGION_REFUSED_BODY = Object.freeze({ ok: false, code: REGION_REQUIRES_ADULT, message: "Rora isn't available to people under 18 in your state yet." });
+export const REGION_REQUIRED_BODY = Object.freeze({ ok: false, code: REGION_REQUIRED, message: "Choose your state to continue." });
+
+const GATED_STATES = new Set(signupRegions.gatedUsStates);
+
+export function stateGatesEnforced(env = process.env, regions = signupRegions) {
+  return regions.enforceStateGates === true && String(env.NODE_ENV || "").trim().toLowerCase() === "production";
+}
+
+/** The visitor's US state from Cloudflare (two letters), or null; only when the country is US. */
+export function visitorUsState(req) {
+  if (visitorCountry(req) !== "US") return null;
+  const raw = req?.headers?.["cf-region-code"];
+  const value = typeof raw === "string" ? raw.trim().toUpperCase() : "";
+  return /^[A-Z]{2}$/.test(value) ? value : null;
+}
+
+/**
+ * For one person: "allowed", "refused" (a 16-17 in a gated state) or
+ * "region_required" (a 16-17 US visitor without a state, when asking is
+ * possible). `declaredState` is used only when the header is absent.
+ */
+export function stateGateOutcome(req, { minor, declaredState = null, ask = false, env = process.env, regions = signupRegions } = {}) {
+  if (!stateGatesEnforced(env, regions) || minor !== true) return "allowed";
+  if (visitorCountry(req) !== "US") return "allowed";
+  const declared = typeof declaredState === "string" && /^[A-Za-z]{2}$/.test(declaredState.trim()) ? declaredState.trim().toUpperCase() : null;
+  const state = visitorUsState(req) || declared;
+  if (!state) return ask ? REGION_REQUIRED : "allowed";
+  const gated = regions === signupRegions ? GATED_STATES : new Set(regions.gatedUsStates);
+  return gated.has(state) ? "refused" : "allowed";
+}

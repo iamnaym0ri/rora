@@ -40,6 +40,7 @@ import crypto from "crypto";
 import * as authModel from "../models/authOnboardingModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { ensureStarterVerseMemberships } from "./starterVerseService.js";
+import { signInRegionRefusal } from "./regionGateService.js";
 import {
   normalizeUsernameSearchLimit,
   normalizeUsernameSearchQuery,
@@ -344,6 +345,11 @@ export async function login(req, res) {
         });
       }
     }
+    // PS-AGE-LEGAL-901: a 16-17 account signing in from a gated US state gets
+    // no session (nor a second-factor challenge).
+    const regionRefusal = await signInRegionRefusal(req, foundUser.id);
+    if (regionRefusal) return res.status(regionRefusal.status).json(regionRefusal.body);
+
     confirmOAuthAccountLink(req, foundUser, req.body?.oauthLinkToken);
 
     // ── Second factor ──
