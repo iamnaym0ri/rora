@@ -39,7 +39,9 @@
 --     withdrawn (an explicit operator decision with its reason).
 --     record_takedown_removal_v1 settles this run's items, appends the run
 --     (takedown_removal_runs, append-only) and closes the notice only when NO
---     item is outstanding and the scan was not cut short, counted from the
+--     item is outstanding, the scan was not cut short, and the run searched
+--     every hash the notice stores (its imageHashes covers the stored count,
+--     #1392: a partial hash list is never a complete scan), counted from the
 --     durable work in the database, in one transaction under the notice's
 --     lock. Until then the notice stays open (in_review) with its original
 --     deadline. An interrupted run, or a lost answer, leaves its items
@@ -234,8 +236,11 @@ GRANT EXECUTE ON FUNCTION public.plan_takedown_removal_v1(text, text[], jsonb) T
 -- run's items (p_settle: [{"itemKey", "state": removed|gone|attested|withdrawn, "note"}]; only a
 -- planned, outstanding item; a withdrawal needs its reason), counts what is still outstanding from
 -- the durable work, writes those counts and `complete` into the run's record, and appends the run;
--- complete only when nothing is outstanding and the scan was not cut short. One transaction under
--- the notice's row lock, so two decisions can't interleave and a close always has its run.
+-- complete only when nothing is outstanding, the scan was not cut short and the run searched every
+-- stored hash (#1392: p_record.imageHashes, the hashes the run searched, all of which its plan
+-- stored, covers the stored count; a missing or non-numeric count is never complete). One
+-- transaction under the notice's row lock, so two decisions can't interleave and a close always
+-- has its run.
 CREATE OR REPLACE FUNCTION public.record_takedown_removal_v1(p_reference text, p_actor uuid, p_record jsonb, p_settle jsonb, p_note text)
  RETURNS TABLE(outcome text, run_number integer, status text, decided_at timestamptz, named_outstanding integer, copies_outstanding integer)
  LANGUAGE plpgsql
@@ -248,6 +253,7 @@ DECLARE
   s jsonb;
   named_out integer;
   copies_out integer;
+  stored_hashes integer;
   scan_ok boolean;
   done boolean;
   rec jsonb;
@@ -270,11 +276,14 @@ BEGIN
   END LOOP;
   SELECT count(*) FILTER (WHERE w.kind = 'named'), count(*) FILTER (WHERE w.kind <> 'named') INTO named_out, copies_out
     FROM public.takedown_removal_work w WHERE w.request_id = n.id AND w.state = 'outstanding';
-  scan_ok := coalesce(p_record -> 'scanLimited' = 'false'::jsonb, false);
+  SELECT count(*) INTO stored_hashes FROM public.takedown_removal_hashes h WHERE h.request_id = n.id;
+  scan_ok := coalesce(p_record -> 'scanLimited' = 'false'::jsonb, false)
+    AND CASE WHEN jsonb_typeof(p_record -> 'imageHashes') = 'number' THEN (p_record ->> 'imageHashes')::numeric >= stored_hashes ELSE false END;
   done := named_out = 0 AND copies_out = 0 AND scan_ok;
   IF done AND length(btrim(coalesce(p_note, ''))) = 0 THEN RAISE EXCEPTION 'record_takedown_removal_v1: a note is required to close'; END IF;
   rec := p_record || jsonb_build_object('namedOutstanding', named_out, 'copiesOutstanding', copies_out, 'complete', done,
-    'copiesTruncated', coalesce(p_record -> 'copiesTruncated' = 'true'::jsonb, false) AND copies_out > 0, 'scanLimited', NOT scan_ok);
+    'copiesTruncated', coalesce(p_record -> 'copiesTruncated' = 'true'::jsonb, false) AND copies_out > 0, 'scanLimited', NOT scan_ok,
+    'storedHashes', stored_hashes);
   INSERT INTO public.takedown_removal_runs (request_id, run_number, actor_account_id, complete, record)
   VALUES (n.id, next_run, p_actor, done, rec);
   IF done THEN

@@ -22,16 +22,18 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const h = vi.hoisted(() => {
-  const state = { rows: [], runs: [], work: [], hashes: [], sent: [], audits: [], limited: false, sendFails: false, actor: null, subjects: {} };
+  const state = { rows: [], runs: [], work: [], hashes: [], sent: [], audits: [], limited: false, sendFails: false, actor: null, subjects: {}, maxRows: null };
   class Q {
     // The removal runs, work items and hashes (#1377/#1387 R3) are their own lists; every other table is the notices.
-    constructor(table) { this.table = table; this.filters = []; this.op = "select"; this.payload = null; this.wantSingle = false; }
-    select() { return this; }
+    // #1392: exact HEAD counts, keyset `gt`, ordering and ranges, and `state.maxRows` as PostgREST's db-max-rows.
+    constructor(table) { this.table = table; this.filters = []; this.op = "select"; this.payload = null; this.wantSingle = false; this.orders = []; this.span = null; this.head = false; this.count = false; }
+    select(_c, opts = {}) { if (this.op === "select") { this.head = Boolean(opts.head); this.count = opts.count === "exact"; } return this; }
     eq(c, v) { this.filters.push((r) => String(r[c]) === String(v)); return this; }
+    gt(c, v) { this.filters.push((r) => r[c] > v); return this; }
     in(c, vs) { this.filters.push((r) => vs.map(String).includes(String(r[c]))); return this; }
-    order() { return this; }
+    order(c, { ascending = true } = {}) { this.orders.push([c, ascending]); return this; }
     limit() { return this; }
-    range() { return this; }
+    range(from, to) { this.span = [from, to]; return this; }
     insert(row) { this.op = "insert"; this.payload = row; return this; }
     update(patch) { this.op = "update"; this.payload = patch; return this; }
     exec() {
@@ -44,9 +46,13 @@ const h = vi.hoisted(() => {
         return { data: row, error: null };
       }
       const source = { takedown_removal_runs: state.runs, takedown_removal_work: state.work, takedown_removal_hashes: state.hashes }[this.table] || state.rows;
-      const rows = source.filter((r) => this.filters.every((f) => f(r)));
+      let rows = source.filter((r) => this.filters.every((f) => f(r)));
       if (this.op === "update") { rows.forEach((r) => Object.assign(r, this.payload)); return { data: rows, error: null }; }
-      return { data: rows, error: null };
+      const count = this.count ? rows.length : null;
+      for (const [c, asc] of [...this.orders].reverse()) rows = [...rows].sort((a, b) => (a[c] === b[c] ? 0 : (a[c] > b[c] ? 1 : -1) * (asc ? 1 : -1)));
+      if (this.span) rows = rows.slice(this.span[0], this.span[1] + 1);
+      if (state.maxRows != null) rows = rows.slice(0, state.maxRows);
+      return { data: this.head ? null : rows, error: null, count };
     }
     async single() { const { data, error } = this.exec(); return { data: Array.isArray(data) ? data[0] : data, error }; }
     async maybeSingle() { const { data, error } = this.exec(); return { data: (Array.isArray(data) ? data[0] : data) || null, error }; }
@@ -75,8 +81,11 @@ const h = vi.hoisted(() => {
     }
     const out = state.work.filter((w) => w.request_id === n.id && w.state === "outstanding");
     const named = out.filter((w) => w.kind === "named").length, copies = out.length - named;
-    const complete = named === 0 && copies === 0 && a.p_record.scanLimited === false;
-    const record = { ...a.p_record, namedOutstanding: named, copiesOutstanding: copies, complete, copiesTruncated: a.p_record.copiesTruncated === true && copies > 0, scanLimited: a.p_record.scanLimited !== false };
+    // #1392: a run closes only if it searched every hash the notice stores.
+    const storedHashes = state.hashes.filter((x) => x.request_id === n.id).length;
+    const scanOk = a.p_record.scanLimited === false && typeof a.p_record.imageHashes === "number" && a.p_record.imageHashes >= storedHashes;
+    const complete = named === 0 && copies === 0 && scanOk;
+    const record = { ...a.p_record, namedOutstanding: named, copiesOutstanding: copies, complete, copiesTruncated: a.p_record.copiesTruncated === true && copies > 0, scanLimited: !scanOk, storedHashes };
     state.runs.push({ request_id: n.id, run_number: run, created_at: new Date().toISOString(), complete, record });
     if (complete) {
       Object.assign(n, { status: "removed", decided_at: new Date().toISOString(), decision_note: a.p_note, removal_record: { ...record, run } });
@@ -152,7 +161,7 @@ const notice = (over = {}) => ({
   goodFaithStatementVersion: TAKEDOWN_GOOD_FAITH_STATEMENT_VERSION, goodFaithConfirmed: true, ...over,
 });
 
-beforeEach(() => { Object.assign(h.state, { rows: [], runs: [], work: [], hashes: [], sent: [], audits: [], limited: false, sendFails: false, actor: null, subjects: {} }); });
+beforeEach(() => { Object.assign(h.state, { rows: [], runs: [], work: [], hashes: [], sent: [], audits: [], limited: false, sendFails: false, actor: null, subjects: {}, maxRows: null }); });
 
 describe("public notice", () => {
   test("files without an account: 201 receipt with a reference and the 48-hour deadline; the alert carries no requester data", async () => {
@@ -297,12 +306,13 @@ describe("portal", () => {
     // The detail shows every run and the outstanding work.
     const opened = (await portal("get", `/takedown-requests/${filed.body.reference}`)).body.request;
     expect(opened.removal_runs).toEqual([{ run: 1, at: expect.any(String), complete: false, record: expect.objectContaining({ namedOutstanding: 1 }) }]);
-    expect(opened.removal_work).toEqual({ counts: { total: 1, outstanding: 1 }, outstanding: [{ itemKey: "post:101", kind: "named", detail: { subjectType: "post", subjectId: "101" } }] });
+    expect(opened.removal_work).toEqual({ counts: { total: 1, outstanding: 1, removed: 0, gone: 0, attested: 0, withdrawn: 0 },
+      outstanding: [{ itemKey: "post:101", kind: "named", detail: { subjectType: "post", subjectId: "101" } }], after: null, nextAfter: null });
     // A second decision naming nothing new still owes post 101; once it is removed (e.g. through a report), the next run closes the notice.
     h.state.subjects["post:101"] = { subject_type: "post", subject_id: "101", visibility_state: "removed" };
     const decided = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note, subjects: [{ subjectType: "post", subjectId: "101" }] });
     expect(decided.status).toBe(200); expect(decided.body).toMatchObject({ status: "removed", run: 2 });
-    expect(decided.body.removal).toMatchObject({ version: "takedown-removal-2026-10-30.3", subjects: [{ via: "named", outcome: "already_removed" }], manual: [], copiesOutstanding: 0, namedOutstanding: 0, complete: true });
+    expect(decided.body.removal).toMatchObject({ version: "takedown-removal-2026-10-30.4", subjects: [{ via: "named", outcome: "already_removed" }], manual: [], copiesOutstanding: 0, namedOutstanding: 0, complete: true });
     expect(h.state.rows[0].removal_record).toMatchObject({ run: 2, complete: true, namedOutstanding: 0 });
     expect(h.state.runs.map((r) => [r.run_number, r.complete])).toEqual([[1, false], [2, true]]);
     const attempt = h.state.audits.filter((a) => a.actionType === "privileged_change_attempted").at(-1);
@@ -315,6 +325,53 @@ describe("portal", () => {
     expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "invalid", note: "again" })).status).toBe(409);
     expect(h.state.audits.at(-1)).toMatchObject({ actionType: "privileged_change_failed", payload: { action: "takedown_request_decided", code: "takedown_request_closed" } });
     expect(h.state.audits.filter((a) => a.actionType === "takedown_request_decided")).toHaveLength(1);
+  });
+  test("#1392 R3: the detail counts every work item exactly and lists OUTSTANDING items read directly (5,000 settled items hide nothing); `after` continues; an unknown cursor is 400; a row cap below the page ends no read early", async () => {
+    const filed = await request(publicApp()).post("/rora/main/legal/takedown-requests").send(notice());
+    const id = `id-${filed.body.reference}`;
+    const key = (i) => `manual:verse_resources:r${String(i).padStart(5, "0")}`;
+    h.state.work = Array.from({ length: 5001 }, (_, i) => ({ request_id: id, item_key: key(i), kind: "manual",
+      detail: { sourceTable: "verse_resources", sourceId: `r${String(i).padStart(5, "0")}` }, state: i === 5000 ? "outstanding" : "attested" }));
+    h.state.maxRows = 333; // PostgREST db-max-rows below the 500-item page
+    h.state.actor = ADMIN;
+    const first = (await portal("get", `/takedown-requests/${filed.body.reference}`)).body.request.removal_work;
+    expect(first).toEqual({ counts: { total: 5001, outstanding: 1, removed: 0, gone: 0, attested: 5000, withdrawn: 0 },
+      outstanding: [{ itemKey: key(5000), kind: "manual", detail: { sourceTable: "verse_resources", sourceId: "r05000" } }], after: null, nextAfter: null });
+    // 1,401 outstanding: 500, 500, then 401; each page continues from the last key; none is skipped or repeated.
+    h.state.work.forEach((w, i) => { if (i % 4 === 0 || i > 4800) w.state = "outstanding"; });
+    const expected = h.state.work.filter((w) => w.state === "outstanding").map((w) => w.item_key).sort();
+    expect(expected).toHaveLength(1401);
+    const seen = [];
+    let after = null, pages = 0;
+    do {
+      const res = await portal("get", `/takedown-requests/${filed.body.reference}${after ? `?after=${encodeURIComponent(after)}` : ""}`);
+      expect(res.status).toBe(200);
+      const work = res.body.request.removal_work;
+      expect(work.counts).toMatchObject({ total: 5001, outstanding: 1401 });
+      expect(work.after).toBe(after);
+      seen.push(...work.outstanding.map((w) => w.itemKey));
+      after = work.nextAfter; pages += 1;
+    } while (after);
+    expect([pages, seen]).toEqual([3, expected]);
+    // Settling the first page advances the first page to the next outstanding items.
+    for (const k of expected.slice(0, 500)) h.state.work.find((w) => w.item_key === k).state = "attested";
+    const advanced = (await portal("get", `/takedown-requests/${filed.body.reference}`)).body.request.removal_work;
+    expect(advanced.counts).toMatchObject({ outstanding: 901, attested: 4100 });
+    expect(advanced.outstanding.map((w) => w.itemKey)).toEqual(expected.slice(500, 1000));
+    expect((await portal("get", `/takedown-requests/${filed.body.reference}?after=${encodeURIComponent("post 1")}`)).body.code).toBe("takedown_work_cursor_invalid");
+  });
+
+  test("#1392 R3: a decision reads every stored hash through a row cap smaller than the page, so the run searched them all and the database lets it close", async () => {
+    const filed = await request(publicApp()).post("/rora/main/legal/takedown-requests").send(notice());
+    const id = `id-${filed.body.reference}`;
+    h.state.hashes = ["a", "b", "c", "d", "e"].map((c) => ({ request_id: id, sha256: c.repeat(64) }));
+    h.state.maxRows = 2;
+    h.state.actor = ADMIN;
+    h.state.subjects["post:101"] = { subject_type: "post", subject_id: "101", visibility_state: "removed" };
+    const decided = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note: "[sweep-test] removed", subjects: [{ subjectType: "post", subjectId: "101" }] });
+    expect(decided.status).toBe(200);
+    expect(decided.body.removal).toMatchObject({ knownHashes: 5, knownHashesLimited: false, imageHashes: 5, scanLimited: false, complete: true });
+    expect(h.state.runs.at(-1).record).toMatchObject({ storedHashes: 5, complete: true });
   });
 });
 

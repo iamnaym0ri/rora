@@ -14,6 +14,8 @@
 // itself; a set is an array).
 //
 // Usage: const db = createPgRestSubset(client); service.listResources(ctx, {}, db)
+// `maxRows` (optional) models PostgREST's db-max-rows: a read answers at most
+// that many rows whatever range it asked for; a HEAD count still counts all.
 
 const IDENT = /^[a-z_][a-z0-9_]*$/;
 const ident = (name) => {
@@ -53,7 +55,7 @@ const columnList = (cols) => {
 const asParam = (value) => (value !== null && typeof value === "object" && !(value instanceof Date) && !Array.isArray(value)
   ? JSON.stringify(value) : value);
 
-export function createPgRestSubset(client, { log = [] } = {}) {
+export function createPgRestSubset(client, { log = [], maxRows = null } = {}) {
   // The table's json/jsonb columns (read per write, so a column added later counts).
   const jsonColumns = async (table) => new Set((await client.query(`
     SELECT attname FROM pg_attribute WHERE attrelid = to_regclass($1) AND attnum > 0 AND NOT attisdropped
@@ -144,8 +146,9 @@ export function createPgRestSubset(client, { log = [] } = {}) {
           const named = list === "*" || parsed.plain.split(",").map((c) => c.trim()).includes(embed.fk.column);
           if (!named) { hidden.push(embed.fk.column); list = list ? `${list}, ${ident(embed.fk.column)}` : ident(embed.fk.column); }
         }
+        const capped = maxRows != null && !head ? Math.min(limit ?? maxRows, maxRows) : limit;
         sql = `SELECT ${list || "*"} FROM ${ident(table)}${whereSql}`
-          + (orders.length ? ` ORDER BY ${orders.join(", ")}` : "") + (limit != null ? ` LIMIT ${limit}` : "")
+          + (orders.length ? ` ORDER BY ${orders.join(", ")}` : "") + (capped != null ? ` LIMIT ${capped}` : "")
           + (offset ? ` OFFSET ${offset}` : "");
       } else if (op === "update") {
         const json = await jsonColumns(table);

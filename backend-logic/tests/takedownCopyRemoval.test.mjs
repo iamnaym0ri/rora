@@ -13,7 +13,7 @@ vi.mock("../shared/logger.js", () => ({ logger: { info() {}, warn() {}, error() 
 
 const { createMemoryTables } = await import("./helpers/memoryTables.mjs");
 const copies = await import("../moderationArch/privilege/takedownCopyRemoval.js");
-const { decideTakedownRequest, recordTakedownRemoval, planTakedownRemoval } = await import("../roraArch/services/takedownRequestService.js");
+const { decideTakedownRequest, recordTakedownRemoval, planTakedownRemoval, getTakedownRequest, loadRemovalHashes, readOutstandingWork } = await import("../roraArch/services/takedownRequestService.js");
 
 const H = "a".repeat(64), OTHER = "b".repeat(64);
 const B = "rora-media";
@@ -158,7 +158,7 @@ describe("the removal and its record", () => {
     expect([...d.hashes]).toEqual([H]);
     expect([...d.work.keys()]).toEqual(["post:101", "post:102", "verse_profile:501", "manual:verse_resources:r9", "manual:channel_hub_messages:77"]);
     expect(out.settle).toEqual([{ itemKey: "post:101", state: "removed" }, { itemKey: "post:102", state: "removed" }, { itemKey: "verse_profile:501", state: "removed" }]);
-    expect(out.record).toMatchObject({ version: "takedown-removal-2026-10-30.3", copiesRemoved: 2, namedOutstanding: 0, copiesOutstanding: 2, complete: false, copiesTruncated: false, scanLimited: false,
+    expect(out.record).toMatchObject({ version: "takedown-removal-2026-10-30.4", copiesRemoved: 2, namedOutstanding: 0, copiesOutstanding: 2, complete: false, copiesTruncated: false, scanLimited: false,
       manual: [{ sourceTable: "verse_resources", sourceId: "r9" }, { sourceTable: "channel_hub_messages", sourceId: "77" }] });
     expect(JSON.stringify(out.record)).not.toMatch(/aaaa|u\//);
     expect(d.record(out.settle)).toEqual({ named: 0, copies: 2 });
@@ -305,4 +305,113 @@ describe("continuation over the durable work (iMac #1377 R3, #1387 R3)", () => {
       expect(() => copies.parseWithdrawals(bad)).toThrow(expect.objectContaining({ code: "takedown_withdrawal_invalid" }));
     }
   });
+});
+
+// iMac #1392 R3: the durable work and hashes are read in full (keyset pages that
+// advance by the rows actually answered), or the run says it could not and can't
+// complete. `maxRows` models PostgREST's db-max-rows below the requested range.
+describe("durable reads (iMac #1392 R3)", () => {
+  const reference = "TD-ABCDEFGH23";
+  const noticeRow = { id: "fixture-notice", reference, status: "in_review" };
+  const hex = (i) => (i + 1).toString(16).padStart(64, "0");
+  const pad = (i) => String(i).padStart(5, "0");
+  const manualRow = (i, state) => ({ request_id: noticeRow.id, item_key: `manual:verse_resources:r${pad(i)}`, kind: "manual",
+    detail: { sourceTable: "verse_resources", sourceId: `r${pad(i)}` }, state, first_seen_at: "2026-10-30T00:00:00Z" });
+
+  test("reviewer schedule 1, corrected: 5,000 settled items before one outstanding hand-only item: exact counts and the item listed (with its tick), under a 333-row cap", async () => {
+    h.store = createMemoryTables({ takedown_requests: [noticeRow], takedown_removal_runs: [],
+      takedown_removal_work: Array.from({ length: 5001 }, (_, i) => manualRow(i, i === 5000 ? "outstanding" : "attested")) }, { maxRows: 333 });
+    const actual = await getTakedownRequest(reference, { db: h.store.client });
+    expect(actual.removal_work).toEqual({ counts: { total: 5001, outstanding: 1, removed: 0, gone: 0, attested: 5000, withdrawn: 0 },
+      outstanding: [{ itemKey: "manual:verse_resources:r05000", kind: "manual", detail: { sourceTable: "verse_resources", sourceId: "r05000" } }], after: null, nextAfter: null });
+  });
+
+  test("outstanding pages: exactly 500 has no next page; 501 continues to the last; settling the first page advances it; under a 7-row cap", async () => {
+    h.store = createMemoryTables({ takedown_removal_work: Array.from({ length: 501 }, (_, i) => manualRow(i, "outstanding")) }, { maxRows: 7 });
+    const db = h.store.client;
+    const first = await readOutstandingWork(noticeRow.id, { db });
+    expect([first.items.length, first.items[0].item_key, first.nextAfter]).toEqual([500, "manual:verse_resources:r00000", "manual:verse_resources:r00499"]);
+    const second = await readOutstandingWork(noticeRow.id, { db, after: first.nextAfter });
+    expect([second.items.map((w) => w.item_key), second.nextAfter]).toEqual([["manual:verse_resources:r00500"], null]);
+    h.store.tables.takedown_removal_work.pop();
+    expect((await readOutstandingWork(noticeRow.id, { db })).nextAfter).toBeNull();
+    for (const w of h.store.tables.takedown_removal_work.slice(0, 498)) w.state = "attested";
+    expect((await readOutstandingWork(noticeRow.id, { db })).items.map((w) => w.item_key)).toEqual(["manual:verse_resources:r00498", "manual:verse_resources:r00499"]);
+  });
+
+  test("reviewer schedule 2, corrected: 10,001 stored hashes, the named profile cleared and post 20 matching ONLY the last one: every hash is read through a 333-row cap, post 20 is found and removed, and only then is the run complete", async () => {
+    const hashes = Array.from({ length: 10001 }, (_, i) => hex(i));
+    const objectId = "00000000-0000-4000-8000-000000000001";
+    h.store = createMemoryTables({ takedown_requests: [noticeRow],
+      takedown_removal_hashes: [...hashes].reverse().map((sha256) => ({ request_id: noticeRow.id, sha256 })),
+      media_upload_stages: [{ id: "s20", object_id: objectId, bucket: B, object_key: "fixture/last.jpg", sha256: hashes.at(-1) }],
+      owned_media_objects: [{ id: objectId, bucket: B, object_key: "fixture/last.jpg", deleted_at: null }],
+      media_storage_references: [{ bucket: B, object_key: "fixture/last.jpg", source_table: "rora_posts", source_id: "20", active: true }],
+      moderation_subject_state: [], channel_hub_message_attachments: [] }, { maxRows: 333 });
+    const known = await loadRemovalHashes(reference, { db: h.store.client });
+    expect([known.complete, known.hashes.length]).toEqual([true, 10001]);
+    expect(known.hashes).toEqual([...hashes].sort());
+    const d = durable();
+    const out = await copies.removeTakedownContent({ reference, named: [{ subjectType: "user_profile", subjectId: "10" }], knownHashes: known.hashes, knownHashesComplete: known.complete,
+      findCopies: (n, k) => copies.findIdenticalCopies(n, { db: h.store.client, objectsOf: async () => ({ items: [] }), knownHashes: k }), plan: d.plan, removeSubject: removeVia() });
+    expect(out.record.subjects).toEqual([{ subjectType: "user_profile", subjectId: "10", via: "named", outcome: "removed" }, { subjectType: "post", subjectId: "20", via: "copy", outcome: "removed" }]);
+    expect(out.record).toMatchObject({ imageHashes: 10001, knownHashes: 10001, knownHashesLimited: false, scanLimited: false, complete: true });
+    expect(d.record(out.settle)).toEqual({ named: 0, copies: 0 });
+  });
+
+  test("the enforced hash limit is explicit: past `max` the read is incomplete, and the run records knownHashesLimited and scanLimited and can't complete; exactly `max` is complete", async () => {
+    h.store = createMemoryTables({ takedown_requests: [noticeRow], takedown_removal_hashes: Array.from({ length: 51 }, (_, i) => ({ request_id: noticeRow.id, sha256: hex(i) })) }, { maxRows: 7 });
+    const over = await loadRemovalHashes(reference, { db: h.store.client, max: 50 });
+    expect([over.complete, over.hashes.length]).toEqual([false, 50]);
+    h.store.tables.takedown_removal_hashes.pop();
+    const exact = await loadRemovalHashes(reference, { db: h.store.client, max: 50 });
+    expect([exact.complete, exact.hashes.length]).toEqual([true, 50]);
+    seed();
+    const d = durable();
+    const out = await copies.removeTakedownContent({ reference, named: [{ subjectType: "post", subjectId: "101" }], knownHashes: over.hashes, knownHashesComplete: over.complete,
+      attested: [{ sourceTable: "verse_resources", sourceId: "r9" }, { sourceTable: "channel_hub_messages", sourceId: "77" }],
+      findCopies: (n, k) => copies.findIdenticalCopies(n, { objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }), knownHashes: k }), plan: d.plan, removeSubject: removeVia() });
+    expect(d.record(out.settle)).toEqual({ named: 0, copies: 0 });
+    expect(out.record).toMatchObject({ knownHashes: 50, knownHashesLimited: true, scanLimited: true, complete: false });
+  });
+
+  test("every lookup advances by the rows actually answered: under a 7-row cap the finder answers exactly what it answers without one", async () => {
+    const plain = await copies.findIdenticalCopies([{ subjectType: "post", subjectId: "101" }], { objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }) });
+    const tables = h.store.tables;
+    h.store = createMemoryTables(tables, { maxRows: 7 });
+    const capped = await copies.findIdenticalCopies([{ subjectType: "post", subjectId: "101" }], { objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }) });
+    expect(capped).toEqual(plain);
+    h.store.tables.media_storage_references = Array.from({ length: 650 }, (_, i) => ({ bucket: B, object_key: "u/2.jpg", source_table: "rora_posts", source_id: String(5000 + i), active: true }));
+    h.store.tables.channel_hub_message_attachments = [];
+    const many = await copies.findIdenticalCopies([{ subjectType: "post", subjectId: "101" }], { objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }) });
+    expect([many.copies.length, many.scanLimited]).toEqual([650, false]);
+  });
+
+  test("a reference deleted between two pages of one read (sync_media_reference_v1 deletes and re-inserts) can't hide another: the read is repeated, the two disagree, and the scan says so; an undisturbed multi-page read agrees", async () => {
+    h.store.tables.channel_hub_message_attachments = [];
+    h.store.tables.media_storage_references = Array.from({ length: 650 }, (_, i) => ({ bucket: B, object_key: "u/2.jpg", source_table: "rora_posts", source_id: String(5000 + i), active: true }));
+    let reads = 0;
+    const db = { from: (t) => {
+      if (t === "media_storage_references" && ++reads === 2) h.store.tables.media_storage_references.splice(0, 1); // post 5000 leaves before page 2
+      return h.store.client.from(t);
+    } };
+    const moved = await copies.findIdenticalCopies([{ subjectType: "post", subjectId: "101" }], { db, objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }) });
+    expect(moved.scanLimited).toBe(true);
+    expect(moved.copies.map((c) => c.subjectId)).toContain("5500"); // the row an offset page 2 skipped is in the repeated read
+    expect(moved.copies).toHaveLength(649);
+    reads = 99;
+    const still = await copies.findIdenticalCopies([{ subjectType: "post", subjectId: "101" }], { db, objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }) });
+    expect([still.scanLimited, still.copies.length]).toEqual([false, 649]);
+  });
+
+  test("the scan limit is truthful at its boundary: exactly MAX_SCAN_ROWS references is complete; one more says scanLimited", async () => {
+    const refs = (n) => Array.from({ length: n }, (_, i) => ({ bucket: B, object_key: "u/2.jpg", source_table: "rora_posts", source_id: String(100000 + i), active: true }));
+    h.store.tables.channel_hub_message_attachments = [];
+    h.store.tables.media_storage_references = refs(copies.MAX_SCAN_ROWS);
+    const exact = await copies.findIdenticalCopies([{ subjectType: "post", subjectId: "101" }], { objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }) });
+    expect([exact.copies.length, exact.scanLimited]).toEqual([copies.MAX_SCAN_ROWS, false]);
+    h.store.tables.media_storage_references = refs(copies.MAX_SCAN_ROWS + 1);
+    const over = await copies.findIdenticalCopies([{ subjectType: "post", subjectId: "101" }], { objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }) });
+    expect(over.scanLimited).toBe(true);
+  }, 60_000);
 });

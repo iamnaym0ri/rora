@@ -84,9 +84,10 @@ export default function TakedownRequestsScreen() {
     return () => { clearInterval(tick); clearInterval(refresh); };
   }, [load]);
 
-  async function open(reference) {
+  // `after` continues the outstanding list (500 a page, read directly by the server; #1392).
+  async function open(reference, after = null) {
     setError(""); setNotice("");
-    try { setSelected((await api.get(`/takedown-requests/${reference}`)).request); }
+    try { setSelected((await api.get(`/takedown-requests/${reference}`, after ? { query: { after } } : {})).request); }
     catch (loadError) { setError(loadError?.message || "Unable to open the request."); }
   }
 
@@ -168,8 +169,14 @@ export default function TakedownRequestsScreen() {
                 <p className="muted">Removal runs so far: {selected.removal_runs.map((r) => `${r.run} (${r.complete ? "complete" : `${(r.record?.namedOutstanding ?? 0) + (r.record?.copiesOutstanding ?? 0)} outstanding`}, ${formatDateTime(r.at)})`).join("; ")}.</p>
               ) : null}
               {outstanding.length ? (<>
-                <p><strong>Still outstanding ({selected.removal_work.counts.outstanding}):</strong> deciding "Removed" again works through these.</p>
+                <p><strong>Still outstanding ({selected.removal_work.counts.outstanding} of {selected.removal_work.counts.total} items):</strong> deciding "Removed" again works through these.{selected.removal_work.after || selected.removal_work.nextAfter ? ` This page lists ${outstanding.length} of them.` : ""}</p>
                 <ul>{outstanding.slice(0, 50).map((w) => <li key={w.itemKey} className="mono">{w.itemKey} ({w.kind})</li>)}</ul>
+                {selected.removal_work.after || selected.removal_work.nextAfter ? (
+                  <div className="inline-actions">
+                    {selected.removal_work.after ? <button type="button" className="button button--ghost" onClick={() => open(selected.reference)}>First outstanding items</button> : null}
+                    {selected.removal_work.nextAfter ? <button type="button" className="button button--ghost" onClick={() => open(selected.reference, selected.removal_work.nextAfter)}>Next outstanding items</button> : null}
+                  </div>
+                ) : null}
               </>) : null}
               {decision === "removed" ? (<>
                 <label className="field"><span>Rora items to remove, one per line: type and id (types: {ITEM_TYPES.join(", ")})</span>

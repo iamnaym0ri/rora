@@ -2708,3 +2708,86 @@ The dist is rebuilt under `check_go admin-portal-build` (`index-DN5D5aj_.js`).
 - **`upsertSettingsRow`** stays only in the signup bootstrap, before any link can exist.
 - **The takedown work list** is answered up to 500 items, and the scan stops at 20,000 rows per lookup (`scanLimited` keeps the notice open).
 - **Not live:** everything is source, fixtures and disposable databases.
+
+## 49. iMac #1392 (server-address-review, last r2 cycle): the takedown reads take in every durable obligation, or say they didn't
+
+**Input:** the iMac's changes-required #1392 on `69f930c6` (review `server-review-69f930c6.md` at `04c83c9f`). R1, R2 and R4 were accepted and carry unchanged. R3 (PS-SAFE-API-012) was accepted except for two capped reads. This section fixes that group as a class, on top of `69f930c6`. Criterion: TAKE IT DOWN acceptance as pinned on 28 Oct 2026 (durable continuation, truthful completion); ASVS 5.0.0 L2 (recovery and error handling).
+
+### 49.1 The defect class
+
+Both new reads asked for a fixed prefix of a durable table and treated it as the whole:
+
+1. **The detail** read the first 5,000 work rows of every state, then filtered for outstanding items and counted from that prefix. With 5,000 settled rows first, an outstanding hand-only item vanished: counts said 0 outstanding, and the portal offered no tick or withdrawal for it.
+2. **The hash load** read hashes 0–9,999 without ordering or a truncation signal. With 10,001 stored hashes, a copy matching only the omitted one was never found, and the run recorded `scanLimited=false, complete=true`. The database accepted that record and closed the notice.
+
+The same class also sat in the copy finder's `paged()`: it ended a read when a page came back shorter than requested. A PostgREST row cap (`db-max-rows`) below the page size would therefore end it silently. Its chunked reads (stages by key, the registry by id, subject state) had no paging at all.
+
+### 49.2 The fix
+
+**Detail (`takedownRequestService.js`):**
+- **Counts:** five exact HEAD counts, one per work state; `total` is their sum. They are never a prefix of the rows.
+- **Outstanding items:** read directly (`state = 'outstanding'`, filtered before paging) in `item_key` order, with a keyset cursor (`item_key > after`) on the table's unique key.
+  - Each request advances by the rows it actually returned, and only an empty page ends a read.
+  - A full page of 500 is followed by a one-row probe, so `nextAfter` is set only when something truly follows.
+- **Response:** the detail answers `removal_work: { counts, outstanding, after, nextAfter }`.
+  - `GET /priv/takedown-requests/:ref?after=<itemKey>` continues the list; an unknown cursor shape is 400 `takedown_work_cursor_invalid`.
+  - Settling items moves the next outstanding ones onto the first page.
+- **Removal runs:** keyset-paged on `run_number` the same way.
+
+**Hashes (`loadRemovalHashes`):**
+- Every stored hash is read in `sha256` order with a keyset cursor, under any row cap, and the function answers `{ hashes, complete }`.
+- **Enforced limit:** `MAX_REMOVAL_HASHES` is 50,000.
+  - Past it, `complete=false`. The run then records `knownHashesLimited: true` and `scanLimited: true` and cannot close.
+  - The bound is explicit; the list is never a silent prefix.
+
+**Finder (`takedownCopyRemoval.js`):** every multi-row read now follows the same rule (advance by the rows returned; stop only at an empty page).
+- **Single-key reads are keyset-paged (`keyed`):** stages, registry and Hub attachments on `id`; subject state on `subject_id` within its type (the unique index). A row leaving the set between pages can't shift another past a boundary.
+- **References are offset-paged in primary-key order (`stable`):** their key is `bucket, object_key, source_table, source_id`, and `sync_media_reference_v1` deletes and re-inserts their rows.
+  - A read that spans more than one page is read again, and the two key sets must agree.
+  - If they don't, a row moved meanwhile: the read answers the second pass's rows and `scanLimited`, so the notice can't close on that run.
+  - A single-page read is one SELECT, so it is consistent by itself.
+- **Scan limit:** at `MAX_SCAN_ROWS` a one-row probe decides `scanLimited`, so exactly 20,000 rows counts as complete.
+- **Hash chunks:** hashes reach the `in()` lookups in chunks of 100, so any number of stored hashes is searched within bounded queries.
+- **Record:** version `takedown-removal-2026-10-30.4`, adding `knownHashesLimited`.
+
+**Database backstop (migration 06, `record_takedown_removal_v1`):**
+- **The rule:** a run is complete only if its `imageHashes` (the hashes it searched) is a number at least the notice's stored-hash count. That count is taken under the notice's row lock.
+- **Why a count check proves set equality:** the plan stores every hash the run searched, so the run's set is a subset of the stored set. Equal counts therefore mean equal sets.
+- **What it catches:** a partial hash list (truncated, failed, or from a concurrent run's plan) can never close a notice, whatever it claims. A missing or non-numeric count is never complete (a `CASE`, never NULL).
+- **Record:** the run record carries `storedHashes`.
+- **Unchanged:** the rollback, grants, the plan function and the tables.
+
+**Portal (`TakedownRequestsScreen.jsx`):** shows "N of M items" outstanding. When a list spans pages, it offers "Next outstanding items" and "First outstanding items", so every outstanding item's tick and withdrawal can be reached. Hand-removal ticks come from the page shown.
+
+**No phone or client contract changes:** these are portal and admin routes only. **MAIN UI TOUCHED: none.**
+
+### 49.3 Proof
+
+| Check | Result |
+|---|---|
+| D `takedownRequests.pgproof` (postgres:17) | **14/14** (`evidence/r2-1392/takedownRequests-pgproof.json`). New:<br>- **The iMac's SQL closure record** (10,000 of 10,001 searched, `complete: true` claimed): stays `open`/`in_review`; the run record shows `scanLimited: true, storedHashes: 10001, complete: false`. A missing, string or null `imageHashes` stays open. `imageHashes: 10001` closes, with `storedHashes: 10001`.<br>- **The REAL `getTakedownRequest` and `loadRemovalHashes`** through the PostgREST subset as `service_role` with a **333-row cap**:<br>  - 5,000 attested items before 1 outstanding: exact counts `{total 5001, outstanding 1, attested 5000}`, the item listed, `after` continues;<br>  - all 10,001 hashes read in order;<br>  - `max: 10000` answers `complete: false`.<br>- **The earlier closure check** now passes `imageHashes: 2` (the stored count) to close. |
+| I `takedownCopyRemoval` | **22/22** (+7):<br>- **Reviewer schedule 1, corrected** (333-row cap): exact counts, and the item listed.<br>- **Pages** (7-row cap): exactly 500 has no next page; 501 continues to the last; settling the first page advances it.<br>- **Reviewer schedule 2, corrected** (333-row cap): all 10,001 hashes read; post 20 found and removed; `complete` only after.<br>- **Enforced hash limit** at `max` and `max+1`.<br>- **The finder under a 7-row cap** answers exactly what it answers uncapped (and 650 copies).<br>- **`MAX_SCAN_ROWS` boundary:** exactly 20,000 is complete; 20,001 is limited.<br>- **A reference deleted between two pages of one read** (post 5000 leaves before page 2, so an offset page 2 skips post 5500): the repeated read disagrees, the scan answers `scanLimited`, and post 5500 is in the answer. An undisturbed 649-row multi-page read agrees (`scanLimited: false`). Against plain offset paging this check fails (5500 missing). |
+| I `takedownRequests` (route) | **17/17** (+2):<br>- **The detail under a 333-row cap:** 5,001 items; 1,401 outstanding over 3 pages, none skipped or repeated; settling page 1 advances it; a bad cursor is 400.<br>- **A decision with 5 stored hashes under a 2-row cap** reads all 5 and closes (`storedHashes: 5`). |
+| Whole vitest (after the last code and test edit) | **240 files, 3559/3559** (`evidence/r2-1392/whole-vitest-summary.txt`) |
+| node:test `test:push` (uses `memoryTables`) | **176/176** |
+| **iMac #1392 fixtures, run unchanged** on this tree (`evidence/r2-1392/imac-1392-fixtures.txt`) | - **Both `reviewerDurableReads` REPRO assertions now FAIL**, meaning the defects no longer reproduce: the detail answers `total 5001` with the item, and the hash load answers `{hashes, complete}` with all hashes.<br>- **`reviewerCopyRegression`:** 3/3 pass.<br>- **`reviewerTakedownReadBoundary.pgproof`:** its REPRO now FAILS, because the capped record no longer closes the notice. Its copy of the older closure check also fails by design: that check closes with a record that has no `imageHashes`, which is exactly the tightening. The other 11 pass. |
+| Portal screen | esbuild parse/transform of `TakedownRequestsScreen.jsx` (no artifact written). The dist rebuild remains a grant step. |
+| Legal | `checkLegalRelease` on the server tree: the 4 inherited issues plus `rora-frontend/` mismatches (android's bytes). Combined with android `be9a22ce` (its cumulative 8-file request, already folded): 349/349, `activationAllowed=false` (§49.4). |
+
+### 49.4 Release 2 entry (replaces §48.6's 06 hash)
+
+- **Migration 06:** `daa0e427622be4a5…` (was `1eec4305…`); rollback unchanged `3adaea7980839804…`.
+  - The prerequisite reads and the D-066 reads are as in §48.6.
+  - **SENSITIVE** (legal semantics). The change is one stricter closure condition in `record_takedown_removal_v1`.
+- **Migration 13:** unchanged, `1c87f91847eab4d4…`.
+- **Legal bindings refreshed:** `privilegeRouter.js` (`460ed471…`). Android `be9a22ce`'s request lists the same 8 files with the same required hashes, already in `release.json`, so there is nothing new to fold.
+- **Portal dist:** a grant step (the portal source changed again).
+
+### 49.5 Limits
+
+- **The reference two-pass check is a detection, not a snapshot.**
+  - Keyset paging over the four-column key would need PostgREST `or()` filters carrying arbitrary object-key text, so the references keep offsets plus the agreement check.
+  - The check misses a skip only if the second pass loses exactly the same row by a matching change at the same moment, while the first pass's departed row returns.
+  - Any disagreement keeps the notice open.
+- **The display order changed:** outstanding items are now listed in item-key order, not first-seen order.
+- **Not live:** everything is source, fixtures and disposable databases. Production's actual `db-max-rows` was not read; the fix doesn't depend on it.

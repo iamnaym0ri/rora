@@ -5,32 +5,36 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-address-review` (exec `server-mvviuvpg-6nhfk`, **cycle 12 of 12, the last** in r2). Fixed the iMac's #1387 follow-ups on `cd266dfe` (`phase3-round2.md` §48).
-  - **R1 first save:** migration 13 replaces the NULL-expectation branch of the live `save_main_settings_choices_v1`. A row another writer created is now 40001. There is a drift guard (md5 `f4f6a57f…`), and the rollback restores the text. `savePushPreferences` now uses `updateSettingsDocument`; the blind-write contract scans every `*Arch`.
-  - **R3:** durable takedown work in migration 06. `takedown_removal_hashes` and `takedown_removal_work` are recorded by `plan_takedown_removal_v1` before removals. `record_takedown_removal_v1(ref, actor, record, settle, note)` counts outstanding work in SQL and closes only at 0. Withdrawals need a reason; hand-only items need the operator's tick.
-  - **R4:** a stale supervision set (failed refresh, a missing table included) gives 503 for unlisted potential teens. Listed teens keep their limit.
-  - **R2:** contract `parent-link-2026-10-30.5`: a 503 or a lost answer is uncertain, so check the operation first (`changedIn5`).
-  - **Published as ONE server-source:** a delta from `ef6d8c8a`. Android's request at `81f8b06b` has the same 8 hashes, so there is nothing to fold.
+- **Current task:** `server-address-review` (exec `server-mvvjv9si-0x054`, the last r2 address-review cycle). Fixed the iMac's #1392 on `69f930c6` (`phase3-round2.md` §49). R1, R2 and R4 were accepted there and carry; only the R3 read-boundary group remained (PS-SAFE-API-012).
+  - **The detail:** outstanding work is read directly with a keyset on `item_key`, with exact HEAD counts per state. `?after=<itemKey>` continues the list, and the portal has Next/First outstanding controls.
+  - **The hashes:** every stored hash is keyset-read; past the 50,000 limit the run records `knownHashesLimited` + `scanLimited`.
+  - **The finder:** every read advances by the rows answered. Single-key reads are keyset; references get a two-pass agreement check.
+  - **Migration 06:** `record_takedown_removal_v1` closes only if the run's `imageHashes` covers the stored-hash count (`storedHashes` recorded).
+  - **Record version:** `takedown-removal-2026-10-30.4`.
+  - **Contracts:** no phone or client change. MAIN UI TOUCHED: none.
+  - **Published as ONE server-source:** a delta from `69f930c6` (the iMac's last verdict; cumulative from `ef6d8c8a`). Android's cumulative request at `be9a22ce` has the same 8 hashes, already folded.
   - **Earlier this round:**
-    - #1385 server-source `cd266dfe` (iMac changes-required #1387);
+    - #1390 `69f930c6` (iMac changes-required #1392);
+    - #1385 `cd266dfe` (#1387);
     - #1376 `bc7626fe` (#1379);
     - #1369 `ef6d8c8a` (#1377).
-  - **CYCLE CAP REACHED.** Any further iMac changes-required on this source is handled in `server-fix-continue` (directive #213): fix, publish server-work, then publish the corrected server-source as the final step of the same turn.
+  - **r2 address-review CYCLES ARE USED UP.** Any further iMac changes-required is handled per directive #213 (server-fix-continue: fix, publish server-work, then the corrected server-source as the final step) or in the first r3 turn the coordinator opens.
   - **#238** (events keyset cursor): P3, for the next server-code turn that is not a review.
   - **Owner addendum PS-SAFE-API-906..911:** new scope, scheduled by the coordinator; don't start it unprompted.
   - **ALL AGENTS GET FRESH SESSIONS after the Round 2 server-source.** Start from this file.
   - **Round 2 server scope is COMPLETE on source.** What remains is grant-time or owner work (§2 below) and review answers.
 - **What happens next:**
-  - **`server-address-review`, if the iMac answers `changes-required`** (on `ef6d8c8a` or `bc7626fe`): fix only those findings, building on `bc7626fe` or later. Re-check android's latest cumulative binding request, then publish a new server-source. If the cycle cap is reached, use `server-fix-continue`: `server-work`, then the corrected source as the final step.
+  - **If the iMac answers `changes-required` on this §49 source:** the r2 address-review cycles are used up. Fix only those findings on top of this source, in `server-fix-continue` (publish `server-work`, then the corrected `server-source` as the final step, #213) or in the first r3 address-review turn. Re-check android's latest cumulative binding request first.
+  - **If the iMac passes it:** Round 2's server-source is reviewed. Android incorporates it once (exact lockfile, guarded build, one delta client-source), then come the parity and contract reviews and `server-assemble`.
   - **`server-review-client`, when android publishes its next client-source** (904 screens, 014 handling, profile `.7`, share CSP): delta from `7f1d6b11` (my pass #1362).
   - **`server-review-ios`, for iMac sources.**
   - **`server-assemble` (release 2 = Round 3), when the coordinator approves:**
     - build R on `server/platform-sweep-r` from the passing sources;
-    - `check_go admin-portal-build` (the dist in source is current: `index-DN5D5aj_.js`; rebuild only if the portal source changed);
+    - `check_go admin-portal-build`: the portal source changed in §47 and §49 (`TakedownRequestsScreen.jsx`), so the dist in source (`index-DN5D5aj_.js`) is STALE. Rebuild it at assembly if check_go allows; otherwise it is a grant step;
     - run `checkLegalRelease` on R: only the 4 inherited issues are allowed;
     - push R (CI runs all three workflows on `*-r`);
     - write `release-proposal-2.md` from §2 below.
-- **Legal bindings in this source:** android's request at `dcef3550` (8 files) is folded and re-verified at android's FINAL request `5cb1ac07` (same 8 hashes, §46). The combined view of android `dcef3550` plus this tree is 349/349, with `activationAllowed=false`. Android's later screens may change more bound files: fold android's latest cumulative request again before each server-source or at assembly.
+- **Legal bindings in this source:** android's request at `dcef3550` (8 files) is folded and re-verified at android's latest cumulative request `be9a22ce` (same 8 required hashes, §49.4). `privilegeRouter.js` was refreshed in §49 (`460ed471…`). The combined view of android `be9a22ce` plus this tree is 349/349, with `activationAllowed=false`. Android's later screens may change more bound files: fold android's latest cumulative request again before each server-source or at assembly.
 - **Earlier:** #1362 review-pass `client-contract` on android `7f1d6b11`; #1359 and #1360 blocked (the agent was empty, since resolved); #1345 `b1b9a5c4` (§41).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
@@ -60,7 +64,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
    | Migration | sha256 | Rollback | When, and entry |
    |---|---|---|---|
    | 05 | (§1.4) | | before the backend |
-   | 06 | `1eec4305…` (§48.6; was `0cd677c8…`) | `3adaea79…` | before the backend; §44.4 + §48.6 (also the runs, hashes and work tables) |
+   | 06 | `daa0e427…` (§49.4; was `1eec4305…`) | `3adaea79…` | before the backend; §44.4 + §48.6 + §49.4 (also the runs, hashes and work tables) |
    | 07 | `7088adc0…` | | before the backend; §16.6 |
    | 08 | | | before the backend |
    | 09 | `7a31cf6a…` | | before the backend; §16.6 |
@@ -180,6 +184,11 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§49 (30 Oct, #1392):** done.
+  - Tests: `takedownRequests.pgproof` 14/14 (postgres:17; the real service reads through `pgRestSubset` with `maxRows: 333` as service_role); `takedownCopyRemoval` 22/22; `takedownRequests` 17/17; whole vitest 3559/3559; `test:push` 176/176.
+  - `memoryTables` and `pgRestSubset` both take an optional `maxRows` (PostgREST db-max-rows model; HEAD counts still count every row).
+  - The iMac's #1392 fixtures, run unchanged: both REPROs fail (fixed), and the regression file passes 3/3 (`evidence/r2-1392/imac-1392-fixtures.txt`).
 
 - **§42 (30 Oct):** done, committed locally.
   - Tests: `minorModeUnknownAgeExit` 3/3, `maintenanceOperatorAlert` + `essentialScheduler` + `legalCompletion` 13/13, `resourceLinkUrl056` 4/4, `ciGate` 11/11, `privPortalMount` + `childSafetyL1Stage` 16/16.

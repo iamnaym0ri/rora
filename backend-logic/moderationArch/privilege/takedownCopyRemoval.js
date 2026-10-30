@@ -36,13 +36,22 @@ import { supabase } from "../../shared/db.js";
 import { resolveReportSubjectOwner } from "../moderation/reportContext.js";
 import { subjectReviewObjects } from "./subjectMediaReviewService.js";
 
-export const TAKEDOWN_REMOVAL_VERSION = "takedown-removal-2026-10-30.3";
+export const TAKEDOWN_REMOVAL_VERSION = "takedown-removal-2026-10-30.4";
 // Non-consensual intimate imagery is unlawful to publish (TAKE IT DOWN Act).
 export const TAKEDOWN_REASON_CODES = Object.freeze(["illegal_content"]);
 export const MAX_NAMED_SUBJECTS = 20;
 export const MAX_COPIES = 200;
-// Paged reads (PostgREST answers at most 1,000 rows a request); the scan stops
-// at MAX_SCAN_ROWS per lookup and then says so (scanLimited), never silently.
+// Paged reads (#1392 R3): every multi-row read advances by the rows each answer
+// actually carried and stops only at an empty page, so a server row cap
+// (PostgREST max-rows) smaller than the page never ends a read early. Reads with
+// a unique single-column key are keyset-paged on it (`keyed`), so a row that
+// leaves the set between pages can't shift another past a boundary. References
+// (a four-column key, rows deleted and re-inserted by sync_media_reference_v1)
+// are offset-paged in primary-key order (`stable`): a read that spans more than
+// one page is read again and the two must agree, or the scan says so. The scan
+// stops at MAX_SCAN_ROWS per lookup and then says so (scanLimited), never
+// silently. Hashes go to the lookups in chunks of CHUNK, so any number of
+// stored hashes is searched.
 const PAGE = 500;
 export const MAX_SCAN_ROWS = 20_000;
 const CHUNK = 100;
@@ -93,15 +102,39 @@ async function rows(query) {
   if (error) throw fail(503, "takedown_copy_lookup_unavailable", "The copy lookup is unavailable");
   return Array.isArray(data) ? data : data ? [data] : [];
 }
-/** Every row of an ordered query, page by page, up to MAX_SCAN_ROWS ({ rows, limited }). */
+/** Every row of a filtered query, keyset-paged on its unique column `key`, up to MAX_SCAN_ROWS ({ rows, limited }). */
+async function keyed(build, key) {
+  const out = [];
+  let last = null;
+  const page = (size) => { const q = build(); return (last == null ? q : q.gt(key, last)).order(key, { ascending: true }).range(0, size - 1); };
+  for (;;) {
+    if (out.length >= MAX_SCAN_ROWS) return { rows: out, limited: (await rows(page(1))).length > 0 };
+    const got = await rows(page(PAGE));
+    if (!got.length) return { rows: out, limited: false };
+    out.push(...got);
+    last = got[got.length - 1][key];
+  }
+}
+/** Every row of a totally ordered query, offset-paged, up to MAX_SCAN_ROWS ({ rows, limited, pages }). */
 async function paged(build) {
   const out = [];
-  for (let from = 0; from < MAX_SCAN_ROWS; from += PAGE) {
+  for (let from = 0, pages = 0; ;) {
+    if (out.length >= MAX_SCAN_ROWS) return { rows: out, limited: (await rows(build().range(from, from))).length > 0, pages };
     const page = await rows(build().range(from, from + PAGE - 1));
+    if (!page.length) return { rows: out, limited: false, pages };
     out.push(...page);
-    if (page.length < PAGE) return { rows: out, limited: false };
+    pages += 1;
+    from += page.length;
   }
-  return { rows: out, limited: true };
+}
+/** An offset-paged read that spans pages is read twice; if the two differ, a row moved meanwhile: limited. */
+async function stable(build, keyOf) {
+  const first = await paged(build);
+  if (first.pages <= 1) return first;
+  const second = await paged(build);
+  const a = new Set(first.rows.map(keyOf));
+  const same = a.size === new Set(second.rows.map(keyOf)).size && second.rows.every((r) => a.has(keyOf(r)));
+  return { rows: second.rows, limited: first.limited || second.limited || !same };
 }
 const chunks = (list, size = CHUNK) => { const out = []; for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size)); return out; };
 const manualKey = (m) => `${m.sourceTable}:${m.sourceId}`;
@@ -157,7 +190,9 @@ export async function findIdenticalCopies(named, { db = supabase, objectsOf = su
 
   const stages = [];
   for (const keys of chunks([...new Set(objects.map((o) => o.objectKey))])) {
-    stages.push(...await rows(db.from("media_upload_stages").select("bucket, object_key, sha256").in("object_key", keys)));
+    const page = await keyed(() => db.from("media_upload_stages").select("id, bucket, object_key, sha256").in("object_key", keys), "id");
+    result.scanLimited ||= page.limited;
+    stages.push(...page.rows);
   }
   for (const o of objects) {
     const stage = stages.find((x) => x.bucket === o.bucket && x.object_key === o.objectKey && HEX.test(String(x.sha256 || "")));
@@ -169,17 +204,28 @@ export async function findIdenticalCopies(named, { db = supabase, objectsOf = su
   const hashList = [...hashes];
   result.hashValues = hashList;
 
-  // Every staged upload with that hash, then the live ones in the registry.
-  const matched = await paged(() => db.from("media_upload_stages").select("object_id, bucket, object_key").in("sha256", hashList).order("object_key", { ascending: true }));
-  result.scanLimited ||= matched.limited;
-  const objectIds = [...new Set(matched.rows.filter((m) => m.object_id).map((m) => String(m.object_id)))];
+  // Every staged upload with that hash (the hashes in chunks), then the live ones in the registry.
+  const matched = [];
+  for (const part of chunks(hashList)) {
+    const page = await keyed(() => db.from("media_upload_stages").select("id, object_id, bucket, object_key").in("sha256", part), "id");
+    result.scanLimited ||= page.limited;
+    matched.push(...page.rows);
+  }
+  const objectIds = [...new Set(matched.filter((m) => m.object_id).map((m) => String(m.object_id)))];
   const registry = [];
-  for (const ids of chunks(objectIds)) registry.push(...await rows(db.from("owned_media_objects").select("id, bucket, object_key, deleted_at").in("id", ids)));
+  for (const ids of chunks(objectIds)) {
+    const page = await keyed(() => db.from("owned_media_objects").select("id, bucket, object_key, deleted_at").in("id", ids), "id");
+    result.scanLimited ||= page.limited;
+    registry.push(...page.rows);
+  }
   const live = registry.filter((o) => o.deleted_at == null).map((o) => ({ bucket: o.bucket, objectKey: o.object_key }));
   const refs = [];
   for (const keys of chunks([...new Set(live.map((k) => k.objectKey))])) {
-    const page = await paged(() => db.from("media_storage_references").select("bucket, object_key, source_table, source_id, active")
-      .in("object_key", keys).eq("active", true).order("source_table", { ascending: true }).order("source_id", { ascending: true }));
+    // The primary key is the total order (bucket, object_key, source_table, source_id).
+    const page = await stable(() => db.from("media_storage_references").select("bucket, object_key, source_table, source_id, active")
+      .in("object_key", keys).eq("active", true).order("bucket", { ascending: true }).order("object_key", { ascending: true })
+      .order("source_table", { ascending: true }).order("source_id", { ascending: true }),
+    (r) => JSON.stringify([r.bucket, r.object_key, r.source_table, String(r.source_id)]));
     result.scanLimited ||= page.limited;
     refs.push(...page.rows);
   }
@@ -208,7 +254,9 @@ export async function findIdenticalCopies(named, { db = supabase, objectsOf = su
   for (const c of candidates) byType.set(c.subjectType, [...(byType.get(c.subjectType) || []), c.subjectId]);
   for (const [subjectType, ids] of byType) {
     for (const part of chunks(ids)) {
-      for (const st of await rows(db.from("moderation_subject_state").select("subject_type, subject_id, visibility_state").eq("subject_type", subjectType).in("subject_id", part))) {
+      const page = await keyed(() => db.from("moderation_subject_state").select("subject_type, subject_id, visibility_state").eq("subject_type", subjectType).in("subject_id", part), "subject_id");
+      result.scanLimited ||= page.limited;
+      for (const st of page.rows) {
         if (st.visibility_state === "removed") removed.add(`${subjectType}:${String(st.subject_id).toLowerCase()}`);
       }
     }
@@ -218,9 +266,13 @@ export async function findIdenticalCopies(named, { db = supabase, objectsOf = su
     result.copies.push(c);
   }
   // Channel Hub attachments are staged separately and carry their own hash.
-  const hub = await paged(() => db.from("channel_hub_message_attachments").select("id, message_id").in("sha256", hashList).order("id", { ascending: true }));
-  result.scanLimited ||= hub.limited;
-  for (const h of hub.rows) {
+  const hubRows = [];
+  for (const part of chunks(hashList)) {
+    const hub = await keyed(() => db.from("channel_hub_message_attachments").select("id, message_id").in("sha256", part), "id");
+    result.scanLimited ||= hub.limited;
+    hubRows.push(...hub.rows);
+  }
+  for (const h of hubRows) {
     const key = `channel_hub_messages:${h.message_id}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -287,8 +339,10 @@ async function settle_(promise) {
  * Returns { settle, record }. The database counts what is still outstanding and
  * decides completeness when the run is recorded (record_takedown_removal_v1).
  */
-export async function removeTakedownContent({ reference, named, findCopies, plan, removeSubject, knownHashes = [], attested = [], withdrawals = [], note = null, now = () => new Date() }) {
+export async function removeTakedownContent({ reference, named, findCopies, plan, removeSubject, knownHashes = [], knownHashesComplete = true, attested = [], withdrawals = [], note = null, now = () => new Date() }) {
   const found = await findCopies(named, knownHashes);
+  // #1392 R3: a run that could not read every stored hash searched only some of them: it says so and can't close.
+  const scanLimited = Boolean(found.scanLimited) || knownHashesComplete !== true;
   const items = [
     ...named.map((s) => ({ itemKey: subjectKey(s), kind: "named", detail: { subjectType: s.subjectType, subjectId: String(s.subjectId) } })),
     ...[...found.copies, ...found.removedCopies].map((c) => ({ itemKey: subjectKey(c), kind: "copy", detail: { subjectType: c.subjectType, subjectId: String(c.subjectId) } })),
@@ -325,15 +379,16 @@ export async function removeTakedownContent({ reference, named, findCopies, plan
     settle,
     record: {
       version: TAKEDOWN_REMOVAL_VERSION, reference, decidedAt: now().toISOString(), ...(note ? { note } : {}),
-      namedObjects: found.namedObjects, imageHashes: found.hashes, knownHashes: (knownHashes || []).length, unhashedObjects: found.unhashedObjects,
+      namedObjects: found.namedObjects, imageHashes: found.hashes, knownHashes: (knownHashes || []).length, knownHashesLimited: knownHashesComplete !== true, unhashedObjects: found.unhashedObjects,
       workItems: work.length, subjects,
       manual: remaining.filter((w) => w.kind === "manual").map((w) => ({ sourceTable: w.detail.sourceTable, sourceId: w.detail.sourceId, reason: w.detail.reason || "no_moderation_subject", itemKey: w.itemKey })),
       outstanding: remaining.slice(0, 200).map((w) => ({ itemKey: w.itemKey, kind: w.kind })),
       manualResolved, withdrawn: withdrawn.map((w) => ({ itemKey: w.itemKey, reason: w.reason })),
-      copiesTruncated: copiesRemaining > 0, scanLimited: Boolean(found.scanLimited),
+      copiesTruncated: copiesRemaining > 0, scanLimited,
       copiesRemoved: copies.filter(done).length, copiesAlreadyRemoved, copiesRemaining,
-      // The database recounts these from the durable work when the run is recorded.
-      namedOutstanding, copiesOutstanding, complete: namedOutstanding === 0 && copiesOutstanding === 0 && !found.scanLimited,
+      // The database recounts these from the durable work when the run is recorded,
+      // and refuses to close unless this run searched every hash the notice stores (imageHashes, #1392).
+      namedOutstanding, copiesOutstanding, complete: namedOutstanding === 0 && copiesOutstanding === 0 && !scanLimited,
     },
   };
 }

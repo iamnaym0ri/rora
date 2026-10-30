@@ -2471,7 +2471,10 @@ router.get("/takedown-requests/:reference", async (req, res) => {
     const actor = req.privilegedActor;
     assertCan(actor, "view_takedown_requests", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
     if (!TAKEDOWN_REFERENCE.test(req.params.reference)) return res.status(404).json({ code: "takedown_request_not_found", error: "Takedown request not found" });
-    const request = await takedownRequests.getTakedownRequest(req.params.reference);
+    // #1392 R3: `after` continues the outstanding-work list (the item key the previous page ended at).
+    const after = req.query.after == null ? null : String(req.query.after);
+    if (after != null && !takedownRequests.WORK_ITEM_KEY.test(after)) return res.status(400).json({ code: "takedown_work_cursor_invalid", error: "Unknown work cursor" });
+    const request = await takedownRequests.getTakedownRequest(req.params.reference, { after });
     await auditService.recordAuditEventRequired({
       actorAccountId: actor.id, actorTier: actor.tier, actionType: "takedown_request_read",
       targetType: "platform", targetId: req.params.reference, payload: { step: "detail" },
@@ -2518,9 +2521,10 @@ router.post("/takedown-requests/:reference/decision", async (req, res) => {
         if (!["received", "in_review"].includes(notice.status)) {
           throw Object.assign(new Error("This request is already closed"), { status: 409, code: "takedown_request_closed" });
         }
-        const knownHashes = await takedownRequests.loadRemovalHashes(reference);
+        // Every hash the notice recorded (#1392 R3); past the enforced limit the run says so and can't close.
+        const known = await takedownRequests.loadRemovalHashes(reference);
         removal = await step("remove_takedown_content", () => removeTakedownContent({
-          reference, named, knownHashes, attested, withdrawals, note: String(req.body?.note ?? "").trim(),
+          reference, named, knownHashes: known.hashes, knownHashesComplete: known.complete, attested, withdrawals, note: String(req.body?.note ?? "").trim(),
           findCopies: (subjects, hashes) => findIdenticalCopies(subjects, { knownHashes: hashes }),
           plan: ({ hashes, items }) => takedownRequests.planTakedownRemoval({ reference, hashes, items }),
           removeSubject: (subject) => removeTakedownSubject(req, reference, subject),

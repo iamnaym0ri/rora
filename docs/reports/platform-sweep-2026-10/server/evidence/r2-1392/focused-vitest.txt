@@ -1,0 +1,41 @@
+ ✓ tests/takedownCopyRemoval.test.mjs > finding identical copies (read-only) > every live item showing the same image, mapped to its moderation subject; others listed for a person 6ms
+ ✓ tests/takedownCopyRemoval.test.mjs > finding identical copies (read-only) > an object without an admission hash (historical) is counted, never guessed; no hash means no copies 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > finding identical copies (read-only) > a lookup failure refuses (503), so a removal never runs on a partial copy list 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > the named items > 1-20 known subjects with ids in their shape, duplicates folded 2ms
+ ✓ tests/takedownCopyRemoval.test.mjs > the named items > owners for a removal's moderation state: messages and profiles read here, posts and comments by the report resolver 5ms
+ ✓ tests/takedownCopyRemoval.test.mjs > the removal and its record > copies are found and the work recorded BEFORE anything is removed; named items first, then copies; a copy a person must remove stays outstanding until attested 4ms
+ ✓ tests/takedownCopyRemoval.test.mjs > the removal and its record > a named item not found stays outstanding until the operator withdraws it with a reason; a copy that no longer exists settles as gone; a failure stays outstanding and is recorded, never hidden 3ms
+ ✓ tests/takedownCopyRemoval.test.mjs > the removal and its record > a `removed` decision never closes a notice directly; the plan and the run go through the database functions 2ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > iMac #1387 schedule 1: run 1 removes the named profile but post 20 fails; the profile's image is then cleared; run 2 still finds post 20 by the recorded hash, removes it, and only then is nothing outstanding 2ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > iMac #1387 schedule 2: a second decision naming a DIFFERENT item keeps the first notice's work: post 20 is still outstanding and is removed 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > even with the copy undiscoverable (its upload stage gone too), the outstanding item is retried from the durable work (settled items are never redone) 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > an interrupted run (its record never written after removals) leaves the work outstanding; the next run checks each item first and removes nothing twice 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > 201 copies: run 1 removes 200 and leaves 1 outstanding; run 2 moves past the removed ones and finishes 6ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > the lookup reads every page (more references than one page), never only the first 12ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > the operator's lists: hand removals and withdrawals, bounded and shaped 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > reviewer schedule 1, corrected: 5,000 settled items before one outstanding hand-only item: exact counts and the item listed (with its tick), under a 333-row cap 7ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > outstanding pages: exactly 500 has no next page; 501 continues to the last; settling the first page advances it; under a 7-row cap 20ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > reviewer schedule 2, corrected: 10,001 stored hashes, the named profile cleared and post 20 matching ONLY the last one: every hash is read through a 333-row cap, post 20 is found and removed, and only then is the run complete 65ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > the enforced hash limit is explicit: past `max` the read is incomplete, and the run records knownHashesLimited and scanLimited and can't complete; exactly `max` is complete 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > every lookup advances by the rows actually answered: under a 7-row cap the finder answers exactly what it answers without one 45ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > a reference deleted between two pages of one read (sync_media_reference_v1 deletes and re-inserts) can't hide another: the read is repeated, the two disagree, and the scan says so; an undisturbed multi-page read agrees 7ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > the scan limit is truthful at its boundary: exactly MAX_SCAN_ROWS references is complete; one more says scanLimited 4918ms
+ ✓ tests/takedownRequests.test.mjs > public notice > files without an account: 201 receipt with a reference and the 48-hour deadline; the alert carries no requester data 29ms
+ ✓ tests/takedownRequests.test.mjs > public notice > an identical resend returns the same receipt (200 replayed); the same id with a different notice is 409 10ms
+ ✓ tests/takedownRequests.test.mjs > public notice > an ambiguous submit is resolved by lookup: 404 means not received (resend the same notice), 200 is the receipt 7ms
+ ✓ tests/takedownRequests.test.mjs > public notice > status by reference shows status and dates only 8ms
+ ✓ tests/takedownRequests.test.mjs > public notice > schema bounds: honeypot, good-faith, statement version, locations 1-20, email, extra fields 18ms
+ ✓ tests/takedownRequests.test.mjs > public notice > a failed alert never loses the notice; the rate limit answers 429 before anything is stored 16ms
+ ✓ tests/takedownRequests.test.mjs > public notice > the client fixtures equal the real responses (stable fields) 8ms
+ ✓ tests/takedownRequests.test.mjs > portal > the allowlist admits the three takedown shapes only 2ms
+ ✓ tests/takedownRequests.test.mjs > portal > a moderator is refused; an admin sees open notices by deadline with the clock 9ms
+ ✓ tests/takedownRequests.test.mjs > portal > the detail read is audited before it is returned; a decision is a correlated audit (attempted, then decided only when recorded, else failed) and needs a note to close 26ms
+ ✓ tests/takedownRequests.test.mjs > portal > #1392 R3: the detail counts every work item exactly and lists OUTSTANDING items read directly (5,000 settled items hide nothing); `after` continues; an unknown cursor is 400; a row cap below the page ends no read early 44ms
+ ✓ tests/takedownRequests.test.mjs > portal > #1392 R3: a decision reads every stored hash through a row cap smaller than the page, so the run searched them all and the database lets it close 13ms
+ ✓ tests/takedownRequests.test.mjs > 012-A: the portal clock is computed from the fixed deadline, not a snapshot > remaining time advances with the current time, turns OVERDUE, and is absent once closed 5ms
+ ✓ tests/takedownRequests.test.mjs > failed alerts are re-sent until accepted > only open, never-alerted notices, oldest first, bounded; no counts in the outcome 1ms
+ ✓ tests/takedownRequests.test.mjs > failed alerts are re-sent until accepted > any alert still refused fails the run (the worker state shows it), after trying the rest; an unreadable table fails too 2ms
+ ✓ tests/takedownRequests.test.mjs > failed alerts are re-sent until accepted > the real alert marks alerted_at only after the provider accepts it, carrying no requester or content details 1ms
+ ✓ tests/takedownRequests.test.mjs > failed alerts are re-sent until accepted > the essential scheduler runs it as essential.takedown_alerts 36ms
+ Test Files  2 passed (2)
+      Tests  39 passed (39)

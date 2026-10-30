@@ -159,37 +159,114 @@ export async function listTakedownRequests({ db = supabase, now = Date.now(), st
   });
 }
 
-export async function getTakedownRequest(reference, { db = supabase } = {}) {
+// PS-SAFE-API-012 durable reads (iMac #1392 R3). Every read of the notice's
+// durable work and hashes is keyset-paged on a unique key and advances by the
+// rows each answer actually carried, stopping only at an empty page: a server
+// row cap (PostgREST max-rows) smaller than the requested range never ends a
+// read early, and settled rows never consume the read budget.
+export const WORK_STATES = Object.freeze(["outstanding", "removed", "gone", "attested", "withdrawn"]);
+export const OUTSTANDING_PAGE = 500;
+const READ_PAGE = 1000;
+// The copy lookup searches by every stored hash. Past this many the run says so
+// (scanLimited) and the notice can't close through it; never a silent prefix.
+export const MAX_REMOVAL_HASHES = 50_000;
+export const WORK_ITEM_KEY = /^([a-z_]{1,40}:[A-Za-z0-9_-]{1,64}|manual:[a-z_]{1,64}:[A-Za-z0-9_-]{1,64})$/;
+
+async function noticeId(reference, db) {
+  const { data, error } = await db.from("takedown_requests").select("id").eq("reference", reference).maybeSingle();
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+  if (!data) throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
+  return data.id;
+}
+
+/** Exact counts of the notice's work by state (HEAD count, never a prefix of the rows). */
+async function workCounts(requestId, db) {
+  const counts = { total: 0 };
+  for (const state of WORK_STATES) {
+    const { count, error } = await db.from("takedown_removal_work").select("item_key", { count: "exact", head: true })
+      .eq("request_id", requestId).eq("state", state);
+    if (error || !Number.isInteger(count)) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+    counts[state] = count;
+    counts.total += count;
+  }
+  return counts;
+}
+
+/**
+ * One page of the notice's OUTSTANDING work, read directly (filtered before it
+ * is paged), in item-key order after `after`. `nextAfter` is the cursor of the
+ * next page, or null when nothing outstanding follows.
+ */
+export async function readOutstandingWork(requestId, { db = supabase, after = null, limit = OUTSTANDING_PAGE } = {}) {
+  const items = [];
+  let cursor = after;
+  const page = (size) => {
+    let q = db.from("takedown_removal_work").select("item_key,kind,detail").eq("request_id", requestId).eq("state", "outstanding")
+      .order("item_key", { ascending: true });
+    if (cursor != null) q = q.gt("item_key", cursor);
+    return q.range(0, size - 1);
+  };
+  while (items.length < limit) {
+    const { data, error } = await page(limit - items.length);
+    if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+    if (!data?.length) return { items, nextAfter: null };
+    items.push(...data);
+    cursor = data[data.length - 1].item_key;
+  }
+  const { data: more, error } = await page(1);
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+  return { items, nextAfter: more?.length ? cursor : null };
+}
+
+export async function getTakedownRequest(reference, { db = supabase, after = null } = {}) {
   const { data, error } = await db.from("takedown_requests")
     .select("id,reference,status,requester_role,signature_name,contact_email,contact_phone,content_locations,description,good_faith_statement_version,received_at,due_at,alerted_at,decided_at,decision_note,removal_record")
     .eq("reference", reference).maybeSingle();
   if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
   if (!data) throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
-  // PS-SAFE-API-012 (#1377 R3): every removal run of the notice, oldest first (append-only).
-  const { data: runs, error: runError } = await db.from("takedown_removal_runs").select("run_number,created_at,complete,record")
-    .eq("request_id", data.id).order("run_number", { ascending: true });
-  if (runError) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
-  // #1387 R3: the notice's durable removal work: every item still outstanding (the first 500) and the counts.
-  const { data: work, error: workError } = await db.from("takedown_removal_work").select("item_key,kind,detail,state")
-    .eq("request_id", data.id).order("first_seen_at", { ascending: true }).order("item_key", { ascending: true }).range(0, 4999);
-  if (workError) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
-  const items = work || [];
-  const outstanding = items.filter((w) => w.state === "outstanding");
-  const counts = { total: items.length, outstanding: 0 };
-  for (const w of items) counts[w.state] = (counts[w.state] || 0) + 1;
+  // PS-SAFE-API-012 (#1377 R3): every removal run of the notice, oldest first (append-only), keyset-paged (#1392).
+  const runs = [];
+  for (let last = 0; ;) {
+    const { data: page, error: runError } = await db.from("takedown_removal_runs").select("run_number,created_at,complete,record")
+      .eq("request_id", data.id).gt("run_number", last).order("run_number", { ascending: true }).range(0, READ_PAGE - 1);
+    if (runError) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+    if (!page?.length) break;
+    runs.push(...page);
+    last = page[page.length - 1].run_number;
+  }
+  // #1392 R3: exact counts, and the outstanding items themselves (500 a page,
+  // `after` continues), so no number of settled items can hide one.
+  const counts = await workCounts(data.id, db);
+  const { items, nextAfter } = await readOutstandingWork(data.id, { db, after });
   const { id: _id, ...request } = data;
-  return { ...request, removal_runs: (runs || []).map((r) => ({ run: r.run_number, at: r.created_at, complete: r.complete, record: r.record })),
-    removal_work: { counts, outstanding: outstanding.slice(0, 500).map((w) => ({ itemKey: w.item_key, kind: w.kind, detail: w.detail })) } };
+  return { ...request, removal_runs: runs.map((r) => ({ run: r.run_number, at: r.created_at, complete: r.complete, record: r.record })),
+    removal_work: { counts, outstanding: items.map((w) => ({ itemKey: w.item_key, kind: w.kind, detail: w.detail })), after: after ?? null, nextAfter } };
 }
 
-/** The image hashes the notice's earlier runs recorded (#1387 R3): only for the copy lookup, never answered to anyone. */
-export async function loadRemovalHashes(reference, { db = supabase } = {}) {
-  const { data: notice, error } = await db.from("takedown_requests").select("id").eq("reference", reference).maybeSingle();
-  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
-  if (!notice) throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
-  const { data, error: hashError } = await db.from("takedown_removal_hashes").select("sha256").eq("request_id", notice.id).range(0, 9999);
-  if (hashError) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
-  return (data || []).map((r) => r.sha256);
+/**
+ * The image hashes the notice's earlier runs recorded (#1387 R3), only for the
+ * copy lookup, never answered to anyone: { hashes, complete }. Every stored
+ * hash in sha256 order (#1392 R3); `complete` is false only when more than
+ * `max` are stored, and then the run records scanLimited and can't close.
+ */
+export async function loadRemovalHashes(reference, { db = supabase, max = MAX_REMOVAL_HASHES } = {}) {
+  const requestId = await noticeId(reference, db);
+  const hashes = [];
+  let cursor = null;
+  const page = (size) => {
+    let q = db.from("takedown_removal_hashes").select("sha256").eq("request_id", requestId).order("sha256", { ascending: true });
+    if (cursor != null) q = q.gt("sha256", cursor);
+    return q.range(0, size - 1);
+  };
+  for (;;) {
+    const size = hashes.length < max ? Math.min(READ_PAGE, max - hashes.length) : 1;
+    const { data, error } = await page(size);
+    if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+    if (!data?.length) return { hashes, complete: true };
+    if (hashes.length >= max) return { hashes, complete: false };
+    hashes.push(...data.map((r) => r.sha256));
+    cursor = data[data.length - 1].sha256;
+  }
 }
 
 /**

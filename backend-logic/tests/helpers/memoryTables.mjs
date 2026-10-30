@@ -6,6 +6,8 @@
 // contains (jsonb subset), order, range, limit, single/maybeSingle, insert,
 // update, upsert (onConflict, ignoreDuplicates), delete, and rpc handlers.
 // Anything else throws, so a test never passes on a filter it silently ignored.
+// `maxRows` models PostgREST's db-max-rows: a read answers at most that many
+// rows whatever range it asked for (an exact count still counts them all).
 import { randomUUID } from "node:crypto";
 
 const UUID_TABLES = new Set(["content_reports", "bug_reports", "bug_report_events", "held_texts"]);
@@ -82,7 +84,7 @@ function condition(term) {
 // update is applied, with `next` = the row as the update would leave it; it
 // may change `next` (a BEFORE UPDATE trigger assigning NEW.*) or return an
 // error object, which applies nothing and answers with the error.
-export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, triggers = {}, beforeUpdate = {} } = {}) {
+export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, triggers = {}, beforeUpdate = {}, maxRows = null } = {}) {
   const tables = {};
   for (const [name, rows] of Object.entries(seed)) tables[name] = rows.map((row) => ({ ...row }));
   let nextId = 1000;
@@ -188,6 +190,7 @@ export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, trigger
       }
       if (range) rows = rows.slice(range[0], range[1] + 1);
       if (limit != null) rows = rows.slice(0, limit);
+      if (maxRows != null) rows = rows.slice(0, maxRows);
       return { data: head ? null : rows.map((row) => ({ ...row })), error: null, count };
     }
     return q;

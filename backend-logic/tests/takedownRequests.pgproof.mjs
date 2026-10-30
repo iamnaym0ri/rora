@@ -10,12 +10,20 @@
 // The proof roles mirror the live attributes read on 29 Oct
 // (evidence/catalog/d2-takedown-prereq-results.json): service_role BYPASSRLS,
 // anon and authenticated not.
+// iMac #1392 R3: a run closes only if it searched every stored hash, and the
+// REAL service reads (detail, hashes) run through the PostgREST subset as
+// service_role with a 333-row cap (db-max-rows) below their requested pages.
 
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
+import { createPgRestSubset } from "./helpers/pgRestSubset.mjs";
+
+process.env.SUPABASE_URL = "http://127.0.0.1:9";
+process.env.SUPABASE_SERVICE_ROLE_KEY = "proof";
+const { getTakedownRequest, loadRemovalHashes } = await import("../roraArch/services/takedownRequestService.js");
 
 const MIGRATION = readFileSync(new URL("../scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql", import.meta.url), "utf8");
 const ROLLBACK = readFileSync(new URL("../scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql", import.meta.url), "utf8");
@@ -126,11 +134,12 @@ try {
     // The cut-short scan: nothing outstanding after this settlement, but the scan didn't finish: still open.
     const cut = await record("TD-ABCDEFGH32", [{ itemKey: "manual:verse_resources:r9", state: "attested", note: "removed by hand (operator)" }], { scanLimited: true, copiesTruncated: false });
     assert.deepEqual([cut.outcome, cut.named_outstanding, cut.copies_outstanding], ["open", 0, 0]);
-    await refused(`SELECT * FROM record_takedown_removal_v1($1, $2, '{"scanLimited": false}'::jsonb, '[]'::jsonb, ' ')`, ["TD-ABCDEFGH32", ACTOR], /a note is required/);
-    const last = await record("TD-ABCDEFGH32", []);
+    await refused(`SELECT * FROM record_takedown_removal_v1($1, $2, '{"scanLimited": false, "imageHashes": 2}'::jsonb, '[]'::jsonb, ' ')`, ["TD-ABCDEFGH32", ACTOR], /a note is required/);
+    const last = await record("TD-ABCDEFGH32", [], { scanLimited: false, copiesTruncated: false, imageHashes: 2 });
     assert.deepEqual([last.outcome, last.run_number, last.status], ["removed", 5, "removed"]);
     const closed = await one("SELECT status, decided_by_account_id, decision_note, removal_record, due_at FROM takedown_requests WHERE id=$1", [r.id]);
-    assert.deepEqual([closed.status, closed.decided_by_account_id, closed.decision_note, closed.removal_record.run, closed.removal_record.complete, String(closed.due_at)], ["removed", ACTOR, "[sweep-test] removed", 5, true, String(r.due_at)]);
+    assert.deepEqual([closed.status, closed.decided_by_account_id, closed.decision_note, closed.removal_record.run, closed.removal_record.complete, closed.removal_record.storedHashes, String(closed.due_at)],
+      ["removed", ACTOR, "[sweep-test] removed", 5, true, 2, String(r.due_at)]);
     assert.deepEqual((await db.query("SELECT run_number, complete FROM takedown_removal_runs WHERE request_id=$1 ORDER BY run_number", [r.id])).rows.map((x) => [x.run_number, x.complete]),
       [[1, false], [2, false], [3, false], [4, false], [5, true]]);
     assert.equal((await record("TD-ABCDEFGH32", [])).outcome, "closed");
@@ -180,6 +189,50 @@ try {
       await db.query("RESET ROLE");
     }
     await db.query("SET LOCAL ROLE service_role");
+  });
+
+  // The record the iMac's capped-seed finder produced on 69f930c6 (#1392, reviewer-copy-run.json at 04c83c9f): it searched 10,000 of 10,001 stored hashes.
+  const CAPPED_FINDER_RECORD = { version: "takedown-removal-2026-10-30.3", reference: "TD-ABCDEFGH35", decidedAt: "2026-10-30T22:29:57.114Z", namedObjects: 0, imageHashes: 10000,
+    knownHashes: 10000, unhashedObjects: 0, workItems: 1, subjects: [], manual: [], outstanding: [], manualResolved: [], withdrawn: [], copiesTruncated: false, scanLimited: false,
+    copiesRemoved: 0, copiesAlreadyRemoved: 0, copiesRemaining: 0, namedOutstanding: 0, copiesOutstanding: 0, complete: true };
+  await check("#1392 R3 (the iMac's SQL closure reproduction, corrected): a run that searched fewer hashes than the notice stores never closes it, whatever it claims; a missing or non-numeric count never closes; a run that searched every stored hash does", async () => {
+    const [t, p] = insert({ reference: "TD-ABCDEFGH35" }); const r = await one(t, p);
+    const hashes = Array.from({ length: 10001 }, (_, i) => (i + 1).toString(16).padStart(64, "0"));
+    await plan("TD-ABCDEFGH35", hashes, [{ itemKey: "user_profile:10", kind: "named", detail: { subjectType: "user_profile", subjectId: "10" } }]);
+    await record("TD-ABCDEFGH35", [{ itemKey: "user_profile:10", state: "removed" }], { scanLimited: true, copiesTruncated: false });
+    assert.equal((await one("SELECT count(*)::int n FROM takedown_removal_hashes WHERE request_id=$1", [r.id])).n, 10001);
+    const capped = await record("TD-ABCDEFGH35", [], CAPPED_FINDER_RECORD);
+    assert.deepEqual([capped.outcome, capped.status, capped.named_outstanding, capped.copies_outstanding], ["open", "in_review", 0, 0]);
+    const run = await one("SELECT complete, record FROM takedown_removal_runs WHERE request_id=$1 AND run_number=$2", [r.id, capped.run_number]);
+    assert.deepEqual([run.complete, run.record.scanLimited, run.record.storedHashes, run.record.imageHashes, run.record.complete], [false, true, 10001, 10000, false]);
+    for (const claim of [{ scanLimited: false, copiesTruncated: false }, { scanLimited: false, copiesTruncated: false, imageHashes: "10001" }, { scanLimited: false, copiesTruncated: false, imageHashes: null }]) {
+      assert.equal((await record("TD-ABCDEFGH35", [], claim)).outcome, "open", JSON.stringify(claim));
+    }
+    assert.equal((await one("SELECT status FROM takedown_requests WHERE id=$1", [r.id])).status, "in_review");
+    const full = await record("TD-ABCDEFGH35", [], { ...CAPPED_FINDER_RECORD, imageHashes: 10001, knownHashes: 10001 });
+    assert.deepEqual([full.outcome, full.status], ["removed", "removed"]);
+    const closed = await one("SELECT removal_record FROM takedown_requests WHERE id=$1", [r.id]);
+    assert.deepEqual([closed.removal_record.storedHashes, closed.removal_record.scanLimited, closed.removal_record.complete], [10001, false, true]);
+  });
+  await check("#1392 R3: the REAL service reads through the PostgREST subset as service_role, capped at 333 rows: 5,000 settled items hide no outstanding one (exact counts by state, `after` continues), and all 10,001 stored hashes are read in order", async () => {
+    const [t, p] = insert({ reference: "TD-ABCDEFGH36" }); const r = await one(t, p);
+    const key = (i) => `manual:verse_resources:r${String(i).padStart(5, "0")}`;
+    const items = Array.from({ length: 5001 }, (_, i) => ({ itemKey: key(i), kind: "manual", detail: { sourceTable: "verse_resources", sourceId: `r${String(i).padStart(5, "0")}` } }));
+    const hashes = Array.from({ length: 10001 }, (_, i) => (i + 1).toString(16).padStart(64, "0"));
+    await plan("TD-ABCDEFGH36", hashes, items);
+    await record("TD-ABCDEFGH36", items.slice(0, 5000).map((i) => ({ itemKey: i.itemKey, state: "attested", note: "removed by hand (operator)" })), { scanLimited: true, copiesTruncated: false });
+    const api = createPgRestSubset(db, { maxRows: 333 });
+    const detail = await getTakedownRequest("TD-ABCDEFGH36", { db: api });
+    assert.deepEqual(detail.removal_work, { counts: { total: 5001, outstanding: 1, removed: 0, gone: 0, attested: 5000, withdrawn: 0 },
+      outstanding: [{ itemKey: key(5000), kind: "manual", detail: { sourceTable: "verse_resources", sourceId: "r05000" } }], after: null, nextAfter: null });
+    assert.deepEqual(detail.removal_runs.map((x) => [x.run, x.complete]), [[1, false]]);
+    const next = await getTakedownRequest("TD-ABCDEFGH36", { db: api, after: key(4999) });
+    assert.deepEqual([next.removal_work.outstanding.map((w) => w.itemKey), next.removal_work.nextAfter], [[key(5000)], null]);
+    const known = await loadRemovalHashes("TD-ABCDEFGH36", { db: api });
+    assert.equal(known.complete, true);
+    assert.deepEqual(known.hashes, [...hashes].sort());
+    const bounded = await loadRemovalHashes("TD-ABCDEFGH36", { db: api, max: 10000 });
+    assert.deepEqual([bounded.complete, bounded.hashes.length], [false, 10000]);
   });
 
   await check("the copy-lookup indexes exist on the admission-hash columns", async () => {
