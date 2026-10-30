@@ -20,4 +20,7 @@ install -m 0644 "$HERE/rora-recovery.timer" /etc/systemd/system/rora-recovery.ti
 systemctl daemon-reload
 systemd-analyze verify /etc/systemd/system/rora-recovery.service /etc/systemd/system/rora-recovery.timer 2>&1 | grep -v "^$" || true
 python3 -m py_compile /opt/rora-recovery/recovery-backup.py
+# The off-host copy (config "offhost", PLATFORM-SWEEP PS-OPS-INFRA-036) runs rclone; installing it is a
+# release step, never automatic here.
+command -v rclone >/dev/null 2>&1 || echo "note: rclone is not installed; a configured off-host copy will fail (review: offhost_copy_failed)"
 echo "installed: $(sha256sum /opt/rora-recovery/recovery-backup.py | cut -c1-16)  timer: $(systemctl is-enabled rora-recovery.timer 2>/dev/null || echo disabled)"

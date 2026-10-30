@@ -1985,3 +1985,172 @@ Only `package.json` and `package-lock.json` change.
 - `npm audit --omit=dev` with 0 critical and 0 high.
 
 The receipt records the `package-lock.json` sha256.
+
+## 41. Round 2: PS-OPS-INFRA-048 read-only audit role (migration 14); PS-SEC-CI-055 / PS-SEC-CI-021 CI on every push, history secret scan, `rel.mjs` in the repo with a CI gate (PS-OPS-INFRA-037, O-3); PS-OPS-INFRA-036 off-host copy and recovery runbook
+
+**State:**
+- 048, 055, 021 and 037: **fixed-unverified on source**.
+- 036: **partially fixed on source**. The off-host copy step and the runbook are built; the destination (O-4) and the restore proof run under the release 2 grant.
+- 034's register entry is brought in line with §39 (fixed-unverified).
+- **MAIN UI TOUCHED: none.**
+
+### 41.1 PS-OPS-INFRA-048: the read-only audit role (owner C5)
+
+**Migration 14** (`PLATFORM_SWEEP_2026-10-30_14_audit_reader_role.sql`, sha256 `4340564455e4b15c…`; rollback `56cd35d279d0a166…`). **SENSITIVE:** a new login role, so auth semantics. Pre-approved (A3).
+
+**The role, `rora_audit_ro`:**
+- LOGIN, NOINHERIT, 3 connections;
+- no superuser, createdb, createrole, replication or bypassrls;
+- `default_transaction_read_only=on`, 30 s statement timeout, 2 s lock timeout, 60 s idle-in-transaction timeout;
+- **no password in git.** The owner sets it in the grant session.
+
+**Schema `sweep_audit`:**
+- `row_count(regclass, [time column, since])`: any user relation; system relations and the schema itself are refused.
+- `value_counts(regclass, column, [time column, since])`:
+  - accepts enum, boolean, or a text column listed in `sweep_audit.countable_columns` (24 status/code columns seeded);
+  - refuses more than 100 distinct values or any value longer than 64 characters, so a mislisted free-text column can't leak content.
+- Both are SECURITY DEFINER with `search_path=pg_catalog`. EXECUTE is revoked from PUBLIC and granted to the role only.
+
+**What the role can't do:** SELECT any application row, write, or create objects. Catalog and statistics reads work as for any role. It keeps what PUBLIC holds: on live, SELECT on 4 extension/`net` views and tables, and EXECUTE on 1 definer function (`get_app_user_id`), names in the prerequisite read.
+
+**Live prerequisites** (read-only, `evidence/catalog/r048-audit-role-prereq.mjs` with results):
+- PostgreSQL 17.6;
+- the runner `postgres` has CREATEROLE (not superuser) and owns the database, so it can create the schema;
+- both names are free;
+- PUBLIC has CONNECT;
+- `pg_hba_file_rules` isn't readable, so whether pg_hba admits the new role is **UNKNOWN (owner checks at the grant)**.
+
+**The sweep read client** (`evidence/catalog/ro-client.mjs`):
+- uses the role whenever `~/.config/rora-sweep/audit-db.env` exists (`AUDIT_DATABASE_URL`, mode 600 enforced);
+- otherwise falls back to the privileged copy, and every result now records `identity` and `sessionRole`;
+- with `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1`, refuses the fallback.
+
+`r048-audit-role-verify.mjs` is the post-apply live check, including the D-066 read as the role.
+
+**Release 2 entry (migration 14):**
+- **Prerequisite reads:** the role and schema are absent, and the runner can create roles. The migration's own DO block refuses otherwise.
+- **Apply:** any time before or after the backend deploy, since no backend code depends on it.
+- **Then:** the owner runs `\password rora_audit_ro`, writes `audit-db.env`, and adds a pg_hba line if the connection is refused.
+- **Verify:** run `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1 node r048-audit-role-verify.mjs`. Expect `pass: true`: read-only, row read 42501, write 25006, counts work, the runtime identities denied, and the D-066 read of `countable_columns`.
+- **Then (owner):** remove `~/projects/rora/backend-logic/.env` from rora-Server. In-repo `rel.mjs` no longer reads it.
+- **Rollback:** the paired file drops only the schema and the role. It refuses if the role owns objects or holds an outside grant. No application data is touched.
+
+### 41.2 PS-SEC-CI-055 / PS-SEC-CI-021: CI as a gate (owner C6)
+
+**Triggers.** `Rora Baseline Checks`, `Secret Scan` and the new `Rora Backend Suites` run on pull requests and on every push to `main`, `master`, `server/**`, `android/**` and `ios/**`.
+- Superseded runs are cancelled, except on `main` and the release branches `*-r`, whose every commit may be deployed.
+- The public-schema exposure job stays on main/PRs: it reads the live catalog through a repository secret.
+
+**`Rora Backend Suites`:**
+
+| Job | What it runs |
+|---|---|
+| Backend Vitest (whole suite) | The baseline is zero failures (#217), so any red test fails the run. |
+| Security Node Suites | The release CI-gate tests, plus 9 migration/security proofs on disposable `postgres:17`: L1 evidence, held texts, deletion review, TAKE IT DOWN, least privilege, the audit role, parent links and controls, age-signal sequences. |
+| Legal Artifact Integrity | `assertLegalArtifactIntegrity({verifySources:true})`. Runs only on `*-r`, main and PRs, because server-only and client-only trees each carry the other's binding hashes. |
+
+**`Secret Scan`, history job.** `scripts/security/scan-secret-history.mjs` applies the same rules (now in `secretRules.mjs`) to every line added by every commit in the pushed commit's history.
+- `parking*` is excluded by pathspec (020 accepted), so git never hands those files over.
+- Reviewed historical hits are keyed by path, rule and **git blob** in `.secret-scanner-history-baseline.json` (180: 176 PS-SEC-REPO-018, 3 PS-SEC-REPO-019, 1 template). No value-derived data is stored, and a cherry-pick of the same content is still recognised.
+- The scan is scoped to `HEAD`, so one role's new hit never turns another role's branch red. R carries every merged branch's history.
+
+**Defect found and fixed (021).** The existing tree scan exited `ENOBUFS` on every sweep branch: `git ls-files -z` is 3.4 MB, over `execFileSync`'s 1 MiB default buffer. So the secret scan couldn't pass on any sweep branch.
+- With `maxBuffer` set, it found 32 database-URL matches. Classified without printing values: loopback/disposable harnesses, templates, reserved hosts, container-internal fixtures.
+- They are allowlisted with reasons, using the scanner's own fingerprint, which is the existing allowlist format.
+
+**Inherited red check fixed (055).** `test:privilege:phase3` (the Admin Control Plane job) failed on the base: `observerArch/contextBuilder.js` passed the whole context through the numeric redaction, which dropped the constant `contract` block (read-only, `versePrivateContentIncluded:false`).
+- The fix keeps that constant block; observed data stays numeric-only.
+- `legalCompletion` 7/7 is unchanged.
+- `intelligenceTiers.verify.mjs` fails identically with and without the change. It isn't in CI, and needs a provider configuration.
+- The binding is refreshed.
+
+**`rel.mjs` in the repo (O-3, PS-OPS-INFRA-037):** `infra/release/rel.mjs`, sha256 `83ab9619739f1b2f…`, derived from release 1's `rel-ps1.mjs` (`687a34b4…`). The diff, body only:
+- no hard-coded home paths;
+- no read of the backend `.env`: Railway via `RAIL_TOKEN=cli` or `RAILWAY_PROJECT_TOKEN`;
+- the fingerprint key at `REL_FINGERPRINT_KEY` or `~/.config/rora-release/fingerprint-key`;
+- a `ci <sha>` command;
+- **`deploy` first requires the CI gate.**
+
+**The CI gate** (`infra/release/ciGate.mjs`, sha256 `547d0ad29e19a071…`) requires every required workflow, and each named job, to have passed in a **push** run on the **exact** commit.
+- The newest run decides, so a later red run is never hidden.
+- A skipped job is not a pass, so the legal job must have run (on `*-r`).
+- It reads GitHub with `REL_GITHUB_TOKEN` or `~/.config/rora-release/github-token` (mode 600), and never prints the token.
+
+**Dependabot.** `.github/dependabot.yml` covers the 7 npm lockfiles, embed-worker pip and Actions, grouped minor/patch. GitHub reads it from the default branch, so it is active after the seal.
+
+**Not added:** CodeQL. It isn't in the owner's C6 list, and code scanning on a private repository needs GitHub Advanced Security.
+
+**Proof (local):**
+
+| Check | Result |
+|---|---|
+| `node --test infra/release/ciGate.test.mjs` | **10/10.** All green passes. Refused: a missing run, another commit, a PR run, a later failure, unfinished, skipped or absent legal job, a malformed SHA, no token. A GitHub error names no token. Job names are pinned against the workflow files. |
+| `rel.mjs ci` refusal paths | A malformed SHA and a missing token each give `FAIL` with a constant message. |
+| The 9 proofs, run as the workflow runs them | All pass: 28, 20, 11, 7, 10, 19, 18, 15, 11. |
+| Baseline backend jobs | `check:syntax`, `test:protected-data` 80, privilege phase1 144, phase2 33, phase3 (passes after the fix), phase4 15, `test:privilege`, `test:command-panel-phase6`: all exit 0. |
+| `test-secret-scanner.mjs`, `test-secret-history.mjs` | Pass: history found after deletion, redacted, parking excluded, blob baseline survives a cherry-pick, a new hit fails, ref scoping, allowlists. |
+| Tree scan / history scan | Pass: 29,969 files; 2,258 commits of HEAD. |
+| Whole vitest | **3510/3510, 0 failed files.** |
+| Workflow YAML | Parses; job names match `ciGate.REQUIRED`. |
+
+**Not proven here:**
+- No GitHub Actions run was read. rora-Server has no GitHub API token or `gh`, so whether Actions is enabled for the repository and within its minutes is **UNKNOWN (owner supplies)**.
+- This push is the first branch push that triggers the new workflows.
+- **For release 2:** R must have green runs of all three workflows before `rel.mjs deploy` accepts it. If Actions can't run, the deploy is refused, and the owner decides. No agent routes around the gate.
+- The frontend lint/build job on R runs android's client: android owns it.
+
+### 41.3 PS-OPS-INFRA-036: the off-host copy and the recovery runbook (owner C1)
+
+**Off-host copy.** `infra/vps/recovery-backup.py` gains a configured `offhost` step. After each successful point:
+- it runs `rclone copyto --immutable` to the owner's remote;
+- it verifies by reading the copy back and comparing sha256 (or by listed size, for a list-only credential);
+- it records `offhost` in the status file;
+- failures are constant codes, never provider text.
+
+**Review signal:**
+- `offhost_copy_failed`, `no_offhost_copy` and `newest_offhost_copy_older_than_a_day` (26 h) open review;
+- review **escalates** after 36 h, because only the off-host copy survives host loss;
+- a job without `offhost` keeps its exact status shape.
+
+**Supporting changes:** `install-recovery.sh` notes a missing rclone. The example config carries `"offhost": null`.
+
+**Runbook** (`infra/vps/recovery-runbook.md`):
+- what a point holds;
+- key custody (the private key is never on the VPS; the owner keeps it in the password manager plus an offline copy);
+- off-host setup, with a write-only VPS credential and provider lifecycle retention;
+- the **restore to a different host**, with the existing tools: fetch, decrypt and hash check (`recovery-backup.py --decrypt`), fresh authority (`exportRestorePrivacy.mjs`), quarantine container and import (`restoreQuarantine.mjs`), storage manifest check, counts against `rora_audit_ro`, destroy;
+- RPO/RTO definitions and the receipt.
+
+The runbook states what it does **not** prove: promotion to production, and PITR.
+
+**Proof:** `unshare -r python3 infra/vps/test_recovery_retention.py` **17/17**, the 9 existing tests plus 8 off-host ones:
+- copy and read-back, and list verification;
+- a corrupt read-back fails;
+- provider text is never stored;
+- missed copies keep the last good copy and escalate at 36 h;
+- a failed backup copies nothing;
+- invalid remotes are refused before any call;
+- the unconfigured shape is unchanged.
+
+**Owner and grant steps (release 2):**
+1. **O-4:** the destination, plus a write-only credential for the VPS and a read-only one for the restore host; lifecycle retention ≥ 30 days.
+2. The key in the password manager, plus an offline copy.
+3. **In the grant session:**
+   - install rclone;
+   - write `/etc/rora-recovery/rclone.conf` (600);
+   - add `offhost` to the config;
+   - run `install-recovery.sh` from R;
+   - one `systemctl start rora-recovery.service`, then `offhost.state=copied`.
+4. **The restore proof** on rora-Server per runbook §4, with the owner's key: the receipt, the measured RTO, the recorded RPO; then `keyRecoveryTested` confirmed.
+
+### 41.4 Bindings and limits
+
+**Bindings:**
+- `backend-logic/observerArch/contextBuilder.js` is refreshed. It is the only bound file changed.
+- Android's cumulative binding request isn't folded here: no android client-source candidate exists yet (directive: once, with the candidate).
+- `activationAllowed=false`.
+
+**Limits:**
+- 048's PUBLIC-held privileges are those every role has.
+- The temp-table refusal comes from the read-only default, not a revoke: a temp table is session-local.
+- The history scan doesn't inspect merge-conflict resolutions (`git log -p` shows no diff for merge commits). Their content comes from scanned commits, except for hand-edited conflict text.

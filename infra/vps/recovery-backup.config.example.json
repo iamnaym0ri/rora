@@ -8,6 +8,7 @@
   "storageOrigin": "http://REPLACE_PRIVATE_TAILSCALE_IP:8000",
   "privateHost": "REPLACE_PRIVATE_TAILSCALE_IP",
   "keepDaily": 7,
+  "offhost": null,
   "maxBytes": 4294967296,
   "maxObjects": 10000,
   "recoveryConfig": [

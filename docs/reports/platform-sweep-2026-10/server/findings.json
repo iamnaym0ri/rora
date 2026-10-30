@@ -474,12 +474,17 @@
       "local run of the same rules over 2431 commits (parking* excluded): 27 distinct values; all non-fixture hits are PS-SEC-REPO-018/019"
     ],
     "proof": "source + local scan",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-013"
     ],
     "proposed_fix": "Proposal (not implemented): scan every push; add a history job (fetch-depth 0) with gitleaks; run the security-relevant suites in CI; pre-deploy check that the deploy SHA passed CI; Dependabot/Renovate + CodeQL (GAP 3)",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "implemented": "Secret Scan runs on every role-branch push and gains a History Secret Scan job (fetch-depth 0): scripts/security/scan-secret-history.mjs applies the tree rules (now shared in secretRules.mjs) to every line added by every commit of the pushed history; parking* excluded by pathspec (PS-SEC-REPO-020 accepted); reviewed historical hits listed by path, rule and git blob (.secret-scanner-history-baseline.json: 176 PS-SEC-REPO-018 browser-profile hits, 3 PS-SEC-REPO-019, 1 template); no value-derived data stored. Defect found and fixed: the tracked-tree scan exited ENOBUFS on every sweep branch (git ls-files output 3.4 MB > the 1 MiB default buffer), so it could not pass; with the fix it found 32 fixture URLs (loopback/disposable, template, reserved-host; classified without printing values) now allowlisted with reasons.",
+      "proof": "local: test-secret-history.mjs (history found after deletion, redacted, parking excluded, blob baseline survives a cherry-pick, new hit fails, --refs scoping, allowlists honoured); test-secret-scanner.mjs passes; tree scan passes (29,969 files); history scan passes over 2,258 commits of HEAD (2,579 for all refs).",
+      "report": "phase3-round2.md §41"
+    }
   },
   {
     "id": "PS-SEC-API-022",
@@ -720,10 +725,15 @@
       "mediaArch/mediaOperatorAlert.js; verseArch/platformHeartbeat/*"
     ],
     "proof": "source + local run (minimizeLogFields)",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Keep the privacy minimization; add a sanitized message field (sanitizeLogText) to serializeError; add an error tracker that receives the same minimized events; route sustained worker failures to the owner",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "implemented": "logs keep scrubbed error messages and word codes; a Sentry-compatible error tracker receives the same minimised events, inert until RORA_ERROR_TRACKER_DSN (owner decision: Sentry; release 2 env step).",
+      "proof": "source + fixture: errorLogging034 15/15, logPrivacy updated, whole vitest 3480/3480 at 51be25f4",
+      "report": "phase3-round2.md §39"
+    }
   },
   {
     "id": "PS-SEC-API-035",
@@ -760,7 +770,14 @@
       "R-004"
     ],
     "proposed_fix": "Phase 3 under an owner grant: confirm the destination is off-host (UNKNOWN, owner supplies), restore to a different host, record RPO/RTO, write the runbook",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "implemented": "the off-host copy step in the daily job (infra/vps/recovery-backup.py `offhost`: rclone copyto --immutable of each new sealed point, verified by reading it back or by size; constant error codes; review on failure, no copy, or a copy older than 26 h; escalation after 36 h); the runbook infra/vps/recovery-runbook.md (key custody off the VPS, off-host setup, restore to a different host with the existing decrypt and quarantine tools, RPO/RTO, receipt). Unconfigured jobs keep their exact status shape.",
+      "proof": "local: unshare -r python3 infra/vps/test_recovery_retention.py 17/17 (9 existing + 8 off-host: copy and read-back, list verification, corrupt read-back, provider text never stored, missed copies keep the last good copy and escalate, failed backup copies nothing, invalid remotes refused before any call, unconfigured shape unchanged).",
+      "owner_steps": "O-4: the off-host destination and a write-only VPS credential (read-only one for the restore host), lifecycle retention ≥ 30 days; the backup key in the password manager plus an offline copy. Grant session: install rclone, configure offhost, install the job, one run with offhost.state=copied; then the restore proof on another host per the runbook §4 with the owner key, and the receipt (RTO measured, RPO recorded).",
+      "report": "phase3-round2.md §41",
+      "state": "partially fixed on source: off-host copy step and runbook built; destination (O-4) and the restore proof run under the release 2 grant"
+    }
   },
   {
     "id": "PS-OPS-INFRA-037",
@@ -774,10 +791,15 @@
       "find / -maxdepth 4 -name rel.mjs on rora-Server: none"
     ],
     "proof": "source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Bring rel.mjs into the repo (Phase 3; owner supplies it); seal fast-forwards main; owner changes the Railway source branch or disconnects the trigger (A7). Railway source branch: UNKNOWN (owner supplies)",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "implemented": "rel.mjs is in the repo (infra/release/rel.mjs, O-3) with the prod-pin trigger guard of release 1 and the CI gate (055). prod-pin is the Railway source (owner O-5, release 1). Remaining at the seal: fast-forward main to the final release commit and return Railway to main (PS-4.01).",
+      "proof": "source: diff against rel-ps1.mjs (sha256 687a34b4…) in phase3-round2.md §41.2; node --check; ci refusal paths run locally (malformed SHA, no token).",
+      "report": "phase3-round2.md §41"
+    }
   },
   {
     "id": "PS-OPS-DOCS-038",
@@ -982,12 +1004,18 @@
       "no value printed or copied"
     ],
     "proof": "source + live (role name only)",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-027"
     ],
     "proposed_fix": "Owner: a dedicated read-only audit role for sweep reads, and remove the privileged copy from rora-Server (the laptop copies in R-027: UNKNOWN, owner supplies)",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "implemented": "migration 14 (PLATFORM_SWEEP_2026-10-30_14_audit_reader_role.sql): login role rora_audit_ro (no superuser, createdb, createrole, replication or bypassrls; NOINHERIT; 3 connections; default_transaction_read_only on; 30 s statement timeout; NO password in git) and schema sweep_audit with two SECURITY DEFINER count functions: row_count (any user relation, optional time window) and value_counts (enum, boolean, or a listed text status column; refuses >100 distinct values or a value >64 chars). No SELECT on any application table. The sweep read client (evidence/catalog/ro-client.mjs) uses the role whenever ~/.config/rora-sweep/audit-db.env exists and records which identity read every result.",
+      "proof": "disposable-DB: node backend-logic/tests/auditReaderRole.pgproof.mjs 19/19 (applied as a NON-superuser CREATEROLE/BYPASSRLS runner like live; login refused before a password; row reads, writes and object creation refused even with read-only turned off; counts correct under forced RLS; system relations, unlisted and mislisted columns and crafted names refused; anon/authenticated/service_role have no access, the audit role has (D-066 shape); rollback refuses with an outside grant, then removes only the role and schema; re-apply). Live prerequisites read-only: r048-audit-role-prereq-results.json (PG 17.6, runner postgres CREATEROLE not superuser, owns the database, names free).",
+      "owner_steps": "release 2 grant: apply migration 14; set the role password (\\password rora_audit_ro) and write ~/.config/rora-sweep/audit-db.env (AUDIT_DATABASE_URL, mode 600); allow it in pg_hba if needed (pg_hba not readable: UNKNOWN); run evidence/catalog/r048-audit-role-verify.mjs (D-066 read as rora_audit_ro); then remove ~/projects/rora/backend-logic/.env from rora-Server (laptop copies in R-027: UNKNOWN, owner supplies).",
+      "report": "phase3-round2.md §41"
+    }
   },
   {
     "id": "PS-LEGAL-API-049",
@@ -1117,13 +1145,19 @@
       "no dependabot.yml, renovate.json or codeql workflow"
     ],
     "proof": "source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "GAP 2",
       "GAP 3"
     ],
     "proposed_fix": "Proposal only (Phase 3): run both workflows on every push to server/*, android/*, ios/*; add the whole backend vitest with the inherited-failure allowlist, checkLegalRelease, the L1 and upload suites and a history secret scan; rel.mjs refuses a SHA without a green run; Dependabot for the 4 npm lockfiles and embed-worker pip; CodeQL for JavaScript and Python",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "implemented": "Rora Baseline Checks, Secret Scan and the new Rora Backend Suites (whole backend vitest; 9 migration/security pgproofs on disposable postgres:17; the release CI-gate tests; legal artifact integrity on *-r branches, main and PRs) run on every push to server/**, android/**, ios/** (concurrency cancels superseded runs except on main and *-r). infra/release/rel.mjs (O-3: the release-1 rel-ps1.mjs, no hard-coded paths, no read of the backend .env) refuses `deploy` unless every required workflow and named job passed in a push run on that exact commit (infra/release/ciGate.mjs; newest run decides; skipped counts as not passed). .github/dependabot.yml for the 7 npm lockfiles, embed-worker pip and Actions (read from main: active after the seal). CodeQL not added (not in the owner decision; private-repo code scanning needs GitHub Advanced Security). Inherited red check fixed: test:privilege:phase3 failed on the base because the observer context redaction dropped its constant contract block (observerArch/contextBuilder.js; binding refreshed). The public-schema exposure job stays on main/PRs (it reads the live catalog through a repository secret).",
+      "proof": "source + local: ciGate.test.mjs 10/10 (incl. job names pinned against the workflow files); the 9 pgproofs pass locally (childSafetyL1Evidence 28, heldTexts 20, accountDeletionReview 11, takedownRequests 7, leastPrivilegeGrants 10, auditReaderRole 19, parentLinks 18, parentControls 15, ageSignalSequences 11); baseline backend jobs locally: check:syntax, protected-data 80, privilege phase1 144, phase2 33, phase3 (after the fix), phase4 15, privilege, command-panel-phase6; whole vitest 3510/3510. No GitHub Actions run read: rora-Server has no GitHub API token (UNKNOWN whether Actions runs are enabled/within minutes: owner supplies).",
+      "owner_steps": "a read-only GitHub token for rel.mjs (REL_GITHUB_TOKEN or ~/.config/rora-release/github-token, Actions: read) in the grant session; confirm Actions is enabled; enable Dependabot alerts and security updates in the repository settings (after the seal for version updates).",
+      "report": "phase3-round2.md §41"
+    }
   },
   {
     "id": "PS-SEC-API-056",

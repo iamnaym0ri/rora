@@ -5,17 +5,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvv7nr1p-7cl5t`, input #1336). Published **server-work** (this commit; `phase3-round2.md` §40): **014 minor mode enforced** (contract `contracts/minor-mode-contract.json`, minor-mode-2026-10-30.1).
-  - The rules live in `roraArch/services/minorModeRules.js`; the consumers are listed in the contract. The Verse settings endpoint now honours the parent's locks (a 904 gap, closed).
-  - **025 is now a release grant step** (coordinator #1334; §40.2). Status: prepared. Don't call `check_go backend-dependency-update` again.
+- **Current task:** `server-fix-continue` (exec `server-mvv8hc15-gvrfk`, input #1340). Published **server-work** (this commit; `phase3-round2.md` §41): **048** (migration 14, read-only audit role), **055/021** (CI on every role-branch push, history secret scan, `infra/release/rel.mjs` with the CI gate; 037 rel.mjs in repo), **036** (off-host copy step + `infra/vps/recovery-runbook.md`; destination O-4 and the restore proof at the grant).
   - **Coordinator rule:** one post per turn, ending with `server-work`. Publish server-source ONCE, at the end of the Round 2 scope.
-  - **Next:**
-    - 048: a read-only audit role, built as SECURITY DEFINER count/catalog functions rather than SELECT on personal tables;
-    - 055/021: CI and `rel.mjs`;
-    - 036: backups;
-    - the `priv-portal-dist` rebuild (`admin-portal-build` is allowed here) once the portal source is final;
-    - then the ONE Round 2 server-source, folding in android's cumulative binding request if its candidate exists.
-  - **Earlier:** #1336 `51be25f4` (§39, 034), #1334 `ea100253` (§38), #1331 `bfc406cb` (§37).
+  - **Next (the Round 2 server-source turn):** start-of-turn check; if android's client-source candidate with its cumulative `legal-binding-request.json` exists, fold it (refresh only those entries); confirm the whole suite and `checkLegalRelease`; publish the ONE Round 2 server-source (delta from the iMac's last pass `eeb15315` #1311) listing every Round 2 item and the release 2 grant steps. The `priv-portal-dist` rebuild stays a release-assembly step (`check_go admin-portal-build` only at assembly).
+  - **Earlier:** #1340 `8fedf215` (§40, 014), #1336 `51be25f4` (§39, 034), #1334 `ea100253` (§38), #1331 `bfc406cb` (§37).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -47,7 +40,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - **012:** copy removal by media hash needs a hash column on `owned_media_objects` (set at admission) and a backfill (owner grant). Design read in §7.3. Then the scheduled re-send of a failed alert.
    - **Next:** §9.3 part 2b (make the `restricted` state bind in the product: refused/revoked accounts held like an under-16 birthday; the store revocation endpoints, console facts UNKNOWN, O-15), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
    - **Each `server-source`:** fold in android's latest `binding-request.json` (LEGAL BINDINGS directive) and name the android commit applied.
-3. **Release 2 needs:** the 025 dependency grant step (§40.2: exact installs plus `npm audit fix`, gates, lockfile sha receipt), migration 13 (parent controls, sha `b878c303…`, rollback `da975466…`; requires `rora_main_settings`, SENSITIVE; after 12, before the backend), migration 12 (parent links, sha `1ebb52d7…`, rollback `87884055…`, SENSITIVE; apply before the backend), migration 11 (sha `34adac57…`, rollback `ae34d544…`, SENSITIVE incl. the receipt-table triggers; prerequisites: `held_texts` absent, the 3 receipt tables + `client_operation_tombstones` present, no `held_text_receipt_fence` trigger; apply BEFORE the backend deploy), migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
+3. **Release 2 needs:** **deploy with `infra/release/rel.mjs` from R** (it requires green push runs of Rora Baseline Checks, Secret Scan and Rora Backend Suites on R, with the legal job: owner supplies a read-only GitHub token, `REL_GITHUB_TOKEN`; Actions availability UNKNOWN; if CI can't run, the owner decides, never route around), migration 14 (audit role, sha `43405644…`, rollback `56cd35d2…`, SENSITIVE, any order; then the owner sets the password + `audit-db.env`, run `r048-audit-role-verify.mjs`, then removes the privileged `.env` copy), the 036 steps (O-4 destination + credentials, rclone, `offhost` config, one run `copied`, restore proof per `infra/vps/recovery-runbook.md` §4 with the owner key), the 025 dependency grant step (§40.2: exact installs plus `npm audit fix`, gates, lockfile sha receipt), migration 13 (parent controls, sha `b878c303…`, rollback `da975466…`; requires `rora_main_settings`, SENSITIVE; after 12, before the backend), migration 12 (parent links, sha `1ebb52d7…`, rollback `87884055…`, SENSITIVE; apply before the backend), migration 11 (sha `34adac57…`, rollback `ae34d544…`, SENSITIVE incl. the receipt-table triggers; prerequisites: `held_texts` absent, the 3 receipt tables + `client_operation_tombstones` present, no `held_text_receipt_fence` trigger; apply BEFORE the backend deploy), migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -70,7 +63,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-SEC-REPO-018 (browser profile in history) | P1, owner |
 | PS-SEC-REPO-019 (managed DB URL in history) | P2, UNKNOWN |
 | PS-SEC-REPO-020 (parking files; supersedes W-6) | P1, due at seal |
-| PS-SEC-CI-021 (CI scan scope) | P2 |
+| PS-SEC-CI-021 (CI scan scope) | P2, **fixed-unverified on source** (§41.2: every push, history scan, ENOBUFS fixed) |
 | PS-SEC-API-022 (test codes, redeemed) | P3 |
 | PS-SEC-API-023 (GAP 6) | P3 |
 | PS-SEC-INFRA-024 (GAP 10) | P3 |
@@ -83,10 +76,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-AGE-API-031 (D3 store signals) | P1 |
 | PS-SEC-API-032 (legacy /upload without a limit) | P2 |
 | PS-SEC-API-033 (GAP 7 answered) | P3 |
-| PS-MON-API-034 (logger drops messages, no APM) | P2 |
+| PS-MON-API-034 (logger drops messages, no APM) | P2, **fixed-unverified on source** (§39; Sentry DSN at the release 2 grant) |
 | PS-SEC-API-035 (A07, fixed-unverified) | P3 |
-| PS-OPS-INFRA-036 (backups; supersedes A08, R-004) | P1 |
-| PS-OPS-INFRA-037 (rel.mjs, stale main) | P1 |
+| PS-OPS-INFRA-036 (backups; supersedes A08, R-004) | P1, **partially fixed on source** (§41.3: off-host copy + runbook; O-4 and the restore proof at the grant) |
+| PS-OPS-INFRA-037 (rel.mjs, stale main) | P1, **fixed-unverified on source** (`infra/release/rel.mjs` with the CI gate; main at the seal) |
 | PS-OPS-DOCS-038 (stale runbooks) | P2 |
 | PS-ADMIN-API-039 (portal controls; allowlist unused) | P2 |
 | PS-MOD-ADMIN-040 (open report since 6 Oct) | P2, owner |
@@ -98,14 +91,14 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-SEC-INFRA-045 (embed debug routes; supersedes R-012) | P2 |
 | PS-SEC-API-046 (session cap; R-026) | P3 |
 | PS-SEC-INFRA-047 (Railway origin; R-011) | P2, UNKNOWN |
-| PS-OPS-INFRA-048 (production env on rora-Server; R-027) | P2, owner |
+| PS-OPS-INFRA-048 (production env on rora-Server; R-027) | P2, **fixed-unverified on source** (migration 14 `rora_audit_ro`; owner removes the privileged copy after release 2) |
 | PS-LEGAL-API-049 (DMCA agent; R-019) | P2, UNKNOWN |
 | PS-SEC-API-050 (R-006, R-008, R-028 not re-verified) | P3 |
 | PS-SEC-API-051 (R-001/A01, R-002/A03, A06 repaired) | fixed-unverified |
 | PS-MON-INFRA-052 (R-025 heartbeat live) | verified |
 | PS-OPS-API-053 (A02 essential jobs run) | verified |
 | PS-ADMIN-API-054 (best-effort audit on account and emergency actions) | P2 |
-| PS-SEC-CI-055 (CI gating; GAP 2, GAP 3) | P2 |
+| PS-SEC-CI-055 (CI gating; GAP 2, GAP 3) | P2, **fixed-unverified on source** (§41.2; Actions availability UNKNOWN) |
 | PS-SEC-API-056 to PS-MEDIA-API-059 (android cross-check) | P2, P2, P2, P3 deferred |
 | PS-LEGAL-API-060 (operator-only export) | P2 accepted-risk (brief D8) |
 
@@ -132,6 +125,13 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§41 (30 Oct):** done.
+  - `auditReaderRole.pgproof` 19/19 (non-superuser CREATEROLE runner, like live). `ciGate.test` 10/10. The 9 CI pgproofs pass locally. `test_recovery_retention.py` 17/17 (`unshare -r`). Whole vitest 3510/3510.
+  - The tree secret scan was broken by ENOBUFS (3.4 MB file list): fixed with maxBuffer; 32 fixture URLs allowlisted. The history scan takes ~1m45s locally; the baseline keys are path+rule+blob.
+  - `test:privilege:phase3` was red at the base (contextBuilder dropped its contract block): fixed, binding refreshed.
+  - No `gh` and no GitHub token on rora-Server: GitHub Actions results can't be read from here.
+  - `intelligenceTiers.verify.mjs` fails identically on the base (provider config); not in CI.
 
 - **§40 (30 Oct):** done.
   - `minorMode014` 25/25 (negative control: 4 fail), `parentLockSettings` 9/9, whole vitest 3510/3510.
