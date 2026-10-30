@@ -1855,3 +1855,43 @@ Published as **server-work** (task `server-fix-continue`, exec `server-mvv74lsy-
 
 - The curator save stays unkeyed, as before. A lost answer of a refused or allowed save is recovered by reading the profile; no operation lookup applies.
 - No phone, production, build or install action. MAIN UI TOUCHED: none.
+
+## 38. Round 2: PS-SEC-WEB-400 server half (the share card redirect without inline script); PS-SEC-DEP-025 prepared, stopped at `check_go`
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvv7b8sn-11cg0`, input #1331 `bfc406cb`).
+
+### 38.1 400: the share card's redirect is android's external script
+
+| Change | Detail |
+|---|---|
+| `shareArch/shareMetaHtml.js` | The inline `<script>window.location.replace(…)</script>` is gone. Every card (full, Verse, generic) now ends with `<script src="<public web origin>/share-card-redirect.js" defer></script>`. That is android's `rora-frontend/public/share-card-redirect.js` (on `android/platform-sweep`), which reads `al:web:url` and follows only an allowed Rora share path with `rora_web=1`. The plain links stay usable without it. New exports: `SHARE_REDIRECT_SCRIPT_PATH`, `shareRedirectScriptUrl(origin)`, and `shareCardCsp(origin)`. |
+| `shareArch/shareController.js` | Both HTML answers of the public share entry (the card and the error page) now carry their own **Content-Security-Policy**: `default-src 'none'; script-src <public web origin>; img-src https: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`. There is no `'unsafe-inline'`. An unset or non-https origin falls back to `'self'`. This only adds a header; nothing that existed was relaxed. |
+| Deployment | The script is served by the web build (android's `public/`). The share HTML loads it from `FRONTEND_ORIGIN` / `PUBLIC_SITE_ORIGIN` (`publicSiteOrigin()`, existing names). It needs the combined release: on the server tree alone, the script file is android's. |
+
+**Proof:**
+
+- `npx vitest run tests/shareCardRedirectScript.test.mjs`: **3/3**.
+  - All three builders emit the external script from the origin, with no inline `<script>` and no `location.replace`.
+  - The CSP has no inline or eval, and an unsafe origin falls back to `'self'`.
+  - The REAL public entry route sends the card AND an error page with that exact header.
+- The five existing share suites: **107/107** unchanged.
+- Whole vitest: **3466/3466, 0 failed files**.
+- No bound file changed.
+
+**The CSP origin check (#1208)** stays as §17.5 says. The app's `connect-src` origins (API, media gateway, LiveKit) are deployment values: **UNKNOWN, owner supplies**, by name only. android's web CSP owns them. The share page's own CSP needs only the public web origin.
+
+### 38.2 025: the dependency advisories (prepared; the install is refused in this task)
+
+`npm audit --omit=dev` (read-only, today): 1 critical, 6 high, 1 moderate. **Every fix is non-major:**
+
+| Package | Now | Fixed | How |
+|---|---|---|---|
+| proxy-addr (critical, IP spoofing via IPv4-mapped IPv6) | ≤2.0.7 | patched | transitive (express 5): `npm audit fix` |
+| axios | 1.18.0 | 1.21.0 | direct |
+| multer (DoS) | 2.3.0 | 2.5.0 | direct (the upload path) |
+| sharp (librsvg) | 0.35.4 | 0.35.5 | direct (the media path) |
+| body-parser (DoS) | 2.3.0 | 2.4.0 | direct |
+| zod (oversized-input memory) | ^4.3.6 | the patched 4.x | direct |
+| follow-redirects, qs | transitive | patched | `npm audit fix` |
+
+**`check_go("backend-dependency-update")` was refused:** `server-fix-continue` allows only `admin-portal-build`. Routing around it is not allowed. **Coordinator decision needed:** allow `backend-dependency-update` in a server task (or the next assembly). It runs `npm install axios@1.21.0 multer@2.5.0 sharp@0.35.5 body-parser@2.4.0` plus `npm audit fix` (no `--force`) in `backend-logic`, then the upload and media suites and the whole vitest. The lockfile change then ships in the Round 2 server-source.

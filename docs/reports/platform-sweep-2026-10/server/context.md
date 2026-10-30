@@ -5,13 +5,13 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvv74lsy-3uqp2`, input #1328). Published **server-work** (this commit; `phase3-round2.md` §37): android #1326.
-  - The Reader curator profile is gated before its write.
-  - The curator and Channel Hub member profiles are refuse-only (`hold_refuse_only_surface`).
-  - Held-text contract `.7` (`refuseOnlySurfaces`).
+- **Current task:** `server-fix-continue` (exec `server-mvv7b8sn-11cg0`, input #1331). Published **server-work** (this commit; `phase3-round2.md` §38).
+  - **400 server half:** the share card loads android's external `share-card-redirect.js` from the public origin; no inline script; the share HTML has its own strict CSP.
+  - **025:** prepared; `check_go("backend-dependency-update")` was DENIED in `server-fix-continue` (only `admin-portal-build` is allowed), so a coordinator decision is needed. Versions: axios 1.21.0, multer 2.5.0, sharp 0.35.5, body-parser 2.4.0, zod patched 4.x, plus `npm audit fix` for proxy-addr/follow-redirects/qs.
   - **Coordinator rule:** one post per turn, ending with `server-work`. Publish server-source ONCE, at the end of the Round 2 scope.
-  - **Next:** 400 wiring, 025 (proxy-addr first, `check_go`), 034, 048, 055/021, 036, 014 consumers; then the one Round 2 server-source.
-  - **Earlier:** #1328 `03cd2ccd` (§36), #1324 `c6ec95a5` (§35).
+  - **Next:** 034 (logger + error tracker), 048, 055/021, 036, 014 consumers; 025 once allowed.
+  - **NOTE:** `admin-portal-build` IS allowed in `server-fix-continue`: do the `priv-portal-dist` rebuild once the portal source is final for Round 2.
+  - **Earlier:** #1331 `bfc406cb` (§37), #1328 `03cd2ccd` (§36).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -128,6 +128,9 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§38 (30 Oct):** done.
+  - `shareCardRedirectScript` 3/3, the share suites 107/107, whole vitest 3466/3466.
 
 - **§37 (30 Oct):** done.
   - `curatorProfileScreening` 7/7 (negative control: 6 fail), `channelHubProfileSave` 33/33, `heldTextRoutes` 8/8.
