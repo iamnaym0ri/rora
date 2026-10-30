@@ -22,7 +22,11 @@
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
       "current": "c3b90f9d3b4b41704e2c0db1e7d1215467aa994c7167ad7b1f54831b69a89ea8",
       "required": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
+      "current": "b3ae07ee90f157b25b0119b5b9b44844ecdddb78eb5ab684139e76658c19d8d3",
+      "required": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1"
     }
   },
-  "instruction": "Cumulative tracking only. Submit with client-source, never an intermediate refresh. Server owns bindings. Five current mismatches: three carried sign-in files and two Verse settings screens. No legal text changed."
+  "instruction": "Cumulative tracking only. Submit with client-source, never an intermediate refresh. Server owns bindings. Six current mismatches: three carried sign-in files, two Verse settings screens and AestheticPhonePostFocus comment handling. No legal text changed."
 }

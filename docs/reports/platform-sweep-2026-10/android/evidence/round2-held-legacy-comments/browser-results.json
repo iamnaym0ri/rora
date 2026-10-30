@@ -1,0 +1,37 @@
+{
+  "assertions": 114,
+  "passed": 114,
+  "failed": 0,
+  "externalRequests": [],
+  "realApiRequests": [],
+  "pageErrors": [],
+  "source": "tests/fixtures/platform-sweep-held-legacy-comments.browser.mjs",
+  "browser": "Chromium via playwright-cli",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "variants": [
+    "phone",
+    "focus",
+    "profile",
+    "old"
+  ],
+  "negativeControl": "2c4060f151abf52bbe8d9770e1fdb7e884bd0348",
+  "checks": [
+    "exact-base held-as-success and count regression on all four components",
+    "normal comment success",
+    "held create/reply/edit",
+    "refusal and fixed guidelines link",
+    "screening unavailable",
+    "malformed ACK",
+    "lost ACK",
+    "saved draft plus own review across reload",
+    "paged own reads",
+    "read error retains review;403 hides it",
+    "canonical read on decision, no inferred delivery",
+    "newer draft/late ACK or refusal",
+    "post scope changes and late read",
+    "account reset"
+  ]
+}

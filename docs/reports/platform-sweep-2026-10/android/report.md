@@ -328,3 +328,8 @@ See [round2-held-hub.md](round2-held-hub.md) and [verification](evidence/round2-
 ## Round 2 Look Into held text checkpoint
 
 PS-SAFE-API-011: direct and ChannelHub sends/edits now show exact own held reviews without a delivered row. Drafts remain on refusal, outage or ambiguous acknowledgement; lost replies recover through reads, not replay. PS-3.04 remains in_progress. 87Node tests,79Chromium assertions,6-filelint pass. MAIN UI TOUCHED:approved011 LookInto review panel and draft/refusal handling. No phone/social/production action. Full report:round2-held-lookinto.md; evidence:evidence/round2-held-lookinto/verification.json. Five known legal bindings remain candidate-only. Legacy comments then904 remain.
+
+
+## Round2 legacy comments (android-mvv82x1b-i5cug)
+
+PS-SAFE-API-011 legacy create/reply/edit hold handling implemented on source/fixtures; overall remains unverified.42Node/114Chromium pass;lint0errors/17unchanged baseline warnings. No Main/phone/social/production action. Exact base2c4060f15. Full report:round2-held-legacy-comments.md; evidence/round2-held-legacy-comments/verification.json. Next904 on exact dispatched server-source; six bindings (new AestheticPhonePostFocus) remain candidate-only.

@@ -1,0 +1,458 @@
+{
+  "errorCount": 0,
+  "warningCount": 17,
+  "current": [
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\blocks\\features\\grunge\\postFocusBlock.jsx",
+      "errorCount": 0,
+      "warningCount": 1,
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The 'toggleLike' function makes the dependencies of useCallback Hook (at line 1049) change on every render. To fix this, wrap the definition of 'toggleLike' in its own useCallback() Hook.",
+          "line": 982,
+          "column": 9,
+          "endLine": 1044,
+          "endColumn": 4,
+          "suggestions": [
+            {
+              "desc": "Wrap the definition of 'toggleLike' in its own useCallback() Hook.",
+              "fix": {
+                "range": [
+                  34246,
+                  36262
+                ],
+                "text": "useCallback(async () => {\n    if (!post?.id || liking) return;\n\n    const prevLiked = !!post.likedByMe;\n    const prevCount = Number(post.likeCount || 0);\n\n    if (isSeedAssetPost) {\n      if (!post?.seedAssetId || prevLiked) return;\n\n      const optimisticCount = Math.max(1, prevCount + 1);\n      setPost((p) => (p ? { ...p, likedByMe: true, likeCount: optimisticCount } : p));\n      setLiking(true);\n\n      try {\n        const res = await axios.post(FEED_SEED_EVENT_ENDPOINT, {\n          verseType,\n          assetId: post.seedAssetId,\n          eventType: \"like\",\n          metadata: { surface: \"post_focus\" },\n        });\n\n        const state = res?.data?.state || {};\n        setPost((p) =>\n          p\n            ? {\n                ...p,\n                likedByMe: state?.likedByMe === true,\n                likeCount: state?.likedByMe === true ? Math.max(optimisticCount, 1) : prevCount,\n              }\n            : p\n        );\n      } catch (e) {\n        setPost((p) => (p ? { ...p, likedByMe: prevLiked, likeCount: prevCount } : p));\n        console.error(\"[PostFocus] seed like failed:\", e);\n      } finally {\n        setLiking(false);\n      }\n      return;\n    }\n\n    const optimisticLiked = !prevLiked;\n    const optimisticCount = Math.max(0, prevCount + (optimisticLiked ? 1 : -1));\n\n    setPost((p) => (p ? { ...p, likedByMe: optimisticLiked, likeCount: optimisticCount } : p));\n    setLiking(true);\n\n    try {\n      const url = buildUrl(cfg.endpoints.toggleLike, { postId: post.id });\n      const res = await axios.post(url, { verseType, verseId });\n\n      const payload = res.data?.payload || {};\n      const liked = !!payload.liked;\n      const likeCount = Number(payload.like_count ?? optimisticCount);\n\n      setPost((p) => (p ? { ...p, likedByMe: liked, likeCount } : p));\n    } catch (e) {\n      // rollback\n      setPost((p) => (p ? { ...p, likedByMe: prevLiked, likeCount: prevCount } : p));\n      console.error(\"[PostFocus] toggleLike failed:\", e);\n    } finally {\n      setLiking(false);\n    }\n  })"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\blocks\\features\\grunge\\aestheticProfileSharedView.jsx",
+      "errorCount": 0,
+      "warningCount": 16,
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 14,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 14,
+          "endColumn": 24
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 24,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 24,
+          "endColumn": 26
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 51,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 51,
+          "endColumn": 24
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 79,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 79,
+          "endColumn": 27
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 111,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 111,
+          "endColumn": 28
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 118,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 118,
+          "endColumn": 25
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 137,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 137,
+          "endColumn": 43
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 280,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 280,
+          "endColumn": 30
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 300,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 300,
+          "endColumn": 30
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 304,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 304,
+          "endColumn": 28
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 308,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 308,
+          "endColumn": 30
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 312,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 312,
+          "endColumn": 29
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 316,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 316,
+          "endColumn": 35
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 320,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 320,
+          "endColumn": 31
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 330,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 330,
+          "endColumn": 39
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 342,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 342,
+          "endColumn": 47
+        }
+      ]
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\blocks\\features\\grunge\\AestheticProfileExpandedBlock.jsx",
+      "errorCount": 0,
+      "warningCount": 0,
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\verses\\aestheticPhone\\AestheticPhonePostFocus.jsx",
+      "errorCount": 0,
+      "warningCount": 0,
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\platform\\legacyVerseComments.js",
+      "errorCount": 0,
+      "warningCount": 0,
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\platform\\legacyVerseComments.test.mjs",
+      "errorCount": 0,
+      "warningCount": 0,
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\platform\\useLegacyVerseComments.js",
+      "errorCount": 0,
+      "warningCount": 0,
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\tests\\fixtures\\platform-sweep-held-legacy-comments.jsx",
+      "errorCount": 0,
+      "warningCount": 0,
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\tests\\fixtures\\platform-sweep-held-legacy-comments.vite.mjs",
+      "errorCount": 0,
+      "warningCount": 0,
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\tests\\fixtures\\platform-sweep-held-legacy-comments.browser.mjs",
+      "errorCount": 0,
+      "warningCount": 0,
+      "messages": []
+    }
+  ],
+  "baseline": [
+    {
+      "path": "src/blocks/features/grunge/postFocusBlock.jsx",
+      "errorCount": 0,
+      "warningCount": 1,
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The 'toggleLike' function makes the dependencies of useCallback Hook (at line 1047) change on every render. To fix this, wrap the definition of 'toggleLike' in its own useCallback() Hook.",
+          "line": 980,
+          "column": 9,
+          "endLine": 1042,
+          "endColumn": 4,
+          "suggestions": [
+            {
+              "desc": "Wrap the definition of 'toggleLike' in its own useCallback() Hook.",
+              "fix": {
+                "range": [
+                  34088,
+                  36104
+                ],
+                "text": "useCallback(async () => {\n    if (!post?.id || liking) return;\n\n    const prevLiked = !!post.likedByMe;\n    const prevCount = Number(post.likeCount || 0);\n\n    if (isSeedAssetPost) {\n      if (!post?.seedAssetId || prevLiked) return;\n\n      const optimisticCount = Math.max(1, prevCount + 1);\n      setPost((p) => (p ? { ...p, likedByMe: true, likeCount: optimisticCount } : p));\n      setLiking(true);\n\n      try {\n        const res = await axios.post(FEED_SEED_EVENT_ENDPOINT, {\n          verseType,\n          assetId: post.seedAssetId,\n          eventType: \"like\",\n          metadata: { surface: \"post_focus\" },\n        });\n\n        const state = res?.data?.state || {};\n        setPost((p) =>\n          p\n            ? {\n                ...p,\n                likedByMe: state?.likedByMe === true,\n                likeCount: state?.likedByMe === true ? Math.max(optimisticCount, 1) : prevCount,\n              }\n            : p\n        );\n      } catch (e) {\n        setPost((p) => (p ? { ...p, likedByMe: prevLiked, likeCount: prevCount } : p));\n        console.error(\"[PostFocus] seed like failed:\", e);\n      } finally {\n        setLiking(false);\n      }\n      return;\n    }\n\n    const optimisticLiked = !prevLiked;\n    const optimisticCount = Math.max(0, prevCount + (optimisticLiked ? 1 : -1));\n\n    setPost((p) => (p ? { ...p, likedByMe: optimisticLiked, likeCount: optimisticCount } : p));\n    setLiking(true);\n\n    try {\n      const url = buildUrl(cfg.endpoints.toggleLike, { postId: post.id });\n      const res = await axios.post(url, { verseType, verseId });\n\n      const payload = res.data?.payload || {};\n      const liked = !!payload.liked;\n      const likeCount = Number(payload.like_count ?? optimisticCount);\n\n      setPost((p) => (p ? { ...p, likedByMe: liked, likeCount } : p));\n    } catch (e) {\n      // rollback\n      setPost((p) => (p ? { ...p, likedByMe: prevLiked, likeCount: prevCount } : p));\n      console.error(\"[PostFocus] toggleLike failed:\", e);\n    } finally {\n      setLiking(false);\n    }\n  })"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "errorCount": 0,
+      "warningCount": 16,
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 12,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 12,
+          "endColumn": 24
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 22,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 22,
+          "endColumn": 26
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 49,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 49,
+          "endColumn": 24
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 77,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 77,
+          "endColumn": 27
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 109,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 109,
+          "endColumn": 28
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 116,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 116,
+          "endColumn": 25
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 135,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 135,
+          "endColumn": 43
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 278,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 278,
+          "endColumn": 30
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 298,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 298,
+          "endColumn": 30
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 302,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 302,
+          "endColumn": 28
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 306,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 306,
+          "endColumn": 30
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 310,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 310,
+          "endColumn": 29
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 314,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 314,
+          "endColumn": 35
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 318,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 318,
+          "endColumn": 31
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 328,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 328,
+          "endColumn": 39
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 340,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 340,
+          "endColumn": 47
+        }
+      ]
+    },
+    {
+      "path": "src/blocks/features/grunge/AestheticProfileExpandedBlock.jsx",
+      "errorCount": 0,
+      "warningCount": 0,
+      "messages": []
+    },
+    {
+      "path": "src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "errorCount": 0,
+      "warningCount": 0,
+      "messages": []
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import useLegacyVerseComments from "../../../platform/useLegacyVerseComments.js";
+import HeldComments from "../../../components/discussion/HeldComments.jsx";
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { toLayoutLength } from "../../../displayScale/displayScale.js";
@@ -2241,27 +2243,23 @@ function PostFocusCommentsPanel({
   onOptimisticAdd,
   onOptimisticRollback,
 }) {
-  const [rows, setRows] = useState([]);
-  const [text, setText] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [editing, setEditing] = useState(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
-  const [mutatingId, setMutatingId] = useState(null);
 
   // reply mode
-  const [replyTo, setReplyTo] = useState(null); // { id, username } | null
 
   // dropdown: which parent ids are expanded
   const [openReplies, setOpenReplies] = useState(() => new Set());
 
-  const buildUrl = (tpl, params) =>
-    String(tpl).replace(/:([a-zA-Z0-9_]+)/g, (_, k) => (params?.[k] ?? `:${k}`));
-
-  const parseList = (data) =>
-    Array.isArray(data?.comments) ? data.comments :
-    Array.isArray(data?.items) ? data.items :
-    [];
+  const {
+    rows, setRows, text, setText, loading, sending,
+    error, actionError, draftNotice, editing, setEditing, mutatingId,
+    setMutatingId, send, editComment, held, capture, replyTo,
+    setReplyTo,
+  } = useLegacyVerseComments({
+    postId, verseType, verseId, enabled: Boolean(cfg?.autoFetch), getComments: cfg.getComments, addComment: cfg.addComment,
+    onAdded: onOptimisticAdd,
+    onReplySent: parentId => setOpenReplies(old => new Set([...old, String(parentId)])),
+  });
 
   const isPostOwnerComment = useCallback((comment) => {
     if (!comment || typeof comment !== "object") return false;
@@ -2297,35 +2295,6 @@ function PostFocusCommentsPanel({
 
     return new Date(a?.created_at || 0) - new Date(b?.created_at || 0);
   }, [isPostOwnerComment]);
-
-  const refresh = useCallback(async () => {
-    const url = buildUrl(cfg.getComments, { postId });
-    const res = await axios.get(url, { params: { verseType, verseId, limit: 200 } });
-    setRows(parseList(res.data));
-  }, [cfg.getComments, postId, verseId, verseType]);
-
-  useEffect(() => {
-    if (!cfg?.autoFetch) return;
-    if (!postId) return;
-    if (!cfg.getComments?.includes(":postId")) return;
-
-    let cancelled = false;
-    (async () => {
-      try {
-        setLoading(true);
-        const url = buildUrl(cfg.getComments, { postId });
-        const res = await axios.get(url, { params: { verseType, verseId, limit: 200 } });
-        const list = parseList(res.data);
-        if (!cancelled) setRows(list);
-      } catch {
-        if (!cancelled) setRows([]);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-
-    return () => { cancelled = true; };
-  }, [cfg?.autoFetch, cfg?.getComments, postId, verseId, verseType]);
 
   // --- build threaded structure ---
   const { parents, repliesByParent, replyCountByParent } = useMemo(() => {
@@ -2380,98 +2349,21 @@ function PostFocusCommentsPanel({
 
   const cancelReply = () => setReplyTo(null);
 
-  const optimisticInsert = (newComment) => {
-    setRows((prev) => [...prev, newComment]);
-  };
-
-  const send = async () => {
-    const t = text.trim();
-    if (!t || !postId || sending) return;
-
-    const canPost = cfg.addComment?.includes(":postId");
-    const canGet = cfg.getComments?.includes(":postId");
-    if (!canPost || !canGet) return;
-
-    setSending(true);
-    setText("");
-
-    const parentId = replyTo?.id ?? null;
-
-    // Only bump post.commentCount for top-level
-    if (parentId == null) onOptimisticAdd?.();
-
-    // --- optimistic UI comment (so it appears instantly) ---
-    // If you want true instant render w/out refresh, we need local shape.
-    // We don't have current user's profile here easily, so we’ll just refresh after,
-    // but we’ll still insert a placeholder to feel instant.
-    const tempId = `tmp_${Date.now()}`;
-    const temp = {
-      id: tempId,
-      post_id: Number(postId),
-      user_id: null,
-      text: t,
-      parent_comment_id: parentId,
-      created_at: new Date().toISOString(),
-      user: { username: "you", name: "you", pfp: null }, // replace if you have actual data
-    };
-    optimisticInsert(temp);
-
-    try {
-      const postUrl = buildUrl(cfg.addComment, { postId });
-      await axios.post(postUrl, { verseType, verseId, text: t, parent_comment_id: parentId });
-
-      // refresh with real ids + user profiles
-      await refresh();
-
-      // if we just replied, auto-open the thread
-      if (parentId != null) {
-        setOpenReplies((prev) => {
-          const next = new Set(prev);
-          next.add(String(parentId));
-          return next;
-        });
-      }
-
-      // leave reply mode on (IG does) OR clear it (cleaner)
-      setReplyTo(null);
-    } catch {
-      // rollback optimistic placeholder
-      setRows((prev) => prev.filter((x) => x.id !== tempId));
-
-      if (parentId == null) onOptimisticRollback?.();
-      setText(t);
-    } finally {
-      setSending(false);
-    }
-  };
-
-  const editComment = async (commentId) => {
-    const value = String(editing?.text || "").trim();
-    if (!value || mutatingId) return;
-    setMutatingId(commentId);
-    try {
-      await axios.patch(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}`, { text: value }, { params: { verseType, verseId } });
-      setEditing(null);
-      await refresh();
-    } catch (error) {
-      toast.error(error?.response?.data?.error || "Could not edit that comment.");
-    } finally {
-      setMutatingId(null);
-    }
-  };
-
   const deleteComment = async (comment) => {
     if (!comment?.id || mutatingId) return;
+    const current = capture();
     setMutatingId(comment.id);
     try {
       await axios.delete(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(comment.id)}`, { params: { verseType, verseId } });
+      if (!current()) return;
       setRows((current) => current.filter((entry) => String(entry.id) !== String(comment.id) && String(entry.parent_comment_id || "") !== String(comment.id)));
       if (comment.parent_comment_id == null) onOptimisticRollback?.();
       setConfirmRemoveId(null);
     } catch (error) {
+      if (!current()) return;
       toast.error(error?.response?.data?.error || "Could not remove that comment.");
     } finally {
-      setMutatingId(null);
+      if (current()) setMutatingId(null);
     }
   };
 
@@ -2567,6 +2459,11 @@ function PostFocusCommentsPanel({
       <div className="v-postComments-head">
         <div className="v-postComments-title">Comments</div>
       </div>
+
+      <HeldComments model={held} />
+      {error ? <p role="status">{error}</p> : null}
+      {actionError ? <p role="status">{actionError}</p> : null}
+      {draftNotice ? <p role="status">{draftNotice}</p> : null}
 
       <div className={`v-postComments-list ${loading || !parents.length ? "v-postComment-list-empty" : ""}`}>
         {loading && !parents.length ? <LoadingState compact className="v-postComments-hint" /> : null}

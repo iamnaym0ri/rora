@@ -1,3 +1,5 @@
+import useLegacyVerseComments from "../../platform/useLegacyVerseComments.js";
+import HeldComments from "../../components/discussion/HeldComments.jsx";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 // AESTHETIC PHONE — Phase 3 full-screen Post Focus surface.
 // Blueprint: docs/parking3.md §AUTHORITATIVE BLUEPRINT REQUIREMENTS FOR POST FOCUS.
@@ -314,12 +316,6 @@ function normalizePost(rawPost, fallbackId) {
     attributionText: rawPost.attributionText || rawPost.attribution_text || null,
     raw: rawPost,
   };
-}
-
-function buildUrl(template, params) {
-  return String(template).replace(/:([a-zA-Z0-9_]+)/g, (_, key) =>
-    params?.[key] != null ? encodeURIComponent(params[key]) : `:${key}`
-  );
 }
 
 function clampCarouselIndex(index, itemCount) {
@@ -1598,102 +1594,41 @@ function ImmersiveMediaViewer({ open, items, index, baseUrl, onClose, onIndexCha
 }
 
 function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerUsername, viewerUserId, viewerSubAccId, viewerUsername, onClose, onCountDelta }) {
-  const [rows, setRows] = useState([]);
-  const [text, setText] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
-  const [editing, setEditing] = useState(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
-  const [mutatingId, setMutatingId] = useState(null);
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
-  const refresh = useCallback(async () => {
-    if (!postId) return;
-    setLoading(true);
-    setError("");
-    try {
-      const url = buildUrl("/verses/posts/:postId/comments", { postId });
-      const res = await axios.get(url, { params: { verseType, verseId, limit: 200 } });
-      const data = res.data || {};
-      const list = Array.isArray(data.comments) ? data.comments : Array.isArray(data.items) ? data.items : [];
-      setRows(list);
-    } catch (err) {
-      setError(err?.response?.data?.error || "Couldn’t load comments.");
-      setRows([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [postId, verseId, verseType]);
-
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
+  const {
+    rows, setRows, text, setText, loading, sending,
+    error, actionError, draftNotice, editing, setEditing, mutatingId,
+    setMutatingId, setError, send, editComment, held, capture,
+    refresh,
+  } = useLegacyVerseComments({
+    postId, verseType, verseId, enabled: open,
+    onAdded: () => onCountDelta?.(1),
+  });
 
   useEffect(() => {
     if (!error) inputRef.current?.focus({ preventScroll: true });
   }, [error]);
 
-  const send = useCallback(async () => {
-    const value = text.trim();
-    if (!value || !postId || sending) return;
-    setSending(true);
-    setText("");
-    const tempId = `tmp_${Date.now()}`;
-    const temp = {
-      id: tempId,
-      post_id: postId,
-      text: value,
-      parent_comment_id: null,
-      created_at: new Date().toISOString(),
-      user: { username: "you", name: "you", pfp: null },
-    };
-    setRows((prev) => [...prev, temp]);
-    onCountDelta?.(1);
-    try {
-      const url = buildUrl("/verses/posts/:postId/comments", { postId });
-      await axios.post(url, { verseType, verseId, text: value, parent_comment_id: null });
-      await refresh();
-    } catch (err) {
-      setRows((prev) => prev.filter((row) => row.id !== tempId));
-      setText(value);
-      onCountDelta?.(-1);
-      setError(err?.response?.data?.error || "Couldn’t send that comment.");
-    } finally {
-      setSending(false);
-    }
-  }, [text, postId, sending, onCountDelta, refresh, verseId, verseType]);
-
-  const editComment = useCallback(async (commentId) => {
-    const value = String(editing?.text || "").trim();
-    if (!value || mutatingId) return;
-    setMutatingId(commentId);
-    try {
-      await axios.patch(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}`, { text: value }, { params: { verseType, verseId } });
-      setEditing(null);
-      await refresh();
-    } catch (err) {
-      setError(err?.response?.data?.error || "Couldn’t edit that comment.");
-    } finally {
-      setMutatingId(null);
-    }
-  }, [editing?.text, mutatingId, postId, refresh, verseId, verseType]);
-
   const deleteComment = useCallback(async (row) => {
     if (!row?.id || mutatingId) return;
+    const current = capture();
     setMutatingId(row.id);
     try {
       await axios.delete(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(row.id)}`, { params: { verseType, verseId } });
+      if (!current()) return;
       setConfirmRemoveId(null);
       setRows((current) => current.filter((entry) => String(entry.id) !== String(row.id) && String(entry.parent_comment_id || "") !== String(row.id)));
       if (row.parent_comment_id == null) onCountDelta?.(-1);
     } catch (err) {
+      if (!current()) return;
       setError(err?.response?.data?.error || "Couldn’t remove that comment.");
     } finally {
-      setMutatingId(null);
+      if (current()) setMutatingId(null);
     }
-  }, [mutatingId, onCountDelta, postId, verseId, verseType]);
+  }, [mutatingId, onCountDelta, postId, verseId, verseType, capture, setMutatingId, setRows, setError]);
 
   const renderRow = (row) => {
     const profile = row.user || row.user_profile || {};
@@ -1776,6 +1711,10 @@ function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerU
         data-role="comments-list"
         data-state={loading ? "loading" : !rows.length ? "empty" : "loaded"}
       >
+        <HeldComments model={held} />
+        {actionError ? <p role="status">{actionError}</p> : null}
+        {draftNotice ? <p role="status">{draftNotice}</p> : null}
+
         {loading ? (
           <p className="av-phone-postFocus__commentHint">Loading comments…</p>
         ) : null}
