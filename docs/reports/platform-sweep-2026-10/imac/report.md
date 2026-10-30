@@ -471,3 +471,21 @@ socialorMainchange. Skills:rora-iphone;ledgerdelta0. Reviewof#1394separate.
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/native-r3-age-and-capabilities.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/native-r3-age/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+
+## Phase 3 revision 3 — Round 2 carry review 1bc24f8a
+
+Changes-required on1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318, delta from
+69f930c6/#1392.012 stored-hash/work corrections and904/#238 cursor accepted;
+R1/R2/R4 and olderacceptedfacets carry. Remaining012R3 group: reference reader
+skips verification afterone nonempty page/emptyprobe; default500-rowfixture
+omitsalivecopy andactualSQLclosesremoved. Newopen-list offsetread also skips
+anopen notice afterpriornoticecloses (lowerimpact,nextrefreshrecovers).
+44candidatetests,14takedownSQL,19parentlinksSQLpass;4fixtureREPROs and2actual
+SQLclosureREPROs confirmremaininggroup.5inputhashes/2725blobs/349bindingsmatch.
+Source/fixture/disposableonly;no phone/build/liveaction. Skillsnone;Mainnone;
+ledgerdelta0. Reportnamesbothremainingfacets together;noownerstepforcodefix.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-1bc24f8a.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1bc24f8a/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md

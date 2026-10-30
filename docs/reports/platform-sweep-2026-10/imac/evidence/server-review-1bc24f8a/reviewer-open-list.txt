@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-1bc24f8a/source/backend-logic
+
+ ✓ tests/reviewerOpenListBoundary.test.mjs > REPRO R3 open list: closing the first page moves an unchanged open notice behind the next offset 4ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:23:32
+   Duration  335ms (transform 72ms, setup 0ms, import 99ms, tests 5ms, environment 0ms)

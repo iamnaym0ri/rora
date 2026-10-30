@@ -1,0 +1,72 @@
+{
+  "at": "2026-10-30T23:27:42.685741+00:00",
+  "source": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
+  "deltaBase": "69f930c6dbd4e17fa1584e84ae5b573baffac4ca",
+  "documentationBase": "2d7e8fe071bdf5f6afd8c60d158a1d6030a81107",
+  "inputSeq": 1401,
+  "execution": "imac-mvvl860d-l414u",
+  "verdict": "changes-required",
+  "accepted": [
+    "012 outstanding keyset/counts and durable run history",
+    "012 full hash read and explicit limit",
+    "012 migration06 refuses old partial-hash record",
+    "904 #238 keyset event cursor",
+    "904 R1/R2/R4 and earlier accepted facets carried"
+  ],
+  "remaining": [
+    {
+      "register": "PS-SAFE-API-012",
+      "group": "R3 changing-offset read boundaries",
+      "blocking": "stable() skips second pass after one nonempty page; default500-page fixture omits post9999 and actualSQL closes",
+      "lowerImpact": "open-notice list can skip still-open notice after earlier notice closes; later refresh recovers"
+    }
+  ],
+  "candidateVitest": {
+    "passed": 44,
+    "files": 3
+  },
+  "reviewerFixtureReproductions": 4,
+  "candidateSql": {
+    "takedownRequests": 14,
+    "parentLinks": 19
+  },
+  "reviewerSqlExtension": {
+    "checks": 16,
+    "candidateCarried": 14,
+    "reproductions": 2
+  },
+  "sqlEngine": "PostgreSQL18.4 local startup adapter; candidate pgRestSubset; not production/live PostgREST/authorPG17",
+  "disposableClustersStopped": true,
+  "bindingsChecked": 349,
+  "activationAllowed": false,
+  "vercelGuardsFalse": 3,
+  "sourceOnly": true,
+  "phoneOrProductionAction": false,
+  "skillsUsed": [],
+  "mainUiTouched": "none",
+  "ledgerDelta": 0,
+  "initialHarnessIssue": "open-list fixture creation used wrong cwd; corrected; no test initially found",
+  "hashes": {
+    "reviewer-reference-sql.txt": "3f148c080b8fcd7e085b022afc37b88be093b08f5824ccf1794c89325c538054",
+    "reviewerDefaultBoundary.test.mjs": "bb67530c9c20fcbd9fc8f242fd62f32e96477dcd93c49e4165b938ca3537873a",
+    "reviewer-reference-sql.json": "5002d01c1aae807716f7c6db818c517d03db380411d5b700f4b1caec2e6e112a",
+    "reviewer-reference-default-sql.json": "bafc714899bcd06d66a17a225d0906a5701778f9a635d69e9c812aed5e2eb930",
+    "candidate-parentLinks-sql.json": "7265437d3f89932be57a20df30b6e597d7be530d98b5eb43706d4a96b5e695cb",
+    "reviewerReferenceBoundary.test.mjs": "5dceca2d09d605fb44c4072c84dcf40b0e4f56a244021f7ef74f6a7893dbe187",
+    "candidate-parentLinks-sql.txt": "7fa590353de1c5cadf94711fad883bf4b0f92a60056ac1df5af65b61d5a37f07",
+    "pgproof-local.mjs": "377ce7d49fd9b29cf11778f5ebbb28ac16a9c292d05b1ce6c89ebb52a69f646f",
+    "reviewer-reference-default-sql.txt": "9444162966f7fe64e572fc5bf4ab01e7e954ec5f84ce9dc70f80732c0c803744",
+    "candidate-takedownRequests-sql.json": "f0fa6d6473ace1fe3d9defadeb58fdebe52a8db50f3ccb7f5a48428b1125015d",
+    "reviewer-reference-run.json": "9c5a8fb1007e2d74c5dff23f79e02d4bd173ff3bd298e1b7a22fddc99cf637fb",
+    "reviewer-open-list.txt": "5c371cb441175c5ab1cdc62d5c2e2ea4bef78ad5ac6ec323a66beedfd35a4d41",
+    "bindings-and-migrations.json": "2b354d827de841b2a7b59bce83d0a6b1882b96747c49b11a3a62dd69f470124a",
+    "reviewer-open-list-initial-path-error.txt": "e16ca6439b6a1b48e0146e9f20b8ddf3b3ea0ad42d590fbe4fedb5f482a56dec",
+    "reviewerReferenceBoundary.pgproof.mjs": "d9fae6b43994cd84f4e08e3baf3d6e2b7e305530d67fd38c76ab73a556eaabb1",
+    "candidate-takedownRequests-sql.txt": "4fb956231da31afd4583696262100a3220070f238c3e964001b2eed7921cd053",
+    "reviewerOpenListBoundary.test.mjs": "1f17fdd4a821511470f3cefbda957057393af67e1eaafdc5eba89150869256dc",
+    "reviewer-default-boundary.txt": "56075b522177f4f0e8527e15d3d498a1e0e28ba087aeb39015e9fcdedb0627e6",
+    "focused-vitest.txt": "79efc7b031cb774551421b3d7f90f1ee6b87f54e1d5b3503a5d7be726ed32c33",
+    "reviewer-default-boundary-run.json": "5a615aff06b7b41f7e5ac33b8f64b4701d0326ea0c7f27a66eff64d4e3a7ce4f",
+    "integrity.json": "1f18b4630b8dce2376e085726b163507315e1e971e4a0a9f06744de56322f92d"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "source": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
+  "android": "be9a22ce02278fe30d3699209e8de74c2256f879",
+  "checked": 349,
+  "mismatches": [],
+  "activationAllowed": false,
+  "migrations": {
+    "PLATFORM_SWEEP_2026-10-30_13_parent_controls.sql": "1c87f91847eab4d44e61c7b343aa8b93bf86e8d48bc0b97504a3b04ce9645d77",
+    "PLATFORM_SWEEP_2026-10-30_12_parent_links.rollback.sql": "87884055e5b73ab8fe2dc27e4cfe224834b444bd029bde55f57f26a08b8d51bb",
+    "PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql": "3adaea7980839804dbe0281af3d228257088d1736ecd8a8b2379f79138f56c2d",
+    "PLATFORM_SWEEP_2026-10-30_13_parent_controls.rollback.sql": "e979ea958b324bd4b1325b775fb169a82d88cc4a6ddd743c972b0e8354d5cb36",
+    "PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql": "daa0e427622be4a50a4150163b7348714c4e270883d5d53b7c556f04948de8ee",
+    "PLATFORM_SWEEP_2026-10-30_12_parent_links.sql": "1ebb52d72191df210cc5de67ebb22baa7ca08b3a7a0b8f282ddd689104e78f24"
+  }
+}
