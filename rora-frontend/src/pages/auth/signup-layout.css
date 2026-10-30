@@ -135,6 +135,7 @@
 }
 
 .signup-page .auth-entry-field input,
+.signup-region select,
 .signup-birthday select {
   width: 100%;
   min-width: 0;
@@ -226,6 +227,7 @@
 }
 
 .signup-birthday select:focus-visible,
+.signup-region select:focus-visible,
 .signup-page .auth-entry-field input:focus {
   border-color: #fff;
   outline: none;
@@ -233,6 +235,7 @@
 }
 
 .signup-page .auth-entry-field input.is-error,
+.signup-region select[aria-invalid="true"],
 .signup-birthday select[aria-invalid="true"] {
   border-color: #ff6b6b;
   outline: none;
@@ -590,3 +593,8 @@
   .signup-page:has(.signup-account-form) .auth-card.signup-card { padding-block: 6px; }
   .signup-page .signup-account-form .auth-entry-field { gap: 3px; }
 }
+
+/* Server-requested signup gates only. */
+.signup-gate .signup-region select { min-height: 48px; }
+.signup-gate .auth-entry-submit { min-height: 48px; }
+.signup-gate .auth-entry-footer-copy a { display: inline-flex; align-items: center; min-height: 48px; }

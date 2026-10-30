@@ -1,0 +1,8 @@
+{
+  "checks": 71,
+  "external": 0,
+  "unexpectedNetwork": 0,
+  "proof": "actual shared components, synthetic accounts and server-shaped responses; no installed/live/store verdict",
+  "command": "npx --yes --package @playwright/cli playwright-cli -s=sweep-gates-bzmyb run-code --filename=tests/fixtures/platform-sweep-signup-gates.browser.mjs",
+  "fixtureSetupCorrection": "First run lacked App.css inherited by the actual app. Added the existing base stylesheet to fixture only; full runs passed. Final run includes 48px submit target and exact selected-region assertion."
+}

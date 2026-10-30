@@ -1,0 +1,32 @@
+{
+  "contract": "Sign-up and account gates the clients render: PS-GEO-API-905 country gate (owner §5 G-1), PS-AGE-LEGAL-901 state gates (owner §4 16-11), PS-AGE-API-902 birthday lock (owner §4 16-5). Server: phase3-round2.md section 17.3.",
+  "version": "signup-gates-2026-10-29.2",
+  "status": "902 and 905 IMPLEMENTED on source (server-work; phase3-round2.md section 19). 901: SHAPE FIXED, implementation follows (its data is in signupRegions.json). Both gates depend on G-0 (shared/originLock.js, inert until the owner sets RORA_ORIGIN_LOCK_SECRET and the Cloudflare rule): until then the location headers can be forged.",
+  "countryGate_905": {
+    "signal": "Cloudflare's visitor-country header (CF-IPCountry, ISO 3166-1 alpha-2). XX (unknown), T1 (Tor) or an absent header count as NOT approved while the gate is enforced (fail closed).",
+    "list": "backend-logic/roraArch/contracts/signupRegions.json countries: US, CA, AR, CL, CR, TT, JP, KR, HK, SG, NZ, CH (coordinator 16-16 data, 29 Oct). enforceCountryGate true; enforced in production only (NODE_ENV=production). Prerequisite: Cloudflare IP Geolocation ON for the zone, UNKNOWN (owner supplies; the sweep token cannot read it): without it every new sign-up is refused.",
+    "where": "new accounts only: POST /rora/main/auth/signup/eligibility (the birthday screen) and /auth/signup/start (email), the OAuth new-account branch (Google, Discord, Apple), and authoritatively both complete-profile routes. Sign-in of an existing account is never affected.",
+    "refused": { "status": 403, "body": { "ok": false, "code": "country_not_available", "message": "Rora isn't available in your country yet." }, "oauthRedirect": "?error=country_not_available" },
+    "probe": { "request": "GET /rora/main/auth/signup/mode (existing, public, no-store); additive fields", "response": { "mode": "unchanged", "waitlistUrl": "unchanged", "available": "boolean (false only when the country gate refuses this visitor)", "code": "country_not_available (only when not available)" }, "privacy": "the visitor's country is never echoed or stored" },
+    "client": "Show \"Rora isn't available in your country yet\" instead of the sign-up form when the probe says unavailable; handle the 403/redirect the same way at any step. Sign-in stays available."
+  },
+  "stateGates_901": {
+    "signal": "Cloudflare's visitor location header cf-region-code (ISO 3166-2 subdivision code, e.g. MS) with CF-IPCountry US. Needs Cloudflare's 'Add visitor location headers' managed transform: UNKNOWN whether enabled (owner, O-7/O-8).",
+    "list": "signupRegions.json gatedUsStates: MS and TN (owner 29 Oct: Mississippi HB 1126, Tennessee Public Chapter 899). NE and FL pending the coordinator's 16-16 check; the list is configurable and re-checked before every release that touches sign-up or minor mode.",
+    "rule": "only a 16-17 account (effective band 16_17 under the lowest-age rule: birthday and store signal). Adults are never asked or gated.",
+    "signUp": { "status": 403, "body": { "ok": false, "code": "region_requires_adult", "message": "Rora isn't available to people under 18 in your state yet." } },
+    "signIn": "an existing 16-17 account signing in from a gated state: 403 region_requires_adult, no session (restricted while there; re-checked at each sign-in).",
+    "fallback": { "when": "country US, no region header, and the sign-up is 16-17", "response": { "status": 428, "body": { "ok": false, "code": "region_required", "message": "Choose your state to continue." } }, "client": "ask for the US state and resend the same complete-profile body with region: '<two letters>'. The header wins when present; the self-declared value is used only without it." },
+    "storage": "none: the region decides at that request and is not stored."
+  },
+  "birthdayLock_902": {
+    "rule": "a birthday can't be changed after it is set. POST /rora/main/auth/complete-birthday only fills a MISSING birthday (unchanged).",
+    "locked": { "status": 409, "body": { "code": "birthday_locked", "birthdayRequired": false, "contact": "rora-contact@rorasocial.com", "message": "Your birthday can't be changed. Contact rora-contact@rorasocial.com if it's wrong." } },
+    "notes": [
+      "A repeat of a completion that already succeeded also gets 409 with birthdayRequired false: treat it as done.",
+      "An under-16 date submitted there still holds the account for review first (unchanged: a self-declaration is taken seriously).",
+      "No settings or profile field carries the birthday; corrections are the operator's review (review_account_birthday_v1/v2) after support contact."
+    ],
+    "client": "No birthday edit control after sign-up; show the message and the contact address."
+  }
+}

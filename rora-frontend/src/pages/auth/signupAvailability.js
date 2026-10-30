@@ -1,4 +1,5 @@
 import axios from "../../axios.jsx";
+import { signupCountryUnavailable, signupGateFailure } from './signupGates.js';
 
 export const WAITLIST_URL_FALLBACK =
   String(import.meta.env.VITE_WAITLIST_URL || "").trim() || "https://join.rorasocial.com";
@@ -9,6 +10,8 @@ function normalizeSignupAvailability(payload) {
   return {
     mode: payload?.mode === "waitlist_only" ? "waitlist_only" : "public",
     waitlistUrl: String(payload?.waitlistUrl || "").trim() || WAITLIST_URL_FALLBACK,
+    available: !signupCountryUnavailable(payload),
+    ...(signupCountryUnavailable(payload) ? { code: 'country_not_available' } : {}),
   };
 }
 
@@ -29,9 +32,10 @@ export async function loadSignupAvailability() {
       },
     })
     .then((response) => normalizeSignupAvailability(response?.data || {}))
-    .catch(() => ({
+    .catch(error => ({
       mode: "public",
       waitlistUrl: WAITLIST_URL_FALLBACK,
+      ...(signupGateFailure(error) === 'country_not_available' ? { available: false, code: 'country_not_available' } : {}),
     }))
     .finally(() => {
       signupAvailabilityPromise = null;

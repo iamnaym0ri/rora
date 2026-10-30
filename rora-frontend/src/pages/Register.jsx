@@ -23,6 +23,9 @@ import { accountFieldErrors, passwordConfirmationError } from "./auth/signupVali
 import BirthdayFields from "./auth/BirthdayFields.jsx";
 import { birthDateError, birthDateInputError } from "./auth/birthdayPolicy.js";
 import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
+import SignupGate from './auth/SignupGate.jsx';
+import { signupCountryUnavailable, signupGateFailure } from './auth/signupGates.js';
+import { nativeSessionBoundary } from '../platform/sessionBoundary.js';
 import OAuthProviderIcon from "../main/components/OAuthProviderIcon.jsx";
 import {
   WAITLIST_URL_FALLBACK,
@@ -139,6 +142,14 @@ export default function Register() {
   const legalSubmissionKey = useRef(null);
   const navigate = useNavigate();
   const { setAuthedUser } = useAuth();
+  const [signupGate, setSignupGate] = useState(() => {
+    const code = new URLSearchParams(location.search).get('error');
+    return ['country_not_available', 'region_requires_adult'].includes(code) ? code : null;
+  });
+  const [regionPayload, setRegionPayload] = useState(null);
+  const completionBusy = useRef(false);
+  const live = useRef(true);
+  useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   const nextPath = useMemo(() => {
     const params = new URLSearchParams(location.search || "");
     return normalizeNextPath(params.get("next"), "");
@@ -280,6 +291,7 @@ export default function Register() {
       if (cancelled) return;
       setSignupMode(payload.mode);
       setWaitlistUrl(payload.waitlistUrl);
+      if (signupCountryUnavailable(payload)) setSignupGate('country_not_available');
     });
     return () => {
       cancelled = true;
@@ -350,7 +362,8 @@ export default function Register() {
       toast.success(`${providerLabel(connectedProvider)} connected.`);
     }
 
-    if (parsed.token && parsed.via) {
+    if (['country_not_available', 'region_requires_adult'].includes(parsed.error)) setSignupGate(parsed.error);
+    else if (parsed.token && parsed.via) {
       navigate(withNextQuery(`/register/complete?token=${encodeURIComponent(parsed.token)}&via=${encodeURIComponent(parsed.via)}`, nextPath), {
         replace: true,
       });
@@ -403,9 +416,11 @@ export default function Register() {
   };
 
   const checkBirthday = async () => {
-    if (eligibilityBlocked) return false;
+    if (eligibilityBlocked || signupGate) return false;
     try { await screenBirthday(birthDate); setBirthdayError(""); return true; }
     catch (error) {
+      const gate = signupGateFailure(error);
+      if (gate && gate !== 'region_required') { setSignupGate(gate); return false; }
       setBirthdayError(birthdayScreenMessage(error));
       if (error?.response?.data?.code === "eligibility_review_required") setEligibilityBlocked(true);
       return false;
@@ -414,11 +429,12 @@ export default function Register() {
 
   const startOAuth = async (provider) => {
     const cleanProvider = String(provider || "").trim().toLowerCase();
-    if (!cleanProvider || busy.oauth || busy.start || eligibilityBlocked) return;
+    if (!cleanProvider || busy.oauth || busy.start || eligibilityBlocked || signupGate) return;
 
     const availability = await loadSignupAvailability();
     setSignupMode(availability.mode);
     setWaitlistUrl(availability.waitlistUrl);
+    if (signupCountryUnavailable(availability)) { setSignupGate('country_not_available'); return; }
     if (availability.mode === "waitlist_only") {
       return;
     }
@@ -460,7 +476,7 @@ export default function Register() {
 
   const handleStepOneSubmit = async (event) => {
     event.preventDefault();
-    if (busy.start || busy.oauth || eligibilityBlocked) return;
+    if (busy.start || busy.oauth || eligibilityBlocked || signupGate) return;
 
     const invalidBirthday = birthDateInputError(birthDate);
     setBirthdayError(invalidBirthday);
@@ -505,6 +521,8 @@ export default function Register() {
         setVerificationCode("");
         setStatusText("Verification code sent. Check your email.");
       } catch (error) {
+        const gate = signupGateFailure(error);
+        if (gate && gate !== 'region_required') { setSignupGate(gate); return; }
         const code = String(error?.response?.data?.code || "").trim();
         const message = String(error?.response?.data?.message || "Unable to start signup right now.");
 
@@ -544,7 +562,7 @@ export default function Register() {
 
   const handleVerifySubmit = async (event) => {
     event.preventDefault();
-    if (busy.verify) return;
+    if (busy.verify || signupGate) return;
 
     if (!signupToken) {
       setSkipStepNotice("Please complete Step 1 before verification.");
@@ -573,6 +591,8 @@ export default function Register() {
         setTokenExpired(false);
         setStatusText("");
       } catch (error) {
+        const gate = signupGateFailure(error);
+        if (gate && gate !== 'region_required') { setSignupGate(gate); return; }
         const payload = error?.response?.data || {};
         const codeKey = String(payload?.code || "").trim();
         const message = String(payload?.message || "Unable to verify code.");
@@ -602,7 +622,7 @@ export default function Register() {
   };
 
   const handleResendCode = async () => {
-    if (busy.resend || busy.start) return;
+    if (busy.resend || busy.start || signupGate) return;
 
     const trimmedEmail = String(email || "").trim().toLowerCase();
     if (!trimmedEmail || !password) {
@@ -630,6 +650,8 @@ export default function Register() {
         setTokenExpired(false);
         setStatusText("A new verification code was sent.");
       } catch (error) {
+        const gate = signupGateFailure(error);
+        if (gate && gate !== 'region_required') { setSignupGate(gate); return; }
         const message = String(error?.response?.data?.message || "Unable to resend verification code.");
         setStepTwoErrors({ code: "", form: message });
       }
@@ -644,7 +666,7 @@ export default function Register() {
 
   const handleStepThreeSubmit = async (event) => {
     event.preventDefault();
-    if (busy.complete) return;
+    if (busy.complete || completionBusy.current || signupGate) return;
 
     // Parse an optional `username/CLAIMCODE` reservation attempt. The frontend
     // username policy does not allow slashes, so we validate only the username
@@ -673,6 +695,19 @@ export default function Register() {
     }
 
 
+    await completeProfile();
+  };
+
+  // A server-requested state is a continuation of this exact request, including
+  // its legal receipt and store signal; never recapture either for the retry.
+  const completeProfile = async (continuation = null, generation = nativeSessionBoundary.capture()) => {
+    if (completionBusy.current || signupGate || !live.current) return;
+    if (!nativeSessionBoundary.current(generation)) {
+      setRegionPayload(previous => previous && ({ ...previous, stopped: true, notice: 'This signup session changed. Go to sign in to continue.' }));
+      return;
+    }
+    completionBusy.current = true;
+    let payload = continuation;
     await withBusy("complete", async () => {
       setStepThreeErrors({ username: "", backerKey: "", form: "" });
       setStatusText("");
@@ -680,10 +715,9 @@ export default function Register() {
 
       try {
         legalSubmissionKey.current ??= createIdempotencyKey();
-        const storeAge = await signupAgeSignal();
-        const response = await axios.post(
-          "/rora/main/auth/signup/complete-profile",
-          {
+        if (!payload) {
+          const storeAge = await signupAgeSignal();
+          payload = {
             signupToken,
             username: String(username || "").trim(),
             name: String(displayName || "").trim() || undefined,
@@ -693,9 +727,11 @@ export default function Register() {
             acceptedTerms: legalAccepted,
             acceptedPrivacy: legalAccepted,
             shownLegal: shownLegalSubmission(legalSubmissionKey.current),
-          },
-          { withCredentials: true }
-        );
+          };
+        }
+        if (!live.current || !nativeSessionBoundary.current(generation)) return;
+        const response = await axios.post('/rora/main/auth/signup/complete-profile', payload, { withCredentials: true });
+        if (!live.current || !nativeSessionBoundary.current(generation)) return;
 
         const nextUser = response?.data?.user;
         if (!nextUser?.id) throw new Error("Signup did not return a session.");
@@ -703,6 +739,15 @@ export default function Register() {
         clearRegisterDraft();
         navigate(nextPath || "/app", { replace: true });
       } catch (error) {
+        if (!live.current || !nativeSessionBoundary.current(generation)) return;
+        const gate = signupGateFailure(error);
+        if (gate === 'region_required') { setRegionPayload({ body: payload, generation }); return; }
+        if (continuation && (!error.response || error.response.status >= 500)) {
+          setRegionPayload(previous => ({ ...previous, stopped: true, notice: "We couldn't confirm account setup. Go to sign in to check your account." }));
+          return;
+        }
+        setRegionPayload(null);
+        if (gate) { setSignupGate(gate); return; }
         const code = String(error?.response?.data?.code || "").trim();
         const message = String(error?.response?.data?.message || "Unable to complete signup.");
         const birthdayIssue = error?.response?.data?.details?.find(detail => detail.path === "birthDate");
@@ -748,8 +793,12 @@ export default function Register() {
         setStepThreeErrors({ username: "", backerKey: "", form: message });
         toast.error(message);
       }
-    });
+    }).finally(() => { completionBusy.current = false; });
   };
+
+  if (signupGate || regionPayload) return <SignupGate code={signupGate || 'region_required'} nextPath={nextPath} busy={busy.complete}
+    stopped={regionPayload?.stopped} notice={regionPayload?.notice}
+    onRegionSubmit={region => completeProfile({ ...regionPayload.body, region }, regionPayload.generation)} />;
 
   return (
     <SignupLayout>

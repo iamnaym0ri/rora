@@ -323,6 +323,10 @@ export default function Login() {
     setSignupGateChecking(true);
     try {
       const availability = await resolveSignupAvailability();
+      if (availability.available === false && availability.code === 'country_not_available') {
+        navigate(withNextQuery('/register?error=country_not_available', nextPath));
+        return;
+      }
       if (availability.mode === "waitlist_only") {
         setSignupGateOpen(true);
         return;
