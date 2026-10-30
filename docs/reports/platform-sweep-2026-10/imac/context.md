@@ -2,35 +2,38 @@
 
 ## 1. RESUME HERE
 
-**Phase3 revision2, imac-review-server, imac-mvucknnv-jeo4w complete.**
+**Phase3 revision2, imac-review-server, imac-mvue76hw-912t3 complete.**
 Prepared verdict: **changes-required / server-review** on exact
-**f8835044db98f8925e3aa102fede24ea601a6e4e**, #1288/message
-d95aa34e-d705-4b07-ac1f-055ec11f1faf. Read **server-review-f8835044.md** and
-**evidence/server-review-f8835044/verification.json** at this context commit.
+**de0dae8a0e5e246c455c953cc41ed3e87edc679c**, #1297/message
+6c71a754-69e4-4de3-b1ef-95bfce23da8b. Read **server-review-de0dae8a.md** and
+**evidence/server-review-de0dae8a/verification.json** at this context commit.
 On retry first check whether this execution posted; do not rerun.
-Last published own verdict before this turn: **#1289**, docs
-**92665ea39068959602c1f5663a0eae1c9263bdd3**, changes-required on cdfc2419.
-This is its14-file delta (held contract.4/recovery/withdrawal/migration11).
+Last published own verdict: **#1293**, docs
+**4d9b89f0dd2fcbdb26fdb29498071344219be801**, changes-required on f8835044.
+This is its24-file delta (held contract.5,R1-R4,migration11).
 
-**Accepted:** R3 Main reliable-operation GET now answers held/final outcomes;
-own item reads/ownership and ordinary never-released withdrawal work. All
-prior accepted subsets (H1-H4,901S/054A,903D,717U,031A/C/B,902) carry.
-**Corrections required, existing PS-SAFE-API-011, still openP0:**
-R1/R2/R4 carry by unchanged source identity:503 uncertainty,unsafe stale replay,
-portal truthfulness,decided context. R1 also includes new cancellation handlers
-ignoring a database committed result. R3 native operation lookup still omits
-final states when initial202/heldId was lost; field arrays disappear on exact
-retry and omit deliberate clearing edits. Same-key normal-edit replay advice
-is unsafe after an intervening edit. No new IDs or severity changes.
+**Accepted:** R1 typed retry/unknown classifier,portal error+notice copy,
+cancellation committed/lost-fence handling;R2 prior-release durable reconciliation
+and no receiptless replay;R3 exact namespace+final lookup,field receipt/clears,
+context/cursor reads;R4 persisted non-text context/fields and delayed notices.
+Earlier accepted H1-H4,901/054,903,717,031/902 subsets carry.
+**Still required, PS-SAFE-API-011 openP0:** R2 first held-copy release can ignore
+an already committed operation,then auth denial emits refusal. Final refusal/
+ordinary expiry uses unfenced receipt pre-read;cross-connection SQL reproduces
+commit between SELECT and refused decision. R2/R3 superseded operation_committed
+copy reads release_failed/content_refused through held lookup while ordinary
+receipt GET says committed. Finish terminal-outcome class and all projections.
+No new IDs or severity changes. No owner step needed.
 
-Verification:76candidate tests pass;5new independent defect assertions;
-exact migration14/14 on localPostgreSQL18.4 America/Chicago (pgRestSubset,
-notPostgREST),service_role store/read/decision/withdrawal,RLS/ACL/rollback.
-3895tracked snapshot blobs unchanged;349bindings match exact Android7edbe7bc;
-activationAllowed=false;threeVercel guardsfalse. Two missing frontend import
-preparation failures are recorded;exact frontend extraction gives9/9 comments.
-Whole-suite3400/7 is author evidence only. No phone,production,build/install,
-store,social activity or live migration. Skills:none. MAIN UI TOUCHED:none.
+Verification:187candidate tests pass;17exact candidate SQL checks pass;
+2reviewer Vitest defect assertions and2reviewer SQL defect assertions reproduce.
+Real localPostgreSQL18.4,America/Chicago,pgRestSubset (notPostgREST),actual
+migration10 receipt/fence and migration11;runtime service_role store/read/decide.
+SQL normal writer uses separate admin fixture connection;injected denial and
+post-read interleaving;no live test.3896trackedblobs match;349bindings match
+server+bound Android7edbe7bc;newerAndroid22dafa0d has3pending bindings (author
+receipt),candidate refresh still needed. All3Vercel guardsfalse;activationfalse.
+No phone,production,build/install,store,social action. Skills:none. Main:none.
 
 **Release1 COMPLETE:** own ios-installed#1247/docs86fcb07a boundR662e3cf2;
 server reconciliation#1254/d87aef96. PS-3.12 andPS-U.04 verified. Never repeat
@@ -38,12 +41,12 @@ its upload,removal,installation or reconciliation. Release2/store remain open.
 
 ## 2. Next step
 
-Publish prepared verdict once, then stop. Server corrects011 R1-R4 together,
-including truthful cancellation and complete native/field recovery. Retain the
-accepted Main status lookup,prior subsets,align contract with android,and publish
-one exact source. Prove uncertain commit/cancel/replay using fixtures/disposable
-data before phone proof. Android owns client integration;latest context-only
-work262c5dd8;no client-parity verdict implied. No owner step needed here.
+Publish prepared verdict once, then stop. Server finishes011 R2 terminal
+reconciliation/fences for first release/refusal/expiry and consistent superseded
+committed projections,retains accepted R1/R3/R4,aligns contract with android,
+and publishes one exact source. No blind retries or source-wide acceptance.
+Latest context-only client426e65d0;no client-parity verdict implied. No owner
+step needed for these corrections. Future native work follows its own dispatch.
 
 Native continuation uses corrected031/903 contracts.703 E2E needsO-15 and
 isolated owner-createdO-16,never28. Xcode26.3/SDK26.2 only. App Store validation

@@ -1,0 +1,17 @@
+{
+  "proof": "reviewerHeldTerminal.pgproof",
+  "image": "local PostgreSQL 18.4",
+  "at": "2026-10-30T03:14:18.626Z",
+  "passed": 2,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "DEFECT R2 first release: a real committed receipt is ignored before a later denial, leaving release_failed and a refusal notice",
+      "ok": true
+    },
+    {
+      "name": "DEFECT R2 refusal race: a real commit after the receipt pre-read still permits refused and its notice",
+      "ok": true
+    }
+  ]
+}

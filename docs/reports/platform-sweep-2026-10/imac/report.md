@@ -373,3 +373,19 @@ No phone/live/build/install/social action. Skills:none;MAIN UI TOUCHED:none.
 
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-f8835044.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-f8835044/
+
+
+## Phase3 delta review — de0dae8a (#1297)
+
+Changes required on exact de0dae8a0e5e246c455c953cc41ed3e87edc679c, delta from
+f8835044/#1293. PS-SAFE-API-011 stays openP0. R1 classifier/portal/cancellation,
+R2 prior-release reconciliation,R3 exact lookup/fields,R4 context accepted.
+R2 remaining:first release ignores existing receipt on later auth denial;
+refusal/expiry receipt pre-read is unfenced. Superseded committed copy also
+projects refused through held lookup.2independent Vitest and2SQL defect checks
+reproduce.187candidate tests and17SQL checks pass.3896blobs/349bound hashes
+match;newer client binding refresh remains. No phone/live/build action.
+Skills:none;MAIN UI TOUCHED:none. Earlier accepted subsets/Release1 carry.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-de0dae8a.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-de0dae8a/
