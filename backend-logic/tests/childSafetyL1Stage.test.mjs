@@ -89,6 +89,16 @@ test("Shield request: POST raw bytes to https://shield.projectarachnid.com/v1/me
   assert.equal(calls[0].init.redirect, "error");
 });
 
+// #1235 (live http_401): credentials pasted with surrounding whitespace or a
+// trailing newline. The Basic header is built from the trimmed values.
+test("Shield credentials are trimmed before the Basic header is built", async () => {
+  const { fetchImpl, calls } = fetchSequence(response(200, scanned("no-known-match")));
+  const padded = { ...ENV, ARACHNID_SHIELD_USERNAME: ` ${USERNAME}\n`, ARACHNID_SHIELD_PASSWORD: `${PASSWORD} \r\n` };
+  assert.equal((await shield(fetchImpl, padded).match(png, { mime: "image/png" })).status, MATCH_STATUS.NO_MATCH);
+  assert.equal(calls[0].init.headers.Authorization, `Basic ${BASIC}`);
+  assert.equal(shield(fetchImpl, { ...ENV, ARACHNID_SHIELD_PASSWORD: " \n" }).enabled, false, "whitespace only is not configured");
+});
+
 test("Shield answers: every documented classification, a future one, and malformed bodies", async () => {
   for (const [body, status, testFlag] of [
     [scanned("no-known-match"), "no_match"], [scanned("csam"), "match", false], [scanned("harmful-abusive-material", { match_type: "near" }), "match", false],

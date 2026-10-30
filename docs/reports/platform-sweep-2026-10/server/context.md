@@ -5,16 +5,16 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-address-review` (exec `server-mvu15w92-2vyvs`, retry a2 after a1 hit the usage limit mid-edit). The iMac's #1220 (changes-required on `7d5d944b`) A/C/D are corrected (`phase3-round2.md` §18) and published as **server-source** (this commit; see §18 and the handoff):
-  - A: the Play importer revises each record under the revision check (`revokeOnRecord`);
-  - C: a protective sign-up signal creates the account HELD in its insert (`signupAgeHoldReason`, `insertUser` `ageHoldReason`); only a stored protective answer releases it;
-  - D: zone writes bound to the registration's generation (`registrationStamp`, microsecond `last_seen_at`; `recordInstallationTimeZone` `.eq(last_seen_at, generation)`).
+- **Current task:** `server-fix-continue` (exec `server-mvu1cuhe-hj8en`, retry a3). Published **server-work** (this commit; `phase3-round2.md` §19):
+  - #1235: Shield credentials trimmed (`arachnidShield.js`);
+  - G-0 (047): `shared/originLock.js`, inert until `RORA_ORIGIN_LOCK_SECRET`, plus the Cloudflare Transform Rule (owner, Round 3);
+  - G-1 (905): `signupRegions.json` and `.js`, the country check inside `assertSignupEligibility`, the OAuth redirect and the `/auth/signup/mode` probe.
   - **Pending:**
-    - the iMac's delta review of this server-source;
-    - release 1: the phones' benign upload (android-release blocked #1235 on Arachnid `http_401`; the coordinator's directive asks a `.trim()` on the Basic-auth env values in `arachnidShield.js` as a Round 2 fix; NOT done in this turn, which addressed only #1220), then `server-verify-release`;
-    - server-work `8948152e` (#1224, §17) with the clients.
-  - **Next:** the `.trim()` fix (Round 2, server-work), then Round 2 per §17.5 and the KEEP MOVING order.
-  - **Earlier:** #1224 `8948152e` (§17), #1217 `7d5d944b` (§16), `0b43d911` (§15). Release 1 R `662e3cf2` deploy-verified (`release-1-deploy-verification.md`, commit `4b36f01d`).
+    - the iMac's delta review of server-source `35a36bb9` (#1240, the #1220 fixes);
+    - release 1 phone checks (#1235 Shield 401; the owner is re-entering the credentials);
+    - this server-work joins the next server-source.
+  - **Next:** 901 (state gates; data already in `signupRegions.json`), 904, then the KEEP MOVING order (057 implementation, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021, 036) and the 011 lists/hold path.
+  - **Earlier:** #1240 `35a36bb9` (§18), #1224 `8948152e` (§17), #1217 `7d5d944b` (§16). Release 1 R `662e3cf2` deploy-verified (`4b36f01d`).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -131,6 +131,12 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§19 (29 Oct):** done.
+  - Tests: `originLock` 6/6, `signupCountryGate` 11/11 (production set around each request; the real OAuth callback), L1 suites 44/44. Whole suite 3208, the same 7 inherited failures.
+  - Embed worker: live `/moderation/capabilities` without auth gives 401. Not added to G-0.
+  - The O-7 Cloudflare token can't read `ip_geolocation` or `managed_headers` (error 10000; the zone id must be resolved by name first, because `CF_ZONE` is the name). Don't retry.
+  - Receipts: `evidence/r2-g0-g1/README.md`.
 
 - **#1220 fixes (29 Oct, §18):** done.
   - Tests: `ageSignalService` 46/46, `signupBirthday` 23/23, `signupAgeHoldRecovery` 5/5 (real insertUser/requireAuth/recordAgeSignal), `signupAgeHoldLegalRecovery` 2/2 (the iMac's harness, real handlers + legal), `storeRevocationsRoute` 8/8 (fixture rows need `revision`), `pushDispatch` 36/36, `pushNotificationsV2.pgproof` 17/17 (real PostgREST; microsecond `eq` round-trips), `ageSignalSequences.pgproof` 11/11. Whole suite 3190, the same 7 inherited failures.

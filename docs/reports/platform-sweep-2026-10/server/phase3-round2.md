@@ -992,3 +992,49 @@ Published as **server-source** (task `server-address-review`, exec `server-mvu15
 - Generations are unique within one server process; two API processes stamping the same installation in the same microsecond could share one. The service runs one process today.
 - A sign-up whose protective signal is never stored, followed only by adult answers, stays held until the operator's review (deliberately protective).
 - Carried unchanged: the operator reset has no portal action; Apple revocation facts UNKNOWN (O-15); the SB 976 school window UNVERIFIED; minor-mode consumers other than push (014) not built.
+
+## 19. Round 2: Shield credential trim (#1235), G-0 origin lock, G-1 country gate (905)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu1cuhe-hj8en`). Base `35a36bb9` (the #1220 server-source, still under the iMac's review). Receipts: `evidence/r2-g0-g1/README.md`.
+
+### 19.1 Arachnid Shield credentials are trimmed (#1235, CHILD-SAFETY-L1)
+
+| Part | What |
+|---|---|
+| Defect | android's release-1 check (#1235) met `http_401` on every scan. `createArachnidShieldMatcher` built the Basic header from the raw `ARACHNID_SHIELD_USERNAME` / `ARACHNID_SHIELD_PASSWORD` values; `configured()` already trimmed for the enabled check, so a value pasted with a trailing space or newline counted as configured but authenticated with the padding. |
+| Fix | `mediaArch/knownContent/matchers/arachnidShield.js`: both values are trimmed before the header is built. Never logged. Whitespace-only stays not configured (the stage holds). |
+| Proof | `childSafetyL1Stage` +1 (padded credentials give the exact Basic header of the clean ones; whitespace-only is not enabled); the four L1 vitest suites 44/44. Negative control: the new test fails on `35a36bb9`. |
+| Release | Not in release 1 (`662e3cf2`). The owner is re-entering the credentials, which alone clears #1235 if the padding was the cause. This fix ships with the next release. |
+
+### 19.2 G-0: the API origin locked behind Cloudflare (PS-SEC-INFRA-047)
+
+| Part | What |
+|---|---|
+| Design (coordinator, 29 Oct) | A Cloudflare Transform Rule adds a secret request header; the API refuses any request without it. Enforced only when its Railway variable is set; the Railway healthcheck is exempt; ships inert. |
+| Code | `backend-logic/shared/originLock.js`, mounted in `server.js` right after request-ID and request logging, before helmet, CORS, the media boundary, body parsing, every router and `/health`. Header `x-rora-origin-auth`; variable `RORA_ORIGIN_LOCK_SECRET` (at least 32 random characters; shorter is enforced with a warning that names no value). Compared as SHA-256 digests with `crypto.timingSafeEqual` (constant time, any length). The header is deleted from the request in every case, so no handler or log sees it. Refusal: `403 {ok:false, code:"origin_not_allowed", message:"Forbidden."}`, logged by request logging (method and status only). |
+| Exempt | `GET`/`HEAD /health` (Railway's healthcheck reaches the container directly; `/health` is aggregate-only). `/internal/*`: the bearer-authenticated non-browser interfaces (the in-process observer on loopback, the connector poller, the audience service). Some call over Railway's private network, and none reads location. |
+| Proof | `tests/originLock.test.mjs` **6/6** (real middleware, real Express): inert without a secret (header still stripped); correct value passes (trimmed) and never reaches the handler; missing, wrong, prefix, longer and case-changed values get 403 and nothing echoed; exemptions exact (`POST /health` and `/healthz` refused); short-secret warning; `server.js` mount order. |
+| Embed worker | Coordinator's question: one passive `GET /moderation/capabilities` without credentials on `adorable-analysis-production.up.railway.app` gives **401**. The production worker refuses unauthenticated work, so it is not added to G-0. Its unauthenticated `/debug/*` routes stay under PS-SEC-INFRA-045. Also recorded there: `_check_auth` fails **open** if the token variable is ever unset. |
+| Owner steps (Round 3 grant, in this order) | 1. Generate a random secret (at least 32 characters) and keep it in the password manager.<br>2. Set `RORA_ORIGIN_LOCK_SECRET` in Railway. Never press the dashboard Deploy: the guarded SHA deploy picks it up.<br>3. In Cloudflare, add a Transform Rule (Modify Request Header, Set static) `x-rora-origin-auth` = the secret, for every request to `api.rorasocial.com`.<br>4. Confirm Railway's healthcheck path is `/health`.<br>5. Confirm `RORA_PUBLIC_MEDIA_ORIGIN` (names only through the relay) is a Cloudflare-proxied host.<br>Order: the Cloudflare rule before or together with the variable, so proxied traffic is never refused.<br>Verification: a direct `--resolve api.rorasocial.com:443:<Railway edge IP>` request gets 403, the normal URL 200, `/health` 200. |
+
+### 19.3 G-1: sign-up only from the 12 approved countries (PS-GEO-API-905)
+
+| Part | What |
+|---|---|
+| Data | `backend-logic/roraArch/contracts/signupRegions.json` (data only; a re-check changes no code): `countries` US, CA, AR, CL, CR, TT, JP, KR, HK, SG, NZ, CH; `gatedUsStates` MS, TN with their basis; `enforceCountryGate: true`. |
+| Rule | `roraArch/contracts/signupRegions.js`: `CF-IPCountry`, trimmed and upper-cased. While enforced, absent, `XX`, `T1` or malformed counts as not approved (fail closed). Enforced only when `NODE_ENV=production` and the data switch is on: a development or test server has no Cloudflare in front. The country is never stored, logged or echoed. |
+| Where | `assertSignupEligibility` is the single gate every new-account path already passes: the birthday screen, email start, email verify, the OAuth new-account branch and both completions. The country check runs first, so a refused visitor leaves no eligibility decision, pending profile or account. Sign-in of an existing account never passes here. |
+| Answers | `403 {ok:false, code:"country_not_available", message:"Rora isn't available in your country yet."}`. The OAuth new-account branch redirects to the error URL with `?error=country_not_available`. Probe: `GET /auth/signup/mode` adds `available` (and `code` when false). |
+| Proof | `tests/signupCountryGate.test.mjs` **11/11**:<br>- the data;<br>- the header rules (the 12 pass; GB, DE, FR, BR, IN, AU, ID, VN, CN, RU, XX, T1, malformed and absent do not);<br>- not enforced outside production or with the switch off;<br>- the four handler paths refuse with nothing read, recorded or created, and no country echoed;<br>- absent header refused;<br>- an approved country completes (201);<br>- the REAL OAuth callback redirects with `country_not_available` and creates no pending profile. |
+| Prerequisite | Cloudflare IP Geolocation must be ON for the zone, or every new sign-up is refused. **UNKNOWN (owner supplies):** the O-7 token cannot read zone settings (error 10000). It is a release-2 checklist item. |
+| Depends on | G-0 being active. Until then a direct request can forge `CF-IPCountry`. |
+
+### 19.4 Common
+
+- **Bindings:** refreshed `server.js`, `mainController.js`, `authOnboardingService.js`, `signupEligibilityService.js`. Android has no commit after `ad5b1884` (its `05eba9b2` request was applied in §18). Combined view: all 349 match. Server branch alone: the 4 inherited issues plus the 14 android-only client files. `activationAllowed=false`.
+- **Whole vitest suite:** 3208 pass, the same 7 inherited failures. Related node:test files: 48 pass, 0 fail.
+- **Contract:** `contracts/signup-gates-contract.json` is now version `.2`: 905 implemented, the list set, the IP Geolocation prerequisite.
+- **Not yet (next):**
+  - **901** state gates: sign-up 403 and 428 fallback, sign-in 403 for 16-17 in MS/TN. The data is already in `signupRegions.json`. Needs Cloudflare's visitor-location managed transform: UNKNOWN (owner supplies).
+  - **904**, built because the coordinator treats it as in force.
+  - Then, per the KEEP MOVING order: 057 implementation, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021, 036; and 011's term lists and hold path.

@@ -1,4 +1,5 @@
 import { assertSignupEligibility, eligibilityKey, sendEligibilityError } from "./signupEligibilityService.js";
+import { COUNTRY_NOT_AVAILABLE } from "../contracts/signupRegions.js";
 import * as eligibilityModel from "../models/signupEligibilityModel.js";
 import { validateShownLegal } from "../contracts/legalCatalog.js";
 /**
@@ -1123,8 +1124,13 @@ export async function handleOAuthCallback(req, res, profile) {
       }), "waitlist_only_blocked");
     }
 
-    // Never retain new provider-profile records without a completed age screen.
-    await assertSignupEligibility(req);
+    // Never retain new provider-profile records without a completed age screen
+    // (and, PS-GEO-API-905, never from outside the approved countries).
+    try { await assertSignupEligibility(req); }
+    catch (error) {
+      if (error?.code !== COUNTRY_NOT_AVAILABLE) throw error;
+      return redirectWithSession(req, res, appendQueryParams(errorUrl, { error: COUNTRY_NOT_AVAILABLE }), COUNTRY_NOT_AVAILABLE);
+    }
     const pending = await authModel.createPendingSignup({
       flow: "oauth",
       email: email || `${providerUserId}@${provider}.oauth`,

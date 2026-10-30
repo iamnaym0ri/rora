@@ -881,7 +881,8 @@
     "criterion": "OWASP ASVS 5.0.0 L2 V13.4 (unintended information leakage)",
     "severity": "P2",
     "evidence": [
-      "embed-worker/rora_embed_worker.py:316-345 @ 76f721a6 (no auth dependency on either route)"
+      "embed-worker/rora_embed_worker.py:316-345 @ 76f721a6 (no auth dependency on either route)",
+      "passive read 29 Oct: GET /moderation/capabilities without Authorization on the live embed worker answers 401, so work routes refuse unauthenticated callers in production; note _check_auth fails OPEN when AUTH_TOKEN/EMBED_WORKER_TOKEN is unset (embed-worker/rora_embed_worker.py:169-176 @ 35a36bb9); the debug routes stay unauthenticated (evidence/r2-g0-g1/README.md)"
     ],
     "proof": "source",
     "status": "open",
@@ -917,14 +918,16 @@
     "criterion": "OWASP ASVS 5.0.0 L2 V13 (configuration); recon R-011",
     "severity": "P2",
     "evidence": [
-      "live API responses carry server: cloudflare (evidence/cors-passive-localhost.txt); the Railway service domain is not in the repo"
+      "live API responses carry server: cloudflare (evidence/cors-passive-localhost.txt); the Railway service domain is not in the repo",
+      "coordinator read-only 29 Oct: rora-production-94a0.up.railway.app served /health directly (owner since deleted it: 404); the Railway edge still answers api.rorasocial.com directly (curl --resolve to the Railway edge IP: 200)",
+      "source + fixture @ server-work after 35a36bb9 (phase3-round2.md §19): shared/originLock.js mounted in server.js before every route; inert until RORA_ORIGIN_LOCK_SECRET; exempt GET/HEAD /health and /internal/*; vitest originLock 6/6; enforcement needs the owner's Cloudflare Transform Rule + Railway variable (Round 3 grant)"
     ],
     "proof": "live (passive) partial",
     "status": "open",
     "supersedes": [
       "R-011"
     ],
-    "proposed_fix": "UNKNOWN (owner supplies the Railway public domain, or confirms it is disabled); then one passive GET to it",
+    "proposed_fix": "G-0 (owner Part 4 §5): a Cloudflare Transform Rule adds x-rora-origin-auth with a secret; the API refuses requests without it (constant time), exempting the Railway healthcheck and bearer /internal routes. Built inert (shared/originLock.js); the owner sets the rule and RORA_ORIGIN_LOCK_SECRET at the Round 3 grant.",
     "owner_decision_needed": true
   },
   {

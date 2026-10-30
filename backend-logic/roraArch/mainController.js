@@ -11,6 +11,7 @@ import { pendingProfileView, profileSlotState } from "./services/profileMediaAdm
 import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAudience.js";
 import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
+import { COUNTRY_NOT_AVAILABLE, countryGateDecision } from "./contracts/signupRegions.js";
 import express from "express";
 import { upload, uploadProfileImages, uploadGroupAvatar } from "../middlewares/multer.js";
 import { messageUploadTransport } from "../middlewares/messageUploadTransport.js";
@@ -1046,13 +1047,15 @@ router.post("/appeal/submit", async (req, res) => {
 
 // Public config — lets the frontend decide whether to show the waitlist modal
 // before any signup form is rendered. Unauthenticated; returns only safe values.
-router.get("/auth/signup/mode", async (_req, res) => {
+router.get("/auth/signup/mode", async (req, res) => {
   res.set("Cache-Control", "no-store, max-age=0");
   const [mode, waitlistUrl] = await Promise.all([
     resolveSignupMode(),
     resolveWaitlistUrl(),
   ]);
-  return res.status(200).json({ mode, waitlistUrl });
+  // PS-GEO-API-905: additive; the visitor's country is never echoed.
+  const available = countryGateDecision(req).allowed;
+  return res.status(200).json({ mode, waitlistUrl, available, ...(available ? {} : { code: COUNTRY_NOT_AVAILABLE }) });
 });
 
 /**

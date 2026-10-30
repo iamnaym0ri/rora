@@ -1,0 +1,12 @@
+{
+  "version": "signup-regions-2026-10-29.1",
+  "source": "Owner triage 29 Oct (Part 4 §5 G-1, §4 16-11); lists from the coordinator's 16-16 check of 29 Oct (the sourced record is kept by the coordinator). Data only: a re-check changes this file, never code.",
+  "enforceCountryGate": true,
+  "countries": ["US", "CA", "AR", "CL", "CR", "TT", "JP", "KR", "HK", "SG", "NZ", "CH"],
+  "gatedUsStates": ["MS", "TN"],
+  "gatedUsStatesBasis": {
+    "MS": "HB 1126: under 18, enforceable",
+    "TN": "Tenn. Code 47-18-5701: under 18, no injunction yet (PI pending on remand)"
+  },
+  "notGated": "FL (HB 3 stops at 15); NE (LB 383 consent and age verification enjoined 27 Jun 2026); UT and LA (enjoined); AR, GA, OH, VA (under 16 or enjoined)"
+}

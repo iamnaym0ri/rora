@@ -60,6 +60,7 @@ import { startRealtimeBus, stopRealtimeBus } from "./realtimeArch/realtimeBus.js
 import { drainAll as drainRealtime } from "./realtimeArch/realtimeHub.js";
 import { webViewAllowedOrigins } from "./mobileArch/webViewOrigins.js";
 import { installedClientMiddleware } from "./roraArch/contracts/installedClient.js";
+import { createOriginLock } from "./shared/originLock.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -112,6 +113,11 @@ app.use((req, _res, next) => {
   }
   next();
 });
+
+// G-0 (PS-SEC-INFRA-047): only requests that came through Cloudflare carry the
+// origin-lock header. Inert until RORA_ORIGIN_LOCK_SECRET is set; before every
+// other middleware so a direct request reaches nothing (the refusal is logged).
+app.use(createOriginLock());
 
 app.set("trust proxy", 1);
 
