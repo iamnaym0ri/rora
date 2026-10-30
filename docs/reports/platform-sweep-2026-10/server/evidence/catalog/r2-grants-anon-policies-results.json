@@ -1,0 +1,159 @@
+{
+ "startedAt": "2026-10-30T00:24:36.973Z",
+ "readOnly": "on",
+ "result": {
+  "rowCount": 15,
+  "rows": [
+   {
+    "tablename": "backer_claim_codes",
+    "policyname": "Service role full access on backer_claim_codes",
+    "cmd": "ALL",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "username_reservation_requests",
+    "policyname": "Service role full access on username_reservation_requests",
+    "cmd": "ALL",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "username_reservations",
+    "policyname": "Service role full access on username_reservations",
+    "cmd": "ALL",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "verse_channel_access_requests",
+    "policyname": "verse_channel_access_requests_insert_self",
+    "cmd": "INSERT",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "verse_channel_access_requests",
+    "policyname": "verse_channel_access_requests_update_owner",
+    "cmd": "UPDATE",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "verse_channel_pins",
+    "policyname": "verse_channel_pins_owner_write",
+    "cmd": "ALL",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "verse_chat_channel_reads",
+    "policyname": "p_vccr_upsert_self",
+    "cmd": "ALL",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "verse_chat_channels",
+    "policyname": "verse_chat_channels_owner_write",
+    "cmd": "ALL",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "verse_chat_room_members",
+    "policyname": "room_member_owner_manage",
+    "cmd": "ALL",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "verse_chat_rooms",
+    "policyname": "owner_manage_rooms",
+    "cmd": "ALL",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "verse_dismissed_suggestions",
+    "policyname": "verse_dismissed_suggestions_self",
+    "cmd": "ALL",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "verse_invites",
+    "policyname": "verse_owner_delete_invites",
+    "cmd": "DELETE",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "verse_recipe_instances",
+    "policyname": "verse_recipe_instances_owner_write",
+    "cmd": "ALL",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "verse_setup_tasks",
+    "policyname": "p_vst_write_self",
+    "cmd": "ALL",
+    "roles": [
+     "public"
+    ],
+    "unconditional": false,
+    "identity_bound": true
+   },
+   {
+    "tablename": "waitlist_signups",
+    "policyname": "allow public insert",
+    "cmd": "INSERT",
+    "roles": [
+     "anon"
+    ],
+    "unconditional": true,
+    "identity_bound": false
+   }
+  ]
+ }
+}
