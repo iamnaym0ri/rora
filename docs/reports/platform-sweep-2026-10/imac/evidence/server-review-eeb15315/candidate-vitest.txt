@@ -1,0 +1,223 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-eeb15315/source/backend-logic
+
+ ❯ tests/heldTextReconcile.test.mjs (0 test)
+ ❯ tests/heldTextRelease.test.mjs (25 tests | 16 failed) 1394ms
+     × released: the route runs for real as the sender (session user, body as sent, operation id); the row keeps no text; the sender is told once 589ms
+     × the release replays the stored query context (verseType, verseId) and nothing else from the query (H3) 8ms
+     × an edit is released with its route params 5ms
+     × the sender's CURRENT state decides: banned since → release_failed, nothing written, the sender told it can't be sent 6ms
+     × the sender's CURRENT state decides: suspended since → release_failed, nothing written, the sender told it can't be sent 5ms
+     × the sender's CURRENT state decides: scheduled for deletion since → release_failed, nothing written, the sender told it can't be sent 5ms
+     × the sender's CURRENT state decides: no longer accepting the current legal documents → release_failed, nothing written, the sender told it can't be sent 5ms
+     × the sender's CURRENT state decides: held for eligibility review since → release_failed, nothing written, the sender told it can't be sent 8ms
+     × the sender's CURRENT state decides: in a place whose router-level gate refuses now → release_failed, nothing written, the sender told it can't be sent 5ms
+     × the sender's CURRENT state decides: refused by the handler's own authority check now → release_failed, nothing written, the sender told it can't be sent 5ms
+     × a deleted sender: release_failed sender_account_missing, nothing written 20ms
+     × the gate admits exactly the approved text: a changed stored text is refused (409 held_text_mismatch), nothing written 4ms
+     × rate limited (429): back to held, nothing written, 503 held_text_release_retry; a later release succeeds 6ms
+     × the handler raises: IN DOUBT (409), the item stays releasing with its text, never refused; Release again reconciles first, then replays the SAME operation id (#1289 R1/R2) 11ms
+     × a 500 after the handler ran: IN DOUBT (409), the item stays releasing with its text, never refused; Release again reconciles first, then replays the SAME operation id (#1289 R1/R2) 11ms
+     × no answer (timeout): IN DOUBT (409), the item stays releasing with its text, never refused; Release again reconciles first, then replays the SAME operation id (#1289 R1/R2) 5ms
+ ❯ tests/heldTextOperations.test.mjs (0 test)
+9:48:05 AM [vite] (ssr) warning: invalid import "../${file}". A file extension must be included in the static part of the import. For example: import(`./foo/${bar}.js`).
+  Plugin: vite:dynamic-import-vars
+  File: /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-eeb15315/source/backend-logic/tests/textScreeningGate.test.mjs
+ ❯ tests/textScreeningGate.test.mjs (0 test)
+ ❯ tests/heldTextRoutes.test.mjs (0 test)
+ ❯ tests/textScreeningReplay.test.mjs (0 test)
+ ❯ tests/feedBatch2CommentRecovery.test.mjs (0 test)
+ ❯ tests/heldTextPortal.test.mjs (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/feedBatch2CommentRecovery.test.mjs [ tests/feedBatch2CommentRecovery.test.mjs ]
+ FAIL  tests/heldTextOperations.test.mjs [ tests/heldTextOperations.test.mjs ]
+ FAIL  tests/heldTextPortal.test.mjs [ tests/heldTextPortal.test.mjs ]
+ FAIL  tests/heldTextReconcile.test.mjs [ tests/heldTextReconcile.test.mjs ]
+Error: supabaseUrl is required.
+ ❯ validateSupabaseUrl ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/lib/helpers.ts:86:10
+ ❯ new SupabaseClient ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/SupabaseClient.ts:117:20
+ ❯ createClient ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/index.ts:60:9
+ ❯ shared/supabaseAdmin.js:7:30
+      5| // requests, so its writes carry the request id too: a media delivery …
+      6| // belongs to whichever request changed media, through either client.
+      7| export const supabaseAdmin = createClient(
+       |                              ^
+      8|   process.env.SUPABASE_URL,
+      9|   process.env.SUPABASE_SERVICE_ROLE_KEY,
+ ❯ shared/stagedMediaUpload.js:5:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/23]⎯
+
+ FAIL  tests/heldTextRoutes.test.mjs [ tests/heldTextRoutes.test.mjs ]
+ FAIL  tests/textScreeningReplay.test.mjs [ tests/textScreeningReplay.test.mjs ]
+Error: supabaseUrl is required.
+ ❯ validateSupabaseUrl ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/lib/helpers.ts:86:10
+ ❯ new SupabaseClient ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/SupabaseClient.ts:117:20
+ ❯ createClient ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/index.ts:60:9
+ ❯ shared/supabaseAdmin.js:7:30
+      5| // requests, so its writes carry the request id too: a media delivery …
+      6| // belongs to whichever request changed media, through either client.
+      7| export const supabaseAdmin = createClient(
+       |                              ^
+      8|   process.env.SUPABASE_URL,
+      9|   process.env.SUPABASE_SERVICE_ROLE_KEY,
+ ❯ roraArch/services/mainMessageAttachments.js:2:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/23]⎯
+
+ FAIL  tests/textScreeningGate.test.mjs [ tests/textScreeningGate.test.mjs ]
+Error: ❌ Missing required environment variable: SUPABASE_URL
+ ❯ requireEnv shared/db.js:14:11
+     12|   const value = process.env[name];
+     13|   if (!value || value.trim() === "") {
+     14|     throw new Error(`❌ Missing required environment variable: ${name}`…
+       |           ^
+     15|   }
+     16|   return value;
+ ❯ shared/db.js:19:22
+ ❯ middlewares/textScreeningGate.js:2:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/23]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/heldTextRelease.test.mjs > release performs the original write as the sender > released: the route runs for real as the sender (session user, body as sent, operation id); the row keeps no text; the sender is told once
+Error: held_text_release_retry
+ ❯ failure moderationArch/textSafety/heldTextService.js:830:61
+    828|   return /^[a-z0-9_]{1,80}$/.test(v) ? v : fallback;
+    829| };
+    830| const failure = (code, status, extra = {}) => Object.assign(new Error(…
+       |                                                             ^
+    831| const unavailable = (cause) => failure("held_text_unavailable", 503, {…
+    832| const DECIDED_COLUMNS = "id, user_id, surface, target_type, target_id,…
+ ❯ backToHeld moderationArch/textSafety/heldTextService.js:992:11
+ ❯ tests/heldTextRelease.test.mjs:104:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/23]⎯
+
+ FAIL  tests/heldTextRelease.test.mjs > release performs the original write as the sender > the release replays the stored query context (verseType, verseId) and nothing else from the query (H3)
+Error: held_text_release_retry
+ ❯ failure moderationArch/textSafety/heldTextService.js:830:61
+    828|   return /^[a-z0-9_]{1,80}$/.test(v) ? v : fallback;
+    829| };
+    830| const failure = (code, status, extra = {}) => Object.assign(new Error(…
+       |                                                             ^
+    831| const unavailable = (cause) => failure("held_text_unavailable", 503, {…
+    832| const DECIDED_COLUMNS = "id, user_id, surface, target_type, target_id,…
+ ❯ backToHeld moderationArch/textSafety/heldTextService.js:992:11
+ ❯ tests/heldTextRelease.test.mjs:124:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/23]⎯
+
+ FAIL  tests/heldTextRelease.test.mjs > release performs the original write as the sender > an edit is released with its route params
+Error: held_text_release_retry
+ ❯ failure moderationArch/textSafety/heldTextService.js:830:61
+    828|   return /^[a-z0-9_]{1,80}$/.test(v) ? v : fallback;
+    829| };
+    830| const failure = (code, status, extra = {}) => Object.assign(new Error(…
+       |                                                             ^
+    831| const unavailable = (cause) => failure("held_text_unavailable", 503, {…
+    832| const DECIDED_COLUMNS = "id, user_id, surface, target_type, target_id,…
+ ❯ backToHeld moderationArch/textSafety/heldTextService.js:992:11
+ ❯ tests/heldTextRelease.test.mjs:131:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/23]⎯
+
+ FAIL  tests/heldTextRelease.test.mjs > release performs the original write as the sender > the sender's CURRENT state decides: banned since → release_failed, nothing written, the sender told it can't be sent
+ FAIL  tests/heldTextRelease.test.mjs > release performs the original write as the sender > the sender's CURRENT state decides: suspended since → release_failed, nothing written, the sender told it can't be sent
+ FAIL  tests/heldTextRelease.test.mjs > release performs the original write as the sender > the sender's CURRENT state decides: scheduled for deletion since → release_failed, nothing written, the sender told it can't be sent
+ FAIL  tests/heldTextRelease.test.mjs > release performs the original write as the sender > the sender's CURRENT state decides: no longer accepting the current legal documents → release_failed, nothing written, the sender told it can't be sent
+ FAIL  tests/heldTextRelease.test.mjs > release performs the original write as the sender > the sender's CURRENT state decides: held for eligibility review since → release_failed, nothing written, the sender told it can't be sent
+ FAIL  tests/heldTextRelease.test.mjs > release performs the original write as the sender > the sender's CURRENT state decides: in a place whose router-level gate refuses now → release_failed, nothing written, the sender told it can't be sent
+ FAIL  tests/heldTextRelease.test.mjs > release performs the original write as the sender > the sender's CURRENT state decides: refused by the handler's own authority check now → release_failed, nothing written, the sender told it can't be sent
+Error: held_text_release_retry
+ ❯ failure moderationArch/textSafety/heldTextService.js:830:61
+    828|   return /^[a-z0-9_]{1,80}$/.test(v) ? v : fallback;
+    829| };
+    830| const failure = (code, status, extra = {}) => Object.assign(new Error(…
+       |                                                             ^
+    831| const unavailable = (cause) => failure("held_text_unavailable", 503, {…
+    832| const DECIDED_COLUMNS = "id, user_id, surface, target_type, target_id,…
+ ❯ backToHeld moderationArch/textSafety/heldTextService.js:992:11
+ ❯ tests/heldTextRelease.test.mjs:146:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/23]⎯
+
+ FAIL  tests/heldTextRelease.test.mjs > release performs the original write as the sender > a deleted sender: release_failed sender_account_missing, nothing written
+Error: held_text_release_retry
+ ❯ failure moderationArch/textSafety/heldTextService.js:830:61
+    828|   return /^[a-z0-9_]{1,80}$/.test(v) ? v : fallback;
+    829| };
+    830| const failure = (code, status, extra = {}) => Object.assign(new Error(…
+       |                                                             ^
+    831| const unavailable = (cause) => failure("held_text_unavailable", 503, {…
+    832| const DECIDED_COLUMNS = "id, user_id, surface, target_type, target_id,…
+ ❯ backToHeld moderationArch/textSafety/heldTextService.js:992:11
+ ❯ tests/heldTextRelease.test.mjs:157:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/23]⎯
+
+ FAIL  tests/heldTextRelease.test.mjs > release performs the original write as the sender > the gate admits exactly the approved text: a changed stored text is refused (409 held_text_mismatch), nothing written
+Error: held_text_release_retry
+ ❯ failure moderationArch/textSafety/heldTextService.js:830:61
+    828|   return /^[a-z0-9_]{1,80}$/.test(v) ? v : fallback;
+    829| };
+    830| const failure = (code, status, extra = {}) => Object.assign(new Error(…
+       |                                                             ^
+    831| const unavailable = (cause) => failure("held_text_unavailable", 503, {…
+    832| const DECIDED_COLUMNS = "id, user_id, surface, target_type, target_id,…
+ ❯ backToHeld moderationArch/textSafety/heldTextService.js:992:11
+ ❯ tests/heldTextRelease.test.mjs:164:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/23]⎯
+
+ FAIL  tests/heldTextRelease.test.mjs > retry and in doubt are never recorded as decided > rate limited (429): back to held, nothing written, 503 held_text_release_retry; a later release succeeds
+Error: held_text_release_retry
+ ❯ failure moderationArch/textSafety/heldTextService.js:830:61
+    828|   return /^[a-z0-9_]{1,80}$/.test(v) ? v : fallback;
+    829| };
+    830| const failure = (code, status, extra = {}) => Object.assign(new Error(…
+       |                                                             ^
+    831| const unavailable = (cause) => failure("held_text_unavailable", 503, {…
+    832| const DECIDED_COLUMNS = "id, user_id, surface, target_type, target_id,…
+ ❯ backToHeld moderationArch/textSafety/heldTextService.js:992:11
+ ❯ tests/heldTextRelease.test.mjs:185:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/23]⎯
+
+ FAIL  tests/heldTextRelease.test.mjs > retry and in doubt are never recorded as decided > the handler raises: IN DOUBT (409), the item stays releasing with its text, never refused; Release again reconciles first, then replays the SAME operation id (#1289 R1/R2)
+ FAIL  tests/heldTextRelease.test.mjs > retry and in doubt are never recorded as decided > a 500 after the handler ran: IN DOUBT (409), the item stays releasing with its text, never refused; Release again reconciles first, then replays the SAME operation id (#1289 R1/R2)
+ FAIL  tests/heldTextRelease.test.mjs > retry and in doubt are never recorded as decided > no answer (timeout): IN DOUBT (409), the item stays releasing with its text, never refused; Release again reconciles first, then replays the SAME operation id (#1289 R1/R2)
+AssertionError: expected Error: held_text_release_retry { …(3) } to match object { …(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "code": "held_text_release_in_doubt",
+-   "replayable": true,
+-   "status": 409,
++ Error {
++   "code": "held_text_release_retry",
++   "status": 503,
+  }
+
+ ❯ tests/heldTextRelease.test.mjs:203:46
+    201|       mocks.handler = mode;
+    202|       const t0 = Date.now();
+    203|       await expect(release(heldId, opts, t0)).rejects.toMatchObject({ …
+       |                                              ^
+    204|       expect(rowOf(heldId)).toMatchObject({ state: "releasing" });
+    205|       expect(rowOf(heldId).release_in_doubt_at).toBeTruthy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/23]⎯
+
+
+ Test Files  8 failed | 4 passed (12)
+      Tests  16 failed | 102 passed (118)
+   Start at  09:48:01
+   Duration  6.55s (transform 4.12s, setup 0ms, import 3.47s, tests 6.51s, environment 1ms)

@@ -1,14 +1,11 @@
 # PLATFORM-SWEEP — iMac report
 
-**Current: Round 2 server delta review, changes required on bd51af75 (#1189).**
-[server-review-bd51af75.md](server-review-bd51af75.md) accepts the #1168
-corrections and records remaining profile bypasses (011), media authorization
-races and reveal state (010), recovery progress/failure isolation (002), and
-the age-signal revocation correlation contract (031). Candidate focused checks
-179/179 pass; six reviewer fixtures reproduce the new issues. No phone,
-production or product change. Own findings/ledger unchanged. Native source
-6e4f6c57 passed server review#1167; L1 carry is published#1181. Those supersede
-the historical pending-review/duplicate-edge text below.
+**Current: Round 2 server delta review PASS on eeb15315 (#1309).**
+[server-review-eeb15315.md](server-review-eeb15315.md) accepts #1301 R2 terminal
+outcome fencing and R2/R3 committed projections.256candidate tests,20candidate
+SQL checks and3independent actual-comment-function SQL proofs pass. Source
+acceptance only;011 proposed fixed-unverified until release/live canary proof.
+No phone,production or product change. Earlier accepted subsets carry.
 
 **Historical native correction to server ios-review#1157.**
 [native-r2-701-correction.md](native-r2-701-correction.md) records the requested
@@ -389,3 +386,17 @@ Skills:none;MAIN UI TOUCHED:none. Earlier accepted subsets/Release1 carry.
 
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-de0dae8a.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-de0dae8a/
+
+
+## Phase3 delta review — eeb15315 (#1309)
+
+Review-pass on exact eeb1531515f5dc205f9dce9e617fa4d8968caf42 from de0dae8a/#1301.
+The database fence serializes terminal decisions and normal receipt-backed
+writes; first release reconciles before dispatch. Superseded committed copies
+read committed across recovery paths.256candidate tests,20disposableSQL checks,
+3independent real comment-function/trigger checks pass;4071blobs exact.
+Migration11/portal build/current client bindings/live proof remain release work.
+Skills:none;MAIN UI TOUCHED:none. No phone/production/build/social action.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-eeb15315.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-eeb15315/

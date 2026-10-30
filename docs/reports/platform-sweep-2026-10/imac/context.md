@@ -2,38 +2,34 @@
 
 ## 1. RESUME HERE
 
-**Phase3 revision2, imac-review-server, imac-mvue76hw-912t3 complete.**
-Prepared verdict: **changes-required / server-review** on exact
-**de0dae8a0e5e246c455c953cc41ed3e87edc679c**, #1297/message
-6c71a754-69e4-4de3-b1ef-95bfce23da8b. Read **server-review-de0dae8a.md** and
-**evidence/server-review-de0dae8a/verification.json** at this context commit.
+**Phase3 revision2, imac-review-server, imac-mvv34awl-0p0do complete.**
+Prepared verdict: **review-pass / server-review** on exact
+**eeb1531515f5dc205f9dce9e617fa4d8968caf42**, #1309/message
+0fef898e-5a35-4144-baa3-acaefa24f53d. Read **server-review-eeb15315.md** and
+**evidence/server-review-eeb15315/verification.json** at this context commit.
 On retry first check whether this execution posted; do not rerun.
-Last published own verdict: **#1293**, docs
-**4d9b89f0dd2fcbdb26fdb29498071344219be801**, changes-required on f8835044.
-This is its24-file delta (held contract.5,R1-R4,migration11).
+Last published own verdict: **#1301**, docs
+**e0988944822ee96f4f6431fb7f8fa5a4b0e1a29b**, changes-required on de0dae8a.
+This exact32-file delta closes those R2/R3 corrections on source.
 
-**Accepted:** R1 typed retry/unknown classifier,portal error+notice copy,
-cancellation committed/lost-fence handling;R2 prior-release durable reconciliation
-and no receiptless replay;R3 exact namespace+final lookup,field receipt/clears,
-context/cursor reads;R4 persisted non-text context/fields and delayed notices.
-Earlier accepted H1-H4,901/054,903,717,031/902 subsets carry.
-**Still required, PS-SAFE-API-011 openP0:** R2 first held-copy release can ignore
-an already committed operation,then auth denial emits refusal. Final refusal/
-ordinary expiry uses unfenced receipt pre-read;cross-connection SQL reproduces
-commit between SELECT and refused decision. R2/R3 superseded operation_committed
-copy reads release_failed/content_refused through held lookup while ordinary
-receipt GET says committed. Finish terminal-outcome class and all projections.
-No new IDs or severity changes. No owner step needed.
+**Accepted:** first release reads durable outcome before dispatch; all receipt
+namespace terminal decisions run through migration11's operation lock. Prior
+or concurrent commit becomes released/operation_committed, no false refusal
+notice. Decision first refuses a later receipt/write (RMS11). Committed
+projections agree across held lookup/retry/list and ordinary receipt recovery.
+Earlier accepted R1/R3/R4,H1-H4,901/054,903,717,031/902 subsets carry.
+PS-SAFE-API-011 proposed fixed-unverified, not live/phone verified.
+No remaining #1301 blocker, no new ID/severity, no owner step for review.
 
-Verification:187candidate tests pass;17exact candidate SQL checks pass;
-2reviewer Vitest defect assertions and2reviewer SQL defect assertions reproduce.
-Real localPostgreSQL18.4,America/Chicago,pgRestSubset (notPostgREST),actual
-migration10 receipt/fence and migration11;runtime service_role store/read/decide.
-SQL normal writer uses separate admin fixture connection;injected denial and
-post-read interleaving;no live test.3896trackedblobs match;349bindings match
-server+bound Android7edbe7bc;newerAndroid22dafa0d has3pending bindings (author
-receipt),candidate refresh still needed. All3Vercel guardsfalse;activationfalse.
-No phone,production,build/install,store,social action. Skills:none. Main:none.
+Verification:256candidate tests (247+9);20candidate disposableSQL checks;
+3independent reviewerSQL cases with actual Main/Profile comment-edit functions
+and Profile create receipt trigger. LocalPG18.4/pgRestSubset,notPostgREST;
+runtime service_role held decisions/read. Actual migration10+11. New comment
+proof extends author trace-only evidence to rollback/body/receipt and prior
+commit outcomes.4071extracted blobs exact. No bound path changed;349binding
+prior result carries for its bound Android source only. Current client binding
+refresh remains. All3Vercelguardsfalse on both branches;activationfalse.
+No phone/production/build/install/store/social action. Skills:none. Main:none.
 
 **Release1 COMPLETE:** own ios-installed#1247/docs86fcb07a boundR662e3cf2;
 server reconciliation#1254/d87aef96. PS-3.12 andPS-U.04 verified. Never repeat
@@ -41,12 +37,14 @@ its upload,removal,installation or reconciliation. Release2/store remain open.
 
 ## 2. Next step
 
-Publish prepared verdict once, then stop. Server finishes011 R2 terminal
-reconciliation/fences for first release/refusal/expiry and consistent superseded
-committed projections,retains accepted R1/R3/R4,aligns contract with android,
-and publishes one exact source. No blind retries or source-wide acceptance.
-Latest context-only client426e65d0;no client-parity verdict implied. No owner
-step needed for these corrections. Future native work follows its own dispatch.
+Publish prepared review-pass once, then stop. Android incorporates held
+contract.6 (released including operation_committed means sent; terminal false
+means new operation needed; status-first after RMS11). Server may carry this
+exact source acceptance into the next authorized round. Source is not whole
+Phase3 completion. Release2 still needs final combined bindings, portal build,
+reviewed client/native sources and owner-granted migration/live verification.
+Context-only latest client d24e9f24/#1307; no client-parity verdict implied.
+No owner step needed for this completed review.
 
 Native continuation uses corrected031/903 contracts.703 E2E needsO-15 and
 isolated owner-createdO-16,never28. Xcode26.3/SDK26.2 only. App Store validation
@@ -75,7 +73,7 @@ PS-3.01/.08/.09/.11/.13/.18 remain in_progress as applicable;
 PS-3.14 implemented subsets carry (901 now accepted on source);
 PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 Apple facts UNKNOWN(O-15),
 903 school window unverified,014 non-push consumers pending in this source.
-008/011 remain canonical peer P0s. All unchanged Phase1 cross-checks carry.
+008/011 remain canonical peer P0s;011 source corrections now accepted, live verification pending. All unchanged Phase1 cross-checks carry.
 
 ## 4. Phone, preservation, build and ledger
 

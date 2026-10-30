@@ -1,0 +1,12 @@
+postgres (PostgreSQL) 18.4
+(node:2621) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[09:50:35.698] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+PASS main_comment_edit: actual v2 function rolls back body+receipt on RMS11; prior commit reads committed without refusal notice
+PASS profile_verse_comment_edit: actual v2 function rolls back body+receipt on RMS11; prior commit reads committed without refusal notice
+PASS profile_verse_comment: actual receipt trigger rolls back create on RMS11
+3 passed, 0 failed
