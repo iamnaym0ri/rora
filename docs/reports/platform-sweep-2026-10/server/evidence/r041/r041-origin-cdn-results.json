@@ -1,0 +1,74 @@
+{
+ "at": "2026-10-30T17:59:00.180Z",
+ "zoneResolved": true,
+ "cacheRules": {
+  "readable": false,
+  "status": 403,
+  "errors": [
+   10000
+  ]
+ },
+ "http_request_transform": {
+  "readable": false,
+  "status": 403,
+  "errors": [
+   10000
+  ]
+ },
+ "http_request_late_transform": {
+  "readable": false,
+  "status": 403,
+  "errors": [
+   10000
+  ]
+ },
+ "http_response_headers_transform": {
+  "readable": false,
+  "status": 403,
+  "errors": [
+   10000
+  ]
+ },
+ "workerRoutes": {
+  "readable": false,
+  "status": 403,
+  "errors": [
+   null
+  ]
+ },
+ "setting_ssl": {
+  "readable": false,
+  "status": 403,
+  "errors": [
+   9109
+  ]
+ },
+ "setting_min_tls_version": {
+  "readable": false,
+  "status": 403,
+  "errors": [
+   9109
+  ]
+ },
+ "setting_always_use_https": {
+  "readable": false,
+  "status": 403,
+  "errors": [
+   10000
+  ]
+ },
+ "setting_browser_cache_ttl": {
+  "readable": false,
+  "status": 403,
+  "errors": [
+   10000
+  ]
+ },
+ "setting_tiered_caching": {
+  "readable": false,
+  "status": 403,
+  "errors": [
+   9109
+  ]
+ }
+}

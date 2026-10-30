@@ -22,14 +22,18 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const h = vi.hoisted(() => {
-  const state = { rows: [], sent: [], audits: [], limited: false, sendFails: false, actor: null };
+  const state = { rows: [], runs: [], work: [], hashes: [], sent: [], audits: [], limited: false, sendFails: false, actor: null, subjects: {}, maxRows: null };
   class Q {
-    constructor() { this.filters = []; this.op = "select"; this.payload = null; this.wantSingle = false; }
-    select() { return this; }
+    // The removal runs, work items and hashes (#1377/#1387 R3) are their own lists; every other table is the notices.
+    // #1392: exact HEAD counts, keyset `gt`, ordering and ranges, and `state.maxRows` as PostgREST's db-max-rows.
+    constructor(table) { this.table = table; this.filters = []; this.op = "select"; this.payload = null; this.wantSingle = false; this.orders = []; this.span = null; this.head = false; this.count = false; }
+    select(_c, opts = {}) { if (this.op === "select") { this.head = Boolean(opts.head); this.count = opts.count === "exact"; } return this; }
     eq(c, v) { this.filters.push((r) => String(r[c]) === String(v)); return this; }
+    gt(c, v) { this.filters.push((r) => r[c] > v); return this; }
     in(c, vs) { this.filters.push((r) => vs.map(String).includes(String(r[c]))); return this; }
-    order() { return this; }
+    order(c, { ascending = true } = {}) { this.orders.push([c, ascending]); return this; }
     limit() { return this; }
+    range(from, to) { this.span = [from, to]; return this; }
     insert(row) { this.op = "insert"; this.payload = row; return this; }
     update(patch) { this.op = "update"; this.payload = patch; return this; }
     exec() {
@@ -37,19 +41,61 @@ const h = vi.hoisted(() => {
         const r = this.payload;
         if (state.rows.some((x) => x.client_request_id === r.client_request_id || x.reference === r.reference)) return { data: null, error: { code: "23505" } };
         const now = new Date();
-        const row = { ...r, status: "received", received_at: now.toISOString(), due_at: new Date(now.getTime() + 48 * 3600e3).toISOString(), alerted_at: null, decided_at: null };
+        const row = { id: `id-${r.reference}`, ...r, status: "received", received_at: now.toISOString(), due_at: new Date(now.getTime() + 48 * 3600e3).toISOString(), alerted_at: null, decided_at: null };
         state.rows.push(row);
         return { data: row, error: null };
       }
-      const rows = state.rows.filter((r) => this.filters.every((f) => f(r)));
+      const source = { takedown_removal_runs: state.runs, takedown_removal_work: state.work, takedown_removal_hashes: state.hashes }[this.table] || state.rows;
+      let rows = source.filter((r) => this.filters.every((f) => f(r)));
       if (this.op === "update") { rows.forEach((r) => Object.assign(r, this.payload)); return { data: rows, error: null }; }
-      return { data: rows, error: null };
+      const count = this.count ? rows.length : null;
+      for (const [c, asc] of [...this.orders].reverse()) rows = [...rows].sort((a, b) => (a[c] === b[c] ? 0 : (a[c] > b[c] ? 1 : -1) * (asc ? 1 : -1)));
+      if (this.span) rows = rows.slice(this.span[0], this.span[1] + 1);
+      if (state.maxRows != null) rows = rows.slice(0, state.maxRows);
+      return { data: this.head ? null : rows, error: null, count };
     }
     async single() { const { data, error } = this.exec(); return { data: Array.isArray(data) ? data[0] : data, error }; }
     async maybeSingle() { const { data, error } = this.exec(); return { data: (Array.isArray(data) ? data[0] : data) || null, error }; }
     then(res, rej) { return Promise.resolve(this.exec()).then(res, rej); }
   }
-  const supabase = { from: () => new Q(), rpc: async () => ({ data: null, error: null }) };
+  // plan_takedown_removal_v1 and record_takedown_removal_v1 as migration 06 defines them (#1387 R3): the work is
+  // recorded before removals; a run settles its items, and the notice closes only when nothing is outstanding.
+  const notice = (ref) => state.rows.find((r) => r.reference === ref);
+  const planRun = (a) => {
+    const n = notice(a.p_reference);
+    if (!n) return [{ outcome: "not_found", work: null }];
+    if (!["received", "in_review"].includes(n.status)) return [{ outcome: "closed", work: null }];
+    for (const sha256 of a.p_hashes || []) if (!state.hashes.some((x) => x.request_id === n.id && x.sha256 === sha256)) state.hashes.push({ request_id: n.id, sha256 });
+    for (const i of a.p_items || []) if (!state.work.some((w) => w.request_id === n.id && w.item_key === i.itemKey)) state.work.push({ request_id: n.id, item_key: i.itemKey, kind: i.kind, detail: i.detail, state: "outstanding" });
+    return [{ outcome: "planned", work: state.work.filter((w) => w.request_id === n.id).map((w) => ({ itemKey: w.item_key, kind: w.kind, detail: w.detail, state: w.state })) }];
+  };
+  const recordRun = (a) => {
+    const n = notice(a.p_reference);
+    if (!n) return [{ outcome: "not_found" }];
+    if (!["received", "in_review"].includes(n.status)) return [{ outcome: "closed", status: n.status, decided_at: n.decided_at }];
+    const run = state.runs.filter((r) => r.request_id === n.id).length + 1;
+    for (const x of a.p_settle || []) {
+      const w = state.work.find((y) => y.request_id === n.id && y.item_key === x.itemKey);
+      if (!w) throw new Error(`${x.itemKey} was never planned`);
+      if (w.state === "outstanding") Object.assign(w, { state: x.state, settled_run: run });
+    }
+    const out = state.work.filter((w) => w.request_id === n.id && w.state === "outstanding");
+    const named = out.filter((w) => w.kind === "named").length, copies = out.length - named;
+    // #1392: a run closes only if it searched every hash the notice stores.
+    const storedHashes = state.hashes.filter((x) => x.request_id === n.id).length;
+    const scanOk = a.p_record.scanLimited === false && typeof a.p_record.imageHashes === "number" && a.p_record.imageHashes >= storedHashes;
+    const complete = named === 0 && copies === 0 && scanOk;
+    const record = { ...a.p_record, namedOutstanding: named, copiesOutstanding: copies, complete, copiesTruncated: a.p_record.copiesTruncated === true && copies > 0, scanLimited: !scanOk, storedHashes };
+    state.runs.push({ request_id: n.id, run_number: run, created_at: new Date().toISOString(), complete, record });
+    if (complete) {
+      Object.assign(n, { status: "removed", decided_at: new Date().toISOString(), decision_note: a.p_note, removal_record: { ...record, run } });
+      return [{ outcome: "removed", run_number: run, status: "removed", decided_at: n.decided_at, named_outstanding: 0, copies_outstanding: 0 }];
+    }
+    if (n.status === "received") n.status = "in_review";
+    return [{ outcome: "open", run_number: run, status: n.status, decided_at: null, named_outstanding: named, copies_outstanding: copies }];
+  };
+  const rpcs = { plan_takedown_removal_v1: planRun, record_takedown_removal_v1: recordRun };
+  const supabase = { from: (table) => new Q(table), rpc: async (name, args) => ({ data: rpcs[name] ? rpcs[name](args) : null, error: null }) };
   return { state, supabase };
 });
 
@@ -75,6 +121,10 @@ vi.mock("../moderationArch/privilege/privilegeAuditService.js", () => ({
 vi.mock("../moderationArch/shared/audit.js", () => ({ recordPrivilegedEvent: vi.fn(async () => {}), getSubjectAuditTrail: vi.fn(async () => []) }));
 vi.mock("../moderationArch/moderation/policyService.js", () => ({ getActivePolicy: vi.fn(async () => ({ id: 1, policy_config: {} })), invalidatePolicyCache: vi.fn(() => {}) }));
 vi.mock("../moderationArch/emergencyMiddleware.js", () => ({ invalidateEmergencyCache: vi.fn(() => {}) }));
+// PS-SAFE-API-012 copy removal: the moderation state a removal reads, per subject.
+vi.mock("../moderationArch/moderation/repository.js", async (importOriginal) => ({
+  ...(await importOriginal()), getSubjectState: vi.fn(async (type, id) => h.state.subjects[`${type}:${id}`] ?? null),
+}));
 
 process.env.RORA_TAKEDOWN_ALERT_EMAIL = "alerts@example.test";
 const { default: mainRouter } = await import("../roraArch/mainController.js");
@@ -111,7 +161,7 @@ const notice = (over = {}) => ({
   goodFaithStatementVersion: TAKEDOWN_GOOD_FAITH_STATEMENT_VERSION, goodFaithConfirmed: true, ...over,
 });
 
-beforeEach(() => { Object.assign(h.state, { rows: [], sent: [], audits: [], limited: false, sendFails: false, actor: null }); });
+beforeEach(() => { Object.assign(h.state, { rows: [], runs: [], work: [], hashes: [], sent: [], audits: [], limited: false, sendFails: false, actor: null, subjects: {}, maxRows: null }); });
 
 describe("public notice", () => {
   test("files without an account: 201 receipt with a reference and the 48-hour deadline; the alert carries no requester data", async () => {
@@ -238,15 +288,108 @@ describe("portal", () => {
     // PS-ADMIN-API-054 class: a refused decision leaves attempted + failed, never "decided".
     expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed" })).status).toBe(400);
     expect(kinds()).toEqual([["privileged_change_attempted", "removed"], ["privileged_change_failed", "takedown_decision_note_required"]]);
-    const decided = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note: "[sweep-test] removed the item and 0 identical copies" });
-    expect(decided.status).toBe(200); expect(decided.body.status).toBe("removed");
+    // PS-SAFE-API-012: `removed` names the Rora items, so their copies are removed too.
+    const note = "[sweep-test] removed the item and its identical copies";
+    expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note })).body.code).toBe("takedown_subjects_required");
+    expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note, subjects: [{ subjectType: "post", subjectId: "abc" }] })).body.code).toBe("takedown_subjects_invalid");
+    // A named item that can't be removed (here: it doesn't exist): the work is recorded first, the run is recorded
+    // (append-only) and the notice stays open (in_review) with its deadline: 409 with what was done (#1377/#1387 R3).
+    const missing = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note, subjects: [{ subjectType: "post", subjectId: "101" }] });
+    expect(missing.status).toBe(409);
+    expect(missing.body).toMatchObject({ code: "takedown_removal_incomplete", run: 1, noticeStatus: "in_review",
+      removal: { reference: filed.body.reference, subjects: [{ subjectType: "post", subjectId: "101", via: "named", outcome: "not_found" }], copiesRemoved: 0, namedOutstanding: 1, copiesOutstanding: 0, complete: false } });
+    expect(h.state.rows[0]).toMatchObject({ status: "in_review", decided_at: null });
+    expect(h.state.rows[0].removal_record).toBeUndefined();
+    expect(h.state.work).toEqual([expect.objectContaining({ item_key: "post:101", kind: "named", state: "outstanding" })]);
+    expect(h.state.runs).toEqual([expect.objectContaining({ run_number: 1, complete: false, record: expect.objectContaining({ namedOutstanding: 1, complete: false }) })]);
+    expect(h.state.audits.at(-1)).toMatchObject({ actionType: "privileged_change_failed", payload: { failedStep: null, code: "takedown_removal_incomplete", completedSteps: ["remove_takedown_content", "record_takedown_removal"] } });
+    // The detail shows every run and the outstanding work.
+    const opened = (await portal("get", `/takedown-requests/${filed.body.reference}`)).body.request;
+    expect(opened.removal_runs).toEqual([{ run: 1, at: expect.any(String), complete: false, record: expect.objectContaining({ namedOutstanding: 1 }) }]);
+    expect(opened.removal_work).toEqual({ counts: { total: 1, outstanding: 1, removed: 0, gone: 0, attested: 0, withdrawn: 0 },
+      outstanding: [{ itemKey: "post:101", kind: "named", detail: { subjectType: "post", subjectId: "101" } }], after: null, nextAfter: null });
+    // A second decision naming nothing new still owes post 101; once it is removed (e.g. through a report), the next run closes the notice.
+    h.state.subjects["post:101"] = { subject_type: "post", subject_id: "101", visibility_state: "removed" };
+    const decided = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note, subjects: [{ subjectType: "post", subjectId: "101" }] });
+    expect(decided.status).toBe(200); expect(decided.body).toMatchObject({ status: "removed", run: 2 });
+    expect(decided.body.removal).toMatchObject({ version: "takedown-removal-2026-10-30.4", subjects: [{ via: "named", outcome: "already_removed" }], manual: [], copiesOutstanding: 0, namedOutstanding: 0, complete: true });
+    expect(h.state.rows[0].removal_record).toMatchObject({ run: 2, complete: true, namedOutstanding: 0 });
+    expect(h.state.runs.map((r) => [r.run_number, r.complete])).toEqual([[1, false], [2, true]]);
     const attempt = h.state.audits.filter((a) => a.actionType === "privileged_change_attempted").at(-1);
     const decisionAudit = h.state.audits.find((a) => a.actionType === "takedown_request_decided");
-    expect(attempt).toMatchObject({ targetId: filed.body.reference, payload: { action: "takedown_request_decided", decision: "removed" }, rowsAtAudit: JSON.stringify(["received"]) });
-    expect(decisionAudit).toMatchObject({ targetId: filed.body.reference, correlationId: attempt.correlationId, payload: { decision: "removed", completedSteps: ["decide_takedown_request"] }, rowsAtAudit: JSON.stringify(["removed"]) });
+    expect(attempt).toMatchObject({ targetId: filed.body.reference, payload: { action: "takedown_request_decided", decision: "removed" }, rowsAtAudit: JSON.stringify(["in_review"]) });
+    expect(decisionAudit).toMatchObject({ targetId: filed.body.reference, correlationId: attempt.correlationId,
+      payload: { decision: "removed", run: 2, copiesRemoved: 0, copiesOutstanding: 0, completedSteps: ["remove_takedown_content", "record_takedown_removal"] }, rowsAtAudit: JSON.stringify(["removed"]) });
+    // A withdrawal without a reason is refused before anything runs.
+    expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note, subjects: [{ subjectType: "post", subjectId: "101" }], withdraw: [{ itemKey: "post:101" }] })).body.code).toBe("takedown_withdrawal_invalid");
     expect((await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "invalid", note: "again" })).status).toBe(409);
     expect(h.state.audits.at(-1)).toMatchObject({ actionType: "privileged_change_failed", payload: { action: "takedown_request_decided", code: "takedown_request_closed" } });
     expect(h.state.audits.filter((a) => a.actionType === "takedown_request_decided")).toHaveLength(1);
+  });
+  test("#1392 R3: the detail counts every work item exactly and lists OUTSTANDING items read directly (5,000 settled items hide nothing); `after` continues; an unknown cursor is 400; a row cap below the page ends no read early", async () => {
+    const filed = await request(publicApp()).post("/rora/main/legal/takedown-requests").send(notice());
+    const id = `id-${filed.body.reference}`;
+    const key = (i) => `manual:verse_resources:r${String(i).padStart(5, "0")}`;
+    h.state.work = Array.from({ length: 5001 }, (_, i) => ({ request_id: id, item_key: key(i), kind: "manual",
+      detail: { sourceTable: "verse_resources", sourceId: `r${String(i).padStart(5, "0")}` }, state: i === 5000 ? "outstanding" : "attested" }));
+    h.state.maxRows = 333; // PostgREST db-max-rows below the 500-item page
+    h.state.actor = ADMIN;
+    const first = (await portal("get", `/takedown-requests/${filed.body.reference}`)).body.request.removal_work;
+    expect(first).toEqual({ counts: { total: 5001, outstanding: 1, removed: 0, gone: 0, attested: 5000, withdrawn: 0 },
+      outstanding: [{ itemKey: key(5000), kind: "manual", detail: { sourceTable: "verse_resources", sourceId: "r05000" } }], after: null, nextAfter: null });
+    // 1,401 outstanding: 500, 500, then 401; each page continues from the last key; none is skipped or repeated.
+    h.state.work.forEach((w, i) => { if (i % 4 === 0 || i > 4800) w.state = "outstanding"; });
+    const expected = h.state.work.filter((w) => w.state === "outstanding").map((w) => w.item_key).sort();
+    expect(expected).toHaveLength(1401);
+    const seen = [];
+    let after = null, pages = 0;
+    do {
+      const res = await portal("get", `/takedown-requests/${filed.body.reference}${after ? `?after=${encodeURIComponent(after)}` : ""}`);
+      expect(res.status).toBe(200);
+      const work = res.body.request.removal_work;
+      expect(work.counts).toMatchObject({ total: 5001, outstanding: 1401 });
+      expect(work.after).toBe(after);
+      seen.push(...work.outstanding.map((w) => w.itemKey));
+      after = work.nextAfter; pages += 1;
+    } while (after);
+    expect([pages, seen]).toEqual([3, expected]);
+    // Settling the first page advances the first page to the next outstanding items.
+    for (const k of expected.slice(0, 500)) h.state.work.find((w) => w.item_key === k).state = "attested";
+    const advanced = (await portal("get", `/takedown-requests/${filed.body.reference}`)).body.request.removal_work;
+    expect(advanced.counts).toMatchObject({ outstanding: 901, attested: 4100 });
+    expect(advanced.outstanding.map((w) => w.itemKey)).toEqual(expected.slice(500, 1000));
+    expect((await portal("get", `/takedown-requests/${filed.body.reference}?after=${encodeURIComponent("post 1")}`)).body.code).toBe("takedown_work_cursor_invalid");
+  });
+
+  test("#1392 class: the open list is EVERY open notice (each has a running clock), by deadline, under a 333-row cap; the all view stops at 1,000 and says so", async () => {
+    const ref = (i) => `TD-${"ABCDEFGHJK".split("").map((c, k) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[(i >> (k * 3)) % 32]).join("")}`;
+    const at = (i) => new Date(Date.UTC(2026, 9, 30) + i * 1000).toISOString();
+    h.state.rows = Array.from({ length: 1405 }, (_, i) => ({ id: `id-${i}`, reference: ref(i), status: i % 7 === 0 ? "invalid" : i % 2 ? "in_review" : "received",
+      requester_role: "depicted_person", received_at: at(i), due_at: at(i + 48 * 3600), alerted_at: at(i), decided_at: i % 7 === 0 ? at(i) : null, content_locations: ["x"] }));
+    expect(new Set(h.state.rows.map((r) => r.reference)).size).toBe(1405);
+    h.state.maxRows = 333;
+    h.state.actor = ADMIN;
+    const open = (await portal("get", "/takedown-requests")).body;
+    const expected = h.state.rows.filter((r) => r.status !== "invalid").map((r) => r.reference);
+    expect([open.truncated, open.requests.length]).toEqual([false, expected.length]);
+    expect(open.requests.map((r) => r.reference)).toEqual(expected);
+    const all = (await portal("get", "/takedown-requests?status=all")).body;
+    expect([all.truncated, all.requests.length]).toEqual([true, 1000]);
+    h.state.rows = h.state.rows.slice(0, 1000);
+    expect((await portal("get", "/takedown-requests?status=all")).body.truncated).toBe(false);
+  });
+
+  test("#1392 R3: a decision reads every stored hash through a row cap smaller than the page, so the run searched them all and the database lets it close", async () => {
+    const filed = await request(publicApp()).post("/rora/main/legal/takedown-requests").send(notice());
+    const id = `id-${filed.body.reference}`;
+    h.state.hashes = ["a", "b", "c", "d", "e"].map((c) => ({ request_id: id, sha256: c.repeat(64) }));
+    h.state.maxRows = 2;
+    h.state.actor = ADMIN;
+    h.state.subjects["post:101"] = { subject_type: "post", subject_id: "101", visibility_state: "removed" };
+    const decided = await portal("post", `/takedown-requests/${filed.body.reference}/decision`, { decision: "removed", note: "[sweep-test] removed", subjects: [{ subjectType: "post", subjectId: "101" }] });
+    expect(decided.status).toBe(200);
+    expect(decided.body.removal).toMatchObject({ knownHashes: 5, knownHashesLimited: false, imageHashes: 5, scanLimited: false, complete: true });
+    expect(h.state.runs.at(-1).record).toMatchObject({ storedHashes: 5, complete: true });
   });
 });
 

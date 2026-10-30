@@ -1,5 +1,10 @@
 # PLATFORM-SWEEP Android - Phase 1 findings and Phase 3 progress
 
+## Current revision 3 candidate: Round 2 carry incorporated
+
+[round2-carry-incorporation.md](round2-carry-incorporation.md) is the current buildable delta from 7f1d6b11. Exact server 1bc24f8a merged once; parent-link .5 recovery and stale settings reconciled. 78 Node tests, 327 isolated browser assertions, focused lint and ordinary build pass. All 349 bindings match; the eight-file request is fulfilled. Server review #1405 still requires two 012 read-boundary fixes; no release pass, phone install or owner acceptance. MAIN UI TOUCHED: authorized 904 recovery/settings/data copy and accumulated 904/014 screens. BOUND FILES FINAL: yes. Older sections below are historical checkpoints.
+
+
 ## Current revision 3 evidence: CS-6 and encoded transforms
 
 [r3-media-baseline.md](r3-media-baseline.md) records A16 image/video/post timing and unavailable DM PDF selection. Recipient display remains unmeasured; source, acknowledgements and local previews are distinguished. Encoded-transform feature detection passes on WebView 155.0.8059.46; no call/media test. Samples 340/341/3489 removed; four substantive drafts/session/push preserved, old empty DM envelope refreshed. No product change/incorporation/build/install. MAIN UI TOUCHED: none. BOUND FILES FINAL: yes, unchanged eight hashes. Canonical 912/911 stay in progress. Planned Round 2 904/014 fixtures are complete at be9a22ce; historical sections below describe earlier checkpoints, not remaining independent work. Next is separately dispatched Round 2 server incorporation, then guarded build/delta candidate.

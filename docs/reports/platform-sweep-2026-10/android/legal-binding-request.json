@@ -1,43 +1,44 @@
 {
-  "base": "be9a22ce02278fe30d3699209e8de74c2256f879",
-  "mergedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "base": "15b80762752be54c081c35409858128dcd8b401b",
+  "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
-      "current": "3b1e24e2ef8ac01e236bc6683b2061cdbe0291869772b40ca277c7cfe62589c6",
+      "current": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
       "required": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617"
     },
     "rora-frontend/src/blocks/features/settingsBlock.jsx": {
-      "current": "5a805543bd92e74a765d1657b7c3d9eab2d146b545f1239189e5f92aa6f212f1",
+      "current": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca",
       "required": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca"
     },
     "rora-frontend/src/main/MainShell.jsx": {
-      "current": "ea1b6726d649e68a3403fe5f9e8439d353d839a5b1235458820110ab102939b3",
+      "current": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
       "required": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced"
     },
     "rora-frontend/src/main/settings/SettingsPage.jsx": {
-      "current": "f51290fb9422034d38f8e989fca97e9f18b995fdb2d3ad64e4765b608899e664",
+      "current": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b",
       "required": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b"
     },
     "rora-frontend/src/main/utils/oauthErrorCopy.js": {
-      "current": "9fa03bd0f6075655db1a30ea1695f1fcf44412833d6ac46a5511fa09e2021645",
+      "current": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
       "required": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f"
     },
     "rora-frontend/src/pages/Login.jsx": {
-      "current": "c0374ede60c93ca44ea88885b4b8bd37263db01ad6d2a1aa06388b279845a1e9",
+      "current": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
       "required": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
-      "current": "b3ae07ee90f157b25b0119b5b9b44844ecdddb78eb5ab684139e76658c19d8d3",
+      "current": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
       "required": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
-      "current": "c3b90f9d3b4b41704e2c0db1e7d1215467aa994c7167ad7b1f54831b69a89ea8",
+      "current": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2",
       "required": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2"
     }
   },
   "instruction": "Server: carry this latest cumulative eight-hash request into the ONE corrected Round 2 server-source after #1377/#1379 R1-R4, per the updated coordinator order. All eight required hashes remain unchanged; no bound source edit this turn. BOUND FILES FINAL yes. Planned independent 904 fixtures are complete; Android incorporates the corrected reviewed source once, exact lockfile and guarded build, then one buildable delta client-source. No intermediate refresh requested. Preserve unrelated bindings and activationAllowed=false.",
   "candidate": "containing client-work commit; latest cumulative request before Round 2 server-source",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
-  "boundFilesFinal": true
+  "boundFilesFinal": true,
+  "status": "All eight required hashes are incorporated; no new refresh requested."
 }

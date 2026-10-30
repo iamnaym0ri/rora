@@ -173,6 +173,53 @@ def backup(config, clock=utc_now):
             finally: pending.unlink(missing_ok=True)
             return {'state':'succeeded','completedAt':clock().isoformat(),'durationSeconds':round(time.time()-started,2),'bytes':complete.stat().st_size,'objects':len(objects),'point':complete.name,'destinationMode':mode,'survivesHostLoss':mode=='independent_mount','keyDecryption':'requires_independently_held_private_key'}
 
+OFFHOST_REMOTE = re.compile(r'[A-Za-z0-9_-]{1,64}:[A-Za-z0-9._/-]{0,200}')
+
+def offhost_copy(config, point, clock=utc_now, runner=run):
+    """The off-host copy of a completed point (PLATFORM-SWEEP PS-OPS-INFRA-036, owner decision C1).
+    The point is already sealed to the public certificate, so the off-host store only ever holds
+    ciphertext and this host never holds the decryption key (kept off the VPS by the owner). Use a
+    key-based rclone remote whose credential can write (and, for 'download' verification, read) but not
+    delete or overwrite: retention there is the provider's lifecycle rule, so a compromised host cannot
+    erase the off-host history. Raises a constant code on any failure."""
+    off = config.get('offhost') or {}
+    remote = str(off.get('rcloneRemote', ''))
+    if not OFFHOST_REMOTE.fullmatch(remote) or '..' in remote: raise RuntimeError('offhost_remote_invalid')
+    verify = off.get('verify', 'download')
+    if verify not in ('download', 'list'): raise RuntimeError('offhost_verify_mode_invalid')
+    staging = pathlib.Path(config.get('staging', '/var/lib/rora-recovery'))
+    staging.mkdir(mode=0o700, parents=True, exist_ok=True)
+    base = ['rclone', '--config', str(off.get('rcloneConfig', '/etc/rora-recovery/rclone.conf')), '--cache-dir', str(staging / 'rclone-cache'),
+            '--retries', '3', '--low-level-retries', '3']
+    target = remote.rstrip('/') + '/' + point.name
+    try: runner(base + ['copyto', '--immutable', str(point), target], timeout=1800)
+    except Exception: raise RuntimeError('offhost_copy_failed')
+    size = point.stat().st_size
+    try:
+        if verify == 'download':
+            with tempfile.TemporaryDirectory(prefix='offhost-', dir=staging) as directory:
+                back = pathlib.Path(directory) / 'verify.cms'
+                runner(base + ['copyto', target, str(back)], timeout=1800)
+                same = back.is_file() and file_hash(back) == file_hash(point)
+        else:
+            listing = json.loads(runner(base + ['lsjson', target], timeout=120) or b'[]')
+            same = len(listing) == 1 and int(listing[0].get('Size', -1)) == size
+    except Exception: raise RuntimeError('offhost_verification_failed')
+    if not same: raise RuntimeError('offhost_verification_failed')
+    return {'state': 'copied', 'point': point.name, 'copiedAt': clock().isoformat(), 'bytes': size, 'verified': verify}
+
+def offhost_step(config, status, previous, clock, offhost):
+    # Only for a configured destination; an unconfigured job keeps its status shape unchanged.
+    prior = previous.get('offhost') or {}
+    if status.get('state') == 'succeeded' and status.get('point'):
+        try: result = offhost(config, pathlib.Path(config['destination']) / status['point'], clock)
+        except Exception as failure: result = {'state': 'failed', 'errorCode': error_code(failure), 'failedAt': clock().isoformat()}
+    else:
+        result = {'state': 'no_new_point'}
+    result['lastCopiedAt'] = result.get('copiedAt') or prior.get('lastCopiedAt')
+    result['lastCopiedPoint'] = result.get('point') if result.get('copiedAt') else prior.get('lastCopiedPoint')
+    return result
+
 def retain(config, now):
     # After every attempt, successful or failed: under the job's lock, and only for an approved
     # destination that passes the same checks a backup does.
@@ -188,7 +235,7 @@ def retain(config, now):
     except Exception as error:
         return {'error': error_code(error)}
 
-def review(state, retention, now, previous):
+def review(state, retention, now, previous, offhost=None):
     """The job's review signal: kept in the status file and logged at error priority (critical when
     escalated). It stays open across runs and closes when a run finds nothing to review."""
     reasons = []
@@ -200,7 +247,15 @@ def review(state, retention, now, previous):
     if newest and now - newest > REVIEW_STALE: reasons.append('newest_point_older_than_a_day')
     if newest and newest - now > datetime.timedelta(minutes=10): reasons.append('point_dated_in_the_future')
     if retention.get('lastUsablePointPastWindow'): reasons.append('last_usable_point_kept_past_retention_window')
+    offhost_last = None
+    if offhost is not None:
+        if offhost.get('state') == 'failed': reasons.append('offhost_copy_failed')
+        offhost_last = datetime.datetime.fromisoformat(offhost['lastCopiedAt']) if offhost.get('lastCopiedAt') else None
+        if offhost_last is None: reasons.append('no_offhost_copy')
+        elif now - offhost_last > REVIEW_STALE: reasons.append('newest_offhost_copy_older_than_a_day')
     escalated = bool({'retention_not_applied', 'no_usable_recovery_point', 'point_dated_in_the_future', 'last_usable_point_kept_past_retention_window'} & set(reasons)) or bool(newest and now - newest > REVIEW_ESCALATE)
+    # Only the off-host copy survives the loss of this host: two missed days escalate.
+    if offhost is not None and offhost_last is not None and now - offhost_last > REVIEW_ESCALATE: escalated = True
     prior = previous.get('review') or {}
     result = {'required': bool(reasons), 'escalated': escalated, 'reasons': reasons}
     if reasons:
@@ -211,7 +266,7 @@ def review(state, retention, now, previous):
     if 'lastIncident' not in result and prior.get('lastIncident'): result['lastIncident'] = prior['lastIncident']
     return result
 
-def record_run(config, clock=utc_now, attempt=backup):
+def record_run(config, clock=utc_now, attempt=backup, offhost=offhost_copy):
     # One run: the attempt, then retention, then the review, written to the restricted status file.
     status_path = pathlib.Path((config or {}).get('statusFile') or '/var/lib/rora-recovery/status.json')
     try: previous = json.loads(status_path.read_text()) if status_path.is_file() else {}
@@ -224,12 +279,14 @@ def record_run(config, clock=utc_now, attempt=backup):
         # No private filenames, credentials or provider response text in the status or the logs.
         error = failure; failed_at = clock().isoformat()
         status = {'state':'failed','firstFailedAt':previous.get('firstFailedAt') or failed_at,'failedAt':failed_at,'lastSucceededAt':previous.get('completedAt') or previous.get('lastSucceededAt'),'errorType':type(failure).__name__,'errorCode':error_code(failure)}
+    if config and config.get('offhost'): status['offhost'] = offhost_step(config, status, previous, clock, offhost)
     now = clock()
     status['retention'] = retain(config, now)
-    status['review'] = review(status['state'], status['retention'], now, previous)
+    status['review'] = review(status['state'], status['retention'], now, previous, status.get('offhost'))
     if status_path.parent.exists(): status_path.write_text(json.dumps(status))
     if error is not None: logging.error('recovery failed; inspect restricted status and retry (%s)', type(error).__name__)
     else: logging.info('encrypted recovery point completed')
+    if (status.get('offhost') or {}).get('state') == 'failed': logging.error('off-host copy failed (%s); the point stays on this host only', status['offhost']['errorCode'])
     if status['review']['required']:
         (logging.critical if status['review']['escalated'] else logging.error)('recovery review %s: %s', 'escalated' if status['review']['escalated'] else 'required', ','.join(status['review']['reasons']))
     return status

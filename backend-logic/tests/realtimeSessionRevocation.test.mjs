@@ -278,11 +278,16 @@ test("(a) signing out closes that session's streams at once, and no other sessio
   await allReady(tabA, tabB, phoneStream, otherStream);
   await within(Promise.all([tabA, tabB, phoneStream, otherStream].map((s) => s.waitFor((f) => f.name === "subscribed"))), 3000, "subscriptions");
 
+  // Timed from when the streams END, not from the answer: the handler ends the
+  // session's streams first, then awaits the bounded push detach (which, in this
+  // harness, reaches an unreachable database), so the answer's own latency varied
+  // and made this flaky (#217). The property is the closure's promptness.
   const startedAt = Date.now();
+  const closedAt = Promise.all([tabA.ended, tabB.ended]).then(() => Date.now());
   const out = await call(browser, "POST", "/rora/main/logout");
   assert.equal(out.status, 200);
   await within(Promise.all([tabA.ended, tabB.ended]), 1000, "both tabs of the signed-out session to close");
-  assert.ok(Date.now() - startedAt < 1000, "promptly, not at the next heartbeat");
+  assert.ok((await closedAt) - startedAt < 1000, "promptly, not at the next heartbeat");
 
   await pause(100);
   assert.equal(phoneStream.done, false, "the same account's phone stays connected");

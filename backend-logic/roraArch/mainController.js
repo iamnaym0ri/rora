@@ -210,6 +210,8 @@ import { resolveProfilePicture } from "./contracts/profileDefaults.js";
 import { validateSessionUser } from "./contracts/sessionGuard.js";
 import * as verseRootSettings from "./services/verseRootSettingsService.js";
 import * as blockService from "./services/blockService.js";
+import * as parentLink from "./services/parentLinkService.js";
+import * as parentControls from "./services/parentControlsService.js";
 import * as blockModel from "./models/blockModel.js";
 import { canViewUserProfile, buildRedactedProfile } from "./contracts/profileVisibility.js";
 import * as identityModel from "./models/identityModel.js";
@@ -1486,6 +1488,25 @@ router.get("/settings", requireAuth, settings.getSettings);
 router.patch("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.post("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.get("/legal/catalog", legalConsent.getPublicLegalCatalog);
+
+// PS-AGE-API-904 (Texas SCOPE ch. 509; owner option A): the mutual-consent parent link
+// (contract parent-link-contract.json). Every change needs an Idempotency-Key and confirm: true.
+router.get("/parent-link", requireAuth, rateLimit("parent-link-read", 60, 60), parentLink.readHandler);
+router.get("/parent-link/operations/:operationId", requireAuth, rateLimit("parent-link-read", 60, 60), parentLink.operationHandler);
+router.get("/parent-link/links/:linkId/events", requireAuth, rateLimit("parent-link-read", 60, 60), parentLink.eventsHandler);
+router.post("/parent-link/invitations", requireAuth, rateLimit("parent-link-write", 60, 20), parentLink.inviteHandler);
+router.post("/parent-link/invitations/:invitationId/cancel", requireAuth, rateLimit("parent-link-write", 60, 20), parentLink.cancelHandler);
+router.post("/parent-link/invitations/:invitationId/accept", requireAuth, rateLimit("parent-link-write", 60, 20), parentLink.acceptHandler);
+router.post("/parent-link/invitations/:invitationId/decline", requireAuth, rateLimit("parent-link-write", 60, 20), parentLink.declineHandler);
+router.post("/parent-link/links/:linkId/end", requireAuth, rateLimit("parent-link-write", 60, 20), parentLink.endHandler);
+// 904 part 2: the parent's controls, the teen's time use and the §509.103 data tools.
+router.get("/parent-link/links/:linkId/controls", requireAuth, rateLimit("parent-link-read", 60, 60), parentControls.controlsReadHandler);
+router.put("/parent-link/links/:linkId/controls", requireAuth, rateLimit("parent-link-write", 60, 20), parentControls.controlsWriteHandler);
+router.get("/parent-link/links/:linkId/usage", requireAuth, rateLimit("parent-link-read", 60, 60), parentControls.usageReadHandler);
+router.get("/parent-link/links/:linkId/data", requireAuth, rateLimit("parent-link-data", 60, 10), parentControls.dataReadHandler);
+router.get("/parent-link/links/:linkId/data/download", requireAuth, rateLimit("parent-link-data", 60, 10), parentControls.dataDownloadHandler);
+router.post("/parent-link/links/:linkId/data/delete", requireAuth, rateLimit("parent-link-write", 60, 20), parentControls.dataDeleteHandler);
+router.post("/usage/heartbeat", requireAuth, rateLimit("usage-heartbeat", 60, 10), parentControls.heartbeatHandler);
 
 // PS-SAFE-API-011 hold tier: the caller's OWN held texts (contract held-text-contract.json, "read").
 router.get("/held-text", requireAuth, rateLimit("held-text-read", 60, 60), heldTextReadHandler);

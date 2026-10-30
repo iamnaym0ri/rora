@@ -32,7 +32,7 @@ const teen = { userId: 999, username: 'fixture-teen', displayName: 'Fixture teen
 const parent = { userId: 998, username: 'fixture-parent', displayName: 'Fixture parent', pfp: null };
 const invitation = state => ({ invitationId: linkId, state, role, teen, parent: { username: parent.username }, sentAt: '2026-10-30T00:00:00Z', expiresAt: '2030-01-01T00:00:00Z', closedAt: null, closeReason: null, revision: 1 });
 const link = state => ({ linkId, state, role, teen, parent, teenConfirmedAt: '2026-10-30T00:00:00Z', parentConfirmedAt: '2026-10-30T00:01:00Z', endedAt: null, endedBy: null, endReason: null, revision: 2 });
-const state = { ok: true, version: 'parent-link-2026-10-30.1', asTeen: role === 'teen' ? { eligibility: { canInvite: !query.has('region'), reasons: query.has('region') ? ['region_required'] : [], region: query.has('region') ? null : 'US-TX' }, invitation: null, link: null } : null,
+const state = { ok: true, version: 'parent-link-2026-10-30.5', asTeen: role === 'teen' ? { eligibility: { canInvite: !query.has('region'), reasons: query.has('region') ? ['region_required'] : [], region: query.has('region') ? null : 'US-TX' }, invitation: null, link: null } : null,
   asParent: role === 'parent' ? { invitations: [invitation('invited')], links: [], capacity: { active: query.has('capacity') ? 5 : 0, max: 5 } } : null };
 if (query.has('active')) {
   if (role === 'teen') { state.asTeen.link = link('active'); state.asTeen.eligibility.canInvite = false; }
@@ -58,7 +58,7 @@ axios.defaults.adapter = async config => {
   window.fixtureCalls.push({ method: config.method, url: config.url, body, operationId, params: config.params,
     csrfPresent: Boolean(config.headers?.get?.('X-CSRF-Token')), credentials: config.withCredentials,
     pendingBeforeSend: config.method === 'post' ? recoveryStore.get(user.id, config.url.endsWith('/data/delete') ? `mutation:parent-link:data:${linkId}` : 'mutation:parent-link:lifecycle') : config.method === 'put' ? recoveryStore.get(user.id, `mutation:parent-link:controls:${linkId}`) : null });
-  const answer = (data, status = 200) => ({ data: structuredClone(data), status, config, headers: {} });
+  const answer = (data, status = 200) => ({ data: structuredClone({ ...data, ...(config.url.includes('/parent-link') ? { version: 'parent-link-2026-10-30.5' } : {}) }), status, config, headers: {} });
   const fail = (status, data) => Promise.reject(new axios.AxiosError('Fixture refusal', 'ERR_BAD_RESPONSE', config, null, { data, status, config, headers: {} }));
   if (config.url.startsWith('/rora/main/inbox/v2')) return answer({ version: 2, account: user.id, count: 0, events: window.fixtureInboxRows, hasMore: false, nextCursor: null, snapshotToken: 'fixture' });
   if (config.url.includes('/parent-link/operations/')) {
@@ -100,12 +100,12 @@ axios.defaults.adapter = async config => {
         revision: controls.controls.revision, daily_limit_minutes: controls.controls.dailyLimitMinutes,
         settings_locks: Object.fromEntries(Object.entries(controls.controls.controls).filter(([, row]) => row.lockedTo !== null).map(([path, row]) => [path, row.lockedTo])) } } };
     }
-    if (window.fixtureControlsLoseAfterRecord) return fail(503, { code: 'parent_link_unavailable' });
     for (const [path, row] of Object.entries(controls.controls.controls)) {
       if (row.lockedTo !== null) row.effective = row.lockedTo;
       row.loosened = path === 'privacy.profileVisibility' && row.lockedTo === 'public';
     }
     usage.limit.dailyLimitMinutes = controls.controls.dailyLimitMinutes;
+    if (window.fixtureControlsLoseAfterRecord) return fail(503, { code: 'parent_link_unavailable' });
     return answer({ ok: true, operationId, controls: controls.controls });
   }
   if (config.url === '/rora/main/parent-link') {
@@ -135,6 +135,7 @@ axios.defaults.adapter = async config => {
   }
   if (config.url === '/rora/main/verses/settings-root') {
     if (config.method === 'patch') {
+      if (window.fixtureVerseStale) return fail(409, { message: 'Reload Settings and explicitly choose again.' });
       if (window.fixtureVerseDelayPatch) await new Promise(resolve => { window.fixtureVerseResolvePatch = resolve; });
       for (const [key, value] of Object.entries(body.verseSystem)) Object.assign(window.fixtureVerseSettings.verseSystem[key], value);
       return answer(window.fixtureVerseSettings);
@@ -146,6 +147,7 @@ axios.defaults.adapter = async config => {
   }
   if (config.url === '/rora/main/settings') {
     if (config.method === 'patch') {
+      if (window.fixtureSettingsStale) return fail(409, { code: 'settings_changed_reload' });
       if (window.fixtureSettingsDelayPatch) await new Promise(resolve => { window.fixtureSettingsResolvePatch = resolve; });
       Object.assign(window.fixtureSettings.settings[body.section], body.updates);
       return answer(window.fixtureSettings);

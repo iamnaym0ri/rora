@@ -13,7 +13,7 @@ import {
   sanitizeFieldValue,
   validateFieldValue,
 } from "../settingsRegistry.js";
-import { rememberSettingRefusal, restoreSettingValue, settingRefusal, settingRestriction, settingsPolicyMeta } from "../settingRestrictions.js";
+import { rememberSettingRefusal, restoreSettingValue, settingRefusal, settingRestriction, settingsPolicyMeta, settingsChanged } from "../settingRestrictions.js";
 import { applyThemeChoice, getThemeState } from "../../../theme/themeController.js";
 import { nativeSessionBoundary as boundary } from '../../../platform/sessionBoundary.js';
 import { parentLinkChanges } from '../parentLinkRuntime.js';
@@ -535,6 +535,11 @@ export default function useMainSettings({ user } = {}) {
           };
         } catch (error) {
           if (!owns()) return false;
+          if (settingsChanged(error)) {
+            queuedRefresh.current = true;
+            toast.error('Settings changed. Your edits are kept; review them before saving again.');
+            break;
+          }
           const refusal = settingRefusal(error, { [sectionKey]: sectionPatch });
           if (refusal) {
             nextDraft = restoreSettingValue(nextDraft, nextServer, refusal.keyPath);

@@ -141,10 +141,14 @@
       "arachnid-shield-sdk-ts @ 37c633fb, arachnid-shield-sdk-python @ 3dc3b198"
     ],
     "proof": "source (vendor documents)",
-    "status": "open",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "UNKNOWN (owner supplies): the limits on the account from the Arachnid portal; a vendor test input if Arachnid provides one. Until then the match path is proven with mocks only.",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "state": "proposed closed by evidence (owner 30 Oct, O-11): the Arachnid portal exposes no rate-limit control or published account limit; the safeguard is the bounded 429 Retry-After handling proved in the L1 fixtures; no official test input is published, so matcher proofs stay mock-only",
+      "report": "phase3-round2.md §42"
+    }
   },
   {
     "id": "PS-DEL-API-008",
@@ -249,7 +253,7 @@
       "iMac #1301 (de0dae8a) R2/R3 corrected @ server-source after de0dae8a (phase3-round2.md §32): every terminal outcome of a keyed held write (first release, moderator refusal, expiry, cancellation, a stuck release at expiry) is decided by the database under one lock per operation (migration 11 write fence: held_text_decision_fence BEFORE UPDATE on held_texts; held_text_receipt_fence BEFORE INSERT on client_operation_receipts, verse_dm_operation_receipts, channel_hub_send_receipts): a commit before or during the decision → released/operation_committed (no notice); decided as not written → every later write refused (RMS11). A first release reads the durable record before dispatching. Supersession reads committed on every projection (state released, reason operation_committed, committed true). heldTextReconcile 40/40 (negative control on de0dae8a: 10 fail), heldTexts.pgproof 20/20 with a second and third connection (negative control: 5 fail); iMac reviewerHeldTerminal 2/2 and 2/2 SQL defect assertions no longer hold (adapted for the fence model / the new prerequisite tables); held-text contract .6"
     ],
     "proof": "live (read-only counts) + source + fixture",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-015"
     ],
@@ -267,7 +271,9 @@
       "review_bd51af75": "iMac #1194 bypasses fixed in source (§12): one settings-path parser shared by writer and gate, noncanonical paths refused 400; username screened on the three settings routes; the canonical Channel Hub profile save screens display name, bio and music text for new mutations (retained receipts replay unscreened). Stays open P0 for the term lists and hold path.",
       "decision_requested": "§15.2: no maintained list is tiered AND covers the 7 languages; options A (dsojevic EN tiers + curated per-language slur files seeded from LDNOOBW, OpenCC for zh-Hant; refuse-only, hold tier empty) or B (hosted classifier); hold path needs a pre-delivery per-surface held state. Coordinator/owner decision.",
       "held_shape_2026_10_29": "Coordinator decision 29 Oct (option A, curated seeds, hold path now). Held-state shape fixed in contracts/held-text-contract.json (phase3-round2.md §17.1): 202 content_held with heldId and target, the sender's own held-items read, moderator release (original write as the sender after an authority re-check) or refusal, inbox events, 14-day expiry, retention. Implementation and term lists follow; hold-tier terms stay refused (422) until then.",
-      "review_f8835044": "R1-R4 corrected on source (§31); stays open P0 until the iMac's review passes, the release applies migration 11 under the owner's grant and the phones prove the canary"
+      "review_f8835044": "R1-R4 corrected on source (§31); stays open P0 until the iMac's review passes, the release applies migration 11 under the owner's grant and the phones prove the canary",
+      "state": "fixed-unverified on source: screening before delivery on every surface, curated tiered term lists (7 languages), refuse and hold paths, held-text contract .7; iMac pass #1311 on eeb15315 (plus §37 curator profile, after that pass)",
+      "report": "phase3-round2.md §3, §6, §12, §25-§32, §37"
     }
   },
   {
@@ -279,10 +285,14 @@
     "severity": "P0",
     "evidence": [
       "backend-logic @ 76f721a6: no route, table or worker for intimate-imagery takedown requests (source search 'take it down|ncii|intimate imag|non-consensual': only moderation reason text)",
-      "Phase 3 Round 2 (29 Oct): migration 06 takedown_requests (database-fixed 48h clock, immutable notice, NULL-safe bounds, no DELETE); public submit/lookup/status without an account (CSRF unchanged, per-address limits, idempotent on clientRequestId); owner alert without requester data; portal list/detail/decision (admin, audited first); fixture tests/takedownRequests.test.mjs 10/10; disposable-DB tests/takedownRequests.pgproof.mjs 7/7; contracts/takedown-fixtures.json"
+      "Phase 3 Round 2 (29 Oct): migration 06 takedown_requests (database-fixed 48h clock, immutable notice, NULL-safe bounds, no DELETE); public submit/lookup/status without an account (CSRF unchanged, per-address limits, idempotent on clientRequestId); owner alert without requester data; portal list/detail/decision (admin, audited first); fixture tests/takedownRequests.test.mjs 10/10; disposable-DB tests/takedownRequests.pgproof.mjs 7/7; contracts/takedown-fixtures.json",
+      "Round 2 #1377 R3 (30 Oct, phase3-round2.md §47.3): copy removal continues until complete: append-only takedown_removal_runs with a completeness CHECK, record_takedown_removal_v1 closes only a complete run, the finder pages and skips already-removed copies, hand-only copies need the operator's attestation; source + fixture (takedownCopyRemoval 12/12, takedownRequests 15/15) + disposable DB (takedownRequests.pgproof 12/12); migration 06 sha256 0cd677c8f3b090a2...",
+      "Round 2 #1387 R3 (30 Oct, phase3-round2.md §48.2): durable removal work: hashes and items recorded before removals (plan_takedown_removal_v1), outstanding work counted in SQL at each run (record_takedown_removal_v1), cleared seeds and replaced named lists keep their obligations; source + fixture (takedownCopyRemoval 15/15) + disposable DB (takedownRequests.pgproof 12/12); migration 06 sha256 1eec430597dece2b...",
+      "Round 2 #1392 R3 (30 Oct, phase3-round2.md §49): durable reads take in every obligation or say they didn't: outstanding work read directly (keyset on item_key, exact HEAD counts by state, `after` continuation, portal next/first controls); every stored hash keyset-read (enforced 50,000 limit -> knownHashesLimited + scanLimited); finder reads advance by rows answered (keyset on unique keys; references two-pass agreement); migration 06 closes only when the run searched every stored hash (imageHashes >= stored count, storedHashes recorded); source + fixture (takedownCopyRemoval 22/22, takedownRequests 17/17, 7- and 333-row caps) + disposable DB (takedownRequests.pgproof 14/14, real service reads through the PostgREST subset as service_role); migration 06 sha256 daa0e427622be4a5...",
+      "Round 2 carry under r3 (30 Oct, phase3-round2.md §50.1): the #1392 class re-checked across the takedown service; the portal's open-notice list (a 200-row prefix) now lists every open notice (paged, advancing by rows answered; all view truncated:true past 1,000); source + fixture (takedownRequests 18/18, 333-row cap) + disposable DB (takedownRequests.pgproof 14/14, 2-row cap)"
     ],
     "proof": "source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Phase 3 build item (server: request table, 48h clock, hash-based copy removal, portal view; android: the public form)",
     "owner_decision_needed": true,
@@ -293,9 +303,11 @@
         "re-send of a failed alert",
         "android public form"
       ],
-      "proof": "source + fixture + disposable-DB",
+      "proof": "source + fixture + disposable-DB: takedownCopyRemoval 8/8, takedownRequests 15/15, takedownRequests.pgproof 9/9",
       "note": "open P0 until the remaining implementation lands (iMac #1168 register correction)",
-      "alert_retry": "§15.1: failed alerts re-sent by essential.takedown_alerts until accepted (fixture 15/15). Remaining: hash column + backfill for copy removal (owner grant)."
+      "alert_retry": "§15.1: failed alerts re-sent by essential.takedown_alerts until accepted (fixture 15/15). Remaining: hash column + backfill for copy removal (owner grant).",
+      "state": "fixed-unverified on source: intake, database 48-hour clock, alert and re-send, portal record, and copy removal by the admission hash (named items and every live identical copy removed through the ordinary removal; items only a person can remove listed; the notice closes only when every named item is removed; removal_record written once). §44.",
+      "report": "phase3-round2.md §4, §15.1, §44"
     }
   },
   {
@@ -331,12 +343,23 @@
       "live counts: 1 account in band 16_17, 31 with no stored age band (protective defaults apply) (evidence/catalog/a-grants-rls-results.json)"
     ],
     "proof": "live (counts) + source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "A04"
     ],
     "proposed_fix": "Phase 3: exclude minors from adult discovery; enforce (not only default) DMs-from-followed for 16-17; store age-signal intake (D3)",
-    "owner_decision_needed": true
+    "owner_decision_needed": false,
+    "phase3": {
+      "implemented": "minor mode enforced on the server (owner 16-6, 16-7, 16-9; 16-10 already true and recorded): DMs only from friends for every minor-mode account (new conversations, existing direct threads after the receipt, Verse DMs), whatever its own setting; no personalised Verse 'for you' feed (latest), no personalised Verse Hub recommendations, Aesthetic discovery and explore taste row at defaults, no taste learning; not shown to adults (or unknown-age viewers) in people search, profile-share recipients or Verse recommendations unless a friend. A linked parent (904) loosens each rule. Settings reads show enforced values (meta.minorMode); the teen's own loosening answers 409 setting_limited_by_minor_mode. The Verse settings endpoint now also honours the parent's locks (904 gap closed).",
+      "proof": "source + fixture: tests/minorMode014.test.mjs 25/25 (negative control without the DM and share changes: 4 fail), tests/parentLockSettings.test.mjs 9/9, whole vitest 3510/3510",
+      "contract": "contracts/minor-mode-contract.json (minor-mode-2026-10-30.1)",
+      "report": "phase3-round2.md section 40",
+      "remaining": [
+        "Verse member search and the public Verse Library are not filtered by the owner's age",
+        "groups: members are the inviter's friends, not the teen's",
+        "installed proof on both phones (fixture minor accounts only; never real minors)"
+      ]
+    }
   },
   {
     "id": "PS-SEC-API-015",
@@ -463,12 +486,17 @@
       "local run of the same rules over 2431 commits (parking* excluded): 27 distinct values; all non-fixture hits are PS-SEC-REPO-018/019"
     ],
     "proof": "source + local scan",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-013"
     ],
     "proposed_fix": "Proposal (not implemented): scan every push; add a history job (fetch-depth 0) with gitleaks; run the security-relevant suites in CI; pre-deploy check that the deploy SHA passed CI; Dependabot/Renovate + CodeQL (GAP 3)",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "implemented": "Secret Scan runs on every role-branch push and gains a History Secret Scan job (fetch-depth 0): scripts/security/scan-secret-history.mjs applies the tree rules (now shared in secretRules.mjs) to every line added by every commit of the pushed history; parking* excluded by pathspec (PS-SEC-REPO-020 accepted); reviewed historical hits listed by path, rule and git blob (.secret-scanner-history-baseline.json: 176 PS-SEC-REPO-018 browser-profile hits, 3 PS-SEC-REPO-019, 1 template); no value-derived data stored. Defect found and fixed: the tracked-tree scan exited ENOBUFS on every sweep branch (git ls-files output 3.4 MB > the 1 MiB default buffer), so it could not pass; with the fix it found 32 fixture URLs (loopback/disposable, template, reserved-host; classified without printing values) now allowlisted with reasons.",
+      "proof": "local: test-secret-history.mjs (history found after deletion, redacted, parking excluded, blob baseline survives a cherry-pick, new hit fails, --refs scoping, allowlists honoured); test-secret-scanner.mjs passes; tree scan passes (29,969 files); history scan passes over 2,258 commits of HEAD (2,579 for all refs).",
+      "report": "phase3-round2.md §41"
+    }
   },
   {
     "id": "PS-SEC-API-022",
@@ -537,12 +565,20 @@
       "supersedes R-035's 11 Sep 'npm audit backend 0' positive only (the frontend half is android PS-SEC-WEB-408); R-035's other positive scopes stand"
     ],
     "proof": "source (lockfile audit)",
-    "status": "open",
+    "status": "prepared",
     "supersedes": [
       "R-035"
     ],
     "proposed_fix": "Phase 3: update to the fixed versions; rerun the upload and media suites (multer, sharp sit on the upload path)",
-    "owner_decision_needed": false
+    "owner_decision_needed": false,
+    "phase3": {
+      "decision": "coordinator #1334 (directive '025 decision'): check_go has no override and no r2 server task allows backend-dependency-update; 025 is a grant step of the release proposal (precedent #186, like the portal dist build)",
+      "grant_step": "in backend-logic, in the owner-granted session before the deploy: npm install axios@1.21.0 multer@2.5.0 sharp@0.35.5 body-parser@2.4.0, then npm audit fix (no --force) for proxy-addr, follow-redirects and qs, and zod within its ^4.3.6 range; package.json and package-lock.json only",
+      "gates_before_deploy": "whole vitest + node:test green; npm audit --omit=dev with 0 critical and 0 high",
+      "receipt": "the resulting package-lock.json sha256",
+      "applying_at": "release 2 grant",
+      "report": "phase3-round2.md sections 38.2 and 40"
+    }
   },
   {
     "id": "PS-SEC-DEP-026",
@@ -643,11 +679,15 @@
       "source + fixture + disposable-DB @ server-source after 4b36f01d (phase3-round2.md §18, the iMac's #1220 A/C): importer under the revision check, sign-up held in the account insert; vitest ageSignalService 46/46, signupBirthday 23/23, signupAgeHoldRecovery 5/5, signupAgeHoldLegalRecovery 2/2; pgproof ageSignalSequences 11/11; the iMac's reviewerAgeRaces 0/2 reproduce on the new tree"
     ],
     "proof": "source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Phase 3 build (server + android + imac): read the store signal at sign-up, take the lower of signal and birthday, refuse under 16, minor defaults for 16-17, restrict on revocation, notify the stores before significant changes",
     "owner_decision_needed": true,
-    "phase3": "Round 2 (server source, phase3-round2.md §9-§11): contract, migration 07 (account_age_signals), POST /account/age-signal (lowest-age rule), ageSignal at both sign-up completions (under 16 rejected like an under-16 birthday, sticky). With it, 903 (owner 16-8, quiet hours): push_installations.time_zone, timeZone on registration, dispatch suppresses minor_quiet_hours for non-adult accounts (unknown zone quiet; unreadable age retries). Remaining: the restricted state across the product, store revocation endpoints (O-15), both clients; SB 976 school window UNVERIFIED. Stays open. iMac #1194 (bd51af75): provider correlation + Play 0.0.4 mapping added in source (§12): installId stored android-only for revocation correlation only; verification_required, ageRangeSource tier, significant change status/date; migration 07 amended before any application. Part 2b (§13): restricted binds through the legal eligibility hold (migration 09 store reasons, SENSITIVE; postgres:17 8/8); applyPlayRevocations marks and holds (counts only). Part 2c (§14): root-only, intent-bound revocation import route + portal screen (counts only). Remaining: both clients, O-15 (Play Console access), Apple UNKNOWN. iMac #1209 (65d3093d) requests A-D addressed in source (§16): A reports merged into a retained record under a revision check (no-evidence keeps evidence, revocation sticky, stale/concurrent cannot weaken; newer 18+ is the only permitted transition; never out of under 16; operator reset_account_age_signal_v1); B installIds in account_age_install_ids per account and installation (kept across transient reports and devices; retired beyond 20; purge manifest PURGE); C a protective sign-up signal that cannot be stored holds the account (store_signal_unrecorded, migration 09 amended; released by the next stored store answer) or, if the hold fails too, no session and no legal acceptance (503); D (903) zone freshness (time_zone_reported_at vs last_seen_at), malformed = unknown, timeZoneRecorded, restricted/held accounts get no push. Migrations 07 and 09 amended before any application. Stays open: both clients, O-15, Apple UNKNOWN, SB 976 window."
+    "phase3": {
+      "earlier": "Round 2 (server source, phase3-round2.md §9-§11): contract, migration 07 (account_age_signals), POST /account/age-signal (lowest-age rule), ageSignal at both sign-up completions (under 16 rejected like an under-16 birthday, sticky). With it, 903 (owner 16-8, quiet hours): push_installations.time_zone, timeZone on registration, dispatch suppresses minor_quiet_hours for non-adult accounts (unknown zone quiet; unreadable age retries). Remaining: the restricted state across the product, store revocation endpoints (O-15), both clients; SB 976 school window UNVERIFIED. Stays open. iMac #1194 (bd51af75): provider correlation + Play 0.0.4 mapping added in source (§12): installId stored android-only for revocation correlation only; verification_required, ageRangeSource tier, significant change status/date; migration 07 amended before any application. Part 2b (§13): restricted binds through the legal eligibility hold (migration 09 store reasons, SENSITIVE; postgres:17 8/8); applyPlayRevocations marks and holds (counts only). Part 2c (§14): root-only, intent-bound revocation import route + portal screen (counts only). Remaining: both clients, O-15 (Play Console access), Apple UNKNOWN. iMac #1209 (65d3093d) requests A-D addressed in source (§16): A reports merged into a retained record under a revision check (no-evidence keeps evidence, revocation sticky, stale/concurrent cannot weaken; newer 18+ is the only permitted transition; never out of under 16; operator reset_account_age_signal_v1); B installIds in account_age_install_ids per account and installation (kept across transient reports and devices; retired beyond 20; purge manifest PURGE); C a protective sign-up signal that cannot be stored holds the account (store_signal_unrecorded, migration 09 amended; released by the next stored store answer) or, if the hold fails too, no session and no legal acceptance (503); D (903) zone freshness (time_zone_reported_at vs last_seen_at), malformed = unknown, timeZoneRecorded, restricted/held accounts get no push. Migrations 07 and 09 amended before any application. Stays open: both clients, O-15, Apple UNKNOWN, SB 976 window.",
+      "state": "fixed-unverified on source (§9-§18; iMac review line closed A-D)",
+      "report": "phase3-round2.md §9-§18"
+    }
   },
   {
     "id": "PS-SEC-API-032",
@@ -701,10 +741,15 @@
       "mediaArch/mediaOperatorAlert.js; verseArch/platformHeartbeat/*"
     ],
     "proof": "source + local run (minimizeLogFields)",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Keep the privacy minimization; add a sanitized message field (sanitizeLogText) to serializeError; add an error tracker that receives the same minimized events; route sustained worker failures to the owner",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "implemented": "logs keep scrubbed error messages and word codes; a Sentry-compatible error tracker receives the same minimised events, inert until RORA_ERROR_TRACKER_DSN (owner decision: Sentry; release 2 env step).",
+      "proof": "source + fixture: errorLogging034 15/15, logPrivacy updated, whole vitest 3480/3480 at 51be25f4",
+      "report": "phase3-round2.md §39"
+    }
   },
   {
     "id": "PS-SEC-API-035",
@@ -741,7 +786,14 @@
       "R-004"
     ],
     "proposed_fix": "Phase 3 under an owner grant: confirm the destination is off-host (UNKNOWN, owner supplies), restore to a different host, record RPO/RTO, write the runbook",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "implemented": "the off-host copy step in the daily job (infra/vps/recovery-backup.py `offhost`: rclone copyto --immutable of each new sealed point, verified by reading it back or by size; constant error codes; review on failure, no copy, or a copy older than 26 h; escalation after 36 h); the runbook infra/vps/recovery-runbook.md (key custody off the VPS, off-host setup, restore to a different host with the existing decrypt and quarantine tools, RPO/RTO, receipt). Unconfigured jobs keep their exact status shape.",
+      "proof": "local: unshare -r python3 infra/vps/test_recovery_retention.py 17/17 (9 existing + 8 off-host: copy and read-back, list verification, corrupt read-back, provider text never stored, missed copies keep the last good copy and escalate, failed backup copies nothing, invalid remotes refused before any call, unconfigured shape unchanged).",
+      "owner_steps": "O-4: the off-host destination and a write-only VPS credential (read-only one for the restore host), lifecycle retention ≥ 30 days; the backup key in the password manager plus an offline copy. Grant session: install rclone, configure offhost, install the job, one run with offhost.state=copied; then the restore proof on another host per the runbook §4 with the owner key, and the receipt (RTO measured, RPO recorded).",
+      "report": "phase3-round2.md §41",
+      "state": "partially fixed on source: off-host copy step and runbook built; destination (O-4) and the restore proof run under the release 2 grant"
+    }
   },
   {
     "id": "PS-OPS-INFRA-037",
@@ -755,10 +807,15 @@
       "find / -maxdepth 4 -name rel.mjs on rora-Server: none"
     ],
     "proof": "source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Bring rel.mjs into the repo (Phase 3; owner supplies it); seal fast-forwards main; owner changes the Railway source branch or disconnects the trigger (A7). Railway source branch: UNKNOWN (owner supplies)",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "implemented": "rel.mjs is in the repo (infra/release/rel.mjs, O-3) with the prod-pin trigger guard of release 1 and the CI gate (055). prod-pin is the Railway source (owner O-5, release 1). Remaining at the seal: fast-forward main to the final release commit and return Railway to main (PS-4.01).",
+      "proof": "source: diff against rel-ps1.mjs (sha256 687a34b4…) in phase3-round2.md §41.2; node --check; ci refusal paths run locally (malformed SHA, no token).",
+      "report": "phase3-round2.md §41"
+    }
   },
   {
     "id": "PS-OPS-DOCS-038",
@@ -833,7 +890,11 @@
     "status": "open",
     "supersedes": [],
     "proposed_fix": "Per requirement, report.md §7 table (concrete setting or flow, who supplies it)",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "code_side": "§42.3: deployed_scheduling - an essential maintenance job (the account-deletion purge among them) failing 3 claimed runs over 10 minutes emails the operator inbox (RORA_MAINTENANCE_ALERT_EMAIL, falling back to the live RORA_MEDIA_ALERT_EMAIL), reminder every 6 hours, constant codes only; absence_and_removal - the legal case watch already supports email but RORA_LEGAL_ALERT_SEND=false on rora-Server (owner sets true; its sender also needs the privileged .env, see 048); origin_and_cdn - the O-7 token cannot read cache, transform, Workers or zone settings (403 10000/9109); passive HTTP shows the default bypass and the media rule in effect. The owner-supplied facts (O-6, O-9, O-10, advance notice) remain.",
+      "report": "phase3-round2.md §42"
+    }
   },
   {
     "id": "PS-LEGAL-API-042",
@@ -944,12 +1005,16 @@
       "source + fixture @ server-work after 35a36bb9 (phase3-round2.md §19): shared/originLock.js mounted in server.js before every route; inert until RORA_ORIGIN_LOCK_SECRET; exempt GET/HEAD /health and /internal/*; vitest originLock 6/6; enforcement needs the owner's Cloudflare Transform Rule + Railway variable (Round 3 grant)"
     ],
     "proof": "live (passive) partial",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-011"
     ],
     "proposed_fix": "G-0 (owner Part 4 §5): a Cloudflare Transform Rule adds x-rora-origin-auth with a secret; the API refuses requests without it (constant time), exempting the Railway healthcheck and bearer /internal routes. Built inert (shared/originLock.js); the owner sets the rule and RORA_ORIGIN_LOCK_SECRET at the Round 3 grant.",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "state": "fixed-unverified on source: G-0 origin lock, inert until its Railway variable and the Cloudflare transform rule are set at the grant (owner steps)",
+      "report": "phase3-round2.md §19.2"
+    }
   },
   {
     "id": "PS-OPS-INFRA-048",
@@ -963,12 +1028,19 @@
       "no value printed or copied"
     ],
     "proof": "source + live (role name only)",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-027"
     ],
     "proposed_fix": "Owner: a dedicated read-only audit role for sweep reads, and remove the privileged copy from rora-Server (the laptop copies in R-027: UNKNOWN, owner supplies)",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "implemented": "migration 14 (PLATFORM_SWEEP_2026-10-30_14_audit_reader_role.sql): login role rora_audit_ro (no superuser, createdb, createrole, replication or bypassrls; NOINHERIT; 3 connections; default_transaction_read_only on; 30 s statement timeout; NO password in git) and schema sweep_audit with two SECURITY DEFINER count functions: row_count (any user relation, optional time window) and value_counts (enum, boolean, or a listed text status column; refuses >100 distinct values or a value >64 chars). No SELECT on any application table. The sweep read client (evidence/catalog/ro-client.mjs) uses the role whenever ~/.config/rora-sweep/audit-db.env exists and records which identity read every result.",
+      "proof": "disposable-DB: node backend-logic/tests/auditReaderRole.pgproof.mjs 19/19 (applied as a NON-superuser CREATEROLE/BYPASSRLS runner like live; login refused before a password; row reads, writes and object creation refused even with read-only turned off; counts correct under forced RLS; system relations, unlisted and mislisted columns and crafted names refused; anon/authenticated/service_role have no access, the audit role has (D-066 shape); rollback refuses with an outside grant, then removes only the role and schema; re-apply). Live prerequisites read-only: r048-audit-role-prereq-results.json (PG 17.6, runner postgres CREATEROLE not superuser, owns the database, names free).",
+      "owner_steps": "release 2 grant: apply migration 14; set the role password (\\password rora_audit_ro) and write ~/.config/rora-sweep/audit-db.env (AUDIT_DATABASE_URL, mode 600); allow it in pg_hba if needed (pg_hba not readable: UNKNOWN); run evidence/catalog/r048-audit-role-verify.mjs (D-066 read as rora_audit_ro); then remove ~/projects/rora/backend-logic/.env from rora-Server (laptop copies in R-027: UNKNOWN, owner supplies).",
+      "report": "phase3-round2.md §41",
+      "correction": "30 Oct (§42.4): removing ~/projects/rora/backend-logic/.env from rora-Server would stop the legal case watch and privacy-delivery expiry timers that run there (shared/db.js loads that .env from their working directory and refuses to start without the service key). The removal step therefore waits until those two timers are moved or given their own scoped environment (owner decision). The sweep reads move to rora_audit_ro regardless."
+    }
   },
   {
     "id": "PS-LEGAL-API-049",
@@ -1098,13 +1170,19 @@
       "no dependabot.yml, renovate.json or codeql workflow"
     ],
     "proof": "source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "GAP 2",
       "GAP 3"
     ],
     "proposed_fix": "Proposal only (Phase 3): run both workflows on every push to server/*, android/*, ios/*; add the whole backend vitest with the inherited-failure allowlist, checkLegalRelease, the L1 and upload suites and a history secret scan; rel.mjs refuses a SHA without a green run; Dependabot for the 4 npm lockfiles and embed-worker pip; CodeQL for JavaScript and Python",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "implemented": "Rora Baseline Checks, Secret Scan and the new Rora Backend Suites (whole backend vitest; 9 migration/security pgproofs on disposable postgres:17; the release CI-gate tests; legal artifact integrity on *-r branches, main and PRs) run on every push to server/**, android/**, ios/** (concurrency cancels superseded runs except on main and *-r). infra/release/rel.mjs (O-3: the release-1 rel-ps1.mjs, no hard-coded paths, no read of the backend .env) refuses `deploy` unless every required workflow and named job passed in a push run on that exact commit (infra/release/ciGate.mjs; newest run decides; skipped counts as not passed). .github/dependabot.yml for the 7 npm lockfiles, embed-worker pip and Actions (read from main: active after the seal). CodeQL not added (not in the owner decision; private-repo code scanning needs GitHub Advanced Security). Inherited red check fixed: test:privilege:phase3 failed on the base because the observer context redaction dropped its constant contract block (observerArch/contextBuilder.js; binding refreshed). The public-schema exposure job stays on main/PRs (it reads the live catalog through a repository secret).",
+      "proof": "source + local: ciGate.test.mjs 10/10 (incl. job names pinned against the workflow files); the 9 pgproofs pass locally (childSafetyL1Evidence 28, heldTexts 20, accountDeletionReview 11, takedownRequests 7, leastPrivilegeGrants 10, auditReaderRole 19, parentLinks 18, parentControls 15, ageSignalSequences 11); baseline backend jobs locally: check:syntax, protected-data 80, privilege phase1 144, phase2 33, phase3 (after the fix), phase4 15, privilege, command-panel-phase6; whole vitest 3510/3510. No GitHub Actions run read: rora-Server has no GitHub API token (UNKNOWN whether Actions runs are enabled/within minutes: owner supplies).",
+      "owner_steps": "a read-only GitHub token for rel.mjs (REL_GITHUB_TOKEN or ~/.config/rora-release/github-token, Actions: read) in the grant session; confirm Actions is enabled; enable Dependabot alerts and security updates in the repository settings (after the seal for version updates).",
+      "report": "phase3-round2.md §41"
+    }
   },
   {
     "id": "PS-SEC-API-056",
@@ -1121,12 +1199,17 @@
       "android PS-SEC-WEB-402 @ bdf97cd4: client passes the value to window.open; a mocked browser did not execute the payload. Proof: source (server); no exploit claimed",
       "supersedes R-033's 'links are guarded' positive scope only (Verse resource links); R-033's HTML-sink positive stands. android PS-SEC-WEB-400 supersedes its CSP limitation"
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-033"
     ],
     "proposed_fix": "Accept only http(s) links (URL-parsed, no credentials) at create and update, and filter legacy rows at projection. Agree the contract with android's client URL policy; no data rewrite without an owner decision.",
-    "owner_decision_needed": false
+    "owner_decision_needed": false,
+    "phase3": {
+      "implemented": "link resources accept only an absolute http(s) address without credentials (the Channel Hub account-link policy, verseArch/schemas/channelHubAccountUrlPolicy.js) at the one content check both create paths call before any insert (422 URL_INVALID); the update schema carries no url; legacy rows with another scheme project url null",
+      "proof": "fixture: tests/resourceLinkUrl056.test.mjs 4/4; existing resource contract scripts show identical failure sets with and without the change (inherited)",
+      "report": "phase3-round2.md §42"
+    }
   },
   {
     "id": "PS-COMPAT-API-057",
@@ -1140,13 +1223,17 @@
       "source search 29 Oct: no minimum-version configuration or update-required response outside recipe compatibility (roraArch, shared, middlewares)",
       "android PS-COMPAT-ANDROID-409 @ bdf97cd4 records the client half. Proof: source"
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-022"
     ],
     "proposed_fix": "Owner sets a minimum supported version per platform. The server answers a stable update_required contract below it (never revoking sessions); android and iOS show the update state.",
     "owner_decision_needed": true,
-    "phase3": "Round 2 (phase3-round2.md §17.4): shape fixed in contracts/app-version-contract.json on the EXISTING X-Rora-Client header: appVersionPolicy.json per platform, 426 update_required for a declared mobile client below the minimum, GET /rora/main/app/version-policy. Implementation follows; the final release sets the minimums."
+    "phase3": {
+      "earlier": "Round 2 (phase3-round2.md §17.4): shape fixed in contracts/app-version-contract.json on the EXISTING X-Rora-Client header: appVersionPolicy.json per platform, 426 update_required for a declared mobile client below the minimum, GET /rora/main/app/version-policy. Implementation follows; the final release sets the minimums.",
+      "state": "fixed-unverified on source: 426 update_required below the per-platform minimum, version-policy endpoint (§21)",
+      "report": "phase3-round2.md §21"
+    }
   },
   {
     "id": "PS-OPS-API-058",
@@ -1201,6 +1288,23 @@
     "status": "accepted-risk",
     "supersedes": [],
     "proposed_fix": "Post-launch: a self-service export of the account's own data (the brief's named remedy)",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-MON-API-061",
+    "workstream": "D",
+    "surface": "api",
+    "title": "Request logs carry no route: pino-http's request serializer records only method and status (req.route is not set where it serializes), so a client failure (iMac 707) can't be matched to a route or request in the server logs",
+    "criterion": "PLATFORM-SWEEP Part 2 §6 D5 (monitoring); OWASP ASVS 5.0.0 L2 V16.2 (log content sufficient for investigation)",
+    "severity": "P3",
+    "evidence": [
+      "live read-only Railway logs, deployment 8bb1a0cd, 2026-10-29T00:00-01:10Z: 1,835 'request completed' lines, every one with no route (evidence/r707/r707-log-correlation-results.json)",
+      "backend-logic/shared/logPrivacy.js serializeRequest keeps req.route?.path only"
+    ],
+    "proof": "live (aggregates only) + source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Record the matched Express route pattern (req.baseUrl + req.route.path, captured at the route, never the raw URL) and accept a client-supplied X-Request-ID in the iOS/Android shells so a failure can be correlated; post-launch backlog",
     "owner_decision_needed": false
   }
 ]

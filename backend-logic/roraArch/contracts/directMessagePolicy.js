@@ -17,6 +17,7 @@
 import * as settingsModel from "../models/settingsModel.js";
 import * as socialModel from "../models/socialModel.js";
 import { logger } from "../../shared/logger.js";
+import { minorModeFor } from "../services/minorModeRules.js";
 
 export const DIRECT_MESSAGE_POLICY = Object.freeze({
   EVERYONE: "everyone",
@@ -75,7 +76,19 @@ export async function checkDirectMessagePolicy(recipientId, senderId) {
     return { allowed: false, reason: "Unable to verify messaging permissions.", policy: "unavailable" };
   }
 
-  const level = normalizeDirectMessagePolicy(policy);
+  let level = normalizeDirectMessagePolicy(policy);
+  // PS-SAFE-API-014 (16-6): a minor-mode recipient receives direct messages
+  // only from its friends, whatever its own setting says, unless a linked
+  // parent allowed more. The sender sees the ordinary friends-only answer,
+  // which says nothing about the recipient's age. Unreadable rules deny.
+  if (level === DIRECT_MESSAGE_POLICY.EVERYONE) {
+    try {
+      if ((await minorModeFor(recipientId)).dmsFromFollowedOnly) level = DIRECT_MESSAGE_POLICY.FRIENDS;
+    } catch (err) {
+      logger.warn({ code: err?.code, context: "directMessagePolicy.minorMode" }, "Minor-mode rules unavailable; denying by policy");
+      return { allowed: false, reason: "Unable to verify messaging permissions.", policy: "unavailable" };
+    }
+  }
   if (level !== DIRECT_MESSAGE_POLICY.FRIENDS) {
     return resolveDirectMessagePolicy({ policy: level, isFriend: false });
   }
@@ -90,5 +103,24 @@ export async function checkDirectMessagePolicy(recipientId, senderId) {
       "Friend lookup failed while checking messaging policy; denying",
     );
     return { allowed: false, reason: "Unable to verify messaging permissions.", policy: level };
+  }
+}
+
+/**
+ * PS-SAFE-API-014 (16-6): may `senderId` keep writing in an EXISTING direct
+ * thread with `recipientId`? New contact is checkDirectMessagePolicy; an
+ * existing thread is open to anyone, except toward a minor-mode recipient,
+ * who receives direct messages only from its friends unless a linked parent
+ * allowed more. Same shape and wording as the policy answer; fails closed.
+ */
+export async function checkMinorDirectThread(recipientId, senderId) {
+  try {
+    if (!(await minorModeFor(recipientId)).dmsFromFollowedOnly) return { allowed: true, reason: null, policy: "open" };
+    const friends = await socialModel.myFriends(recipientId);
+    const isFriend = (friends || []).some((f) => Number(f.friend_id) === Number(senderId));
+    return resolveDirectMessagePolicy({ policy: DIRECT_MESSAGE_POLICY.FRIENDS, isFriend });
+  } catch (err) {
+    logger.warn({ code: err?.code, context: "directMessagePolicy.minorThread" }, "Minor-mode rules unavailable; denying by policy");
+    return { allowed: false, reason: "Unable to verify messaging permissions.", policy: "unavailable" };
   }
 }

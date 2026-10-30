@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { rememberSettingRefusal, restoreSettingValue, settingRefusal, settingRestriction, settingsPolicyMeta } from "../../settings/settingRestrictions.js";
+import { rememberSettingRefusal, restoreSettingValue, settingRefusal, settingRestriction, settingsPolicyMeta, settingsChanged } from "../../settings/settingRestrictions.js";
 import axios from "../../../axios.jsx";
 import { nativeSessionBoundary as boundary } from '../../../platform/sessionBoundary.js';
 import { parentLinkChanges } from '../../settings/parentLinkRuntime.js';
@@ -342,6 +342,11 @@ export default function useVerseRootSettings() {
           toast.success(`Saved ${groupLabel}`);
         } catch (error) {
           if (!owns()) return false;
+          if (settingsChanged(error, true)) {
+            queuedRefresh.current = true;
+            toast.error('Settings changed. Your edits are kept; review them before saving again.');
+            break;
+          }
           const refusal = settingRefusal(error, payload);
           if (refusal) {
             nextDraft = restoreSettingValue({ verseSystem: nextDraft }, { verseSystem: nextServerSystem }, refusal.keyPath).verseSystem;

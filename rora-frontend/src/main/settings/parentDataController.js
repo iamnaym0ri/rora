@@ -24,13 +24,17 @@ export function createParentDataController({ account, link, api, store, ready = 
       }
     } finally { if (flight === controller) { flight = null; set({ busy: false }); } }
   };
-  const settle = async result => {
+  const clearPending = async () => {
     if (!current()) return;
     const saved = store.get(account, key);
     if (!validDeleteOperation(saved, account, link) || JSON.stringify(saved) !== JSON.stringify(state.pending)) throw Error('Recovery changed');
     if (!await store.removeAndFlush(account, key)) throw Error('Checkpoint failed');
     if (!current()) return;
-    hide(); set({ pending: null, result, notice: 'The deletion request completed. Review the result below.' }); changed(link.linkId);
+    hide(); set({ pending: null }); return true;
+  };
+  const settle = async result => {
+    if (!await clearPending()) return;
+    set({ result, notice: 'The deletion request completed. Review the result below.' }); changed(link.linkId);
   };
   const recover = async signal => {
     const saved = store.get(account, key);
@@ -95,7 +99,15 @@ export function createParentDataController({ account, link, api, store, ready = 
         if (!current()) return;
         let response;
         try { response = await api.post(`${path}/delete`, saved.body, { signal, timeout: 15000, headers: { 'Idempotency-Key': saved.id } }); }
-        catch { if (current()) await recover(signal); return; }
+        catch (error) {
+          if (!current()) return;
+          if (error?.response?.status === 409 && error.response.data?.code === 'data_deletion_unavailable') {
+            // A definite refusal is distinct from a 503/lost acknowledgement.
+            if (await clearPending()) set({ error: "This data can't be deleted right now. Contact rora-contact@rorasocial.com." });
+            return;
+          }
+          await recover(signal); return;
+        }
         if (!current()) return;
         let result;
         try { result = deleteReceipt(response, saved); } catch { await recover(signal); return; }

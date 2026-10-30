@@ -83,3 +83,9 @@ export function settingRestriction(meta, path) {
   }
   return { allowed, message, permits: (value) => allowed === null || allowed.includes(value) };
 }
+
+export function settingsChanged(error, verse = false) {
+  const { status, data } = error?.response || {};
+  return status === 409 && (data?.code === 'settings_changed_reload'
+    || (verse && data?.message === 'Reload Settings and explicitly choose again.'));
+}

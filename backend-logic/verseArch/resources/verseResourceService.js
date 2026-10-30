@@ -59,6 +59,7 @@ import {
   isMimeAllowedForType,
   isPublicSafeOnly,
   validateResourceTypeContent,
+  safeResourceUrl,
   RESOURCE_MAX_SIZE_BYTES,
 } from "./resourceTypeRegistry.js";
 import {
@@ -322,7 +323,8 @@ export function shapeResource(row, { context = null, link = null } = {}) {
     resourceType: String(row.resource_type),
     title: row.title || null,
     description: row.description || null,
-    url: row.url || null,
+    // PS-SEC-API-056: a legacy row with an unsafe scheme projects no link.
+    url: safeResourceUrl(row.url),
     visibility: row.visibility || "members",
     status: row.status || "active",
     // A Resource still being checked reads `pending`, not `removed`.

@@ -1,4 +1,4 @@
-// Parent-link .3 presentation and lifecycle protocol. Eligibility is server-owned.
+// Parent-link .5 presentation and lifecycle protocol. Eligibility is server-owned.
 export const PARENT_LINK_ROOT = '/rora/main/parent-link';
 export const PARENT_LINK_RECOVERY = 'mutation:parent-link:lifecycle';
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);

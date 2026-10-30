@@ -10,7 +10,7 @@ const teen = { userId: 999, username: 'fixture-teen', displayName: 'Fixture teen
 const parent = { userId: 998, username: 'fixture-parent', displayName: 'Fixture parent' };
 const invitation = (role = 'teen', state = 'invited') => ({ invitationId: linkId, role, state, teen, parent: { username: parent.username }, expiresAt: '2030-01-01T00:00:00Z', revision: 1 });
 const link = (role = 'teen', state = 'active') => ({ linkId, role, state, teen, parent, revision: 2 });
-const snapshot = (role = 'teen') => ({ ok: true, version: 'parent-link-2026-10-30.1', asTeen: role === 'teen'
+const snapshot = (role = 'teen') => ({ ok: true, version: 'parent-link-2026-10-30.5', asTeen: role === 'teen'
   ? { eligibility: { canInvite: true, reasons: [], region: 'US-TX' }, invitation: null, link: null } : null,
   asParent: role === 'parent' ? { invitations: [invitation('parent')], links: [], capacity: { active: 0, max: 5 } } : null });
 const failure = (status, code) => ({ response: { status, data: { code } } });

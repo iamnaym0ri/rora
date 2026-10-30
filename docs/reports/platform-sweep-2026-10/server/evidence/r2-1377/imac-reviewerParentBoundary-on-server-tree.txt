@@ -1,0 +1,59 @@
+(node:781977) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-main-b4/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-main-b4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[14:50:59.416] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+PASS migration 13 refuses without 12; then 12 and 13 apply, and 13 applies again (idempotent)
+FAIL catalog: RLS on, no policy, service_role SELECT only on the three tables; EXECUTE on the five callable functions only for service_role; the cleanup trigger exists
+     function "public.parent_link_delete_usage_v1(bigint, uuid)" does not exist
+FAIL R1a REPRO: removing a loosened profile lock discards its restoration; public profile survives link end
+     Expected values to be strictly equal:
++ actual - expected
+
++ 'friends'
+- 'public'
+
+FAIL R1b REPRO: end between controls commit and setting apply leaves ended link, no controls, public profile
+     Expected values to be strictly equal:
+
+'active' !== 'ended'
+
+FAIL R1c REPRO: older apply overwrites newer private control; control row says private, stored profile public
+     Expected values to be strictly equal:
++ actual - expected
+
++ 'public'
+- 'private'
+
+FAIL R2a REPRO: record failure follows data deletion; status lookup absent despite committed profile erasure
+     expected parent_link_unavailable
+FAIL R2b REPRO: link ends after authority read, then former parent erases profile before rejected record
+     expected parent_link_not_active
+FAIL R4 REPRO: a known reached limit becomes unrestricted when usage refresh fails
+     Expected values to be strictly equal:
++ actual - expected
+
++ {
++   code: 'parent_time_limit_reached',
++   message: "You've reached today's time limit set by your linked parent.",
++   ok: false,
++   resetsAt: '2026-10-31T05:00:01.000Z'
++ }
+- null
+
+[14:51:01.155] WARN: Usage unreadable; a known reached limit stays, otherwise the request is refused
+    service: "rora-backend"
+    code: "parent_link_unavailable"
+    context: "parentTimeLimit.usage"
+FAIL R1d REPRO: parent account purge cascades link/controls away without restoring loosened profile
+     Expected values to be strictly equal:
++ actual - expected
+
++ 'friends'
+- 'public'
+
+1 checks passed, 8 failed (REPRO means the defect is present)

@@ -524,6 +524,15 @@ await check("a refused text in any editable text field is 422 content_refused an
   }
 });
 
+await check("android #1326: a refuse-only surface: hold-tier text is refused (reason hold_refuse_only_surface), never held, and NOTHING is written", async () => {
+  const model = makeModel();
+  const result = await screenedSave(model, { "content.bio": "[sweep-test] zqxv-canary-hold" });
+  equal(result.code, 422);
+  equal(result.errorCode, "content_refused");
+  equal(result.textScreening, { surface: "verse_profile", guidelinesPath: "/community-guidelines", reason: "hold_refuse_only_surface" });
+  equal(model.writeLog.length, 0);
+});
+
 await check("ordinary text saves exactly as before", async () => {
   const model = makeModel();
   const result = await screenedSave(model, { "content.bio": "[sweep-test] hello", "content.music": { note: "[sweep-test] tune", favoriteArtists: ["A"] } });

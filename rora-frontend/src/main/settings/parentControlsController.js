@@ -63,14 +63,20 @@ export function createParentControlsController({ account, link, api, store, read
       if (error?.response?.status !== 404 || error.response.data?.code !== 'parent_link_operation_not_found') throw error;
     }
     if (!current()) return;
+    if (recorded) {
+      // In contract .5 the controls, settings and receipt commit atomically.
+      // A positive matching status ends recovery without a second write.
+      if (!await clear()) return;
+      set({ snapshot: null, usage: null, draft: null, notice: 'Parent controls saved.' });
+      changed(link.linkId);
+      await read(signal, true); return;
+    }
     await read(signal);
     if (!current()) return;
     const baseline = controlsDraft(state.snapshot);
     set({ draft: { controls: { ...baseline.controls, ...saved.body.controls },
       dailyLimitMinutes: Object.hasOwn(saved.body, 'dailyLimitMinutes') ? saved.body.dailyLimitMinutes : baseline.dailyLimitMinutes } });
-    set({ retryAllowed: link.role === 'parent', notice: recorded
-      ? 'Your change was recorded, but its application is not confirmed. Retry the original save to finish it.'
-      : 'No completed save was found. Review the current controls, then retry the original save if you still want it.' });
+    set({ retryAllowed: link.role === 'parent', notice: 'No completed save was found. Review the current controls, then retry the original save if you still want it.' });
   };
   const run = async work => {
     if (!current() || flight) return;

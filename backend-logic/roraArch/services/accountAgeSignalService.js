@@ -54,6 +54,33 @@ export async function readEffectiveAgeStatus(userId, { db = supabase, now = new 
   return { ...status, held: account.eligibility_review_required === true, heldReason: account.eligibility_review_required === true ? account.eligibility_review_reason ?? null : null };
 }
 
+/**
+ * readEffectiveAgeStatus for many accounts at once (PS-SAFE-API-014 discovery
+ * filters): Map id → status. An account with no row is absent; the caller
+ * treats absence as protected.
+ */
+export async function readEffectiveAgeStatuses(userIds, { db = supabase, now = new Date() } = {}) {
+  const ids = [...new Set((userIds || []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))];
+  const out = new Map();
+  if (!ids.length) return out;
+  const [{ data: accounts, error: accountError }, { data: rows, error: signalError }] = await Promise.all([
+    db.from("rora").select(`id, ${AGE_STATUS_COLUMNS}`).in("id", ids),
+    db.from(SIGNALS).select(`user_id,${SIGNAL_COLUMNS}`).in("user_id", ids),
+  ]);
+  if (accountError || (signalError && !signalTableMissing(signalError))) throw fail(503, "age_status_unavailable", "Age status is unavailable");
+  const signals = new Map();
+  for (const row of (signalError ? [] : rows) || []) {
+    const id = Number(row.user_id);
+    if (!signals.has(id)) signals.set(id, []);
+    signals.get(id).push(signalFromRow(row));
+  }
+  for (const account of accounts || []) {
+    const id = Number(account.id);
+    out.set(id, effectiveAgeStatus({ birthdayStatus: readAgeStatus(account, now), signals: signals.get(id) || [] }));
+  }
+  return out;
+}
+
 /** Merge one report into the stored record for its account and platform. */
 async function mergeIntoRecord(db, userId, signal, receivedAt) {
   for (let attempt = 0; attempt < MERGE_ATTEMPTS; attempt += 1) {

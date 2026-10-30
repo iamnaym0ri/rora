@@ -196,7 +196,8 @@ describe("M1: every row in the C6-CMD maps reaches a handler", () => {
     const provider = read("../../rora-frontend/src/commands/providers/showcaseCommands.js");
     const host = read("../../rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx");
     const actions = [...provider.matchAll(/WALL\("([a-z-]+)"/g)].map((m) => m[1]);
-    expect(actions.length).toBeGreaterThanOrEqual(7);
+    // Six since CP-05 (de849ad19 moved add-material from the wall to the Materials page); the invariant is the loop below.
+    expect(actions.length).toBeGreaterThanOrEqual(6);
     for (const action of actions) expect(host, `${action} has no host case`).toContain(`case "${action}":`);
   });
 });

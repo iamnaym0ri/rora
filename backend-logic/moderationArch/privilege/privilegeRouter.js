@@ -2,6 +2,8 @@ import { getPostReviewSnapshot, decideReviewedPost } from "./reviewedPostService
 import { executeReviewedErasure } from "./reviewedErasureService.js";
 import * as deletionReview from "./accountDeletionReviewService.js";
 import * as takedownRequests from "../../roraArch/services/takedownRequestService.js";
+import { findIdenticalCopies, parseNamedSubjects, removeTakedownContent, resolveTakedownSubjectOwner,
+  TAKEDOWN_REASON_CODES, parseManualResolved, parseWithdrawals } from "./takedownCopyRemoval.js";
 import * as heldTexts from "../textSafety/heldTextService.js";
 import { dispatchHeldRelease } from "../textSafety/heldTextRelease.js";
 import { auditedChange } from "./auditedChange.js";
@@ -2460,7 +2462,8 @@ router.get("/takedown-requests", async (req, res) => {
   try {
     assertCan(req.privilegedActor, "view_takedown_requests", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
     const status = req.query.status === "all" ? "all" : "open";
-    return res.json({ requests: await takedownRequests.listTakedownRequests({ status }) });
+    // Every open notice (#1392 class); the all-notices view says when it stopped (truncated).
+    return res.json(await takedownRequests.listTakedownRequests({ status }));
   } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
 });
 
@@ -2469,7 +2472,10 @@ router.get("/takedown-requests/:reference", async (req, res) => {
     const actor = req.privilegedActor;
     assertCan(actor, "view_takedown_requests", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
     if (!TAKEDOWN_REFERENCE.test(req.params.reference)) return res.status(404).json({ code: "takedown_request_not_found", error: "Takedown request not found" });
-    const request = await takedownRequests.getTakedownRequest(req.params.reference);
+    // #1392 R3: `after` continues the outstanding-work list (the item key the previous page ended at).
+    const after = req.query.after == null ? null : String(req.query.after);
+    if (after != null && !takedownRequests.WORK_ITEM_KEY.test(after)) return res.status(400).json({ code: "takedown_work_cursor_invalid", error: "Unknown work cursor" });
+    const request = await takedownRequests.getTakedownRequest(req.params.reference, { after });
     await auditService.recordAuditEventRequired({
       actorAccountId: actor.id, actorTier: actor.tier, actionType: "takedown_request_read",
       targetType: "platform", targetId: req.params.reference, payload: { step: "detail" },
@@ -2480,21 +2486,95 @@ router.get("/takedown-requests/:reference", async (req, res) => {
 });
 
 router.post("/takedown-requests/:reference/decision", async (req, res) => {
+  let removal = null;
+  let ran = null;
   try {
     const actor = req.privilegedActor;
     assertCan(actor, "decide_takedown_request", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
     if (!TAKEDOWN_REFERENCE.test(req.params.reference)) return res.status(404).json({ code: "takedown_request_not_found", error: "Takedown request not found" });
+    const reference = req.params.reference;
     const decision = String(req.body?.decision || "");
     // PS-ADMIN-API-054 class (the iMac's review of 2c34e54a, A): a required
     // attempt row before the change, then the decided row only when the
-    // decision was recorded, else a failed row with its code (auditedChange).
+    // decision was recorded, else a failed row with its code and failed step.
+    //
+    // PS-SAFE-API-012 copy removal: `removed` runs one removal RUN over the
+    // notice's DURABLE work (iMac #1377 R3, #1387 R3): the copy lookup by the
+    // named items and every hash the notice recorded; the work recorded before
+    // anything is removed (plan); every outstanding named item and the next
+    // batch of copies through the ordinary removal (remove_content), each
+    // checked first; the operator's hand-removal attestations and explicit
+    // withdrawals (with reasons). The run is recorded append-only; the notice
+    // closes only when the database counts nothing outstanding. Otherwise it
+    // stays open with its original deadline: 409 takedown_removal_incomplete
+    // with what was done and what is left.
     const result = await auditedChange({
       actor, reqContext: { ipAddress: req.ip, sessionId: req.privilegedSession.id },
-      actionType: "takedown_request_decided", targetType: "platform", targetId: req.params.reference, payload: { decision },
-    }, async (step) => step("decide_takedown_request", () => takedownRequests.decideTakedownRequest({ reference: req.params.reference, decision, note: req.body?.note, actor })));
-    return res.json({ ok: true, ...result });
-  } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
+      actionType: "takedown_request_decided", targetType: "platform", targetId: reference, payload: { decision },
+    }, async (step) => {
+      takedownRequests.validateTakedownDecision({ decision, note: req.body?.note });
+      if (decision === "removed") {
+        assertCan(actor, "remove_content", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+        const named = parseNamedSubjects(req.body?.subjects);
+        const attested = parseManualResolved(req.body?.manualResolved);
+        const withdrawals = parseWithdrawals(req.body?.withdraw);
+        const notice = await takedownRequests.getTakedownRequest(reference);
+        if (!["received", "in_review"].includes(notice.status)) {
+          throw Object.assign(new Error("This request is already closed"), { status: 409, code: "takedown_request_closed" });
+        }
+        // Every hash the notice recorded (#1392 R3); past the enforced limit the run says so and can't close.
+        const known = await takedownRequests.loadRemovalHashes(reference);
+        removal = await step("remove_takedown_content", () => removeTakedownContent({
+          reference, named, knownHashes: known.hashes, knownHashesComplete: known.complete, attested, withdrawals, note: String(req.body?.note ?? "").trim(),
+          findCopies: (subjects, hashes) => findIdenticalCopies(subjects, { knownHashes: hashes }),
+          plan: ({ hashes, items }) => takedownRequests.planTakedownRemoval({ reference, hashes, items }),
+          removeSubject: (subject) => removeTakedownSubject(req, reference, subject),
+        }));
+        ran = await step("record_takedown_removal", () => takedownRequests.recordTakedownRemoval({
+          reference, actor, record: removal.record, settle: removal.settle, note: req.body?.note }));
+        removal.record = { ...removal.record, namedOutstanding: ran.namedOutstanding, copiesOutstanding: ran.copiesOutstanding, complete: ran.closed };
+        if (!ran.closed) {
+          throw Object.assign(new Error("Removal is not complete. The notice stays open with its deadline; check the outstanding items and decide again."),
+            { status: 409, code: "takedown_removal_incomplete" });
+        }
+        return { result: { reference, status: ran.status, decided_at: ran.decidedAt },
+          auditPayload: { run: ran.run, copiesRemoved: removal.record.copiesRemoved, copiesOutstanding: removal.record.copiesOutstanding } };
+      }
+      const decided = await step("decide_takedown_request", () => takedownRequests.decideTakedownRequest({
+        reference, decision, note: req.body?.note, actor }));
+      return { result: decided, auditPayload: {} };
+    });
+    return res.json({ ok: true, ...result, removal: removal?.record ?? null, run: ran?.run ?? null });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code, ...(removal ? { removal: removal.record } : {}),
+      ...(ran ? { run: ran.run, noticeStatus: ran.status } : {}) });
+  }
 });
+
+/**
+ * One named item or copy of a TAKE IT DOWN removal. An item no automated check
+ * or report ever touched has no moderation state; create one (never replacing a
+ * row written meanwhile), as the report decision does, then remove it through
+ * the ordinary path. Outcomes: removed, already_removed, not_found (failures throw).
+ */
+async function removeTakedownSubject(req, reference, { subjectType, subjectId }) {
+  const current = await repository.getSubjectState(subjectType, subjectId);
+  if (current?.visibility_state === VISIBILITY_STATES.REMOVED) return { outcome: "already_removed" };
+  if (!current) {
+    const owner = await resolveTakedownSubjectOwner(subjectType, subjectId);
+    if (!owner) return { outcome: "not_found" };
+    await repository.upsertSubjectState({
+      subjectType, subjectId,
+      originArchitecture: owner.originArchitecture || "main", verseType: owner.verseType || null,
+      ownerUserId: owner.ownerUserId, ownerSubaccountId: owner.ownerSubaccountId,
+      visibilityState: VISIBILITY_STATES.VISIBLE, decisionState: DECISION_STATES.PENDING_REVIEW,
+      reasonCodes: [...TAKEDOWN_REASON_CODES], automatic: true,
+    });
+  }
+  await performContentRemoval(req, { subjectType, subjectId,
+    reasonCodes: validateHumanReasonCodes([...TAKEDOWN_REASON_CODES]), note: `TAKE IT DOWN ${reference}` });
+  return { outcome: "removed" };
+}
 
 // ─── Held text (PS-SAFE-API-011 hold tier) ────────────────────────────
 //

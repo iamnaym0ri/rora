@@ -1,0 +1,5 @@
+/health status=200 cf-cache-status=DYNAMIC server=cloudflare cache-control=
+/platform-sweep-cache-probe.jpg status=404 cf-cache-status=DYNAMIC server=cloudflare cache-control=
+/platform-sweep-cache-probe.jpg status=404 cf-cache-status=DYNAMIC server=cloudflare cache-control=
+/media/v1/o/platform-sweep-cache-probe.jpg status=404 cf-cache-status=BYPASS server=cloudflare cache-control=no-store
+/media/v1/o/platform-sweep-cache-probe.jpg status=404 cf-cache-status=BYPASS server=cloudflare cache-control=no-store

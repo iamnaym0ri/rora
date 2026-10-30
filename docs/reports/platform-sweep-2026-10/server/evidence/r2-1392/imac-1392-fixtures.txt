@@ -1,0 +1,29 @@
+# iMac #1392 fixtures (04c83c9f evidence/server-review-69f930c6/) run unchanged on this tree; a REPRO assertion that FAILS means the defect no longer reproduces
+ ✓ tests/zzReviewerCopyRegression.test.mjs > REGRESSION R3: a changed seed profile makes unresolved identical copies disappear from the next run 8ms
+ ✓ tests/zzReviewerCopyRegression.test.mjs > REGRESSION R3: a different named item drops the prior outstanding work even while the original seed exists 2ms
+ ✓ tests/zzReviewerCopyRegression.test.mjs > server check: in both schedules post 20 is retried from the durable work and removed before anything completes 1ms
+ × tests/zzReviewerDurableReads.test.mjs > REPRO R3 detail: 5000 settled records hide the outstanding manual item and report zero outstanding 23ms
+ × tests/zzReviewerDurableReads.test.mjs > REPRO R3 seeds: loadRemovalHashes silently drops stored hashes after 10000; retry completes while a copy of an omitted hash remains live 31ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { counts: { total: 5001, …(5) }, …(3) } to deeply equal { counts: { total: 5000, …(2) }, …(1) }
+AssertionError: expected { Object (hashes, complete) } to have property 'length'
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 3 passed (5)
+
+# iMac reviewerTakedownReadBoundary.pgproof.mjs unchanged on this tree's migration 06 (postgres:17)
+PASS the database fixes the clock: due = received + 48h, whatever the caller sent
+PASS identity, payload and clock are immutable; review fields move; closing needs decided_at
+PASS bounds hold for NULL, empty, over-size and wrong JSON types
+PASS one notice per client request id and per reference (unique, 23505)
+FAIL #1377/#1387 R3: the work is recorded before removals; each run settles its items; `removed` only when the DATABASE counts nothing outstanding (a run claiming zero is not believed); the notice stays open (in_review) with its deadline until then
+     expected refusal /a note is required/
+PASS #1387 R3: settlement rules: only planned items; a known state; a withdrawal carries its reason; a settled item never changes; an interrupted run (planned, never recorded) leaves its items outstanding
+PASS #1387 R3: runs, hashes and work are written only by the functions: the API role reads them (D-066) but can't insert, update or delete; anon and authenticated get nothing
+PASS the copy-lookup indexes exist on the admission-hash columns
+PASS D-066 runtime read: the API role reads the table; it cannot DELETE; anon and authenticated have nothing
+FAIL REPRO R3: actual capped-seed finder record closes after durable hashes exceed its read bound, although its omitted hash still has a live copy in the fixture
+     Expected values to be strictly deep-equal:
+PASS rollback refuses while a notice exists
+PASS rollback refuses while removal work exists
+PASS rollback drops the empty tables, their functions and the two indexes (the indexed tables stay)
+11 passed, 2 failed

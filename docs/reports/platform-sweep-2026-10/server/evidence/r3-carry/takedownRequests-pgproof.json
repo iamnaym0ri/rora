@@ -1,0 +1,65 @@
+{
+ "proof": "takedownRequests.pgproof",
+ "image": "postgres:17",
+ "at": "2026-10-30T23:08:21.591Z",
+ "passed": 14,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "the database fixes the clock: due = received + 48h, whatever the caller sent",
+   "ok": true
+  },
+  {
+   "name": "identity, payload and clock are immutable; review fields move; closing needs decided_at",
+   "ok": true
+  },
+  {
+   "name": "bounds hold for NULL, empty, over-size and wrong JSON types",
+   "ok": true
+  },
+  {
+   "name": "one notice per client request id and per reference (unique, 23505)",
+   "ok": true
+  },
+  {
+   "name": "#1377/#1387 R3: the work is recorded before removals; each run settles its items; `removed` only when the DATABASE counts nothing outstanding (a run claiming zero is not believed); the notice stays open (in_review) with its deadline until then",
+   "ok": true
+  },
+  {
+   "name": "#1387 R3: settlement rules: only planned items; a known state; a withdrawal carries its reason; a settled item never changes; an interrupted run (planned, never recorded) leaves its items outstanding",
+   "ok": true
+  },
+  {
+   "name": "#1387 R3: runs, hashes and work are written only by the functions: the API role reads them (D-066) but can't insert, update or delete; anon and authenticated get nothing",
+   "ok": true
+  },
+  {
+   "name": "#1392 R3 (the iMac's SQL closure reproduction, corrected): a run that searched fewer hashes than the notice stores never closes it, whatever it claims; a missing or non-numeric count never closes; a run that searched every stored hash does",
+   "ok": true
+  },
+  {
+   "name": "#1392 R3: the REAL service reads through the PostgREST subset as service_role, capped at 333 rows: 5,000 settled items hide no outstanding one (exact counts by state, `after` continues), all 10,001 stored hashes are read in order, and the open list (2-row cap) holds every open notice",
+   "ok": true
+  },
+  {
+   "name": "the copy-lookup indexes exist on the admission-hash columns",
+   "ok": true
+  },
+  {
+   "name": "D-066 runtime read: the API role reads the table; it cannot DELETE; anon and authenticated have nothing",
+   "ok": true
+  },
+  {
+   "name": "rollback refuses while a notice exists",
+   "ok": true
+  },
+  {
+   "name": "rollback refuses while removal work exists",
+   "ok": true
+  },
+  {
+   "name": "rollback drops the empty tables, their functions and the two indexes (the indexed tables stay)",
+   "ok": true
+  }
+ ]
+}

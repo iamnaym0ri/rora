@@ -76,7 +76,24 @@ export function brandImageUrl(origin) {
 
 const OG_TYPES = Object.freeze({ post: "article", "verse-post": "article", profile: "profile" });
 
-function document({ title, description, canonical, image, imageAlt, largeImage, ogType, noindex, openUrl, imageSize = null }) {
+/**
+ * PS-SEC-WEB-400: the share card's redirect is android's external script
+ * (rora-frontend/public/share-card-redirect.js), served from the public web
+ * origin, never inline JS, so the page works under script-src without
+ * 'unsafe-inline'. It reads al:web:url and only follows an allowed Rora share
+ * path; the plain links stay usable without it.
+ */
+export const SHARE_REDIRECT_SCRIPT_PATH = "/share-card-redirect.js";
+export function shareRedirectScriptUrl(origin = "") {
+  return `${String(origin || "").replace(/\/+$/, "")}${SHARE_REDIRECT_SCRIPT_PATH}`;
+}
+/** The share pages' own Content-Security-Policy: no inline script, scripts only from the public web origin. */
+export function shareCardCsp(origin = "") {
+  const scriptOrigin = /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(String(origin || "")) ? String(origin).replace(/\/+$/, "") : "'self'";
+  return ["default-src 'none'", `script-src ${scriptOrigin}`, "img-src https: data:", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join("; ");
+}
+
+function document({ title, description, canonical, image, imageAlt, largeImage, ogType, noindex, openUrl, imageSize = null, redirectScript = null }) {
   const t = escapeHtml(title || SITE_NAME);
   const d = escapeHtml(description || "Open this on Rora.");
   const c = escapeAttr(canonical || "");
@@ -129,10 +146,8 @@ function document({ title, description, canonical, image, imageAlt, largeImage, 
   </head>
   <body>${handoff ? `
     <p><a href="${escapeAttr(handoff)}">Open in the ${SITE_NAME} app</a></p>` : ""}
-    <p><a href="${open}">Open this on ${SITE_NAME}</a></p>
-    <script>
-      try { window.location.replace(${JSON.stringify(openUrl || canonical || "/")}); } catch (_) {}
-    </script>
+    <p><a href="${open}">Open this on ${SITE_NAME}</a></p>${redirectScript ? `
+    <script src="${escapeAttr(redirectScript)}" defer></script>` : ""}
   </body>
 </html>`;
 }
@@ -159,6 +174,7 @@ export function buildShareMetaHtml(payload, humanRedirect, { origin = "", previe
     ogType: OG_TYPES[payload.type] || "website",
     noindex: false,
     openUrl: webOpenUrl(canonical || humanRedirect),
+    redirectScript: shareRedirectScriptUrl(origin),
   });
 }
 
@@ -179,6 +195,7 @@ export function buildVerseCardHtml({ verse, canonicalUrl, origin = "", previewIm
     ogType: "website",
     noindex: true,
     openUrl: webOpenUrl(canonicalUrl),
+    redirectScript: shareRedirectScriptUrl(origin),
   });
 }
 
@@ -197,5 +214,6 @@ export function buildGenericShareHtml({ canonicalUrl, origin = "" }) {
     ogType: "website",
     noindex: true,
     openUrl: webOpenUrl(canonicalUrl),
+    redirectScript: shareRedirectScriptUrl(origin),
   });
 }

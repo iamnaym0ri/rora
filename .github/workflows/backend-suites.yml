@@ -1,0 +1,130 @@
+name: Rora Backend Suites
+
+# PLATFORM-SWEEP PS-SEC-CI-055 / PS-SEC-CI-021 (owner decision C6, 29 Oct 2026):
+# the whole backend vitest suite and the security proofs. They run on the
+# combined release branches (*-r), main, pull requests and by hand, not on every
+# role-branch push: the repository has 2,000 Actions minutes a month (GitHub
+# Free, coordinator #225), and role-branch pushes keep Rora Baseline Checks and
+# Secret Scan. infra/release/rel.mjs deploys a commit only when this workflow,
+# Rora Baseline Checks and Secret Scan all passed in push runs on that exact
+# commit (infra/release/ciGate.mjs lists the required jobs).
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+      - '**-r'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-suites-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_name != 'main' && github.ref_name != 'master' && !endsWith(github.ref_name, '-r') }}
+
+# Tests never reach a real service: the database/storage client points at a
+# closed local port, and every key is a fixture value.
+env:
+  SUPABASE_URL: http://127.0.0.1:9
+  SUPABASE_SERVICE_ROLE_KEY: ci-fixture-key
+
+jobs:
+  vitest:
+    name: Backend Vitest (whole suite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            backend-logic/package-lock.json
+            rora-frontend/package-lock.json
+
+      # Some backend contracts read the shared client's modules.
+      - name: Install backend and client dependencies
+        run: |
+          npm ci --prefix backend-logic
+          npm ci --prefix rora-frontend
+
+      # vitest.config.mjs excludes the node:test files; the baseline is zero
+      # failures (PLATFORM-SWEEP #217), so any red test fails the run.
+      - name: Whole backend vitest
+        working-directory: backend-logic
+        run: npx vitest run
+
+  security-node:
+    name: Security Node Suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend-logic/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci --prefix backend-logic
+
+      - name: Release CI gate
+        run: node --test infra/release/ciGate.test.mjs
+
+      # Each proof starts its own disposable postgres:17 container (docker on the
+      # runner) and applies the real migration files: L1 evidence and legal hold,
+      # held texts, deletion review, TAKE IT DOWN, least-privilege grants, the
+      # audit role, parent links and controls, and age-signal sequences.
+      - name: Migration and security proofs (disposable PostgreSQL 17)
+        working-directory: backend-logic
+        run: |
+          set -e
+          for proof in \
+            tests/childSafetyL1Evidence.pgproof.mjs \
+            tests/heldTexts.pgproof.mjs \
+            tests/accountDeletionReview.pgproof.mjs \
+            tests/takedownRequests.pgproof.mjs \
+            tests/leastPrivilegeGrants.pgproof.mjs \
+            tests/auditReaderRole.pgproof.mjs \
+            tests/parentLinks.pgproof.mjs \
+            tests/parentControls.pgproof.mjs \
+            tests/ageSignalSequences.pgproof.mjs; do
+            echo "::group::$proof"
+            node "$proof"
+            echo "::endgroup::"
+          done
+
+  legal:
+    name: Legal Artifact Integrity
+    # Bound sources match only on a combined tree (server bindings carry the
+    # client's hashes), so this runs on release branches (*-r), main and pull
+    # requests. The release gate requires it, so a skipped run never deploys.
+    if: github.event_name == 'pull_request' || github.ref_name == 'main' || github.ref_name == 'master' || endsWith(github.ref_name, '-r')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Terms, privacy and every bound source match release.json
+        run: |
+          node --input-type=module -e "
+            import { assertLegalArtifactIntegrity } from './shared/legal/releaseGuard.mjs';
+            const release = assertLegalArtifactIntegrity({ verifySources: true });
+            console.log(JSON.stringify({ bound: Object.keys(release.sourceBindings || {}).length, activationAllowed: release.activationAllowed }));
+          "

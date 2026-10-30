@@ -827,15 +827,16 @@ export async function savePushPreferences({ userId, enabled, installationId, dev
       const check = validatePatch("notifications", { push: { enabled: Boolean(enabled) } });
       if (!check.valid) return { status: 400, body: { code: "validation_error", details: check.errors } };
 
-      const row = await settingsModel.getSettingsRow(userId);
-      const settings = row?.settings || {};
-      await settingsModel.upsertSettingsRow(userId, {
+      // Compare-and-set like every other settings writer (iMac #1387 R1): a
+      // blind whole-document write could put back a value a linked parent, or
+      // any other save, changed after this read.
+      await settingsModel.updateSettingsDocument(userId, (settings) => ({
         ...settings,
         notifications: {
           ...(settings.notifications || {}),
           push: { ...(settings.notifications?.push || {}), enabled: Boolean(enabled) },
         },
-      });
+      }));
     }
 
     if (installationId !== undefined && deviceEnabled !== undefined) {

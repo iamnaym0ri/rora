@@ -38,9 +38,9 @@ function harness({ role = 'parent', store: supplied, owns, emit } = {}) {
           result: { controls: { link_id: link.linkId, teen_user_id: 999, revision: state.data.controls.revision,
             settings_locks: Object.fromEntries(Object.entries(state.data.controls.controls).filter(([, row]) => row.lockedTo !== null).map(([path, row]) => [path, row.lockedTo])), daily_limit_minutes: state.data.controls.dailyLimitMinutes } } };
       }
-      if (state.lost === 'after-record') throw error(503, 'parent_link_unavailable');
       state.applied = true;
       for (const row of Object.values(state.data.controls.controls)) if (row.lockedTo !== null) row.effective = row.lockedTo;
+      if (state.lost === 'after-record') throw error(503, 'parent_link_unavailable');
       return { status: 200, data: { ok: true, operationId: id, controls: structuredClone(state.data.controls) } };
     },
   };
@@ -96,16 +96,17 @@ test('normal save requires confirmation, flushes before one PUT, rereads current
   assert.equal(h.state.writes, 1); assert(h.state.applied); assert.equal(h.store.get(998, controlsKey(link.linkId)), null);
   assert.equal(h.controller.state().snapshot.controls['privacy.profileVisibility'].effective, 'public'); assert.equal(h.changes(), 1);
 });
-test('503 after record is not called saved: explicit same-key retry reapplies before success', async () => {
+test('503 after atomic commit recovers through status without another write', async () => {
   const h = harness(); await h.controller.start(); edit(h.controller); h.state.lost = 'after-record';
   await h.controller.save(true);
-  assert.equal(h.state.writes, 1); assert.equal(h.state.applied, false); assert(h.controller.state().pending); assert(h.controller.state().retryAllowed);
-  assert.match(h.controller.state().notice, /application is not confirmed/);
-  const first = h.calls.find(call => call[0] === 'put'); h.state.lost = ''; await h.controller.retry();
-  const last = h.calls.filter(call => call[0] === 'put').at(-1);
-  assert.deepEqual(last.slice(1, 3), first.slice(1, 3)); assert.equal(last[3].headers['Idempotency-Key'], id);
-  assert(h.state.applied); assert.equal(h.state.data.controls.revision, 1); assert.equal(h.store.get(998, controlsKey(link.linkId)), null);
+  assert.equal(h.state.writes, 1); assert.equal(h.state.applied, true);
+  assert.equal(h.controller.state().pending, null); assert.equal(h.controller.state().retryAllowed, false);
+  assert.equal(h.store.get(998, controlsKey(link.linkId)), null);
+  assert.match(h.controller.state().notice, /saved/);
+  assert.equal(h.controller.state().snapshot.controls['privacy.profileVisibility'].effective, 'public');
+  await h.controller.retry(); assert.equal(h.state.writes, 1); assert.equal(h.changes(), 1);
 });
+
 test('absent status waits for explicit original request retry; never sends during recovery mount', async () => {
   const h = harness(); await h.controller.start(); edit(h.controller); h.state.lost = 'before'; await h.controller.save(true);
   assert.equal(h.state.writes, 1); h.controller.stop();
@@ -139,7 +140,7 @@ test('read failure hides private snapshots without erasing an unsent draft on re
   h.controller.discard(); assert.equal(h.controller.state().draftDirty, false);
 });
 test('operation envelope must match raw event kind, link, teen, revision and submitted values', async () => {
-  const h = harness(); await h.controller.start(); edit(h.controller); h.state.lost = 'after-record'; await h.controller.save(true);
+  const h = harness(); await h.controller.start(); edit(h.controller); h.state.lost = 'after-record'; h.state.statusError = error(503, 'parent_link_unavailable'); await h.controller.save(true);
   const saved = h.store.get(998, controlsKey(link.linkId));
   assert(recordedControls({ ok: true, operation: h.state.record }, saved));
   for (const mutate of [op => { op.kind = 'data_deleted'; }, op => { op.result.controls.link_id = id; }, op => { op.result.controls.teen_user_id = 997; }, op => { op.result.controls.revision = 5; }, op => { op.result.controls.settings_locks['privacy.profileVisibility'] = 'private'; }]) {

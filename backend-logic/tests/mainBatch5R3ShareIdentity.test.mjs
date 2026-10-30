@@ -21,12 +21,14 @@ const { normalizeSelfVerseCandidate } = await import('../roraArch/contracts/reco
 const VIEWER = 30;
 // Recipients by their own message setting and whether they are the viewer's friend.
 const OPEN_STRANGER = 51, FRIENDS_ONLY_STRANGER = 52, FRIENDS_ONLY_FRIEND = 53, NOBODY_FRIEND = 54, UNSET_STRANGER = 55;
+// PS-SAFE-API-014: adult accounts (an account without a birthday is in minor mode).
+const ADULT = '1990-01-01';
 function seed() {
   h.store = createMemoryTables({
-    rora: [{ id: VIEWER, username: 'fixture_viewer' },
-      { id: OPEN_STRANGER, username: 'fixture_r3_open' }, { id: FRIENDS_ONLY_STRANGER, username: 'fixture_r3_friendsonly' },
-      { id: FRIENDS_ONLY_FRIEND, username: 'fixture_r3_friend' }, { id: NOBODY_FRIEND, username: 'fixture_r3_nobody' },
-      { id: UNSET_STRANGER, username: 'fixture_r3_unset' }],
+    rora: [{ id: VIEWER, birth_date: ADULT, username: 'fixture_viewer' },
+      { id: OPEN_STRANGER, birth_date: ADULT, username: 'fixture_r3_open' }, { id: FRIENDS_ONLY_STRANGER, birth_date: ADULT, username: 'fixture_r3_friendsonly' },
+      { id: FRIENDS_ONLY_FRIEND, birth_date: ADULT, username: 'fixture_r3_friend' }, { id: NOBODY_FRIEND, birth_date: ADULT, username: 'fixture_r3_nobody' },
+      { id: UNSET_STRANGER, birth_date: ADULT, username: 'fixture_r3_unset' }],
     user_profiles: [],
     rora_main_settings: [
       { user_id: OPEN_STRANGER, settings: { privacy: { directMessagePolicy: 'everyone' } } },

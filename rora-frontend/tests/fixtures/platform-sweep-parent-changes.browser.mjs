@@ -45,6 +45,31 @@ async page => {
   await page.evaluate(() => { window.fixtureSettingsFail = false; return window.fixtureSettingsHook.reload(); }); await settled();
   check((await probe()).draft.appearance.theme === 'light', 'explicit retry preserves draft');
 
+  // .5 first-save and push-preference conflict envelopes share the settings path.
+  for (const section of ['appearance', 'notifications']) {
+    await open();
+    await page.evaluate(section => {
+      if (section === 'appearance') window.fixtureSettingsHook.setFieldValue('appearance', 'theme', 'light');
+      else window.fixtureSettingsHook.setFieldValue('notifications', 'push', { enabled: true });
+      window.fixtureSettingsHook.setFieldValue('account', 'name', 'Unsent after conflict');
+      window.fixtureSettingsStale = true;
+    }, section);
+    await page.waitForFunction(() => window.fixtureSettingsHook.hasDirty);
+    await page.evaluate(() => window.fixtureSettingsHook.saveChanges()); await settled();
+    check((await writes()).length === 1, `${section} conflict stops later section`);
+    check((await probe()).hasDirty, `${section} conflict preserves edits`);
+    check(await page.evaluate(() => window.fixtureCalls.filter(r => r.method === 'get' && r.url === '/rora/main/settings').length) >= 2, `${section} conflict rereads settings`);
+    await page.evaluate(() => { window.fixtureSettingsStale = false; return window.fixtureSettingsHook.saveChanges(); }); await settled();
+    check(!(await probe()).hasDirty, `${section} explicit save applies refreshed draft`);
+  }
+  await open();
+  await page.evaluate(() => { window.fixtureSettingsHook.setFieldValue('appearance', 'theme', 'light'); window.fixtureSettingsStale = true; window.fixtureSettingsFail = true; });
+  await page.waitForFunction(() => window.fixtureSettingsHook.hasDirty);
+  await page.evaluate(() => window.fixtureSettingsHook.saveChanges());
+  await page.waitForFunction(() => window.fixtureSettingsHook.meta.policyRefresh === 'failed');
+  await page.evaluate(() => window.fixtureSettingsHook.saveChanges());
+  check((await writes()).length === 1 && (await probe()).draft.appearance.theme === 'light', 'failed conflict reread preserves draft and blocks further writes');
+
   await open(); await page.evaluate(() => { window.fixtureSettingsDelayRead = true; void window.fixtureSettingsHook.reload(); });
   await page.waitForFunction(() => typeof window.fixtureSettingsResolveRead === 'function');
   await page.evaluate(() => { window.fixtureSettings.settings.privacy.directMessagePolicy = 'none'; window.fixtureSettings.meta.minorMode.limits = { 'privacy.directMessagePolicy': ['none'] }; window.fixtureInvalidate({ kind: 'controls_changed' }); });
@@ -64,6 +89,14 @@ async page => {
   check((await writes()).length === 1, 'later section awaits fresh user save');
   await page.evaluate(() => window.fixtureSettingsHook.saveChanges()); await settled();
   check((await writes()).length === 2 && !(await probe()).hasDirty, 'explicit second save completes remaining draft');
+
+  await open();
+  await page.evaluate(() => { window.fixtureVerseHook.setVerseSystemField('recommendations', 'explain', false); window.fixtureVerseStale = true; });
+  await page.waitForFunction(() => window.fixtureVerseHook.hasDirty);
+  await page.evaluate(() => window.fixtureVerseHook.saveChanges());
+  await page.waitForFunction(() => !window.fixtureVerseHook.meta.policyRefresh && !window.fixtureVerseHook.saving);
+  check((await writes()).length === 1 && await page.evaluate(() => window.fixtureVerseHook.hasDirty), 'Verse stale save rereads without losing draft or retrying');
+  check(await page.evaluate(() => window.fixtureCalls.filter(r => r.method === 'get' && r.url === '/rora/main/verses/settings-root').length) >= 2, 'Verse stale conflict refreshes policy');
 
   await open();
   const verseState = () => page.evaluate(() => ({ draft: window.fixtureVerseHook.draftVerseSystem, server: window.fixtureVerseHook.serverVerseSystem, meta: window.fixtureVerseHook.meta, dirty: window.fixtureVerseHook.hasDirty }));

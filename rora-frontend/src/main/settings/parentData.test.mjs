@@ -24,6 +24,7 @@ function harness({ role = 'parent', store: supplied, owns, emit } = {}) {
     async post(url, body, options) {
       calls.push(['post', url, structuredClone(body), options]); state.writes++;
       assert.equal(store.get(998, dataKey(link.linkId)).id, options.headers['Idempotency-Key']);
+      if (state.refusal) throw state.refusal;
       if (state.loss === 'before') throw Error('Transport lost');
       const result = { ok: true, operationId: id, deleted: body.scopes, notDeleted: [] };
       state.record = { operationId: id, kind: 'data_deleted', status: 200, result };
@@ -150,4 +151,15 @@ test('event paging deduplicates IDs, strips arbitrary detail, rejects loops and 
   h.state.pages = [{ ok: true, events: [dataEvent()], nextCursor: 'new' }, { ok: true, events: [dataEvent(1, 'ended')], nextCursor: null }];
   await h.controller.events(); await h.controller.events(true); assert.equal(h.controller.state().events, null);
   assert.throws(() => parentEventsPage({ ok: true, events: [dataEvent(), dataEvent()], nextCursor: null }));
+});
+
+test('typed deletion refusal does not report success, replay or disclose a hold reason', async () => {
+  const h = harness(); h.state.refusal = fail(409, 'data_deletion_unavailable');
+  await h.controller.delete(['usage'], true);
+  assert.equal(h.state.writes, 1); assert.equal(h.controller.state().pending, null);
+  assert.equal(h.controller.state().result, null); assert.equal(h.state.changes, 0);
+  assert.match(h.controller.state().error, /can't be deleted right now/);
+  assert.match(h.controller.state().error, /rora-contact@rorasocial.com/);
+  assert.equal(h.calls.filter(c => c[1].includes('/operations/')).length, 0);
+  await h.controller.check(); assert.equal(h.state.writes, 1);
 });

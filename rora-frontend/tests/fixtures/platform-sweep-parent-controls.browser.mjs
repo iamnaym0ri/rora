@@ -76,18 +76,14 @@ async page => {
 
   await open(); await change();
   await page.evaluate(() => { window.fixtureControlsLoseAfterRecord = true; });
-  await save(); await button('Retry original controls save').waitFor();
-  check((await page.locator('body').textContent()).includes('application is not confirmed'), 'recorded is not applied');
-  check(await page.evaluate(() => window.fixtureControls.controls.controls['privacy.profileVisibility'].effective) === 'friends', 'fixture confirms apply did not happen');
-  check(await button('End parent link').isDisabled(), 'unresolved save prevents end');
-  const first = (await writes())[0];
+  await save(); await page.getByText('Parent controls saved.', { exact: true }).waitFor();
+  check((await writes()).length === 1, 'atomic receipt recovery uses no second write');
+  check(await page.evaluate(() => window.fixtureControls.controls.controls['privacy.profileVisibility'].effective) === 'public', 'settings committed with receipt before lost answer');
+  check(await button('End parent link').isEnabled(), 'positive receipt releases pending operation');
+  check(await button('Retry original controls save').count() === 0, 'completed operation has no replay action');
   await page.evaluate(() => window.fixtureUnmount()); await page.waitForFunction(() => !document.querySelector('[data-settings-section="parentLink"]'));
-  await page.evaluate(() => window.fixtureRemount()); await button('Retry original controls save').waitFor();
-  check((await writes()).length === 1, 'remount performs status reads only');
-  await page.evaluate(() => { window.fixtureControlsLoseAfterRecord = false; }); await click(button('Retry original controls save'));
-  await page.getByText('Parent controls saved.', { exact: true }).waitFor();
-  sent = await writes(); check(sent.length === 2 && sent[1].operationId === first.operationId && JSON.stringify(sent[1].body) === JSON.stringify(first.body), 'explicit same-operation recovery');
-  check(await page.evaluate(() => window.fixtureControls.controls.controls['privacy.profileVisibility'].effective) === 'public', 'retry applied original controls');
+  await page.evaluate(() => window.fixtureRemount()); await button('View controls and time use').waitFor(); await click(button('View controls and time use')); await select('Profile visibility').waitFor();
+  check((await writes()).length === 1, 'remount does not replay committed change');
   check(await page.evaluate(() => window.fixtureControls.controls.revision) === 1, 'no duplicate revision');
 
   await open(); await change();

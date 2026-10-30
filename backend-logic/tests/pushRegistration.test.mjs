@@ -145,7 +145,8 @@ function deps({ store = fakeStore(), settings = {}, enabled = true, ready = true
       installationModel: store.model,
       settingsModel: {
         getSettingsRow: async () => ({ settings }),
-        upsertSettingsRow: async (_userId, next) => { saved.push(next); },
+        // The compare-and-set updater: the mutation applied to the stored document.
+        updateSettingsDocument: async (_userId, mutate) => { const next = await mutate(JSON.parse(JSON.stringify(settings))); saved.push(next); return { settings: next }; },
       },
       deliveryModel: {
         readEventForDelivery: async () => event,

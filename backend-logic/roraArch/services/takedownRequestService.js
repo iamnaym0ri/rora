@@ -143,36 +143,202 @@ export async function takedownStatus(reference, { db = supabase } = {}) {
 // ── Portal (admin and up) ───────────────────────────────────────────────
 export const TAKEDOWN_DECISIONS = Object.freeze(["in_review", "removed", "not_found", "invalid"]);
 
+// The open list is every open notice, each with a running 48-hour clock (#1392
+// class): paged in (due_at, reference) order, advancing by the rows each answer
+// carried, so neither a fixed prefix nor a server row cap can hide one. The
+// all-notices view (closed history included) stops at LIST_ALL_MAX and says so.
+const LIST_PAGE = 500;
+export const LIST_ALL_MAX = 1000;
 export async function listTakedownRequests({ db = supabase, now = Date.now(), status = "open" } = {}) {
-  let query = db.from("takedown_requests")
-    .select("reference,status,requester_role,received_at,due_at,alerted_at,decided_at,content_locations")
-    .order("due_at", { ascending: true }).limit(200);
-  if (status === "open") query = query.in("status", ["received", "in_review"]);
-  const { data, error } = await query;
-  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown requests are unavailable");
-  return (data || []).map((r) => {
+  const open_ = status === "open";
+  const page = (from, size) => {
+    let q = db.from("takedown_requests").select("reference,status,requester_role,received_at,due_at,alerted_at,decided_at,content_locations");
+    if (open_) q = q.in("status", ["received", "in_review"]);
+    return q.order("due_at", { ascending: true }).order("reference", { ascending: true }).range(from, from + size - 1);
+  };
+  const rows = [];
+  let truncated = false;
+  for (;;) {
+    if (!open_ && rows.length >= LIST_ALL_MAX) {
+      const { data, error } = await page(rows.length, 1);
+      if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown requests are unavailable");
+      truncated = Boolean(data?.length);
+      break;
+    }
+    const { data, error } = await page(rows.length, open_ ? LIST_PAGE : Math.min(LIST_PAGE, LIST_ALL_MAX - rows.length));
+    if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown requests are unavailable");
+    if (!data?.length) break;
+    rows.push(...data);
+  }
+  return { truncated, requests: rows.map((r) => {
     const open = r.status === "received" || r.status === "in_review";
     const remainingMs = Date.parse(r.due_at) - now;
     return { reference: r.reference, status: r.status, requesterRole: r.requester_role, receivedAt: r.received_at, dueAt: r.due_at,
       alerted: Boolean(r.alerted_at), decidedAt: r.decided_at, locationCount: Array.isArray(r.content_locations) ? r.content_locations.length : 0,
       remainingMs: open ? remainingMs : null, overdue: open && remainingMs <= 0 };
-  });
+  }) };
 }
 
-export async function getTakedownRequest(reference, { db = supabase } = {}) {
+// PS-SAFE-API-012 durable reads (iMac #1392 R3). Every read of the notice's
+// durable work and hashes is keyset-paged on a unique key and advances by the
+// rows each answer actually carried, stopping only at an empty page: a server
+// row cap (PostgREST max-rows) smaller than the requested range never ends a
+// read early, and settled rows never consume the read budget.
+export const WORK_STATES = Object.freeze(["outstanding", "removed", "gone", "attested", "withdrawn"]);
+export const OUTSTANDING_PAGE = 500;
+const READ_PAGE = 1000;
+// The copy lookup searches by every stored hash. Past this many the run says so
+// (scanLimited) and the notice can't close through it; never a silent prefix.
+export const MAX_REMOVAL_HASHES = 50_000;
+export const WORK_ITEM_KEY = /^([a-z_]{1,40}:[A-Za-z0-9_-]{1,64}|manual:[a-z_]{1,64}:[A-Za-z0-9_-]{1,64})$/;
+
+async function noticeId(reference, db) {
+  const { data, error } = await db.from("takedown_requests").select("id").eq("reference", reference).maybeSingle();
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+  if (!data) throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
+  return data.id;
+}
+
+/** Exact counts of the notice's work by state (HEAD count, never a prefix of the rows). */
+async function workCounts(requestId, db) {
+  const counts = { total: 0 };
+  for (const state of WORK_STATES) {
+    const { count, error } = await db.from("takedown_removal_work").select("item_key", { count: "exact", head: true })
+      .eq("request_id", requestId).eq("state", state);
+    if (error || !Number.isInteger(count)) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+    counts[state] = count;
+    counts.total += count;
+  }
+  return counts;
+}
+
+/**
+ * One page of the notice's OUTSTANDING work, read directly (filtered before it
+ * is paged), in item-key order after `after`. `nextAfter` is the cursor of the
+ * next page, or null when nothing outstanding follows.
+ */
+export async function readOutstandingWork(requestId, { db = supabase, after = null, limit = OUTSTANDING_PAGE } = {}) {
+  const items = [];
+  let cursor = after;
+  const page = (size) => {
+    let q = db.from("takedown_removal_work").select("item_key,kind,detail").eq("request_id", requestId).eq("state", "outstanding")
+      .order("item_key", { ascending: true });
+    if (cursor != null) q = q.gt("item_key", cursor);
+    return q.range(0, size - 1);
+  };
+  while (items.length < limit) {
+    const { data, error } = await page(limit - items.length);
+    if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+    if (!data?.length) return { items, nextAfter: null };
+    items.push(...data);
+    cursor = data[data.length - 1].item_key;
+  }
+  const { data: more, error } = await page(1);
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+  return { items, nextAfter: more?.length ? cursor : null };
+}
+
+export async function getTakedownRequest(reference, { db = supabase, after = null } = {}) {
   const { data, error } = await db.from("takedown_requests")
-    .select("reference,status,requester_role,signature_name,contact_email,contact_phone,content_locations,description,good_faith_statement_version,received_at,due_at,alerted_at,decided_at,decision_note")
+    .select("id,reference,status,requester_role,signature_name,contact_email,contact_phone,content_locations,description,good_faith_statement_version,received_at,due_at,alerted_at,decided_at,decision_note,removal_record")
     .eq("reference", reference).maybeSingle();
   if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
   if (!data) throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
-  return data;
+  // PS-SAFE-API-012 (#1377 R3): every removal run of the notice, oldest first (append-only), keyset-paged (#1392).
+  const runs = [];
+  for (let last = 0; ;) {
+    const { data: page, error: runError } = await db.from("takedown_removal_runs").select("run_number,created_at,complete,record")
+      .eq("request_id", data.id).gt("run_number", last).order("run_number", { ascending: true }).range(0, READ_PAGE - 1);
+    if (runError) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+    if (!page?.length) break;
+    runs.push(...page);
+    last = page[page.length - 1].run_number;
+  }
+  // #1392 R3: exact counts, and the outstanding items themselves (500 a page,
+  // `after` continues), so no number of settled items can hide one.
+  const counts = await workCounts(data.id, db);
+  const { items, nextAfter } = await readOutstandingWork(data.id, { db, after });
+  const { id: _id, ...request } = data;
+  return { ...request, removal_runs: runs.map((r) => ({ run: r.run_number, at: r.created_at, complete: r.complete, record: r.record })),
+    removal_work: { counts, outstanding: items.map((w) => ({ itemKey: w.item_key, kind: w.kind, detail: w.detail })), after: after ?? null, nextAfter } };
 }
 
-export async function decideTakedownRequest({ reference, decision, note, actor, db = supabase }) {
+/**
+ * The image hashes the notice's earlier runs recorded (#1387 R3), only for the
+ * copy lookup, never answered to anyone: { hashes, complete }. Every stored
+ * hash in sha256 order (#1392 R3); `complete` is false only when more than
+ * `max` are stored, and then the run records scanLimited and can't close.
+ */
+export async function loadRemovalHashes(reference, { db = supabase, max = MAX_REMOVAL_HASHES } = {}) {
+  const requestId = await noticeId(reference, db);
+  const hashes = [];
+  let cursor = null;
+  const page = (size) => {
+    let q = db.from("takedown_removal_hashes").select("sha256").eq("request_id", requestId).order("sha256", { ascending: true });
+    if (cursor != null) q = q.gt("sha256", cursor);
+    return q.range(0, size - 1);
+  };
+  for (;;) {
+    const size = hashes.length < max ? Math.min(READ_PAGE, max - hashes.length) : 1;
+    const { data, error } = await page(size);
+    if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+    if (!data?.length) return { hashes, complete: true };
+    if (hashes.length >= max) return { hashes, complete: false };
+    hashes.push(...data.map((r) => r.sha256));
+    cursor = data[data.length - 1].sha256;
+  }
+}
+
+/**
+ * Record a run's work BEFORE anything is removed (#1387 R3): the hashes and the
+ * items found, in one transaction under the notice's lock
+ * (plan_takedown_removal_v1). Answers EVERY item of the notice with its state.
+ */
+export async function planTakedownRemoval({ reference, hashes, items, db = supabase }) {
+  const { data, error } = await db.rpc("plan_takedown_removal_v1", { p_reference: reference, p_hashes: hashes, p_items: items });
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The removal could not be planned");
+  const out = Array.isArray(data) ? data[0] : data;
+  if (out?.outcome === "not_found") throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
+  if (out?.outcome === "closed") throw fail(409, "takedown_request_closed", "This request is already closed or does not exist");
+  if (out?.outcome !== "planned" || !Array.isArray(out.work)) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The removal could not be planned");
+  return out.work;
+}
+
+/**
+ * Record one removal run (#1377 R3, #1387 R3): its settlements applied to the
+ * durable work, the run appended to takedown_removal_runs and, only when NO
+ * item of the notice is outstanding and the scan was not cut short (counted by
+ * the database), the notice closed as `removed`, in one transaction under the
+ * notice's lock (record_takedown_removal_v1). Otherwise the notice stays open
+ * (in_review) with its original deadline.
+ * Returns { closed, run, status, decidedAt, namedOutstanding, copiesOutstanding }.
+ */
+export async function recordTakedownRemoval({ reference, actor, record, settle = [], note, db = supabase }) {
+  const { data, error } = await db.rpc("record_takedown_removal_v1", { p_reference: reference, p_actor: actor.id,
+    p_record: record, p_settle: settle, p_note: String(note ?? "").trim() || null });
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The removal could not be recorded");
+  const out = Array.isArray(data) ? data[0] : data;
+  if (out?.outcome === "not_found") throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
+  if (out?.outcome === "closed") throw fail(409, "takedown_request_closed", "This request is already closed or does not exist");
+  if (out?.outcome !== "removed" && out?.outcome !== "open") throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The removal could not be recorded");
+  return { closed: out.outcome === "removed", run: out.run_number, status: out.status, decidedAt: out.decided_at ?? null,
+    namedOutstanding: out.named_outstanding, copiesOutstanding: out.copies_outstanding };
+}
+
+/** The checks a decision must pass before anything is changed (also run before a removal starts). */
+export function validateTakedownDecision({ decision, note }) {
   if (!TAKEDOWN_DECISIONS.includes(decision)) throw fail(400, "takedown_decision_invalid", "Unknown decision");
   const text = String(note ?? "").trim();
   if (decision !== "in_review" && !text) throw fail(400, "takedown_decision_note_required", "Say what was done");
   if (text.length > 2000) throw fail(400, "takedown_decision_note_too_long", "The note is limited to 2,000 characters");
+  return text;
+}
+
+export async function decideTakedownRequest({ reference, decision, note, actor, db = supabase }) {
+  const text = validateTakedownDecision({ decision, note });
+  // PS-SAFE-API-012 copy removal: `removed` closes a notice only through a
+  // complete removal run (recordTakedownRemoval); the database refuses it otherwise.
+  if (decision === "removed") throw fail(400, "takedown_removal_required", "Name the removed items so their copies are removed too");
   const closing = decision !== "in_review";
   const { data, error } = await db.from("takedown_requests")
     .update({ status: decision, decided_at: closing ? new Date().toISOString() : null, decided_by_account_id: closing ? actor.id : null, decision_note: text || null })

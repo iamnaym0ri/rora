@@ -2,7 +2,7 @@ import { parentControlLink } from './parent-controls-data.mjs';
 export const dataLink = parentControlLink;
 export const dataOperationId = '33333333-3333-4333-8333-333333333333';
 export function parentData() {
-  return { ok: true, version: 'parent-link-2026-10-30.3', linkId: dataLink.linkId, teenUserId: 999, generatedAt: '2026-10-30T12:00:00Z', categories: [
+  return { ok: true, version: 'parent-link-2026-10-30.5', linkId: dataLink.linkId, teenUserId: 999, generatedAt: '2026-10-30T12:00:00Z', categories: [
     { category: 'account', fields: { username: 'fixture-teen', email: 'fixture@example.invalid', createdAt: '2026-10-30T00:00:00Z', birthday: 'stored sealed (age band minor)' } },
     { category: 'profile', fields: { displayName: 'Fixture teen', bio: '<img src="https://example.invalid/never-fetch" onerror="alert(1)">', avatar: 'https://example.invalid/never-fetch', banner: null, background: null } },
     { category: 'settings', fields: { privacy: { profileVisibility: 'friends' } } },

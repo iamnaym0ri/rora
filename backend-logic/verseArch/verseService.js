@@ -7,6 +7,7 @@ import { orderVerseCollection } from "../roraArch/contracts/verseCollectionOrder
 import { getSettingsRow as getCollectionSettings } from "../roraArch/models/settingsModel.js";
 import { assertRecipeCompatibility, sendRecipeCompatibilityFailure } from "./shared/recipeCompatibilityGate.js";
 import { filterContactContent, assertContactPersonas, assertContactUsers, assertDirectMessagePersonas } from "../roraArch/services/contactBoundary.js";
+import { minorModeOrDefault, feedModeFor } from "../roraArch/services/minorModeRules.js";
 import { versePreviewAccess, inviteAllowsPreview, invitationPreview, privatePreviewCache } from "./contracts/versePreviewAccess.js";
 import { dispatchMediaInvalidation } from '../mediaArch/mediaInvalidation.js';
 import { filterLifecycleContent } from "../roraArch/models/lifecycleVisibility.js";
@@ -11798,6 +11799,15 @@ async function serveFeedFromCandidates({
     seedTagsArr, requestedContentFamily, lane,
   });
   if (!selection) return null;
+  // PS-SAFE-API-014 (16-7): no personalised feed for a 16-17 account unless a
+  // linked parent allowed it. "For you" ranks by the viewer's taste, so it
+  // serves latest instead (unreadable rules: latest). A search, a chosen
+  // aesthetic or "more like this" is the viewer's own request and stays.
+  if (selection.mode === "for_you") {
+    const served = feedModeFor(selection.mode, await minorModeOrDefault(ctx.userId));
+    selection.mode = served.mode;
+    selection.personalizationOff = served.personalizationOff;
+  }
 
   const userId = ctx.userId;
   const verseType = ctx.verseType;
@@ -12043,6 +12053,7 @@ async function serveFeedFromCandidates({
         version: 1,
         mode: selection.mode,
         ...(selection.searchUnavailable ? { searchState: "embedding_unavailable" } : {}),
+        ...(selection.personalizationOff ? { personalization: "off_minor_mode" } : {}),
         contentFamily: contentFamilyForCandidates(requestedContentFamily),
         candidateBudget: budget,
         wideningPasses: passes,
@@ -12268,6 +12279,12 @@ export async function logFeedEvent(req, res) {
         event_type: eventType,
         was_explore_slot: true,
       }).catch(() => {});
+    }
+
+    // PS-SAFE-API-014 (16-7): the event is kept; a 16-17 account's taste is
+    // not learned from it unless a linked parent allowed learning.
+    if (!(await minorModeOrDefault(userId)).tasteLearning) {
+      return res.json({ ok: true, traceId, tasteUpdated: false });
     }
 
     // taste update (keyword vec)
@@ -12674,6 +12691,8 @@ async function applyTasteSignalFromPostInteraction({
   if (!userId || !verseType || !eventType || !Number.isFinite(pid) || pid <= 0) {
     return { ok: false, reason: "invalid_input" };
   }
+  // PS-SAFE-API-014 (16-7): no taste learning for a 16-17 account unless a linked parent allowed it.
+  if (!(await minorModeOrDefault(userId)).tasteLearning) return { ok: false, reason: "learning_off_minor_mode" };
 
   const subAcc = await verseModel.fetchSubAccountUser(userId, verseType);
   if (!subAcc?.id) return { ok: false, reason: "subacc_missing" };
@@ -13640,18 +13659,22 @@ export async function submitSearch(req, res) {
       }
     }
 
-    // 4) Taste vec update (keyword vec)
-    const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
-    const oldTaste = profile?.taste_vec || emptyVec();
-
+    // 4) Taste vec update (keyword vec). PS-SAFE-API-014 (16-7): not for a
+    // 16-17 account unless a linked parent allowed learning (here and the
+    // CLIP blend in step 5).
+    const learnTaste = (await minorModeOrDefault(userId)).tasteLearning;
+    const profile = learnTaste ? await verseModel.getFeedUserProfile(subAcc.id, verseType) : null;
     const alpha = eventAlpha("search_submit", 1);
-    const nextTaste = blendTaste(oldTaste, vec, alpha);
+    if (learnTaste) {
+      const oldTaste = profile?.taste_vec || emptyVec();
+      const nextTaste = blendTaste(oldTaste, vec, alpha);
 
-    await verseModel.upsertFeedUserProfile({
-      subAccId: subAcc.id,
-      verseType,
-      tasteVec: nextTaste,
-    });
+      await verseModel.upsertFeedUserProfile({
+        subAccId: subAcc.id,
+        verseType,
+        tasteVec: nextTaste,
+      });
+    }
 
     try {
       await verseModel.insertFeedEvent({
@@ -13696,7 +13719,7 @@ export async function submitSearch(req, res) {
         }
 
         // Optional: also blend user taste_emb (CLIP) if you want
-        if (queryEmb) {
+        if (queryEmb && learnTaste) {
           const oldTasteEmb = parseVectorLiteral(profile?.taste_emb) || null;
           const nextTasteEmb = blendEmb(oldTasteEmb, queryEmb, alpha);
           const tasteEmbText = toVectorLiteral(nextTasteEmb);
@@ -15376,15 +15399,18 @@ export async function getAestheticExplore(req, res) {
 
         // The taste row is the viewer's own top aesthetics as CARDS; it needs
         // the profile but not the corpus, so it is computed here rather than
-        // inherited from the legacy path further down.
+        // inherited from the legacy path further down. PS-SAFE-API-014 (16-7):
+        // a 16-17 account's row is the default one unless a linked parent
+        // allowed personalisation.
+        const explorePersonalized = (await minorModeOrDefault(userId)).personalization;
         const [trendingSection, emergentPool, boundedProfile] = await Promise.all([
           buildTrendingSection({ ctx, subAcc, obs, limit: limitTrending }),
           buildBoundedEmergentPool({ ctx, subAcc, obs, poolSize: 96 }),
-          obs.track(
+          explorePersonalized ? obs.track(
             "explore.tasteProfile",
             () => verseModel.getFeedUserProfile(subAcc.id, verseType),
             { roundTrips: 1 },
-          ),
+          ) : Promise.resolve(null),
         ]);
 
         const boundedTasteVec = ensureNormalizedAestheticVec(boundedProfile?.taste_vec || emptyVec());
@@ -15480,7 +15506,10 @@ export async function getAestheticDiscovery(req, res) {
       .catch(() => "normal");
     if (!subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
-    const profile = await verseModel.getFeedUserProfile(subAcc.id, verseType);
+    // PS-SAFE-API-014 (16-7): a 16-17 account's suggestions are not ranked
+    // by its taste or recent interactions unless a linked parent allowed it.
+    const personalized = (await minorModeOrDefault(userId)).personalization;
+    const profile = personalized ? await verseModel.getFeedUserProfile(subAcc.id, verseType) : null;
     const tasteVec = ensureNormalizedAestheticVec(profile?.taste_vec || emptyVec());
     const tasteEmb = l2Normalize(parseVectorLiteral(profile?.taste_emb) || null);
     const hasTaste = Object.values(tasteVec).some((v) => v > 0);
@@ -15490,7 +15519,7 @@ export async function getAestheticDiscovery(req, res) {
 
     let recentEvents = [];
     const featsByPostId = new Map();
-    try {
+    if (personalized) try {
       recentEvents = await verseModel.listRecentFeedEventsForSubAcc({
         subAccId: subAcc.id,
         verseType,

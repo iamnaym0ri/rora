@@ -1,0 +1,61 @@
+✔ notice invalidation clears stale controls immediately, then preserves unsent draft over new revision (8.9039ms)
+✔ refresh reconciles a forbidden edited control without dropping an unrelated daily-limit edit (1.1681ms)
+✔ flat .3 controls shape, typed values and role; missing/extra controls fail closed (1.7143ms)
+✔ patch sends changed fields, keeps false/null distinct and binds exact revision/account/link (0.836ms)
+✔ normal save requires confirmation, flushes before one PUT, rereads current state (1.9375ms)
+✖ 503 after atomic commit recovers through status without another write (2.3734ms)
+✔ absent status waits for explicit original request retry; never sends during recovery mount (1.2826ms)
+✔ stale revision refreshes saved values and preserves the draft for a new explicit review (0.7668ms)
+✔ pristine refresh follows saved controls; dirty refresh preserves user edits (0.6161ms)
+✔ read failure hides private snapshots without erasing an unsent draft on retry (0.9025ms)
+✔ operation envelope must match raw event kind, link, teen, revision and submitted values (1.0908ms)
+✔ unavailable or malformed status never enables replay; unknown pending is kept (0.7035ms)
+✔ durability failure forbids dispatch; lifecycle pending blocks a controls write (0.5879ms)
+✔ unconfirmed deletion prevents controls save and same-key retry without losing either request (1.478ms)
+✔ teen is read-only and inaccessible link clears controls and usage immediately (0.3826ms)
+✔ account fence ignores a late read; no private snapshot remains after stop (0.1709ms)
+✔ usage unknown differs from zero; usage failure does not invent statistics or block valid controls (0.3182ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.8043
+
+✖ failing tests:
+
+test at rora-frontend\src\main\settings\parentControls.test.mjs:99:1
+✖ 503 after atomic commit recovers through status without another write (2.3734ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   account: 998,
+  +   body: {
+  +     confirm: true,
+  +     controls: {
+  +       'privacy.profileVisibility': 'public'
+  +     },
+  +     dailyLimitMinutes: 30,
+  +     revision: 0
+  +   },
+  +   id: '33333333-3333-4333-8333-333333333333',
+  +   kind: 'controls',
+  +   linkId: '22222222-2222-4222-8222-222222222222',
+  +   teenId: 999,
+  +   v: 1
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/settings/parentControls.test.mjs:103:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { v: 1, kind: 'controls', account: 998, linkId: '22222222-2222-4222-8222-222222222222', teenId: 999, id: '33333333-3333-4333-8333-333333333333', body: { revision: 0, controls: [Object], confirm: true, dailyLimitMinutes: 30 } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
