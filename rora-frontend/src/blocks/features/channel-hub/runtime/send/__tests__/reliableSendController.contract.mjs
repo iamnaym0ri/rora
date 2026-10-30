@@ -56,6 +56,8 @@ function harness({ send, uuids = [ACTION_A, ACTION_B], clock } = {}) {
   const uuidQueue = [...uuids];
   const controller = createReliableSendController({
     transport: {
+      // New status-first contract: no held record in these ordinary receipt cases.
+      async readReview() { return null; },
       async send(action, options) {
         calls.push({ action, options });
         if (send) return send(action, options, calls.length);

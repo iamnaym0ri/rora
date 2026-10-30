@@ -126,6 +126,8 @@ export default function SwitchboardComposerFrame({
     attachments = [],
     attachmentLimit = 1,
     failure = null,
+    savedMessage = null,
+    review = null,
     delivery = null,
     postingLabel = null,
     replyToMessageId = null,
@@ -260,6 +262,7 @@ export default function SwitchboardComposerFrame({
           >
             <span className="sbw-composer-failed-tag">{delivery?.label || (failure.delivery === "unknown" ? "Delivery uncertain" : "Not sent")}</span>
             {failure.reason && <span className="sbw-composer-failed-body">{failure.reason}</span>}
+            {failure.guidelines && <a href="/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines (opens separately)</a>}
           </span>
           {failure.retryable && (
             <button
@@ -275,6 +278,30 @@ export default function SwitchboardComposerFrame({
           )}
         </div>
       )}
+
+      {(savedMessage || review?.items?.length > 0 || review?.error || review?.notice) && <section className="sbw-composer-review" aria-label="Your saved messages and review status">
+        {review?.notice && <p role="status">{review.notice}</p>}
+        {savedMessage && <article>
+          <strong>{savedMessage.waiting ? 'Your message is waiting for review status' : 'Your saved message'}</strong>
+          <p className="sbw-composer-review-text">{savedMessage.text}</p>
+          {savedMessage.waiting && <p role="status">{savedMessage.message}</p>}
+          {savedMessage.waiting && <a href="/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines (opens separately)</a>}
+          {savedMessage.canWithdraw && <button type="button" onClick={() => actions.withdrawReview?.()}>Withdraw from review</button>}
+          {savedMessage.canRevise && <button type="button" onClick={() => actions.revise?.()}>Edit saved message</button>}
+          {savedMessage.hasAttachments && <p>Keep this text. To send a revised message, select its attachments again.</p>}
+          {!savedMessage.waiting && !failure?.ambiguous && draftText && <p>Your newer draft is kept. Clear or save it before editing this message.</p>}
+        </article>}
+        {review?.items?.filter(item => item.heldId !== savedMessage?.heldId).map(item => <article key={item.heldId}>
+          <strong>Your message is waiting for review</strong>
+          <p className="sbw-composer-review-text">{item.text}</p>
+          <p>{item.unconfirmed ? 'Delivery could not be confirmed. Check the conversation before sending again.' : "This message can't be sent until it's reviewed."}</p>
+          <a href="/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines (opens separately)</a>
+        </article>)}
+        {review?.error && <p role="status">{review.error}</p>}
+        <button type="button" disabled={review?.busy || !(review?.available || savedMessage?.canCheck)} onClick={() => actions.checkReview?.()}>
+          {review?.busy ? 'Checking review status…' : 'Check review status'}
+        </button>
+      </section>}
 
       {rejectNote && (
         <p className="sbw-composer-attach-reject" role="status">{rejectNote}</p>

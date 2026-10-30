@@ -318,3 +318,8 @@ See [round2-settings-review.md](round2-settings-review.md) and [verification](ev
 ## Round 2 curator and Channel Hub profile refusals
 
 See [round2-profile-refusal.md](round2-profile-refusal.md) and [verification](evidence/round2-profile-refusal/verification.json). Exact refusal/outage feedback and safe guidelines preserve editor drafts; valid acknowledgements replace blanket fulfilled-success handling. 76 Node cases and 86 actual-component browser assertions pass, eight-file lint clean. Source-only curator pre-write screening gap sent in profile-screening-followup.json; server owns it. PS-SAFE-API-011 remains open/partial, PS-3.04 in_progress. MAIN UI TOUCHED:none. No phone/social/production action. Same five cumulative binding mismatches; candidate-only refresh.
+
+
+## Round 2 Channel Hub held-message recovery
+
+See [round2-held-hub.md](round2-held-hub.md) and [verification](evidence/round2-held-hub/verification.json). Reliable composer now keeps review outcomes and the original operation/text separate from ordinary delivery and newer drafts; status-first recovery, exact withdrawal outcomes and explicit revision/new IDs implemented. PS-SAFE-API-011 stays open/partial; PS-3.04 in_progress.207Node cases/61browser assertions pass;12-filelint0/0. Exact-base negative controls reproduce missing refusal feedback and held-as-failed behavior. MAIN UI TOUCHED:none. No phone/social/production action. Same five binding mismatches, candidate-only refresh. Remaining MainLookInto/VerseDM/legacycomments, server profile follow-up,904 and independent/physical/release proof remain.

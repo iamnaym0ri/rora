@@ -78,6 +78,9 @@ export function useReliableComposer({
     retry: () => sessionRef.current?.retry(),
     cancel: () => sessionRef.current?.cancel(),
     abandon: () => sessionRef.current?.abandon(),
+    checkReview: () => sessionRef.current?.checkReview(),
+    withdrawReview: () => sessionRef.current?.withdrawReview(),
+    revise: () => sessionRef.current?.revise(),
     selectFiles: (files) => sessionRef.current?.selectFiles(files),
     selectGif: async (gif) => {
       const startedScope = scopeRef.current;

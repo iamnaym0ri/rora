@@ -1,0 +1,80 @@
+{
+  "base": "c668d287df2cc9547fbc1fefd22ae487b446fc44",
+  "source": "containing commit",
+  "execution": "android-mvv6kd5g-5km5k",
+  "finding": "PS-SAFE-API-011",
+  "state": "partial; open",
+  "proof": "source and local fixtures only",
+  "node": {
+    "cases": 207,
+    "outerRunnerEntries": 63,
+    "contractScripts": 11,
+    "failures": 0
+  },
+  "browser": {
+    "checks": 61,
+    "external": 0,
+    "realApi": 0,
+    "baseline": "c668d287df2cc9547fbc1fefd22ae487b446fc44",
+    "status": "pass"
+  },
+  "lint": {
+    "files": 12,
+    "errors": 0,
+    "warnings": 0
+  },
+  "checkGo": {
+    "action": "android-build",
+    "go": true,
+    "scope": "local serve-only Vite fixture"
+  },
+  "production": false,
+  "phone": false,
+  "ordinaryBuild": false,
+  "ownerAccepted": false,
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "activationAllowed": false,
+  "legalMismatches": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/blocks/features/settingsBlock.jsx",
+    "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "rora-frontend/src/pages/Login.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+  ],
+  "serverTreeEquals": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "iosUnchanged": true,
+  "inputArtifactHashes": {
+    "round2-profile-refusal.md": "9a37924cdda2730c9b8b619704e6934194ab567f3a5bc92e474d1564fd711b34",
+    "evidence/round2-profile-refusal/verification.json": "90d7faa8d111adb32b8f25613bc2c29d8353479292ad08959292475cbe24ac34",
+    "profile-screening-followup.json": "3856f7ac8757adbf36b1ae7efaaf7b8983893f498b91864a50f6c677f0e113cf",
+    "context.md": "149cd633cfc5249df1fd6d0eb912688047b5deffbf1d3ab57dd3e62a0fe9fa86"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerAdversarial.contract.mjs": "8c123812594799d8700e826fad18fa1aa02f73f0a00cf9615b4033ca6bae3527",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/hubHeldReview.test.mjs": "9c529daff410f3db805ebf40573950a90b6b570870b406d0ad00a190e3708669",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableSendController.contract.mjs": "17527ccbcc1951240c8bde10d0813833050789e34c3aa4fa1f2d079fd833f347",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/composerPresentationAdapter.js": "743ba87cbd53e5c68514c8171dd30be7a7ecae783811c297cd83eb076e178b95",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/composerSession.js": "ff0f8ddb438f5fd74cc046877c37d7fa0c2b15ebf6318640f0e22492eaa6575e",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/hubHeldReview.js": "dbb8a45d57b6c9291d5a7b7f1004cad634157b51f0db9d1b63a18fb339e5da5d",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendController.js": "7f00fed5931368740b381bb2ffe976eef0e15b5a96eaa7604f45442c7329ee74",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendTransport.js": "01c8e50618e088a7cdf594d8dfdbf304e162dc56c531ba74ed8a52128f1fbf4b",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/useReliableComposer.js": "afe358fad85102528fbb2cfe3d469d2e8020df62409e27be53904672f264cc6c",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardComposerFrame.jsx": "9c39c123d04977feb1cf14a396932bf8e11c6899e820cdeeb9eda2b0efd170bd",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/switchboard.stage.css": "e9e034149203068c8bca49098af2ce5e9478da85dfd75a6f8176516021321ac8",
+    "rora-frontend/tests/fixtures/platform-sweep-held-hub.browser.mjs": "5d690d429f2d83342fd40dd694749c2a66fca1f35d2f46db8a019ac6320cfb32",
+    "rora-frontend/tests/fixtures/platform-sweep-held-hub.html": "02a29748350fbb800534eadcaac3ec44c1807b153f7b833c2099ca363a2e0251",
+    "rora-frontend/tests/fixtures/platform-sweep-held-hub.jsx": "1c152ba7d9f4a36e7dcc06cc18169b77e7e86d833ab86179b35b48376c17a5fd",
+    "rora-frontend/tests/fixtures/platform-sweep-held-hub.vite.mjs": "05a0870cb376ab529dd14610f989a834e4172f6fcf1acc9142a22a93b2ab0656"
+  },
+  "evidenceHashes": {
+    "browser-results.json": "e99de7f819cfd5670954506fb925adbed06244a1f033527e38e2963fac8a2046",
+    "browser-tests.txt": "61f3bcb6b373eff96512328be8448900c1d96aca691059a8faf3bfc386541328",
+    "held-hub.png": "4f8a1c16147b68bdc82e7def5da9b750af4e6adc8f5ee6b4b932a730042d18fb",
+    "lint.txt": "fadb7d9ffe9aaaedac533a8b81ea3bde4250efd446116a1521ed90781a62060e",
+    "node-tests.txt": "772386b16e88f213d19ddcb96f92131101280f1cf2e2a009f8034b57497b3fef"
+  }
+}
