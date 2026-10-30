@@ -7,10 +7,15 @@ const initial = () => ({ snapshot: null, loading: true, busy: false, pending: nu
 // background replay or automatic mutation retries. All state and requests are fenced.
 export function createParentLinkController({ account, api, store, ready = Promise.resolve(true), owns = () => true,
   emit = () => {}, changed = () => {}, newId = () => crypto.randomUUID() }) {
-  let state = initial(), stopped = false, flight = null, region = '';
+  let state = initial(), stopped = false, flight = null, region = '', invalidation = 0, refreshQueued = false;
   const current = () => !stopped && owns();
   const set = patch => { if (current()) { state = { ...state, ...patch }; emit(state); } };
-  const read = async signal => parentLinkSnapshot((await api.get(PARENT_LINK_ROOT, { signal, timeout: 15000, params: region ? { region } : {} })).data, account);
+  const read = async signal => {
+    const version = invalidation;
+    const response = await api.get(PARENT_LINK_ROOT, { signal, timeout: 15000, params: region ? { region } : {} });
+    if (version !== invalidation) throw Error('Parent links changed during read');
+    return parentLinkSnapshot(response.data, account);
+  };
   const clear = async () => {
     if (!current()) return false;
     const saved = store.get(account, PARENT_LINK_RECOVERY);
@@ -56,7 +61,7 @@ export function createParentLinkController({ account, api, store, ready = Promis
     set({ busy: true, error: '', retryAllowed: false });
     try { await ready; if (current()) await work(abort.signal); }
     catch { set({ snapshot: null, retryAllowed: false, error: state.pending ? UNKNOWN : "Couldn't load parent links. Refresh to try again." }); }
-    finally { if (flight === abort) { flight = null; set({ busy: false, loading: false }); } }
+    finally { if (flight === abort) { flight = null; set({ busy: false, loading: false }); if (refreshQueued && current()) { refreshQueued = false; void run(recover); } } }
   };
   const dispatch = async (saved, signal) => {
     // Even explicit retry must durably retain the exact request before dispatch.
@@ -80,6 +85,17 @@ export function createParentLinkController({ account, api, store, ready = Promis
   return {
     state: () => state,
     start: () => run(recover),
+    invalidate({ linkId, kind } = {}) {
+      if (!current()) return;
+      invalidation++;
+      if (kind === 'ended' && state.snapshot) {
+        const snapshot = state.snapshot;
+        set({ snapshot: { ...snapshot,
+          asTeen: snapshot.asTeen?.link?.linkId === linkId ? { ...snapshot.asTeen, link: null } : snapshot.asTeen,
+          asParent: snapshot.asParent ? { ...snapshot.asParent, links: snapshot.asParent.links.filter(row => row.linkId !== linkId) } : null }, retryAllowed: false });
+      }
+      if (flight) refreshQueued = true; else void run(recover);
+    },
     refresh: declaredRegion => run(async signal => {
       if (declaredRegion && /^[A-Z]{2}$/.test(declaredRegion) && !state.pending) region = declaredRegion;
       set({ notice: '' }); await recover(signal);

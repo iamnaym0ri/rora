@@ -38,6 +38,12 @@ export function deleteOperation(account, link, scopes, id) {
 export function validDeleteOperation(value, account, link) {
   try { return JSON.stringify(value) === JSON.stringify(deleteOperation(account, link, value.body.scopes, value.id)); } catch { return false; }
 }
+// Receipt recovery needs only identifiers from our own durable request. This
+// skeleton never grants active-link authority or supplies a profile snapshot.
+export function detachedDataLink(value, account) {
+  const link = { linkId: value?.linkId, role: 'parent', parent: { userId: Number(account) }, teen: { userId: value?.teenUserId } };
+  return Number.isSafeInteger(value?.teenUserId) && value.teenUserId > 0 && validDeleteOperation(value, account, link) ? link : null;
+}
 export function deleteReceipt(response, pending, lookup = false) {
   if (response?.status !== 200 || response.data?.ok !== true) throw Error('Unconfirmed deletion');
   let body = response.data;

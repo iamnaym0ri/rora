@@ -6,6 +6,7 @@ import { saveParentData } from '../../../platform/parentDataExport.js';
 import { isNativeTrial } from '../../../platform/native.js';
 import { initializeNativeFiles } from '../../../platform/nativeFiles.js';
 import { createParentDataController } from '../parentDataController.js';
+import { parentLinkChanges } from '../parentLinkRuntime.js';
 
 const exportData = (snapshot, options) => saveParentData(snapshot, { ...options, native: isNativeTrial(), prepareCache: initializeNativeFiles,
   loadNative: async () => ({ ...await import('@capacitor/filesystem'), ...await import('@capacitor/share') }) });
@@ -18,11 +19,12 @@ export default function useParentData(account, link, { onChanged, onInvalidated 
     const generation = boundary.capture();
     const instance = createParentDataController({ account, link: latest.current, api: axios, store: recoveryStore, ready: recoveryReady, exportData,
       owns: () => boundary.current(generation) && String(boundary.account()) === String(account),
-      emit: state => setView({ identity, generation, state }), changed: id => callbacks.current.onChanged?.(id), invalidated: id => callbacks.current.onInvalidated?.(id) });
+      emit: state => setView({ identity, generation, state }), changed: id => { parentLinkChanges.publish(account, generation, { kind: 'data_deleted', linkId: id, origin: instance }); callbacks.current.onChanged?.(id); }, invalidated: id => callbacks.current.onInvalidated?.(id) });
     controller.current = instance;
     const unsubscribe = boundary.onReset(() => { instance.stop(); setEpoch(boundary.capture()); });
+    const unchange = parentLinkChanges.subscribe(account, event => { if (event.origin !== instance && (!event.linkId || event.linkId === latest.current.linkId)) instance.invalidate(); });
     void instance.start();
-    return () => { unsubscribe(); instance.stop(); if (controller.current === instance) controller.current = null; };
+    return () => { unsubscribe(); unchange(); instance.stop(); if (controller.current === instance) controller.current = null; };
   }, [account, identity, epoch]);
   const visible = view?.identity === identity && boundary.current(view.generation) && String(boundary.account()) === String(account);
   return { ...(visible ? view.state : { busy: true, data: null, events: null, nextCursor: null, pending: null, result: null, error: '', notice: '' }),

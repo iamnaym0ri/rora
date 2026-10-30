@@ -1,0 +1,41 @@
+{
+  "changes": {
+    "checks": 40,
+    "external": 0,
+    "realApi": 0,
+    "pageErrors": []
+  },
+  "controls": {
+    "checks": 47,
+    "external": 0,
+    "realApi": 0,
+    "pageErrors": []
+  },
+  "data": {
+    "checks": 40,
+    "external": 0,
+    "realApi": 0,
+    "pageErrors": []
+  },
+  "lifecycle": {
+    "checks": 53,
+    "external": 0,
+    "realApi": 0,
+    "pageErrors": [],
+    "scenarios": "teen invite/cancel/end; parent accept/decline/end; capacity; region; refusal; durable lost replies; same-key retry; private state clearing; Settings entry"
+  },
+  "time": {
+    "checks": 36,
+    "external": 0,
+    "realApi": 0,
+    "pageErrors": [],
+    "calls": 15
+  },
+  "minor": {
+    "checks": 101,
+    "external": 0,
+    "realApi": 0,
+    "evidence": "isolated Chromium actual hooks/pages; no physical/live proof",
+    "baseline": "86e0e009c5146044f3880556efdd11f15138ebb7"
+  }
+}

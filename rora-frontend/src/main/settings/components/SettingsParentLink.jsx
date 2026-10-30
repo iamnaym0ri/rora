@@ -11,7 +11,8 @@ import ParentControlsPanel from './ParentControlsPanel.jsx';
 import { controlsKey } from '../parentControls.js';
 import { recoveryStore } from '../../../platform/browserRecovery.js';
 import ParentDataPanel from './ParentDataPanel.jsx';
-import { dataKey } from '../parentData.js';
+import { dataKey, detachedDataLink } from '../parentData.js';
+import ParentDataRecovery from './ParentDataRecovery.jsx';
 
 const permissionCopy = "A linked parent can manage the teen's privacy and account settings, see and limit time spent, restrict purchases, and review, download or request deletion of the teen's data. They can also change the usual minor privacy and recommendation defaults. Either person can end the link; the other will be notified.";
 const actionNames = { invite: 'Send invitation', cancel: 'Cancel invitation', accept: 'Accept invitation', decline: 'Decline invitation', end: 'End parent link' };
@@ -40,6 +41,8 @@ export default function SettingsParentLink({ accountId, innerRef }) {
   const snapshot = model.snapshot;
   const locked = model.loading || model.busy || Boolean(model.pending || model.error);
   const teen = snapshot?.asTeen, parent = snapshot?.asParent;
+  const activeIds = new Set([teen?.link?.linkId, ...(parent?.links || []).map(row => row.linkId)].filter(Boolean));
+  const detached = !model.loading ? recoveryStore.entries(accountId, 'mutation:parent-link:data:').filter(row => !activeIds.has(row.value?.linkId)) : [];
   useEffect(() => { if (choice) heading.current?.focus(); }, [choice]);
   useEffect(() => { if (model.notice) toast(model.notice); }, [model.notice]);
   const choose = (kind, row = null) => {
@@ -68,6 +71,9 @@ export default function SettingsParentLink({ accountId, innerRef }) {
       {model.notice ? <p>{model.notice}</p> : null}
     </div>
     {model.error ? <p role="alert" className="main-settings-row-error">{model.error}</p> : null}
+    {detached.map(row => { const link = detachedDataLink(row.value, accountId); return link
+      ? <ParentDataRecovery key={row.key} accountId={accountId} link={link} />
+      : <p key={row.key}>A saved data request could not be checked. It has been kept. Contact rora-contact@rorasocial.com for help.</p>; })}
     {model.pending ? <SettingsRow label="Unconfirmed request" description="The original confirmation is saved on this device. Leaving this screen does not cancel it. Check status to recover its result.">
       <button type="button" className="main-settings-connected-btn" disabled={model.busy} onClick={() => model.refresh()}>Check request status</button>
       {model.retryAllowed ? <button type="button" className="main-settings-connected-btn" disabled={model.busy} onClick={() => model.retry()}>Retry original request</button> : null}

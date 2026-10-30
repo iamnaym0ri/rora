@@ -13,6 +13,11 @@ import SettingsParentLink from '../../src/main/settings/components/SettingsParen
 import { buildDefaultSettings } from '../../src/main/settings/settingsRegistry.js';
 import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
 import { recoveryStore } from '../../src/platform/browserRecovery.js';
+import useMainInbox from '../../src/main/inbox/useMainInbox.js';
+import useMainSettings from '../../src/main/settings/hooks/useMainSettings.js';
+import useVerseRootSettings from '../../src/main/verseSettings/hooks/useVerseRootSettings.js';
+import { buildVerseSystemDefaults } from '../../src/main/verseSettings/verseSettingsRegistry.js';
+import { parentLinkChanges } from '../../src/main/settings/parentLinkRuntime.js';
 import '../../src/index.css';
 import '../../src/App.css';
 import '../../src/theme/theme.css';
@@ -37,6 +42,11 @@ if (query.has('ineligible')) { state.asTeen = null; state.asParent = null; }
 const controls = parentControlsData(role), usage = parentUsageData();
 window.fixtureControls = controls; window.fixtureUsage = usage;
 window.fixtureState = state; window.fixtureCalls = []; window.fixtureRecovery = recoveryStore;
+window.fixtureSettings = { settings: buildDefaultSettings(user), meta: { minorMode: { active: role === 'teen', limits: {} } } };
+window.fixtureSettings.settings.privacy.directMessagePolicy = 'friends';
+window.fixtureVerseSettings = { verseSystem: buildVerseSystemDefaults(), joinedVerses: [], meta: { minorMode: { active: role === 'teen', limits: {} } } };
+window.fixtureInboxRows = [];
+window.fixtureInvalidate = detail => parentLinkChanges.publish(user.id, nativeSessionBoundary.capture(), detail);
 window.fixtureData = parentData();
 window.fixtureEvents = [{ ok: true, events: [dataEvent()], nextCursor: 'older' }, { ok: true, events: [dataEvent(2, 'data_deleted')], nextCursor: null }];
 let operation = null;
@@ -50,6 +60,7 @@ axios.defaults.adapter = async config => {
     pendingBeforeSend: config.method === 'post' ? recoveryStore.get(user.id, config.url.endsWith('/data/delete') ? `mutation:parent-link:data:${linkId}` : 'mutation:parent-link:lifecycle') : config.method === 'put' ? recoveryStore.get(user.id, `mutation:parent-link:controls:${linkId}`) : null });
   const answer = (data, status = 200) => ({ data: structuredClone(data), status, config, headers: {} });
   const fail = (status, data) => Promise.reject(new axios.AxiosError('Fixture refusal', 'ERR_BAD_RESPONSE', config, null, { data, status, config, headers: {} }));
+  if (config.url.startsWith('/rora/main/inbox/v2')) return answer({ version: 2, account: user.id, count: 0, events: window.fixtureInboxRows, hasMore: false, nextCursor: null, snapshotToken: 'fixture' });
   if (config.url.includes('/parent-link/operations/')) {
     if (window.fixtureStatusFail) return fail(503, { code: 'parent_link_unavailable' });
     return operation ? answer({ ok: true, operation }) : fail(404, { code: 'parent_link_operation_not_found' });
@@ -122,16 +133,44 @@ axios.defaults.adapter = async config => {
     if (window.fixtureLoseAfter) throw new axios.AxiosError('Fixture lost committed answer', 'ECONNABORTED', config);
     return answer({ ok: true, operationId, ...result }, status);
   }
-  if (config.url === '/rora/main/settings') return answer({ settings: buildDefaultSettings(user), meta: { minorMode: { active: role === 'teen', limits: {} } } });
+  if (config.url === '/rora/main/verses/settings-root') {
+    if (config.method === 'patch') {
+      if (window.fixtureVerseDelayPatch) await new Promise(resolve => { window.fixtureVerseResolvePatch = resolve; });
+      for (const [key, value] of Object.entries(body.verseSystem)) Object.assign(window.fixtureVerseSettings.verseSystem[key], value);
+      return answer(window.fixtureVerseSettings);
+    }
+    if (window.fixtureVerseFail) return fail(503, { code: 'fixture_unavailable' });
+    const captured = structuredClone(window.fixtureVerseSettings);
+    if (window.fixtureVerseDelayRead) { window.fixtureVerseDelayRead = false; await new Promise(resolve => { window.fixtureVerseResolveRead = resolve; }); }
+    return answer(captured);
+  }
+  if (config.url === '/rora/main/settings') {
+    if (config.method === 'patch') {
+      if (window.fixtureSettingsDelayPatch) await new Promise(resolve => { window.fixtureSettingsResolvePatch = resolve; });
+      Object.assign(window.fixtureSettings.settings[body.section], body.updates);
+      return answer(window.fixtureSettings);
+    }
+    if (window.fixtureSettingsFail) return fail(503, { code: 'fixture_unavailable' });
+    const captured = structuredClone(window.fixtureSettings);
+    if (window.fixtureSettingsDelayRead) { window.fixtureSettingsDelayRead = false; await new Promise(resolve => { window.fixtureSettingsResolveRead = resolve; }); }
+    return answer(captured);
+  }
   if (config.method === 'get') return answer({ joined: [], subaccounts: [], metadata: {}, blocked: [], restricted: [], rows: [], verses: [], items: [], providers: { discord: { connected: false } } });
   throw Error(`Unexpected fixture write ${config.url}`);
 };
 const noop = () => {};
+function ChangeProbe() {
+  const settings = useMainSettings({ user });
+  const verse = useVerseRootSettings();
+  const inbox = useMainInbox({ open: true, userId: user.id });
+  window.fixtureSettingsHook = settings; window.fixtureVerseHook = verse; window.fixtureInbox = inbox;
+  return <pre id="settings-probe">{JSON.stringify({ draft: settings.draftSettings, server: settings.serverSettings, meta: settings.meta, loading: settings.loading, saving: settings.saving, hasDirty: settings.hasDirty })}</pre>;
+}
 function App() {
   const [account, setAccount] = useState(user.id), [mounted, setMounted] = useState(true);
   window.fixtureUnmount = () => setMounted(false);
   window.fixtureRemount = () => setMounted(true);
   window.fixtureAccount = id => { state.asTeen = null; state.asParent = null; nativeSessionBoundary.reset(id); setAccount(id); };
-  return <BrowserRouter><AuthContext.Provider value={{ user, refreshUser: noop, logout: noop }}><MainContext.Provider value={{ user, setVerseSettingsOpen: noop, returnToPreviousMainPage: noop }}><Toaster />{mounted ? query.has('settings') ? <SettingsPage /> : <main className="main-shell" style={{ padding: 16, minHeight: '100vh' }}><SettingsParentLink key={account} accountId={account} /></main> : null}</MainContext.Provider></AuthContext.Provider></BrowserRouter>;
+  return <BrowserRouter><AuthContext.Provider value={{ user, refreshUser: noop, logout: noop }}><MainContext.Provider value={{ user, setVerseSettingsOpen: noop, returnToPreviousMainPage: noop }}><Toaster />{query.has('changes') ? <ChangeProbe /> : null}{mounted ? query.has('settings') ? <SettingsPage /> : <main className="main-shell" style={{ padding: 16, minHeight: '100vh' }}><SettingsParentLink key={account} accountId={account} /></main> : null}</MainContext.Provider></AuthContext.Provider></BrowserRouter>;
 }
 createRoot(document.getElementById('root')).render(<App />);

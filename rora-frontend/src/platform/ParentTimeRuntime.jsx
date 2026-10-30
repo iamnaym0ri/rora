@@ -12,6 +12,7 @@ import useBodyScrollLock from '../main/mobile/useBodyScrollLock.js';
 import useDismissLayer from './useDismissLayer.js';
 import InfoLink from '../pages/legal/InfoLink.jsx';
 import './parentTime.css';
+import { parentLinkChanges } from '../main/settings/parentLinkRuntime.js';
 
 const keepOpen = () => {};
 export default function ParentTimeRuntime({ safetyOpen = false, model: suppliedModel }) {
@@ -23,7 +24,13 @@ export default function ParentTimeRuntime({ safetyOpen = false, model: suppliedM
   const open = required && !timeLimitExit(location.pathname) && !safetyOpen && !version.required;
   useEffect(() => {
     let stopped = false, listener, nativeActive = true, nativeEvent = 0;
-    const visible = () => model.setForeground(!document.hidden && nativeActive);
+    const visible = () => {
+      model.setForeground(!document.hidden && nativeActive);
+      if (!document.hidden && nativeActive) parentLinkChanges.publish(nativeSessionBoundary.account(), nativeSessionBoundary.capture());
+    };
+    const subscribeChanges = () => parentLinkChanges.subscribe(nativeSessionBoundary.account(), () => { void model.check(); });
+    let unchange = subscribeChanges();
+    const unreset = nativeSessionBoundary.onReset(() => { unchange(); unchange = subscribeChanges(); });
     model.start(!document.hidden);
     document.addEventListener('visibilitychange', visible);
     if (isNativeTrial()) {
@@ -32,7 +39,7 @@ export default function ParentTimeRuntime({ safetyOpen = false, model: suppliedM
       const started = nativeEvent;
       void App.getState().then(({ isActive }) => { if (!stopped && started === nativeEvent) { nativeActive = isActive; visible(); } }).catch(() => {});
     }
-    return () => { stopped = true; document.removeEventListener('visibilitychange', visible); void listener?.remove(); model.stop(); };
+    return () => { stopped = true; unchange(); unreset(); document.removeEventListener('visibilitychange', visible); void listener?.remove(); model.stop(); };
   }, [model]);
   useLayoutEffect(() => {
     const dialog = dialogRef.current;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRecoveryStore } from '../../platform/recoveryStore.js';
 import { createParentDataController } from './parentDataController.js';
-import { dataKey, parentDataSnapshot, deleteOperation, validDeleteOperation, deleteReceipt, parentEventsPage } from './parentData.js';
+import { dataKey, parentDataSnapshot, deleteOperation, validDeleteOperation, deleteReceipt, parentEventsPage, detachedDataLink } from './parentData.js';
 import { dataLink as link, dataOperationId as id, parentData, dataEvent } from '../../../tests/fixtures/parent-data.mjs';
 const fail = (status, code) => ({ response: { status, data: { code } } });
 function harness({ role = 'parent', store: supplied, owns, emit } = {}) {
@@ -48,6 +48,14 @@ test('durable deletion binds identity, scopes, UUID, explicit confirmation, no e
   assert(validDeleteOperation(saved, 998, link));
   for (const value of [{ ...saved, account: 30 }, { ...saved, teenUserId: 30 }, { ...saved, extra: true }, { ...saved, body: { scopes: ['account'], confirm: true } }]) assert(!validDeleteOperation(value, 998, link));
   assert.throws(() => deleteOperation(999, { ...link, role: 'teen' }, ['usage'], id));
+});
+test('detached recovery accepts only this account exact saved request, never profile data or another account', () => {
+  const saved = deleteOperation(998, link, ['usage'], id);
+  assert.equal(detachedDataLink(saved, 998).linkId, link.linkId);
+  assert.equal(detachedDataLink(saved, 999), null);
+  assert.equal(detachedDataLink({ ...saved, teenUserId: '999' }, 998), null);
+  assert.equal(detachedDataLink({ ...saved, body: { scopes: ['account'], confirm: true } }, 998), null);
+  assert.equal(detachedDataLink({ ...saved, profile: { name: 'bad' } }, 998), null);
 });
 test('receipt needs positive matching operation and exact scope accounting, including retained data', () => {
   const saved = deleteOperation(998, link, ['usage', 'avatar'], id);
@@ -109,6 +117,12 @@ test('authority failure clears in-memory data/activity and invalidates link', as
   const h = harness(); await h.controller.review(); await h.controller.events();
   h.state.readError = fail(404, 'parent_link_not_found'); await h.controller.review();
   assert.equal(h.controller.state().data, null); assert.equal(h.controller.state().events, null); assert.equal(h.state.invalidations, 1);
+});
+test('invalidation clears private data without making another audited GET or replaying a pending request', async () => {
+  const h = harness(); await h.controller.review(); await h.controller.events(); const count = h.calls.length;
+  h.controller.invalidate(); assert.equal(h.controller.state().data, null); assert.equal(h.controller.state().events, null); assert.equal(h.calls.length, count);
+  h.state.loss = 'before'; await h.controller.delete(['usage'], true); h.controller.invalidate();
+  assert(h.controller.state().pending); assert.equal(h.state.writes, 1);
 });
 test('hide and session stop reject late reviewed data and export responses', async () => {
   for (const action of ['review', 'download']) {

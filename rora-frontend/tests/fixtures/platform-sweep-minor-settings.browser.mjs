@@ -136,14 +136,14 @@ async page => {
     }
     await click(page.getByRole('button', { name: 'Save changes', exact: true }));
     await page.getByRole('button', { name: 'Reload account limits', exact: true }).waitFor();
-    check(await page.getByRole('button', { name: 'Reload account limits', exact: true }).isDisabled(), 'reload cannot discard sibling draft');
+    check(await page.getByRole('button', { name: 'Reload account limits', exact: true }).isEnabled(), 'draft-preserving reload remains available');
     check((await page.locator('body').innerText()).includes('Your linked parent set this setting.'), 'page explains parent refusal');
     check(verse ? await page.getByRole('switch', { name: 'Allow Personalization', exact: true }).getAttribute('aria-checked') === 'false' : await page.getByRole('combobox', { name: 'Who Can Message You' }).inputValue() === 'friends', 'page restores rejected value');
     check((await writes()).length === 1, 'page rejection performs one write');
-    await click(page.getByRole('button', { name: 'Discard changes', exact: true }));
     await page.evaluate(() => { window.fixtureRefusal = null; });
     await click(page.getByRole('button', { name: 'Reload account limits', exact: true }));
     await page.waitForFunction(() => !document.body.textContent.includes('An account limit prevented that change.'));
+    check(verse ? await page.getByRole('switch', { name: 'Allow Taste Learning', exact: true }).getAttribute('aria-checked') === 'true' : await page.getByRole('combobox', { name: 'Profile Visibility', exact: true }).inputValue() === 'private', 'reload keeps unsaved sibling');
     check((await writes()).length === 1, 'reload only reads');
   }
   // Phone-width page layout only; not physical touch certification.

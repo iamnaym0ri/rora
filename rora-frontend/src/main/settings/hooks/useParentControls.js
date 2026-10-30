@@ -3,6 +3,7 @@ import axios from '../../../axios.jsx';
 import { nativeSessionBoundary as boundary } from '../../../platform/sessionBoundary.js';
 import { recoveryReady, recoveryStore } from '../../../platform/browserRecovery.js';
 import { createParentControlsController } from '../parentControlsController.js';
+import { parentLinkChanges } from '../parentLinkRuntime.js';
 
 export default function useParentControls(account, link, { onChanged, onInvalidated } = {}) {
   const controller = useRef(null), callbacks = useRef({ onChanged, onInvalidated });
@@ -14,11 +15,12 @@ export default function useParentControls(account, link, { onChanged, onInvalida
     const generation = boundary.capture();
     const instance = createParentControlsController({ account, link: latestLink.current, api: axios, store: recoveryStore, ready: recoveryReady,
       owns: () => boundary.current(generation) && String(boundary.account()) === String(account),
-      emit: state => setView({ identity, generation, state }), changed: id => callbacks.current.onChanged?.(id), invalidated: id => callbacks.current.onInvalidated?.(id) });
+      emit: state => setView({ identity, generation, state }), changed: id => { parentLinkChanges.publish(account, generation, { kind: 'controls_changed', linkId: id, origin: instance }); callbacks.current.onChanged?.(id); }, invalidated: id => callbacks.current.onInvalidated?.(id) });
     controller.current = instance;
     const unsubscribe = boundary.onReset(() => { instance.stop(); setEpoch(boundary.capture()); });
+    const unchange = parentLinkChanges.subscribe(account, event => { if (event.origin !== instance && (!event.linkId || event.linkId === latestLink.current.linkId)) instance.invalidate(); });
     void instance.start();
-    return () => { unsubscribe(); instance.stop(); if (controller.current === instance) controller.current = null; };
+    return () => { unsubscribe(); unchange(); instance.stop(); if (controller.current === instance) controller.current = null; };
   }, [account, identity, epoch]);
   const visible = view?.identity === identity && boundary.current(view.generation) && String(boundary.account()) === String(account);
   return { ...(visible ? view.state : { snapshot: null, draft: null, usage: null, loading: true, busy: true, pending: null, error: '', notice: '' }),

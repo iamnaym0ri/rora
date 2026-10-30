@@ -48,6 +48,7 @@ export function createParentDataController({ account, link, api, store, ready = 
     start: () => run(recover),
     check: () => run(recover),
     hide,
+    invalidate() { hide(); if (!state.pending) flight?.abort(); },
     review: () => run(async signal => {
       if (!parent() || state.pending) return;
       hide(); const epoch = viewEpoch;

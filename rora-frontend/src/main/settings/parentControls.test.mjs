@@ -50,6 +50,27 @@ function harness({ role = 'parent', store: supplied, owns, emit } = {}) {
   return { controller, store, state, calls, invalidations: () => invalidations, changes: () => changes };
 }
 const edit = controller => { controller.edit('privacy.profileVisibility', 'public'); controller.edit('dailyLimitMinutes', 30); };
+
+test('notice invalidation clears stale controls immediately, then preserves unsent draft over new revision', async () => {
+  const h = harness(); await h.controller.start(); edit(h.controller);
+  h.state.data.controls.revision = 2; h.state.data.controls.controls['privacy.showOnlineStatus'].lockedTo = false;
+  h.controller.invalidate(); assert.equal(h.controller.state().snapshot, null);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.controller.state().snapshot.revision, 2); assert.equal(h.controller.state().draft.controls['privacy.profileVisibility'], 'public');
+  assert.equal(h.controller.state().draft.controls['privacy.showOnlineStatus'], false);
+  assert.equal(h.controller.state().draft.dailyLimitMinutes, 30);
+  assert.equal(Object.hasOwn(controlsPatch(h.controller.state().snapshot, h.controller.state().draft).controls, 'privacy.showOnlineStatus'), false);
+  assert.equal(h.state.writes, 0);
+});
+
+test('refresh reconciles a forbidden edited control without dropping an unrelated daily-limit edit', async () => {
+  const h = harness(); await h.controller.start(); edit(h.controller);
+  h.state.data.controls.controls['privacy.profileVisibility'].allowed = ['private'];
+  await h.controller.refresh();
+  assert.equal(h.controller.state().draft.controls['privacy.profileVisibility'], null);
+  assert.equal(h.controller.state().draft.dailyLimitMinutes, 30);
+  assert.match(h.controller.state().notice, /no longer available/);
+});
 test('flat .3 controls shape, typed values and role; missing/extra controls fail closed', () => {
   const data = parentControlsData(); const snapshot = controlsSnapshot(data, 'parent');
   assert.equal(Object.keys(snapshot.controls).length, 11); assert.deepEqual(snapshot.controls['minorMode.adultDiscovery'].allowed, [true, false]);

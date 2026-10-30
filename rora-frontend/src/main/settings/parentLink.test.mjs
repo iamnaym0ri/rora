@@ -44,6 +44,17 @@ function harness({ role = 'teen', store: suppliedStore, owns, emit, post } = {})
 }
 const invite = controller => controller.submit('invite', null, { confirm: true, parentUsername: parent.username });
 
+test('end notice drops private row immediately; a pre-notice read cannot resurrect it', async () => {
+  const h = harness({ role: 'parent' }); h.state.data.asParent.links = [link('parent')]; h.state.data.asParent.capacity.active = 1;
+  await h.controller.start(); let release;
+  h.state.afterRead = () => new Promise(resolve => { release = resolve; });
+  const refresh = h.controller.refresh(); await new Promise(resolve => setImmediate(resolve));
+  h.controller.invalidate({ kind: 'ended', linkId }); assert.equal(h.controller.state().snapshot.asParent.links.length, 0);
+  h.state.data.asParent.links = []; h.state.data.asParent.capacity.active = 0; h.state.afterRead = null;
+  release(); await refresh; await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.controller.state().snapshot.asParent.links.length, 0); assert.equal(h.state.writes, 0);
+});
+
 test('a durable controls or deletion request fences ending the same link before any write', async () => {
   for (const kind of ['controls', 'data']) {
     const h = harness({ role: 'parent' }); h.state.data.asParent.links = [link('parent')]; h.state.data.asParent.invitations = [];

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
 import {
@@ -15,6 +15,9 @@ import {
 } from "../settingsRegistry.js";
 import { rememberSettingRefusal, restoreSettingValue, settingRefusal, settingRestriction, settingsPolicyMeta } from "../settingRestrictions.js";
 import { applyThemeChoice, getThemeState } from "../../../theme/themeController.js";
+import { nativeSessionBoundary as boundary } from '../../../platform/sessionBoundary.js';
+import { parentLinkChanges } from '../parentLinkRuntime.js';
+import { reconcileSettingsDraft } from '../settingsRefresh.js';
 
 const DEFAULT_META = {
   source: "unknown",
@@ -289,9 +292,19 @@ export default function useMainSettings({ user } = {}) {
   const [meta, setMeta] = useState(DEFAULT_META);
   const [lastSavedAt, setLastSavedAt] = useState(null);
   const [verseOptions, setVerseOptions] = useState([]);
+  const latest = useRef(null), loadSequence = useRef(0), saveSequence = useRef(0), initialized = useRef(false), savingRef = useRef(false), queuedRefresh = useRef(false), loader = useRef(null);
+  latest.current = { serverSettings, draftSettings, meta, user };
 
   const loadSettings = useCallback(async () => {
-    setLoading(true);
+    if (savingRef.current) { queuedRefresh.current = true; setMeta(previous => ({ ...previous, policyRefresh: 'pending' })); return; }
+    const sequence = ++loadSequence.current, generation = boundary.capture(), account = user?.id;
+    const owns = () => sequence === loadSequence.current && boundary.current(generation) && String(boundary.account()) === String(account);
+    const quiet = initialized.current;
+    if (!quiet) setLoading(true);
+    else {
+      latest.current = { ...latest.current, meta: { ...latest.current.meta, policyRefresh: 'pending' } };
+      setMeta(previous => ({ ...previous, policyRefresh: 'pending' }));
+    }
     setLoadError("");
 
     try {
@@ -300,6 +313,7 @@ export default function useMainSettings({ user } = {}) {
         fetchJoinedVerseRows(),
         axios.get("/rora/main/verses/metadata"),
       ]);
+      if (!owns()) return;
 
       if (settingsResult.status !== "fulfilled") {
         throw settingsResult.reason;
@@ -314,13 +328,9 @@ export default function useMainSettings({ user } = {}) {
         ? withActiveTheme(normalized)
         : normalized;
 
-      setServerSettings(resolved);
-      setDraftSettings(deepClone(resolved));
-      setDirtySections(new Set());
-      setErrors([]);
-
       const nextMeta = {
         ...settingsPolicyMeta(settingsResult.value?.data?.meta),
+        preserveDraftOnReload: true,
         source: settingsResult.value?.data?.meta?.source || DEFAULT_META.source,
         updatedAt: settingsResult.value?.data?.meta?.updatedAt || null,
         version:
@@ -329,7 +339,14 @@ export default function useMainSettings({ user } = {}) {
           || normalized?.settings_version
           || null,
       };
-
+      const previous = latest.current;
+      const merge = initialized.current ? reconcileSettingsDraft(previous.serverSettings, previous.draftSettings, resolved, nextMeta) : { draft: deepClone(resolved), adjusted: [] };
+      nextMeta.policyAdjusted = merge.adjusted.length > 0;
+      initialized.current = true;
+      setServerSettings(resolved);
+      setDraftSettings(merge.draft);
+      setDirtySections(computeDirtySections(merge.draft, resolved));
+      setErrors(collectLocalValidationErrors(merge.draft, [...computeDirtySections(merge.draft, resolved)]));
       setMeta(nextMeta);
       setLastSavedAt(nextMeta.updatedAt || null);
 
@@ -343,11 +360,38 @@ export default function useMainSettings({ user } = {}) {
 
       setVerseOptions(options);
     } catch (error) {
-      setLoadError(error?.response?.data?.message || "Failed to load settings.");
+      if (!owns()) return;
+      if (quiet) setMeta(previous => ({ ...previous, policyRefresh: 'failed' }));
+      else setLoadError(error?.response?.data?.message || "Failed to load settings.");
     } finally {
-      setLoading(false);
+      if (owns()) setLoading(false);
     }
   }, [user]);
+  loader.current = loadSettings;
+
+  useEffect(() => {
+    let timer;
+    const invalidateRead = () => { loadSequence.current++; };
+    const invalidateSave = () => { saveSequence.current++; savingRef.current = false; };
+    const subscribeChanges = () => parentLinkChanges.subscribe(user?.id, () => {
+      invalidateRead(); // reject an older read immediately, before coalescing
+      latest.current = { ...latest.current, meta: { ...latest.current.meta, policyRefresh: 'pending' } };
+      setMeta(previous => ({ ...previous, policyRefresh: 'pending' }));
+      if (savingRef.current) { queuedRefresh.current = true; return; }
+      clearTimeout(timer); timer = setTimeout(() => { void loader.current(); }, 300);
+    });
+    let unchange = subscribeChanges();
+    const unreset = boundary.onReset(() => {
+      invalidateRead(); clearTimeout(timer); queuedRefresh.current = false;
+      invalidateSave(); setSaving(false);
+      unchange(); unchange = subscribeChanges();
+      initialized.current = false;
+      setServerSettings(withActiveTheme(buildDefaultSettings())); setDraftSettings(withActiveTheme(buildDefaultSettings()));
+      setDirtySections(new Set()); setErrors([]); setMeta(DEFAULT_META); setLoading(true);
+      if (String(boundary.account()) === String(latest.current.user?.id)) void loader.current();
+    });
+    return () => { clearTimeout(timer); unchange(); unreset(); invalidateRead(); invalidateSave(); };
+  }, [user?.id]);
 
   useEffect(() => {
     loadSettings();
@@ -391,6 +435,7 @@ export default function useMainSettings({ user } = {}) {
    * self-verse, and what let the archetype chip stand in for 36 siblings.
    */
   const setVerseSelection = useCallback((sectionKey, keyField, tokens) => {
+    if (loading || saving || latest.current.meta?.policyRefresh) return;
     const field = getFieldDefinition(sectionKey, keyField);
     const idField = field?.idCompanion;
     if (!field || !idField) return;
@@ -418,7 +463,7 @@ export default function useMainSettings({ user } = {}) {
       setDirtySections(computeDirtySections(nextDraft, serverSettings));
       return nextDraft;
     });
-  }, [serverSettings, verseOptions]);
+  }, [serverSettings, verseOptions, loading, saving]);
 
   const discardChanges = useCallback(() => {
     setDraftSettings(deepClone(serverSettings));
@@ -441,7 +486,8 @@ export default function useMainSettings({ user } = {}) {
   }, [draftTheme]);
 
   const saveChanges = useCallback(async () => {
-    if (saving || loading) return false;
+    if (latest.current.meta?.policyRefresh) { toast.error('Refresh account controls before saving. Your edits are kept.'); return false; }
+    if (savingRef.current || saving || loading) return false;
     if (!draftSettings || dirtySections.size === 0) {
       return true;
     }
@@ -457,7 +503,10 @@ export default function useMainSettings({ user } = {}) {
       return false;
     }
 
-    setSaving(true);
+    const generation = boundary.capture(), account = user?.id, save = ++saveSequence.current;
+    const owns = () => save === saveSequence.current && boundary.current(generation) && String(boundary.account()) === String(account);
+    loadSequence.current++;
+    savingRef.current = true; setSaving(true);
     setErrors((prev) => prev.filter((entry) => entry.source === "local"));
 
     let nextServer = deepClone(serverSettings);
@@ -467,11 +516,14 @@ export default function useMainSettings({ user } = {}) {
 
     try {
       for (const sectionKey of dirtyList) {
+        if (!owns()) return false;
+        if (queuedRefresh.current) break; // recheck changed policy before sending another section
         const sectionPatch = buildSectionPatch(sectionKey, draftSettings, nextServer);
         if (Object.keys(sectionPatch).length === 0) continue;
 
         try {
           const response = await sendSectionPatch(sectionKey, sectionPatch);
+          if (!owns()) return false;
           const responseSettings = response?.data?.settings || nextServer;
           nextServer = normalizeSettings(responseSettings, user);
 
@@ -482,6 +534,7 @@ export default function useMainSettings({ user } = {}) {
             version: response?.data?.meta?.version || nextServer?.settings_version || nextMeta.version,
           };
         } catch (error) {
+          if (!owns()) return false;
           const refusal = settingRefusal(error, { [sectionKey]: sectionPatch });
           if (refusal) {
             nextDraft = restoreSettingValue(nextDraft, nextServer, refusal.keyPath);
@@ -493,14 +546,19 @@ export default function useMainSettings({ user } = {}) {
         }
       }
 
+      if (!owns()) return false;
+
       setServerSettings(nextServer);
-      setMeta(nextMeta);
+      setMeta({ ...nextMeta, ...(queuedRefresh.current ? { policyRefresh: 'pending' } : {}) });
       if (nextMeta.updatedAt) {
         setLastSavedAt(nextMeta.updatedAt);
       }
 
       setDraftSettings(nextDraft);
       setDirtySections(computeDirtySections(nextDraft, nextServer));
+      latest.current = { ...latest.current, serverSettings: nextServer, draftSettings: nextDraft };
+
+      if (queuedRefresh.current) return false;
 
       if (apiErrors.length > 0) {
         setErrors((prev) => {
@@ -516,7 +574,11 @@ export default function useMainSettings({ user } = {}) {
       toast.success("Saved");
       return true;
     } finally {
-      setSaving(false);
+      if (save === saveSequence.current) savingRef.current = false;
+      if (owns()) {
+        setSaving(false);
+        if (queuedRefresh.current) { queuedRefresh.current = false; void loader.current(); }
+      }
     }
   }, [dirtySections, draftSettings, meta, serverSettings, user, saving, loading]);
 

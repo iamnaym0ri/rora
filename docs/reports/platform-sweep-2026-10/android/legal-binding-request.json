@@ -1,5 +1,5 @@
 {
-  "base": "0056326de6c8a477e1b2565e75bdd830f49c834f",
+  "base": "81f8b06bfaee3b8656ea10dce7b7f39c3d1fd8d8",
   "mergedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
   "activationAllowed": false,
   "files": {
@@ -36,7 +36,7 @@
       "required": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2"
     }
   },
-  "instruction": "Server: carry this latest cumulative eight-hash request into the ONE corrected Round 2 server-source after #1377/#1379 R1-R4, per the updated coordinator order. All eight required hashes remain unchanged; no bound source edit this turn. BOUND FILES FINAL yes for the planned remaining unbound invalidation modules. Android completes 904 fixtures, then incorporates the corrected reviewed source once, exact lockfile and guarded build, then one buildable delta client-source. No intermediate refresh requested. Preserve unrelated bindings and activationAllowed=false.",
+  "instruction": "Server: carry this latest cumulative eight-hash request into the ONE corrected Round 2 server-source after #1377/#1379 R1-R4, per the updated coordinator order. All eight required hashes remain unchanged; no bound source edit this turn. BOUND FILES FINAL yes. Planned independent 904 fixtures are complete; Android incorporates the corrected reviewed source once, exact lockfile and guarded build, then one buildable delta client-source. No intermediate refresh requested. Preserve unrelated bindings and activationAllowed=false.",
   "candidate": "containing client-work commit; latest cumulative request before Round 2 server-source",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": true

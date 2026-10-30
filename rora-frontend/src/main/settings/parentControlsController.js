@@ -7,7 +7,7 @@ const initial = () => ({ snapshot: null, draft: null, draftDirty: false, usage: 
 export function createParentControlsController({ account, link, api, store, ready = Promise.resolve(true), owns = () => true,
   emit = () => {}, changed = () => {}, invalidated = () => {}, newId = () => crypto.randomUUID() }) {
   const key = controlsKey(link.linkId), path = controlsPath(link.linkId);
-  let state = initial(), flight = null, stopped = false;
+  let state = initial(), flight = null, stopped = false, invalidation = 0, refreshQueued = false, draftBase = null;
   const current = () => !stopped && owns();
   const set = patch => {
     if (!current()) return;
@@ -17,18 +17,29 @@ export function createParentControlsController({ account, link, api, store, read
     state = next; emit(state);
   };
   const read = async (signal, replaceDraft = false) => {
+    const version = invalidation;
     const [controlResult, usageResult] = await Promise.allSettled([
       api.get(path, { signal, timeout: 15000 }), api.get(path.replace(/\/controls$/, '/usage'), { signal, timeout: 15000, params: { days: 7 } }),
     ]);
-    if (!current()) return;
+    if (!current() || version !== invalidation) return;
     if (controlResult.status !== 'fulfilled') throw controlResult.reason;
     if (usageResult.status === 'rejected' && inactiveParentLink(usageResult.reason)) throw usageResult.reason;
     const snapshot = controlsSnapshot(controlResult.value.data, link.role);
     let usage = null;
     try { if (usageResult.status === 'fulfilled') usage = usageSnapshot(usageResult.value.data); } catch { /* unknown time stays unknown */ }
-    const keepDraft = !replaceDraft && state.draftDirty;
+    const draft = controlsDraft(snapshot);
+    let adjusted = false;
+    if (!replaceDraft && state.draftDirty && draftBase) {
+      for (const [path, value] of Object.entries(state.draft.controls)) {
+        if (value === draftBase.controls[path]) continue;
+        if (snapshot.controls[path] && (value === null || snapshot.controls[path].allowed.includes(value))) draft.controls[path] = value;
+        else adjusted = true;
+      }
+      if (state.draft.dailyLimitMinutes !== draftBase.dailyLimitMinutes) draft.dailyLimitMinutes = state.draft.dailyLimitMinutes;
+    }
+    draftBase = controlsDraft(snapshot);
     set({ snapshot, usage, usageError: usage ? '' : "Couldn't load time use. No estimate is shown.",
-      ...(!keepDraft ? { draft: controlsDraft(snapshot) } : {}) });
+      draft, ...(adjusted ? { notice: 'A draft choice is no longer available. Other edits are kept; review the saved controls.' } : {}) });
   };
   const clear = async () => {
     if (!current()) return false;
@@ -73,7 +84,7 @@ export function createParentControlsController({ account, link, api, store, read
           : state.pending ? 'This save is not confirmed. Check its status before changing controls again.' : "Couldn't load parent controls. Refresh to try again." });
         if (inactiveParentLink(error)) invalidated(link.linkId);
       }
-    } finally { if (flight === abort) { flight = null; set({ busy: false, loading: false }); } }
+    } finally { if (flight === abort) { flight = null; set({ busy: false, loading: false }); if (refreshQueued && current()) { refreshQueued = false; void run(recover); } } }
   };
   const dispatch = async (saved, signal) => {
     if (!await store.flush()) throw Error('Recovery not durable');
@@ -101,6 +112,11 @@ export function createParentControlsController({ account, link, api, store, read
   return {
     state: () => state,
     start: () => run(recover), refresh: () => run(recover),
+    invalidate() {
+      if (!current()) return;
+      invalidation++; set({ snapshot: null, usage: null, retryAllowed: false });
+      if (flight) refreshQueued = true; else void run(recover);
+    },
     edit(path, value) {
       if (!current() || flight || state.pending || state.error || !state.snapshot || link.role !== 'parent') return;
       if (path === 'dailyLimitMinutes') set({ draft: { ...state.draft, dailyLimitMinutes: value } });
@@ -128,6 +144,6 @@ export function createParentControlsController({ account, link, api, store, read
         set({ retryAllowed: false, notice: '' }); await dispatch(saved, signal);
       });
     },
-    stop() { stopped = true; flight?.abort(); flight = null; state = initial(); emit(state); },
+    stop() { stopped = true; flight?.abort(); flight = null; draftBase = null; state = initial(); emit(state); },
   };
 }

@@ -1,0 +1,171 @@
+{
+  "execution": "android-mvvi6tjr-nsmeu.a1",
+  "task": "android-fix-continue",
+  "source": "containing client-work commit",
+  "base": "81f8b06bfaee3b8656ea10dce7b7f39c3d1fd8d8",
+  "inputHashes": {
+    "round2-parent-data.md": "09a4971afa3d217abcb9f8022bab98cbeece36f7e5b08cba7e6d1aacb960f39c",
+    "evidence/round2-parent-data/verification.json": "df39fafafdb6c8ffefee84c05a9a804bca65d98508f543a7fbed62664806c564",
+    "legal-binding-request.json": "4edd2577edd8d0c21054a1ad837a7266fa93cfa0630350967c3896c1e9561e93",
+    "context.md": "4cecb7a692cd3ec790aaaddfb41b5c3fe4bb104f604bf13e0a5b95af79ff68b7"
+  },
+  "newInboxInputs": 0,
+  "contract": {
+    "commit": "c6ec95a57d9ede111ed78eb080e7f5b8e0423c09",
+    "version": "parent-link-2026-10-30.3",
+    "sha256": "0ce75c9d96e9dc7425ccdc00867a9c410740b5364d4c97263ea1bfb44b9e0b60"
+  },
+  "incorporatedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "facets": {
+    "PS-AGE-API-904": "invalidation, Main/Verse draft reload and detached deletion status implemented on source-fixtures; whole finding awaits corrected server/review/build/phones/live proof",
+    "PS-3.14": "in_progress"
+  },
+  "tests": {
+    "node": {
+      "command": "node --test src/main/settings/parentLinkChanges.test.mjs src/main/settings/parentLink.test.mjs src/main/settings/parentControls.test.mjs src/main/settings/parentData.test.mjs src/main/settings/settingRestrictions.test.mjs src/platform/parentTime.test.mjs",
+      "pass": 77,
+      "fail": 0,
+      "skip": 0
+    },
+    "browser": {
+      "runner": "Playwright CLI run-code; actual hooks/components/pages; isolated mocks",
+      "checks": 317,
+      "results": {
+        "changes": {
+          "checks": 40,
+          "external": 0,
+          "realApi": 0,
+          "pageErrors": []
+        },
+        "controls": {
+          "checks": 47,
+          "external": 0,
+          "realApi": 0,
+          "pageErrors": []
+        },
+        "data": {
+          "checks": 40,
+          "external": 0,
+          "realApi": 0,
+          "pageErrors": []
+        },
+        "lifecycle": {
+          "checks": 53,
+          "external": 0,
+          "realApi": 0,
+          "pageErrors": [],
+          "scenarios": "teen invite/cancel/end; parent accept/decline/end; capacity; region; refusal; durable lost replies; same-key retry; private state clearing; Settings entry"
+        },
+        "time": {
+          "checks": 36,
+          "external": 0,
+          "realApi": 0,
+          "pageErrors": [],
+          "calls": 15
+        },
+        "minor": {
+          "checks": 101,
+          "external": 0,
+          "realApi": 0,
+          "evidence": "isolated Chromium actual hooks/pages; no physical/live proof",
+          "baseline": "86e0e009c5146044f3880556efdd11f15138ebb7"
+        }
+      },
+      "port": 4246,
+      "serveConfig": "tests/fixtures/platform-sweep-minor-settings.vite.mjs",
+      "portSubstitutionOnly": true
+    },
+    "lint": {
+      "command": "node node_modules/eslint/bin/eslint.js <27 changed JavaScript/JSX/fixture files in sourceHashes>",
+      "files": 27,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "sourceHashes": {
+    "rora-frontend/src/main/inbox/useMainInbox.js": "26d894f158a3734e319dae6d726c1383b088a3f6fd7f71dc9b8b160267ce2f4e",
+    "rora-frontend/src/main/settings/components/SettingsParentLink.jsx": "8b11e2c21883f0218e19738a551703867dbfaa31ef2f2881714d77bd401a4894",
+    "rora-frontend/src/main/settings/components/SettingsPolicyNotice.jsx": "dd9b1b618a972f4195f596793b6b0fccd4361c7436e8fea2575b4ec300e9ddc5",
+    "rora-frontend/src/main/settings/hooks/useMainSettings.js": "324eebd8d7e23ea6494fc630b2bba4607221f8413ea0245bef7f1398935385b8",
+    "rora-frontend/src/main/settings/hooks/useParentControls.js": "aefc25ff486835bb58540f99c909a84a194cd48e961b12bcd981cbdbb2d73933",
+    "rora-frontend/src/main/settings/hooks/useParentData.js": "e7643fac036a5382f97b9ece3fc963f7906f2c1deb3289680fa61974455715fe",
+    "rora-frontend/src/main/settings/hooks/useParentLink.js": "2c6024656b82b92a14816236e03aea60cf5878ecd612c4ecc61cfba6bd4882cb",
+    "rora-frontend/src/main/settings/parentControls.test.mjs": "3e5bf9e29a9438e83a45d99b1b1d7a1a3f43b11a6b1675b859e61ed4a8c09eec",
+    "rora-frontend/src/main/settings/parentControlsController.js": "dc65b007152ebb40932130a66e475fa94c2daa66ebc6bfb0f88d87acbc8cdd7f",
+    "rora-frontend/src/main/settings/parentData.js": "9d59b30413f53f07f20dc03c301b0755ff0a4ae51345938f2db9d7be864639c3",
+    "rora-frontend/src/main/settings/parentData.test.mjs": "ef7399e5c899a4ff314ee91172677cf6660f7c29747d14684da1297fd681ac31",
+    "rora-frontend/src/main/settings/parentDataController.js": "c3cc79404d9d989fc098a45becd2046167324fdbec58b8a46aed2b295dea47d1",
+    "rora-frontend/src/main/settings/parentLink.test.mjs": "b2195a25d1a99457cf1d9c6f039792b6dc4926e95526fc6c9757aec615db7fa8",
+    "rora-frontend/src/main/settings/parentLinkController.js": "9e0b08f4f36a36751d0459d20630803b3cc61bb80661c26dda07e3b859ea62cb",
+    "rora-frontend/src/main/settings/settingRestrictions.js": "6603188c2d178e540f6f1e7711ebbeafbc28531928934d9c7cad5b05059634f6",
+    "rora-frontend/src/main/verseSettings/hooks/useVerseRootSettings.js": "6e7ddd8c39f53a6eba6c6f7992a995f59d558cd1a1574d383f8aea63f4487052",
+    "rora-frontend/src/platform/ParentTimeRuntime.jsx": "bcceec94f8445d74ac0d0c36469655c6f7a152a6503c2a4fb307d5d282e88867",
+    "rora-frontend/tests/fixtures/platform-sweep-minor-settings.browser.mjs": "61eab027b7173e97adc636eb30e912ec34f023d98e5472e220db2d75bac5c76e",
+    "rora-frontend/tests/fixtures/platform-sweep-parent-link.jsx": "8172b942340c253353fb3ab16feb428246aa1789bfe78d6e624bfa9278f34183",
+    "rora-frontend/tests/fixtures/platform-sweep-parent-time.browser.mjs": "c8ac5118fb8006aa8686b5e055fcfd06917cc709034937dc43c7c8775045ea8c",
+    "rora-frontend/tests/fixtures/platform-sweep-parent-time.jsx": "162896a07b5226d3aff8ae9a269c67f2e798d2faf3136b5e1064183c26eceaab",
+    "rora-frontend/src/main/settings/components/ParentDataRecovery.jsx": "86707fe757f7501fb1da4ceb7ac1576716197d39e416a71f495426668283b846",
+    "rora-frontend/src/main/settings/parentLinkChanges.js": "3d62237d77ebb3db9ca8476d521af8dbaff1cae7258719c821213a664bb9e534",
+    "rora-frontend/src/main/settings/parentLinkChanges.test.mjs": "73837b2b78024027f71120337816179f6514aef2f7a349fba5da189fc49e9746",
+    "rora-frontend/src/main/settings/parentLinkRuntime.js": "b88a9cecf0344b0debddc709500601da614a7ce964d791c4ce1afe23b61c63e4",
+    "rora-frontend/src/main/settings/settingsRefresh.js": "6db93313fe1f2cc1926c65a587ae17279ca81b4c442c510b6cb4690c6cdb602c",
+    "rora-frontend/tests/fixtures/platform-sweep-parent-changes.browser.mjs": "1bcabe6d7b312a4833f33ffb8761120da2433f1e7846d768dff26f5d19f50f5c"
+  },
+  "evidenceHashes": {
+    "platform-sweep-parent-changes.png": "4829787ee70dae96eec5e17edb709fd5676d47cc40e98496c97146127b081a80",
+    "platform-sweep-parent-time.png": "38a6332b54aea00846639e62df0b1e6d134261d137f4822e7b7e0e7172a813e9",
+    "browser-results.json": "f865eff7ef3eca84ade824eeb7ce9acb97402a7f13648e611a78e3e471c97560"
+  },
+  "bindingsChecked": 349,
+  "bindingMismatches": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/blocks/features/settingsBlock.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/settings/SettingsPage.jsx",
+    "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "rora-frontend/src/pages/Login.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+  ],
+  "boundSourceEdits": [],
+  "boundFilesFinal": true,
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "socialLedgerDelta": 0,
+  "findingsUnchanged": true,
+  "skillsUsed": [
+    "playwright"
+  ],
+  "buildAttempted": false,
+  "installAttempted": false,
+  "phoneAccess": false,
+  "ownedResourcesStopped": [
+    "sweep-parent-changes",
+    "Vite4246"
+  ],
+  "proof": {
+    "I": "77 Node; 317 browser checks across six fixtures; no real API/external request",
+    "C": "27-file lint, diff, source/input/evidence hashes and guards",
+    "P2": "none",
+    "D": "none",
+    "O": "none"
+  }
+}

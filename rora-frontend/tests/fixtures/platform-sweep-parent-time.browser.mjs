@@ -51,6 +51,10 @@ async page => {
   await page.evaluate(() => { window.fixtureOffline = true; window.fixtureAdvance(10000); });
   await click(button('Check time limit')); await page.getByText("Couldn't check the time limit. Try again.", { exact: true }).waitFor();
   check(await gate().isVisible(), 'failed check retains limit');
+  const beforeNotice = (await samples()).length;
+  await page.evaluate(() => { window.fixtureAdvance(10000); window.fixtureInvalidate(); });
+  await page.waitForFunction(before => window.fixtureCalls.filter(c => c.path.endsWith('/heartbeat')).length > before, beforeNotice);
+  check(await gate().isVisible(), 'control notice with failed usage read never unlocks known limit');
   check(await page.evaluate(() => window.fixtureCalls.filter(c => c.path.endsWith('/feed')).length) === 1, 'no replay of refused original request');
   await click(page.getByRole('link', { name: 'Contact and safety help' }));
   await gate().waitFor({ state: 'detached' });
@@ -78,6 +82,10 @@ async page => {
   const before = (await samples()).length; await page.evaluate(() => window.fixtureTick()); check((await samples()).length === before, 'no signed-out sampling');
   await page.evaluate(() => { window.fixtureBoundary.reset(999); });
   await page.waitForFunction(() => window.fixtureIntervals.size === 1);
+  const afterReset = (await samples()).length;
+  await page.evaluate(() => { window.fixtureAdvance(10000); window.fixtureInvalidate(); });
+  await page.waitForFunction(before => window.fixtureCalls.filter(c => c.path.endsWith('/heartbeat')).length > before, afterReset);
+  check((await samples()).length === afterReset + 1, 'notice subscription follows new session generation');
   await page.evaluate(() => window.fixtureRefuse()); await gate().waitFor();
   await page.setViewportSize({ width: 320, height: 568 });
   await page.evaluate(() => { document.documentElement.style.fontSize = '32px'; });

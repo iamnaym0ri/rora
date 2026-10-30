@@ -59,10 +59,12 @@ export function settingsPolicyMeta(incoming, previous = {}) {
   return {
     minorMode: Object.hasOwn(incoming || {}, "minorMode") ? incoming.minorMode : previous.minorMode,
     settingRestrictions: previous.settingRestrictions || {},
+    preserveDraftOnReload: previous.preserveDraftOnReload,
   };
 }
 
 export function settingRestriction(meta, path) {
+  if (meta?.policyRefresh) return { allowed: [], message: 'Account controls need a fresh check.', permits: () => false };
   const refused = meta?.settingRestrictions?.[path];
   const minor = meta?.minorMode;
   let allowed = null;
