@@ -1,5 +1,5 @@
 {
-  "base": "86e0e009c5146044f3880556efdd11f15138ebb7",
+  "base": "205fe73832a4ac7b53de43302dd46e59bc8e299c",
   "mergedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
   "activationAllowed": false,
   "files": {
@@ -11,9 +11,13 @@
       "current": "5a805543bd92e74a765d1657b7c3d9eab2d146b545f1239189e5f92aa6f212f1",
       "required": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca"
     },
+    "rora-frontend/src/main/MainShell.jsx": {
+      "current": "ea1b6726d649e68a3403fe5f9e8439d353d839a5b1235458820110ab102939b3",
+      "required": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced"
+    },
     "rora-frontend/src/main/settings/SettingsPage.jsx": {
       "current": "f51290fb9422034d38f8e989fca97e9f18b995fdb2d3ad64e4765b608899e664",
-      "required": "c813940765ebe089347c2947397dbd2e973475b3ddcc5bb88d2cce4911fe5c1c"
+      "required": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b"
     },
     "rora-frontend/src/main/utils/oauthErrorCopy.js": {
       "current": "9fa03bd0f6075655db1a30ea1695f1fcf44412833d6ac46a5511fa09e2021645",

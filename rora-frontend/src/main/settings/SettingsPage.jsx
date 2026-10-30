@@ -15,6 +15,7 @@ import SettingsRow from "./components/SettingsRow.jsx";
 import SettingsProviderRow from "./components/SettingsProviderRow.jsx";
 import SettingsSectionCard from "./components/SettingsSectionCard.jsx";
 import SettingsSelect from "./components/SettingsSelect.jsx";
+import SettingsParentLink from "./components/SettingsParentLink.jsx";
 import SettingsSupportSection from "./components/SettingsSupportSection.jsx";
 import SettingsSessionSection from "./components/SettingsSessionSection.jsx";
 import SettingsDangerZone from "./components/SettingsDangerZone.jsx";
@@ -139,6 +140,7 @@ export default function SettingsPage() {
       ...renderableSections.map((section) => ({ key: section.key, label: section.label })),
       BACKER_BADGE_SECTION,
       ...(user?.isBacker ? [BACKER_PRIVILEGES_SECTION] : []),
+      { key: "parentLink", label: "Parent links" },
       SUPPORT_SECTION,
       LEGAL_SECTION,
       CONNECTED_ACCOUNTS_SECTION,
@@ -1079,6 +1081,11 @@ export default function SettingsPage() {
                 </label>
               </SettingsRow>
             </SettingsSectionCard>
+          ) : null}
+
+          {shouldRenderSection("parentLink") ? (
+            <SettingsParentLink key={user?.id} accountId={user?.id}
+              innerRef={(node) => registerSectionRef("parentLink", node)} />
           ) : null}
 
           {shouldRenderSection(SUPPORT_SECTION.key) ? (

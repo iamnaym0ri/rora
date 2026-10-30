@@ -1,0 +1,87 @@
+/* eslint-disable react-refresh/only-export-components -- Local synthetic-account fixture. */
+import React, { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
+import { Toaster } from 'react-hot-toast';
+import axios from '../../src/axios.jsx';
+import { AuthContext } from '../../src/authContext.js';
+import { MainContext } from '../../src/main/MainContext.jsx';
+import SettingsPage from '../../src/main/settings/SettingsPage.jsx';
+import SettingsParentLink from '../../src/main/settings/components/SettingsParentLink.jsx';
+import { buildDefaultSettings } from '../../src/main/settings/settingsRegistry.js';
+import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
+import { recoveryStore } from '../../src/platform/browserRecovery.js';
+import '../../src/index.css';
+import '../../src/App.css';
+import '../../src/theme/theme.css';
+import '../../src/main/main.css';
+import '../../src/mobile/mobileExperience.css';
+if (!import.meta.env.DEV || location.hostname !== '127.0.0.1') throw Error('Local fixture only');
+const query = new URLSearchParams(location.search), role = query.get('role') || 'teen';
+const user = { id: role === 'parent' ? 998 : 999, username: `fixture-${role}`, name: `Fixture ${role}` };
+nativeSessionBoundary.reset(user.id);
+const linkId = '22222222-2222-4222-8222-222222222222';
+const teen = { userId: 999, username: 'fixture-teen', displayName: 'Fixture teen', pfp: null };
+const parent = { userId: 998, username: 'fixture-parent', displayName: 'Fixture parent', pfp: null };
+const invitation = state => ({ invitationId: linkId, state, role, teen, parent: { username: parent.username }, sentAt: '2026-10-30T00:00:00Z', expiresAt: '2030-01-01T00:00:00Z', closedAt: null, closeReason: null, revision: 1 });
+const link = state => ({ linkId, state, role, teen, parent, teenConfirmedAt: '2026-10-30T00:00:00Z', parentConfirmedAt: '2026-10-30T00:01:00Z', endedAt: null, endedBy: null, endReason: null, revision: 2 });
+const state = { ok: true, version: 'parent-link-2026-10-30.1', asTeen: role === 'teen' ? { eligibility: { canInvite: !query.has('region'), reasons: query.has('region') ? ['region_required'] : [], region: query.has('region') ? null : 'US-TX' }, invitation: null, link: null } : null,
+  asParent: role === 'parent' ? { invitations: [invitation('invited')], links: [], capacity: { active: query.has('capacity') ? 5 : 0, max: 5 } } : null };
+if (query.has('active')) {
+  if (role === 'teen') { state.asTeen.link = link('active'); state.asTeen.eligibility.canInvite = false; }
+  else { state.asParent.invitations = []; state.asParent.links = [link('active')]; state.asParent.capacity.active = 1; }
+}
+if (query.has('ineligible')) { state.asTeen = null; state.asParent = null; }
+window.fixtureState = state; window.fixtureCalls = []; window.fixtureRecovery = recoveryStore;
+let operation = null;
+axios.defaults.baseURL = location.origin;
+axios.defaults.adapter = async config => {
+  const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+  const operationId = config.headers?.get?.('Idempotency-Key');
+  window.fixtureCalls.push({ method: config.method, url: config.url, body, operationId, params: config.params,
+    csrfPresent: Boolean(config.headers?.get?.('X-CSRF-Token')), credentials: config.withCredentials,
+    pendingBeforeSend: config.method === 'post' ? recoveryStore.get(user.id, 'mutation:parent-link:lifecycle') : null });
+  const answer = (data, status = 200) => ({ data: structuredClone(data), status, config, headers: {} });
+  const fail = (status, data) => Promise.reject(new axios.AxiosError('Fixture refusal', 'ERR_BAD_RESPONSE', config, null, { data, status, config, headers: {} }));
+  if (config.url.includes('/parent-link/operations/')) {
+    if (window.fixtureStatusFail) return fail(503, { code: 'parent_link_unavailable' });
+    return operation ? answer({ ok: true, operation }) : fail(404, { code: 'parent_link_operation_not_found' });
+  }
+  if (config.url === '/rora/main/parent-link') {
+    if (window.fixtureReadFail) return fail(503, { code: 'parent_link_unavailable' });
+    if (config.params?.region && state.asTeen && !state.asTeen.invitation && !state.asTeen.link) {
+      state.asTeen.eligibility = { canInvite: config.params.region === 'TX', reasons: config.params.region === 'TX' ? [] : ['region_not_supported'], region: `US-${config.params.region}` };
+    }
+    const captured = structuredClone(state);
+    if (window.fixtureDelayRead) await new Promise(resolve => { window.fixtureResolveRead = resolve; });
+    return answer(captured);
+  }
+  if (config.url.startsWith('/rora/main/parent-link/') && config.method === 'post') {
+    if (window.fixtureRefusal) return fail(window.fixtureRefusal.status, { code: window.fixtureRefusal.code });
+    if (window.fixtureLoseBefore) throw new axios.AxiosError('Fixture lost answer', 'ECONNABORTED', config);
+    const kind = config.url.endsWith('/invitations') ? 'invite' : config.url.split('/').at(-1);
+    const status = kind === 'invite' ? 201 : 200;
+    let result;
+    if (kind === 'invite') { state.asTeen.invitation = invitation('invited'); state.asTeen.invitation.parent.username = body.parentUsername; state.asTeen.eligibility.canInvite = false; result = { invitation: state.asTeen.invitation }; }
+    if (kind === 'cancel') { state.asTeen.invitation = null; state.asTeen.eligibility.canInvite = true; result = { invitation: invitation('cancelled') }; }
+    if (kind === 'accept') { state.asParent.invitations = []; state.asParent.links = [link('active')]; state.asParent.capacity.active++; result = { link: link('active') }; }
+    if (kind === 'decline') { state.asParent.invitations = []; result = { invitation: invitation('declined') }; }
+    if (kind === 'end') { if (state.asTeen) { state.asTeen.link = null; state.asTeen.eligibility.canInvite = true; } else { state.asParent.links = []; state.asParent.capacity.active = 0; } result = { link: link('ended') }; }
+    if (!result) throw Error('Unexpected fixture action');
+    operation = { operationId, kind, status, result: structuredClone(result), at: '2026-10-30T00:02:00Z' };
+    if (window.fixtureLoseAfter) throw new axios.AxiosError('Fixture lost committed answer', 'ECONNABORTED', config);
+    return answer({ ok: true, operationId, ...result }, status);
+  }
+  if (config.url === '/rora/main/settings') return answer({ settings: buildDefaultSettings(user), meta: { minorMode: { active: role === 'teen', limits: {} } } });
+  if (config.method === 'get') return answer({ joined: [], subaccounts: [], metadata: {}, blocked: [], restricted: [], rows: [], verses: [], items: [], providers: { discord: { connected: false } } });
+  throw Error(`Unexpected fixture write ${config.url}`);
+};
+const noop = () => {};
+function App() {
+  const [account, setAccount] = useState(user.id), [mounted, setMounted] = useState(true);
+  window.fixtureUnmount = () => setMounted(false);
+  window.fixtureRemount = () => setMounted(true);
+  window.fixtureAccount = id => { state.asTeen = null; state.asParent = null; nativeSessionBoundary.reset(id); setAccount(id); };
+  return <BrowserRouter><AuthContext.Provider value={{ user, refreshUser: noop, logout: noop }}><MainContext.Provider value={{ user, setVerseSettingsOpen: noop, returnToPreviousMainPage: noop }}><Toaster />{mounted ? query.has('settings') ? <SettingsPage /> : <main className="main-shell" style={{ padding: 16, minHeight: '100vh' }}><SettingsParentLink key={account} accountId={account} /></main> : null}</MainContext.Provider></AuthContext.Provider></BrowserRouter>;
+}
+createRoot(document.getElementById('root')).render(<App />);

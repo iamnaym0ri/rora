@@ -1,4 +1,8 @@
-# PLATFORM-SWEEP Android — Phase 1 findings report
+# PLATFORM-SWEEP Android - Phase 1 findings and Phase 3 progress
+
+## Current Phase 3 progress: 904 parent-link lifecycle
+
+[round2-parent-link.md](round2-parent-link.md) implements the Settings invitation/link lifecycle and durable status-first recovery against the published .3 fixture contract. Fourteen Node and 53 actual-component/page browser assertions pass; focused lint clean. Parent controls/time/data/events and coordinated teen-settings invalidation remain. Eight cumulative binding mismatches are retained for the eventual delta candidate; no intermediate refresh, build or installation. Prior candidate #1348 now has client-contract pass #1362. MAIN UI TOUCHED: authorized Parent links Settings journey and notice destination. No social delta or canonical closure.
 
 ## Current Phase 3 progress: minor-mode settings
 

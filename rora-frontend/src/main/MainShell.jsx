@@ -1,3 +1,4 @@
+import { parentLinkNoticePath } from "./settings/parentLink.js";
 import VerseEngagementHost from './engagement/VerseEngagementHost.jsx';
 import { openVerseEngagement } from './engagement/verseEngagementEvents.js';
 import SharedVersePostHost from './components/SharedVersePostDialog.jsx';
@@ -1099,6 +1100,8 @@ function MainShellInner({ customStageContent = null }) {
 
   const navigateInboxTarget = useCallback((event) => {
     const navTarget = normalizeNavTarget(event?.nav_target);
+    const parentLinkPath = parentLinkNoticePath(navTarget);
+    if (parentLinkPath) { navigate(parentLinkPath); return true; }
     const focusTarget = normalizeFocusTarget(event?.focus_target) || {};
     const route = String(navTarget?.route || "").trim().toLowerCase();
     const surface = String(focusTarget?.surface || "").trim().toLowerCase();
