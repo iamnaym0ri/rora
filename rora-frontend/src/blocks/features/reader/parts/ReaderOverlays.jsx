@@ -202,6 +202,7 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
             })}
           </fieldset>
           {curatorEditor.error ? <p className="rd-cmsg" id="rd-curator-error" role="alert">{curatorEditor.error}</p> : null}
+          {curatorEditor.guidelinesPath ? <InfoLink to="/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines (opens separately)</InfoLink> : null}
           <div className="rd-cactions">
             <button type="button" className="rd-btn" disabled={curatorEditor.busy || curatorEditor.avatarBusy}
               onClick={actions.closeCuratorEditor}><X className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">Cancel</span></button>

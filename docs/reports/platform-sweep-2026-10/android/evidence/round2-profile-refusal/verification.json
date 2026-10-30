@@ -1,0 +1,80 @@
+{
+  "base": "cfdefc74963acf7d563be86ab6864371f70b26ae",
+  "source": "containing commit",
+  "execution": "android-mvv5vuu9-4222k",
+  "finding": "PS-SAFE-API-011",
+  "state": "partial; open",
+  "proof": "source and local fixtures only",
+  "node": {
+    "cases": 76,
+    "outerRunnerEntries": 19,
+    "failures": 0
+  },
+  "browser": {
+    "checks": 86,
+    "external": 0,
+    "realApi": 0,
+    "baseline": "cfdefc74963acf7d563be86ab6864371f70b26ae",
+    "status": "pass"
+  },
+  "lint": {
+    "files": 8,
+    "errors": 0,
+    "warnings": 0
+  },
+  "negativeControl": {
+    "source": "cfdefc74963acf7d563be86ab6864371f70b26ae",
+    "modules": [
+      "useReaderRuntime.js",
+      "profileTransport.js"
+    ],
+    "outcomes": [
+      "refusal copy and guidelines absent",
+      "202 silently accepted"
+    ]
+  },
+  "checkGo": {
+    "action": "android-build",
+    "go": true,
+    "scope": "local serve-only Vite fixture"
+  },
+  "production": false,
+  "phone": false,
+  "ordinaryBuild": false,
+  "ownerAccepted": false,
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "activationAllowed": false,
+  "legalMismatches": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/blocks/features/settingsBlock.jsx",
+    "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "rora-frontend/src/pages/Login.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+  ],
+  "serverTreeEquals": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "iosUnchanged": true,
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/reader/curatorSaveOutcome.js": "97d0bf56507222dc6aa0b87935ebfb2f7ab9e85a1a556d2bbff9c7ec2ecdbc07",
+    "rora-frontend/src/blocks/features/reader/curatorSaveOutcome.test.mjs": "e2e55a63a6a0eda2984d54afa84b6ffbdc24524c4d67fc2211148e610e157b5f",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "8ed341b71c84acd51219fdff00489419033ccbdf6f2545f06bbb556e8052af57",
+    "rora-frontend/src/blocks/features/reader/parts/ReaderOverlays.jsx": "e0b35a2bc192d806dbdf572593ee3a5d8813f4f55cb39e64d100e1f8a89d6a5b",
+    "rora-frontend/src/blocks/features/channel-hub/profile/profileTransport.js": "bff60ae5db97d1b748ad298f9cb38ac0787ee2ae39924a25db2a1b61d68da74c",
+    "rora-frontend/src/blocks/features/channel-hub/profile/profileController.js": "7f84664f6dd32da1ad3b1823095a127cb126482a68c89e3caa77739090437b13",
+    "rora-frontend/src/blocks/features/channel-hub/profile/ChannelHubProfileOverlay.jsx": "b918e6c4b8791aa9db96cec1528664bc2049cda1750697c4b70883891f3f425e",
+    "rora-frontend/src/blocks/features/channel-hub/profile/__tests__/profileTextScreening.test.mjs": "1a4d95b08f8fd1557ddf6d043679394ba192980027a9b9499a2393370d09e125",
+    "rora-frontend/tests/fixtures/platform-sweep-profile-refusal.browser.mjs": "2349b1986f7c1f610447249eee9dde956d50e0ae2dcbfc48ec4236ea16b4fbca",
+    "rora-frontend/tests/fixtures/platform-sweep-profile-refusal.html": "a1953a879db2e8d776197918ef02aac9d6a7c85adfe5df56aedec37c61ad66d8",
+    "rora-frontend/tests/fixtures/platform-sweep-profile-refusal.jsx": "40565f5713ffe24902b9d7e8e26b4481ed41b8e2a55ae7efc048118ff140964f",
+    "rora-frontend/tests/fixtures/platform-sweep-profile-refusal.vite.mjs": "77868e949f5131f9714246182c144adcab710b9ae8cdaac5263a64ff8653a947"
+  },
+  "evidenceHashes": {
+    "browser-results.json": "3dfe622b2b5658403af7199b2ff3a8fef918de5b9ff20d3b76b017ba22ec9b41",
+    "lint.txt": "39611b01f359d5ccb812fbc67cf27a3ef1157f13219845fd61b7dcfd198ad0df",
+    "node-tests.txt": "c5d89e7df4152de1a4046592e321eef62d2926aa5b09b64280499097e2870f3f",
+    "profile-refusal.png": "cc04e0a413872bc5be3f484ed514f7a14a0d58718e43fb55b5b9d6a0e20ccad2"
+  }
+}

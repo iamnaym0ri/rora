@@ -313,3 +313,8 @@ See round2-held-v6.md and evidence/round2-held-v6/verification.json. Exact serve
 ## Round 2 Verse settings held-save recovery
 
 See [round2-settings-review.md](round2-settings-review.md) and [verification](evidence/round2-settings-review/verification.json). Both generic Verse settings PATCH editors now keep held/uncertain submissions separate from saved settings, with exact status recovery, durable drafts and no replay. PS-SAFE-API-011 remains partial; PS-3.04 in_progress.26Node/162actual-component browser assertions pass;7-filelint0/0. Exact-base negative controls reproduce both silent202 successes. MAIN UI TOUCHED:none. Five cumulative binding mismatches, candidate-only refresh. No phone/social/production action; remaining011clients,904contract,independent/physical/release proof stay open.
+
+
+## Round 2 curator and Channel Hub profile refusals
+
+See [round2-profile-refusal.md](round2-profile-refusal.md) and [verification](evidence/round2-profile-refusal/verification.json). Exact refusal/outage feedback and safe guidelines preserve editor drafts; valid acknowledgements replace blanket fulfilled-success handling. 76 Node cases and 86 actual-component browser assertions pass, eight-file lint clean. Source-only curator pre-write screening gap sent in profile-screening-followup.json; server owns it. PS-SAFE-API-011 remains open/partial, PS-3.04 in_progress. MAIN UI TOUCHED:none. No phone/social/production action. Same five cumulative binding mismatches; candidate-only refresh.

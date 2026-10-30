@@ -1,0 +1,17 @@
+{
+  "finding": "PS-SAFE-API-011",
+  "state": "open",
+  "criterion": "Apple 1.2 (2026-10-28); ASVS 5.0.0 L2",
+  "proof": "source-only; no production requests",
+  "serverSource": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "contextSource": "7b988a028d2315ec7ddf108d9431c6d52a8edfbe",
+  "route": "PATCH /verses/:id/reader/curator/me",
+  "evidence": [
+    "backend-logic/verseArch/recipes/readerRoutes.js:258: no screenTextBeforeWrite on curator PATCH",
+    "backend-logic/verseArch/recipes/readerRuntimeService.js:785: validates then writes via updateProfileDataForSubAccId",
+    "backend-logic/verseArch/verseModel.js:614: profile write precedes fire-and-forget moderateVerseProfile"
+  ],
+  "request": "Server: enforce the approved 011 pre-write screening for curator name/bio/link labels and URLs, fail closed on outage, and publish exact response/operation contract and fixtures. Reconcile whether curator and Channel Hub profile saves support held review or an explicit refusal-only disposition. Do not invent a client operation namespace.",
+  "clientReady": "Both profile editors understand exact 422/content_refused and 503/text_screening_unavailable. Unexpected 202 is unconfirmed and retains draft, not a completed save. Held recovery requires the exact server contract.",
+  "dispatch": "Coordinator: fold this into existing server 011 work. One client-work handoff this turn; no second structured contract-request. Continue Android independent 011 composer work."
+}

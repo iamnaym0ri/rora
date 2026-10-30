@@ -4,6 +4,7 @@ import useDismissLayer from '../../../platform/useDismissLayer.js';
 import useReaderProfileReview from './useReaderProfileReview.js';
 import { useContext } from 'react';
 import { readerCreateFailure } from './readerCreateFailure.js';
+import { curatorSaveOutcome } from './curatorSaveOutcome.js';
 import { createReaderWork } from './readerCreateRequest.js';
 import { AuthContext } from '../../../authContext.js';
 import { recoveryStore, recoveryOwner } from '../../../platform/browserRecovery.js';
@@ -1102,7 +1103,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   }, [curatorEditor?.stagedAvatarResourceId, discardReaderAvatar]);
 
   const saveCuratorProfile = useCallback(async () => {
-    if (!curatorEditor || curatorEditor.busy) return;
+    if (!curatorEditor || curatorEditor.busy || inFlight.current.has('curator')) return;
     const displayName = String(curatorEditor.displayName || "").trim();
     if (!displayName || displayName.length > READER_CURATOR_LIMITS.displayName) {
       setCuratorEditor((value) => ({ ...value, error: "A shorter display name is required." }));
@@ -1125,7 +1126,11 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       setCuratorEditor((value) => ({ ...value, error: `You can show up to ${READER_CURATOR_LIMITS.links} links.` }));
       return;
     }
-    setCuratorEditor((value) => ({ ...value, busy: true, error: "" }));
+    inFlight.current.add('curator');
+    const owned = recoveryOwner(accountId);
+    const startedGeneration = generationRef.current.value;
+    const current = () => mounted.current && owned() && generationRef.current.value === startedGeneration;
+    setCuratorEditor((value) => ({ ...value, busy: true, error: "", guidelinesPath: null }));
     try {
       const [response, favouritesResponse] = await Promise.allSettled([
         axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/curator/me`, {
@@ -1143,10 +1148,13 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
           workIds: (curatorEditor.favouriteWorkIds || []).slice(0, 3),
         }),
       ]);
-      const profileSaved = response.status === "fulfilled";
-      const favouritesSaved = favouritesResponse.status === "fulfilled";
-      const curator = profileSaved ? response.value.data?.curator : null;
-      const favouriteWorkIds = favouritesSaved ? favouritesResponse.value.data?.favouriteWorkIds || [] : null;
+      if (!current()) return;
+      const profileOutcome = curatorSaveOutcome(response, { kind: 'profile', subaccountId: runtime?.identity?.curator?.subaccountId });
+      const favouritesOutcome = curatorSaveOutcome(favouritesResponse, { kind: 'favourites' });
+      const profileSaved = profileOutcome.saved;
+      const favouritesSaved = favouritesOutcome.saved;
+      const curator = profileSaved ? profileOutcome.value : null;
+      const favouriteWorkIds = favouritesSaved ? favouritesOutcome.value : null;
       if (curator) {
 
         setRuntime((value) => {
@@ -1172,25 +1180,21 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         setCuratorEditor(null);
         raiseNotice("Curator profile saved.", "success");
       } else {
-        const describe = (result, label) => {
-          if (result.status === "fulfilled") return `${label} saved.`;
-          const status = Number(result.reason?.response?.status || 0);
-          if ([400, 401, 403, 404, 409, 413, 415, 422, 429].includes(status)) {
-            return `${label} not saved. ${errorMessage(result.reason, "This change was not accepted. Check the details and try again.")}`;
-          }
-          return `${label} couldn't be confirmed.`;
-        };
         setCuratorEditor(value => ({ ...value, busy: false,
           ...(profileSaved ? { avatarChanged: false, stagedAvatarResourceId: null } : {}),
-          error: `${describe(response, "Profile")} ${describe(favouritesResponse, "Favourite works")} Your edits are kept.`,
+          error: `${profileOutcome.message} ${favouritesOutcome.message} Your edits are kept.`,
+          guidelinesPath: profileOutcome.guidelinesPath || favouritesOutcome.guidelinesPath || null,
         }));
       }
     } catch (err) {
+      if (!current()) return;
       setCuratorEditor((value) => ({
         ...value, busy: false, error: errorMessage(err, "Could not update the curator profile."),
       }));
+    } finally {
+      inFlight.current.delete('curator');
     }
-  }, [curatorEditor, raiseNotice, verseId]);
+  }, [curatorEditor, raiseNotice, verseId, accountId, runtime?.identity?.curator?.subaccountId]);
 
   const loadSavedWorks = useCallback(async () => {
     try {
