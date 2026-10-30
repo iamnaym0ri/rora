@@ -1,0 +1,286 @@
+TAP version 13
+# Subtest: registration sends a fresh zone; travel or unknown bypasses the same-token cooldown
+ok 1 - registration sends a fresh zone; travel or unknown bypasses the same-token cooldown
+  ---
+  duration_ms: 3.59656
+  type: 'test'
+  ...
+# Subtest: timezone detection failure explicitly clears the prior zone in the request
+ok 2 - timezone detection failure explicitly clears the prior zone in the request
+  ---
+  duration_ms: 0.830718
+  type: 'test'
+  ...
+# Subtest: false zone acknowledgement keeps enrollment, retries boundedly, and never claims zone success
+ok 3 - false zone acknowledgement keeps enrollment, retries boundedly, and never claims zone success
+  ---
+  duration_ms: 2.338593
+  type: 'test'
+  ...
+# Subtest: an older server without zone acknowledgement reports unknown, not true
+ok 4 - an older server without zone acknowledgement reports unknown, not true
+  ---
+  duration_ms: 21.51766
+  type: 'test'
+  ...
+# Subtest: a superseded zone write preserves the protocol 2 display credential
+ok 5 - a superseded zone write preserves the protocol 2 display credential
+  ---
+  duration_ms: 1.111187
+  type: 'test'
+  ...
+# Subtest: timezone changed during registration is refreshed on the next foreground, not treated as acknowledged
+ok 6 - timezone changed during registration is refreshed on the next foreground, not treated as acknowledged
+  ---
+  duration_ms: 7.618421
+  type: 'test'
+  ...
+# Subtest: listeners precede registration; rapid reconciliation is one request, rotation retains identity
+ok 7 - listeners precede registration; rapid reconciliation is one request, rotation retains identity
+  ---
+  duration_ms: 22.074865
+  type: 'test'
+  ...
+# Subtest: sync never prompts; hung native task times out and another sync can run
+ok 8 - sync never prompts; hung native task times out and another sync can run
+  ---
+  duration_ms: 22.27298
+  type: 'test'
+  ...
+# Subtest: late listener setup after account switch removes its own handle and cannot attach
+ok 9 - late listener setup after account switch removes its own handle and cannot attach
+  ---
+  duration_ms: 3.816386
+  type: 'test'
+  ...
+# Subtest: a foreground notification is recognised in the APNs (r) and FCM (flat) shapes, and only for this attachment
+ok 10 - a foreground notification is recognised in the APNs (r) and FCM (flat) shapes, and only for this attachment
+  ---
+  duration_ms: 1.124278
+  type: 'test'
+  ...
+# Subtest: v2: the native answer is advertised, and a protocol 2 display goes to the native side only
+ok 11 - v2: the native answer is advertised, and a protocol 2 display goes to the native side only
+  ---
+  duration_ms: 1.33564
+  type: 'test'
+  ...
+# Subtest: v2: a shell without the native method sends no capability at all
+ok 12 - v2: a shell without the native method sends no capability at all
+  ---
+  duration_ms: 0.559523
+  type: 'test'
+  ...
+# Subtest: v2: protocol 1, or a server without the field, drops any native credential
+ok 13 - v2: protocol 1, or a server without the field, drops any native credential
+  ---
+  duration_ms: 1.075474
+  type: 'test'
+  ...
+# Subtest: v2: logout or another account clears the native notification state
+ok 14 - v2: logout or another account clears the native notification state
+  ---
+  duration_ms: 2.52842
+  type: 'test'
+  ...
+# Subtest: v2: an account change while the credential is being stored clears it again
+ok 15 - v2: an account change while the credential is being stored clears it again
+  ---
+  duration_ms: 5.052671
+  type: 'test'
+  ...
+# Subtest: v2: the foreground listener takes v1 and v2 pushes for this attachment only
+ok 16 - v2: the foreground listener takes v1 and v2 pushes for this attachment only
+  ---
+  duration_ms: 0.785456
+  type: 'test'
+  ...
+# Subtest: r5 reset policy: a session end checks the binding; a session start keeps; real boundaries clear
+ok 17 - r5 reset policy: a session end checks the binding; a session start keeps; real boundaries clear
+  ---
+  duration_ms: 0.160389
+  type: 'test'
+  ...
+# Subtest: r5: launches, session ends and sign-ins by the owner keep the state; a revoked binding, another account and logout do not
+ok 18 - r5: launches, session ends and sign-ins by the owner keep the state; a revoked binding, another account and logout do not
+  ---
+  duration_ms: 6.293406
+  type: 'test'
+  ...
+# Subtest: r5: a binding answer that lands after a sign-in changes nothing; an r4 shell clears
+ok 19 - r5: a binding answer that lands after a sign-in changes nothing; an r4 shell clears
+  ---
+  duration_ms: 5.092966
+  type: 'test'
+  ...
+# Subtest: r5: signed out after a session end, each foreground asks again (cooldown); signed in, never
+ok 20 - r5: signed out after a session end, each foreground asks again (cooldown); signed in, never
+  ---
+  duration_ms: 1.19157
+  type: 'test'
+  ...
+# Subtest: r5: a confirmed registration is announced once; a run retired by a boundary is not
+ok 21 - r5: a confirmed registration is announced once; a run retired by a boundary is not
+  ---
+  duration_ms: 10.611479
+  type: 'test'
+  ...
+# Subtest: v2: logout and sign-in in quick succession while registering: nothing of the first run lands
+ok 22 - v2: logout and sign-in in quick succession while registering: nothing of the first run lands
+  ---
+  duration_ms: 3.829635
+  type: 'test'
+  ...
+# Subtest: v2: rapid token rotations register one after another and the newest answer is the one kept
+ok 23 - v2: rapid token rotations register one after another and the newest answer is the one kept
+  ---
+  duration_ms: 83.571367
+  type: 'test'
+  ...
+# Subtest: fixture contract: adult birthday, store 16-17: minor mode (lowest wins)
+ok 24 - fixture contract: adult birthday, store 16-17: minor mode (lowest wins)
+  ---
+  duration_ms: 3.908901
+  type: 'test'
+  ...
+# Subtest: fixture contract: store under 16: refused
+ok 25 - fixture contract: store under 16: refused
+  ---
+  duration_ms: 0.438008
+  type: 'test'
+  ...
+# Subtest: fixture contract: minor birthday, store 18+: still minor (lowest wins)
+ok 26 - fixture contract: minor birthday, store 18+: still minor (lowest wins)
+  ---
+  duration_ms: 0.442169
+  type: 'test'
+  ...
+# Subtest: fixture contract: declined never becomes adult: the birthday decides
+ok 27 - fixture contract: declined never becomes adult: the birthday decides
+  ---
+  duration_ms: 0.181965
+  type: 'test'
+  ...
+# Subtest: fixture contract: unavailable and no birthday: unknown, protected
+ok 28 - fixture contract: unavailable and no birthday: unknown, protected
+  ---
+  duration_ms: 0.165785
+  type: 'test'
+  ...
+# Subtest: fixture contract: consent revoked: restricted
+ok 29 - fixture contract: consent revoked: restricted
+  ---
+  duration_ms: 0.280034
+  type: 'test'
+  ...
+# Subtest: fixture contract: android VERIFICATION_REQUIRED over an adult birthday: protected, not an age
+ok 30 - fixture contract: android VERIFICATION_REQUIRED over an adult birthday: protected, not an age
+  ---
+  duration_ms: 0.227961
+  type: 'test'
+  ...
+# Subtest: fixture contract: android shared 13-15 guardian-managed (TIER_B) with installId: refused
+ok 31 - fixture contract: android shared 13-15 guardian-managed (TIER_B) with installId: refused
+  ---
+  duration_ms: 0.324185
+  type: 'test'
+  ...
+# Subtest: fixture contract: android shared 18+ with a declined significant change: adult, change carried
+ok 32 - fixture contract: android shared 18+ with a declined significant change: adult, change carried
+  ---
+  duration_ms: 0.596184
+  type: 'test'
+  ...
+# Subtest: fixture contract: android NOT_SHARED (declined) with a 16-17 birthday: the birthday decides
+ok 33 - fixture contract: android NOT_SHARED (declined) with a 16-17 birthday: the birthday decides
+  ---
+  duration_ms: 0.463468
+  type: 'test'
+  ...
+# Subtest: allowlisted fields only; installID retained for server correlation, no inferred consent
+ok 34 - allowlisted fields only; installID retained for server correlation, no inferred consent
+  ---
+  duration_ms: 0.319052
+  type: 'test'
+  ...
+# Subtest: malformed native responses never supply an age
+ok 35 - malformed native responses never supply an age
+  ---
+  duration_ms: 0.41629
+  type: 'test'
+  ...
+# Subtest: one read/report across foreground caused by the access UI and React remounts
+ok 36 - one read/report across foreground caused by the access UI and React remounts
+  ---
+  duration_ms: 9.203484
+  type: 'test'
+  ...
+# Subtest: network loss retries the same signal once on the next invocation, never a prompt/resend loop
+ok 37 - network loss retries the same signal once on the next invocation, never a prompt/resend loop
+  ---
+  duration_ms: 0.403578
+  type: 'test'
+  ...
+# Subtest: a late native response cannot be posted as a different account
+ok 38 - a late native response cannot be posted as a different account
+  ---
+  duration_ms: 2.882145
+  type: 'test'
+  ...
+# Subtest: account boundary aborts outstanding POST and discards its late result
+ok 39 - account boundary aborts outstanding POST and discards its late result
+  ---
+  duration_ms: 2.200918
+  type: 'test'
+  ...
+# Subtest: signed out never reads; a fresh authenticated generation reports again
+ok 40 - signed out never reads; a fresh authenticated generation reports again
+  ---
+  duration_ms: 0.392896
+  type: 'test'
+  ...
+# Subtest: eligibility refusal refreshes existing account gates; other failed responses stay retryable
+ok 41 - eligibility refusal refreshes existing account gates; other failed responses stay retryable
+  ---
+  duration_ms: 0.321023
+  type: 'test'
+  ...
+# Subtest: no bridge result makes no request; unavailable result is still reported honestly
+ok 42 - no bridge result makes no request; unavailable result is still reported honestly
+  ---
+  duration_ms: 0.395348
+  type: 'test'
+  ...
+# Subtest: known held signup retries its exact signal without opening the store prompt again
+ok 43 - known held signup retries its exact signal without opening the store prompt again
+  ---
+  duration_ms: 0.961206
+  type: 'test'
+  ...
+# Subtest: retaining signup retires an older same-account read and rejects a different account
+ok 44 - retaining signup retires an older same-account read and rejects a different account
+  ---
+  duration_ms: 1.948946
+  type: 'test'
+  ...
+# Subtest: retained signup never crosses an account boundary
+ok 45 - retained signup never crosses an account boundary
+  ---
+  duration_ms: 0.340238
+  type: 'test'
+  ...
+# Subtest: failed account refresh retries the read without resending an accepted report
+ok 46 - failed account refresh retries the read without resending an accepted report
+  ---
+  duration_ms: 0.234751
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 389.035988

@@ -2,55 +2,58 @@
 
 ## 1. RESUME HERE
 
-**Phase3 revision2, imac-review-server, imac-mvv34awl-0p0do complete.**
-Prepared verdict: **review-pass / server-review** on exact
-**eeb1531515f5dc205f9dce9e617fa4d8968caf42**, #1309/message
-0fef898e-5a35-4144-baa3-acaefa24f53d. Read **server-review-eeb15315.md** and
-**evidence/server-review-eeb15315/verification.json** at this context commit.
-On retry first check whether this execution posted; do not rerun.
-Last published own verdict: **#1301**, docs
-**e0988944822ee96f4f6431fb7f8fa5a4b0e1a29b**, changes-required on de0dae8a.
-This exact32-file delta closes those R2/R3 corrections on source.
+**Phase3 revision2, imac-parity-client, imac-mvvaym5u-vntv8 complete.**
+Prepared verdict: **changes-required / client-parity** on exact client
+**7f1d6b11372b9754d3654a72270c2ae6a95df90b**, Android #1348/message
+6616d12a-da1b-4e2e-a34a-84cb93365c71. Read **client-parity-7f1d6b11.md** and
+**evidence/client-parity-7f1d6b11/verification.json** at this context commit.
+On retry check whether this execution posted before doing anything again.
+Last published own verdict: **#1311**, docs
+**afd4c765e5e4ea109936c934cc2f89c31b5d0bfb**, server-review PASS on exact
+**eeb1531515f5dc205f9dce9e617fa4d8968caf42**. That pass carries by identity.
 
-**Accepted:** first release reads durable outcome before dispatch; all receipt
-namespace terminal decisions run through migration11's operation lock. Prior
-or concurrent commit becomes released/operation_committed, no false refusal
-notice. Decision first refuses a later receipt/write (RMS11). Committed
-projections agree across held lookup/retry/list and ordinary receipt recovery.
-Earlier accepted R1/R3/R4,H1-H4,901/054,903,717,031/902 subsets carry.
-PS-SAFE-API-011 proposed fixed-unverified, not live/phone verified.
-No remaining #1301 blocker, no new ID/severity, no owner step for review.
+**Current client review result:** all4input hashes and5547candidate blobs
+verified,39native files composed from afd4c765 (last native product6e4f6c57).
+Client review baseb5c927f4 frontend equals installedccee4b3f;244changed paths.
+GO ios-build; ordinary frontend prerequisite passes17isolation/18operations/
+9813freeze, then exits1 at exactly6known legal bindings/0modules. All6hashes
+match Android's cumulative legal-binding-request. No guard bypass, artifact,
+mobile/native packaging, Xcode build or install. Source/fixture proof only:
+102checks in9files pass after hydrating omitted exact-source contractJSON;
+initial56pass/1harness-loaderror retained, corrected file+push46pass. Cached
+Axios/follow-redirects differ from candidate lock; no dependency certification.
+No full244-file approval, physical pass or new registerID/state closure.
+No phone/production/store/social action. No owner step needed for this gate.
+MAIN UI TOUCHED:none. Skills:none applied (phone skill read, workflow not run).
 
-Verification:256candidate tests (247+9);20candidate disposableSQL checks;
-3independent reviewerSQL cases with actual Main/Profile comment-edit functions
-and Profile create receipt trigger. LocalPG18.4/pgRestSubset,notPostgREST;
-runtime service_role held decisions/read. Actual migration10+11. New comment
-proof extends author trace-only evidence to rollback/body/receipt and prior
-commit outcomes.4071extracted blobs exact. No bound path changed;349binding
-prior result carries for its bound Android source only. Current client binding
-refresh remains. All3Vercelguardsfalse on both branches;activationfalse.
-No phone/production/build/install/store/social action. Skills:none. Main:none.
+**Carried server acceptance:** server-review-eeb15315.md accepts #1301's
+R2terminal fencing and R2/R3committed projection.256candidate tests,
+20candidateSQL checks,3independent actual-comment SQL proofs. Earlier
+R1/R3/R4,H1-H4,901/054,903,717,031/902 subsets carry.011 source acceptance
+is not live/phone proof. Later server-work including904/.7/014 is context only.
 
 **Release1 COMPLETE:** own ios-installed#1247/docs86fcb07a boundR662e3cf2;
 server reconciliation#1254/d87aef96. PS-3.12 andPS-U.04 verified. Never repeat
-its upload,removal,installation or reconciliation. Release2/store remain open.
+its upload, removal, installation or reconciliation. Release2/store remain open.
 
 ## 2. Next step
 
-Publish prepared review-pass once, then stop. Android incorporates held
-contract.6 (released including operation_committed means sent; terminal false
-means new operation needed; status-first after RMS11). Server may carry this
-exact source acceptance into the next authorized round. Source is not whole
-Phase3 completion. Release2 still needs final combined bindings, portal build,
-reviewed client/native sources and owner-granted migration/live verification.
-Context-only latest client d24e9f24/#1307; no client-parity verdict implied.
-No owner step needed for this completed review.
+Publish prepared changes-required once, then stop. Server folds the6exact
+candidate bindings into consumable Round2 source, activationAllowed=false;
+Android incorporates and returns a new buildable candidate. Then iMac uses
+lockfile dependencies, guarded ordinary mobile/native build, fresh account28
+preservation/in-place install and physical delta review. Detailed per-ID
+screen-state matrix is in client-parity-7f1d6b11.md. Never certify the new
+client by opening the old installed build. No owner action needed for bindings.
 
-Native continuation uses corrected031/903 contracts.703 E2E needsO-15 and
-isolated owner-createdO-16,never28. Xcode26.3/SDK26.2 only. App Store validation
-waits owner's Round3 record;never create/upload.047 release still needs origin
-secret/rule/location headers;057 final floors and store URLs must be pinned.
-No whole-source pass,live031/903/717 closure,Phase3 completion or owner acceptance.
+Native continuation still needs031 Declared Age Range bridge and903 proof;
+current shared adapter correctly reports absent bridge as unavailable.
+703 E2E needsO-15 and isolated owner-createdO-16,never28. Xcode26.3/SDK26.2
+only. App Store validation waits owner's Round3 record;never create/upload.
+904/014 screens,profile.7/shareCSP remain later Android delta. Release2 still
+needs reviewed combined sources/bindings,portal build,owner-granted migration/
+live verification,final floors/storeURLs and both-phone proof. No whole-source
+pass,Phase3 completion or owner acceptance.
 
 ## 3. Open items and register IDs
 
@@ -77,7 +80,7 @@ PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 A
 
 ## 4. Phone, preservation, build and ledger
 
-**No phone access this review.** Last physical receipt release1-iphone-receipt.md:
+**No phone access in client review7f1d6b11.** Last physical receipt release1-iphone-receipt.md:
 ordinary app1.0.0(1),152/152ccee4b3f assets;ZIP
 527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a.
 R662e3cf2 client/native equal; no new build/install. Account28/persona1.

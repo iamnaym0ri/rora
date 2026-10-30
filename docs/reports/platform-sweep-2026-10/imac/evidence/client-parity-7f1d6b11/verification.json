@@ -1,0 +1,91 @@
+{
+  "clientCommit": "7f1d6b11372b9754d3654a72270c2ae6a95df90b",
+  "verdict": "changes-required",
+  "satisfies": "client-parity",
+  "execution": "imac-mvvaym5u-vntv8",
+  "buildGate": {
+    "action": "ios-build",
+    "go": true,
+    "reason": "not paused, batch active, action allowed for this task"
+  },
+  "ordinaryBuild": {
+    "command": "npm run build -- --outDir ../ordinary-web-build",
+    "exitCode": 1,
+    "isolationFiles": 17,
+    "operationsPassed": 18,
+    "freezePassed": 9813,
+    "modulesTransformed": 0,
+    "legalBindingMismatches": 6,
+    "artifactProduced": false,
+    "nativePackagingAttempted": false
+  },
+  "focusedTests": {
+    "files": 9,
+    "passed": 102,
+    "failedAfterHarnessCorrection": 0,
+    "skipped": 0,
+    "initialHarnessError": "storeAgeSignalClient.test.mjs could not find exact-source docs/.../server/contracts/age-signal-contract.json; hydrated all 8 exact candidate contracts and reran only that file plus pushReconciler.test.mjs",
+    "firstRun": {
+      "passed": 56,
+      "failedModules": 1
+    },
+    "secondRun": {
+      "passed": 46,
+      "failed": 0
+    }
+  },
+  "dependencies": {
+    "vite": {
+      "cache": "6.4.3",
+      "lock": "6.4.3"
+    },
+    "esbuild": {
+      "cache": "0.25.4",
+      "lock": "0.25.4"
+    },
+    "axios": {
+      "cache": "1.18.0",
+      "lock": "1.21.0"
+    },
+    "follow-redirects": {
+      "cache": "1.16.0",
+      "lock": "1.16.2"
+    },
+    "react": {
+      "cache": "19.2.7",
+      "lock": "19.2.7"
+    },
+    "react-dom": {
+      "cache": "19.2.7",
+      "lock": "19.2.7"
+    },
+    "@capacitor/core": {
+      "cache": "8.5.2",
+      "lock": "8.5.2"
+    }
+  },
+  "dependencyLimitation": "Cached dependencies reused only for gate reproduction and isolated tests; Axios/follow-redirects are older than candidate lockfile. Vite/esbuild/React/Capacitor versions match. No package install and no final bundle/dependency proof. Lockfile-backed dependencies are required on the next guarded build.",
+  "proof": {
+    "P2": "none; no phone accessed, no install or fresh preservation claimed",
+    "I": "102 focused fixture checks after local snapshot hydration",
+    "C": "exact-source/artifact hashes, six ordinary build integrity mismatches, current-native composition, limited touched-source review",
+    "D": "none",
+    "O": "none"
+  },
+  "productsChanged": [],
+  "socialActions": 0,
+  "reviewPrerequisites": [
+    "Server folds six exact binding hashes in its consumable source, activationAllowed=false",
+    "Android incorporates bindings and publishes buildable exact delta candidate",
+    "Guarded ordinary mobile build with lockfile dependencies, native packaging and fresh account28 preservation/install",
+    "Physical touched-screen tests: keyboard/outer scroll, safe areas, Back/return, VoiceOver and largest standard text"
+  ],
+  "artifacts": {
+    "ordinary-build.txt": "e85f472318d7327b76eec58e709175277afaad805d18fe02c70e41b8f8dfbc5a",
+    "focused-tests.txt": "7fc86a7f14ae2e13e467df42f0b83cc4df6f19c5035f7de3aed4916696fbb87d",
+    "age-and-push-tests.txt": "d05b6e055f30182f02e8fa7eecbd03d4511751f70ed896836ababb1429cd5d28",
+    "inputs.json": "cb8353ee05c5859d296678c20b937f7438dcec354fb948b0fd01f91db648c08f",
+    "contract-inputs.json": "eab46cceb25289a139d16173daac42ce592bba0fddedd5b7db95202c61c84343",
+    "client-delta.txt": "b6e900c4207f6b5e5a5b5d91e54e62f4ad7b75448936fd0d48a5dce6af234a03"
+  }
+}

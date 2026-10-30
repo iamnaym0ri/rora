@@ -1,0 +1,85 @@
+{
+  "clientCommit": "7f1d6b11372b9754d3654a72270c2ae6a95df90b",
+  "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
+  "nativeCommit": "afd4c765e5e4ea109936c934cc2f89c31b5d0bfb",
+  "nativeProductCommit": "6e4f6c5708ca08b6eea7a35ef070f8fe662fcaf2",
+  "snapshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-7f1d6b11/source",
+  "verifiedCandidateBlobs": 5547,
+  "verifiedNativeFiles": 39,
+  "archivePreparation": [
+    "gradlew.bat archive CRLF normalized to exact git blob before verification",
+    "Missing embed-worker legal-bound files hydrated from exact blobs before verification"
+  ],
+  "inputArtifacts": {
+    "round2-client-candidate.md": "8402a51b225a73772d640b00c42fe8291ab7e99b25402346c0c2f51bfa13a576",
+    "evidence/round2-client-candidate/verification.json": "25686597c5eab110510ebd978a1f00dc3a8556f38524234b63d2f8bf2c316cd7",
+    "legal-binding-request.json": "8e2d900adccc179976dc804f22ff565a5d0346182384ddabfe154e2fa28e1158",
+    "context.md": "3753c7e8f67c44b35961eb575ff7899ae4b59e311665d1122a2c1184bbb692c5"
+  },
+  "sourceBindings": 349,
+  "bindingMismatches": [
+    {
+      "file": "rora-frontend/src/Auth.jsx",
+      "bound": "3b1e24e2ef8ac01e236bc6683b2061cdbe0291869772b40ca277c7cfe62589c6",
+      "actual": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617"
+    },
+    {
+      "file": "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "bound": "5a805543bd92e74a765d1657b7c3d9eab2d146b545f1239189e5f92aa6f212f1",
+      "actual": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca"
+    },
+    {
+      "file": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "bound": "9fa03bd0f6075655db1a30ea1695f1fcf44412833d6ac46a5511fa09e2021645",
+      "actual": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f"
+    },
+    {
+      "file": "rora-frontend/src/pages/Login.jsx",
+      "bound": "c0374ede60c93ca44ea88885b4b8bd37263db01ad6d2a1aa06388b279845a1e9",
+      "actual": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d"
+    },
+    {
+      "file": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "bound": "b3ae07ee90f157b25b0119b5b9b44844ecdddb78eb5ab684139e76658c19d8d3",
+      "actual": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1"
+    },
+    {
+      "file": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+      "bound": "c3b90f9d3b4b41704e2c0db1e7d1215467aa994c7167ad7b1f54831b69a89ea8",
+      "actual": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2"
+    }
+  ],
+  "activationAllowed": false,
+  "guards": {
+    "rora-frontend/vercel.json": {
+      "candidate": {
+        "deploymentEnabled": false
+      },
+      "imac": {
+        "deploymentEnabled": false
+      }
+    },
+    "rora-landing/vercel.json": {
+      "candidate": {
+        "deploymentEnabled": false
+      },
+      "imac": {
+        "deploymentEnabled": false
+      }
+    },
+    "rora-waitlist/vercel.json": {
+      "candidate": {
+        "deploymentEnabled": false
+      },
+      "imac": {
+        "deploymentEnabled": false
+      }
+    }
+  },
+  "frontendBaseEqualsInstalled": true,
+  "candidateIOSUnchanged": true,
+  "dependencyCache": {
+    "rora-frontend/node_modules": "/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/rora-frontend/node_modules",
+    "backend-logic/node_modules": "/Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules"
+  }
+}

@@ -1,6 +1,14 @@
 # PLATFORM-SWEEP — iMac report
 
-**Current: Round 2 server delta review PASS on eeb15315 (#1309).**
+**Current: client-parity changes-required on 7f1d6b11 (#1348).**
+[client-parity-7f1d6b11.md](client-parity-7f1d6b11.md) records the independent
+ordinary-build refusal at the six known source bindings. All requested hashes
+match. 102 focused source/fixture checks pass after local snapshot hydration;
+no current artifact, install or physical parity pass. Server must return the
+binding refresh for Android incorporation before iPhone testing. No new owner
+action, product change or register-status closure; prior accepted evidence carries.
+
+**Previous accepted server delta: PASS on eeb15315 (#1309, verdict #1311).**
 [server-review-eeb15315.md](server-review-eeb15315.md) accepts #1301 R2 terminal
 outcome fencing and R2/R3 committed projections.256candidate tests,20candidate
 SQL checks and3independent actual-comment-function SQL proofs pass. Source
