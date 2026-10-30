@@ -12,6 +12,7 @@ import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAud
 import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import { COUNTRY_NOT_AVAILABLE, countryGateDecision } from "./contracts/signupRegions.js";
+import { versionPolicyProbe } from "./contracts/appVersion.js";
 import express from "express";
 import { upload, uploadProfileImages, uploadGroupAvatar } from "../middlewares/multer.js";
 import { messageUploadTransport } from "../middlewares/messageUploadTransport.js";
@@ -1057,6 +1058,10 @@ router.get("/auth/signup/mode", async (req, res) => {
   const available = countryGateDecision(req).allowed;
   return res.status(200).json({ mode, waitlistUrl, available, ...(available ? {} : { code: COUNTRY_NOT_AVAILABLE }) });
 });
+
+// PS-OPS-API-057: the minimum app version per platform (public; contract
+// app-version-contract.json). The 426 on any request is the authoritative signal.
+router.get("/app/version-policy", (req, res) => versionPolicyProbe(req, res));
 
 /**
  * GET /auth/providers — which sign-in providers the SIGNED-OUT screens may

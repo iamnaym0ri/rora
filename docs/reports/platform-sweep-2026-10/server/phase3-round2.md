@@ -1076,3 +1076,39 @@ Published as **server-work** (task `server-fix-continue`, exec `server-mvu7pmu6-
 - 904 (Texas SCOPE verified-parent tools; the coordinator treats them as in force);
 - then the KEEP MOVING order: 057 implementation, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 and 036;
 - the 011 lists and hold path.
+
+## 21. Round 2: PS-OPS-API-057 minimum app version (owner C4)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu7x1qu-co3cd`). Base `1b9ad148` (§20). Contract: `contracts/app-version-contract.json`, now version `.2`. android's `PS-STORE-ANDROID-409` update screen builds on it.
+
+| Part | What |
+|---|---|
+| Policy | `backend-logic/roraArch/contracts/appVersionPolicy.json` (reviewed source, no environment variable): `{ios, android}: {minimumVersion, storeUrl}`. **Shipped with no floor (both null).** The final release sets both to its own store version (owner C4); `storeUrl` follows the store records (Round 3). |
+| Rule | `roraArch/contracts/appVersion.js`:<br>- Compares major, minor and patch from the EXISTING `X-Rora-Client` (`installedClient.js`). The build is compared only when the minimum names one (`1.2.0+40`), and then a non-numeric client build counts as below.<br>- Only a declared `ios` or `android` client is gated. The web app (no header) and an unknown platform never are.<br>- A declared mobile client with a missing or unreadable `app=` counts as below once a floor exists (fail closed).<br>- A malformed minimum means no floor. |
+| Gate | `createAppVersionGate()`, mounted in `server.js` right after `installedClientMiddleware`, before cookies, sessions, CSRF and every route. On `/rora/main/*` and `/verses/*` a below-minimum client gets `426 {ok:false, code:"update_required", platform, minimumVersion, storeUrl, message:"Update Rora to keep using it."}` with `Cache-Control: no-store`, and nothing is processed.<br>Exempt: `GET /rora/main/app/version-policy`, `GET /rora/main/legal/catalog`, `POST /rora/main/logout` (HEAD counts as GET). `/health` and media are outside the gate. |
+| Probe | `GET /rora/main/app/version-policy?platform=ios\|android` → `{ok, platform, minimumVersion, storeUrl, updateRequired}`. `updateRequired` is computed from the request's own header, so the response is `Cache-Control: private, max-age=300` with `Vary: X-Rora-Client`. Without `?platform` the declared platform is used; with neither, `400 invalid_platform`. |
+| Release note | Both apps' release builds must send their store version in `VITE_MOBILE_APP_VERSION` and `VITE_MOBILE_APP_BUILD` (android and the iMac). The final release proposal sets `minimumVersion` to that same version in reviewed source. |
+
+**Proof:**
+- `tests/appVersionGate.test.mjs` **8/8**, with the REAL header parser, the REAL gate and probe in Express, and an injected policy:
+  - the shipped policy has no floor;
+  - version and build comparison, including a malformed minimum;
+  - only declared iOS/Android clients are gated, and a missing app= fails closed;
+  - 426 on `/rora/main` and `/verses`, uncached;
+  - the exemptions, `/health` and media;
+  - current builds, the web app and no-floor all pass;
+  - the probe, including its cache headers and the 400;
+  - the `server.js` mount order (before cookies, passport, CSRF and `attachRoutes`) and the controller route.
+- **Negative control:** on `1b9ad148` the test file fails at import (`appVersion.js` is new).
+- **Whole vitest suite:** 3229 pass, the same 7 inherited failures.
+- **node:test:** `installedClient`, `sessionlessRoutes`, `privPortalMount`, `privPortalProductionBoundary` and mobileArch `transport`: 41 pass, 0 fail.
+
+**Bindings:**
+- Refreshed `server.js` and `mainController.js`.
+- **Applied android's request at `d43b904f`** (`round2-signup-gates/legal-binding-request.json`): `oauthErrorCopy.js`, `Login.jsx`, `Register.jsx`, `RegisterComplete.jsx`, `BirthdayCompletion.jsx` and `signup-layout.css`. Each now equals android's bytes; `SettingsPage.jsx`, `Contact.jsx` and `BirthdayFields.jsx` already did.
+- Combined view (this backend + android `d43b904f`): **349/349**. `activationAllowed=false`.
+
+**Next:**
+- 904 (Texas SCOPE verified-parent tools). It needs a parent-verification method (an owner decision) and new tables (a migration); its contract shape is published first.
+- Grants 004/016/017; 015, 025, 032, 045, 054, 022 and 023; 034; 048; 055/021; 036.
+- The 011 lists and hold path.

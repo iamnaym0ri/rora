@@ -5,16 +5,18 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvu7pmu6-aeiqb`). Published **server-work** (this commit; `phase3-round2.md` §20): 901 US state gates.
-  - Sign-up: 403, or 428 to ask the state.
-  - Sign-in: password, second factor and OAuth refused for 16-17 accounts in MS/TN.
-  - Code: `regionGateService.js`; rules in `signupRegions.js`.
+- **Current task:** `server-fix-continue` (exec `server-mvu7x1qu-co3cd`). Published **server-work** (this commit; `phase3-round2.md` §21):
+  - 057, the minimum app version: gate plus probe, policy file with no floor;
+  - android's `d43b904f` binding request applied.
   - **Pending:**
     - the iMac's delta review of server-source `35a36bb9` (#1240);
-    - server-work `c68a7c29` (#1242, §19) and this one join the next server-source.
-  - Release 1: android installed and verified the benign upload (#1243, `e1c5351a`); iOS release status per the board.
-  - **Next:** 904 (Texas SCOPE verified-parent tools), then the KEEP MOVING order (057 implementation, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021, 036) and the 011 lists/hold path.
-  - **Earlier:** #1242 `c68a7c29` (§19), #1240 `35a36bb9` (§18), #1224 `8948152e` (§17). Release 1 R `662e3cf2` deploy-verified (`4b36f01d`).
+    - server-work #1242, #1246 and this one join the next server-source;
+    - release 1: both phones installed and verified (android #1243, iOS #1247), so `server-verify-release` is owed when the relay dispatches it.
+  - **Next:**
+    - 904: contract shape first; needs an owner decision on parent verification, plus a migration;
+    - then grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 and 036;
+    - the 011 lists/hold path.
+  - **Earlier:** #1246 `1b9ad148` (§20), #1242 `c68a7c29` (§19), #1240 `35a36bb9` (§18). Release 1 R `662e3cf2` deploy-verified (`4b36f01d`).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -131,6 +133,10 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§21 (29 Oct):** done.
+  - Tests: `appVersionGate` 8/8. Whole suite 3229, the same 7 inherited failures.
+  - Android binding requests now say "latest hashes replace prior requests". Apply `required` whenever android's blob equals it, even when `previous` is a stale baseline.
 
 - **§20 (29 Oct):** done.
   - `signupStateGate` 13/13 (REAL login and OAuth callback through the sign-up harness: permissive db chain, bcrypt `compare`, accountLifecycleService and `readEffectiveAgeStatus` mocked).

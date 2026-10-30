@@ -61,6 +61,7 @@ import { drainAll as drainRealtime } from "./realtimeArch/realtimeHub.js";
 import { webViewAllowedOrigins } from "./mobileArch/webViewOrigins.js";
 import { installedClientMiddleware } from "./roraArch/contracts/installedClient.js";
 import { createOriginLock } from "./shared/originLock.js";
+import { createAppVersionGate } from "./roraArch/contracts/appVersion.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -218,6 +219,9 @@ app.use("/internal/audience", audienceRouter);
 // for this to describe there. Both sit before `cookieParser()`, which is what
 // each of them needs.
 app.use(installedClientMiddleware);
+// PS-OPS-API-057: a declared iOS/Android build below the minimum gets 426
+// update_required on /rora/main and /verses, before any session work.
+app.use(createAppVersionGate());
 
 app.use(cookieParser());
 // Historical local message attachments are not public static assets. They
