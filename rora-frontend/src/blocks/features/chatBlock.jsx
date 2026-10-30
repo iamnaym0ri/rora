@@ -5,6 +5,12 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, EllipsisVertical, LogOut, Trash2, UserMinus, UserPlus } from "lucide-react";
 import MessageRow from "../../components/threadActions/MessageRow.jsx";
 import axios from "../../axios.jsx";
+import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
+import { verseHeldScope, verseHeldReceipt, verseHeldItems } from "../../platform/verseHeldMessages.js";
+import useHeldText from "../../platform/useHeldText.js";
+import HeldMessages from "../../main/messages/components/HeldMessages.jsx";
+import { textScreeningOutcome } from "../../platform/textScreeningOutcome.js";
+import InfoLink from "../../pages/legal/InfoLink.jsx";
 import { useVerse, useVerseBehavior, useVerseRuntime } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
@@ -249,6 +255,11 @@ export default function ChatBlock({
     : kind === "dm" && threadId
       ? `${verseId}:dm:${threadId}`
       : null;
+  const heldScope = useMemo(() => verseHeldScope({ kind, verseId, verseType, threadId, channelKey, roomId, channelId }),
+    [kind, verseId, verseType, threadId, channelKey, roomId, channelId]);
+  const submissionKey = JSON.stringify([runtime.userId, heldScope, headless]);
+  const submissionRef = useRef(submissionKey); submissionRef.current = submissionKey;
+  const latestDraft = useRef(null); latestDraft.current = { text, replyTo, editingMessageId, editDraft };
 
   useEffect(() => {
     fileDraftsRef.current = files;
@@ -493,6 +504,7 @@ export default function ChatBlock({
 
   const loadMessages = useCallback(async ({ earlier = false, latest = false } = {}) => {
     if (!autoFetch) return;
+    if (String(nativeSessionBoundary.account()) !== String(runtime.userId)) return;
     if (kind === "dm" && (!threadId || !verseType)) return;
     if (kind === "room" && ((!channelKey && !Number.isFinite(roomId)) || !verseType)) return;
     const paged = verseManifest?.recipe?.key === 'channel_hub' && kind === 'room' && Boolean(channelId);
@@ -569,7 +581,20 @@ export default function ChatBlock({
     } finally {
       if (activeLoadAbortRef.current === abortController) activeLoadAbortRef.current = null;
     }
-  }, [autoFetch, channelKey, channelId, currentMessageSourceKey, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType, verseManifest?.recipe?.key]);
+  }, [autoFetch, channelKey, channelId, currentMessageSourceKey, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType, verseManifest?.recipe?.key, runtime.userId]);
+
+  const heldMessages = useHeldText(runtime.userId, heldScope, !headless && messageStatus === "ready",
+    loadMessages, 'messages', { query: { surface: heldScope?.surface }, read: verseHeldItems });
+  const heldMessagesRef = useRef(heldMessages); heldMessagesRef.current = heldMessages;
+
+  useEffect(() => nativeSessionBoundary.onReset(() => {
+    loadGenerationRef.current++;
+    activeLoadAbortRef.current?.abort();
+    setMessages([]); setText(""); setReplyTo(null);
+    setFiles(previous => { previous.forEach(revokeDraftPreview); return []; });
+    setEditingMessageId(null); setEditDraft(""); setMessageMutationId(null);
+    setMessageMutationError(""); setSending(false); setSendError("");
+  }), []);
 
   useEffect(() => {
     loadGenerationRef.current += 1;
@@ -586,6 +611,8 @@ export default function ChatBlock({
     setReplyTo(null);
     setJustSentId(null);
     setText("");
+    setSending(false);
+    setSendError("");
     setHeaderMenuOpen(false);
     setEditingMessageId(null);
     setEditDraft("");
@@ -600,7 +627,7 @@ export default function ChatBlock({
     messageSourceKeyRef.current = null;
     setMessageSourceKey(null);
     setMessageStatus(autoFetch ? "loading" : "ready");
-  }, [autoFetch, channelKey, channelId, data?.thread, kind, roomId, threadId, verseType, verseId]);
+  }, [autoFetch, channelKey, channelId, data?.thread, kind, roomId, threadId, verseType, verseId, runtime.userId]);
 
   useEffect(() => {
     void loadMessages();
@@ -776,7 +803,7 @@ export default function ChatBlock({
   };
 
   const send = async () => {
-    if (sending) return;
+    if (sending || !heldScope || String(nativeSessionBoundary.account()) !== String(runtime.userId)) return;
     const content = text.trim();
     if (!content && files.length === 0) return;
     if (kind === "dm" && (!threadId || !verseType)) {
@@ -788,6 +815,9 @@ export default function ChatBlock({
     const selfHandle = runtime.subaccount?.profiledata?.username || "me";
     const outgoingFiles = files;
     const outgoingReply = replyTo;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && submissionRef.current === submissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime.userId) && nativeSessionBoundary.current(generation);
     setSending(true);
     setSendError("");
 
@@ -808,9 +838,6 @@ export default function ChatBlock({
     });
 
     setMessages((current) => [...current, optimistic]);
-    setText("");
-    setFiles([]);
-    setReplyTo(null);
     setJustSentId(tempId);
 
     handleIntent("SEND_CHAT_MESSAGE", {
@@ -825,6 +852,7 @@ export default function ChatBlock({
     });
 
     try {
+      let response;
       if (kind === "dm") {
         if (outgoingFiles.length > 0) {
           const form = new FormData();
@@ -834,9 +862,9 @@ export default function ChatBlock({
           if (content) form.append("content", content);
           if (optimistic.replyToId) form.append("replyToMessageId", String(optimistic.replyToId));
           outgoingFiles.forEach((file) => form.append("attachments", file.file, file.name));
-          await axios.post("/verses/dm/message", form);
+          response = await axios.post("/verses/dm/message", form);
         } else {
-          await axios.post("/verses/dm/message", {
+          response = await axios.post("/verses/dm/message", {
             verseType,
             verseId,
             threadId,
@@ -855,9 +883,9 @@ export default function ChatBlock({
           if (content) form.append("content", content);
           if (optimistic.replyToId) form.append("replyToId", String(optimistic.replyToId));
           outgoingFiles.forEach((file) => form.append("attachments", file.file, file.name));
-          await axios.post("/verses/chat/send", form);
+          response = await axios.post("/verses/chat/send", form);
         } else {
-          await axios.post("/verses/chat/send", {
+          response = await axios.post("/verses/chat/send", {
             verseType,
             verseId,
             channelKey,
@@ -869,17 +897,22 @@ export default function ChatBlock({
         }
       }
 
+      if (!current()) return;
+      const held = verseHeldReceipt(response, heldScope, { text: content, hasAttachments: outgoingFiles.length > 0 });
+      if (held) heldMessages.accept(held);
+      setMessages(previous => previous.filter(message => String(message.id) !== tempId));
       outgoingFiles.forEach(revokeDraftPreview);
-      await loadMessages();
+      setFiles(previous => previous.filter(file => !outgoingFiles.includes(file)));
+      if (latestDraft.current.text === text) setText("");
+      if (latestDraft.current.replyTo === outgoingReply) setReplyTo(null);
+      if (!held) await loadMessages();
     } catch (error) {
+      if (!current()) return;
       setMessages((current) => current.filter((message) => String(message?.id) !== tempId));
-      setText((current) => current || content);
-      setFiles((current) => current.length ? current : outgoingFiles);
-      setReplyTo((current) => current || outgoingReply);
       setJustSentId(null);
-      setSendError(error?.response?.data?.error || "Message not sent. Your draft has been restored.");
+      setSendError(textScreeningOutcome(error)?.message || "Delivery is not confirmed. Your draft is kept; check the conversation before sending again.");
     } finally {
-      setSending(false);
+      if (current()) setSending(false);
     }
   };
 
@@ -897,32 +930,48 @@ export default function ChatBlock({
 
   const editMessage = useCallback(async (messageId, content) => {
     const value = String(content || "").trim();
-    if (!messageId || !value || messageMutationId) return false;
+    if (!messageId || !value || messageMutationId || !heldScope || String(nativeSessionBoundary.account()) !== String(runtime.userId)) return false;
     setMessageMutationId(String(messageId));
     setMessageMutationError("");
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && submissionRef.current === submissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime.userId) && nativeSessionBoundary.current(generation);
     try {
       const path = kind === "dm" ? "/verses/dm/messages" : "/verses/chat/messages";
       const response = await axios.patch(`${path}/${encodeURIComponent(String(messageId))}`, {
         ...mutationTarget(),
         content: value,
       });
+      if (!current()) return false;
+      const held = verseHeldReceipt(response, heldScope, { text: value, messageId });
+      if (held) {
+        // Channel Hub supplies its own editor/review surface. Until that
+        // consumer is adapted, a held write must not report a saved edit.
+        if (headless) return false;
+        heldMessagesRef.current.accept(held);
+        if (latestDraft.current.editingMessageId === String(messageId) && latestDraft.current.editDraft === editDraft) {
+          setEditingMessageId(null); setEditDraft("");
+        }
+        return true;
+      }
       const editedAt = response.data?.message?.edited_at || response.data?.message?.editedAt || new Date().toISOString();
       setMessages((current) => current.map((message) => (
         String(message.id) === String(messageId)
           ? { ...message, content: value, editedAt }
           : message
       )));
-      setEditingMessageId(null);
-      setEditDraft("");
+      if (latestDraft.current.editingMessageId === String(messageId) && latestDraft.current.editDraft === editDraft) {
+        setEditingMessageId(null); setEditDraft("");
+      }
       await loadMessages();
       return true;
     } catch (error) {
-      setMessageMutationError(error?.response?.data?.error || "Could not edit this message.");
+      if (current()) setMessageMutationError(textScreeningOutcome(error)?.message || "The edit is not confirmed. Your text is kept; check the conversation before trying again.");
       return false;
     } finally {
-      setMessageMutationId(null);
+      if (current()) setMessageMutationId(null);
     }
-  }, [kind, loadMessages, messageMutationId, mutationTarget]);
+  }, [kind, loadMessages, messageMutationId, mutationTarget, submissionKey, runtime.userId, heldScope, headless, editDraft]);
 
   const deleteMessage = useCallback(async (messageId) => {
     if (!messageId || messageMutationId) return false;
@@ -1529,7 +1578,7 @@ export default function ChatBlock({
                 </>
               ) : null}
               {messageMutationError && (isEditing || isDeleting || isMutating) ? (
-                <div className="v-chat-mutationError" role="alert">{messageMutationError}</div>
+                <div className="v-chat-mutationError" role="alert">{messageMutationError} <InfoLink to="/community-guidelines">Community guidelines</InfoLink></div>
               ) : null}
             </div>
           </MessageRow>
@@ -1587,9 +1636,11 @@ export default function ChatBlock({
         </div>
       ) : null}
 
+      <HeldMessages model={heldMessages} />
       {sendError ? (
         <div className="v-chat-sendError" role="alert">
           <span>{sendError}</span>
+          <InfoLink to="/community-guidelines">Community guidelines</InfoLink>
           <button type="button" onClick={() => setSendError("")}>Dismiss</button>
         </div>
       ) : null}

@@ -1,0 +1,27 @@
+### Result
+{"geometry":[{"class":"verse-surface rora-verse-runtime","rect":{"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0},"display":"contents","opacity":"1"},{"class":"v-chat atmosphere-open","rect":{"x":0,"y":0,"width":1024,"height":639.5,"top":0,"right":1024,"bottom":639.5,"left":0},"display":"flex","opacity":"1"},{"class":"rora-held-comments","rect":{"x":0,"y":329,"width":1024,"height":229.5,"top":329,"right":1024,"bottom":558.5,"left":0},"display":"block","opacity":"1"}]}
+### Ran Playwright code
+```js
+await (async page => {
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto('http://127.0.0.1:4233/tests/fixtures/platform-sweep-held-chatblock.html?kind=room');
+  // The real app owns the outer canvas; give this standalone fixture that paint only.
+  await page.addStyleTag({ content: 'body { background: #0b0b0d; }' });
+  await page.waitForFunction(() => window.fixtureCalls?.some(c => c.url === '/rora/main/held-text'));
+  const composer = page.locator('.v-chat-compose input:not([type="file"])');
+  await composer.fill('[sweep-test] zqxv-canary-hold');
+  await page.locator('body').ariaSnapshot();
+  await page.getByRole('button', { name: 'Send message', exact: true }).click();
+  await page.getByRole('region', { name: 'Your messages waiting for review' }).waitFor();
+  const geometry = await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    const shell = document.querySelector('.verse-surface'); shell.scrollTop = 0;
+    return [...document.querySelectorAll('.verse-surface,.v-chat,.rora-held-comments')].map(e => ({class: e.className, rect: e.getBoundingClientRect().toJSON(),display:getComputedStyle(e).display,opacity:getComputedStyle(e).opacity}));
+  });
+  await page.locator('.v-chat').screenshot({ path: '../output/playwright/platform-sweep-held-chatblock.png' });
+  return { geometry };
+}
+)(page);
+```
+### Events
+- New console entries: .playwright-cli\console-2026-10-30T03-24-23-531Z.log#L276

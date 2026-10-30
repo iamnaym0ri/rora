@@ -1,0 +1,27 @@
+✔ only the shared comment endpoints map to the published held target kinds (4.5376ms)
+✔ comment edit holds use canonical edited ID and exact parent context, including Verse (6.1556ms)
+✔ root 202 action status is bound to the original operation; decided/malformed statuses cannot confirm it (0.8069ms)
+✔ held acknowledgement is scoped, typed and uses submitted text and a fixed link (0.4815ms)
+✔ an operation receipt can restore a hold without inventing a second POST (0.42ms)
+✔ own held reads reject mixed scopes, decided rows, duplicate IDs and malformed bodies (1.7468ms)
+✔ exact refusal copy and local guidelines link, with no automatic send retry (2.2066ms)
+✔ first screening-unavailable preserves the payload as failed, later refusal cannot erase an uncertain commit (2.5954ms)
+✔ existing committed receipt wins after restart without sending or re-screening (0.9406ms)
+✔ receipt 409/idempotency_conflict preserves the uncertain operation and never posts (0.6516ms)
+✔ receipt 410/operation_expired preserves the uncertain operation and never posts (0.3463ms)
+✔ receipt 503/text_screening_unavailable preserves the uncertain operation and never posts (1.9991ms)
+✔ dm: validates create and edit at distinct identities (4.8646ms)
+✔ dm: rejects foreign, missing, malformed, media and legacy receipts without clearing drafts (0.6651ms)
+✔ dm: list never conflates Verse, lane, conversation or message identities (0.4277ms)
+✔ room: validates create and edit at distinct identities (0.2591ms)
+✔ room: rejects foreign, missing, malformed, media and legacy receipts without clearing drafts (0.4653ms)
+✔ room: list never conflates Verse, lane, conversation or message identities (0.3011ms)
+✔ ordinary response stays on existing delivery path; invalid scope cannot accept a hold (0.348ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 175.0672

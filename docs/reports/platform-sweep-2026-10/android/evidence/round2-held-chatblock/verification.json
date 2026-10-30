@@ -1,0 +1,86 @@
+{
+  "base": "7aba1f5fea9f9c1bed580d2ca788d07bad69da6d",
+  "prior": {
+    "round2-server-profile.md": "7f71058cfcd98350b861b870ebe9af9f7d00dac152b229056837f8baf153a757",
+    "context.md": "58fde0e475d72e0916be0a42d83af2b36f1e98258f0def8e6f465f1559bb70b9",
+    "evidence/round2-server-profile/verification.json": "e709461b229803f62b2664da200ead3d88e42f7de62f3355ed63e5f58fdb2f62",
+    "evidence/round2-server-profile/held-profile.png": "d5915927823642d1d1f85231d61d1155ccf106a470cb31e2604f3ac811eb9fcd"
+  },
+  "reference": {
+    "commit": "de0dae8a0e5e246c455c953cc41ed3e87edc679c",
+    "version": "held-text-2026-10-30.5",
+    "sha256": "e3ebce18813c8847b039a5ad51c03d49e13d71ff3ebc175b8b79bec6a67f0fb3",
+    "merged": false,
+    "state": "context only; implementation still uses prior .4 shapes"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/chatBlock.jsx": "7bbe760693ea42f7a0cea4e1c3f895ad77bd083404c1876a3eac56cda9448afd",
+    "rora-frontend/tests/fixtures/platform-sweep-held-chatblock.jsx": "189bfcc5ff8bfb54bf4834fa1e8b151dd10c6f5a28f84175e37a1645e3622691",
+    "rora-frontend/tests/fixtures/platform-sweep-held-chatblock.html": "bd4172990566b18eba6fe00b8e290bbbd2db75f1fb5575c74879a6bd10bab530",
+    "rora-frontend/tests/fixtures/platform-sweep-held-chatblock.vite.mjs": "924cc14291a92ffc440e72e9ca771c22d4c3558ea04817f0cc17f4f23a75e801",
+    "rora-frontend/tests/fixtures/platform-sweep-held-chatblock.browser.mjs": "b116f9e1c18732c8724973a67edf511a612a571a7db0b697e53cd11a7f160330"
+  },
+  "cleanup": {
+    "listenersRemaining": 0,
+    "ownedBrowser": "sweep-chatblock",
+    "fixturePort": 4233,
+    "browserClosed": true,
+    "ownedProcessesRemaining": 0
+  },
+  "node": {
+    "pass": 19,
+    "fail": 0
+  },
+  "browser": {
+    "checks": 185,
+    "external": 0,
+    "realApi": 0
+  },
+  "lint": {
+    "files": 4,
+    "errors": 0,
+    "warnings": 0
+  },
+  "guardFailure": {
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/Auth.jsx",
+      "source_mismatch:rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "source_mismatch:rora-frontend/src/pages/Login.jsx"
+    ]
+  },
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "bindingRequest": "unchanged; same three mismatches; candidate only",
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "serverAndIosUnchanged": true,
+  "ownFindingsUnchanged": true,
+  "socialLedgerUnchanged": true,
+  "phone": "untouched; no fresh preservation claim",
+  "mainUiTouched": "none",
+  "screenshotSha256": "51964e9d28d2073e3a64c5b666637e82731f39879262dbfd2fa2a2fcd6a468b7",
+  "state": "PS-SAFE-API-011 remains open P0; visible ChatBlock direct ack/read facet implemented",
+  "limits": [
+    ".5 exact operation recovery, cancellation and context pagination not incorporated",
+    "headless held edit returns false; full ChannelHub review UX remains",
+    "fixture header intercepts pointer edit-menu selection; final suite uses keyboard; no full-shell/touch verdict",
+    "other011 renderers, independent review and physical/final-release proof pending"
+  ]
+}
