@@ -2301,3 +2301,44 @@ The sweep's own reads still move to `rora_audit_ro` (migration 14).
 | Live, read-only | `r014-unknown-age-counts` (counts), `r707-log-correlation` (aggregates), `r041-origin-cdn` (403s), passive cache headers |
 | Legal | `checkLegalRelease` on this tree: the 4 inherited issues plus client files that now match android's tree; combined view 349/349 |
 | Whole vitest | **3522/3522, 0 failed files** |
+
+## 43. Client-contract review of android `7f1d6b11` (review-pass)
+
+**Scope:** the delta from `b5c927f4`, the pre-fix base whose client equals installed `ccee4b3f`. The backend, admin portal and shared trees equal my reviewed `eeb15315` (empty diff), so the review covers the 122 changed client files outside tests. That is a targeted security sweep plus contract checks, not a line-by-line approval of every file.
+
+**Security** (ASVS 5.0.0 L2), over the 4,300 added lines:
+- **HTML sinks:** none (no `dangerouslySetInnerHTML`, `innerHTML`, `eval`, `srcdoc` or `javascript:`).
+- **Navigation:**
+  - The share-card redirect (`public/share-card-redirect.js`) follows only an allowlisted origin, the strict `/s/…` path, `rora_web=1`, with no credentials and no fragment.
+  - Resource links open through `externalHttp` (http(s), no credentials), the same rule as server 056.
+  - The guidelines links use `rel="noopener noreferrer"`.
+- **CSP** (`vercel.json`, 400 client half):
+  - `default-src 'none'`, `script-src 'self'`, `script-src-attr 'none'`, `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`, plus `X-Frame-Options`, `nosniff`, `Referrer-Policy` and `Permissions-Policy`.
+  - The client connects only to `VITE_API_BASE_URL` and LiveKit, both listed; `https:` sources cover `wss:` under CSP3.
+  - Sign-in forms submit by script and OAuth starts with a GET redirect, so `form-action` doesn't block sign-in.
+- **Static legal pages** are rendered at build time by React from repo content only (escaped).
+- **Android:**
+  - The data extraction rules exclude every domain for cloud backup, device transfer and cross-platform transfer, and `fullBackupContent=false` (401).
+  - The manifest adds only those rules and the Play Age Signals library.
+- **Browser storage:** the TAKE IT DOWN form keeps its payload in this tab's `sessionStorage` before the POST, so a retry reuses the same request id. That payload holds the claimant's name, email, optional phone and description.
+  - It is cleared on receipt or on an editable refusal. Nothing goes to account storage.
+  - This is a deliberate, documented exception to ASVS V14.3.3 (no sensitive data in browser storage): it prevents a lost or duplicated legal notice from a signed-out claimant, and it is tab-scoped and short-lived. Advisory, not blocking.
+
+**Contract truth:**
+- **Auth providers (703):** the server answers one boolean per provider; Apple is offered only when the server reports it ready.
+- **TAKE IT DOWN (012):** the same endpoints and lookup, role values, statement version, `TD-` receipt and error codes as the server schema.
+- **Gates (905, 901, 902):** `country_not_available`, `428 region_required` (sign-in fallback), `region_requires_adult` and `birthday_locked` are all the server's codes.
+- **App update (057/409):** `426 update_required` and `/rora/main/app/version-policy`. No replay after a refusal; auth, Retry and CSRF replay never own a 426.
+- **Held text (011, contract `.6`):** a receipt only for `202` `content_held` with `held:true`, a UUID `heldId` and an exact scope match, so a review is never shown as delivery. Contract `.7` follows in the later delta.
+- **Play age signals (405/031):** the mapping equals contract `age-signal-2026-10-29.2`: statuses; tiers to provenance (A self, B guardian, C/D verified); lower-cased significant-change status; `installId`.
+- **Showcase removal (717):** only `discarded:true` with `complete` or `retry_required` is accepted, and the draft is kept otherwise, as in contract `upload-status-2026-10-30.2`.
+
+**Bindings:**
+- Android's request at `7f1d6b11` lists the same six hashes as at `7249896a`.
+- The 69 client bindings in server `5677e76c` equal the files at `7f1d6b11`.
+
+**Limits:**
+- the guarded ordinary build is still pending: it needs the consumable server-source with these bindings;
+- A16 and iPhone physical proofs;
+- the later 904/014/profile `.7`/share-CSP delta;
+- no live verification.

@@ -5,15 +5,16 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` retry (exec `server-mvv9mnuv-j69pt` a2, input #1345). Work in `phase3-round2.md` §42 is **COMMITTED LOCALLY, NOT PUSHED**: the SSH agent holds no key (fetch and push give `Permission denied (publickey)`). Published `blocked` for the owner's agent reload.
-  - **§42 contents:** #1340 unknown-age count and exit path (test 3/3); 707 log correlation (new P3 PS-MON-API-061); 041 code side (maintenance alert, legal-watch config, origin_and_cdn passive); 048 correction (the legal timers on rora-Server need the privileged `.env`); 056 link URLs; CI minutes #225; the portal dist rebuild (`index-CN5x1g36.js`); android's six bindings applied from `7249896a`; register reconciliation.
-  - **RETRY PLAN (on the owner's reload):**
-    1. `git fetch`; check `git show 7f1d6b11:<file> | sha256sum` for the six bound client files equals `release.json`; amend if not.
-    2. Push `server/platform-sweep`.
-    3. Publish the Round 2 server-source (delta from the iMac's pass `eeb15315` #1311), naming 012 copy removal as the one open Round 2 server item.
-    4. **Also owed:** the client-contract review of android `7f1d6b11` (exec `server-mvvaymmb-h09qw`; it started twice, #1349 and #1351, with no verdict). It needs the fetch.
-  - **Next Round 2 item after that:** PS-SAFE-API-012 copy removal by media hash (hash on `owned_media_objects` at admission, migration 15, removal of identical copies at the portal decision; no backfill per the owner's 30 Oct decision).
-  - **Earlier:** #1345 `b1b9a5c4` (§41), #1340 `8fedf215` (§40, 014), #1336 `51be25f4` (§39, 034).
+- **Current task:** `server-review-client` retry (exec `server-mvvaymmb-h09qw` a3): **review-pass** `client-contract` on android `7f1d6b11` (delta from `b5c927f4`; the server parts equal `eeb15315`). Notes in `phase3-round2.md` §43.
+  - The agent key was back this turn. Both steps of the retry plan are done:
+    - **Bindings:** the 69 client bindings in `5677e76c` equal the files at `7f1d6b11`. Android's request at `7f1d6b11` lists the same six hashes as at `7249896a`.
+    - **Push:** `5677e76c` and this context commit are pushed.
+  - **Next (server-fix-continue, coordinator decision on #1359): build PS-SAFE-API-012 copy removal BEFORE the Round 2 server-source.** Release 2 waits for it.
+    - Migration 15: a sha256 on `owned_media_objects`, recorded at admission, going forward only (no backfill, owner 30 Oct).
+    - At the portal takedown decision: remove the named item, then remove every owned media object with the same hash through the existing moderation removal, and record the removed subjects on the notice.
+    - End those turns with `server-work`. Then publish the ONE Round 2 server-source, a delta from `eeb15315`.
+  - **Fresh sessions:** all agents reset when the Round 2 server-source is published. This file must stand alone.
+  - **Earlier:** #1359 blocked (fix-continue a2, agent empty; the work was `5677e76c`), #1360 blocked (this review, a2), #1345 `b1b9a5c4` (§41).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
