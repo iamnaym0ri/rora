@@ -1,0 +1,9 @@
+ ❯ tests/zzReviewerHeldRelease.test.mjs (5 tests | 2 failed | 3 skipped) 818ms
+ FAIL  tests/zzReviewerHeldRelease.test.mjs > R2: stale takeover replays an unkeyed edit and overwrites a newer edit after an in-doubt commit
+Error: held_text_release_in_doubt
+    795| const failure = (code, status, extra = {}) => Object.assign(new Error(…
+ ❯ tests/zzReviewerHeldRelease.test.mjs:118:11
+ FAIL  tests/zzReviewerHeldRelease.test.mjs > R2: a later auth denial declares release_failed although the earlier in-doubt release wrote
+Error: held_text_release_in_doubt
+    795| const failure = (code, status, extra = {}) => Object.assign(new Error(…
+ ❯ tests/zzReviewerHeldRelease.test.mjs:131:18

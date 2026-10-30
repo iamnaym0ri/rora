@@ -1,8 +1,8 @@
 {
  "proof": "heldTexts.pgproof",
  "image": "postgres:17",
- "at": "2026-10-30T02:16:07.687Z",
- "passed": 14,
+ "at": "2026-10-30T02:57:44.622Z",
+ "passed": 17,
  "failed": 0,
  "checks": [
   {
@@ -46,11 +46,23 @@
    "ok": true
   },
   {
-   "name": "withdrawal in real SQL (contract .4): the sender's held write becomes withdrawn (CHECK-valid, text cleared, no notice owed); the operation reads cancelled; a second withdrawal is a 409",
+   "name": "withdrawal in real SQL (contract .5): the real fence first, then the sender's held write becomes withdrawn (CHECK-valid, text cleared, no notice owed); the operation reads cancelled; a second withdrawal is a 409",
    "ok": true
   },
   {
-   "name": "essential.held_texts in real SQL: expiry (CHECK-valid), a releasing item untouched, decision records past their year deleted",
+   "name": "essential.held_texts in real SQL: expiry (CHECK-valid), a stale receiptless release closed unresolved, decision records past their year deleted",
+   "ok": true
+  },
+  {
+   "name": "amended 11 (contract .5): the in-doubt mark never sits on a held, refused or expired row; unresolved is a decided state; place and field receipt are bounded objects",
+   "ok": true
+  },
+  {
+   "name": "R1/R2 in real SQL (the real migration 10 functions): a committed in-doubt write is reconciled from its receipt with no second write; the fence decides cancel and refusal",
+   "ok": true
+  },
+  {
+   "name": "R3/R4 in real SQL: the place and field receipt survive the decision; the exact operation lookup and the context-filtered, cursor-complete list read decided rows through service_role",
    "ok": true
   },
   {

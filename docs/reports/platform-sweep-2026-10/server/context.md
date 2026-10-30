@@ -5,14 +5,16 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvubd20m-gwrsj`). Published **server-source** (this commit; `phase3-round2.md` §30): held-text contract `.4`, android's #1275/#1281 answers.
-  - Held operations answer through `GET` and `POST cancel` on `/rora/main/actions/:kind/:id`.
-  - `GET /held-text/:heldId`, `POST /held-text/:heldId/withdraw` and `?operationId`.
-  - Keyed native edits; unkeyed correlation by target; `heldFields`/`notApplied`.
-  - Migration 11 state `withdrawn`, sha `ee4399e0…`.
-  - The base `cdfc2419` (§29, H1-H4) is under the iMac's review (#1284 started), and this small delta joins it.
-  - **Next (Round 2):** 904 shape (owner decision on parent verification), 025 (`check_go`), 034, 048, 055/021, 036.
-  - **Earlier:** #1283 `cdfc2419` (§29), #1279 `91676c46` (§28).
+- **Current task:** `server-address-review` (exec `server-mvud1p7d-6xiuj`, input iMac #1293 on `f8835044`, carrying #1289 on `cdfc2419`). Published **server-source** (this commit; `phase3-round2.md` §31): PS-SAFE-API-011 R1-R4 as classes, held-text contract `.5`.
+  - Typed release outcomes: a 503 `outcome_unknown` is in doubt; `release_in_doubt_at` never sits on held, refused or expired rows (CHECK).
+  - Reconciliation before any replay or final refusal (receipt → released, fence → decides, receiptless → no replay → `unresolved` at expiry).
+  - One cancellation, `cancelHeldWrite` (fence first for `main_message`/`main_comment`).
+  - Exact `GET /held-text/operation?scope=&operationId=`, context filters and cursor pages on `GET /held-text`.
+  - `target_context`/`held_fields` columns kept with the decision.
+  - Migration 11 sha `c3880cc3…`; rollback unchanged.
+  - android #1291 is answered in the contract.
+  - **Next (Round 2, after this review line):** 904 shape (owner decision on parent verification), 025 (`check_go`), 034, 048, 055/021, 036. KEEP MOVING: a `server-fix-continue` turn ends with `server-work`.
+  - **Earlier:** #1288 `f8835044` (§30), #1283 `cdfc2419` (§29), #1279 `91676c46` (§28).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -44,7 +46,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - **012:** copy removal by media hash needs a hash column on `owned_media_objects` (set at admission) and a backfill (owner grant). Design read in §7.3. Then the scheduled re-send of a failed alert.
    - **Next:** §9.3 part 2b (make the `restricted` state bind in the product: refused/revoked accounts held like an under-16 birthday; the store revocation endpoints, console facts UNKNOWN, O-15), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
    - **Each `server-source`:** fold in android's latest `binding-request.json` (LEGAL BINDINGS directive) and name the android commit applied.
-3. **Release 2 needs:** migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
+3. **Release 2 needs:** migration 11 (sha `c3880cc3…`, SENSITIVE, absent-table prerequisite), migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -129,6 +131,13 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§31 (30 Oct):** done.
+  - Tests: `heldTextReconcile` 24/24 (negative control on `f8835044`: 23 fail), `heldTexts.pgproof` 17/17 (it now applies the REAL migration 10 and a receipt trigger on a minimal `main_messages`). Whole suite 3424, the same 7 inherited failures.
+  - iMac fixtures from #1289 and #1293 were run on the tree: 10/10 defect assertions no longer hold (`evidence/r2-review-f8835044/`).
+  - memoryTables applies no defaults: the reconcile test's `held_texts` trigger sets `expires_at`. A module stub of `heldTextService` must list every export the code under test calls (`feedBatch2CommentRecovery` gained `supersedeHeldOperation`).
+  - Contract JSON files are written `indent=2, ensure_ascii=False` (the original format; other settings rewrite the whole file).
+  - `operationScopes` in the contract is pinned against the real routers (`heldTextRoutes`). Native Reader/Showcase discussion creates use the `main_comment` receipt and fence (`create_recipe_comment_reliable_v1` takes the same lock and tombstone check).
 
 - **§30 (30 Oct):** done.
   - Tests: `heldTextOperations` 10/10, `heldTexts.pgproof` 14/14. Whole suite 3400.

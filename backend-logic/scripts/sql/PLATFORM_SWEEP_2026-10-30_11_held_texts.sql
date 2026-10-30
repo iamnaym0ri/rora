@@ -14,6 +14,16 @@
 --     minutes (heldTextService), never decided automatically;
 --   - notified_at: the sender's notice was written (only on decided rows), so
 --     the maintenance job re-sends a notice that failed.
+--   - release_in_doubt_at: a release attempt whose outcome is unknown (the
+--     write may have happened). A row carrying it can never be 'held' again
+--     (CHECK), so it can never be refused, withdrawn or expired as if nothing
+--     was written (the iMac's reviews #1289/#1293, R1/R2): only a durable
+--     receipt or the operation's tombstone fence decides it, else it closes
+--     'unresolved' (outcome unknown, the sender is told to check).
+--   - target_context / held_fields: the place (non-text identities: Verse,
+--     thread, post, work, comment, channel ids) and the field receipt (which
+--     fields the release applies, which it never applies). Kept with the
+--     decision record, unlike the text (R4).
 --   - user_id → rora ON DELETE CASCADE, and classified PURGE in the deletion
 --     manifest (roraArch/contracts/accountDeletion.js), so a purge removes it;
 --   - receipt-first in the operation's own namespace: one row per (user,
@@ -49,7 +59,11 @@ CREATE TABLE IF NOT EXISTS public.held_texts (
   term_ids text[] NOT NULL,
   list_versions text[] NOT NULL,
   -- withdrawn: the sender withdrew it before review (nothing written; no notice).
-  state text NOT NULL DEFAULT 'held' CONSTRAINT held_texts_state CHECK (state IN ('held', 'releasing', 'released', 'refused', 'release_failed', 'expired', 'withdrawn')),
+  -- unresolved: a release whose outcome no durable record can establish (no
+  -- receipt, no fence), closed at expiry without a replay; the text is cleared.
+  state text NOT NULL DEFAULT 'held' CONSTRAINT held_texts_state CHECK (state IN ('held', 'releasing', 'released', 'refused', 'release_failed', 'expired', 'withdrawn', 'unresolved')),
+  target_context jsonb NOT NULL DEFAULT '{}'::jsonb CONSTRAINT held_texts_target_context CHECK (jsonb_typeof(target_context) = 'object' AND pg_column_size(target_context) <= 4096),
+  held_fields jsonb NOT NULL DEFAULT '{}'::jsonb CONSTRAINT held_texts_held_fields CHECK (jsonb_typeof(held_fields) = 'object' AND pg_column_size(held_fields) <= 4096),
   -- One clock reading for both (the iMac's review: two clock_timestamp() calls drifted).
   created_at timestamptz NOT NULL DEFAULT now(),
   expires_at timestamptz NOT NULL DEFAULT now() + interval '14 days',
@@ -59,6 +73,7 @@ CREATE TABLE IF NOT EXISTS public.held_texts (
   retain_until timestamptz,
   release_claimed_at timestamptz,
   release_claimed_by uuid,
+  release_in_doubt_at timestamptz,
   notified_at timestamptz,
   -- The text exists only while undecided; a decided row carries its decision
   -- time and its retention end; only a releasing row carries a claim; only a
@@ -71,13 +86,20 @@ CREATE TABLE IF NOT EXISTS public.held_texts (
     (state IN ('held', 'releasing') AND decided_at IS NULL AND retain_until IS NULL)
     OR (state NOT IN ('held', 'releasing') AND decided_at IS NOT NULL AND retain_until IS NOT NULL)),
   CONSTRAINT held_texts_claim_shape CHECK ((state = 'releasing') = (release_claimed_at IS NOT NULL)),
-  CONSTRAINT held_texts_notified_shape CHECK (notified_at IS NULL OR state NOT IN ('held', 'releasing'))
+  CONSTRAINT held_texts_notified_shape CHECK (notified_at IS NULL OR state NOT IN ('held', 'releasing')),
+  -- An attempt that may have written never returns to 'held' (refusal,
+  -- withdrawal and expiry act only on 'held'), so a refused or expired row
+  -- never carries it. A withdrawn row can (the sender's tombstone fenced the
+  -- operation: nothing was or can be written).
+  CONSTRAINT held_texts_in_doubt_shape CHECK (release_in_doubt_at IS NULL OR state IN ('releasing', 'released', 'release_failed', 'unresolved', 'withdrawn'))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS held_texts_operation ON public.held_texts (user_id, operation_scope, operation_key) WHERE operation_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS held_texts_user_state ON public.held_texts (user_id, state, created_at DESC);
 CREATE INDEX IF NOT EXISTS held_texts_queue ON public.held_texts (created_at) WHERE state IN ('held', 'releasing');
 CREATE INDEX IF NOT EXISTS held_texts_expiry ON public.held_texts (expires_at) WHERE state = 'held';
-CREATE INDEX IF NOT EXISTS held_texts_unnotified ON public.held_texts (decided_at) WHERE notified_at IS NULL AND state IN ('released', 'refused', 'release_failed', 'expired', 'withdrawn');
+CREATE INDEX IF NOT EXISTS held_texts_unnotified ON public.held_texts (decided_at) WHERE notified_at IS NULL AND state IN ('released', 'refused', 'release_failed', 'expired', 'withdrawn', 'unresolved');
+-- In-doubt and stale releases the maintenance job reconciles at expiry.
+CREATE INDEX IF NOT EXISTS held_texts_releasing ON public.held_texts (expires_at) WHERE state = 'releasing';
 CREATE INDEX IF NOT EXISTS held_texts_retention ON public.held_texts (retain_until) WHERE retain_until IS NOT NULL;
 ALTER TABLE public.held_texts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.held_texts FROM PUBLIC, anon, authenticated;

@@ -27,9 +27,16 @@
  *
  * Outcome (heldTextService.releaseHeldText records it):
  *   released  — a 2xx answer;
- *   refused   — a definite refusal (3xx or 4xx other than 429): nothing written;
- *   retry     — 429 or 503: nothing written, try again later;
- *   in_doubt  — an error, another 5xx, or no answer: the write may have happened.
+ *   refused   — a definite refusal (3xx or 4xx other than 429) of this attempt;
+ *   retry     — an answer TYPED as given before any write (PRE_WRITE_RETRY:
+ *               the rate limiter's 429, the auth, emergency and text gates'
+ *               503 codes, the reliable layer's "nothing was changed"):
+ *               nothing written, try again later;
+ *   in_doubt  — everything else: an error, no answer, any other 5xx (a 503
+ *               outcome_unknown included: the media/messaging vocabulary uses
+ *               it for a write that may have committed, shared/mediaErrors.js).
+ * A status family is never evidence that nothing was written (the iMac's
+ * review #1289, R1).
  */
 import { EventEmitter } from "node:events";
 import { logger } from "../../shared/logger.js";
@@ -41,7 +48,7 @@ export const RELEASE_MOUNTS = Object.freeze([
 ]);
 export const RELEASE_TIMEOUT_MS = 30_000;
 
-/** Every route under a router (recursively) that carries a text gate: { method, path, surface }. */
+/** Every route under a router (recursively) that carries a text gate: { method, path, surface, receipt }. */
 export function gatedRoutes(router) {
   const out = [];
   const walk = (stack) => {
@@ -50,7 +57,7 @@ export function gatedRoutes(router) {
         const gate = layer.route.stack.find((l) => l.handle?.textScreeningSurface);
         if (!gate) continue;
         for (const [method, on] of Object.entries(layer.route.methods || {})) {
-          if (on && method !== "_all") out.push({ method: method.toUpperCase(), path: layer.route.path, surface: gate.handle.textScreeningSurface });
+          if (on && method !== "_all") out.push({ method: method.toUpperCase(), path: layer.route.path, surface: gate.handle.textScreeningSurface, receipt: gate.handle.textScreeningReceipt || null });
         }
       } else if (Array.isArray(layer.handle?.stack)) walk(layer.handle.stack);
     }
@@ -59,14 +66,27 @@ export function gatedRoutes(router) {
   return out;
 }
 
+/**
+ * 503 codes answered only by gates that run before any handler writes: the
+ * account check (requireAuth), the internal-auth header check, the emergency
+ * gate (lockdown, writes disabled, its own database check), the text gate, and
+ * the reliable layer's explicit "Nothing was changed" answer.
+ */
+export const PRE_WRITE_RETRY_CODES = Object.freeze(new Set([
+  "account_status_unavailable", "internal_auth_unavailable", "platform_lockdown", "writes_disabled",
+  "database_unavailable", "text_screening_unavailable", "reliable_operation_unavailable",
+]));
+
 /** The outcome of one answer. */
 export function classifyAnswer(status, body) {
   const code = typeof body?.code === "string" ? body.code : null;
   // Held again is not released (defence in depth: the gate admits the approved text).
   if (code === "content_held") return { kind: "refused", status: 409, code: "held_again" };
   if (status >= 200 && status < 300) return { kind: "released", status };
-  if (status === 429 || status === 503) return { kind: "retry", status, code };
-  if (status >= 300 && status < 500) return { kind: "refused", status, code };
+  // The rate limiter's answer carries no code (mainController/verseController rateLimit).
+  if (status === 429 && code === null) return { kind: "retry", status, code: "rate_limited" };
+  if (status === 503 && PRE_WRITE_RETRY_CODES.has(code)) return { kind: "retry", status, code };
+  if (status >= 300 && status < 500 && status !== 429) return { kind: "refused", status, code };
   return { kind: "in_doubt", status, code };
 }
 
