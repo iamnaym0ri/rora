@@ -27,8 +27,15 @@ export const TEXT_SCREENING_CODES = Object.freeze({
 export const TEXT_SCREENING_TIERS = Object.freeze({ REFUSE: "refuse", HOLD: "hold" });
 
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+// Korean is written with spaces, but particles attach to the word (짱깨가,
+// 짱깨는): a Hangul term needs a word START but may be followed by a particle.
+const HANGUL = /\p{Script=Hangul}/u;
 const ZERO_WIDTH = /[​-‍⁠﻿­]/g;
-const TERM_FILES = [new URL("./terms/operator.json", import.meta.url)];
+// The operator file (canaries, owner additions) and the curated per-language
+// lists (coordinator decision 29 Oct; sources and licences in
+// terms/THIRD_PARTY_NOTICES.md). Every file must load, or screening fails closed.
+export const TERM_FILE_NAMES = Object.freeze(["operator", "en", "es", "fr", "de", "ja", "ko", "zh-Hant"]);
+const TERM_FILES = TERM_FILE_NAMES.map((name) => new URL(`./terms/${name}.json`, import.meta.url));
 
 export function normalizeText(value) {
   return String(value ?? "").normalize("NFKC").replace(ZERO_WIDTH, "").toLocaleLowerCase("und").replace(/\s+/g, " ");
@@ -44,9 +51,12 @@ export function compileTerm(entry) {
   if (!term || term.length > 200) throw new Error("text_screening_term_invalid");
   if (tier !== TEXT_SCREENING_TIERS.REFUSE && tier !== TEXT_SCREENING_TIERS.HOLD) throw new Error("text_screening_tier_invalid");
   const wholeTerm = CJK.test(term);
+  const hangul = !wholeTerm && HANGUL.test(term);
   const pattern = wholeTerm
     ? new RegExp(escapeRegExp(term), "u")
-    : new RegExp(`(?<![\\p{L}\\p{N}\\p{M}])${escapeRegExp(term)}(?![\\p{L}\\p{N}\\p{M}])`, "u");
+    : hangul
+      ? new RegExp(`(?<![\\p{L}\\p{N}\\p{M}])${escapeRegExp(term)}`, "u")
+      : new RegExp(`(?<![\\p{L}\\p{N}\\p{M}])${escapeRegExp(term)}(?![\\p{L}\\p{N}\\p{M}])`, "u");
   // A term without an id gets an opaque one: logs and audits carry ids only,
   // so an id must never be the term itself (011-C).
   const id = entry.id ? String(entry.id) : `term:${createHash("sha256").update(term).digest("hex").slice(0, 16)}`;

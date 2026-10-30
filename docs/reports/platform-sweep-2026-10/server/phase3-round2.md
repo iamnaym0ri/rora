@@ -1266,3 +1266,39 @@ Published as **server-source** (task `server-address-review`, exec `server-mvu8h
 
 - **Showcase upload recovery:** handle `expired` (new uploadId; never retry the same one) and the 410 `SHOWCASE_MEDIA_UPLOAD_EXPIRED`. For `discarded`/`retry_required`, retry `DELETE` with `media.resourceId` from the status.
 - **Push registration:** `timeZoneRecorded` may be false when a newer registration of the same device superseded this one. Re-registering at the next launch is enough.
+
+## 25. Round 2: PS-SAFE-API-011 curated term lists (refuse and hold tiers, seven languages)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu8ofof-fsz18`). Base `2c34e54a` (the #1258 server-source, under the iMac's review). Coordinator decision of 29 Oct under the owner's Part 4 decision: option A (open-source lists), curated seed, the hold tier, one canary per tier. Provenance and reproduction: `evidence/r2-011-terms/README.md` and `build_terms.py`.
+
+| Part | What |
+|---|---|
+| Files | `backend-logic/moderationArch/textSafety/terms/`: `en.json` (321), `es.json` (13), `fr.json` (14), `de.json` (13), `ja.json` (9), `ko.json` (10), `zh-Hant.json` (10), plus `operator.json` (the canaries `zqxv-canary-refuse` and **`zqxv-canary-hold`**). All are loaded by `textScreening.js` (`TERM_FILE_NAMES`). A file that fails to load still fails closed. |
+| Sources | English from `dsojevic/profanity-list` (MIT, pinned commit). es/fr/de/ja/ko seeded from LDNOOBW (CC BY 4.0, pinned commit). Entries written by Rora are marked `operator`. zh-Hant: Traditional forms written explicitly; LDNOOBW zh holds no identity slur, so nothing is seeded from it. **OpenCC was not run:** it needs a package install through `check_go`, and the selected Chinese terms are either identical in both scripts or written in Traditional form. Attributions: `terms/THIRD_PARTY_NOTICES.md`. |
+| Curation | Only identity-targeting slurs and threat phrases. General profanity and sexual vocabulary are **not** filtered.<br>**refuse:** dsojevic slurs at severity 3-4, unambiguous slurs in each language, and direct threats ("I will kill you" and equivalents).<br>**hold:** reclaimed, ambiguous or severity 1-2 identity terms, and self-harm incitement phrases ("kill yourself"), where context decides.<br>**Excluded entirely:** words with an everyday meaning, because matching is language-agnostic and the hold tier is refused until the hold path ships. Examples: Spanish/Portuguese *negro*, *pansy*, *sissy*, *dyke* (a dike; Dyke Road), *hajji* (an honorific and a name), the French *pédale* and *tapette*, German *Fidschi* (Fiji), Japanese ホモ (ホモ・サピエンス) and 支那 alone (支那そば), and religious words such as *hell*, *damn* and *Jesus*. dsojevic's identity and community terms are dropped too (*enby*, *cishet*, *twink*…). Every exclusion is recorded in `build_terms.py`. |
+| Ids | Opaque: `<lang>.<tier>.<NNN>`; never the term (011-C). Logs and audits carry ids only, as before. |
+| Matching | Unchanged for Latin scripts (whole words, NFKC, case-folded) and for Japanese/Chinese (whole term). **New for Korean:** a Hangul term needs a word START but may be followed by an attached particle (짱깨가, 짱깨는), which the owner's whole-word rule would otherwise miss. Inside a longer word it still does not match. |
+| Hold tier | The terms are in place. Until the per-surface hold path ships (the `held-text` contract shape is fixed; the implementation is next), a hold-tier term, including `zqxv-canary-hold`, is **refused** with 422 (stricter), as the contract states. |
+
+**Proof:**
+- `tests/textScreeningTermLists.test.mjs` **26/26**. The REAL loader and matcher over the REAL files; the test reads terms from the data and never spells one out.
+  - The 8 files load, with their versions.
+  - Per language: both tiers, opaque ids, the language, a pinned source and the licence.
+  - Both canaries.
+  - **Every listed term is caught at its tier or stricter**, bare and inside a sentence (upper-cased, or in Japanese brackets).
+  - **A benign corpus in all seven languages is allowed:** the everyday words near the exclusions, identity self-descriptions ("I'm gay", "trans rights", "ich bin schwul") and "white power cable".
+  - The Korean particle rule, with no match inside a longer word.
+  - Latin whole-word behaviour.
+  - Recorded limit: a hyphenated compound starting with a listed word is caught ("Neger-Debatte").
+- The existing text-screening suites (`textScreeningGate`, `textScreeningReplay`, `textScreeningProfiles`) pass: **94/94** with the term-list test. One assertion was updated: the loaded versions are now operator plus seven languages.
+
+**Correction to `2c34e54a`:** that server-source bumped `contracts/quiet-hours-contract.json` `version` to `…10-30.2`. `minorSignalsContracts` pins that field to the policy object's version (`minor-quiet-hours-2026-10-29.1`; the windows did not change), so **1 test fails at `2c34e54a`**. This commit restores the version string; the freshness text stays. `minorSignalsContracts` passes 22/22 again.
+
+**Whole vitest suite:** 3288 pass. The failures were the same 7 inherited, plus that one contract test, which passes after the correction.
+
+**Bindings:** no bound file changed. Combined view with android `32f7c44b`: 349/349. `activationAllowed=false`.
+
+**Not yet (next):**
+- the per-surface **hold path**: the held queue (a migration), 202 `content_held` on the 11 gated routes, the sender's read, the portal decision, release via the original write, the 14-day expiry and the inbox events;
+- a native-speaker review of the six non-English files;
+- OpenCC for zh-Hant if more Chinese terms are added.

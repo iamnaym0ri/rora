@@ -1,0 +1,85 @@
+{
+ "_readme": [
+  "PS-SAFE-API-011 curated term list (coordinator decision 29 Oct). Only identity-targeting slurs and threat phrases; general profanity is not filtered.",
+  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures, never in production test traffic.",
+  "Excluded from LDNOOBW ko: general profanity (병신, 씨발 and the like), 애자 (also an insulator), 고자."
+ ],
+ "version": "ko-2026-10-30.1",
+ "sources": [
+  "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13",
+  "operator"
+ ],
+ "licence": "LDNOOBW entries: CC BY 4.0 (THIRD_PARTY_NOTICES); operator entries: Rora",
+ "terms": [
+  {
+   "id": "ko.refuse.001",
+   "term": "짱깨",
+   "tier": "refuse",
+   "lang": "ko",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "ko.refuse.002",
+   "term": "쪽바리",
+   "tier": "refuse",
+   "lang": "ko",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "ko.refuse.003",
+   "term": "뙤놈",
+   "tier": "refuse",
+   "lang": "ko",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "ko.hold.001",
+   "term": "화냥년",
+   "tier": "hold",
+   "lang": "ko",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "ko.refuse.004",
+   "term": "깜둥이",
+   "tier": "refuse",
+   "lang": "ko",
+   "source": "operator"
+  },
+  {
+   "id": "ko.refuse.005",
+   "term": "똥꼬충",
+   "tier": "refuse",
+   "lang": "ko",
+   "source": "operator"
+  },
+  {
+   "id": "ko.refuse.006",
+   "term": "죽여버린다",
+   "tier": "refuse",
+   "lang": "ko",
+   "source": "operator"
+  },
+  {
+   "id": "ko.refuse.007",
+   "term": "죽여버릴거야",
+   "tier": "refuse",
+   "lang": "ko",
+   "source": "operator"
+  },
+  {
+   "id": "ko.refuse.008",
+   "term": "죽일거야",
+   "tier": "refuse",
+   "lang": "ko",
+   "source": "operator"
+  },
+  {
+   "id": "ko.hold.002",
+   "term": "죽어라",
+   "tier": "hold",
+   "lang": "ko",
+   "source": "operator"
+  }
+ ]
+}

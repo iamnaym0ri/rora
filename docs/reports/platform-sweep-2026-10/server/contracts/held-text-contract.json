@@ -1,7 +1,7 @@
 {
   "contract": "PS-SAFE-API-011 held text (hold tier): the shape the clients build against. Owner Part 4 (29 Oct): slurs and threats are refused, borderline text is held; coordinator decision (29 Oct): build the hold path now. Server: phase3-round2.md section 17.1.",
   "version": "held-text-2026-10-29.1",
-  "status": "SHAPE FIXED (server-work). Implementation follows: until it ships, a hold-tier term is REFUSED (422 content_refused), which is stricter, and no 202 is emitted.",
+  "status": "SHAPE FIXED (server-work). The curated term lists ship (phase3-round2.md section 25: en, es, fr, de, ja, ko, zh-Hant, both tiers) and both canaries are in the operator file. The hold path implementation follows: until it ships, a hold-tier term (including zqxv-canary-hold) is REFUSED (422 content_refused), which is stricter, and no 202 is emitted.",
   "tiers": {
     "refuse": "slurs at dsojevic severity 3-4 and the curated per-language slur and threat entries, plus the canary zqxv-canary-refuse: 422 content_refused (text-screening-fixtures.json, unchanged).",
     "hold": "ambiguous or reclaimed identity terms (dsojevic severity 1-2, or entries flagged ambiguous), plus the canary zqxv-canary-hold: 202 content_held (below)."

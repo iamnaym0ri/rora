@@ -65,9 +65,10 @@ describe("matching", () => {
     expect(() => engine.compileTermList([{}])).toThrow(/list_invalid/);
   });
 
-  test("the shipped operator file loads and refuses the canary", () => {
+  test("the shipped term files load (operator first) and refuse the canary", () => {
     const loaded = engine.loadTermList();
-    expect(loaded.versions).toEqual(["operator-2026-10-29.1"]);
+    expect(loaded.versions[0]).toBe("operator-2026-10-30.2");
+    expect(loaded.versions).toHaveLength(8); // operator + seven curated languages (textScreeningTermLists.test.mjs)
     expect(engine.screenText(`[sweep-test] hello ${CANARY}`).decision).toBe("refuse");
     expect(engine.screenText("[sweep-test] hello there").decision).toBe("allow");
   });

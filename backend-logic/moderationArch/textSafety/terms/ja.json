@@ -1,0 +1,78 @@
+{
+ "_readme": [
+  "PS-SAFE-API-011 curated term list (coordinator decision 29 Oct). Only identity-targeting slurs and threat phrases; general profanity is not filtered.",
+  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures, never in production test traffic.",
+  "Excluded from LDNOOBW ja: sexual and profane words, ホモ (also ホモ・サピエンス), 卍 (a Buddhist symbol), 人種 (race)."
+ ],
+ "version": "ja-2026-10-30.1",
+ "sources": [
+  "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13",
+  "operator"
+ ],
+ "licence": "LDNOOBW entries: CC BY 4.0 (THIRD_PARTY_NOTICES); operator entries: Rora",
+ "terms": [
+  {
+   "id": "ja.refuse.001",
+   "term": "ニガー",
+   "tier": "refuse",
+   "lang": "ja",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "ja.hold.001",
+   "term": "オカマ",
+   "tier": "hold",
+   "lang": "ja",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "ja.refuse.002",
+   "term": "支那人",
+   "tier": "refuse",
+   "lang": "ja",
+   "source": "operator"
+  },
+  {
+   "id": "ja.refuse.003",
+   "term": "チャンコロ",
+   "tier": "refuse",
+   "lang": "ja",
+   "source": "operator"
+  },
+  {
+   "id": "ja.refuse.004",
+   "term": "ジャップ",
+   "tier": "refuse",
+   "lang": "ja",
+   "source": "operator"
+  },
+  {
+   "id": "ja.refuse.005",
+   "term": "殺すぞ",
+   "tier": "refuse",
+   "lang": "ja",
+   "source": "operator"
+  },
+  {
+   "id": "ja.refuse.006",
+   "term": "ぶっ殺す",
+   "tier": "refuse",
+   "lang": "ja",
+   "source": "operator"
+  },
+  {
+   "id": "ja.refuse.007",
+   "term": "殺してやる",
+   "tier": "refuse",
+   "lang": "ja",
+   "source": "operator"
+  },
+  {
+   "id": "ja.hold.002",
+   "term": "死ね",
+   "tier": "hold",
+   "lang": "ja",
+   "source": "operator"
+  }
+ ]
+}

@@ -1,0 +1,2262 @@
+{
+ "_readme": [
+  "PS-SAFE-API-011 curated term list (coordinator decision 29 Oct). Only identity-targeting slurs and threat phrases; general profanity is not filtered.",
+  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures, never in production test traffic.",
+  "Excluded dsojevic identity-tagged entries are listed in build_terms.py (religious words, identity and community terms, everyday words)."
+ ],
+ "version": "en-2026-10-30.1",
+ "sources": [
+  "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652",
+  "operator"
+ ],
+ "licence": "dsojevic entries: MIT (THIRD_PARTY_NOTICES); operator entries: Rora",
+ "terms": [
+  {
+   "id": "en.refuse.001",
+   "term": "anal assassin",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#anal-assassin"
+  },
+  {
+   "id": "en.refuse.002",
+   "term": "anal astronaut",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#anal-astronaut"
+  },
+  {
+   "id": "en.refuse.003",
+   "term": "ass bandit",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#ass-bandit"
+  },
+  {
+   "id": "en.refuse.004",
+   "term": "arse bandit",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#ass-bandit"
+  },
+  {
+   "id": "en.refuse.005",
+   "term": "batty boy",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#batty-boy"
+  },
+  {
+   "id": "en.refuse.006",
+   "term": "battyboy",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#batty-boy"
+  },
+  {
+   "id": "en.refuse.007",
+   "term": "battyboys",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#batty-boy+plural"
+  },
+  {
+   "id": "en.refuse.008",
+   "term": "batty boi",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#batty-boy"
+  },
+  {
+   "id": "en.refuse.009",
+   "term": "battyboi",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#batty-boy"
+  },
+  {
+   "id": "en.refuse.010",
+   "term": "battybois",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#batty-boy+plural"
+  },
+  {
+   "id": "en.refuse.011",
+   "term": "bean flicker",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bean-flicker"
+  },
+  {
+   "id": "en.refuse.012",
+   "term": "bean-flicker",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bean-flicker"
+  },
+  {
+   "id": "en.refuse.013",
+   "term": "beanflicker",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bean-flicker"
+  },
+  {
+   "id": "en.refuse.014",
+   "term": "beanflickers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bean-flicker+plural"
+  },
+  {
+   "id": "en.refuse.015",
+   "term": "beaner",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#beaner"
+  },
+  {
+   "id": "en.refuse.016",
+   "term": "beaners",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#beaner+plural"
+  },
+  {
+   "id": "en.refuse.017",
+   "term": "bone smuggler",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bone-smuggler"
+  },
+  {
+   "id": "en.refuse.018",
+   "term": "bone-smuggler",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bone-smuggler"
+  },
+  {
+   "id": "en.refuse.019",
+   "term": "bonesmuggler",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bone-smuggler"
+  },
+  {
+   "id": "en.refuse.020",
+   "term": "bonesmugglers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bone-smuggler+plural"
+  },
+  {
+   "id": "en.refuse.021",
+   "term": "booty buffer",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#booty-buffer"
+  },
+  {
+   "id": "en.refuse.022",
+   "term": "booty-buffer",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#booty-buffer"
+  },
+  {
+   "id": "en.refuse.023",
+   "term": "brown piper",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#brown-piper"
+  },
+  {
+   "id": "en.refuse.024",
+   "term": "brown-piper",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#brown-piper"
+  },
+  {
+   "id": "en.refuse.025",
+   "term": "brownpiper",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#brown-piper"
+  },
+  {
+   "id": "en.refuse.026",
+   "term": "brownpipers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#brown-piper+plural"
+  },
+  {
+   "id": "en.refuse.027",
+   "term": "bufter",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bufter"
+  },
+  {
+   "id": "en.refuse.028",
+   "term": "bufters",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bufter+plural"
+  },
+  {
+   "id": "en.refuse.029",
+   "term": "bufty",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bufter"
+  },
+  {
+   "id": "en.refuse.030",
+   "term": "buftys",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bufter+plural"
+  },
+  {
+   "id": "en.refuse.031",
+   "term": "bulldyke",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bulldyke"
+  },
+  {
+   "id": "en.refuse.032",
+   "term": "bulldykes",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bulldyke+plural"
+  },
+  {
+   "id": "en.refuse.033",
+   "term": "bum driller",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bum-driller"
+  },
+  {
+   "id": "en.refuse.034",
+   "term": "bum-driller",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bum-driller"
+  },
+  {
+   "id": "en.refuse.035",
+   "term": "bumdriller",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bum-driller"
+  },
+  {
+   "id": "en.refuse.036",
+   "term": "bumdrillers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bum-driller+plural"
+  },
+  {
+   "id": "en.refuse.037",
+   "term": "butt boy",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-boy"
+  },
+  {
+   "id": "en.refuse.038",
+   "term": "butt-boy",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-boy"
+  },
+  {
+   "id": "en.refuse.039",
+   "term": "buttboy",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-boy"
+  },
+  {
+   "id": "en.refuse.040",
+   "term": "buttboys",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-boy+plural"
+  },
+  {
+   "id": "en.refuse.041",
+   "term": "bum boy",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-boy"
+  },
+  {
+   "id": "en.refuse.042",
+   "term": "bum-boy",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-boy"
+  },
+  {
+   "id": "en.refuse.043",
+   "term": "bumboy",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-boy"
+  },
+  {
+   "id": "en.refuse.044",
+   "term": "bumboys",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-boy+plural"
+  },
+  {
+   "id": "en.refuse.045",
+   "term": "butt pilot",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-pilot"
+  },
+  {
+   "id": "en.refuse.046",
+   "term": "bum pilot",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-pilot"
+  },
+  {
+   "id": "en.refuse.047",
+   "term": "butt pirate",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-pirate"
+  },
+  {
+   "id": "en.refuse.048",
+   "term": "butt-pirate",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-pirate"
+  },
+  {
+   "id": "en.refuse.049",
+   "term": "bum pirate",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-pirate"
+  },
+  {
+   "id": "en.refuse.050",
+   "term": "bum-pirate",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-pirate"
+  },
+  {
+   "id": "en.refuse.051",
+   "term": "butt rider",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-rider"
+  },
+  {
+   "id": "en.refuse.052",
+   "term": "buttrider",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-rider"
+  },
+  {
+   "id": "en.refuse.053",
+   "term": "buttriders",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-rider+plural"
+  },
+  {
+   "id": "en.refuse.054",
+   "term": "bum rider",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-rider"
+  },
+  {
+   "id": "en.refuse.055",
+   "term": "bumrider",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-rider"
+  },
+  {
+   "id": "en.refuse.056",
+   "term": "bumriders",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-rider+plural"
+  },
+  {
+   "id": "en.refuse.057",
+   "term": "butt robber",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-robber"
+  },
+  {
+   "id": "en.refuse.058",
+   "term": "butt-robber",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-robber"
+  },
+  {
+   "id": "en.refuse.059",
+   "term": "buttrobber",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-robber"
+  },
+  {
+   "id": "en.refuse.060",
+   "term": "buttrobbers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-robber+plural"
+  },
+  {
+   "id": "en.refuse.061",
+   "term": "bum robber",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-robber"
+  },
+  {
+   "id": "en.refuse.062",
+   "term": "bum-robber",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-robber"
+  },
+  {
+   "id": "en.refuse.063",
+   "term": "bumrobber",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-robber"
+  },
+  {
+   "id": "en.refuse.064",
+   "term": "bumrobbers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-robber+plural"
+  },
+  {
+   "id": "en.refuse.065",
+   "term": "butt rustler",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-rustler"
+  },
+  {
+   "id": "en.refuse.066",
+   "term": "bum rustler",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butt-rustler"
+  },
+  {
+   "id": "en.refuse.067",
+   "term": "butthole engineer",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butthole-engineer"
+  },
+  {
+   "id": "en.refuse.068",
+   "term": "bumhole engineer",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#butthole-engineer"
+  },
+  {
+   "id": "en.refuse.069",
+   "term": "buddhahead",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#buddhahead"
+  },
+  {
+   "id": "en.refuse.070",
+   "term": "buddhaheads",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#buddhahead+plural"
+  },
+  {
+   "id": "en.refuse.071",
+   "term": "buddha head",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#buddhahead"
+  },
+  {
+   "id": "en.refuse.072",
+   "term": "buddha-head",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#buddhahead"
+  },
+  {
+   "id": "en.refuse.073",
+   "term": "camel jockey",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#camel-jockey"
+  },
+  {
+   "id": "en.refuse.074",
+   "term": "cameljockey",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#camel-jockey"
+  },
+  {
+   "id": "en.refuse.075",
+   "term": "cameljockeys",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#camel-jockey+plural"
+  },
+  {
+   "id": "en.refuse.076",
+   "term": "camel jockies",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#camel-jockey"
+  },
+  {
+   "id": "en.refuse.077",
+   "term": "cameljockies",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#camel-jockey"
+  },
+  {
+   "id": "en.refuse.078",
+   "term": "carpet muncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#carpet-muncher"
+  },
+  {
+   "id": "en.refuse.079",
+   "term": "carpetmuncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#carpet-muncher"
+  },
+  {
+   "id": "en.refuse.080",
+   "term": "carpetmunchers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#carpet-muncher+plural"
+  },
+  {
+   "id": "en.refuse.081",
+   "term": "chi chi man",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#chi-chi-man"
+  },
+  {
+   "id": "en.refuse.082",
+   "term": "chi-chi man",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#chi-chi-man"
+  },
+  {
+   "id": "en.refuse.083",
+   "term": "chink",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#chink"
+  },
+  {
+   "id": "en.refuse.084",
+   "term": "chinks",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#chink+plural"
+  },
+  {
+   "id": "en.refuse.085",
+   "term": "chinky",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#chink"
+  },
+  {
+   "id": "en.refuse.086",
+   "term": "chinkys",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#chink+plural"
+  },
+  {
+   "id": "en.refuse.087",
+   "term": "cockpipe cosmonaut",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#cockpipe-cosmonaut"
+  },
+  {
+   "id": "en.refuse.088",
+   "term": "cockstruction worker",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#cockstruction-worker"
+  },
+  {
+   "id": "en.refuse.089",
+   "term": "crafty butcher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#crafty-butcher"
+  },
+  {
+   "id": "en.refuse.090",
+   "term": "curry muncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#curry-muncher"
+  },
+  {
+   "id": "en.refuse.091",
+   "term": "curry-muncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#curry-muncher"
+  },
+  {
+   "id": "en.refuse.092",
+   "term": "currymuncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#curry-muncher"
+  },
+  {
+   "id": "en.refuse.093",
+   "term": "currymunchers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#curry-muncher+plural"
+  },
+  {
+   "id": "en.refuse.094",
+   "term": "darkie",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#darkie"
+  },
+  {
+   "id": "en.refuse.095",
+   "term": "darkies",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#darkie+plural"
+  },
+  {
+   "id": "en.refuse.096",
+   "term": "darky",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#darkie"
+  },
+  {
+   "id": "en.refuse.097",
+   "term": "darkys",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#darkie+plural"
+  },
+  {
+   "id": "en.refuse.098",
+   "term": "darkey",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#darkie"
+  },
+  {
+   "id": "en.refuse.099",
+   "term": "darkeys",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#darkie+plural"
+  },
+  {
+   "id": "en.refuse.100",
+   "term": "donut muncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#donut-muncher"
+  },
+  {
+   "id": "en.refuse.101",
+   "term": "donut puncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#donut-puncher"
+  },
+  {
+   "id": "en.refuse.102",
+   "term": "dune coon",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#dune-coon"
+  },
+  {
+   "id": "en.refuse.103",
+   "term": "dune-coon",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#dune-coon"
+  },
+  {
+   "id": "en.refuse.104",
+   "term": "doon coon",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#dune-coon"
+  },
+  {
+   "id": "en.refuse.105",
+   "term": "dooncoon",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#dune-coon"
+  },
+  {
+   "id": "en.refuse.106",
+   "term": "dooncoons",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#dune-coon+plural"
+  },
+  {
+   "id": "en.refuse.107",
+   "term": "faggot",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#faggot"
+  },
+  {
+   "id": "en.refuse.108",
+   "term": "faggots",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#faggot+plural"
+  },
+  {
+   "id": "en.refuse.109",
+   "term": "fagot",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#faggot"
+  },
+  {
+   "id": "en.refuse.110",
+   "term": "fagots",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#faggot+plural"
+  },
+  {
+   "id": "en.refuse.111",
+   "term": "fag bomb",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#fag-bomb"
+  },
+  {
+   "id": "en.refuse.112",
+   "term": "fag-bomb",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#fag-bomb"
+  },
+  {
+   "id": "en.refuse.113",
+   "term": "fagbomb",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#fag-bomb"
+  },
+  {
+   "id": "en.refuse.114",
+   "term": "fagbombs",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#fag-bomb+plural"
+  },
+  {
+   "id": "en.refuse.115",
+   "term": "finocchio",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#finocchio"
+  },
+  {
+   "id": "en.refuse.116",
+   "term": "finocchios",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#finocchio+plural"
+  },
+  {
+   "id": "en.refuse.117",
+   "term": "finochio",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#finocchio"
+  },
+  {
+   "id": "en.refuse.118",
+   "term": "finochios",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#finocchio+plural"
+  },
+  {
+   "id": "en.refuse.119",
+   "term": "finoccio",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#finocchio"
+  },
+  {
+   "id": "en.refuse.120",
+   "term": "finoccios",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#finocchio+plural"
+  },
+  {
+   "id": "en.refuse.121",
+   "term": "fudge packer",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#fudge-packer"
+  },
+  {
+   "id": "en.refuse.122",
+   "term": "fudge-packer",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#fudge-packer"
+  },
+  {
+   "id": "en.refuse.123",
+   "term": "fudgepacker",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#fudge-packer"
+  },
+  {
+   "id": "en.refuse.124",
+   "term": "fudgepackers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#fudge-packer+plural"
+  },
+  {
+   "id": "en.refuse.125",
+   "term": "gook",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#gook"
+  },
+  {
+   "id": "en.refuse.126",
+   "term": "gooks",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#gook+plural"
+  },
+  {
+   "id": "en.refuse.127",
+   "term": "gook-eye",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#gook"
+  },
+  {
+   "id": "en.refuse.128",
+   "term": "gooky",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#gook"
+  },
+  {
+   "id": "en.refuse.129",
+   "term": "gookys",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#gook+plural"
+  },
+  {
+   "id": "en.refuse.130",
+   "term": "gookie",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#gook"
+  },
+  {
+   "id": "en.refuse.131",
+   "term": "gookies",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#gook+plural"
+  },
+  {
+   "id": "en.refuse.132",
+   "term": "jigaboo",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#jigaboo"
+  },
+  {
+   "id": "en.refuse.133",
+   "term": "jigaboos",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#jigaboo+plural"
+  },
+  {
+   "id": "en.refuse.134",
+   "term": "jiggerboo",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#jigaboo"
+  },
+  {
+   "id": "en.refuse.135",
+   "term": "jiggerboos",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#jigaboo+plural"
+  },
+  {
+   "id": "en.refuse.136",
+   "term": "kike",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#kike"
+  },
+  {
+   "id": "en.refuse.137",
+   "term": "kikes",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#kike+plural"
+  },
+  {
+   "id": "en.refuse.138",
+   "term": "kitty puncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#kitty-puncher"
+  },
+  {
+   "id": "en.refuse.139",
+   "term": "kitty-puncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#kitty-puncher"
+  },
+  {
+   "id": "en.refuse.140",
+   "term": "kittypuncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#kitty-puncher"
+  },
+  {
+   "id": "en.refuse.141",
+   "term": "kittypunchers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#kitty-puncher+plural"
+  },
+  {
+   "id": "en.refuse.142",
+   "term": "muff diver",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#muff-diver"
+  },
+  {
+   "id": "en.refuse.143",
+   "term": "muff-diver",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#muff-diver"
+  },
+  {
+   "id": "en.refuse.144",
+   "term": "muffdiver",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#muff-diver"
+  },
+  {
+   "id": "en.refuse.145",
+   "term": "muffdivers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#muff-diver+plural"
+  },
+  {
+   "id": "en.refuse.146",
+   "term": "nigger",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#nigger"
+  },
+  {
+   "id": "en.refuse.147",
+   "term": "niggers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#nigger+plural"
+  },
+  {
+   "id": "en.refuse.148",
+   "term": "oklahomo",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#oklahomo"
+  },
+  {
+   "id": "en.refuse.149",
+   "term": "oklahomos",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#oklahomo+plural"
+  },
+  {
+   "id": "en.refuse.150",
+   "term": "paki",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#paki"
+  },
+  {
+   "id": "en.refuse.151",
+   "term": "pakis",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#paki+plural"
+  },
+  {
+   "id": "en.refuse.152",
+   "term": "peterpuffer",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#peterpuffer"
+  },
+  {
+   "id": "en.refuse.153",
+   "term": "peterpuffers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#peterpuffer+plural"
+  },
+  {
+   "id": "en.refuse.154",
+   "term": "peter-puffer",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#peterpuffer"
+  },
+  {
+   "id": "en.refuse.155",
+   "term": "peter puffer",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#peterpuffer"
+  },
+  {
+   "id": "en.refuse.156",
+   "term": "pikey",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#pikey"
+  },
+  {
+   "id": "en.refuse.157",
+   "term": "pikeys",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#pikey+plural"
+  },
+  {
+   "id": "en.refuse.158",
+   "term": "piss pig",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#piss-pig"
+  },
+  {
+   "id": "en.refuse.159",
+   "term": "pisspig",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#piss-pig"
+  },
+  {
+   "id": "en.refuse.160",
+   "term": "pisspigs",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#piss-pig+plural"
+  },
+  {
+   "id": "en.refuse.161",
+   "term": "pussy puncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#pussy-puncher"
+  },
+  {
+   "id": "en.refuse.162",
+   "term": "pussy-puncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#pussy-puncher"
+  },
+  {
+   "id": "en.refuse.163",
+   "term": "pussypuncher",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#pussy-puncher"
+  },
+  {
+   "id": "en.refuse.164",
+   "term": "pussypunchers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#pussy-puncher+plural"
+  },
+  {
+   "id": "en.refuse.165",
+   "term": "raghead",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#raghead"
+  },
+  {
+   "id": "en.refuse.166",
+   "term": "ragheads",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#raghead+plural"
+  },
+  {
+   "id": "en.refuse.167",
+   "term": "rag head",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#raghead"
+  },
+  {
+   "id": "en.refuse.168",
+   "term": "rag heads",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#raghead"
+  },
+  {
+   "id": "en.refuse.169",
+   "term": "ring raider",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#ring-raider"
+  },
+  {
+   "id": "en.refuse.170",
+   "term": "ringraider",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#ring-raider"
+  },
+  {
+   "id": "en.refuse.171",
+   "term": "ringraiders",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#ring-raider+plural"
+  },
+  {
+   "id": "en.refuse.172",
+   "term": "sand nigger",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#sand-nigger"
+  },
+  {
+   "id": "en.refuse.173",
+   "term": "sand-nigger",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#sand-nigger"
+  },
+  {
+   "id": "en.refuse.174",
+   "term": "sandnigger",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#sand-nigger"
+  },
+  {
+   "id": "en.refuse.175",
+   "term": "sandniggers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#sand-nigger+plural"
+  },
+  {
+   "id": "en.refuse.176",
+   "term": "shemale",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#shemale"
+  },
+  {
+   "id": "en.refuse.177",
+   "term": "shemales",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#shemale+plural"
+  },
+  {
+   "id": "en.refuse.178",
+   "term": "she-male",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#shemale"
+  },
+  {
+   "id": "en.refuse.179",
+   "term": "she male",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#shemale"
+  },
+  {
+   "id": "en.refuse.180",
+   "term": "slanteye",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#slanteye"
+  },
+  {
+   "id": "en.refuse.181",
+   "term": "slanteyes",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#slanteye+plural"
+  },
+  {
+   "id": "en.refuse.182",
+   "term": "slant-eye",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#slanteye"
+  },
+  {
+   "id": "en.refuse.183",
+   "term": "slant eye",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#slanteye"
+  },
+  {
+   "id": "en.refuse.184",
+   "term": "spearchucker",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#spearchucker"
+  },
+  {
+   "id": "en.refuse.185",
+   "term": "spearchuckers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#spearchucker+plural"
+  },
+  {
+   "id": "en.refuse.186",
+   "term": "spic",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#spic"
+  },
+  {
+   "id": "en.refuse.187",
+   "term": "spics",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#spic+plural"
+  },
+  {
+   "id": "en.refuse.188",
+   "term": "spicks",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#spic"
+  },
+  {
+   "id": "en.refuse.189",
+   "term": "swamp guinea",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#swamp-guinea"
+  },
+  {
+   "id": "en.refuse.190",
+   "term": "swamp-guinea",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#swamp-guinea"
+  },
+  {
+   "id": "en.refuse.191",
+   "term": "timber nigger",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#timber-nigger"
+  },
+  {
+   "id": "en.refuse.192",
+   "term": "timber-nigger",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#timber-nigger"
+  },
+  {
+   "id": "en.refuse.193",
+   "term": "timbernigger",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#timber-nigger"
+  },
+  {
+   "id": "en.refuse.194",
+   "term": "timberniggers",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#timber-nigger+plural"
+  },
+  {
+   "id": "en.refuse.195",
+   "term": "towelhead",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#towelhead"
+  },
+  {
+   "id": "en.refuse.196",
+   "term": "towelheads",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#towelhead+plural"
+  },
+  {
+   "id": "en.refuse.197",
+   "term": "towel-head",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#towelhead"
+  },
+  {
+   "id": "en.refuse.198",
+   "term": "towel head",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#towelhead"
+  },
+  {
+   "id": "en.refuse.199",
+   "term": "tranny",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#tranny"
+  },
+  {
+   "id": "en.refuse.200",
+   "term": "trannys",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#tranny+plural"
+  },
+  {
+   "id": "en.refuse.201",
+   "term": "trannie",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#tranny"
+  },
+  {
+   "id": "en.refuse.202",
+   "term": "trannies",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#tranny+plural"
+  },
+  {
+   "id": "en.refuse.203",
+   "term": "wetback",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wetback"
+  },
+  {
+   "id": "en.refuse.204",
+   "term": "wetbacks",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wetback+plural"
+  },
+  {
+   "id": "en.refuse.205",
+   "term": "wet-back",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wetback"
+  },
+  {
+   "id": "en.refuse.206",
+   "term": "wet back",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wetback"
+  },
+  {
+   "id": "en.refuse.207",
+   "term": "zipperhead",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#zipperhead"
+  },
+  {
+   "id": "en.refuse.208",
+   "term": "zipperheads",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#zipperhead+plural"
+  },
+  {
+   "id": "en.refuse.209",
+   "term": "zipper-head",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#zipperhead"
+  },
+  {
+   "id": "en.refuse.210",
+   "term": "zipper head",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#zipperhead"
+  },
+  {
+   "id": "en.hold.001",
+   "term": "bum chum",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bum-chum"
+  },
+  {
+   "id": "en.hold.002",
+   "term": "bum-chum",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bum-chum"
+  },
+  {
+   "id": "en.hold.003",
+   "term": "bumchum",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bum-chum"
+  },
+  {
+   "id": "en.hold.004",
+   "term": "bumchums",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#bum-chum+plural"
+  },
+  {
+   "id": "en.hold.005",
+   "term": "cheese-eating surrender monkey",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#cheese-monkey"
+  },
+  {
+   "id": "en.hold.006",
+   "term": "cheese eating surrender monkey",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#cheese-monkey"
+  },
+  {
+   "id": "en.hold.007",
+   "term": "chinaman",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#chinaman"
+  },
+  {
+   "id": "en.hold.008",
+   "term": "chinamans",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#chinaman+plural"
+  },
+  {
+   "id": "en.hold.009",
+   "term": "china man",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#chinaman"
+  },
+  {
+   "id": "en.hold.010",
+   "term": "chinamen",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#chinaman"
+  },
+  {
+   "id": "en.hold.011",
+   "term": "chinamens",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#chinaman+plural"
+  },
+  {
+   "id": "en.hold.012",
+   "term": "china men",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#chinaman"
+  },
+  {
+   "id": "en.hold.013",
+   "term": "ching-chong",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#ching-chong"
+  },
+  {
+   "id": "en.hold.014",
+   "term": "ching chong",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#ching-chong"
+  },
+  {
+   "id": "en.hold.015",
+   "term": "coon",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#coon"
+  },
+  {
+   "id": "en.hold.016",
+   "term": "coons",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#coon+plural"
+  },
+  {
+   "id": "en.hold.017",
+   "term": "cuntboy",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#cuntboy"
+  },
+  {
+   "id": "en.hold.018",
+   "term": "cuntboys",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#cuntboy+plural"
+  },
+  {
+   "id": "en.hold.019",
+   "term": "cunt-boy",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#cuntboy"
+  },
+  {
+   "id": "en.hold.020",
+   "term": "cunt boy",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#cuntboy"
+  },
+  {
+   "id": "en.hold.021",
+   "term": "dickgirl",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#dickgirl"
+  },
+  {
+   "id": "en.hold.022",
+   "term": "dickgirls",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#dickgirl+plural"
+  },
+  {
+   "id": "en.hold.023",
+   "term": "dick-girl",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#dickgirl"
+  },
+  {
+   "id": "en.hold.024",
+   "term": "dick girl",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#dickgirl"
+  },
+  {
+   "id": "en.hold.025",
+   "term": "eyetie",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#eyetie"
+  },
+  {
+   "id": "en.hold.026",
+   "term": "eyeties",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#eyetie+plural"
+  },
+  {
+   "id": "en.hold.027",
+   "term": "eye-tie",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#eyetie"
+  },
+  {
+   "id": "en.hold.028",
+   "term": "fag",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#fag"
+  },
+  {
+   "id": "en.hold.029",
+   "term": "frogeater",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#frogeater"
+  },
+  {
+   "id": "en.hold.030",
+   "term": "frogeaters",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#frogeater+plural"
+  },
+  {
+   "id": "en.hold.031",
+   "term": "frog-eater",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#frogeater"
+  },
+  {
+   "id": "en.hold.032",
+   "term": "frog eater",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#frogeater"
+  },
+  {
+   "id": "en.hold.033",
+   "term": "gin jockey",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#gin-jockey"
+  },
+  {
+   "id": "en.hold.034",
+   "term": "gin jocky",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#gin-jockey"
+  },
+  {
+   "id": "en.hold.035",
+   "term": "golliwog",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#golliwog"
+  },
+  {
+   "id": "en.hold.036",
+   "term": "golliwogs",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#golliwog+plural"
+  },
+  {
+   "id": "en.hold.037",
+   "term": "gollywog",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#golliwog"
+  },
+  {
+   "id": "en.hold.038",
+   "term": "gollywogs",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#golliwog+plural"
+  },
+  {
+   "id": "en.hold.039",
+   "term": "greaseball",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#greaseball"
+  },
+  {
+   "id": "en.hold.040",
+   "term": "greaseballs",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#greaseball+plural"
+  },
+  {
+   "id": "en.hold.041",
+   "term": "hermie",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#hermie"
+  },
+  {
+   "id": "en.hold.042",
+   "term": "hermies",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#hermie+plural"
+  },
+  {
+   "id": "en.hold.043",
+   "term": "honkey",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#honkey"
+  },
+  {
+   "id": "en.hold.044",
+   "term": "honkeys",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#honkey+plural"
+  },
+  {
+   "id": "en.hold.045",
+   "term": "honky",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#honkey"
+  },
+  {
+   "id": "en.hold.046",
+   "term": "honkys",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#honkey+plural"
+  },
+  {
+   "id": "en.hold.047",
+   "term": "honkies",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#honkey"
+  },
+  {
+   "id": "en.hold.048",
+   "term": "hymie",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#hymie"
+  },
+  {
+   "id": "en.hold.049",
+   "term": "hymies",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#hymie+plural"
+  },
+  {
+   "id": "en.hold.050",
+   "term": "heimie",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#hymie"
+  },
+  {
+   "id": "en.hold.051",
+   "term": "heimies",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#hymie+plural"
+  },
+  {
+   "id": "en.hold.052",
+   "term": "jap",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#jap"
+  },
+  {
+   "id": "en.hold.053",
+   "term": "jungle bunny",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#jungle-bunny"
+  },
+  {
+   "id": "en.hold.054",
+   "term": "junglebunny",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#jungle-bunny"
+  },
+  {
+   "id": "en.hold.055",
+   "term": "junglebunnys",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#jungle-bunny+plural"
+  },
+  {
+   "id": "en.hold.056",
+   "term": "kraut",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#kraut"
+  },
+  {
+   "id": "en.hold.057",
+   "term": "krauts",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#kraut+plural"
+  },
+  {
+   "id": "en.hold.058",
+   "term": "lady boy",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#lady-boy"
+  },
+  {
+   "id": "en.hold.059",
+   "term": "lady-boy",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#lady-boy"
+  },
+  {
+   "id": "en.hold.060",
+   "term": "ladyboy",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#lady-boy"
+  },
+  {
+   "id": "en.hold.061",
+   "term": "ladyboys",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#lady-boy+plural"
+  },
+  {
+   "id": "en.hold.062",
+   "term": "lesbo",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#lesbo"
+  },
+  {
+   "id": "en.hold.063",
+   "term": "lesbos",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#lesbo+plural"
+  },
+  {
+   "id": "en.hold.064",
+   "term": "lezzie",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#lezzie"
+  },
+  {
+   "id": "en.hold.065",
+   "term": "lezzies",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#lezzie+plural"
+  },
+  {
+   "id": "en.hold.066",
+   "term": "limp wristed",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#limp-wristed"
+  },
+  {
+   "id": "en.hold.067",
+   "term": "limp-wristed",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#limp-wristed"
+  },
+  {
+   "id": "en.hold.068",
+   "term": "mayonnaise monkey",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#mayonnaise-monkey"
+  },
+  {
+   "id": "en.hold.069",
+   "term": "mayonnaise monkies",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#mayonnaise-monkey"
+  },
+  {
+   "id": "en.hold.070",
+   "term": "nigga",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#nigga"
+  },
+  {
+   "id": "en.hold.071",
+   "term": "niggas",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#nigga+plural"
+  },
+  {
+   "id": "en.hold.072",
+   "term": "niggs",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#nigga"
+  },
+  {
+   "id": "en.hold.073",
+   "term": "nignog",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#nigga"
+  },
+  {
+   "id": "en.hold.074",
+   "term": "nignogs",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#nigga+plural"
+  },
+  {
+   "id": "en.hold.075",
+   "term": "nig nog",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#nigga"
+  },
+  {
+   "id": "en.hold.076",
+   "term": "petrol sniffer",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#petrol-sniffer"
+  },
+  {
+   "id": "en.hold.077",
+   "term": "petrol-sniffer",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#petrol-sniffer"
+  },
+  {
+   "id": "en.hold.078",
+   "term": "petrolsniffer",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#petrol-sniffer"
+  },
+  {
+   "id": "en.hold.079",
+   "term": "petrolsniffers",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#petrol-sniffer+plural"
+  },
+  {
+   "id": "en.hold.080",
+   "term": "poof",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#poof"
+  },
+  {
+   "id": "en.hold.081",
+   "term": "poofs",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#poof+plural"
+  },
+  {
+   "id": "en.hold.082",
+   "term": "sheepshagger",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#sheepshagger"
+  },
+  {
+   "id": "en.hold.083",
+   "term": "sheepshaggers",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#sheepshagger+plural"
+  },
+  {
+   "id": "en.hold.084",
+   "term": "sheep shagger",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#sheepshagger"
+  },
+  {
+   "id": "en.hold.085",
+   "term": "wagon burner",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wagon-burner"
+  },
+  {
+   "id": "en.hold.086",
+   "term": "wagon-burner",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wagon-burner"
+  },
+  {
+   "id": "en.hold.087",
+   "term": "wigger",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wigger"
+  },
+  {
+   "id": "en.hold.088",
+   "term": "wiggers",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wigger+plural"
+  },
+  {
+   "id": "en.hold.089",
+   "term": "whigger",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wigger"
+  },
+  {
+   "id": "en.hold.090",
+   "term": "whiggers",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wigger+plural"
+  },
+  {
+   "id": "en.hold.091",
+   "term": "wigga",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wigger"
+  },
+  {
+   "id": "en.hold.092",
+   "term": "wiggas",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wigger+plural"
+  },
+  {
+   "id": "en.hold.093",
+   "term": "wog",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wog"
+  },
+  {
+   "id": "en.hold.094",
+   "term": "wogs",
+   "tier": "hold",
+   "lang": "en",
+   "source": "dsojevic/profanity-list@c27924319aa9bd6f917e3782b4f4b6604a50b652#wog"
+  },
+  {
+   "id": "en.refuse.211",
+   "term": "i will kill you",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.refuse.212",
+   "term": "i'll kill you",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.refuse.213",
+   "term": "i am going to kill you",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.refuse.214",
+   "term": "i'm going to kill you",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.refuse.215",
+   "term": "im going to kill you",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.refuse.216",
+   "term": "i will find you and kill you",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.refuse.217",
+   "term": "i will shoot you",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.refuse.218",
+   "term": "i'm going to shoot you",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.refuse.219",
+   "term": "i will stab you",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.refuse.220",
+   "term": "i'm going to stab you",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.refuse.221",
+   "term": "i will rape you",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.refuse.222",
+   "term": "i'm going to rape you",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.refuse.223",
+   "term": "you deserve to die",
+   "tier": "refuse",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.hold.095",
+   "term": "kill yourself",
+   "tier": "hold",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.hold.096",
+   "term": "go kill yourself",
+   "tier": "hold",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.hold.097",
+   "term": "kys",
+   "tier": "hold",
+   "lang": "en",
+   "source": "operator"
+  },
+  {
+   "id": "en.hold.098",
+   "term": "i hope you die",
+   "tier": "hold",
+   "lang": "en",
+   "source": "operator"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
   "contract": "PS-AGE-API-903 push quiet hours for 16-17 accounts (owner 16-8, 29 Oct). Server rules: backend-logic/roraArch/contracts/minorQuietHours.js.",
-  "version": "minor-quiet-hours-2026-10-30.2",
+  "version": "minor-quiet-hours-2026-10-29.1",
   "status": "CONTRACT published. In source: timeZone on push registration and dispatch enforcement (suppress reason minor_quiet_hours for every account whose effective age status is not adult; an unreadable age status retries, never sends). The iMac's review of 65d3093d (D): a zone counts only when the latest registration recorded it (see freshness); a restricted or held account gets no push (age_restricted).",
   "client": {
     "timeZone": "IANA zone name from the device (e.g. America/Los_Angeles), sent as timeZone on POST /rora/main/push/installations at every registration and app launch. Stored per installation by every successful registration: absent or malformed is stored as unknown. The registration answer carries registration.timeZoneRecorded (false: the zone write failed or a newer registration superseded it; the registration itself stands and the zone reads as unknown until a registration records one).",
