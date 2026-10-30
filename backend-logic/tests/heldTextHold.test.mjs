@@ -8,7 +8,10 @@
  */
 import express from "express";
 import request from "supertest";
+import { generateKeyMaterial } from "../shared/protectedData.js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+process.env.RORA_VERIFIER_KEY_ACTIVE = "k1";
+process.env.RORA_VERIFIER_KEY_K1 ||= generateKeyMaterial();
 
 const mocks = vi.hoisted(() => ({ memory: null, failInsert: false }));
 vi.mock("../shared/db.js", () => ({ supabase: {
@@ -46,7 +49,7 @@ describe("submit", () => {
     const [row] = mocks.memory.tables.held_texts;
     expect(row).toMatchObject({ user_id: 30, surface: "main_dm", route_method: "POST", route_path: "/messages/send", kind: "create", operation_key: OP, term_ids: ["canary.hold"] });
     expect(row.request.text).toBe(`[sweep-test] ${HOLD}`);
-    expect(row.text_digest).toMatch(/^[0-9a-f]{64}$/);
+    expect(row.text_digest).toMatch(/^vfy\.v1\.held-text\.k1\./);
     expect(JSON.stringify(row.term_ids)).not.toContain(HOLD);
   });
   test("receipt-first: the same operation key returns the SAME held id (one row)", async () => {
@@ -104,13 +107,17 @@ describe("read", () => {
 });
 
 describe("target mapping", () => {
-  test("every gated surface maps to its contract target type", () => {
-    const req = (method, params = {}, body = {}) => ({ method, params, body, user: { id: 30 } });
-    expect(held.heldTarget("verse_dm", req("PATCH", { messageId: "9" }))).toEqual({ type: "verse_dm_message", id: "9" });
-    expect(held.heldTarget("verse_chat", req("POST", {}, { channelId: 5 }))).toEqual({ type: "verse_channel", id: "5" });
-    expect(held.heldTarget("verse_card_comment", req("POST", { verseId: "215" }))).toEqual({ type: "verse_card", id: "215" });
-    expect(held.heldTarget("main_profile", req("PATCH"))).toEqual({ type: "profile", id: "30" });
-    expect(held.heldTarget("verse_profile", req("POST", { verseId: "61" }))).toEqual({ type: "verse_profile", id: "61" });
-    expect(held.heldTarget("unknown_surface", req("POST"))).toEqual({ type: null, id: null });
+  test("targets come from the route (method + path), naming the identity the write acts on (H3)", () => {
+    const req = (method, path, params = {}, body = {}, query = {}) => ({ method, route: { path }, params, body, query, user: { id: 30 } });
+    expect(held.heldTarget("verse_dm", req("PATCH", "/dm/messages/:messageId", { messageId: "9" }, { verseType: "aesthetic", threadId: "t" }))).toEqual({ type: "verse_dm_message", id: "9" });
+    expect(held.heldTarget("verse_chat", req("PATCH", "/chat/messages/:messageId", { messageId: "77" }, { verseType: "aesthetic", verseId: 61 }))).toEqual({ type: "verse_chat_message", id: "77" });
+    expect(held.heldTarget("verse_chat", req("POST", "/chat/send", {}, { channel_id: 5, channelKey: "general" }))).toEqual({ type: "verse_channel", id: "5" });
+    expect(held.heldTarget("verse_card_comment", req("POST", "/profile/verses/:verseId/comments", { verseId: "215" }))).toEqual({ type: "verse_card", id: "215" });
+    expect(held.heldTarget("main_profile", req("POST", "/updateProfile"))).toEqual({ type: "profile", id: "30" });
+    expect(held.heldTarget("verse_profile", req("POST", "/settings/path", {}, { verseType: "custom", verseId: 61, path: "profile.bio" }))).toEqual({ type: "verse_profile", id: "61" });
+    expect(held.heldTarget("verse_profile", req("POST", "/settings/path", {}, { verseType: "aesthetic", path: "profile.bio" }))).toEqual({ type: "verse_profile", id: "predefined:aesthetic" });
+    expect(held.heldContext("verse_comment", req("PATCH", "/posts/:postId/comments/:commentId", { postId: "77", commentId: "88" }, { text: "x" }, { verseType: "custom", verseId: "61" })))
+      .toEqual({ verseType: "custom", verseId: "61", postId: "77", commentId: "88" });
+    expect(held.heldTarget("unknown_surface", req("POST", "/x"))).toEqual({ type: null, id: null });
   });
 });

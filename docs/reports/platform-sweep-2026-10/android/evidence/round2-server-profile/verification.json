@@ -1,0 +1,94 @@
+{
+  "base": "426e65d0d89a4fc17af417dea3d977dcd71eb34a",
+  "server": "f8835044db98f8925e3aa102fede24ea601a6e4e",
+  "prior": {
+    "round2-held-identities.md": "974d3bceb8a7a71e10cc9f0108350984bdab5362446d413b0b2d43bbf24fbe0f",
+    "context.md": "2fd1b8ec58314ea93a0d5ed1a1ce5164d75acbfad68fddac534ed2887a29224b",
+    "evidence/round2-held-identities/verification.json": "1318001e45dcb3f937cb21573cce64f2d599bdded8de1e1f11107d1e0b5de5ee"
+  },
+  "contract": {
+    "version": "held-text-2026-10-30.4",
+    "sha256": "cd02d69e94db59f37f8e055fdbccf2b687c255cd700d50bcbe5102a056b0e658",
+    "state": "merged exact source, fixture contract only; changes-required #1293"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/platform/profileHeldSave.js": "fe008f6a487ef4eda68b5ab31fc3ff844bd7de0a347ab17c695e587bf75aaba4",
+    "rora-frontend/src/platform/profileHeldSave.test.mjs": "4687a4403d4a5ca9f66d850c77b7823331e8159d5a48ba27bc3d3ac01878e7e0",
+    "rora-frontend/src/main/components/ProfileSaveReview.jsx": "a8b8df19d043c39bf64964d7881f079b32f405c80c28b7edb98118a05b38a3bd",
+    "rora-frontend/src/main/components/ProfileSaveReview.css": "d26c5a707011d1e104f323bd605f3fb46801393f1067abea325c4b807c9c5709",
+    "rora-frontend/src/main/sections/ProfileSection.jsx": "be99a3d8c1bd7837d9f9c190831e70b98d95b0b8f639b54af75612dd4bbb70b3",
+    "rora-frontend/tests/fixtures/platform-sweep-held-profile.jsx": "df9e44c042f7cd59722d21f67e4daba4373c7bafa4772676aa773297d422137e",
+    "rora-frontend/tests/fixtures/platform-sweep-held-profile.html": "0f8e410bc2f9aab34eaede972ea2d1e7ff71a38b273fe4c68ac0e7c4206f5c4d",
+    "rora-frontend/tests/fixtures/platform-sweep-held-profile.vite.mjs": "23770da82d2e12df4721b5319f97a0fde8c47158af995de44a200710ce9f3e0d",
+    "rora-frontend/tests/fixtures/platform-sweep-held-profile.browser.mjs": "3afc3fb8613406a4a28acee36812cac71e5bed3553c1917d52abaf74765f4326"
+  },
+  "node": {
+    "pass": 17,
+    "fail": 0
+  },
+  "browser": {
+    "checks": 53,
+    "external": 0,
+    "realApi": 0,
+    "scope": "actual Main profile save/list/item-status/metadata/session boundaries"
+  },
+  "lint": {
+    "files": 7,
+    "errors": 0,
+    "warnings": 1,
+    "newWarnings": 0,
+    "inherited": [
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "message": "The ref value 'profileStreamGeometryRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'profileStreamGeometryRef.current' to a variable inside the effect, and use that variable in the cleanup function."
+      }
+    ]
+  },
+  "backendTests": {
+    "runHere": false,
+    "vitestInstalled": false,
+    "supabaseDependencyInstalled": false,
+    "sourceIdentityVerified": true
+  },
+  "guardFailure": {
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/Auth.jsx",
+      "source_mismatch:rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "source_mismatch:rora-frontend/src/pages/Login.jsx"
+    ]
+  },
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "bindingRequest": "unchanged; same three mismatches; candidate only",
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "ownFindingsUnchanged": true,
+  "socialLedgerUnchanged": true,
+  "phone": "untouched; no fresh preservation claim",
+  "mainUiTouched": "approved011 Main profile review fields, own-list/item-status reads, draft/error handling and save gating",
+  "screenshotSha256": "d5915927823642d1d1f85231d61d1155ccf106a470cb31e2604f3ac811eb9fcd",
+  "state": "PS-SAFE-API-011 remains open P0; Main profile metadata/read client facet implemented",
+  "limits": [
+    "server R1 cancellation/unknown503, R2 stale replay, R3 native final lookup/profile metadata, R4 context remain",
+    "no new withdrawal or same-key native replay enabled against known unsafe semantics",
+    "Reader/Verse profile clients and other011 renderers remain; URL draft reload persistence is not added",
+    "physical, independently reviewed and final-release proof pending; migration11 remains server release work"
+  ]
+}

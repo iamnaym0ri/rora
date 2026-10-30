@@ -1,7 +1,7 @@
 import { logger } from "../shared/logger.js";
 import { supabase } from "../shared/db.js";
 import { screenText, TEXT_SCREENING_CODES } from "../moderationArch/textSafety/textScreening.js";
-import { holdable, holdRequest, heldResponse } from "../moderationArch/textSafety/heldTextService.js";
+import { holdBlocker, holdRequest, heldResponse, HELD_TEXT_RELEASE, textDigestMatches, heldOperation, resolveHeldOperation, supersedeHeld } from "../moderationArch/textSafety/heldTextService.js";
 import { settingPathParts } from "../verseArch/shared/settingsPath.js";
 
 /**
@@ -77,34 +77,71 @@ export function textVerdict(texts, surface, { screen = screenText, userId = null
  * refused (011-B). A receipt that can't be read fails closed (503); nothing new
  * is written either way.
  */
-export function screenTextBeforeWrite(surface, fields, { screen = screenText, existingOperation = null, hold = holdRequest } = {}) {
+export function screenTextBeforeWrite(surface, fields, { screen = screenText, existingOperation = null, hold = holdRequest, resolveHeld = resolveHeldOperation, supersede = supersedeHeld } = {}) {
   if (!surface || !Array.isArray(fields) || !fields.length) throw new Error("text gate needs a surface and fields");
+  const receiptName = existingOperation?.receiptName || null;
+  const heldDb = () => { const db = existingOperation?.db?.(); return db ? { db } : undefined; };
+  const unavailable = (res, err, where) => {
+    logger.error({ code: err?.code, surface, context: `textScreeningGate.${where}` }, "Write refused (fail closed)");
+    return res.status(503).json(UNAVAILABLE_BODY(surface));
+  };
   const gate = async function textScreeningGate(req, res, next) {
     const texts = collectTexts(req.body, fields);
-    if (!texts.length) return next();
-    if (existingOperation) {
+    const values = texts.filter((t) => typeof t === "string" && t.trim());
+    // PS-SAFE-API-011 release: a moderator approved exactly this text on
+    // exactly this surface. Only heldTextRelease.js sets this (an unregistered
+    // Symbol on its own synthetic request); any other text or surface is
+    // refused, and no other request can carry it.
+    const release = req[HELD_TEXT_RELEASE];
+    if (release) {
+      if (release.surface === surface && values.length && textDigestMatches(release.digest, values, { userId: req.user?.id, surface })) return next();
+      return res.status(409).json({ ok: false, code: "held_text_mismatch", surface });
+    }
+    // Status-first (the iMac's review of fc6c3cf7, H1): an operation that
+    // already has an outcome answers from it before anything is screened or
+    // written. The committed receipt first, exactly as before (011-B); then a
+    // held record of the same operation, whatever this request's text now is.
+    const op = heldOperation(req, surface, receiptName);
+    if (existingOperation && (texts.length || op)) {
       let exists;
-      try {
-        exists = await existingOperation(req);
-      } catch (err) {
-        logger.error({ err, surface, context: "textScreeningGate.receipt" }, "Operation receipt unreadable; write refused (fail closed)");
-        return res.status(503).json(UNAVAILABLE_BODY(surface));
-      }
+      try { exists = await existingOperation(req); }
+      catch (err) { return unavailable(res, err, "receipt"); }
       if (exists) return next();
     }
+    if (op) {
+      let prior;
+      try { prior = await resolveHeld({ req, surface, op }, heldDb()); }
+      catch (err) { return unavailable(res, err, "heldReceipt"); }
+      if (prior) return res.status(prior.status).json(prior.body);
+    }
+    if (!texts.length) return next();
     const verdict = textVerdict(texts, surface, { screen, userId: req.user?.id ?? null });
     if (!verdict) return next();
     // PS-SAFE-API-011 hold tier: borderline text (and no refuse-tier term) is
-    // kept for review instead of written. A request with an uploaded file is
-    // not holdable and stays refused (stricter). A store failure fails closed.
-    if (verdict.decision === "hold" && hold && holdable(req)) {
-      try {
-        const held = await hold({ req, surface, texts: texts.filter((t) => typeof t === "string" && t.trim()), matched: verdict.matched, versions: verdict.versions });
-        return res.status(202).json(heldResponse(surface, held));
-      } catch (err) {
-        logger.error({ code: err?.code, surface, context: "textScreeningGate.hold" }, "Held text could not be stored; write refused (fail closed)");
-        return res.status(503).json(UNAVAILABLE_BODY(surface));
+    // kept for review instead of written. A request that cannot be held (media
+    // in any form, a full settings replacement, other changes in the same save,
+    // an unmapped route) is refused instead, with the reason, so the client
+    // keeps its draft. A store failure fails closed.
+    if (verdict.decision === "hold" && hold) {
+      const blocker = holdBlocker(surface, req);
+      if (blocker) return res.status(422).json({ ...verdict.body, reason: blocker });
+      let held;
+      try { held = await hold({ req, surface, texts: values, matched: verdict.matched, versions: verdict.versions, receiptName, fields }, heldDb()); }
+      catch (err) { return unavailable(res, err, "hold"); }
+      if (held.resolved) return res.status(held.resolved.status).json(held.resolved.body);
+      // A normal write of this operation committed while it was being held:
+      // close the held copy (it can never be sent) and answer from the receipt.
+      if (held.created && existingOperation && op) {
+        let committed = false;
+        try { committed = await existingOperation(req); }
+        catch (err) { return unavailable(res, err, "receipt"); }
+        if (committed) {
+          try { await supersede({ heldId: held.heldId }, heldDb()); }
+          catch (err) { return unavailable(res, err, "supersede"); }
+          return next();
+        }
       }
+      return res.status(202).json(heldResponse(surface, held));
     }
     return res.status(verdict.status).json(verdict.body);
   };
@@ -116,7 +153,9 @@ export function screenTextBeforeWrite(surface, fields, { screen = screenText, ex
 
 // ── Receipt probes: existence only, never the receipt's content ─────────────
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-function probe(name, fn) { fn.receiptName = name; return fn; }
+// `db` is the handle the probe reads; the gate reads a held record of the same
+// operation through the same handle (one database, one answer per operation).
+function probe(name, fn, db = null) { fn.receiptName = name; fn.db = db; return fn; }
 async function exists(query) {
   const { data, error } = await query;
   if (error) throw Object.assign(new Error("operation_receipt_unavailable"), { cause: error });
@@ -131,7 +170,7 @@ export function clientOperationReceipt(kind, { db = () => supabase } = {}) {
     if (!UUID.test(key) || !Number.isFinite(userId)) return false;
     return exists(db().from("client_operation_receipts").select("operation_id")
       .eq("user_id", userId).eq("kind", kind).eq("operation_id", key.toLowerCase()).maybeSingle());
-  });
+  }, db);
 }
 
 /** verse_dm_operation_receipts (route :operationId): the staged Look Into send. */
@@ -142,7 +181,7 @@ export function lookIntoOperationReceipt({ db = () => supabase } = {}) {
     if (!UUID.test(key) || !Number.isFinite(userId)) return false;
     return exists(db().from("verse_dm_operation_receipts").select("operation_id")
       .eq("user_id", userId).eq("operation_id", key.toLowerCase()).maybeSingle());
-  });
+  }, db);
 }
 
 /**
@@ -159,7 +198,7 @@ export function channelHubActionReceipt({ db = () => supabase } = {}) {
     if (!UUID.test(key) || !Number.isFinite(userId) || !Number.isSafeInteger(verseId)) return false;
     return exists(db().from("channel_hub_send_receipts").select("action_id")
       .eq("actor_user_id", userId).eq("verse_id", verseId).eq("action_id", key.toLowerCase()).maybeSingle());
-  });
+  }, db);
 }
 
 /** The persona profile fields the settings writes sync to the persona (verseService normalizeProfileSettingsPatch). */

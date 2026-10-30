@@ -1,12 +1,23 @@
 {
   "contract": "PS-SAFE-API-011 held text (hold tier): the shape the clients build against. Owner Part 4 (29 Oct): slurs and threats are refused, borderline text is held; coordinator decision (29 Oct): build the hold path now. Server: phase3-round2.md section 17.1.",
-  "version": "held-text-2026-10-29.1",
-  "status": "PART 1 IMPLEMENTED on source (server-work; phase3-round2.md section 26): submit (202 content_held, receipt-first) and read (GET /rora/main/held-text) work on every gated surface, backed by public.held_texts (migration 11). A request carrying an uploaded file is not holdable and stays refused (422). PART 2 follows: the moderator decision in the portal, release as the original write, held_text_released / held_text_refused inbox events and the 14-day expiry. Until part 2 ships, a held item stays held (nobody can release or refuse it yet). The curated term lists ship (section 25).",
+  "version": "held-text-2026-10-30.4",
+  "status": "IMPLEMENTED on source (server-source; phase3-round2.md sections 26, 28 and 29): submit, the sender's read, status-first retries in the operation's own namespace, the moderator's decision, release as the original write, refusal, the sender's notice, the 14-day expiry and the 1-year retention. Version .4 adds android's #1275/#1281 answers (operation GET and cancel, lost and unkeyed edits, native edit correlation, mixed profile saves). Version .3 (the iMac's review of fc6c3cf7, H1-H4): retries answer from the held record, a different request under a held operation is 409 idempotency_conflict, media in any form is never held, each route has a canonical target and context, the stored request keeps the runtime's query context. Backed by public.held_texts (migration 11, amended before any application).",
   "tiers": {
     "refuse": "slurs at dsojevic severity 3-4 and the curated per-language slur and threat entries, plus the canary zqxv-canary-refuse: 422 content_refused (text-screening-fixtures.json, unchanged).",
     "hold": "ambiguous or reclaimed identity terms (dsojevic severity 1-2, or entries flagged ambiguous), plus the canary zqxv-canary-hold: 202 content_held (below)."
   },
-  "surfaces": ["main_dm", "verse_dm", "verse_chat", "main_comment", "verse_comment", "verse_card_comment", "reader_comment", "showcase_comment", "main_profile", "verse_profile"],
+  "surfaces": [
+    "main_dm",
+    "verse_dm",
+    "verse_chat",
+    "main_comment",
+    "verse_comment",
+    "verse_card_comment",
+    "reader_comment",
+    "showcase_comment",
+    "main_profile",
+    "verse_profile"
+  ],
   "submit": {
     "request": "the surface's unchanged request (same path, body and operation id).",
     "response": {
@@ -17,31 +28,223 @@
         "surface": "main_dm",
         "held": true,
         "heldId": "<uuid>",
-        "target": { "type": "main_thread | verse_dm_thread | verse_channel | post | verse_card | reader_work | showcase_work | profile | verse_profile", "id": "<string>" },
+        "target": {
+          "type": "<per route: see targets>",
+          "id": "<string>"
+        },
         "message": "This message can't be sent until it's reviewed.",
-        "guidelinesPath": "/community-guidelines"
+        "guidelinesPath": "/community-guidelines",
+        "context": {
+          "verseId": "<when the place is in a Verse>",
+          "verseType": "<predefined type>",
+          "threadId": "...",
+          "postId": "...",
+          "workId": "...",
+          "commentId": "...",
+          "messageId": "...",
+          "channelKey": "...",
+          "roomId": "...",
+          "channelId": "..."
+        },
+        "heldFields": [
+          "text"
+        ],
+        "notApplied": []
       }
     },
     "client": [
-      "Show the text in the sender's own view only, marked as waiting for review, with the message and the guidelines link. Never as sent.",
-      "Clear the composer: the server holds the text and sends it on release. Do not resend; a retry with the same operation id returns the same 202 and heldId.",
+      "Show the text in the sender's own view only, at the place named by target and context, marked as waiting for review, with the message and the guidelines link. Never as sent.",
+      "Clear the composer only for a text-only draft: the server holds the text and sends it on release. Do not resend; a retry with the same operation id returns the same 202 and heldId.",
       "An edit (PATCH) that is held leaves the existing content unchanged until release; a held bio leaves the current bio in place.",
       "Nothing reaches anyone else: no row in the surface, no realtime, push, notification, search or feed entry until release."
     ]
   },
   "read": {
-    "request": "GET /rora/main/held-text?surface=<surface>&targetType=<type>&targetId=<id> (signed in; the caller's OWN held items only; at most 50, newest first)",
-    "response": { "status": 200, "body": { "ok": true, "items": [ { "heldId": "<uuid>", "surface": "main_dm", "target": { "type": "main_thread", "id": "<string>" }, "kind": "create | edit", "text": "<the sender's own submitted text>", "state": "held", "createdAt": "<iso>" } ] } },
-    "client": "After a reload, render these in place (sender view only). Only state held is listed; decided items are gone from the list."
+    "request": "GET /rora/main/held-text?surface=<surface>&targetType=<type>&targetId=<id>&operationId=<uuid> (signed in; the caller's OWN undecided items only; at most 50, newest first)",
+    "response": {
+      "status": 200,
+      "body": {
+        "ok": true,
+        "items": [
+          {
+            "heldId": "<uuid>",
+            "surface": "main_dm",
+            "target": {
+              "type": "<per route>",
+              "id": "<string>"
+            },
+            "kind": "create | edit",
+            "text": "<the sender's own submitted text>",
+            "state": "held",
+            "createdAt": "<iso>",
+            "context": {
+              "verseId": "...",
+              "postId": "...",
+              "commentId": "..."
+            },
+            "operationId": "<uuid or null>",
+            "heldFields": [
+              "text"
+            ],
+            "notApplied": [],
+            "expiresAt": "<iso>"
+          }
+        ]
+      }
+    },
+    "client": "After a reload, render these in place (sender view only). Undecided items are listed (a release in progress still reads state held); a decided item disappears from the list and the inbox notice says what happened."
   },
   "decision": {
-    "by": "a moderator in the portal (root, or admin with the review capability), audited. A held item is never decided automatically.",
-    "released": "the server performs the original write as the sender, with the original operation id, after re-checking the sender's CURRENT authority (membership, blocks, thread, the target still exists). The normal delivery follows (realtime, push, notification). The sender gets an inbox event held_text_released with a nav target to the place.",
-    "refused": "nothing is written. The sender gets an inbox event held_text_refused: \"This message can't be sent\" plus the guidelines link.",
-    "releaseFailed": "the authority re-check refuses (left the Verse, blocked, target deleted): nothing is written; the sender gets held_text_refused with the same copy.",
-    "expired": "undecided after 14 days: treated as refused (held_text_refused)."
+    "by": "a moderator in the portal (root or admin: view_held_texts / decide_held_text), audited as a correlated attempt and outcome. A held item is never released or refused automatically.",
+    "released": "the server performs the ORIGINAL write as the sender: the stored request (method, path, the body as sent, the Idempotency-Key / :operationId / actionKey operation id) runs through the emergency gate, the router-level gates and the route's own middleware again, with requireAuth deciding from the sender's CURRENT account (missing, banned, suspended, pending deletion, legal, age) and the handler's own membership, block, thread and target checks. The normal delivery follows (realtime, push, notification). A reliable route answers a repeat from its receipt.",
+    "refused": "nothing is written.",
+    "releaseFailed": "the route refuses now (the sender left, was blocked or banned, the target is gone, the route no longer exists): nothing is written; treated as refused for the sender.",
+    "retry": "the sender's rate limit or a temporary unavailability (429/503): nothing is written, the item stays held; the moderator retries.",
+    "inDoubt": "the write raised or did not answer: the item stays held for the sender (state releasing on the server) and only a release with the same operation id may follow, never a refusal.",
+    "expired": "undecided after 14 days: treated as refused.",
+    "withdrawn": "the sender withdrew it before review (GET answers cancelled): nothing is written; no notice."
   },
-  "retention": "The held text is kept only while held. It is cleared at release (it then lives in the surface as normal), refusal or expiry. The decision record (surface, term ids, list versions, decision, times, moderator) is kept 1 year. Account deletion purges both (purge manifest PURGE).",
+  "retention": "The held text is kept only while undecided. It is cleared at release (it then lives in the surface as normal), refusal, a failed release or expiry. The decision record (surface, target, term ids, list versions, decision, its detail code, times, moderator, when the sender was told) is kept 1 year, then deleted by essential.held_texts. Account deletion purges both (purge manifest PURGE).",
   "privacy": "A held DM or chat text is visible to the reviewing moderator. The privacy text must say so (D8 / coordinator).",
-  "unchanged": ["422 content_refused", "503 text_screening_unavailable", "the receipt-first retry rule (text-screening-fixtures.json retries)"]
+  "unchanged": [
+    "422 content_refused",
+    "503 text_screening_unavailable",
+    "the receipt-first retry rule (text-screening-fixtures.json retries)"
+  ],
+  "notice": {
+    "event": "an inbox moderation_notice (existing event type: no new type, no vocabulary or push change) from 'Rora Moderation', once per item and outcome (idempotency key held_text_<heldId>_<state>).",
+    "released": {
+      "message": "Your message was reviewed and sent.",
+      "actionPayload": {
+        "kind": "held_text_released",
+        "heldId": "<uuid>",
+        "surface": "main_dm",
+        "target": {
+          "type": "main_thread",
+          "id": "<string>"
+        },
+        "reason": "released",
+        "guidelinesPath": null
+      },
+      "navTarget": {
+        "route": "<target.type>",
+        "id": "<target.id>"
+      }
+    },
+    "refused": {
+      "message": "This message can't be sent. It doesn't meet the community guidelines.",
+      "actionPayload": {
+        "kind": "held_text_refused",
+        "heldId": "<uuid>",
+        "surface": "main_dm",
+        "target": {
+          "type": "main_thread",
+          "id": "<string>"
+        },
+        "reason": "moderator | release_failed | expired",
+        "guidelinesPath": "/community-guidelines"
+      },
+      "navTarget": {}
+    },
+    "client": "android (optional, non-blocking): the notice already renders as a moderation notice with its message. To navigate a released notice, map actionPayload.target (or navTarget) to the place; for a refused notice, link guidelinesPath. When the sender's held-text read no longer lists an item, drop it from the local held view."
+  },
+  "retry": {
+    "rule": "status-first in the operation's own namespace (the same namespace as the write it stands for: Idempotency-Key kinds such as main_message, main_comment, main_comment_edit, profile_verse_comment(_edit); the staged Look Into :operationId; the Channel Hub actionKey per Verse; otherwise the route). A committed normal receipt answers first, exactly as before. The request is bound to its exact canonical surface, method, route, params, body and query context by a keyed fingerprint.",
+    "sameRequest": {
+      "held or a release running": "202 content_held (the same heldId, target, context)",
+      "released": "200 {ok:true, code:'held_text_released', held:false, committed:true, state:'released', heldId, target, context}",
+      "refused, release_failed or expired": "422 {ok:false, code:'content_refused', held:false, state, heldId, target, context, error:\"This message can't be sent\", guidelinesPath}"
+    },
+    "differentRequest": "409 {ok:false, code:'idempotency_conflict', heldId, message} - any change of text (including ordinary or empty text), thread, target or other field under a held operation id. Recover the original (GET /rora/main/held-text) before sending again under a NEW operation id.",
+    "listChanges": "a retry of the exact held request answers from the held record even if the term lists would now allow it; it never reaches the normal write.",
+    "concurrent": "concurrent holds of one request share one held record. If a normal write of the same operation commits while it is being held, the held copy is closed (never sent, no notice) and the request is answered from the committed receipt."
+  },
+  "notHeld": {
+    "rule": "a hold-tier request that cannot be held is refused, never held: 422 content_refused (the same body) plus reason. Nothing is stored; the client keeps the draft and its media.",
+    "reasons": {
+      "hold_with_attachments": "any media: an uploaded file, staged attachments (send-staged, the staged Look Into operation), message attachments, a GIF, a media URL, Channel Hub attachments.",
+      "hold_full_replace": "PUT /verses/settings (a full replacement cannot be deferred).",
+      "hold_with_other_changes": "PATCH /verses/settings that changes anything other than profile displayName, username, bio or links.",
+      "hold_route_unmapped": "a gated route without a held mapping (none today; proved by test)."
+    },
+    "profileSave": "POST /rora/main/updateProfile holds only the bio (the form's image URL fields are not part of the held write, so a release never restores older images); a save carrying an uploaded image is refused with hold_with_attachments."
+  },
+  "targets": {
+    "main_profile POST /updateProfile": "profile:<userId>",
+    "main_comment POST /content|/posts|/feed/posts/:postId/interaction": "post:<postId> (context postId, parentCommentId)",
+    "main_comment PATCH .../:postId/interactions/:commentId": "main_comment:<commentId> (context postId, commentId)",
+    "verse_card_comment POST /profile/verses|/verses/:verseId/comments": "verse_card:<verseId>",
+    "verse_card_comment PATCH .../:verseId/comments/:commentId": "verse_card_comment:<commentId>",
+    "main_dm POST /messages/send|/messages/send-staged": "main_thread:<threadId>",
+    "main_dm PATCH /messages/:messageId": "main_message:<messageId>",
+    "verse_dm POST /messages/look-into/send|/operations/:operationId/send|/messages/verse-reply": "verse_dm_thread:<threadId> (context verseKey, verseId, operationId)",
+    "reader_comment / showcase_comment POST /verses/:id/(reader|showcase)/works/:workId/discussion": "reader_work|showcase_work:<workId> (context verseId, workId)",
+    "reader_comment / showcase_comment PATCH .../discussion/:commentId": "reader_comment|showcase_comment:<commentId>",
+    "verse_profile PATCH /verses/:id/reader/profiles/me": "verse_profile:<verseId>",
+    "verse_chat POST /verses/:id/channel-hub/messages/send": "verse_channel:<channelId> (context verseId, roomId, channelId)",
+    "verse_dm POST /verses/dm/message": "verse_dm_thread:<threadId> (context verseType, verseId)",
+    "verse_dm PATCH /verses/dm/messages/:messageId": "verse_dm_message:<messageId> (context verseType, verseId, threadId)",
+    "verse_chat POST /verses/chat/send": "verse_channel:<channel_id or channelKey> (context verseType, verseId, channelKey, roomId, channelId)",
+    "verse_chat PATCH /verses/chat/messages/:messageId": "verse_chat_message:<messageId> (context verseType, verseId, lane, messageId)",
+    "verse_comment POST /verses/posts/:postId/comments": "verse_post:<postId> (context verseType, verseId)",
+    "verse_comment PATCH /verses/posts/:postId/comments/:commentId": "verse_comment:<commentId> (context verseType, verseId, postId)",
+    "verse_profile PATCH /verses/settings | POST /verses/settings/path": "verse_profile:<verseId> or verse_profile:predefined:<verseType>"
+  },
+  "storage": "The stored request keeps the body as sent (reduced to the bio for a profile save), the path, the route, the params, only the query fields the runtime reads (verseType, verseId), and only the Idempotency-Key and X-Rora-Client headers. No other header, cookie or credential is stored. The text and request digests are keyed verifiers, never a plain hash of the text.",
+  "item": {
+    "request": "GET /rora/main/held-text/:heldId (signed in; the caller's own record only, any state; 404 for anyone else's)",
+    "response": {
+      "status": 200,
+      "body": {
+        "ok": true,
+        "item": {
+          "heldId": "<uuid>",
+          "surface": "main_dm",
+          "kind": "create | edit",
+          "operationId": "<uuid or null>",
+          "target": {
+            "type": "...",
+            "id": "..."
+          },
+          "context": {},
+          "heldFields": [],
+          "notApplied": [],
+          "state": "held | released | refused | release_failed | expired | cancelled",
+          "text": "<only while held>",
+          "reason": "<the route's code, release_failed only>",
+          "createdAt": "<iso>",
+          "expiresAt": "<iso>",
+          "decidedAt": "<iso or null>"
+        }
+      }
+    }
+  },
+  "withdraw": {
+    "request": "POST /rora/main/held-text/:heldId/withdraw (signed in, CSRF as every write)",
+    "responses": {
+      "200": "{ok:true, state:'cancelled', heldId, operationId}: nothing was written; the text is cleared; no notice is sent. A held Main message is also tombstoned (the reliable cancel), so its operation can never commit later.",
+      "409": "{code:'held_text_release_in_progress'} while a moderator's release runs, or {code:'held_text_already_decided', state} once decided",
+      "404": "not the caller's record"
+    },
+    "after": "a retry of the same request answers 404 operation_cancelled; it is never written."
+  },
+  "answers": {
+    "#1281 held operation GET and cancel": {
+      "GET /rora/main/actions/:kind/:operationId": "unchanged when the operation committed (200 committed result) or was tombstoned (404 operation_cancelled). When it has no receipt and was held: 202 {code:'content_held', held:true, state:'held', operationId, heldId, kind, target, context, heldFields, notApplied, createdAt, expiresAt}; refused, release_failed or expired: 422 {code:'content_refused', state, heldId, guidelinesPath}; withdrawn: 404 {code:'operation_cancelled', state:'cancelled', heldId}; released without a receipt: 410 {code:'operation_committed_unavailable', committed:true, heldId}. Kinds: main_message, main_post, main_comment, main_comment_edit, profile_verse_comment, profile_verse_comment_edit.",
+      "POST /rora/main/actions/:kind/:operationId/cancel": "a committed receipt answers first (unchanged: the real result, never recalled). A held operation of ANY of those kinds is withdrawn: 200 {state:'cancelled', held:false, heldId, operationId}; main_message is also tombstoned. A release in progress: 409 held_text_release_in_progress. Already decided: the GET answer above. Never held and not main_message: 400 operation_cancel_unsupported (unchanged).",
+      "decision and expiry": "a release commits the original write with the same operation id, so GET /actions then answers 200 committed with the real result (a reliable route) and the held record leaves the sender's list; a refusal, a failed release or the 14-day expiry answer 422 content_refused with state; the inbox moderation_notice says what happened either way.",
+      "other namespaces": "the staged Look Into (:operationId), the Channel Hub actionKey and every unkeyed or route-keyed request use GET /rora/main/held-text/:heldId and POST .../withdraw, or GET /rora/main/held-text?operationId=<uuid>."
+    },
+    "#1281 lost unkeyed edit / #1275 native edit correlation": {
+      "keyed (recommended)": "every gated edit may send Idempotency-Key (a UUID). Main comment and Profile Verse comment edits already have their receipt kinds; native Reader/Showcase discussion edits, Verse DM/chat and Verse post comment edits and profile edits are bound in their route's namespace. A lost 202 is recovered by retrying the SAME request with the SAME key (202 and the same heldId; if the edit was applied normally, the edit is re-applied with the same text, which is idempotent) or by GET /rora/main/held-text?operationId=<key>. A changed edit under that key is 409 idempotency_conflict.",
+      "unkeyed": "each unkeyed request is its own held record. GET /rora/main/held-text?targetType=<edit target type>&targetId=<edited id> lists every undecided held edit of that comment or message, each with kind 'edit', its text and createdAt; match by exact text. There is no other correlation for an unkeyed request.",
+      "edit identity": "an edit's target is the edited item: main_comment, verse_card_comment, reader_comment, showcase_comment, verse_comment, main_message, verse_dm_message, verse_chat_message, with the id from the route; context carries the parent identities (verseId, workId, postId, threadId, commentId, messageId). The published item stays unchanged until a release applies the edit."
+    },
+    "#1281 mixed profile saves": {
+      "rule": "a held save is ONE unit: nothing in it applies now; on release every field in heldFields applies together, as saved; fields in notApplied are never applied by the release (re-save them separately if they changed).",
+      "Main profile (POST /rora/main/updateProfile)": "target profile:<userId>; heldFields ['bio']; notApplied lists the image URL fields the save carried with a value (pfpUrl, bannerUrl, backgroundUrl); an uploaded image makes the save refused (422 hold_with_attachments) so nothing is lost silently.",
+      "Reader profile (PATCH /verses/:id/reader/profiles/me)": "target verse_profile:<verseId>; heldFields = every text field present (displayName, bio, links), clean ones included.",
+      "Verse settings": "PATCH /verses/settings is held only when it changes nothing but profile displayName/username/bio/links (heldFields = those paths); otherwise 422 hold_with_other_changes. PUT /verses/settings is refused (422 hold_full_replace). POST /verses/settings/path holds that one path. Target verse_profile:<verseId> or verse_profile:predefined:<verseType>."
+    }
+  }
 }

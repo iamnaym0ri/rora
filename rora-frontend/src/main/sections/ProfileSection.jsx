@@ -1,4 +1,8 @@
 import { unusableFileError, UNUSABLE_FILE_MESSAGE } from '../../platform/mediaRefusal.js';
+import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
+import useHeldText from '../../platform/useHeldText.js';
+import { mainProfileHeldItems, mainProfileHeldReceipt, mainProfileHeldScope } from '../../platform/profileHeldSave.js';
+import ProfileSaveReview from '../components/ProfileSaveReview.jsx';
 import useProfilePullRefresh from '../mobile/useProfilePullRefresh.js';
 import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
@@ -1033,6 +1037,8 @@ export default function ProfileSection() {
   const [profileEditOpen, setProfileEditOpen] = useState(false);
   const [profileEditClosing, setProfileEditClosing] = useState(false);
   const [profileEditSaving, setProfileEditSaving] = useState(false);
+  const [profileSaveError, setProfileSaveError] = useState('');
+  const profileSaveEpoch = useRef(0);
   const [profileEditDraft, setProfileEditDraft] = useState(() => buildProfileVisualDraft(null));
   const [profileEditBaseline, setProfileEditBaseline] = useState(() => buildProfileVisualDraft(null));
   const [profileEditFiles, setProfileEditFiles] = useState({
@@ -2729,6 +2735,7 @@ export default function ProfileSection() {
   }, []);
 
   const finishProfileEditOverlayClose = useCallback(() => {
+    profileSaveEpoch.current++;
     cleanupEditSheetMouseDrag();
     if (editSheetCloseTimerRef.current) {
       clearTimeout(editSheetCloseTimerRef.current);
@@ -2864,6 +2871,8 @@ export default function ProfileSection() {
   ]);
 
   const openProfileEditOverlay = useCallback(() => {
+    profileSaveEpoch.current++;
+    setProfileSaveError('');
     const nextDraft = buildProfileVisualDraft(profile);
     setProfileEditDraft(nextDraft);
     setProfileEditBaseline(nextDraft);
@@ -2905,10 +2914,22 @@ export default function ProfileSection() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openProfileEditorToken, isSelf, loading, Boolean(profile)]);
 
+  const heldProfile = useHeldText(user?.id, mainProfileHeldScope(user?.id), profileEditOpen && isSelf,
+    () => reloadProfileSurface(), 'profile changes', { read: mainProfileHeldItems });
+  useEffect(() => {
+    const invalidate = () => { profileSaveEpoch.current++; };
+    const retire = () => { invalidate(); setProfileSaveError(''); setProfileEditSaving(false); };
+    const release = nativeSessionBoundary.onReset(retire);
+    return () => { release(); invalidate(); };
+  }, [user?.id]);
   const saveProfileVisuals = useCallback(async () => {
-    if (!isSelf || profileEditSaving || !user?.id) return;
+    if (!isSelf || profileEditSaving || !user?.id || heldProfile.loading || heldProfile.error || heldProfile.items.length) return;
 
     setProfileEditSaving(true);
+    setProfileSaveError('');
+    const generation = nativeSessionBoundary.capture(), epoch = profileSaveEpoch.current;
+    const current = () => nativeSessionBoundary.current(generation) && profileSaveEpoch.current === epoch
+      && String(nativeSessionBoundary.account()) === String(user.id);
     try {
       const form = new FormData();
       form.append("user", JSON.stringify({
@@ -2925,34 +2946,46 @@ export default function ProfileSection() {
       if (profileEditFiles.banner) form.append("banner", profileEditFiles.banner);
       if (profileEditFiles.background) form.append("background", profileEditFiles.background);
 
-      await axios.post("/rora/main/updateProfile", form, {
+      const response = await axios.post("/rora/main/updateProfile", form, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
       });
+      if (!current()) return;
+      const held = mainProfileHeldReceipt(response, user.id, form, profileEditBaseline);
+      if (held) { heldProfile.accept(held); return; }
 
       if (typeof refreshUser === "function") {
         await refreshUser();
       }
+      if (!current()) return;
       await reloadProfileSurface();
+      if (!current()) return;
       toast.success("Profile visuals updated.");
       closeProfileEditOverlay();
       // "Make your profile yours" is one of the first steps.
       announceFirstStepProgress();
     } catch (err) {
+      if (!current()) return;
       if (unusableFileError(err)) {
+        setProfileSaveError(UNUSABLE_FILE_MESSAGE);
         // The API rejected the upload before changing the profile. Remove only
         // these local selections; retained profile URLs and text stay intact.
         for (const field of ['pfp', 'banner', 'background']) {
           if (profileEditFiles[field]) updateProfileEditFile(field, null);
         }
         toast.error(UNUSABLE_FILE_MESSAGE);
-      } else toast.error(err?.response?.data?.message || "Could not update profile visuals.");
+      } else {
+        setProfileSaveError('Couldn’t confirm the profile save. Your changes are kept.');
+        toast.error(err?.response?.data?.message || "Could not update profile visuals.");
+      }
     } finally {
-      setProfileEditSaving(false);
+      if (current()) setProfileEditSaving(false);
     }
   }, [
     closeProfileEditOverlay,
+    heldProfile,
+    profileEditBaseline,
     updateProfileEditFile,
     isSelf,
     profile?.core?.bio,
@@ -7196,6 +7229,7 @@ export default function ProfileSection() {
               ) : null}
             </div>
 
+            <ProfileSaveReview key={String(user?.id)} accountId={user?.id} model={heldProfile} saveError={profileSaveError} />
             <div className="main-profile-edit-layout">
               <div
                 className="main-profile-edit-preview-shell"
@@ -7407,7 +7441,7 @@ export default function ProfileSection() {
                         type="button"
                         className="is-primary"
                         onClick={() => void saveProfileVisuals()}
-                        disabled={profileEditSaving || !profileEditHasChanges}
+                        disabled={profileEditSaving || !profileEditHasChanges || heldProfile.loading || Boolean(heldProfile.error) || heldProfile.items.length > 0}
                       >
                         {profileEditSaving ? "Saving..." : "Save changes"}
                       </button>
@@ -7426,7 +7460,7 @@ export default function ProfileSection() {
                   type="button"
                   className="is-primary"
                   onClick={() => void saveProfileVisuals()}
-                  disabled={profileEditSaving || !profileEditHasChanges}
+                  disabled={profileEditSaving || !profileEditHasChanges || heldProfile.loading || Boolean(heldProfile.error) || heldProfile.items.length > 0}
                 >
                   {profileEditSaving ? "Saving..." : "Save changes"}
                 </button>

@@ -1,0 +1,25 @@
+✔ Main DM held receipt accepts JSON, multipart and recovered snapshots without delivery data (47.3103ms)
+✔ wrong thread/surface, malformed receipt, and empty text preserve evidence; normal delivery is unchanged (0.7844ms)
+✔ lost acknowledgement restarts with same receipt ID, one POST, exact original payload and reply (4.9845ms)
+✔ Main held edit reads require a loaded canonical message from the current thread (1.6617ms)
+✔ mismatched held operation status never releases or replays the original journal (1.2375ms)
+✔ canonical held-operation cancellation restores saved text without sending or fabricating delivery (1.4911ms)
+✔ malformed cancellation receipt keeps original no-send journal; corrected receipt permits local cleanup only (3.6225ms)
+✔ only the shared comment endpoints map to the published held target kinds (4.1516ms)
+✔ comment edit holds use canonical edited ID and exact parent context, including Verse (6.3462ms)
+✔ root 202 action status is bound to the original operation; decided/malformed statuses cannot confirm it (0.4653ms)
+✔ held acknowledgement is scoped, typed and uses submitted text and a fixed link (0.4409ms)
+✔ an operation receipt can restore a hold without inventing a second POST (0.3261ms)
+✔ own held reads reject mixed scopes, decided rows, duplicate IDs and malformed bodies (0.8305ms)
+✔ Main profile holds identify only the bio; image URL changes remain unsubmitted to release (50.9784ms)
+✔ incomplete .4 metadata, empty clears, unknown fields and ambiguous receipts keep the draft (1.7016ms)
+✔ a response cannot silently drop locally selected media or report a hold as a normal save (1.7304ms)
+✔ own item status matches profile and held ID; terminal responses trigger reads, never fabricated updates (1.086ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 225.0574

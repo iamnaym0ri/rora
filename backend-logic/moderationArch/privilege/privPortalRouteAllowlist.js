@@ -36,6 +36,8 @@ export const PRIV_PORTAL_API_PATTERNS = [
   /^\/age-signals\/revocations$/,
   // PS-SAFE-API-012: TAKE IT DOWN notices; references are TD- plus 10 characters.
   /^\/takedown-requests(?:\/TD-[A-HJ-NP-Z2-9]{10}(?:\/decision)?)?$/,
+  // PS-SAFE-API-011: the held-text queue and one item's release or refusal (UUIDs).
+  /^\/held-texts(?:\/[0-9a-fA-F-]{36}\/(?:release|refuse))?$/,
   /^\/users\/(?:search|[^/]+\/(?:detail|restrict|ban|lift-ban|erase|purge-records|case-notes(?:\/[^/]+(?:\/pin)?)?))$/,
   /^\/accounts(?:\/(?:create|performance|[^/]+\/(?:suspend|revoke|reactivate|reset-credentials|ip-allowlist|sessions)))?$/,
   /^\/sessions\/[^/]+\/revoke$/,

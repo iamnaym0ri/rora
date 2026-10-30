@@ -28,7 +28,10 @@ beforeEach(()=>{
  vi.stubEnv('RORA_DATA_KEY_ACTIVE','b4test');vi.stubEnv('RORA_DATA_KEY_B4TEST',Buffer.alloc(32,6).toString('base64'));
  vi.stubEnv('RORA_PROTECTED_CONVERSATIONS','sealed');resetKeyringCache();
  state={receipt:null,reads:0,commits:0,stageReads:0,missingSchema:false,uncertain:false,revoked:false};
- db={from:vi.fn(table=>{expect(table).toBe('verse_dm_operation_receipts');const q={select:()=>q,eq:()=>q,maybeSingle:async()=>{state.reads++;return{data:state.receipt,error:state.missingSchema?{code:'42P01'}:null};}};return q;}),rpc:vi.fn(async(name,args)=>{
+ db={from:vi.fn(table=>{
+   // PS-SAFE-API-011 (H1): the gate also asks whether this operation was held, through the same handle. Never held here.
+   if(table==='held_texts'){const h={select:()=>h,eq:()=>h,maybeSingle:async()=>({data:null,error:null})};return h;}
+   expect(table).toBe('verse_dm_operation_receipts');const q={select:()=>q,eq:()=>q,maybeSingle:async()=>{state.reads++;return{data:state.receipt,error:state.missingSchema?{code:'42P01'}:null};}};return q;}),rpc:vi.fn(async(name,args)=>{
   expect(name).toBe('commit_staged_verse_dm_v1');state.commits++;state.args=args;
   if(state.dbError)return{error:state.dbError};
   state.receipt={user_id:user,operation_id:op,request_hash:args.p_hash,verse_key:target.verseKey,verse_id:target.verseId,

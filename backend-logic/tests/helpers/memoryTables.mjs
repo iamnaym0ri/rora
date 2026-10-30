@@ -8,7 +8,7 @@
 // Anything else throws, so a test never passes on a filter it silently ignored.
 import { randomUUID } from "node:crypto";
 
-const UUID_TABLES = new Set(["content_reports", "bug_reports", "bug_report_events"]);
+const UUID_TABLES = new Set(["content_reports", "bug_reports", "bug_report_events", "held_texts"]);
 
 function subset(container, wanted) {
   if (wanted === null || typeof wanted !== "object") return container === wanted;
